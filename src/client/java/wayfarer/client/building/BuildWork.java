@@ -260,7 +260,7 @@ final class BuildWork implements Action {
 		if (!looksAgain && seen.at().equals(player.position()) && player.tickCount - seen.tick() < LOOKS_AGAIN && seen.places().equals(places)) {
 			return go(seen);
 		}
-		Look look = new Look(player, site, helpers);
+		Look look = new Look(player, site, helpers, moving.throughDoors());
 		if (look.grid.swims(look.place)) return ashore(look);
 		if (moving.comesDown()) return null;
 		widest = Math.max(widest, look.wide());
@@ -618,8 +618,8 @@ final class BuildWork implements Action {
 		List<Need> needs = site.needs();
 		remember.accept(site.unfinished(needs, helpers.there()));
 		List<Pos> places = missing();
-		Reasons reasons = new Reasons(player, site, attempts, helpers, stop, over, closing, places);
+		Reasons reasons = new Reasons(player, site, moving.throughDoors(), attempts, helpers, stop, over, closing, places);
 		return new BuildReport(built.values().stream().mapToInt(Built::blocks).sum(),
-			places.stream().map(place -> new BlockLines.Block(place, site.wanted(place), reasons.of(place))).toList(), needs, helpers.told());
+			places.stream().map(place -> new BlockLines.Block(place, site.wanted(place), reasons.of(place))).toList(), needs, helpers.told(), moving.leftOpen());
 	}
 }

@@ -14,7 +14,7 @@ import java.util.function.Function;
  * The world for a player who opens the closed doors on the way, and gets up walls with a {@link Lift}: the leaf of a door that a click
  * or a pressure plate opens is in nobody's way, but to open it takes time. The others are as they are. A closed door is no place to end in. One for each look at the world.
  */
-final class Doors implements Grid {
+public final class Doors implements Grid {
 	/**
 	 * Measured: how many game ticks longer it takes to go through a closed door than through the same one when it is open, with stopping, opening,
 	 * turning round, closing and going on. In 12 walks in the game, straight and aslant through doors with the hinge on either side, that was 7 to
@@ -62,11 +62,6 @@ final class Doors implements Grid {
 
 	private boolean opens(Door door) {
 		return (door.byHand() || !door.plates().isEmpty()) && !shut.contains(door);
-	}
-
-	/** Whether that place is in a doorway, open or not. On soul sand, the feet are below the door. */
-	boolean isDoorway(Pos place) {
-		return cell(place).kind() == Cell.Kind.DOORWAY || cell(place.up(1)).kind() == Cell.Kind.DOORWAY;
 	}
 
 	/** The closed door whose doorway that place is in, or null. The place must have been looked at before, as those that a route can lead to. */

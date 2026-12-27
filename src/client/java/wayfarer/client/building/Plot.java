@@ -46,8 +46,8 @@ abstract class Plot {
 	/** What the place means for walking once the work there is done, with the other place that this takes up as well, such as that of the second half of a door. */
 	abstract Map<Pos, Cell> cells(Pos place);
 
-	/** Whether a way that is to be left open for as long as there is something to do goes through there: a doorway. */
-	boolean isDoor(Pos place) {
+	/** Whether a way that is to be left open for as long as there is something to do goes through there: a doorway whose door the player does not open. */
+	boolean bars(Pos place) {
 		return false;
 	}
 

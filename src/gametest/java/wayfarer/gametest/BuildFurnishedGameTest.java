@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.PauseControls;
@@ -76,7 +77,7 @@ public class BuildFurnishedGameTest implements FabricClientGameTest {
 			laysRails(ctx, server, mcp);
 			furnishesBehindADoor(ctx, server, mcp);
 			goesOnWithTheFurniture(ctx, server, mcp);
-			leavesTheDoorForWhatIsMissing(ctx, server, mcp);
+			bringsInLaterWhatWasMissing(ctx, server, mcp);
 			house(ctx, server, mcp);
 		}
 	}
@@ -194,21 +195,30 @@ public class BuildFurnishedGameTest implements FabricClientGameTest {
 		}
 	}
 
-	/** The house stands already, and its door is closed. */
+	/** The house stands already, and its door is closed. The player opens it on the way in, unless something would come off with it. */
 	private static void furnishesBehindADoor(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		BlockPos door = new BlockPos(0, FEET, 2);
 		build(ctx, server, 0, 5);
 		fill(server, new BlockPos(-2, FEET, -2), new BlockPos(2, FEET + 3, 2), "oak_planks");
 		fill(server, new BlockPos(-1, FEET, -1), new BlockPos(1, FEET + 2, 1), "air");
-		placeDoor(ctx, server, new BlockPos(0, FEET, 2), "oak_door", "facing=north");
+		placeDoor(ctx, server, door, "oak_door", "facing=north");
+		place(ctx, server, door.offset(0, 1, 1), "wall_torch[facing=south]");
 		carry(ctx, server, 0, List.of("chest 1", "torch 1", "crafting_table 1", "dirt 8"));
 		String outside = mcp.call(ctx, "build", blocks(FURNITURE));
-		checkStart("ERR NOT_BUILT | no block was placed, and 3 are left: a door is on the way to it, and build goes around doors, open or not; ", outside, "from outside the door");
+		checkStart("ERR NOT_BUILT | no block was placed, and 3 are left: a door on the way to it did not open, or something would come off or down with it; ", outside,
+			"with a torch on the door");
 		Matcher inside = Pattern.compile("; it can be placed from (-?\\d+),(\\d+),(-?\\d+); .* \\| hint=call goto to \\1,\\2,\\3, then call build again with the same arguments").matcher(outside);
-		if (!inside.find()) throw new AssertionError("from outside the door: expected a place to go to, but was <" + outside + ">");
-		checkStart("OK ", mcp.call(ctx, "goto", target(Integer.parseInt(inside.group(1)), Integer.parseInt(inside.group(2)), Integer.parseInt(inside.group(3)))),
-			"going into the house");
-		checkFinished(3, mcp.call(ctx, "build", new JsonObject()), "from inside the door");
-		checkThere(server, "from inside the door", FURNISHED);
+		if (!inside.find()) throw new AssertionError("with a torch on the door: expected a place to go to, but was <" + outside + ">");
+		String way = mcp.call(ctx, "goto", target(Integer.parseInt(inside.group(1)), Integer.parseInt(inside.group(2)), Integer.parseInt(inside.group(3))));
+		if (!way.contains("oak_door at 0,251,2 stays closed, because wall_torch at 0,252,3 would come off or down with it; switch_block opens it all the same")) {
+			throw new AssertionError("going to that place: expected to be told of the door, but was <" + way + ">");
+		}
+
+		place(ctx, server, door.offset(0, 1, 1), "air");
+		checkFinished(3, mcp.call(ctx, "build", new JsonObject()), "from outside the door");
+		checkThere(server, "from outside the door", FURNISHED);
+		boolean open = server.computeOnServer(s -> s.overworld().getBlockState(door).getValue(DoorBlock.OPEN));
+		if (open) throw new AssertionError("the player should have closed the door behind them");
 	}
 
 	private static void goesOnWithTheFurniture(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
@@ -227,17 +237,17 @@ public class BuildFurnishedGameTest implements FabricClientGameTest {
 		digAsUsual(ctx, server);
 	}
 
-	private static void leavesTheDoorForWhatIsMissing(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+	private static void bringsInLaterWhatWasMissing(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, 0, 5);
 		digAtOnce(ctx, server);
 		carryHut(ctx, server, "dirt 1");
 		String reply = mcp.call(ctx, "build", blocks(FURNISHED));
-		checkStart("OK built=" + (HUT_BLOCKS + 1) + " left=2 pos=", reply, "a house without its chest");
-		checkEnd(" hint=\"get what is missing, then call build again with the same arguments\"\nleft\n- chest[facing=south] at=-1,251,-1\n- oak_door[facing=north] at=0,251,2"
-			+ " why=\"it would close the way to other blocks that are still to be placed, so it comes last\"\nmissing\n- chest n=1", reply, "a house without its chest");
-		carry(ctx, server, 0, List.of("chest 1", "oak_door 1"));
-		checkFinished(2, mcp.call(ctx, "build", new JsonObject()), "the chest and the door");
-		checkThere(server, "the chest and the door", FURNISHED);
+		checkStart("OK built=" + (HUT_BLOCKS + 2) + " left=1 stopped=no_blocks pos=", reply, "a house without its chest");
+		checkEnd(" hint=\"get what is missing, then call build again with the same arguments\"\nleft\n- chest[facing=south] at=-1,251,-1\nmissing\n- chest n=1", reply,
+			"a house without its chest");
+		carry(ctx, server, 0, List.of("chest 1"));
+		checkFinished(1, mcp.call(ctx, "build", new JsonObject()), "the chest behind the door");
+		checkThere(server, "the chest behind the door", FURNISHED);
 		digAsUsual(ctx, server);
 	}
 

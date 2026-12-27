@@ -154,13 +154,13 @@ final class Site extends Plot {
 		return isWanted(place) ? kind(place).placed.getShape(player.level(), BlockSurroundings.at(place)) : Shapes.block();
 	}
 
-	/** What the block at {@code place} means for walking, in each place that it takes, for one who goes around doors. */
+	/** What the block at {@code place} means for walking, in each place that it takes, for one who opens the doors that a click opens. */
 	@Override
 	Map<Pos, Cell> cells(Pos place) {
 		if (!isWanted(place)) return Map.of(place, Cell.SOLID);
 		Cell cell = grid.cell(kind(place).placed, BlockSurroundings.at(place));
-		Cell around = cell.kind() == Cell.Kind.DOORWAY ? Cell.AVOID : cell;
-		return places(place).stream().collect(Collectors.toMap(each -> each, _ -> around));
+		Cell opened = cell.kind() != Cell.Kind.DOORWAY ? cell : bars(place) ? Cell.AVOID : Cell.doorway(0, 0);
+		return places(place).stream().collect(Collectors.toMap(each -> each, _ -> opened));
 	}
 
 	/** The same for all of the building, but for its doors, which come last and can be opened. */
@@ -171,9 +171,14 @@ final class Site extends Plot {
 	}
 
 	/** Whether a door goes there, or a gate, which is to be opened to go through. */
-	@Override
 	boolean isDoor(Pos place) {
 		return isWanted(place) && (kind(place).placed.getBlock() instanceof DoorBlock || kind(place).placed.getBlock() instanceof FenceGateBlock);
+	}
+
+	/** As those of {@code goto}, the walks go through no gates. */
+	@Override
+	boolean bars(Pos place) {
+		return isDoor(place) && !(kind(place).placed.getBlock() instanceof DoorBlock door && door.type().canOpenByHand());
 	}
 
 	/** What is in the places that the block at {@code place} takes: the worst of it. */

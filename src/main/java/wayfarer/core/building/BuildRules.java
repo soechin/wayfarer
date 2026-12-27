@@ -33,7 +33,7 @@ public final class BuildRules {
 	private static final String WAKES = " there, these blocks would become a golem, which is a mob";
 	private static final String GONE = " was placed there and was gone again soon after";
 	private static final String WASHED_AWAY = GONE + ", because what flows there washes it away";
-	private static final String BEHIND_DOOR = "a door is on the way to it, and build goes around doors, open or not; it can be placed from ";
+	private static final String BEHIND_DOOR = "a door on the way to it did not open, or something would come off or down with it; it can be placed from ";
 	private static final String CLOSES = "it would close the way to other blocks that are still to be placed, so it comes last";
 	private static final String NO_HELPERS = "; you carry too few helper blocks, which are blocks such as dirt that the building does not need";
 	/** A line that is left out would give the place back to the box around it. */
@@ -152,7 +152,7 @@ public final class BuildRules {
 	}
 
 	/**
-	 * Why nothing is placed in a room to which only a door leads.
+	 * Why nothing is placed in a room to which only a door leads that the player does not open on the way.
 	 *
 	 * @param from a place on the other side of it
 	 */

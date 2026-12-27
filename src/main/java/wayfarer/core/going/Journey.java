@@ -223,6 +223,15 @@ public final class Journey {
 		return leftBlocks.stream().map(block -> Coords.block(block.x(), block.y(), block.z())).collect(Collectors.joining(between));
 	}
 
+	/**
+	 * The doors that the player has left open behind them, or has not come to close yet.
+	 *
+	 * @param closed as for {@link #arrived}
+	 */
+	public Stream<Door> open(Predicate<Door> closed) {
+		return Stream.concat(leftOpen.stream(), toClose.stream().map(Opened::door)).filter(closed.negate());
+	}
+
 	/** Where these doors are, or null without any. */
 	private static String texts(Stream<Door> doors) {
 		String texts = doors.map(Door::text).collect(Collectors.joining(";"));
@@ -236,8 +245,7 @@ public final class Journey {
 	 * @param closed as for {@link #arrived}
 	 */
 	public ToolResult ended(ToolResult error, Predicate<Door> closed) {
-		Stream<Door> open = Stream.concat(leftOpen.stream(), toClose.stream().map(Opened::door)).filter(closed.negate());
-		return error.adding(names("; left open: ", open)).adding(names("; does not open from this side: ", oneWay.stream()))
+		return error.adding(names("; left open: ", open(closed))).adding(names("; does not open from this side: ", oneWay.stream()))
 			.adding(leftBlocks.isEmpty() ? "" : "; blocks that you placed to climb and that are still there: " + blocks(", "));
 	}
 

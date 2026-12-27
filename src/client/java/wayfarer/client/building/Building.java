@@ -56,17 +56,17 @@ public final class Building {
 		List<Pos> left = site.left();
 		ToolResult tooMany = BuildRules.tooMany(BuildReport.left(site.needs()));
 		if (tooMany != null) return Ready.answered(tooMany);
-		return from(player, left, "build", new BuildWork(player, site, helpers, remember));
+		return from(player, Walking.around(player), left, "build", new BuildWork(player, site, helpers, remember));
 	}
 
 	/**
 	 * The work, when it can begin where the player is; for one in the air a {@link Landing}, or else why not.
 	 *
+	 * @param grid the world as this work walks in it
 	 * @param left where there is something to do; with nothing to do it does not matter where the player is
 	 * @param tool the name of the tool
 	 */
-	static Ready from(LocalPlayer player, List<Pos> left, String tool, Action work) {
-		Grid grid = Walking.around(player).withoutDoorways();
+	static Ready from(LocalPlayer player, Grid grid, List<Pos> left, String tool, Action work) {
 		Pos place = Walking.place(player, grid);
 		Pos nearest = left.stream().min(Comparator.comparingDouble(place::distance)).orElse(null);
 		if (nearest == null) return Ready.to(work);

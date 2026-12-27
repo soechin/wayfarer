@@ -3,6 +3,7 @@ package wayfarer.client.building;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.level.Level;
+import wayfarer.client.nav.Walking;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.control.Ready;
@@ -51,6 +52,6 @@ public final class Leveling {
 		ToolResult tooMuch = LevelArea.tooMuch(todo.size());
 		if (tooMuch != null) return Ready.answered(tooMuch);
 		List<Pos> places = Stream.concat(todo.dig().stream(), todo.fill().stream()).toList();
-		return Building.from(player, places, "level_ground", new LevelWork(player, terrain, left.in(player.level())));
+		return Building.from(player, Walking.around(player).withoutDoorways(), places, "level_ground", new LevelWork(player, terrain, left.in(player.level())));
 	}
 }

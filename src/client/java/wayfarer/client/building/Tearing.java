@@ -3,6 +3,7 @@ package wayfarer.client.building;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.BlockItem;
+import wayfarer.client.nav.Walking;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.control.Ready;
@@ -50,6 +51,6 @@ public final class Tearing {
 		List<Pos> go = List.copyOf(site.look(_ -> false).go());
 		ToolResult tooMany = TearRules.tooMany(go.size());
 		if (tooMany != null) return Ready.answered(tooMany);
-		return Building.from(player, go, "tear_down", new TearWork(player, site, left.in(player.level()), tell));
+		return Building.from(player, Walking.around(player).withoutDoorways(), go, "tear_down", new TearWork(player, site, left.in(player.level()), tell));
 	}
 }

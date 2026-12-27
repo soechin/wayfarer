@@ -22,14 +22,14 @@ class BuildReportTest {
 
 	@Test
 	void aFinishedBuildingTakesOneLine() {
-		assertEquals("OK built=286 pos=" + POS, new BuildReport(286, List.of(), DONE, List.of()).told(null, POS, false).text());
-		assertEquals("OK built=6 pos=" + POS + " closed_in=true hint=\"" + OUT + "\"", new BuildReport(6, List.of(), DONE, List.of()).told(Stop.TIME_UP, POS, true).text());
+		assertEquals("OK built=286 pos=" + POS, new BuildReport(286, List.of(), DONE, List.of(), List.of()).told(null, POS, false).text());
+		assertEquals("OK built=6 pos=" + POS + " closed_in=true hint=\"" + OUT + "\"", new BuildReport(6, List.of(), DONE, List.of(), List.of()).told(Stop.TIME_UP, POS, true).text());
 	}
 
 	@Test
 	void whoeverIsClosedInIsToldTheWayOutAfterTheNextStep() {
 		assertEquals("OK built=7 left=2 stopped=time_up pos=" + POS + " closed_in=true hint=\"call build again with the same arguments; " + OUT + "\"\nleft\n- stone n=2 at=1..2,64,0",
-			new BuildReport(7, NOT_YET, enough(2), List.of()).told(Stop.TIME_UP, POS, true).text());
+			new BuildReport(7, NOT_YET, enough(2), List.of(), List.of()).told(Stop.TIME_UP, POS, true).text());
 	}
 
 	/** What a building of 286 blocks takes when so many are left, and the player carries them. */
@@ -39,23 +39,23 @@ class BuildReportTest {
 
 	@Test
 	void whatWasThereAlreadyIsTold() {
-		assertEquals("OK built=0 already_there=286 pos=" + POS, new BuildReport(0, List.of(), DONE, List.of()).told(null, POS, false).text());
+		assertEquals("OK built=0 already_there=286 pos=" + POS, new BuildReport(0, List.of(), DONE, List.of(), List.of()).told(null, POS, false).text());
 	}
 
 	@Test
 	void whatIsLeftIsToldWithWhyTheCallEnded() {
 		assertEquals("OK built=7 left=2 stopped=time_up pos=" + POS + " hint=\"call build again with the same arguments\"\nleft\n- stone n=2 at=1..2,64,0",
-			new BuildReport(7, NOT_YET, enough(2), List.of()).told(Stop.TIME_UP, POS, false).text());
+			new BuildReport(7, NOT_YET, enough(2), List.of(), List.of()).told(Stop.TIME_UP, POS, false).text());
 		assertEquals("OK built=7 left=1 pos=" + POS + " hint=\"" + BuildRules.hint(BuildRules.taken("dirt"))
 				+ "\"\nleft\n- stone at=1,64,0 why=\"dirt is there, and build does not dig that\"",
-			new BuildReport(7, List.of(block(1, BuildRules.taken("dirt"))), enough(1), List.of()).told(null, POS, false).text());
+			new BuildReport(7, List.of(block(1, BuildRules.taken("dirt"))), enough(1), List.of(), List.of()).told(null, POS, false).text());
 	}
 
 	@Test
 	void twoSlabsInOnePlaceAreCountedAsTwo() {
 		Block slabs = new Block(new Pos(1, 64, 0), "oak_slab[type=double]", null);
 		assertEquals("OK built=7 left=2 stopped=time_up pos=" + POS + " hint=\"call build again with the same arguments\"\nleft\n- oak_slab[type=double] at=1,64,0",
-			new BuildReport(7, List.of(slabs), enough(2), List.of()).told(Stop.TIME_UP, POS, false).text());
+			new BuildReport(7, List.of(slabs), enough(2), List.of(), List.of()).told(Stop.TIME_UP, POS, false).text());
 	}
 
 	@Test
@@ -75,13 +75,13 @@ class BuildReportTest {
 		List<Block> left = List.of(block(1, null), block(2, BuildRules.waits()));
 		String get = "get what is missing, then call build again with the same arguments";
 		assertEquals("OK built=7 left=6 pos=" + POS + " hint=\"" + get + "\"\nleft\n- stone at=1,64,0\n- stone at=2,64,0 why=\"what it is to be placed against is still missing\""
-			+ "\nmissing\n- stone n=2\n- torch n=3", new BuildReport(7, left, TOO_FEW, List.of()).told(null, POS, false).text());
+			+ "\nmissing\n- stone n=2\n- torch n=3", new BuildReport(7, left, TOO_FEW, List.of(), List.of()).told(null, POS, false).text());
 		assertEquals("ERR NOT_BUILT | no block was placed, and 6 are left: what it is to be placed against is still missing; you are at " + POS + " | hint=" + get,
-			new BuildReport(0, left, TOO_FEW, List.of()).told(null, POS, false).text());
+			new BuildReport(0, left, TOO_FEW, List.of(), List.of()).told(null, POS, false).text());
 	}
 
 	private static void assertNext(String hint, Stop stop, Block... left) {
-		String reply = new BuildReport(5, List.of(left), enough(left.length), List.of()).told(stop, POS, false).text();
+		String reply = new BuildReport(5, List.of(left), enough(left.length), List.of(), List.of()).told(stop, POS, false).text();
 		assertTrue(reply.lines().findFirst().orElseThrow().endsWith(" hint=\"" + hint + "\""), reply);
 	}
 
@@ -89,14 +89,26 @@ class BuildReportTest {
 	void whatIsMissingAndHelperBlocksAreTold() {
 		assertEquals("OK built=7 left=6 stopped=no_blocks pos=" + POS + " hint=\"get what is missing, then call build again with the same"
 			+ " arguments\"\nleft\n- stone n=2 at=1..2,64,0\nmissing\n- stone n=2\n- torch n=3\nhelper_blocks\n- dirt n=2"
-			+ " at=7,64..65,0", new BuildReport(7, NOT_YET, TOO_FEW, HELPERS).told(Stop.NO_BLOCKS, POS, false).text());
+			+ " at=7,64..65,0", new BuildReport(7, NOT_YET, TOO_FEW, HELPERS, List.of()).told(Stop.NO_BLOCKS, POS, false).text());
+	}
+
+	@Test
+	void doorsThatAreStillOpenAreNamed() {
+		List<String> open = List.of("0,64,3", "5,64,3");
+		assertEquals("OK built=286 pos=" + POS + " left_open=0,64,3;5,64,3", new BuildReport(286, List.of(), DONE, List.of(), open).told(null, POS, false).text());
+		String told = "; doors left open: 0,64,3, 5,64,3";
+		assertEquals("ERR NOT_BUILT | no block was placed, and 1 is left: none of them was reached; you are at " + POS + told + " | hint=" + ErrorCode.NOT_BUILT.hint(),
+			new BuildReport(0, List.of(block(1, null)), enough(1), List.of(), open).told(null, POS, false).text());
+		ToolResult paused = ToolResult.error(ErrorCode.PAUSED, "the user paused");
+		assertEquals("ERR PAUSED | the user paused; so far built=7 left=2" + told + " | hint=" + ErrorCode.PAUSED.hint(),
+			new BuildReport(7, NOT_YET, enough(2), List.of(), open).addTo(paused).text());
 	}
 
 	@Test
 	void withoutBlocksItIsAnErrorWithWhatIsMissing() {
 		assertEquals("ERR NOT_BUILT | no block was placed, and 6 are left: you carry none of the blocks that are still to be placed; missing: stone n=2, torch n=3; you are at "
 				+ POS + " | hint=get what is missing, then call build again with the same arguments",
-			new BuildReport(0, NOT_YET, TOO_FEW, List.of()).told(Stop.NO_BLOCKS, POS, false).text());
+			new BuildReport(0, NOT_YET, TOO_FEW, List.of(), List.of()).told(Stop.NO_BLOCKS, POS, false).text());
 	}
 
 	@Test
@@ -105,25 +117,25 @@ class BuildReportTest {
 		assertEquals("ERR NOT_BUILT | no block was placed, and 3 are left: no open way leads to a place from which you see and reach it, also not on a pillar of 3 blocks;"
 				+ " you are at " + POS + "; helper_blocks that are still there: dirt n=2 at=7,64..65,0"
 				+ " | hint=call goto to a place beside it (or make_path when goto finds no way), or name stairs that lead up to it as well, then call build again with the same arguments",
-			new BuildReport(0, left, enough(3), HELPERS).told(Stop.TIME_UP, POS, false).text());
+			new BuildReport(0, left, enough(3), HELPERS, List.of()).told(Stop.TIME_UP, POS, false).text());
 	}
 
 	@Test
 	void withoutAReasonOfItsOwnTheErrorSaysWhyTheCallEnded() {
 		String hint = " | hint=" + ErrorCode.NOT_BUILT.hint();
 		assertEquals("ERR NOT_BUILT | no block was placed, and 1 is left: one thing after another went wrong; you are at " + POS + hint,
-			new BuildReport(0, List.of(block(1, null)), enough(1), List.of()).told(Stop.STUCK, POS, false).text());
+			new BuildReport(0, List.of(block(1, null)), enough(1), List.of(), List.of()).told(Stop.STUCK, POS, false).text());
 		assertEquals("ERR NOT_BUILT | no block was placed, and 1 is left: none of them was reached; you are at " + POS + hint,
-			new BuildReport(0, List.of(block(1, null)), enough(1), List.of()).told(null, POS, false).text());
+			new BuildReport(0, List.of(block(1, null)), enough(1), List.of(), List.of()).told(null, POS, false).text());
 	}
 
 	@Test
 	void anErrorTellsHowManyAreBuiltAndWhatIsStillThere() {
 		ToolResult paused = ToolResult.error(ErrorCode.PAUSED, "the user paused");
 		String hint = " | hint=" + ErrorCode.PAUSED.hint();
-		assertEquals("ERR PAUSED | the user paused; so far built=7 left=2" + hint, new BuildReport(7, NOT_YET, enough(2), List.of()).addTo(paused).text());
+		assertEquals("ERR PAUSED | the user paused; so far built=7 left=2" + hint, new BuildReport(7, NOT_YET, enough(2), List.of(), List.of()).addTo(paused).text());
 		assertEquals("ERR PAUSED | the user paused; so far built=7 left=2; helper_blocks that are still there: dirt n=2 at=7,64..65,0" + hint,
-			new BuildReport(7, NOT_YET, enough(2), HELPERS).addTo(paused).text());
+			new BuildReport(7, NOT_YET, enough(2), HELPERS, List.of()).addTo(paused).text());
 	}
 
 	@Test

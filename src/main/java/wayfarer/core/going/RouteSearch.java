@@ -61,6 +61,20 @@ public final class RouteSearch {
 		}
 	}
 
+	/**
+	 * The world for a player who walks around in it for longer, and opens on the way what a click opens. Design choice: around all other closed doors they go,
+	 * those with a pressure plate, too, because these do not open from both sides, and without a word around those that hold something. Cost: what is behind
+	 * one of these is not reached.
+	 *
+	 * @param closed as for {@link #find}
+	 */
+	public Doors doors(Grid world, Function<Pos, Door> closed) {
+		return new Doors(world, half -> {
+			Door door = closed.apply(half);
+			return door == null || !door.byHand() || door.holds() != null ? null : door;
+		}, shut.keySet(), Lift.NONE);
+	}
+
 	/** The same without the walls that the player did not get up. */
 	private Lift without(Lift lift) {
 		return new Lift(lift.spare(), (foot, blocks) -> tooHigh.containsKey(foot) ? Double.POSITIVE_INFINITY : lift.ticks().of(foot, blocks));

@@ -581,6 +581,7 @@ Which way is chosen when there are doors or walls to climb, and what an error sa
 | `whatWouldComeOffKeepsADoorShut` | A door with a torch on it is not opened, and the error names both |
 | `thenItGoesAroundOrThroughAnotherDoor` | With a gap or another door, that is the way |
 | `aDoorThatDidNotOpenIsAWallUntilTheCallEnds` | A door that did not open is on no route any more, and the error says why |
+| `whoWalksAroundForLongerOpensWhatAClickOpens` | For work with many walks a closed door is a way when a click opens it, but not with a pressure plate, with a torch on it, or when it did not open before |
 | `withoutAWayTheNextStepIsToMakeOne` | When there is no way, the hint is make_path with the same target; when no height was given, it asks for one |
 | `aDoorThatStaysClosedIsOpenedBeforeAWayIsMade` | With a door that stays closed, the hint names switch_block first, and make_path after it |
 | `anIronDoorThatStaysClosedTakesItsPlateOrALever` | For an iron door the hint is to break what it holds, or to use a lever when its plate did not open it; with one more door that opens by hand, it is that one |
@@ -614,7 +615,7 @@ What the player does next on the way, and which doors and blocks they have left.
 | `aDoorThatIsOpenAlthoughItWentWrongIsThePlayersToClose` | When the click went wrong but the door is open, the player closes it |
 | `onAnotherWayItClosesTheDoorOnceThePlayerIsOutOfItsDoorway` | A door that was opened before the route changed is closed from the first place out of a doorway |
 | `tellsOfADoorThatDidNotCloseAndGoesOn` | A door that did not close is in the reply and in errors, and the walk goes on |
-| `namesEachDoorThatIsLeftOpen` | Several doors are all named, also one that the player has yet to close |
+| `namesEachDoorThatIsLeftOpen` | Several doors are all named, also one that the player has yet to close, and none that is closed by now |
 | `aDoorThatIsClosedAllTheSameIsNotLeftOpen` | When the click went wrong but the door is closed, nothing is told |
 | `aDoorThatSomebodyElseHasClosedSinceIsNotLeftOpen` | Neither the reply nor an error names a door that the player sees closed by then; the others are still named |
 | `aDoorThatItClosesLaterIsNoLongerLeftOpen` | A door that is opened and closed once more is no longer told of |
@@ -1373,7 +1374,7 @@ What `build` refuses before the first block, and why it leaves some out.
 | `whatOnlyTimeOrAnotherItemMakesOfABlockIsToBeNamedAsItIsPlaced` | Three candles in one place, for which no block beside them helps |
 | `aBlockThatWakesAGolemHasTwoNextSteps` | One for the statue and one for the golem |
 | `aBlockThatIsGoneAgainSaysSo` | With what to do when water has washed it away, otherwise the usual next step |
-| `whatIsBehindAnotherBlockHasANextStep` | What is behind a door, and what would close the way to blocks that are missing |
+| `whatIsBehindAnotherBlockHasANextStep` | What is behind a door that stays closed, and what would close the way to blocks that are missing |
 | `withTooFewHelperBlocksTheNextStepIsToGetSome` | The reason names how many there were, and the hint how many to get |
 
 ### AimTest
@@ -1494,6 +1495,7 @@ What the reply of `build` says.
 | `theNextStepIsThatOfTheFirstBlockWithAReason` | Unless blocks or time ran out, which concerns all of them; the usual one where a reason has none of its own |
 | `whatWaitsForAnotherBlockIsNoReasonOfItsOwn` | The reason of another block decides the next step; without one it is to get what is missing |
 | `whatIsMissingAndHelperBlocksAreTold` | Each has a section of its own, and what they carry enough of is not missing |
+| `doorsThatAreStillOpenAreNamed` | `left_open=` in the reply, and the same in both errors, say where doors are that could not be closed again |
 | `withoutBlocksItIsAnErrorWithWhatIsMissing` | When they carry none of the blocks, the error says how many of each kind to get |
 | `withoutASingleBlockItIsAnErrorWithWhatKeptTheFirst` | Otherwise the error names the first reason, its next step, and helper blocks that are still there |
 | `withoutAReasonOfItsOwnTheErrorSaysWhyTheCallEnded` | When no block has a reason, it is why the call ended, or that none was reached |

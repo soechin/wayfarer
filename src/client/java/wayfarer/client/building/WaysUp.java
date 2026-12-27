@@ -66,7 +66,7 @@ final class WaysUp {
 			for (int z = box.z1() - 1; z <= box.z2() + 1; z++) {
 				for (int y = box.y1(); y <= box.y2() + 1; y++) {
 					Pos to = new Pos(x, y, z);
-					if (all.containsKey(to) || !near.has(to) || !look.grid.standable(to)) continue;
+					if (all.containsKey(to) || !near.has(to) || !look.grid.standable(to) || look.grid.isDoorway(to)) continue;
 					for (Pos beside : to.beside()) {
 						for (int higher = 1; higher <= Math.min(most, y - 1 - lowest); higher++) {
 							Pos from = beside.down(higher + 1);
@@ -131,7 +131,7 @@ final class WaysUp {
 				for (int y = box.y1(); y <= box.y2() + 1; y++) {
 					Pos to = new Pos(x, y, z);
 					Top known = tops.stream().filter(top -> top.places().contains(to)).findFirst().orElse(null);
-					if (known != null && !all || reached.contains(to) || !grid.standable(to)) continue;
+					if (known != null && !all || reached.contains(to) || !grid.standable(to) || grid.isDoorway(to)) continue;
 					int most = Math.min(highest, y - 1 - lowest);
 					List<Set<Pos>> ways = to.beside().stream().flatMap(beside -> IntStream.rangeClosed(1, most).filter(higher -> reached.contains(beside.down(higher + 1)))
 						.mapToObj(higher -> IntStream.rangeClosed(0, higher + 2).mapToObj(beside.down(higher + 1)::up).collect(Collectors.toSet())))

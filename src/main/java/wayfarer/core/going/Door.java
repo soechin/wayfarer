@@ -68,7 +68,7 @@ public record Door(Pos pos, String id, Cell closed, Cell open, boolean byHand, S
 	}
 
 	/** Its lower half, as positions are written in replies. */
-	String text() {
+	public String text() {
 		return Coords.block(pos.x(), pos.y(), pos.z());
 	}
 

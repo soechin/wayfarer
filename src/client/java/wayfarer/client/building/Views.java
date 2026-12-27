@@ -252,7 +252,7 @@ final class Views {
 	}
 
 	private boolean isStillThere(Pos place, View last, When when) {
-		return last != null && last.higher() <= highest && from(when, place).contains(last.feet()) && isSupport(last.support(), when)
+		return last != null && last.higher() <= highest && from(when, place).contains(last.feet()) && !world(when, place).isDoorway(last.feet()) && isSupport(last.support(), when)
 			&& (last.over() == null ? height(world(when, place), last.feet()) >= last.higher() : world(when, place).isEdge(last.feet(), last.over()))
 			&& isClear(last.eye(), last.point(), place, when);
 	}
@@ -412,7 +412,7 @@ final class Views {
 			Pos feet = goneUp(at, filled);
 			if (!there.isEmpty() && !world.standable(feet)) continue;
 			double floor = world.floor(feet);
-			if (Double.isNaN(floor)) continue;
+			if (Double.isNaN(floor) || world.isDoorway(feet)) continue;
 			Vec3 low = eyes(feet, floor);
 			int most = highest == 0 ? 0 : Math.min(highest, height(blocks, at));
 			for (int higher = 0; higher <= most && !isIn(feet, higher, filled); higher++) {
@@ -428,7 +428,7 @@ final class Views {
 		for (Pos at : from) {
 			if (isFar(at, place)) continue;
 			Pos feet = goneUp(at, filled);
-			if (!world.standable(feet) || place.equals(feet) || place.equals(feet.up(1))) continue;
+			if (!world.standable(feet) || world.isDoorway(feet) || place.equals(feet) || place.equals(feet.up(1))) continue;
 			for (Pos over : WAYS) {
 				if (!world.isEdge(feet, over)) continue;
 				Vec3 eye = eyes(feet, world.floor(feet)).add(new Vec3(over.x(), 0, over.z()).scale(0.5 + Edge.OUT));

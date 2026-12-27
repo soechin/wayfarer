@@ -250,6 +250,8 @@ class JourneyTest {
 		closes(journey, DOOR, REFUSED, true);
 		assertEquals("ERR STUCK | stuck; left open: oak_door at 0,1,0, oak_door at 0,1,1 | hint=try again", ended(journey).text(),
 			"one that did not close, and one that it had yet to close");
+		assertEquals(List.of(DOOR, NEXT), journey.open(_ -> false).toList());
+		assertEquals(List.of(NEXT), journey.open(DOOR::equals).toList(), "not one that is closed by now");
 		walks(journey, 2, 2);
 		closes(journey, NEXT, REFUSED, true);
 		assertEquals("OK pos=0,1,3 left_open=0,1,0;0,1,1", arrived(journey, "0,1,3").text());

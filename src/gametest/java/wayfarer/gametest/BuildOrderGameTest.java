@@ -202,17 +202,18 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 		digAsUsual(ctx, server);
 	}
 
-	/** Behind its closed door more than a thousand places wait for a block. */
+	/** Behind its door, which stays closed because of a torch on it, more than a thousand places wait for a block. */
 	private static void looksIntoAHallWithoutHoldingTheGame(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, 0, 11);
 		fill(server, new BlockPos(-11, FEET, -11), new BlockPos(11, FEET + 10, 9), "stone");
 		fill(server, new BlockPos(-10, FEET, -10), new BlockPos(10, FEET + 9, 8), "air");
 		placeDoor(ctx, server, new BlockPos(0, FEET, 9), "oak_door", "facing=north");
+		place(ctx, server, new BlockPos(0, FEET + 1, 10), "wall_torch[facing=south]");
 		carry(ctx, server, 0, List.of("oak_planks 64", "dirt 8"));
 		longest = 0;
 		String reply = mcp.call(ctx, "build", blocks("oak_planks at=-10..10,251..260,-10..8\nopen at=-9..9,252..259,-9..7;0,251..253,8"));
 		checkLongest("a hall behind a door");
-		checkStart("ERR NOT_BUILT | no block was placed, and 1403 are left: a door is on the way to it, and build goes around doors, open or not; it can be placed from ",
+		checkStart("ERR NOT_BUILT | no block was placed, and 1403 are left: a door on the way to it did not open, or something would come off or down with it; it can be placed from ",
 			reply, "a hall behind a door");
 		mcp.call(ctx, "build", flag("forget"));
 	}

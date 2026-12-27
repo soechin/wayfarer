@@ -28,7 +28,10 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-/** Some tasks, and which of them the player can do from where, as far as that is a matter of what they see and reach. Client thread only. */
+/**
+ * Some tasks, and which of them the player can do from where, as far as that is a matter of what they see and reach. They only go through a doorway, and stop
+ * in none, because the door closes behind them. Client thread only.
+ */
 final class Reachable {
 	/** Derived: whoever has walked to a place is at most so far off its middle along x and along z ({@code Motion.isInside}: half a block less half the body). */
 	static final double OFF_EACH = 0.2;
@@ -122,12 +125,12 @@ final class Reachable {
 	 * @param may which of them are to be done at all. It is asked before looking at them
 	 */
 	Stream<Task> from(Grid grid, Pos place, int higher, Predicate<Task> may) {
-		return seen(clicks(place, higher), null, eye(grid, place, higher), OFF_EACH, player.blockInteractionRange() - OFF_MIDDLE, may);
+		return grid.isDoorway(place) ? Stream.empty() : seen(clicks(place, higher), null, eye(grid, place, higher), OFF_EACH, player.blockInteractionRange() - OFF_MIDDLE, may);
 	}
 
 	/** How many they can do from there one after the other, as far as that can be told without looking what is in between. */
 	int count(Grid grid, Pos place, int higher) {
-		return clicks(place, higher).count(eye(eye(grid, place, higher), OFF_EACH), player.blockInteractionRange() - OFF_MIDDLE);
+		return grid.isDoorway(place) ? 0 : clicks(place, higher).count(eye(eye(grid, place, higher), OFF_EACH), player.blockInteractionRange() - OFF_MIDDLE);
 	}
 
 	/**
@@ -138,7 +141,7 @@ final class Reachable {
 	 */
 	Stream<Task> overEdge(Grid grid, Pos place, Predicate<Task> may) {
 		double floor = grid.floor(place);
-		if (Double.isNaN(floor)) return Stream.empty();
+		if (Double.isNaN(floor) || grid.isDoorway(place)) return Stream.empty();
 		Vec3 feet = new Vec3(place.x() + 0.5, floor, place.z() + 0.5);
 		return Direction.Plane.HORIZONTAL.stream().filter(out -> grid.isEdge(place, new Pos(out.getStepX(), 0, out.getStepZ())))
 			.map(out -> BlockSurroundings.atEdge(player, feet, new Brink(BlockPos.containing(feet.add(0, -ON, 0)), out))).filter(Objects::nonNull)

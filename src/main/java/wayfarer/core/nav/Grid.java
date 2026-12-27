@@ -139,6 +139,11 @@ public interface Grid {
 		return cell(beyond).kind() == Cell.Kind.OPEN && cell(beyond.up(1)).kind() == Cell.Kind.OPEN && !standable(beyond);
 	}
 
+	/** Whether that place is in a doorway, whether the door is open or not. On soul sand, the feet are below the door. */
+	default boolean isDoorway(Pos place) {
+		return cell(place).kind() == Cell.Kind.DOORWAY || cell(place.up(1)).kind() == Cell.Kind.DOORWAY;
+	}
+
 	/** The height of the feet in {@link #place}, or NaN without a floor. */
 	default double floor(Pos p) {
 		Place place = place(p);

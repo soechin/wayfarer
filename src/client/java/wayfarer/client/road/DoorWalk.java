@@ -177,7 +177,17 @@ public final class DoorWalk implements Action {
 		return BlockClick.spot(player, lower) == null ? lower.above() : lower;
 	}
 
+	/** The doors that they have left open behind them, or have not come to close yet, as far as they see it. */
+	public List<Door> leftOpen() {
+		return journey.open(this::isClosed).toList();
+	}
+
 	private boolean isOpen(Door door) {
+		return isOpen(player, door);
+	}
+
+	/** Whether that door is open now. */
+	public static boolean isOpen(LocalPlayer player, Door door) {
 		Block now = Switches.read(player.level().getBlockState(lower(door)), lower(door));
 		return now != null && now.state().equals(SwitchRules.OPEN);
 	}

@@ -126,7 +126,7 @@ class BuildRulesTest {
 	@Test
 	void whatIsBehindAnotherBlockHasANextStep() {
 		assertHint("call goto to 3,64,-2, then call build again with the same arguments",
-			"a door is on the way to it, and build goes around doors, open or not; it can be placed from 3,64,-2", BuildRules.behindDoor("3,64,-2"));
+			"a door on the way to it did not open, or something would come off or down with it; it can be placed from 3,64,-2", BuildRules.behindDoor("3,64,-2"));
 		assertHint("get what is missing, then call build again with the same arguments",
 			"it would close the way to other blocks that are still to be placed, so it comes last", BuildRules.closes());
 	}

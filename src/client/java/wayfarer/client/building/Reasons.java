@@ -6,7 +6,6 @@ import wayfarer.client.world.BlockSurroundings;
 import wayfarer.core.building.BuildRules;
 import wayfarer.core.building.Hold;
 import wayfarer.core.building.Stop;
-import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Region;
@@ -28,18 +27,19 @@ final class Reasons {
 	 * What the player sees and reaches as things are now.
 	 *
 	 * @param grid   the blocks, for one who opens the doors on their way
-	 * @param here   from where they get to without a door
-	 * @param behind from where they get to only through one
+	 * @param here   from where they get to
+	 * @param behind from where they get to only through one that stays closed
 	 */
 	private record Reach(Grid grid, Views here, Views behind) {
 	}
 
-	/** The places between which one can walk without going through a door, and the one of them that the AI is told. */
+	/** The places of one room, between which one can walk without going through a door, and the one of them that the AI is told. */
 	private record Room(Region places, Pos told) {
 	}
 
 	private final LocalPlayer player;
 	private final Site site;
+	private final Grid around;
 	private final Attempts attempts;
 	private final Helpers helpers;
 	private final Stop stop;
@@ -55,13 +55,15 @@ final class Reasons {
 	private Reach reach;
 
 	/**
+	 * @param around  the world for the player as they walk in it
 	 * @param stop    why no further block was begun, or null
 	 * @param over    whether nothing more could be done, and not only not yet
 	 * @param closing those that were left because they would part the player from others for which they lack the blocks
 	 */
-	Reasons(LocalPlayer player, Site site, Attempts attempts, Helpers helpers, Stop stop, boolean over, Set<Pos> closing, List<Pos> left) {
+	Reasons(LocalPlayer player, Site site, Grid around, Attempts attempts, Helpers helpers, Stop stop, boolean over, Set<Pos> closing, List<Pos> left) {
 		this.player = player;
 		this.site = site;
+		this.around = around;
 		this.attempts = attempts;
 		this.helpers = helpers;
 		this.stop = stop;
@@ -120,8 +122,8 @@ final class Reasons {
 	private Reach reach() {
 		Grid grid = Look.throughDoors(player);
 		Pos place = Walking.place(player, grid);
-		Collection<Pos> here = Region.around(grid.withoutDoorways(), place, Look.AROUND).ticks().keySet();
-		List<Pos> behind = Region.around(grid, place, Look.AROUND).ticks().keySet().stream().filter(feet -> !here.contains(feet) && grid.cell(feet).kind() != Cell.Kind.DOORWAY).toList();
+		Collection<Pos> here = Region.around(around, place, Look.AROUND).ticks().keySet();
+		List<Pos> behind = Region.around(grid, place, Look.AROUND).ticks().keySet().stream().filter(feet -> !here.contains(feet)).toList();
 		return new Reach(grid, views(grid, here), views(grid, behind));
 	}
 

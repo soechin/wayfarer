@@ -54,8 +54,8 @@ public final class BuildTool {
 		props.add("forget", Args.flagSchema("true, without blocks, to no longer remember the unfinished building"));
 		registry.register("build",
 			"Builds what you have designed: you say which block goes where, and it places all of them, for example the floor, walls and roof of a "
-				+ "house, a wall with a doorway, stairs, furniture or the frame of a nether portal. It walks there and around the place by itself, finds "
-				+ "the order, and stands on helper blocks where it has to, which it takes away again: for these, carry " + BuildRules.HELPERS + " "
+				+ "house, a wall with a doorway, stairs, furniture or the frame of a nether portal. It walks there and around the place by itself, opens "
+				+ "closed doors on its way as goto does and closes them again, finds the order, and stands on helper blocks where it has to, which it takes away again: for these, carry " + BuildRules.HELPERS + " "
 				+ "besides what the design takes. In creative mode (mode=creative in get_status) you carry nothing for it: it takes "
 				+ "every block that it needs by itself, also the helper blocks. It walks up stairs, but climbs no ladders: name what belongs into a room to "
 				+ "which only a ladder leads in the same design as the room, so that it gets there before the room is closed. It only places blocks, also into "
@@ -71,7 +71,7 @@ public final class BuildTool {
 				+ "there were when none was left to place. stopped= says why it ended before it had tried all of them, and hint= what to do about those "
 				+ "that are left. The lines under left say where those are, and why= what keeps a block out. Those under missing say how many more of each "
 				+ "kind you need. helper_blocks are blocks to stand on that are still there: while the building is remembered, the next call of build tries "
-				+ "to take them away, otherwise remove them with break_block. closed_in=true means that no way on foot leads away from the building.",
+				+ "to take them away, otherwise remove them with break_block. left_open= is where a door is that it could not close again. closed_in=true means that no way on foot leads away from the building.",
 			ToolRegistry.Hints.PLACE, Args.schema(props, "blocks", "only_count", "forget"), (args, cancelled) -> call(building, args, cancelled));
 	}
 

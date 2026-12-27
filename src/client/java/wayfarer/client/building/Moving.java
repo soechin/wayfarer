@@ -1,28 +1,41 @@
 package wayfarer.client.building;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Pose;
 import wayfarer.client.breaking.Breaking;
 import wayfarer.client.control.Ready;
 import wayfarer.client.control.SmallThings;
 import wayfarer.client.nav.Walking;
+import wayfarer.client.road.DoorWalk;
+import wayfarer.client.road.WayAhead;
 import wayfarer.client.world.BlockSurroundings;
+import wayfarer.client.world.LevelGrid;
 import wayfarer.client.world.PlayerMotion;
 import wayfarer.core.building.WorkProgress;
 import wayfarer.core.control.WaitLimits;
+import wayfarer.core.going.Door;
+import wayfarer.core.going.Doors;
+import wayfarer.core.going.Journey;
+import wayfarer.core.going.Route;
+import wayfarer.core.going.RouteSearch;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Moves;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
+import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.ToolResult;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * How the player gets at the work: over the ground, up on helper blocks and down again, which they take away when nobody needs them any more. Each of
@@ -65,6 +78,14 @@ final class Moving {
 	private int unsettled;
 	/** The pillar over which the player is about to get onto the building, or null. */
 	private WaysUp.WayUp up;
+	/** Knows the doors that did not open. */
+	private final RouteSearch search = new RouteSearch();
+	/** The world for a player who opens the doors on the way, or null for one who goes around them. */
+	private Doors doors;
+	/** The last walk through a door that they had to open, or null. */
+	private DoorWalk through;
+	/** The doors that they have left open. */
+	private final Set<Door> leftOpen = new LinkedHashSet<>();
 	/** The searches that go on, and those that have found nothing. */
 	private final Map<Question, StandSearch> searches = new HashMap<>();
 
@@ -343,11 +364,37 @@ final class Moving {
 		busyUp = false;
 	}
 
+	/** The world as it is now, for a player who opens the doors on the way from now on. */
+	Grid throughDoors() {
+		LevelGrid blocks = new LevelGrid(Minecraft.getInstance().level);
+		doors = search.doors(Walking.around(player, blocks), WayAhead.closedDoors(player.level(), blocks));
+		return doors;
+	}
+
+	/** Where the doors are that the player has opened on the way and could not close again. */
+	List<String> leftOpen() {
+		if (through != null) leftOpen.addAll(through.leftOpen());
+		through = null;
+		return leftOpen.stream().filter(door -> DoorWalk.isOpen(player, door)).map(Door::text).toList();
+	}
+
 	/** Begins to walk along these places, or with none only to the middle of {@code place}, where the player is. */
 	void walk(Grid grid, Pos place, List<Pos> steps) {
 		Pos end = steps.isEmpty() ? place : steps.getLast();
 		leave(aim -> aim.foot().equals(place) && !end.equals(place));
-		doing.begin(Ready.to(Walking.along(player, grid, Goal.at(end), place, steps, true)), result -> {
+		Goal goal = Goal.at(end);
+		Route route = doors == null || Stream.concat(Stream.of(place), steps.stream()).noneMatch(doors::isDoorway) ? null : Route.of(doors, place, steps);
+		if (route == null || route.doors().isEmpty()) {
+			doing.begin(Ready.to(Walking.along(player, grid, goal, place, steps, true)), result -> {
+				if (!result.ok()) progress.failed(place);
+			});
+			return;
+		}
+		if (through != null) leftOpen.addAll(through.leftOpen());
+		// With a door that did not open, the work looks for what else there is to do.
+		through = new DoorWalk(player, goal, new Journey(search, route), (world, start, way) -> Walking.along(player, world, goal, start, way, true),
+			() -> new WayAhead(null, ToolResult.error(ErrorCode.STUCK, "a door on the way did not open")));
+		doing.begin(Ready.to(through), result -> {
 			if (!result.ok()) progress.failed(place);
 		});
 	}

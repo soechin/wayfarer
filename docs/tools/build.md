@@ -77,6 +77,7 @@ missing
 | `stopped` | Why the call ended before it had tried them all, see [below](#when-it-stops); left out when it tried them all |
 | `pos` | Where the player is now |
 | `closed_in` | `true` when no way on foot leads away from the building from where the player is now, such as out of a shelter for the night. Doors count as ways out. Left out otherwise |
+| `left_open` | Where a door is that the player has opened on the way and that is still open, because it could not be closed again. It is the lower half, and several are separated by `;`. Left out otherwise |
 | `hint` | The next step when some are left: after `time_up` and `no_blocks` for all of them, otherwise for the first one that has a `why`. With `closed_in=true` also how to get out |
 
 - `left` has a line for each kind and reason. `why` is what keeps the block out; without it, it was not its turn yet, or there are too few of it. After `time_up`, only those reasons are told that do not go away with the rest of the building, such as sand over a place that stays empty. A long `at` is cut, with `cut=true`.
@@ -155,13 +156,13 @@ Which blocks come first in each of these parts:
 - What would hide another place that the player can still get at comes after it, such as a chest in front of a wall that is not finished. That also holds for places that wait for another block themselves, such as the next step of a gabled roof. When the other place can still get its block in the finished building, such as a floor below a hole in the roof, or when it is the turn of its layer, such as the roof of a high tower, because the player goes up with the building, it is waited for only as long as there is something else to do. A row of a wall is finished before the next one comes on top of it, and a ceiling or a roof waits for what comes right below it and for the floor. Nothing waits for what cannot come before it, such as a ceiling for the lantern that hangs from it. So the stairs to an upper floor come before what is reached over them, and the way over them stays free.
 - What is still to come is placed from where the player gets to when the building is finished. So a room to which only a ladder leads is closed from outside.
 - Those that close a way come last, such as the last gap in a wall or a step up to the top of one, also when the player carries too few blocks: what is inside a room without a door could not be placed any more once it is closed. That counts what has to wait for another block, too, such as the lamp that hangs from the roof over a closed attic. So one of these can be missing below blocks that are there. It places them from where the player can still get away, on foot or down from a roof. Only when that is not possible, such as for a hut that covers a whole island, it closes the player in, and finishes all the rest before that.
-- A door or a gate is left out, with the reason, while the player lacks a block for a place behind it, because it goes around doors itself.
+- A gate, or a door that no click opens, is left out, with the reason, while the player lacks a block for a place behind it, because they could not get through it any more.
 - When something that may go away is in a place, such as a mob, it does the others first and comes back up to twice, at least 5 seconds later.
 - A block that cannot be placed is tried from up to 3 places.
 
 A player in the air [comes down first](goto.md#in-the-air), as with `goto`. One who is pushed into water meanwhile swims ashore and goes on.
 
-At the building the player walks further down at once than a jump goes up only to where they can walk away from it, so that they are not caught in a pit or a closed room. It goes around doors, open or not, and does not begin in a doorway. It also walks around furniture, and neither opens nor uses it.
+At the building the player walks further down at once than a jump goes up only to where they can walk away from it, so that they are not caught in a pit or a closed room. It opens closed doors of wood and copper that are on its way and closes them behind the player, [as `goto` does](goto.md#opening-doors), but never stops in a doorway to place something. It goes around gates, around doors that need a pressure plate or a lever, around those with something on them that would come off, and for the rest of the call around one that did not open. It also walks around furniture, and neither opens nor uses it.
 
 ### Helper blocks
 
@@ -191,8 +192,8 @@ What keeps a single block out, as `why` says it, and what the hint says then:
 | No open way leads to a place from which the player sees and reaches it | Make a path to a place beside it, or name stairs that lead up to it as well |
 | The player reaches it, but only from where it would face another way, such as a furnace with its front to a wall | Leave the side open from which it has to be placed, or write another `facing` |
 | One of the last three, and the player carries fewer than 3 [helper blocks](#helper-blocks) more than there are layers of the building below that place | Get as many blocks such as dirt as the building is high, and 3 more |
-| A door is on the way to it; the reason names a place behind it | Go to that place with `goto`, which opens doors, and call it again there |
-| It would close the way to others for which the player lacks the blocks, such as a door | Get what is missing |
+| A door on the way to it did not open, or something on it would come off; the reason names a place behind it | Go to that place with `goto`, which says which door it is and what keeps it closed, and call it again there |
+| It would close the way to others for which the player lacks the blocks, such as the last block of a wall | Get what is missing |
 | Nothing holds it, such as a torch in the air | Name the block that is to hold it as well |
 | It could only stand in another way there; the reason lists how | Name it like that, or a block beside it that it can be placed against |
 | It cannot be placed like that at all, such as three candles at once | Name it as it can stand |
@@ -217,7 +218,7 @@ How long it takes, measured with a player who digs away helper blocks at once:
 ## Limits
 
 - It gets to the building only over open ways. Where there is none, the hint names [goto](goto.md), which also opens doors, and only for when that finds no way [make_path](make_path.md), because that digs through the ground.
-- It opens no doors, so it cannot furnish a house with a door from outside. When the player is inside, it can.
+- It opens no gates, trapdoors or iron doors. What is behind one of these it only places when the player is there already.
 - It climbs no ladders, as `goto` does not either. What belongs into a room to which only a ladder leads is placed before the room is closed when it is in the same design. Afterwards it stays out, with the reason.
 - What is higher than the highest [pillar](#helper-blocks) needs something of the building to stand on, such as stairs.
 - A room in the ground that is too deep to jump into is built from its rim. What the player does not see from there is left with the reason, and the building above it is finished all the same: [make_path](make_path.md) leads down into it afterwards.
@@ -245,7 +246,6 @@ How long it takes, measured with a player who digs away helper blocks at once:
 - `NO_PATH`
   - The nearest place is beyond the border of the world.
   - The player does not stand on a floor, or is still in the air after 3 seconds.
-  - The player is in a doorway. `goto` leads out of it.
   - The player was pushed into water, and there is [no shore](goto.md#out-of-water).
 - `NOT_BUILT`
   - Not a single block could be placed; the reason says why.
@@ -320,7 +320,7 @@ On the same floor: what comes first, so that the player still gets at the rest, 
 - A door between two rooms without a way in, on top of a block 3 high: finished in one call. The door comes before the rooms are closed.
 - A gap in the roof of a hut for which a chest is lacking: a way over the roof stays open.
 - A cellar 5 deep with walls and a ceiling: finished, and no helper block is left in it. The player gets down to its floor over what is there of its walls, and the ceiling comes last.
-- A hall of 1,403 blocks behind a closed door, and 3,750 blocks beyond a gap: the reply says why, and no tick of the game takes longer than half a second.
+- A hall of 1,403 blocks behind a door that stays closed, and 3,750 blocks beyond a gap: the reply says why, and no tick of the game takes longer than half a second.
 
 ### BuildFurnishedGameTest
 
@@ -332,9 +332,9 @@ On the same floor.
 - A furnace whose front would face a wall, and three candles in one place: the errors with the next step.
 - Vines of the Nether, 3 high: finished, and the same call again has nothing to do.
 - Rails that lie from east to west and from north to south, with the player on the same side each time.
-- A house whose door is closed: from outside the error says that a door is in the way and names a place inside to which `goto` leads. From there the furniture is placed.
+- A house whose door is closed, with a torch on the outside of the door: the error says that a door stays closed and names a place inside, and `goto` to that place says which door it is and why. Without the torch, the furniture is placed from outside in one call, and the door is closed again.
 - Pressing B when the first piece of furniture of a house is there: the next call finishes it.
-- A house without its chest, because the player carries none: the door is left as well, with the reason, and what is missing is told. With the chest and the door it is finished.
+- A house without its chest, because the player carries none: all the rest is placed, also the door, and what is missing is told. With the chest it is finished, through the door.
 - A house with two storeys, stairs, windows, a door, a bed, a chest, a furnace, a crafting table, torches on walls and on the floor and a lantern under each ceiling, 222 blocks: finished in one call. The door is on the outer side of its place, and `goto` walks up the stairs.
 
 ### Not checked in the game

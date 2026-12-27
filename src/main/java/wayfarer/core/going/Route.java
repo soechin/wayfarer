@@ -46,7 +46,7 @@ public record Route(List<Pos> places, List<Passage> doors, Set<Integer> doorways
 	}
 
 	/** @param steps the route that was found in that world, without the start */
-	static Route of(Doors world, Pos start, List<Pos> steps) {
+	public static Route of(Doors world, Pos start, List<Pos> steps) {
 		List<Pos> places = Stream.concat(Stream.of(start), steps.stream()).toList();
 		List<Passage> doors = new ArrayList<>();
 		Set<Integer> doorways = new HashSet<>();

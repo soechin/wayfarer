@@ -68,6 +68,24 @@ class RouteSearchTest {
 	}
 
 	@Test
+	void whoWalksAroundForLongerOpensWhatAClickOpens() {
+		Door plate = DoorScene.iron(4, 0, new Pos(4, 1, -1));
+		Door torch = new Door(new Pos(2, 1, 0), "oak_door", DOOR.closed(), DOOR.open(), true, Set.of(), WITH_TORCH.holds());
+		Door stuck = DoorScene.door(-3, 0);
+		Door open = DoorScene.door(-5, 0);
+		DoorScene scene = DoorScene.of(DOOR).add(plate).add(torch).add(stuck).open(open);
+		search.shut(stuck, "a mob is in the way");
+		Doors doors = search.doors(scene.world, scene::closed);
+		assertEquals(Cell.doorway(0, 0), doors.cell(DOOR.pos()));
+		assertEquals(plate.closed(), doors.cell(plate.pos()), "one that a pressure plate opens");
+		assertEquals(torch.closed(), doors.cell(torch.pos()), "one with a torch on it");
+		assertEquals(stuck.closed(), doors.cell(stuck.pos()), "one that did not open");
+		assertEquals(open.open(), doors.cell(open.pos()), "one that is open already");
+		assertEquals(Cell.SOLID, doors.cell(new Pos(1, 1, 0)), "the wall");
+		assertEquals("ERR NO_PATH | no way; oak_door at -3,1,0 did not open: a mob is in the way | hint=look around", search.withReasons(NO_WAY).text(), "nothing else is told");
+	}
+
+	@Test
 	void withoutAWayTheNextStepIsToMakeOne() {
 		assertEquals("call make_path with the same target, which digs and places blocks", search.otherwise(Goal.at(END)));
 		assertEquals("call make_path with the same x and z and with the y where your feet are to be, which digs and places blocks",

@@ -36,7 +36,7 @@ final class Look {
 	 */
 	static final int AROUND = 2_000;
 
-	/** The blocks, for one who goes around doors, open or not, and does not think of the way back. */
+	/** The blocks, for one who does not think of the way back. Work that only digs goes around doors, open or not, and the other kind opens them. */
 	final Grid blocks;
 	/** The same for one who does. */
 	final Grid grid;
@@ -71,10 +71,6 @@ final class Look {
 	private List<WaysUp.Top> tops;
 	private Region region;
 	private Map<Pos, Double> level;
-
-	Look(LocalPlayer player, Plot plot, Helpers helpers) {
-		this(player, plot, helpers, Walking.around(player).withoutDoorways());
-	}
 
 	/** @param blocks as {@link #blocks} */
 	Look(LocalPlayer player, Plot plot, Helpers helpers, Grid blocks) {
@@ -288,7 +284,7 @@ final class Look {
 
 	/** Whether the block that goes there would close a way that is open now, or one that is to be left open for as long as there is something to do: a doorway. */
 	boolean closes(Pos block) {
-		return closing.computeIfAbsent(block, _ -> plot.isDoor(block) || WaysOut.parts(ground, plot.cells(block), this::isReached) || closesLastWay(block) || closesWayUp(block));
+		return closing.computeIfAbsent(block, _ -> plot.bars(block) || WaysOut.parts(ground, plot.cells(block), this::isReached) || closesLastWay(block) || closesWayUp(block));
 	}
 
 	/** Where the player gets to, also over a pillar that is not there yet. */
@@ -330,7 +326,7 @@ final class Look {
 
 	/** The same, but not for a way over what is only half built, such as the steps of a wall whose layers are not finished, because that one goes anyway. */
 	boolean closesForGood(Pos block) {
-		return closes(block) && forGood.computeIfAbsent(block, _ -> plot.isDoor(block) || closesLastWay(block)
+		return closes(block) && forGood.computeIfAbsent(block, _ -> plot.bars(block) || closesLastWay(block)
 			|| WaysOut.parts(ground, plot.cells(block), place -> isReached(place) && !plot.fills(place) && !plot.fills(place.up(1))));
 	}
 

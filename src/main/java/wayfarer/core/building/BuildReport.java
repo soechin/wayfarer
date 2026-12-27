@@ -16,8 +16,9 @@ import java.util.Objects;
  * @param left    the places that still need one
  * @param needs   what the whole design takes, see {@link Need#of}
  * @param helpers helper blocks that are still there
+ * @param open    where the doors are that the player has opened on the way and that are still open
  */
-public record BuildReport(int built, List<BlockLines.Block> left, List<Need> needs, List<BlockLines.Block> helpers) {
+public record BuildReport(int built, List<BlockLines.Block> left, List<Need> needs, List<BlockLines.Block> helpers, List<String> open) {
 	private static final String OUT = "to get out, open a fence gate or trapdoor of the building with switch_block, or take a block of it away with break_block";
 
 	/**
@@ -30,7 +31,7 @@ public record BuildReport(int built, List<BlockLines.Block> left, List<Need> nee
 	public ToolResult told(Stop stop, String pos, boolean closedIn) {
 		if (built == 0 && !left.isEmpty()) return nothing(stop, pos);
 		Kv first = Kv.of("OK").put("built", built).put("already_there", built == 0 ? all(needs) : null).put("left", left.isEmpty() ? null : left(needs))
-			.put("stopped", left.isEmpty() || stop == null ? null : stop.word()).put("pos", pos).put("closed_in", closedIn ? true : null).quote("hint", next(stop, closedIn));
+			.put("stopped", left.isEmpty() || stop == null ? null : stop.word()).put("pos", pos).put("left_open", open.isEmpty() ? null : String.join(";", open)).put("closed_in", closedIn ? true : null).quote("hint", next(stop, closedIn));
 		return ToolResult.ok(first + BlockLines.section("left", BlockLines.of(left)) + BlockLines.section("missing", missing(needs))
 			+ BlockLines.section("helper_blocks", BlockLines.of(helpers)));
 	}
@@ -67,12 +68,16 @@ public record BuildReport(int built, List<BlockLines.Block> left, List<Need> nee
 		String why = kept != null ? kept : stop == null ? "none of them was reached" : stop.reason();
 		String hint = noBlocks ? BuildRules.MISSING : hint(why);
 		return ToolResult.error(ErrorCode.NOT_BUILT, "no block was placed, and " + left(needs) + (left(needs) == 1 ? " is" : " are") + " left: " + why
-			+ (noBlocks ? "; missing: " + String.join(", ", missing(needs)) : "") + "; you are at " + pos + BlockLines.helpers(helpers), hint);
+			+ (noBlocks ? "; missing: " + String.join(", ", missing(needs)) : "") + "; you are at " + pos + BlockLines.helpers(helpers) + leftOpen(), hint);
 	}
 
 	/** The error with what was done before it. */
 	public ToolResult addTo(ToolResult error) {
-		return error.adding("; so far built=" + built + " left=" + left(needs) + BlockLines.helpers(helpers));
+		return error.adding("; so far built=" + built + " left=" + left(needs) + BlockLines.helpers(helpers) + leftOpen());
+	}
+
+	private String leftOpen() {
+		return open.isEmpty() ? "" : "; doors left open: " + String.join(", ", open);
 	}
 
 	/**
