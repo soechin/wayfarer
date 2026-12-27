@@ -56,6 +56,7 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 			laysLogsOnPosts(ctx, server, mcp);
 			leavesALogWithTooFew(ctx, server, mcp);
 			getsOverAnEaveOfSlabs(ctx, server, mcp);
+			towerInTheMiddleOfARoof(ctx, server, mcp);
 			buildsAHipRoof(ctx, server, mcp);
 			laysBeams(ctx, server, mcp);
 			buildsWhatHangsFromAbove(ctx, server, mcp);
@@ -213,6 +214,14 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 		fill(server, new BlockPos(-5, FEET, -5), new BlockPos(5, FEET + 4, 5), "stone");
 		carry(ctx, server, 0, List.of("oak_planks 2", "dirt 5"));
 		checkFinished(2, mcp.call(ctx, "build", blocks("oak_planks at=0,256..257,0")), "blocks on a roof with an eave of slabs");
+	}
+
+	/** Beside the tower there is only the roof, so the way up to it is at the edge of that, which is no part of the design. */
+	private static void towerInTheMiddleOfARoof(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -10);
+		fill(server, new BlockPos(-6, FEET, -6), new BlockPos(6, FEET + 4, 6), "stone");
+		carry(ctx, server, 0, List.of("oak_planks 27", "dirt 8"));
+		checkFinished(27, mcp.call(ctx, "build", blocks("oak_planks at=-1..1,256..258,-1..1")), "a tower in the middle of a roof");
 	}
 
 	/** On top of a house without a way up. Its rows touch only at their edges, so that the upper ones begin with helper blocks, which come out again before the roof is closed. */

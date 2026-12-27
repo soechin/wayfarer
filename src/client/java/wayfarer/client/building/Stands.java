@@ -60,6 +60,8 @@ final class Stands {
 	/** Where there was nothing to do in a stage, although it can seem so from elsewhere, until something is done. */
 	private final Set<Bare> bare = new HashSet<>();
 	private boolean upInVain;
+	/** Whether to look for ways up all around, until a block of the work has come or gone. */
+	private boolean farther;
 	private Predicate<Pos> comesLater = _ -> false;
 	/** What could not be done from where, although it seemed so. */
 	private final InVain inVain;
@@ -88,6 +90,14 @@ final class Stands {
 		inVain.changed(block);
 		notOverEdge.changed(block);
 		noWayUp.changed(block);
+		farther = false;
+	}
+
+	/** From now on looks for ways up all around, too; answers whether that is new. */
+	boolean lookFarther() {
+		if (farther) return false;
+		farther = true;
+		return true;
 	}
 
 	/** Forgets all that was in vain. */
@@ -195,7 +205,7 @@ final class Stands {
 	StandSearch search(Look look, Reachable tasks, Stage stage, May may, boolean arrived, int highest) {
 		if (tasks.touching().findAny().isEmpty() || !look.grid.standable(look.place)) return new StandSearch(List.of());
 		Vicinity near = near(tasks);
-		WaysUp up = box == null ? null : new WaysUp(look, box, near, helpers, this);
+		WaysUp up = box == null ? null : new WaysUp(look, box, near, helpers, this, false);
 		Map<Pos, Double> places = up == null ? look.region().ticks() : up.ticks();
 		List<Supplier<? extends StandSearch.Way>> ways = new ArrayList<>(choices(look, tasks, stage, may, places, highest, up));
 		if (helpers.hold(look.place)) return new StandSearch(ways);
@@ -206,7 +216,16 @@ final class Stands {
 			int higher = elsewhere.test(place) ? higher(look.blocks, tasks, stage, may, highest, place) : -1;
 			return arrived && higher >= 0 && !look.leavesWayOut(place) ? -1 : higher;
 		}));
+		if (farther && box != null && helpers.left().isEmpty()) ways.add(() -> new FarUp(farUp(look, tasks, stage, may, near)));
 		return new StandSearch(ways);
+	}
+
+	/** Looks for a pillar anywhere over which the player gets to where something can be done. */
+	private StandSearch farUp(Look look, Reachable tasks, Stage stage, May may, Vicinity near) {
+		WaysUp up = new WaysUp(look, box, near, helpers, this, true);
+		Map<Pos, Double> places = new LinkedHashMap<>(up.ticks());
+		places.keySet().removeIf(place -> up.to(place) == null);
+		return new StandSearch(choices(look, tasks, stage, may, places, 0, up));
 	}
 
 	/**
@@ -221,7 +240,7 @@ final class Stands {
 	/** The same only for the places on the building to which a player gets over the pillar on which they stand. */
 	StandSearch over(Look look, Reachable tasks, Stage stage, May may) {
 		if (box == null || tasks.touching().findAny().isEmpty()) return new StandSearch(List.of());
-		WaysUp up = new WaysUp(look, box, near(tasks), helpers, this);
+		WaysUp up = new WaysUp(look, box, near(tasks), helpers, this, false);
 		Map<Pos, Double> places = new LinkedHashMap<>(up.ticks());
 		places.keySet().removeIf(place -> up.to(place) == null || !up.to(place).foot().equals(helpers.foot(look.place)));
 		return new StandSearch(choices(look, tasks, stage, may, places, 0, up));
@@ -332,6 +351,19 @@ final class Stands {
 		@Override
 		public Stand found() {
 			return way == null ? null : new Stand(grid, way.isEmpty() ? look.place : way.getLast(), way, higher, null, false);
+		}
+	}
+
+	/** The same for one to which they get only over a pillar. */
+	private record FarUp(StandSearch search) implements StandSearch.Way {
+		@Override
+		public boolean goOn(BooleanSupplier hasTime) {
+			return search.goOn(hasTime);
+		}
+
+		@Override
+		public Stand found() {
+			return search.stand();
 		}
 	}
 

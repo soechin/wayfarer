@@ -554,6 +554,8 @@ final class BuildWork implements Action {
 		if (!tasks.all().isEmpty() && !helpers.left().isEmpty() && (moving.clear(look, isNeeded(tasks)) || moving.back(look))) return again();
 		// The last resort, because it takes a high pillar for a few blocks: what one gets at neither from the building nor from a small pillar.
 		if (!tasks.all().isEmpty() && helpers.goHigher()) return again();
+		// Around a large building, or on the roof beside a tower, there can be another way up. To look for it takes too long to do so each time.
+		if (!tasks.all().isEmpty() && helpers.left().isEmpty() && moving.lookFarther()) return again();
 		over = true;
 		return false;
 	}

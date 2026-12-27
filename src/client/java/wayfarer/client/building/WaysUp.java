@@ -13,9 +13,11 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -54,38 +56,48 @@ final class WaysUp {
 	 * @param box     what the building takes up
 	 * @param near    what is near something to do
 	 * @param stands  tells where no pillar is of use
+	 * @param farther whether to look all around the building, and for what else one gets onto it from, such as the roof on which a tower goes; that takes longer
 	 */
-	WaysUp(Look look, Box box, Vicinity near, Helpers helpers, Stands stands) {
+	WaysUp(Look look, Box box, Vicinity near, Helpers helpers, Stands stands, boolean farther) {
 		this.look = look;
 		int size = helpers.hold(look.place) ? helpers.pillar().size() : 0;
 		Pos foot = helpers.foot(look.place);
 		double each = helpers.each(foot);
 		Map<Pos, Double> all = new HashMap<>();
-		look.region().ticks().forEach((place, way) -> all.put(place, way + size * each));
+		(farther ? look.farAround() : look.region()).ticks().forEach((place, way) -> all.put(place, way + size * each));
 		int most = stands.isUpInVain() ? 0 : Math.min(helpers.wayUp(), size == 0 ? helpers.spare() : helpers.spare() + size);
 		int lowest = lowest(all.keySet());
-		List<WayUp> up = new ArrayList<>();
+		Predicate<Pos> isUp = to -> !all.containsKey(to) && look.grid.standable(to) && !look.grid.isDoorway(to);
+		Set<Pos> tops = new LinkedHashSet<>();
 		for (int x = box.x1() - 1; x <= box.x2() + 1; x++) {
 			for (int z = box.z1() - 1; z <= box.z2() + 1; z++) {
 				for (int y = box.y1(); y <= box.y2() + 1; y++) {
 					Pos to = new Pos(x, y, z);
-					if (all.containsKey(to) || !near.has(to) || !look.grid.standable(to) || look.grid.isDoorway(to)) continue;
-					for (Pos beside : to.beside()) {
-						Pos top = top(look.grid, to, beside);
-						for (int higher = 1; higher <= Math.min(most, top.y() - lowest); higher++) {
-							Pos from = top.down(higher);
-							Double way = all.get(from);
-							if (way == null) continue;
-							boolean here = size > 0 && from.equals(foot);
-							List<Pos> filled = IntStream.rangeClosed(0, higher + 2).mapToObj(from::up).filter(look::isFilled).toList();
-							if (!filled.stream().allMatch(stands::comesLater)) break;
-							if (here && higher < size || stands.isNoPillar(from) || stands.isNoWay(from.up(higher), to) || look.grid.cell(from.up(higher + 2)).kind() != Cell.Kind.OPEN) break;
-							if (here ? higher == size || helpers.fit(look.grid, look.place, higher - size) : helpers.fit(look.ground, from, higher)) {
-								up.add(new WayUp(from, higher, to, here ? (higher - size) * each : way + higher * each, !filled.isEmpty()));
-							}
-							break;
-						}
+					if (near.has(to) && isUp.test(to)) tops.add(to);
+				}
+			}
+		}
+		if (farther) {
+			for (Pos to : List.copyOf(tops)) {
+				if (around.values().stream().noneMatch(part -> part.has(to))) around(to).ticks().keySet().stream().filter(isUp).forEach(tops::add);
+			}
+		}
+		List<WayUp> up = new ArrayList<>();
+		for (Pos to : tops) {
+			for (Pos beside : to.beside()) {
+				Pos top = top(look.grid, to, beside);
+				for (int higher = 1; higher <= Math.min(most, top.y() - lowest); higher++) {
+					Pos from = top.down(higher);
+					Double way = all.get(from);
+					if (way == null) continue;
+					boolean here = size > 0 && from.equals(foot);
+					List<Pos> filled = IntStream.rangeClosed(0, higher + 2).mapToObj(from::up).filter(look::isFilled).toList();
+					if (!filled.stream().allMatch(stands::comesLater)) break;
+					if (here && higher < size || stands.isNoPillar(from) || stands.isNoWay(from.up(higher), to) || look.grid.cell(from.up(higher + 2)).kind() != Cell.Kind.OPEN) break;
+					if (here ? higher == size || helpers.fit(look.grid, look.place, higher - size) : helpers.fit(look.ground, from, higher)) {
+						up.add(new WayUp(from, higher, to, here ? (higher - size) * each : way + higher * each, !filled.isEmpty()));
 					}
+					break;
 				}
 			}
 		}

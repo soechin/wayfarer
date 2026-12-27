@@ -123,6 +123,13 @@ final class Moving {
 		hasChanged();
 	}
 
+	/** From now on also looks for ways up all around, until something is done; answers whether that is new. */
+	boolean lookFarther() {
+		if (!stands.lookFarther()) return false;
+		searches.clear();
+		return true;
+	}
+
 	/** Takes note of what the player goes there for. */
 	private void aim(Stands.Stand stand, Reachable tasks, Stands.May may) {
 		aim(stand.grid(), stand.place(), stand.higher(), tasks, may, stand.place());

@@ -7,6 +7,7 @@ import wayfarer.client.nav.Walking;
 import wayfarer.core.building.WaysOut;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Grid;
+import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Region;
 import wayfarer.core.observe.Box;
@@ -72,6 +73,7 @@ final class Look {
 	private Optional<Region> last;
 	private List<WaysUp.Top> tops;
 	private Region region;
+	private Region farAround;
 	private Map<Pos, Double> level;
 
 	/** @param blocks as {@link #blocks} */
@@ -133,6 +135,12 @@ final class Look {
 			}
 		}
 		return region;
+	}
+
+	/** Where a player who stands on no pillar gets to far around. That takes about as long as a tick, so it is for when there is nothing to do nearer. */
+	Region farAround() {
+		if (farAround == null) farAround = Region.around(ground.andBack(), foot, PathFinder.MAX_VISITED);
+		return farAround;
 	}
 
 	/** Where they get to without going up or down over a pillar, each with how long the way there takes. */
