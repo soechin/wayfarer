@@ -43,13 +43,35 @@ public final class Hold {
 		return begins;
 	}
 
+	/**
+	 * Whether a block can come to a place before all those that wait for it, because a row of others leads there from what stands already. Otherwise nobody
+	 * waits for it, or none of them would ever come, such as the lamp under a ceiling and the part of the ceiling around the block that holds it.
+	 *
+	 * @param holders the places of what can hold it
+	 * @param solid   whether there is a block to place others against
+	 * @param comes   whether a block is still to come to that place
+	 * @param waits   whether that one waits for the block
+	 */
+	public static boolean comesFirst(Pos place, Collection<Pos> holders, Predicate<Pos> solid, Predicate<Pos> comes, Predicate<Pos> waits) {
+		Set<Pos> seen = new HashSet<>(holders);
+		seen.add(place);
+		Deque<Pos> row = new ArrayDeque<>(holders);
+		while (!row.isEmpty()) {
+			Pos holder = row.remove();
+			if (solid.test(holder)) return true;
+			if (!comes.test(holder) || waits.test(holder)) continue;
+			for (Pos next : around(holder)) if (seen.add(next)) row.add(next);
+		}
+		return false;
+	}
+
 	/** Whether there is a block beside that place, above it or below it. */
 	public static boolean touches(Pos place, Predicate<Pos> solid) {
 		return around(place).stream().anyMatch(solid);
 	}
 
 	/** The places on its six sides. */
-	static List<Pos> around(Pos place) {
+	public static List<Pos> around(Pos place) {
 		return List.of(place.offset(0, -1, 0), place.offset(0, 0, -1), place.offset(0, 0, 1), place.offset(-1, 0, 0), place.offset(1, 0, 0), place.offset(0, 1, 0));
 	}
 }

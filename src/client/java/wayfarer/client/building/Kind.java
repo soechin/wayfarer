@@ -73,6 +73,11 @@ final class Kind {
 		});
 	}
 
+	/** The ways in which the block can stand that the design wants. */
+	Stream<BlockState> ways() {
+		return Materials.blocks(wanted.id()).flatMap(block -> block.getStateDefinition().getPossibleStates().stream()).filter(this::isThere);
+	}
+
 	/** Whether that is the first one of two slabs that the design wants in one place. */
 	boolean isBegun(BlockState state) {
 		return isDouble() && state.is(block) && !isThere(state);

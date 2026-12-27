@@ -1289,6 +1289,8 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `aRowBeginsWhereItIsHeld` | 一整排裡哪一塊要先放，不管順序 |
 | `eachBelongsToTheNearestBeginning` | 兩頭都有東西可靠的一排 |
 | `whatIsPartedFromThemFloats` | 中間隔著空格的沒有起點，連在它上面的也一樣 |
+| `nobodyWaitsForALampThatNeedsThemFirst` | 整片天花板都在等燈時，燈不會比天花板先放；有別的方塊一路接到掛燈的那塊時就可以 |
+| `theRowDoesNotLeadOverTheBlockItself` | 方塊不能當作自己要靠的那塊的支撐 |
 
 ### InVainTest
 

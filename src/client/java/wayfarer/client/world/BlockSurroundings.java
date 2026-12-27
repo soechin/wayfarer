@@ -96,6 +96,11 @@ public final class BlockSurroundings {
 		return new LevelWith(after.level(), left);
 	}
 
+	/** Whether {@code placed} would hold at {@code pos} if these blocks were there. */
+	public static boolean holds(Level level, Map<BlockPos, BlockState> there, BlockPos pos, BlockState placed) {
+		return placed.canSurvive(new LevelWith(level, there), pos);
+	}
+
 	/** Whether {@link BreakRules} let {@code break_block} break the block. An answer that tells the AI to break it has to ask this first. */
 	public static boolean mayBreak(LocalPlayer player, BlockPos pos) {
 		return mayBreak(player, pos, false);

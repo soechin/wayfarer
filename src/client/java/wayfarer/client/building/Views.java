@@ -241,7 +241,8 @@ final class Views {
 		Grid blocks = world(when);
 		if (helpers.has(place)) return search(blocks, from, place, outside(place), null, block, 0, when, may);
 		Turning turn = turns.computeIfAbsent(place, site::turning);
-		return search(blocks, from, place, around(place, block, when).stream().filter(side -> turn == null || turn.canCome(side)).toList(), turn, block, highest, when, may);
+		View view = search(blocks, from, place, around(place, block, when).stream().filter(side -> turn == null || turn.canCome(side)).toList(), turn, block, highest, when, may);
+		return view != null || when == When.NOW ? view : search(blocks, from, place, site.holding(place), null, block, highest, when, may);
 	}
 
 	/** The sides of what is in that place itself. */

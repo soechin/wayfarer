@@ -48,8 +48,9 @@ public class BuildFurnishedGameTest implements FabricClientGameTest {
 		red_bed[facing=north] at=2,255,1
 		wall_torch[facing=east] at=-2,253,0
 		wall_torch[facing=south] at=2,256,-2
-		torch at=-2,252,1;-2,255,1""";
-	private static final int HOUSE_BLOCKS = 220;
+		torch at=-2,252,1;-2,255,1
+		lantern[hanging=true] at=1,253,1;-2,256,-1""";
+	private static final int HOUSE_BLOCKS = 222;
 	/** A room of three by three, with its door in the south. */
 	private static final String HUT = "oak_planks at=-2..2,251..254,-2..2\nopen at=-1..1,251..253,-1..1\noak_door[facing=north] at=0,251,2";
 	private static final int HUT_BLOCKS = 72;
@@ -249,7 +250,7 @@ public class BuildFurnishedGameTest implements FabricClientGameTest {
 		build(ctx, server, 0, 6);
 		digAtOnce(ctx, server);
 		carry(ctx, server, 0, List.of("cobblestone 58", "oak_planks 64", "oak_planks 64", "oak_planks 16", "glass 6", "oak_stairs 3", "oak_door 1", "chest 1", "furnace 1",
-			"crafting_table 1", "red_bed 1", "torch 4", "dirt 8"));
+			"crafting_table 1", "red_bed 1", "torch 4", "lantern 2", "dirt 8"));
 		checkFinished(HOUSE_BLOCKS, mcp.call(ctx, "build", blocks(HOUSE)), "a house with two storeys");
 		checkThere(server, "a house with two storeys", HOUSE);
 		// Whoever walks in from outside looks to the north, and the door is on their side of its place.

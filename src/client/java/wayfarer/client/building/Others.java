@@ -1,6 +1,6 @@
 package wayfarer.client.building;
 
-import net.minecraft.core.Direction;
+import wayfarer.core.building.Hold;
 import wayfarer.core.building.Part;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Region;
@@ -11,7 +11,6 @@ import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Stream;
 
 /**
  * The places that still need a block, or have a helper block that is to be taken away, and whether the player still gets at them when another one is placed.
@@ -42,6 +41,8 @@ final class Others {
 	private final Set<Pos> now;
 	private final Set<Pos> lacking;
 	private final Map<Pos, Cut> hidden = new HashMap<>();
+	/** Whether each block can come before those that wait for it, as far as that was asked. */
+	private final Map<Pos, Boolean> first = new HashMap<>();
 	private final Map<Pos, Map<Region, Cut>> parted = new HashMap<>();
 
 	/**
@@ -64,7 +65,7 @@ final class Others {
 	Cut hiddenBy(Pos block) {
 		return hidden.computeIfAbsent(block, _ -> {
 			Cut cut = worst(block, look.region());
-			return cut == Cut.NOTHING && Part.waits(block, site.box().y1(), this::stands, below -> isMissing(below, block), views::comes) ? Cut.EARLY : cut;
+			return cut == Cut.NOTHING && Part.waits(block, site.box().y1(), this::stands, this::isMissing, views::comes) ? Cut.EARLY : cut;
 		});
 	}
 
@@ -72,10 +73,10 @@ final class Others {
 		return site.isSolid(place) || places.contains(place) && !site.isDoor(place);
 	}
 
-	/** Whether a block is still to come to {@code below}, and does not hang from {@code block} alone. */
-	private boolean isMissing(Pos below, Pos block) {
-		return now.contains(below) && !site.isDoor(below) && Stream.of(Direction.values())
-			.map(way -> below.offset(way.getStepX(), way.getStepY(), way.getStepZ())).anyMatch(beside -> !beside.equals(block) && stands(beside));
+	/** Whether a block is still to come to {@code below}, and can come before those that wait for it. */
+	private boolean isMissing(Pos below) {
+		return now.contains(below) && !site.isDoor(below) && first.computeIfAbsent(below, _ -> Hold.comesFirst(below, site.against(below), site::isSolid, this::stands,
+			above -> Part.waits(above, site.box().y1(), this::stands, below::equals, _ -> true)));
 	}
 
 	/**

@@ -105,7 +105,7 @@ final class Materials {
 	}
 
 	/** The blocks that the item can become, such as a torch on the floor and one on a wall, the one with that id first. */
-	private static Stream<Block> blocks(String id) {
+	static Stream<Block> blocks(String id) {
 		Item item = placedAs(id);
 		Block named = named(id);
 		return Stream.concat(Stream.of(named == null ? ((BlockItem) item).getBlock() : named),

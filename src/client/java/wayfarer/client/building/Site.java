@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CarvedPumpkinBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
@@ -19,6 +20,7 @@ import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.LevelGrid;
 import wayfarer.core.building.Blueprint;
 import wayfarer.core.building.Clicks;
+import wayfarer.core.building.Hold;
 import wayfarer.core.building.Need;
 import wayfarer.core.building.Unfinished;
 import wayfarer.core.nav.Cell;
@@ -62,6 +64,10 @@ final class Site extends Plot {
 	private final Box box;
 	private final Map<WantedBlock, Kind> kinds = new HashMap<>();
 	private final Map<Pos, Around> around = new HashMap<>();
+	/** What of the design holds each block that holds only on certain others, as far as that was asked before. */
+	private final Map<Pos, List<Pos>> holders = new HashMap<>();
+	/** All blocks of the design in their places. */
+	private final Map<BlockPos, BlockState> placed;
 	private final LevelGrid grid;
 	/** Which sides a block fills, as far as that was asked before. */
 	private final Map<BlockState, Set<Pos>> shut = new IdentityHashMap<>();
@@ -73,6 +79,7 @@ final class Site extends Plot {
 		this.design = design;
 		box = design.box();
 		this.grid = grid;
+		placed = design.blocks().keySet().stream().collect(Collectors.toMap(BlockSurroundings::at, place -> kind(place).placed));
 		shell = design.blocks().keySet().stream().filter(place -> !isDoor(place) && !kind(place).furnishes).collect(Collectors.toSet());
 	}
 
@@ -231,6 +238,34 @@ final class Site extends Plot {
 	boolean isHeldWithout(Pos place, Predicate<Pos> others) {
 		Turning turning = turning(place);
 		return sides(place).anyMatch(side -> !others.test(side.block()) && (turning == null || turning.canCome(side)));
+	}
+
+	/**
+	 * The sides on which the player will click to place the block when what is to hold it is there, such as the underside of a ceiling for a lamp: only for a
+	 * block that holds on certain others alone, and only those of blocks that are still to come. Vanilla cannot be asked for a click on a block that is not there.
+	 */
+	List<Clicks.Side> holding(Pos place) {
+		return holders(place).stream().filter(holder -> !isSolid(holder))
+			.map(holder -> new Clicks.Side(holder, new Pos(place.x() - holder.x(), place.y() - holder.y(), place.z() - holder.z()))).toList();
+	}
+
+	/** The blocks of the design without which that one would not hold in the finished building. */
+	private List<Pos> holders(Pos place) {
+		return holders.computeIfAbsent(place, _ -> {
+			if (!isWanted(place) || !kind(place).held) return List.of();
+			BlockPos at = BlockSurroundings.at(place);
+			List<BlockState> ways = kind(place).ways().filter(way -> BlockSurroundings.holds(player.level(), placed, at, way)).toList();
+			return Hold.around(place).stream().filter(this::isWanted).filter(holder -> {
+				Map<BlockPos, BlockState> without = new HashMap<>(placed);
+				without.put(BlockSurroundings.at(holder), Blocks.AIR.defaultBlockState());
+				return ways.stream().anyMatch(way -> !BlockSurroundings.holds(player.level(), without, at, way));
+			}).toList();
+		});
+	}
+
+	/** Against what the block can be placed: all around it, but for one that holds only on certain others and has none of them yet. */
+	List<Pos> against(Pos place) {
+		return holders(place).isEmpty() || canCome(place) ? Hold.around(place) : holders(place);
 	}
 
 	private Stream<Clicks.Side> sides(Pos place) {

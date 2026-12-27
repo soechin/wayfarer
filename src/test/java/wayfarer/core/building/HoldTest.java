@@ -6,6 +6,7 @@ import wayfarer.core.nav.Pos;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -46,5 +47,24 @@ class HoldTest {
 	void whatIsPartedFromThemFloats() {
 		Pos apart = PLACE.up(3);
 		assertEquals(Set.of(PLACE, PLACE.up(1)), Hold.begins(List.of(PLACE, PLACE.up(1), apart, apart.up(1)), PLACE.down(1)::equals).keySet());
+	}
+
+	/** The lamp hangs from the middle of nine blocks that are still to come, and all of them wait for it. */
+	@Test
+	void nobodyWaitsForALampThatNeedsThemFirst() {
+		Pos ceiling = PLACE.up(1);
+		Predicate<Pos> comes = pos -> pos.y() == ceiling.y() && Math.abs(pos.x() - ceiling.x()) <= 2 && Math.abs(pos.z() - ceiling.z()) <= 2;
+		Predicate<Pos> near = pos -> pos.y() == ceiling.y() && Math.abs(pos.x() - ceiling.x()) <= 1 && Math.abs(pos.z() - ceiling.z()) <= 1;
+		Predicate<Pos> wall = pos -> pos.x() == ceiling.x() + 3;
+		assertFalse(Hold.comesFirst(PLACE, List.of(ceiling), wall, comes, near));
+		assertTrue(Hold.comesFirst(PLACE, List.of(ceiling), wall, comes, _ -> false), "a row of the ceiling leads to it");
+		assertTrue(Hold.comesFirst(PLACE, List.of(ceiling), ceiling::equals, comes, near), "what holds it is there");
+		assertFalse(Hold.comesFirst(PLACE, List.of(ceiling), wall, ceiling::equals, _ -> false), "nothing leads to what holds it");
+	}
+
+	@Test
+	void theRowDoesNotLeadOverTheBlockItself() {
+		Pos holder = PLACE.up(1), floor = PLACE.down(1);
+		assertFalse(Hold.comesFirst(PLACE, List.of(holder), floor::equals, Set.of(PLACE, holder)::contains, _ -> false));
 	}
 }

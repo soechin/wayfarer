@@ -1289,6 +1289,8 @@ Which blocks of a building have something to be placed against.
 | `aRowBeginsWhereItIsHeld` | Which of a row has to come first, whatever their order |
 | `eachBelongsToTheNearestBeginning` | A row that is held at both ends |
 | `whatIsPartedFromThemFloats` | What a gap parts from them has no beginning, together with what hangs on it |
+| `nobodyWaitsForALampThatNeedsThemFirst` | A lamp does not come before the ceiling whose blocks all wait for it, and does when a row of others leads to what holds it |
+| `theRowDoesNotLeadOverTheBlockItself` | The block cannot hold what is to hold it |
 
 ### InVainTest
 
