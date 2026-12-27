@@ -3,6 +3,7 @@ package wayfarer.core.building;
 import org.junit.jupiter.api.Test;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Grid;
+import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Region;
 import wayfarer.core.nav.TestGrid;
@@ -23,13 +24,18 @@ class WaysOutTest {
 
 	/** A floor with a wall across it that has one gap, two blocks high. */
 	private static TestGrid wallWithAGap() {
-		TestGrid grid = TestGrid.flat(-SIDE, SIDE, 0);
-		for (int x = -SIDE; x <= SIDE; x++) grid.column(x, x == 0 ? 3 : 1, 0, x == 0 ? 1 : 3);
+		return wallWithAGap(SIDE);
+	}
+
+	/** @param side how far it goes to each side of the gap */
+	private static TestGrid wallWithAGap(int side) {
+		TestGrid grid = TestGrid.flat(-side, side, 0);
+		for (int x = -side; x <= side; x++) grid.column(x, x == 0 ? 3 : 1, 0, x == 0 ? 1 : 3);
 		return grid;
 	}
 
 	private static Region region(Grid grid, Pos from) {
-		return Region.around(grid.andBack(), from, WaysOut.AROUND);
+		return Region.around(grid.andBack(), from, PathFinder.MAX_VISITED);
 	}
 
 	private static boolean parts(Grid grid, Pos block) {
@@ -50,6 +56,13 @@ class WaysOutTest {
 	void aBlockThatOneCanWalkAroundPartsNothing() {
 		assertFalse(parts(TestGrid.flat(-SIDE, SIDE, 0), GAP));
 		assertFalse(parts(wallWithAGap().set(3, 1, 0, Cell.OPEN).set(3, 2, 0, Cell.OPEN), GAP), "there is another gap");
+	}
+
+	@Test
+	void theWayAroundCanBeAsLongAsALargeBuildingIsWide() {
+		int far = 40;
+		assertTrue(parts(wallWithAGap(far), GAP), "there is no other gap");
+		assertFalse(parts(wallWithAGap(far).set(far, 1, 0, Cell.OPEN).set(far, 2, 0, Cell.OPEN), GAP), "there is one at its end");
 	}
 
 	@Test

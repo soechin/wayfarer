@@ -9,6 +9,7 @@ import wayfarer.core.nav.Region;
 import wayfarer.core.observe.Box;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -140,30 +141,27 @@ final class WaysUp {
 	 * The parts of a building to which a player gets over such a pillar.
 	 *
 	 * @param grid    the world with the building in it
+	 * @param floors  the places at the building where there can be something to stand on
 	 * @param reached where they get to without a pillar
 	 * @param highest how many blocks a pillar has at most
 	 * @param all     whether to look for all of the pillars
 	 */
-	static List<Top> tops(Grid grid, Set<Pos> reached, Box box, int highest, boolean all) {
+	static List<Top> tops(Grid grid, Collection<Pos> floors, Set<Pos> reached, int highest, boolean all) {
 		List<Top> tops = new ArrayList<>();
 		int lowest = lowest(reached);
-		for (int x = box.x1() - 1; x <= box.x2() + 1; x++) {
-			for (int z = box.z1() - 1; z <= box.z2() + 1; z++) {
-				for (int y = box.y1(); y <= box.y2() + 1; y++) {
-					Pos to = new Pos(x, y, z);
-					Top known = tops.stream().filter(top -> top.places().contains(to)).findFirst().orElse(null);
-					if (known != null && !all || reached.contains(to) || !grid.standable(to) || grid.isDoorway(to)) continue;
-					List<Set<Pos>> ways = to.beside().stream().map(beside -> top(grid, to, beside)).flatMap(top -> IntStream.rangeClosed(1, Math.min(highest, top.y() - lowest))
-						.filter(higher -> reached.contains(top.down(higher))).mapToObj(higher -> IntStream.range(0, higher + ROOM).mapToObj(top.down(higher)::up).collect(Collectors.toSet())))
-						.filter(way -> way.stream().allMatch(at -> grid.cell(at).kind() == Cell.Kind.OPEN)).toList();
-					if (ways.isEmpty()) continue;
-					if (known == null) {
-						known = new Top(Region.around(grid, to, Look.AROUND).ticks().keySet().stream().filter(place -> !reached.contains(place)).collect(Collectors.toSet()), new ArrayList<>());
-						tops.add(known);
-					}
-					known.ways().addAll(ways);
-				}
+		for (Pos to : floors) {
+			if (reached.contains(to)) continue;
+			Top known = tops.stream().filter(top -> top.places().contains(to)).findFirst().orElse(null);
+			if (known != null && !all || !grid.standable(to) || grid.isDoorway(to)) continue;
+			List<Set<Pos>> ways = to.beside().stream().map(beside -> top(grid, to, beside)).flatMap(top -> IntStream.rangeClosed(1, Math.min(highest, top.y() - lowest))
+				.filter(higher -> reached.contains(top.down(higher))).mapToObj(higher -> IntStream.range(0, higher + ROOM).mapToObj(top.down(higher)::up).collect(Collectors.toSet())))
+				.filter(way -> way.stream().allMatch(at -> grid.cell(at).kind() == Cell.Kind.OPEN)).toList();
+			if (ways.isEmpty()) continue;
+			if (known == null) {
+				known = new Top(Region.around(grid, to, Look.AROUND).ticks().keySet().stream().filter(place -> !reached.contains(place)).collect(Collectors.toSet()), new ArrayList<>());
+				tops.add(known);
 			}
+			known.ways().addAll(ways);
 		}
 		return tops;
 	}
@@ -178,8 +176,8 @@ final class WaysUp {
 	}
 
 	/** The places in them. */
-	static Set<Pos> onTop(Grid grid, Set<Pos> reached, Box box, int highest) {
-		return tops(grid, reached, box, highest, false).stream().flatMap(top -> top.places().stream()).collect(Collectors.toSet());
+	static Set<Pos> onTop(Grid grid, Collection<Pos> floors, Set<Pos> reached, int highest) {
+		return tops(grid, floors, reached, highest, false).stream().flatMap(top -> top.places().stream()).collect(Collectors.toSet());
 	}
 
 	/** How long it takes to get to each place, the soonest first. */

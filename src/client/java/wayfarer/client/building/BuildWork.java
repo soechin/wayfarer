@@ -143,8 +143,10 @@ final class BuildWork implements Action {
 	/** Where the player still gets to when the building is finished, or null when that is to be looked at anew. */
 	private Set<Pos> lasting;
 	private Turns turns;
-	/** What the building means for walking when it is finished, or null when that is to be looked at anew. */
-	private Map<Pos, Cell> finished;
+	/** What the building means for walking when it is finished. */
+	private final Map<Pos, Cell> finished;
+	/** The areas of the world by then, as far as they are known. Nothing that is placed of the building changes them, but a helper block does. */
+	private Areas whenFinished = new Areas();
 	private final Views.Found views = new Views.Found();
 	/** The places that get the same block next. */
 	private List<Pos> next = List.of();
@@ -190,6 +192,7 @@ final class BuildWork implements Action {
 		this.player = player;
 		this.site = site;
 		this.remember = remember;
+		finished = site.finished();
 		helpers = new Helpers(player, site);
 		helpers.takeOver(before);
 		stands = new Stands(player, helpers, true, site.box());
@@ -270,10 +273,8 @@ final class BuildWork implements Action {
 		if (moving.comesDown()) return null;
 		widest = Math.max(widest, look.wide());
 		int higher = helpers.growth() + helpers.pillar().size();
-		if (finished == null) finished = site.finished();
-		int near = (int) Math.ceil(player.blockInteractionRange());
-		if (lasting == null) lasting = look.lasting(finished, near);
-		if (turns == null) turns = new Turns(finished, site::isSolid, near);
+		if (lasting == null) lasting = look.lasting(finished, whenFinished);
+		if (turns == null) turns = new Turns(finished, site::isSolid);
 		Set<Pos> heldUp = places.stream().filter(place -> !progress.isDue(place) || !attempts.isOpen(place)).flatMap(place -> site.places(place).stream()).collect(Collectors.toSet());
 		Views from = new Views(player, site, helpers, look.ground, look.finished(finished), look.region().ticks().keySet(), lasting,
 			turns.look(look, heldUp), higher, views);
@@ -458,7 +459,7 @@ final class BuildWork implements Action {
 	private void worked(Pos block) {
 		moving.worked(block);
 		lasting = null;
-		finished = null;
+		if (block == null) whenFinished = new Areas();
 		parts = null;
 		changed = true;
 		helpless.clear();

@@ -231,6 +231,7 @@ How long it takes, measured with a player who digs away helper blocks at once:
 - When time runs out, or something ends the call, some blocks can be up to 5 layers above others that are missing.
 - When something ends the call at once, helper blocks stay. They are remembered with the unfinished building, and the next call that goes on with it, or with a changed design in the same place, takes them away. A pillar over which the player gets down from where they are goes last, under their feet. When the building is no longer remembered, [break_block](break_block.md) does.
 - `closed_in` goes by how far the player can walk with `goto`, up to 2,000 places. So on top of a tower it is `true` for a player whom the fall would hurt, and left out in creative mode. On an island hardly larger than the building it is `true` in the open, too. A player who swims is never closed in.
+- Which block closes a way goes by the whole building, however large it is, and by up to 5 blocks around it. Where the only way around leads farther away, such as along a cliff, there is none for `build`: it places the block that closes the near one later than others.
 - What somebody takes away while it is out of sight is noticed only when the player is near it again and calls it with the same design.
 - It does not watch out for mobs. Blocks that would become a golem are left out, but not those that would become a wither.
 - What lava washes away at the very end of a call is not noticed, because lava flows slowly. Another call with the same design places it again.

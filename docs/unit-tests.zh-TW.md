@@ -1465,6 +1465,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 |---|---|
 | `aBlockInTheOnlyGapPartsTheTwoSides` | 放在腳的高度或頭的高度都會隔開兩邊 |
 | `aBlockThatOneCanWalkAroundPartsNothing` | 空地上，或還有另一個缺口時，不會隔開 |
+| `theWayAroundCanBeAsLongAsALargeBuildingIsWide` | 牆的遠端有缺口就算繞得過去，不管離多遠 |
 | `aBlockPartsNothingThatWasNotOneBefore` | 玩家本來就只到得了其中一邊，或兩邊都到不了 |
 | `ofABlockInTwoPlacesBothAreInTheWay` | 門和床的任何一半都會擋住通路 |
 | `aStepThatIsDugPartsWhatIsAboveItFromWhatIsBelow` | 挖掉通往岩石的最後一階，上下就會隔開；還有另一階、只是挖出一格凹洞，或根本沒有岩石時不會 |
@@ -1683,7 +1684,6 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `oneThatCannotBeReadHasALineThatSaysSo` | 寫 `unreadable=true`，要繼續會被拒絕並說原因 |
 | `aBuildingIsStillRememberedWhenBlocksOfItWereTakenDown` | `tear_down` 的回傳會多一行，並寫出下一步；拆的是旁邊的方塊、在別的維度，或結果是錯誤時，就沒有那一行 |
 
-### KeptTest
 ### LastSeenTest
 
 設計裡每一格最後一次看到時有什麼。
@@ -1694,6 +1694,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `whatWasNeverSeenIsUnknown` | 看過別的格子也一樣 |
 | `otherPlacesThanThoseOfTheDesignAreForgotten` | 設計裡的格子留著 |
 
+### KeptTest
 
 回傳內容最後怎麼說。
 

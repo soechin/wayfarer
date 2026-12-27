@@ -32,8 +32,9 @@ import java.util.stream.Stream;
 /** The world around the player in one tick, and where they get to in it. Client thread only. */
 final class Look {
 	/**
-	 * Design choice: how many places to look at for one to stand, the nearest ones. On flat ground these are about 30 blocks to each side. Estimated from
-	 * the time that {@link wayfarer.core.nav.PathFinder#MAX_VISITED} takes, this is a tenth of a tick. Cost: for a place farther away there is another search.
+	 * Design choice: how many places to look at for one to stand, the nearest ones, besides all of those at the building. On flat ground these are about 30
+	 * blocks to each side. Estimated from the time that {@link wayfarer.core.nav.PathFinder#MAX_VISITED} takes, this is a tenth of a tick. Cost: for a place
+	 * farther away there is another search.
 	 */
 	static final int AROUND = 2_000;
 
@@ -53,6 +54,8 @@ final class Look {
 	private final Pos top;
 	/** The blocks of the pillar on which the player stands, and of those that they have left. */
 	private final Set<Pos> pillars;
+	/** What the building takes up, and the places from which the player does something there. */
+	private final Box around;
 	/** The world without the pillar on which the player stands, but with those that they have left. */
 	private final Grid standing;
 	private Map<Pos, WayBack> backs;
@@ -72,6 +75,7 @@ final class Look {
 	/** Where they get to from the ground when they get away only without getting back; empty when that is not so, and null as long as nobody has asked. */
 	private Optional<Region> last;
 	private List<WaysUp.Top> tops;
+	private Set<Pos> floors;
 	private Region region;
 	private Region farAround;
 	private Map<Pos, Double> level;
@@ -79,6 +83,9 @@ final class Look {
 	/** @param blocks as {@link #blocks} */
 	Look(LocalPlayer player, Plot plot, Helpers helpers, Grid blocks) {
 		this.plot = plot;
+		int reach = (int) Math.ceil(player.blockInteractionRange());
+		Box box = plot.box();
+		around = new Box(box.x1() - reach, box.y1(), box.z1() - reach, box.x2() + reach, box.y2(), box.z2() + reach);
 		this.blocks = blocks.remembered();
 		grid = this.blocks.andBack();
 		place = Walking.place(player, grid);
@@ -106,10 +113,28 @@ final class Look {
 		return !pillars.contains(block) && plot.isSolid(block);
 	}
 
+	/**
+	 * Where a player gets to from there and back: to the nearest places, and to all of those at the building, however large it is. Otherwise what they may do
+	 * there would be something else from far away than from right beside it, and they would walk to and fro for nothing.
+	 */
+	private Region around(Grid world, Pos from) {
+		Region nearest = Region.around(world.andBack(), from, AROUND);
+		if (nearest.whole()) return nearest;
+		Pos first = nearest.ticks().keySet().stream().filter(this::isNear).findFirst().orElse(null);
+		if (first == null) return nearest;
+		double before = nearest.ticks().get(first);
+		Map<Pos, Double> all = new HashMap<>(nearest.ticks());
+		Region.around(near(world).andBack(), first, Integer.MAX_VALUE).ticks().forEach((place, way) -> all.merge(place, before + way, Math::min));
+		Map<Pos, Double> sorted = new LinkedHashMap<>();
+		all.entrySet().stream().sorted(Map.Entry.comparingByValue()).forEach(way -> sorted.put(way.getKey(), way.getValue()));
+		// Whoever gets nowhere but to the building gets to none that is missing here.
+		return new Region(sorted, sorted.keySet().stream().allMatch(plot::isWithin));
+	}
+
 	/** Where the player gets to once they are down from the pillar, also over those that they have left before. */
 	Region region() {
 		if (region == null) {
-			region = Region.around(ground.andBack(), foot, AROUND);
+			region = around(ground, foot);
 			levels = new LinkedHashMap<>();
 			levels.put(foot, region);
 			List<List<Pos>> left = helpers.left();
@@ -120,7 +145,7 @@ final class Look {
 				for (List<Pos> pillar : left.reversed()) {
 					ticks += pillar.size() * helpers.each(pillar.getFirst());
 					double before = ticks;
-					Region below = Region.around(ground.andBack(), pillar.getFirst(), AROUND);
+					Region below = around(ground, pillar.getFirst());
 					levels.put(pillar.getFirst(), below);
 					below.ticks().forEach((place, way) -> all.putIfAbsent(place, before + way));
 					whole &= below.whole();
@@ -152,7 +177,7 @@ final class Look {
 			} else if (helpers.left().isEmpty()) {
 				level = region.ticks();
 			} else {
-				level = new LinkedHashMap<>(Region.around(standing.andBack(), place, AROUND).ticks());
+				level = new LinkedHashMap<>(around(standing, place).ticks());
 				// On the pillar itself, the player is on the way down.
 				level.remove(top);
 			}
@@ -162,7 +187,7 @@ final class Look {
 
 	/** Where they get to from the ground, without any pillar. */
 	private Region lowest() {
-		if (lowest == null) lowest = base.equals(foot) && helpers.left().isEmpty() ? region() : Region.around(ground.andBack(), base, AROUND);
+		if (lowest == null) lowest = base.equals(foot) && helpers.left().isEmpty() ? region() : around(ground, base);
 		return lowest;
 	}
 
@@ -174,7 +199,7 @@ final class Look {
 	/** Where the player gets to from the top of the pillar on which they stand, and not without it, each with how long the way there takes. */
 	Map<Pos, Double> up() {
 		if (up == null) {
-			Map<Pos, Double> all = new LinkedHashMap<>(Region.around(grid, place, AROUND).ticks());
+			Map<Pos, Double> all = new LinkedHashMap<>(around(blocks, place).ticks());
 			all.keySet().removeIf(to -> levels.values().stream().anyMatch(level -> level.has(to)) || to.equals(place));
 			up = new Region(all, true);
 		}
@@ -201,7 +226,7 @@ final class Look {
 
 	/** The way back from the building to {@code to}, which is where a pillar that is not there yet would lead to. */
 	WayBack wayBack(Pos to, Predicate<Pos> reached) {
-		return new WayBack(blocks, to, plot, reached);
+		return new WayBack(near(blocks), to, plot, reached);
 	}
 
 	/** Whether that is the place on top of the last pillar that the player has left, from which they only come down. */
@@ -240,39 +265,58 @@ final class Look {
 	 * a wall, so that they do not get back.
 	 *
 	 * @param finished what the work means for walking by then
-	 * @param near     how far from the building a place can be at the most
+	 * @param areas    those of that world, as far as they are known
 	 */
-	Set<Pos> lasting(Map<Pos, Cell> finished, int near) {
-		Grid around = near(finished(finished), near);
+	Set<Pos> lasting(Map<Pos, Cell> finished, Areas areas) {
+		Grid then = near(finished(finished)).andBack();
 		Pos outside = Stream.<Supplier<Region>>of(this::region, () -> Region.around(ground, base, AROUND)).flatMap(from -> from.get().ticks().keySet().stream())
-			.filter(place -> !plot.isWithin(place) && around.standable(place)).findFirst().orElse(null);
-		return goingOn(around, outside == null ? region().ticks().keySet() : List.of(outside));
+			.filter(place -> !plot.isWithin(place) && then.standable(place)).findFirst().orElse(null);
+		return goingOn(then, finished.keySet(), outside == null ? region().ticks().keySet() : List.of(outside), areas);
 	}
 
 	/**
 	 * The places at the building to which the player gets from any of these when a part of the work is done, and from which they get away again: nobody stays
 	 * under a roof that closes, for something that they could have placed before. Whoever is closed in already gets to what is there.
 	 *
-	 * @param done what that part means for walking by then
-	 * @param from where they can be while they do it; whoever builds up what they stand on goes up with it
-	 * @param near how far from the building a place can be at the most
+	 * @param done  what that part means for walking by then
+	 * @param from  where they can be while they do it; whoever builds up what they stand on goes up with it
+	 * @param areas those of that world, as far as they are known
 	 */
-	Set<Pos> goingOn(Map<Pos, Cell> done, Collection<Pos> from, int near) {
-		return goingOn(near(finished(done), near), from);
+	Set<Pos> goingOn(Map<Pos, Cell> done, Collection<Pos> from, Areas areas) {
+		return goingOn(near(finished(done)).andBack(), done.keySet(), from, areas);
 	}
 
-	private Set<Pos> goingOn(Grid around, Collection<Pos> from) {
-		Set<Pos> reached = new LinkedHashSet<>();
-		Set<Pos> closed = new LinkedHashSet<>();
-		for (Pos place : from) {
-			Pos on = onTop(around, place, plot.box().y2() + 1);
-			if (reached.contains(on) || closed.contains(on) || !around.standable(on)) continue;
-			Set<Pos> places = Region.around(around, on, AROUND).ticks().keySet();
-			(places.stream().anyMatch(at -> isOutside(around, at)) ? reached : closed).addAll(places);
+	/**
+	 * @param then   a world that ends near the building, so that there is no need to end the search anywhere else
+	 * @param blocks what of the building is there by then
+	 */
+	private Set<Pos> goingOn(Grid then, Collection<Pos> blocks, Collection<Pos> from, Areas areas) {
+		List<Pos> on = from.stream().map(place -> onTop(then, place, plot.box().y2() + 1)).filter(then::standable).toList();
+		return areas.from(on, at -> isOutside(then, at), place -> Region.around(then, place, Integer.MAX_VALUE).ticks().keySet(), reached -> {
+			Set<Pos> floors = new LinkedHashSet<>(floors());
+			blocks.forEach(block -> floors.addAll(List.of(block, block.up(1))));
+			reached.addAll(WaysUp.onTop(then, floors, reached, helpers.wayUp()));
+			return reached;
+		});
+	}
+
+	/** The places at the building, and right beside it, where there can be something to stand on now: those with a block, and those above one. */
+	private Set<Pos> floors() {
+		if (floors == null) {
+			floors = new LinkedHashSet<>();
+			Box box = plot.box();
+			for (int x = box.x1() - 1; x <= box.x2() + 1; x++) {
+				for (int z = box.z1() - 1; z <= box.z2() + 1; z++) {
+					boolean below = ground.cell(x, box.y1() - 1, z).kind() != Cell.Kind.OPEN;
+					for (int y = box.y1(); y <= box.y2() + 1; y++) {
+						boolean here = ground.cell(x, y, z).kind() != Cell.Kind.OPEN;
+						if (below || here) floors.add(new Pos(x, y, z));
+						below = here;
+					}
+				}
+			}
 		}
-		if (reached.isEmpty()) return closed;
-		reached.addAll(WaysUp.onTop(around, reached, plot.box(), helpers.wayUp()));
-		return reached;
+		return floors;
 	}
 
 	/** Whether nothing of the building is around the player there, or above them, so that they get away, be it over helper blocks. */
@@ -280,11 +324,16 @@ final class Look {
 		return !plot.isWithin(at) || IntStream.rangeClosed(at.y() + 2, plot.box().y2()).allMatch(y -> grid.cell(at.x(), y, at.z()).kind() == Cell.Kind.OPEN);
 	}
 
-	/** That world without what is farther from the building, which makes looking for ways shorter. The player walks there only where they get back. */
-	private Grid near(Grid world, int near) {
-		Box box = plot.box();
-		Box all = new Box(box.x1() - near, box.y1(), box.z1() - near, box.x2() + near, box.y2(), box.z2() + near);
-		return world.with((x, y, z) -> WaysOut.isAt(all, new Pos(x, y, z)) ? world.cell(x, y, z) : Cell.AVOID).andBack();
+	/**
+	 * That world without what is farther from the building, so that looking for ways ends there. Design choice. Cost: where the only way leads farther around,
+	 * such as along a cliff, there is none for the building.
+	 */
+	private Grid near(Grid world) {
+		return world.with((x, y, z) -> isNear(new Pos(x, y, z)) ? world.cell(x, y, z) : Cell.AVOID);
+	}
+
+	private boolean isNear(Pos place) {
+		return WaysOut.isAt(around, place);
 	}
 
 	/** The place on top of what has come to where the feet were, from there up to {@code highest}. */
@@ -303,7 +352,7 @@ final class Look {
 
 	/** Whether the block that goes there would close a way that is open now, or one that is to be left open for as long as there is something to do: a doorway. */
 	boolean closes(Pos block) {
-		return closing.computeIfAbsent(block, _ -> plot.bars(block) || WaysOut.parts(ground, plot.cells(block), this::isReached) || closesLastWay(block) || closesWayUp(block));
+		return closing.computeIfAbsent(block, _ -> plot.bars(block) || WaysOut.parts(near(ground), plot.cells(block), this::isReached) || closesLastWay(block) || closesWayUp(block));
 	}
 
 	/** Where the player gets to, also over a pillar that is not there yet, of so many blocks at the most. */
@@ -314,7 +363,7 @@ final class Look {
 	}
 
 	private List<WaysUp.Top> tops() {
-		if (tops == null) tops = WaysUp.tops(ground.andBack(), region().ticks().keySet(), plot.box(), helpers.wayUp(), true);
+		if (tops == null) tops = WaysUp.tops(ground.andBack(), floors(), region().ticks().keySet(), helpers.wayUp(), true);
 		return tops;
 	}
 
@@ -346,7 +395,7 @@ final class Look {
 	/** The same, but not for a way over what is only half built, such as the steps of a wall whose layers are not finished, because that one goes anyway. */
 	boolean closesForGood(Pos block) {
 		return closes(block) && forGood.computeIfAbsent(block, _ -> plot.bars(block) || closesLastWay(block)
-			|| WaysOut.parts(ground, plot.cells(block), place -> isReached(place) && !plot.fills(place) && !plot.fills(place.up(1))));
+			|| WaysOut.parts(near(ground), plot.cells(block), place -> isReached(place) && !plot.fills(place) && !plot.fills(place.up(1))));
 	}
 
 	/** Whether the work puts a block there that is in the way of a player. */
@@ -429,9 +478,9 @@ final class Look {
 	}
 
 	/** Where the player gets to from there in that world. Each part of it is searched once, and is one of the {@code known} ones then. */
-	private static Region part(List<Region> known, Grid world, Pos from) {
+	private Region part(List<Region> known, Grid world, Pos from) {
 		return known.stream().filter(part -> part.has(from)).findFirst().orElseGet(() -> {
-			Region part = Region.around(world.andBack(), from, AROUND);
+			Region part = around(world, from);
 			known.add(part);
 			return part;
 		});

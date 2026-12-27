@@ -69,10 +69,9 @@ final class WayBack {
 			new ArrayList<>(), new ArrayList<>()));
 		if (!then.parts() && taken.stream().noneMatch(room::contains) || isAmong(then.open(), from)) return false;
 		if (isAmong(then.cut(), from)) return true;
-		Region way = Region.around(then.world(), from, Look.AROUND);
-		boolean isCut = !way.has(to);
+		boolean isCut = !PathFinder.find(then.world(), from, Goal.at(to)).found();
 		// Whoever gets to a place from where the way is cut has none, either, and whoever gets there and back from where it is open has one.
-		if (isCut) then.cut().add(way);
+		if (isCut) then.cut().add(Region.around(then.world(), from, Look.AROUND));
 		else then.open().add(Region.around(then.world().andBack(), from, Look.AROUND));
 		return isCut;
 	}

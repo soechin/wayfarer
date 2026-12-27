@@ -1465,6 +1465,7 @@ Which ways a building leaves open.
 |---|---|
 | `aBlockInTheOnlyGapPartsTheTwoSides` | At the feet and at the head |
 | `aBlockThatOneCanWalkAroundPartsNothing` | On open ground, or when there is another gap |
+| `theWayAroundCanBeAsLongAsALargeBuildingIsWide` | A gap at the far end of a wall is a way around, however far away it is |
 | `aBlockPartsNothingThatWasNotOneBefore` | Where the player got to one side only, or to none |
 | `ofABlockInTwoPlacesBothAreInTheWay` | A door or a bed closes a way with either half |
 | `aStepThatIsDugPartsWhatIsAboveItFromWhatIsBelow` | The last step up to a rock parts it from the ground when it is dug; with another step, in a hollow, or without a rock it does not |
@@ -1683,7 +1684,6 @@ What there is to go on with.
 | `oneThatCannotBeReadHasALineThatSaysSo` | `unreadable=true`, and going on is refused with the reason |
 | `aBuildingIsStillRememberedWhenBlocksOfItWereTakenDown` | One more line in the reply of `tear_down`, with the next step; none for blocks beside it, in another dimension, or after an error |
 
-### KeptTest
 ### LastSeenTest
 
 What was in the places of a design when the game last knew them.
@@ -1694,6 +1694,7 @@ What was in the places of a design when the game last knew them.
 | `whatWasNeverSeenIsUnknown` | Also when another place was seen |
 | `otherPlacesThanThoseOfTheDesignAreForgotten` | Those of the design stay |
 
+### KeptTest
 
 What the end of a reply says about it.
 
