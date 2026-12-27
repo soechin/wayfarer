@@ -367,9 +367,10 @@ public final class Placing {
 		boolean seen = spot != null && spot.out() == null && BlockSurroundings.nothing(player.level(), pos);
 		ToolResult hidden = seen ? null : Sight.hidden(player, SneakInput.eyes(player), pos, spot != null);
 		if (hidden != null) return hidden;
-		String rule = PlaceRules.refusal(BlockSurroundings.place(player, pos, block.id(), spot == null, spot == null ? null : spot.placed(),
-			spot != null && spot.bodyInIt(), jumping, spot == null ? null : spot.out()));
-		if (rule != null) return ToolResult.error(ErrorCode.NOT_ALLOWED, rule, PlaceRules.hint(rule));
+		PlaceRules.Place place = BlockSurroundings.place(player, pos, block.id(), spot == null, spot == null ? null : spot.placed(),
+			spot != null && spot.bodyInIt(), jumping, spot == null ? null : spot.out(), spot == null ? null : spot.half());
+		String rule = PlaceRules.refusal(place);
+		if (rule != null) return ToolResult.error(ErrorCode.NOT_ALLOWED, rule, PlaceRules.hint(place));
 		return spot.placed() == null || spot.isAs(wanted) ? null : notAs(block, item.getItem(), Spot.ways(player, pos, item));
 	}
 

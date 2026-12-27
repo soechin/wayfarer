@@ -166,7 +166,8 @@ The first one that applies is the reason in the reply:
    - They cannot jump, as in the air or in water, or not high enough. A jump gets the feet 1.25 blocks up, so a whole block cannot be placed above the slab they stand on; a second slab can.
    - There is something above that the jump or standing there afterwards would take them into: a block, lava, water or the like. The room has to be one block higher than the player, and more with Jump Boost.
    - They would come down on something goto does not stand on, such as magma, a fence or a chest.
-4. **The block does not hold there**: a torch without a wall or a floor, or a bed without room for its other half.
+4. **The block does not hold there**: a torch without a wall or a floor.
+   - A bed, a door or a tall plant whose other half has no room: the reason says where that would come to and what is there. The other half of a bed comes to the side to which the player looks, so the hint is to stand on another side of the place. That of a door or plant comes above it.
 5. **What hurts the player**: a wither rose, a sweet berry bush or powder snow where they stand, for which they need not jump. That also holds when only a part of the body is in the place.
 6. **Over the edge**, when the player cannot lean out there:
    - The body would get into something such as lava. With a block at the height of the eyes it is `CANNOT_REACH`, because they see no side then.
@@ -243,6 +244,7 @@ Placed:
 - A second slab goes onto the first.
 - A sponge beside water, which is a `wet_sponge`.
 - A bed, although it would not fit the way the player looked before.
+- A bed with stone to the south, and a door and a sunflower with stone above: the exact error, with the place of the other half and the stone there.
 - A torch on a wall, which is a `wall_torch`.
 - Sand above nothing is said to fall, and on sand it stays.
 - Three blocks of a bridge from the middle of the last block, the third around a corner. The replies say where the player is, and they stand on the bridge.

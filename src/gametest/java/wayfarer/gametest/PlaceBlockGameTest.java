@@ -85,6 +85,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 			replacesWhatVanillaReplaces(ctx, server, mcp);
 			placesIntoANarrowGap(ctx, server, mcp);
 			placesWhatDependsOnTheView(ctx, server, mcp);
+			saysWhatIsInTheWayOfTheOtherHalf(ctx, server, mcp);
 			placesAsTheAiWants(ctx, server, mcp);
 			saysThatSandFalls(ctx, server, mcp);
 			listsWhatThePlayerCarries(ctx, server, mcp);
@@ -246,6 +247,26 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		place(ctx, server, FLOOR.north(), "stone");
 		check("OK placed=dirt pos=" + FLOOR_TEXT + " left=0", placeBlock(ctx, mcp, FLOOR, "dirt"), "into a narrow gap");
 		expectOnServer(server, FLOOR, "dirt", "into a narrow gap");
+		clear(ctx, server);
+	}
+
+	/** A bed lies the way the player looks, here to the south, and a door or a tall flower takes the place above as well. */
+	private static void saysWhatIsInTheWayOfTheOtherHalf(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("red_bed", "oak_door", "sunflower"));
+		BlockPos head = FLOOR.south();
+		place(ctx, server, head, "stone");
+		String bed = "ERR NOT_ALLOWED | the other half of red_bed would come to " + text(head) + ", and stone is there | hint=a bed lies the way you look: for one"
+			+ " that lies to the north of the place, stand to the south of it; call goto to another side of the place, then call it again";
+		check(bed, placeBlock(ctx, mcp, FLOOR, "red_bed"), "a bed without room to the south");
+		check(bed, placeBlock(ctx, mcp, FLOOR, "red_bed[facing=east]"), "a bed that is to lie to the east");
+		clear(ctx, server);
+		place(ctx, server, FLOOR.below(), "grass_block");
+		place(ctx, server, FLOOR.above(), "stone");
+		for (String block : List.of("oak_door", "sunflower")) {
+			check("ERR NOT_ALLOWED | the other half of " + block + " would come to " + text(FLOOR.above()) + ", and stone is there | hint=pick a place with room for"
+				+ " two blocks above each other", placeBlock(ctx, mcp, FLOOR, block), block + " below stone");
+		}
+		place(ctx, server, FLOOR.below(), "stone");
 		clear(ctx, server);
 	}
 

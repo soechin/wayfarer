@@ -120,9 +120,10 @@ public final class BlockSurroundings {
 	 * @param jump    whether the player has to jump out of the place first
 	 * @param jumping whether they do so already
 	 * @param out     the way in which they have to lean out over the edge first, or null
+	 * @param half    what keeps the other half of the block out, or null
 	 */
 	public static PlaceRules.Place place(LocalPlayer player, BlockPos pos, String block, boolean taken, BlockState placed, boolean jump,
-			boolean jumping, Direction out) {
+			boolean jumping, Direction out, PlaceRules.Half half) {
 		AABB body = out == null ? player.getBoundingBox() : wayOut(player, pos, out);
 		AABB end = out == null ? body : atEdge(player, pos.relative(out, -1), out);
 		double top = placed == null ? 0 : pos.getY() + placed.getCollisionShape(player.level(), pos).max(Direction.Axis.Y);
@@ -135,7 +136,7 @@ public final class BlockSurroundings {
 			out == null || placed == null ? null : new PlaceRules.Lean(leansInto(player, body, end), top > end.minY),
 			placed != null && !jump && end.intersects(new AABB(pos)) && cell(placed, pos).kind() == Cell.Kind.HARMFUL ? id(placed) : null,
 			!player.level().getEntities(player, new AABB(pos), entity -> entity.blocksBuilding).isEmpty(),
-			falls ? falling(after, end, pos, true) : null, after == null ? null : fallsWhenPlaced(after, body, pos, placed));
+			falls ? falling(after, end, pos, true) : null, after == null ? null : fallsWhenPlaced(after, body, pos, placed), half);
 	}
 
 	/**

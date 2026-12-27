@@ -1122,6 +1122,8 @@ Where a block may be placed, and the reason when it may not.
 | `aJumpIntoSomethingIsRefused` | So is a jump into something above; the reason names it |
 | `aJumpOntoABlockThatIsNoFloorIsRefused` | So is one with a block to come down on that the player must not stand on |
 | `aBlockThatDoesNotHoldIsRefused` | Not where it does not hold |
+| `whatIsInTheWayOfTheOtherHalfIsNamedWithWhatToDo` | Nor where something is in the place of the other half of a bed or door; the reason names it, and the hint says how to turn the bed, or what room a door takes |
+| `theHintIsAboutTheReasonThatIsTold` | When another reason comes first, the hint is the one for that |
 | `aBlockThatWouldHurtThePlayerIsRefused` | Not where the player is in it and it hurts them; the reason names it |
 | `aMobInThePlaceMayGoAway` | A mob in the place is no reason to refuse |
 | `aBlockGoesWhereThePlayerSeesItsPlaceFromTheEdge` | A place that is seen from the edge only is allowed |

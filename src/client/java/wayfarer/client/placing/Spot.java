@@ -8,6 +8,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec2;
@@ -16,6 +17,7 @@ import wayfarer.client.control.SneakInput;
 import wayfarer.client.mixin.BlockItemInvoker;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Sight;
+import wayfarer.core.placing.PlaceRules;
 
 import java.util.Iterator;
 import java.util.List;
@@ -33,8 +35,9 @@ import java.util.stream.Stream;
  * @param hit      the point to click on
  * @param placed   what vanilla would put there, or null if the block does not hold there or something is in the way
  * @param bodyInIt whether it does so only once the player's body is out of the place
+ * @param half     what keeps the other half of the block out when vanilla would put nothing there, or null
  */
-record Spot(Vec3 eye, Direction out, BlockHitResult hit, BlockState placed, boolean bodyInIt) {
+record Spot(Vec3 eye, Direction out, BlockHitResult hit, BlockState placed, boolean bodyInIt, PlaceRules.Half half) {
 	/** Far more than the height of a body and of a block, so that they do not touch. */
 	private static final double AWAY = 100;
 
@@ -103,8 +106,18 @@ record Spot(Vec3 eye, Direction out, BlockHitResult hit, BlockState placed, bool
 			BlockPlaceContext context = block.updatePlacementContext(new Sneaking(player, item, hit));
 			if (context == null || !context.canPlace() || !context.getClickedPos().equals(pos)) return null;
 			BlockState placed = ((BlockItemInvoker) block).wayfarer$placementState(context);
-			return placed == null ? new Spot(eye, out, hit, withoutBody(player, block, context), true) : new Spot(eye, out, hit, placed, false);
+			return placed == null ? new Spot(eye, out, hit, withoutBody(player, block, context), true, half(block, context)) : new Spot(eye, out, hit, placed, false, null);
 		});
+	}
+
+	/** What is where the other half of a bed, a door or a tall plant would come, if vanilla does not replace that, or null. */
+	private static PlaceRules.Half half(BlockItem item, BlockPlaceContext context) {
+		BlockState block = item.getBlock().defaultBlockState();
+		boolean lies = block.hasProperty(BlockStateProperties.BED_PART);
+		if (!lies && !block.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) return null;
+		BlockPos other = context.getClickedPos().relative(lies ? context.getHorizontalDirection() : Direction.UP);
+		BlockState there = context.getLevel().getBlockState(other);
+		return there.canBeReplaced(context) ? null : new PlaceRules.Half(BlockSurroundings.text(other), BlockSurroundings.id(there), lies);
 	}
 
 	/** See {@link Placing#imagined}. */

@@ -43,7 +43,7 @@ final class Beside {
 	 * @param holds whether it stays there
 	 */
 	static PlaceRules.Place place(LocalPlayer player, BlockPos pos, boolean taken, BlockState then, boolean holds) {
-		return BlockSurroundings.place(player, pos, BlockSurroundings.id(then), taken, holds ? then : null, false, false, null);
+		return BlockSurroundings.place(player, pos, BlockSurroundings.id(then), taken, holds ? then : null, false, false, null, null);
 	}
 
 	/** Why nothing can or may come to the {@code place} at {@code pos}, or null. */
