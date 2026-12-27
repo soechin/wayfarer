@@ -27,6 +27,7 @@ public final class Clicks {
 	/**
 	 * Where the eyes of the player are.
 	 *
+	 * @param y   NaN in a place without a floor, such as one where a helper block is: nobody stands there, so nothing is in reach
 	 * @param off how far off that they can be along x and along z, for a player who still has to walk there
 	 */
 	public record Eye(double x, double y, double z, double off) {
@@ -78,7 +79,7 @@ public final class Clicks {
 			double toX = x - eye.x();
 			double toY = y - eye.y();
 			double toZ = z - eye.z();
-			if (toX * toX + toY * toY + toZ * toZ >= range * range) return false;
+			if (!(toX * toX + toY * toY + toZ * toZ < range * range)) return false;
 			if (side == null) return true;
 			Pos way = side.way();
 			if (toX * way.x() + toY * way.y() + toZ * way.z() >= 0) return false;

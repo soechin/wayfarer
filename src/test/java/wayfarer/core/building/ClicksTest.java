@@ -41,6 +41,14 @@ class ClicksTest {
 	}
 
 	@Test
+	void nothingIsInReachWhereNobodyCanStand() {
+		Eye nowhere = eyeAt(0, Double.NaN, 0);
+		assertEquals(List.of(), onTheFloor(NEAR).from(nowhere, RANGE));
+		assertEquals(List.of(), onTheFloor(NEAR).sides(NEAR, nowhere, RANGE));
+		assertEquals(0, onTheFloor(NEAR).count(nowhere, RANGE));
+	}
+
+	@Test
 	void aSideThatFacesAwayCannotBeClicked() {
 		Pos place = new Pos(1, 3, 0);
 		Clicks onTop = new Clicks(List.of(place), Set.of(), pos -> pos.equals(place.down(1)), _ -> null);

@@ -1364,6 +1364,7 @@ To which places a block can come from where the player looks.
 |---|---|
 | `theLowestComeFirstAndOfThoseTheFarthest` | The order in which they are placed |
 | `whatIsOutOfReachIsNotAmongThem` | Only what the hand reaches |
+| `nothingIsInReachWhereNobodyCanStand` | A place without a floor gives no height to look from, and counts for nothing |
 | `aSideThatFacesAwayCannotBeClicked` | From below nobody clicks on the top of a block, and from behind not on its front |
 | `thePlaceOfThePlayerAndWhatIsBelowThemWaitUntilTheyAreGone` | Nothing is placed where the player is, but above their head it is |
 | `whatIsToBeDugNeedsNoSideToClickOn` | A plant only has to be in reach |
