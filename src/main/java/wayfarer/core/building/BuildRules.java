@@ -1,11 +1,9 @@
 package wayfarer.core.building;
 
-import wayfarer.core.nav.Body;
 import wayfarer.core.placing.CarriedBlocks;
 import wayfarer.core.placing.WantedBlock;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
-import wayfarer.core.road.HelperBlocks;
 
 import java.util.Collection;
 import java.util.List;
@@ -43,18 +41,12 @@ public final class BuildRules {
 	/** The next step when the player carries too few blocks. */
 	static final String MISSING = "get what is missing, then call build again with the same arguments";
 	/**
-	 * Design choice: how many blocks a pillar has at most over which the player gets onto the building, or, when nothing else can be done any more, at what is
-	 * left. Derived: a fall from it takes 9 of 20 health (all but {@link Body#MAX_DROP} blocks count), so whoever is thrown off keeps more than half. It is
-	 * enough for the roof above two storeys. Cost: what is higher is only built from what one can walk to.
-	 */
-	public static final int WAY_UP = 12;
-	/**
 	 * Design choice: how many helper blocks lead at most to a place that has nothing beside it to place its block against. A beam that begins on top of a post
 	 * takes two, one against the post and one on top of that, and a third one gets around a corner. Cost: what is farther away is left.
 	 */
 	public static final int MAX_ROW = 3;
-	/** Derived: as many as the player stands on at most, and those that lead to a place. */
-	public static final int HELPERS = WAY_UP + MAX_ROW;
+	/** Derived: a pillar from the ground up to the top, and the row of {@link #MAX_ROW} that leads from there to a place. */
+	public static final String HELPERS = "as many blocks such as dirt or cobblestone as the building is high, and " + MAX_ROW + " more,";
 
 	/**
 	 * What the game knows of an id in a design.
@@ -137,7 +129,7 @@ public final class BuildRules {
 	 * @param many   how many blocks they have for a way up onto the building
 	 */
 	public static String outOfReach(int higher, int above, int many) {
-		return noWay(higher) + (many < Math.min(above, WAY_UP) ? NO_HELPERS : tooFewHelpers(higher));
+		return noWay(higher) + tooFewHelpers(above, many);
 	}
 
 	/** The same without a word about too few helper blocks. */
@@ -145,17 +137,18 @@ public final class BuildRules {
 		return NO_WAY + onPillar(", also not", higher);
 	}
 
-	/** Why a block is not placed that would face elsewhere from all places from which the player sees and reaches its place. */
-	public static String onlyOtherwise(int higher) {
-		return OTHERWISE + onPillar(", also", higher) + tooFewHelpers(higher);
+	/** Why a block is not placed that would face elsewhere from all places from which the player sees and reaches its place, with the same parameters. */
+	public static String onlyOtherwise(int higher, int above, int many) {
+		return OTHERWISE + onPillar(", also", higher) + tooFewHelpers(above, many);
 	}
 
 	private static String onPillar(String also, int higher) {
 		return higher == 0 ? "" : also + " on a pillar of " + higher + (higher == 1 ? " block" : " blocks");
 	}
 
-	private static String tooFewHelpers(int higher) {
-		return higher < HelperBlocks.MAX_PILLAR ? NO_HELPERS : "";
+	/** Derived: as in {@link #HELPERS}, a pillar from the ground up to that place, and the row that leads from there to it. */
+	private static String tooFewHelpers(int above, int many) {
+		return many < above + MAX_ROW ? NO_HELPERS : "";
 	}
 
 	/**
@@ -241,7 +234,7 @@ public final class BuildRules {
 		}
 		if (why.equals(CLOSES)) return MISSING;
 		if (why.startsWith(BEHIND_DOOR)) return "call goto to " + why.substring(BEHIND_DOOR.length()) + ", then call build again with the same arguments";
-		String get = "get " + HELPERS + " blocks such as dirt or cobblestone besides what the building takes, as helper blocks";
+		String get = "get " + HELPERS + " besides what the building takes, as helper blocks";
 		String again = ", then call build again with the same arguments";
 		if (why.startsWith(NO_HOLD)) return get + again;
 		boolean otherwise = why.startsWith(OTHERWISE);

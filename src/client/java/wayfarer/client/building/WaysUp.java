@@ -1,6 +1,5 @@
 package wayfarer.client.building;
 
-import wayfarer.core.building.BuildRules;
 import wayfarer.core.building.Vicinity;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Grid;
@@ -54,7 +53,8 @@ final class WaysUp {
 		double each = helpers.each(foot);
 		Map<Pos, Double> all = new HashMap<>();
 		look.region().ticks().forEach((place, way) -> all.put(place, way + size * each));
-		int most = stands.isUpInVain() ? 0 : Math.min(BuildRules.WAY_UP, size == 0 ? helpers.spare() : helpers.spare() + size);
+		int most = stands.isUpInVain() ? 0 : Math.min(helpers.wayUp(), size == 0 ? helpers.spare() : helpers.spare() + size);
+		int lowest = lowest(all.keySet());
 		List<WayUp> up = new ArrayList<>();
 		for (int x = box.x1() - 1; x <= box.x2() + 1; x++) {
 			for (int z = box.z1() - 1; z <= box.z2() + 1; z++) {
@@ -62,7 +62,7 @@ final class WaysUp {
 					Pos to = new Pos(x, y, z);
 					if (all.containsKey(to) || !near.has(to) || !look.grid.standable(to)) continue;
 					for (Pos beside : to.beside()) {
-						for (int higher = 1; higher <= most; higher++) {
+						for (int higher = 1; higher <= Math.min(most, y - 1 - lowest); higher++) {
 							Pos from = beside.down(higher + 1);
 							Double way = all.get(from);
 							if (way == null) continue;
@@ -98,14 +98,15 @@ final class WaysUp {
 	 * @param grid    the world with the building in it
 	 * @param reached where they get to without a pillar
 	 */
-	static Set<Pos> onTop(Grid grid, Region reached, Box box) {
+	static Set<Pos> onTop(Grid grid, Region reached, Box box, int highest) {
 		Set<Pos> all = new LinkedHashSet<>();
+		int lowest = lowest(reached.ticks().keySet());
 		for (int x = box.x1() - 1; x <= box.x2() + 1; x++) {
 			for (int z = box.z1() - 1; z <= box.z2() + 1; z++) {
 				for (int y = box.y1(); y <= box.y2() + 1; y++) {
 					Pos to = new Pos(x, y, z);
 					if (reached.has(to) || all.contains(to) || !grid.standable(to)) continue;
-					if (to.beside().stream().anyMatch(beside -> IntStream.rangeClosed(1, BuildRules.WAY_UP).anyMatch(higher -> reached.has(beside.down(higher + 1))
+					if (to.beside().stream().anyMatch(beside -> IntStream.rangeClosed(1, Math.min(highest, to.y() - 1 - lowest)).anyMatch(higher -> reached.has(beside.down(higher + 1))
 						&& IntStream.rangeClosed(0, higher + 2).allMatch(up -> grid.cell(beside.down(higher + 1).up(up)).kind() == Cell.Kind.OPEN)))) {
 						Region.around(grid, to, Look.AROUND).ticks().keySet().stream().filter(place -> !reached.has(place)).forEach(all::add);
 					}
@@ -113,6 +114,10 @@ final class WaysUp {
 			}
 		}
 		return all;
+	}
+
+	private static int lowest(Set<Pos> places) {
+		return places.stream().mapToInt(Pos::y).min().orElse(0);
 	}
 
 	/** How long it takes to get to each place, the soonest first. */

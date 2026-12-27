@@ -12,6 +12,12 @@ import java.util.Map;
 public final class WorkProgress {
 	public static final int MAX_TICKS = RoadProgress.MAX_TICKS;
 	/**
+	 * Design choice: how long it takes at most to go up on a pillar and to take it away on the way down, half of the time for work. A player who digs dirt by
+	 * hand gets up 40 blocks like that, and one who has only cobblestone and no pickaxe 7. How high it is does not matter otherwise: they dig it away under
+	 * their feet. Cost: what is higher is only built from what one can walk to, and whoever is thrown off is hurt.
+	 */
+	public static final int PILLAR_TICKS = RoadProgress.WORK_TICKS / 2;
+	/**
 	 * Design choice: what goes wrong in places farther apart than this is no row, because each can have a reason of its own. A little more than the player
 	 * reaches (vanilla {@code Player.DEFAULT_BLOCK_INTERACTION_RANGE}: 4.5), so that places tried from the same spot count as one. Cost: a call can go on
 	 * although something goes wrong again and again, each time somewhere else, until the time is up.

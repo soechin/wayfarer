@@ -11,13 +11,14 @@ import wayfarer.client.road.Access;
 import wayfarer.client.road.Pillar;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.core.building.BlockLines.Block;
-import wayfarer.core.building.BuildRules;
 import wayfarer.core.building.InVain;
 import wayfarer.core.building.Need;
+import wayfarer.core.building.WorkProgress;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Region;
+import wayfarer.core.observe.Box;
 import wayfarer.core.road.FloorBlocks;
 import wayfarer.core.road.HelperBlocks;
 
@@ -40,6 +41,8 @@ final class Helpers {
 	private static final int WALK = 60;
 	/** Estimated, not measured: how many ticks it takes to jump and to place a block under the feet, and to fall down when it is gone. */
 	private static final int RAISE = 15;
+	/** Measured in creative mode: 5 ticks lie between two blocks of a pillar that the player takes away under their feet, although each of them is gone at once. */
+	private static final int FALL = 5;
 
 	private final LocalPlayer player;
 	private final Plot plot;
@@ -92,9 +95,18 @@ final class Helpers {
 
 	/** Lets the player stand as high for each place as they do to get onto the building; answers whether that is new. */
 	boolean goHigher() {
-		boolean isNew = highest < BuildRules.WAY_UP;
-		highest = BuildRules.WAY_UP;
-		return isNew;
+		// Higher than the top of the building is of no use from where they are.
+		Box box = plot.box();
+		int most = Math.min(wayUp(), box.y2() + 1 - Math.min(box.y1(), player.getBlockY()));
+		if (most <= highest) return false;
+		highest = most;
+		return true;
+	}
+
+	/** How many a pillar has at most over which the player gets onto the building: as many as they had for it, when there is time to go up and down on it. */
+	int wayUp() {
+		int each = RAISE + (blocks.all() == 0 ? 0 : pillar.breaking(BlockSurroundings.pos(player.blockPosition())));
+		return Math.min(many, WorkProgress.PILLAR_TICKS / each);
 	}
 
 	/** How many they had when they had the most of them. */
@@ -190,7 +202,8 @@ final class Helpers {
 
 	/** How many more the player can stand on with what they carry. */
 	int growth() {
-		return Math.min(highest - pillar.blocks().size(), blocks.all());
+		// The pillar over which they get onto the building can be higher than that.
+		return Math.max(0, Math.min(highest - pillar.blocks().size(), blocks.all()));
 	}
 
 	/** How many more blocks the player has for them. */
@@ -200,12 +213,17 @@ final class Helpers {
 
 	/** How many ticks it takes about to place one more under the player's feet and to take it away again. */
 	double each(Pos place) {
-		return RAISE + (growth() == 0 ? 0 : pillar.breaking(place));
+		return RAISE + (haveSpare() ? pillar.breaking(place) : 0);
 	}
 
 	/** Whether they can stand there on so many more, and take these away again. */
 	boolean fit(Grid grid, Pos place, int higher) {
-		return pillar.fits(grid, place, higher) && Stream.iterate(place, block -> block.up(1)).limit(higher).noneMatch(plot::isWet);
+		return most(grid, place, higher) == higher;
+	}
+
+	/** On how many more they can do so, up to {@code highest}, or -1 when they cannot even stand there. */
+	int most(Grid grid, Pos place, int highest) {
+		return pillar.most(grid, place, (int) Stream.iterate(place, block -> block.up(1)).limit(highest).takeWhile(block -> !plot.isWet(block)).count());
 	}
 
 	/**
@@ -237,7 +255,7 @@ final class Helpers {
 	/** How many ticks it takes about to take all of them away. */
 	int ticks() {
 		return toGo().stream().mapToInt(block -> WALK + breaking(block)).sum()
-			+ Stream.concat(left.stream().flatMap(List::stream), pillar.blocks().stream()).mapToInt(this::breaking).sum() + left.size() * WALK;
+			+ Stream.concat(left.stream().flatMap(List::stream), pillar.blocks().stream()).mapToInt(block -> FALL + breaking(block)).sum() + left.size() * WALK;
 	}
 
 	private int breaking(Pos block) {

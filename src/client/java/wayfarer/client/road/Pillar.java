@@ -55,18 +55,33 @@ public final class Pillar {
 		return Math.min(HelperBlocks.MAX_PILLAR - placed.size(), blocks.all());
 	}
 
-	/**
-	 * Whether there is room for the player there on so many blocks more, and a whole floor under them. In vines they would hang instead of jump, and a block
-	 * does not come to where a torch, a carpet or a flower is. The blocks of this pillar count as gone, as they do in {@code grid}.
-	 */
+	/** Whether there is room for the player there on so many blocks more, and a whole floor under them, see {@link #most}. */
 	public boolean fits(Grid grid, Pos place, int higher) {
-		if (grid.floor(place) != place.y()) return false;
-		for (int y = 0; y <= higher + 1; y++) {
-			Pos at = place.up(y);
-			BlockState there = player.level().getBlockState(BlockSurroundings.at(at));
-			if (grid.cell(at).kind() != Cell.Kind.OPEN || there.is(BlockTags.CLIMBABLE) || y < higher && !placed.contains(at) && !there.canBeReplaced()) return false;
-		}
-		return true;
+		return most(grid, place, higher) == higher;
+	}
+
+	/**
+	 * On how many blocks more there is room for the player there, with a whole floor under them, up to {@code highest}, or -1 when there is none even without
+	 * them. In vines they would hang instead of jump, and a block does not come to where a torch, a carpet or a flower is. The blocks of this pillar count
+	 * as gone, as they do in {@code grid}.
+	 */
+	public int most(Grid grid, Pos place, int highest) {
+		if (grid.floor(place) != place.y() || !isFree(grid, place) || !isFree(grid, place.up(1))) return -1;
+		int most = 0;
+		while (most < highest && takesOne(place.up(most)) && isFree(grid, place.up(most + 2))) most++;
+		return most;
+	}
+
+	private boolean isFree(Grid grid, Pos at) {
+		return grid.cell(at).kind() == Cell.Kind.OPEN && !state(at).is(BlockTags.CLIMBABLE);
+	}
+
+	private boolean takesOne(Pos at) {
+		return placed.contains(at) || state(at).canBeReplaced();
+	}
+
+	private BlockState state(Pos at) {
+		return player.level().getBlockState(BlockSurroundings.at(at));
 	}
 
 	/** Placing one more where the player stands, or anywhere else, to place another block against it. Asks {@link #growth} first. */

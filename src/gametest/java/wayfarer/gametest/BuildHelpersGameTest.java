@@ -27,7 +27,7 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 	/** As high as the player gets from 3 blocks above the floor, from where they click on the top of the block below the last one. */
 	private static final String COLUMN = "oak_planks at=0,251..255,0";
 	private static final String TOO_FEW = "; you carry too few helper blocks, which are blocks such as dirt that the building does not need";
-	private static final String GET_SOME = "when it is too high to reach from the ground, get 15 blocks such as dirt or cobblestone besides what the building takes, as helper"
+	private static final String GET_SOME = "when it is too high to reach from the ground, get as many blocks such as dirt or cobblestone as the building is high, and 3 more, besides what the building takes, as helper"
 		+ " blocks, otherwise call goto to a place beside it (or make_path when goto finds no way), or name stairs that lead up to it as well, then call build again with the same arguments";
 
 	@Override
@@ -144,10 +144,10 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 	private static void standsHigherForWhatIsLeft(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, 0, -3);
 		digAtOnce(ctx, server);
-		carry(ctx, server, 0, List.of("oak_planks 12", "dirt 13"));
-		String column = "oak_planks at=0,251..262,0";
-		checkFinished(12, mcp.call(ctx, "build", blocks(column)), "a column of 12 blocks");
-		checkThere(server, "a column of 12 blocks", column);
+		carry(ctx, server, 0, List.of("oak_planks 20", "dirt 21"));
+		String column = "oak_planks at=0,251..270,0";
+		checkFinished(20, mcp.call(ctx, "build", blocks(column)), "a column of 20 blocks");
+		checkThere(server, "a column of 20 blocks", column);
 		digAsUsual(ctx, server);
 	}
 

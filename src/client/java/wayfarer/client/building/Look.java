@@ -223,7 +223,7 @@ final class Look {
 		List<Pos> places = region().ticks().keySet().stream().filter(around::standable).toList();
 		if (places.isEmpty()) return List.of();
 		Region reached = Region.around(around, places.stream().filter(place -> !plot.isWithin(place)).findFirst().orElse(places.getFirst()), AROUND);
-		return Stream.concat(reached.ticks().keySet().stream(), WaysUp.onTop(around, reached, box).stream()).toList();
+		return Stream.concat(reached.ticks().keySet().stream(), WaysUp.onTop(around, reached, box, helpers.wayUp()).stream()).toList();
 	}
 
 	/**

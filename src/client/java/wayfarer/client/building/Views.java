@@ -367,11 +367,7 @@ final class Views {
 
 	/** On how many helper blocks the player can stand there. */
 	private int height(Grid blocks, Pos feet) {
-		return heights.computeIfAbsent(blocks, _ -> new HashMap<>()).computeIfAbsent(feet, _ -> {
-			int higher = 0;
-			while (higher < highest && helpers.fit(blocks, feet, higher + 1)) higher++;
-			return higher;
-		});
+		return heights.computeIfAbsent(blocks, _ -> new HashMap<>()).computeIfAbsent(feet, _ -> Math.max(0, helpers.most(blocks, feet, highest)));
 	}
 
 	/** Points right in front of that side. */

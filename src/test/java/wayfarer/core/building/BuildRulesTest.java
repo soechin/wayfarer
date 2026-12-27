@@ -79,12 +79,12 @@ class BuildRulesTest {
 			+ " that begins with open at=; then call build again", "stone is there, and build does not dig that", BuildRules.taken("stone"));
 		assertHint("name a block below it as well, then call build again", "sand would fall from there, because nothing is below it", BuildRules.falls("sand"));
 		String road = "call goto to a place beside it (or make_path when goto finds no way), or name stairs that lead up to it as well, then call build again with the same arguments";
-		assertHint(road, "no open way leads to a place from which you see and reach it, also not on a pillar of 3 blocks", BuildRules.outOfReach(3, 4, 4));
+		assertHint(road, "no open way leads to a place from which you see and reach it, also not on a pillar of 3 blocks", BuildRules.outOfReach(3, 4, 7));
 		assertHint("name blocks that connect it to the ground or to the rest of the building as well, then call build again", "nothing is next to it to place it against",
 			BuildRules.touchesNothing(true));
 		assertHint("leave the side open from which it has to be placed, which is the front of a chest or a furnace and the low side of stairs,"
 			+ " or write another facing= for it; then call build again", "you reach it, but only from where it would get to stand in another way, also on a pillar of 3 blocks",
-			BuildRules.onlyOtherwise(3));
+			BuildRules.onlyOtherwise(3, 4, 7));
 		assertEquals("something is in the way of stone, such as a mob", BuildRules.inTheWay("stone"));
 		assertNull(BuildRules.hint(BuildRules.inTheWay("stone")));
 	}
@@ -133,7 +133,7 @@ class BuildRulesTest {
 
 	@Test
 	void withTooFewHelperBlocksTheNextStepIsToGetSome() {
-		String get = "get 15 blocks such as dirt or cobblestone besides what the building takes, as helper blocks";
+		String get = "get as many blocks such as dirt or cobblestone as the building is high, and 3 more, besides what the building takes, as helper blocks";
 		String again = ", then call build again with the same arguments";
 		String high = "when it is too high to reach from the ground, " + get + ", otherwise call goto to a place beside it (or make_path when goto finds no way), or name stairs that lead up to it as well" + again;
 		String few = "; you carry too few helper blocks, which are blocks such as dirt that the building does not need";
@@ -142,13 +142,15 @@ class BuildRulesTest {
 		assertHint(high, noWay + ", also not on a pillar of 1 block" + few, BuildRules.outOfReach(1, 0, 1));
 		assertHint(high, noWay + ", also not on a pillar of 2 blocks" + few, BuildRules.outOfReach(2, 0, 2));
 		String three = ", also not on a pillar of 3 blocks";
-		// A way up onto the building takes as many as there are layers below, but no more than one goes up at most.
-		assertHint(high, noWay + three + few, BuildRules.outOfReach(3, 5, 4));
-		assertHint(high, noWay + three + few, BuildRules.outOfReach(3, 40, 11));
-		assertEquals(noWay + three, BuildRules.outOfReach(3, 40, 12));
+		assertEquals(noWay + three, BuildRules.outOfReach(3, 0, 3));
+		// A way up onto the building takes as many as there are layers below, and a rim or a row of them takes some more.
+		assertHint(high, noWay + ", also not on a pillar of 8 blocks" + few, BuildRules.outOfReach(8, 8, 8));
+		assertHint(high, noWay + three + few, BuildRules.outOfReach(3, 40, 42));
+		assertEquals(noWay + three, BuildRules.outOfReach(3, 40, 43));
 		assertHint("when it is too high to reach from the ground, " + get + ", otherwise leave the side open from which it has to be placed, which is the front of a chest or a"
 				+ " furnace and the low side of stairs, or write another facing= for it; then call build again",
-			"you reach it, but only from where it would get to stand in another way" + few, BuildRules.onlyOtherwise(0));
+			"you reach it, but only from where it would get to stand in another way" + few, BuildRules.onlyOtherwise(0, 0, 0));
+		assertEquals("you reach it, but only from where it would get to stand in another way, also on a pillar of 7 blocks" + few, BuildRules.onlyOtherwise(7, 11, 7));
 		assertHint(get + again, "nothing is next to it to place it against" + few, BuildRules.touchesNothing(false));
 	}
 

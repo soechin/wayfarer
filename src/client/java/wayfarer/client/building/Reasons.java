@@ -113,7 +113,8 @@ final class Reasons {
 		if (reach == null) reach = reach();
 		Views.View behind = reach.behind().of(place);
 		if (behind != null) return BuildRules.behindDoor(BlockSurroundings.text(BlockSurroundings.at(told(behind.feet()))));
-		return reach.here().isReached(place) ? BuildRules.onlyOtherwise(helpers.most()) : BuildRules.outOfReach(helpers.most(), place.y() - site.box().y1(), helpers.many());
+		int above = place.y() - site.box().y1();
+		return reach.here().isReached(place) ? BuildRules.onlyOtherwise(helpers.most(), above, helpers.many()) : BuildRules.outOfReach(helpers.most(), above, helpers.many());
 	}
 
 	private Reach reach() {

@@ -55,8 +55,8 @@ public final class BuildTool {
 		registry.register("build",
 			"Builds what you have designed: you say which block goes where, and it places all of them, for example the floor, walls and roof of a "
 				+ "house, a wall with a doorway, stairs, furniture or the frame of a nether portal. It walks there and around the place by itself, finds "
-				+ "the order, and stands on helper blocks where it has to, which it takes away again: for these, carry " + BuildRules.HELPERS + " blocks "
-				+ "such as dirt or cobblestone besides what the design takes. In creative mode (mode=creative in get_status) you carry nothing for it: it takes "
+				+ "the order, and stands on helper blocks where it has to, which it takes away again: for these, carry " + BuildRules.HELPERS + " "
+				+ "besides what the design takes. In creative mode (mode=creative in get_status) you carry nothing for it: it takes "
 				+ "every block that it needs by itself, also the helper blocks. It walks up stairs, but climbs no ladders: name what belongs into a room to "
 				+ "which only a ladder leads in the same design as the room, so that it gets there before the room is closed. It only places blocks, also into "
 				+ "water, and digs nothing but wild plants and the leaves of trees, where a block goes: to make the ground flat, or a room inside a hill, "

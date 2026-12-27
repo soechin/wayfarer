@@ -165,11 +165,11 @@ At the building the player walks further down at once than a jump goes up only t
 
 ### Helper blocks
 
-- Over a pillar of up to 12 blocks beside the building, the player gets onto it, such as onto the roof. The pillar stays while they work up there, no block may cut the way back to it, and they take it away on the way down. It stands where the design leaves room; only when there is no such place, where something goes that can also be placed afterwards, such as the overhang of a roof. From 12 blocks a fall takes 9 of 20 health.
-- For what they do not get at like that, they place up to 3 blocks under their own feet. This pillar is not higher, because a fall of 3 blocks does not hurt. Only for what is left when nothing else can be done any more, such as the upper part of a column that stands alone, it gets up to 12 blocks high, too.
+- Over a pillar beside the building, the player gets onto it, such as onto the roof. It gets as high as it has to be, when they carry enough blocks and half of the time of a call is enough to go up on it and to take it away on the way down: 40 blocks of dirt that they dig by hand, and more with a shovel or in creative mode. The pillar stays while they work up there, no block may cut the way back to it, and they take it away on the way down. It stands where the design leaves room; only when there is no such place, where something goes that can also be placed afterwards, such as the overhang of a roof.
+- For what they do not get at like that, they place up to 3 blocks under their own feet. A higher one is taken only when nothing else can be done any more, such as for the upper part of a column that stands alone, because they get at more from the building itself.
 - A place that has nothing beside it to place its block against gets a row of up to 3 helper blocks that leads there from what stands already. The sides of a portal frame without corners need that, and the first log of a beam: it only comes to lie when it is placed against something in its line. Such a helper block can also be where the design has a full block, which comes there afterwards. Before the first one, it is sure that the player can place all of them, then the block that they are for, and can take them away again, and that they close no way.
 - They are of what `make_path` places ([the same list](make_path.md#what-it-places)), and of these, what the player can take away the soonest.
-- What the building still takes is never used for them, because not every one comes back: without a pickaxe cobblestone drops nothing, and what drops can fall to where nobody picks it up. So the player needs some more than the design takes. With 15 they can stand as high as they ever do and place such a row. With fewer they get onto the building over a lower pillar, or up over what is built, and otherwise the reason says that they are too few.
+- What the building still takes is never used for them, because not every one comes back: without a pickaxe cobblestone drops nothing, and what drops can fall to where nobody picks it up. So the player needs some more than the design takes. As many as the building is high, and 3 more, are enough for all of this. With fewer they get onto the building over a lower pillar, or up over what is built, and otherwise the reason says that they are too few.
 - It places none in or beside water and lava, because it could not take them away again.
 - It takes them away as soon as they are no longer needed, and all of them before the call ends. Before the player comes down from the building, they take away those up there. Those that lead to a place go when the place has something else to hold on to. One that is just what the design wants in its place stays there.
 
@@ -189,8 +189,8 @@ What keeps a single block out, as `why` says it, and what the hint says then:
 | It would fall, such as sand with nothing below it | Name a block below it as well |
 | Nothing is next to it, nor to any other block that it hangs on | Name blocks that connect it to the ground or to the rest |
 | No open way leads to a place from which the player sees and reaches it | Make a path to a place beside it, or name stairs that lead up to it as well |
-| One of the last two, and the player carries too few [helper blocks](#helper-blocks) | Get 15 blocks such as dirt |
 | The player reaches it, but only from where it would face another way, such as a furnace with its front to a wall | Leave the side open from which it has to be placed, or write another `facing` |
+| One of the last three, and the player carries fewer than 3 [helper blocks](#helper-blocks) more than there are layers of the building below that place | Get as many blocks such as dirt as the building is high, and 3 more |
 | A door is on the way to it; the reason names a place behind it | Go to that place with `goto`, which opens doors, and call it again there |
 | It would close the way to others for which the player lacks the blocks, such as a door | Get what is missing |
 | Nothing holds it, such as a torch in the air | Name the block that is to hold it as well |
@@ -219,7 +219,7 @@ How long it takes, measured with a player who digs away helper blocks at once:
 - It gets to the building only over open ways. Where there is none, the hint names [goto](goto.md), which also opens doors, and only for when that finds no way [make_path](make_path.md), because that digs through the ground.
 - It opens no doors, so it cannot furnish a house with a door from outside. When the player is inside, it can.
 - It climbs no ladders, as `goto` does not either. What belongs into a room to which only a ladder leads is placed before the room is closed when it is in the same design. Afterwards it stays out, with the reason.
-- A column that stands alone gets 14 blocks high. For the next one, the player would have to see the top of the last, which is above their eyes even on 12 helper blocks. What is higher needs something of the building to stand on, or something beside it to place it against, such as stairs or the rest of a roof.
+- What is higher than the highest [pillar](#helper-blocks) needs something of the building to stand on, such as stairs.
 - A room in the ground that is too deep to jump into is built from its rim. What the player does not see from there is left with the reason, and the building above it is finished all the same: [make_path](make_path.md) leads down into it afterwards.
 - Two chests side by side can stay single ones: the player sneaks when they place a block, and then the second one joins the first only with a click on its side.
 - It digs only where a block goes, and only the leaves of trees and wild plants that do no harm and that nobody has planted, such as flowers. Leaves that a player has placed, logs, berry bushes, saplings, crops and wither roses stay, with the reason. So a tree right beside the building can lose some of its leaves.
@@ -301,7 +301,7 @@ On the same floor.
 - One block too few: no helper block is left.
 - A block above a pool, which could only be reached by helper blocks in or above the water: none is placed there.
 - A column in the middle of torches: it is finished, and no helper block has taken the place of a torch.
-- A column of 12 blocks that stands alone, with 13 blocks of dirt: finished.
+- A column of 20 blocks that stands alone, with 21 blocks of dirt: finished.
 - A beam of logs between two posts, and one on top of a wall in the other direction: finished.
 - A platform with nothing next to it: the error says so. With a roof of 3,125 blocks in the air it comes within 3 seconds, so the game does not stand still.
 
