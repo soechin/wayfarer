@@ -83,7 +83,7 @@ public record BuildReport(int built, List<BlockLines.Block> left, List<Need> nee
 	/**
 	 * The reply when the AI only wants to know how many blocks it takes.
 	 *
-	 * @param notLoaded how many of its places the game does not know from here, so that they count as still to be placed
+	 * @param notLoaded how many of its places the game does not know from here and has not known before, so that they count as still to be placed
 	 * @param again     whether to tell the design, too, because the AI may have forgotten it
 	 */
 	public static ToolResult counted(Blueprint design, List<Need> needs, int notLoaded, boolean again) {

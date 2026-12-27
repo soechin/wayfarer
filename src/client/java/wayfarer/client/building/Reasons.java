@@ -82,7 +82,8 @@ final class Reasons {
 	}
 
 	private String find(Pos place) {
-		if (!site.isLoaded(place) || helpers.has(place)) return null;
+		if (helpers.has(place)) return null;
+		if (!site.isLoaded(place)) return stop == null ? BuildRules.outOfSight() : null;
 		if (site.space(place) == Site.Space.TAKEN) return BuildRules.taken(site.there(place));
 		// What went wrong with it is why the call has stopped, too.
 		if (!attempts.isOpen(place) || stop == Stop.STUCK) return attempts.why(place);

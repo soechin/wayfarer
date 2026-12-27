@@ -1,5 +1,6 @@
 package wayfarer.core.building;
 
+import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.placing.CarriedBlocks;
 import wayfarer.core.placing.WantedBlock;
@@ -36,6 +37,7 @@ public final class BuildRules {
 	private static final String WASHED_AWAY = GONE + ", because what flows there washes it away";
 	private static final String BEHIND_DOOR = "a door on the way to it did not open, or something would come off or down with it; it can be placed from ";
 	private static final String CLOSES = "it would close the way to other blocks that are still to be placed, so it comes last";
+	private static final String OUT_OF_SIGHT = "it is too far away for the game to know what is there";
 	private static final String NO_HELPERS = "; you carry too few helper blocks, which are blocks such as dirt that the building does not need";
 	/** A line that is left out would give the place back to the box around it. */
 	private static final String LATER = ", in a line after the one with the box around it";
@@ -176,6 +178,11 @@ public final class BuildRules {
 		return CLOSES;
 	}
 
+	/** Why nothing is placed where the game knows no blocks from here. */
+	public static String outOfSight() {
+		return OUT_OF_SIGHT;
+	}
+
 	/** Why nothing is placed beside others that are still to come themselves. */
 	public static String waits() {
 		return WAITS;
@@ -250,6 +257,7 @@ public final class BuildRules {
 			return "name a block there that fills its place, or take the water away first: call use with bucket, or name blocks that keep it out; then call build again";
 		}
 		if (why.equals(CLOSES)) return MISSING;
+		if (why.equals(OUT_OF_SIGHT)) return "call goto toward it, at most " + PathFinder.MAX_DISTANCE + " blocks with each call, until you are next to it, then call build again with the same arguments";
 		if (why.startsWith(BEHIND_DOOR)) return "call goto to " + why.substring(BEHIND_DOOR.length()) + ", then call build again with the same arguments";
 		String get = "get as many blocks such as dirt or cobblestone as the highest of these places is above the ground, and " + MAX_ROW
 			+ " more, besides what the building takes, as helper blocks";

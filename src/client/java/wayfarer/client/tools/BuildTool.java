@@ -4,7 +4,6 @@ import com.google.gson.JsonObject;
 import net.minecraft.client.Minecraft;
 import wayfarer.client.ClientThread;
 import wayfarer.client.building.Building;
-import wayfarer.client.control.PlayerControl;
 import wayfarer.client.world.WorldNotes;
 import wayfarer.core.building.Blueprint;
 import wayfarer.core.building.BuildRules;
@@ -45,8 +44,7 @@ public final class BuildTool {
 	private BuildTool() {
 	}
 
-	public static void register(ToolRegistry registry, PlayerControl control) {
-		Building building = new Building(control);
+	public static void register(ToolRegistry registry, Building building) {
 		JsonObject props = new JsonObject();
 		props.add("blocks", Args.textSchema("what goes where, one line for each kind of block, in the form in which inspect_area answers, such as "
 			+ "cobblestone at=10..18,64..69,-5..3. A position is x,y,z, each a number or a range from..to, and ; stands between positions. Where two "

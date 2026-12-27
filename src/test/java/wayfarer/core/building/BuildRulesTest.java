@@ -133,6 +133,12 @@ class BuildRulesTest {
 	}
 
 	@Test
+	void whatIsOutOfSightHasANextStep() {
+		assertHint("call goto toward it, at most 64 blocks with each call, until you are next to it, then call build again with the same arguments",
+			"it is too far away for the game to know what is there", BuildRules.outOfSight());
+	}
+
+	@Test
 	void withTooFewHelperBlocksTheNextStepIsToGetSome() {
 		String get = "get as many blocks such as dirt or cobblestone as the highest of these places is above the ground, and 3 more, besides what the building takes, as helper blocks";
 		String again = ", then call build again with the same arguments";

@@ -45,6 +45,9 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 	private static final String COLUMN = "oak_planks at=0,251..256,0";
 	private static final String AT_COLUMN = "at=0,251..256,0 dim=minecraft:overworld";
 
+	/** Where the second floor of a wide design begins. Farther away than the chunks that the game keeps with the view distance of the tests, which is 5. */
+	private static final int FAR = 160;
+
 	/** Whether the server lets players place blocks. */
 	private static volatile boolean serverAllows = true;
 
@@ -79,6 +82,7 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 			tellsWhatWaterWashesAway(ctx, server, mcp);
 			tellsWhatTheServerTakesBack(ctx, server, mcp);
 			refuses(ctx, server, mcp);
+			finishesWhatIsWiderThanTheView(ctx, server, mcp);
 		}
 		answersWhoLeavesTheWorld(ctx, mcp);
 	}
@@ -114,6 +118,33 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 	}
 
 	/** Such as with {@code place_block}. As long as a block is missing, the one before stays. */
+	/** From each end the other one is out of sight. What was never seen is told, and what the player has placed there counts as long as they do not see it gone. */
+	private static void finishesWhatIsWiderThanTheView(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		String wide = "oak_planks at=-1..1,251,0;" + (FAR - 1) + ".." + (FAR + 1) + ",251,0";
+		String unseen = (FAR - 1) + ".." + (FAR + 1) + ",251,0 why=\"it is too far away for the game to know what is there\"";
+		String hint = " hint=\"call goto toward it, at most 64 blocks with each call, until you are next to it, then call build again with the same arguments\"";
+		build(ctx, server, 0, -3);
+		// So that the server can change what is out of sight.
+		server.runCommand("forceload add 0 0");
+		server.runCommand("forceload add " + (FAR - 3) + " -3 " + (FAR + 3) + " 3");
+		fill(server, new BlockPos(FAR - 3, Y, -3), new BlockPos(FAR + 3, Y, 3), "stone");
+		carry(ctx, server, 0, List.of("oak_planks 7", "dirt 8"));
+		String near = mcp.call(ctx, "build", blocks(wide));
+		checkStart("OK built=3 left=3 pos=", near, "with the second floor out of sight");
+		checkEnd(hint + "\nleft\n- oak_planks n=3 at=" + unseen, near, "with the second floor out of sight");
+		checkStart("ERR INVALID_ARGUMENT | " + (FAR - 1) + ",251,0 is ", mcp.call(ctx, "build", blocks(wide)), "again from the same place");
+		GotoDriver.teleport(ctx, server, FAR, FEET, -3);
+		ctx.waitFor(mc -> !mc.level.getChunkSource().hasChunk(0, 0));
+		checkFinished(3, mcp.call(ctx, "build", blocks(wide)), "with the first floor out of sight");
+		expectRemembered(null, mcp.call(ctx, "get_status"), "after both ends");
+		fill(server, new BlockPos(1, FEET, 0), new BlockPos(1, FEET, 0), "air");
+		check("OK built=0 already_there=6", mcp.call(ctx, "build", blocks(wide)).split(" pos=")[0], "a block that was taken away out of sight");
+		GotoDriver.teleport(ctx, server, 0, FEET, -3);
+		checkFinished(1, mcp.call(ctx, "build", blocks(wide)), "back where it is missing");
+		checkThere(server, "a design wider than the view", "oak_planks at=-1..1,251,0");
+		server.runCommand("forceload remove all");
+	}
+
 	private static void forgetsWhatHasBeenFinishedOtherwise(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, 0, -3);
 		carry(ctx, server, 0, List.of());

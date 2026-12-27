@@ -1378,6 +1378,7 @@ What `build` refuses before the first block, and why it leaves some out.
 | `aBlockThatWakesAGolemHasTwoNextSteps` | One for the statue and one for the golem |
 | `aBlockThatIsGoneAgainSaysSo` | With what to do when water has washed it away, otherwise the usual next step |
 | `whatIsBehindAnotherBlockHasANextStep` | What is behind a door that stays closed, and what would close the way to blocks that are missing |
+| `whatIsOutOfSightHasANextStep` | To go there, in steps that `goto` can take |
 | `withTooFewHelperBlocksTheNextStepIsToGetSome` | The reason names how many there were, and the hint how many to get |
 | `whatWouldStandRightAgainstAHelperBlockNeedsEnoughOfThem` | A log that stands upright for want of helper blocks is told so, a candle is not |
 | `aPlaceIsAsHighAsItIsAboveTheHighestOneNearIt` | How high a place is above the ground goes by where the player gets to right there |
@@ -1683,6 +1684,16 @@ What there is to go on with.
 | `aBuildingIsStillRememberedWhenBlocksOfItWereTakenDown` | One more line in the reply of `tear_down`, with the next step; none for blocks beside it, in another dimension, or after an error |
 
 ### KeptTest
+### LastSeenTest
+
+What was in the places of a design when the game last knew them.
+
+| Test | What it checks |
+|---|---|
+| `whatIsTooFarAwayIsAsItWasSeenLast` | The last one of two blocks in the same place |
+| `whatWasNeverSeenIsUnknown` | Also when another place was seen |
+| `otherPlacesThanThoseOfTheDesignAreForgotten` | Those of the design stay |
+
 
 What the end of a reply says about it.
 

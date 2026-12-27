@@ -100,7 +100,7 @@ missing
 ```
 
 - `needed` has a line for each kind: `n` is how many the design has, `left` how many of them are still to be placed, and `carried` how many the player has, or `unlimited` in creative mode, where it [takes the blocks by itself](README.md#blocks-in-creative-mode).
-- `not_loaded` in the first line is how many of the places are too far away for the game to know them. They count as still to be placed.
+- `not_loaded` in the first line is how many of the places are too far away for the game to know them and [were not seen before](#what-counts-as-done). They count as still to be placed.
 - Without `blocks`, a section `design` gives back the remembered design, for an AI that no longer knows it.
 
 ## The unfinished building
@@ -117,6 +117,8 @@ missing
 A block that is there already as the design wants it, with all that the brackets say. `dirt` and `grass_block` count as the same, because grass grows over dirt, and so do `kelp` and `kelp_plant`, into which it turns when more of it is placed on top; vines of the Nether and of caves likewise. So the same call again goes on where the last one has stopped.
 
 What the blocks beside it decide does not count, even if the brackets have it: the corners of stairs, rails and walls (`shape`), to which sides fences, panes and walls reach, and whether two chests side by side are one large one (`type`). For a rail, `shape=east_west` or `north_south` says along which way it is placed, and what the rails beside it make of that later is fine.
+
+The game knows only the blocks near the player, as far as its view distance goes, or that of the server when it is shorter. Farther away, what was there when it last knew the place counts. So a design that is wider than that is finished, too, although nobody sees all of it at once. This is remembered for the design that was built last, until the player leaves the world or the dimension. A place that was never seen counts as still to be placed.
 
 ## What it refuses
 
@@ -199,6 +201,7 @@ What keeps a single block out, as `why` says it, and what the hint says then:
 | It cannot be placed like that at all, such as three candles at once | Name it as it can stand |
 | The blocks would become a golem, which is a mob | Name another block in one of the places, or place the last one with `place_block` to get the golem |
 | It was gone again soon after it was placed, because water washes it away, such as a torch | Name a block that fills the place, or take the water away first |
+| It is too far away for the game to know what is there | Go there with `goto`, and call it again there |
 | What it is to be placed against is still missing | That of the block that is missing |
 | Something that may go away stayed there, such as a mob, or something went wrong with it | Call it again; when that fails too, place the block with `place_block` |
 
@@ -228,6 +231,7 @@ How long it takes, measured with a player who digs away helper blocks at once:
 - When time runs out, or something ends the call, some blocks can be up to 5 layers above others that are missing.
 - When something ends the call at once, helper blocks stay. They are remembered with the unfinished building, and the next call that goes on with it, or with a changed design in the same place, takes them away. A pillar over which the player gets down from where they are goes last, under their feet. When the building is no longer remembered, [break_block](break_block.md) does.
 - `closed_in` goes by how far the player can walk with `goto`, up to 2,000 places. So on top of a tower it is `true` for a player whom the fall would hurt, and left out in creative mode. On an island hardly larger than the building it is `true` in the open, too. A player who swims is never closed in.
+- What somebody takes away while it is out of sight is noticed only when the player is near it again and calls it with the same design.
 - It does not watch out for mobs. Blocks that would become a golem are left out, but not those that would become a wither.
 - What lava washes away at the very end of a call is not noticed, because lava flows slowly. Another call with the same design places it again.
 
@@ -294,6 +298,7 @@ On the same floor.
 - A statue of four blocks of iron and a carved pumpkin: the pumpkin is left with the reason, and there is no golem.
 - A torch in a pool of water, which washes it away: it is tried three times at most and left with the reason, and the wall beside the pool is built.
 - A server that takes every block back: the error says so.
+- Two floors 160 blocks apart, farther than the game sees in these tests: the first call builds the near one and says that the other is too far away. At the other end, the next call finishes the building, and it is no longer remembered. A block that is taken away out of sight is placed again when the player is back.
 - The errors for blocks without a direction, a direction that there is not, an unknown id, water, a water bucket, a cauldron with water, no remembered building, and a place without a way to it. The same for a design that reaches above or below the world, also with `only_count=true`: it is not remembered.
 
 ### BuildHelpersGameTest
