@@ -75,6 +75,7 @@ public class LevelGroundGameTest implements FabricClientGameTest {
 			climbsOnlyWithRoomForWhatItDigs(ctx, server, mcp);
 			tellsThatBlocksForHolesAreMissing(ctx, server, mcp);
 			fillsHolesWithoutBlocksInCreativeMode(ctx, server, mcp);
+			needsNoRoomInCreativeMode(ctx, server, mcp);
 			leavesAHoleWithSomebodyInIt(ctx, server, mcp);
 			goesOnAfterAPause(ctx, server, mcp);
 			tellsThatThereIsNoWayIn(ctx, server, mcp);
@@ -360,6 +361,15 @@ public class LevelGroundGameTest implements FabricClientGameTest {
 		gameMode(ctx, server, GameType.CREATIVE);
 		checkStart("OK dug=0 placed=3 with=cobblestone pos=", mcp.call(ctx, "level_ground", area(0, -2, 2, 2, Y, 2)), "holes in creative mode");
 		checkThere(server, "after holes in creative mode", "cobblestone at=0..2,250,0");
+	}
+
+	private static void needsNoRoomInCreativeMode(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -4, 0);
+		fill(ctx, server, new BlockPos(-1, FEET, -1), new BlockPos(1, FEET, 1), "dirt");
+		carry(ctx, server, 0, Collections.nCopies(36, "stick 64"));
+		gameMode(ctx, server, GameType.CREATIVE);
+		checkStart("OK dug=9 placed=0 pos=", mcp.call(ctx, "level_ground", area(-1, -1, 1, 1, Y, 2)), "with a full inventory in creative mode");
+		expectCarried(ctx, server, "stick 2304", "with a full inventory in creative mode");
 	}
 
 	/** They are on the ground before the player has any. */

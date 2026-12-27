@@ -98,7 +98,7 @@ While it works, other calls of `tear_down`, `build` and `level_ground` are answe
 | `stopped` | When |
 |---|---|
 | `time_up` | After 2 minutes it begins with no further block, but still takes its helper blocks away and picks up what lies there. It answers after 140 seconds at the latest |
-| `inventory_full` | There is no room for what the next block drops. So nothing has to stay behind. Glass drops nothing and needs no room; for a block that drops something else than itself, such as a bookshelf, it wants two free slots |
+| `inventory_full` | There is no room for what the next block drops. So nothing has to stay behind. Glass drops nothing and needs no room; for a block that drops something else than itself, such as a bookshelf, it wants two free slots. In creative mode it needs no room, because blocks drop nothing there |
 | `stuck` | Three things in a row went wrong in the same place, such as blocks that the server puts back |
 
 A mob that attacks the player, lava that they get into, and the player who pauses the AI end it at once with an error, as with every action. The error says how much is done: `; so far broke=5 left=20`.
@@ -175,6 +175,7 @@ On a stone floor at y=250. After each scene the whole place is compared: what wa
 - A wall with a door, with `open` for its lower half and then for its upper one: the wall goes, and the whole door stays with the reason. Without `open`, naming one half takes all of it.
 - A ceiling with sand on it, with the player below: the ceiling goes, the sand lies on the floor, and the player is not hurt.
 - With room for two more cobblestones: it takes two and all of the glass, stops with `stopped=inventory_full`, and nothing lies around. The next call is refused.
+- In creative mode with a full inventory: a wall goes all the same.
 - `build` while it works: `ERR BUSY`, and it goes on.
 - Pressing B while it works stops it, the error says how much is done, and the keyboard input is back. The next call does the rest, and the player has every block.
 - A part of the remembered building: the reply says that it is still remembered, and `forget=true` of `build` ends that.

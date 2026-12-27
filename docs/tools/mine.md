@@ -125,7 +125,7 @@ What is in the way is dug only when it is [natural](make_path.md#what-it-digs), 
 | `stopped` | When |
 |---|---|
 | `time_up` | After 42 seconds it begins with no further block, but still gets down from its pillar and picks up what lies there. It answers after 55 seconds at the latest, because Claude Code waits 60 for a tool when nobody has told it otherwise |
-| `inventory_full` | There is no room for one more of what drops |
+| `inventory_full` | There is no room for one more of what drops. In creative mode it needs no room, because blocks drop nothing there |
 | `no_tool` | The last pickaxe that is good enough has broken |
 | `tool_wears_out` | Only a tool is left that is about to break and worth a repair |
 | `stuck` | Three things in a row went wrong, such as blocks that the server puts back |
@@ -200,6 +200,7 @@ On a rock at y=250.
 - Coal ore deep in the rock, for a player who digs slowly: the first call ends on the way with the exact error, and the second one, for the same block, mines it.
 - Logs without leaves in the very places of a tree that it has just felled are refused, and stay.
 - With room for two more raw iron, it stops after two blocks. The next call is refused, and the ore stays.
+- In creative mode with a full inventory: both blocks of ore are mined.
 - With a stone pickaxe that lasts for two blocks and a wooden one, it stops after two.
 - With only a diamond pickaxe that is about to break, it refuses.
 - A wall of logs with leaves that a player has placed, and a stone, are refused.

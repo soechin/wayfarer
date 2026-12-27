@@ -95,7 +95,7 @@ While it works, other calls of `level_ground`, `build` and `tear_down` are answe
 | `stopped` | When |
 |---|---|
 | `time_up` | After 2 minutes it begins with no further block, but still takes its helper blocks away and picks up what lies there. It answers after 140 seconds at the latest |
-| `inventory_full` | There is no room for what the next block drops. So nothing has to stay behind |
+| `inventory_full` | There is no room for what the next block drops. So nothing has to stay behind. In creative mode it needs no room, because blocks drop nothing there |
 | `no_blocks` | Holes are left, and the player carries nothing to fill them with |
 | `stuck` | Three things in a row went wrong in the same place, such as blocks that the server puts back |
 
@@ -167,6 +167,7 @@ On a floor or a rock at y=250. After each area that gets flat, every block on th
 - Sand with gravel on it, which comes down from above the area: all of it is dug.
 - A pit 4 deep, dug from above: exactly the 3 steps of a stairway stay, and `goto` brings the player out.
 - With room for two more cobblestones, it stops after two with `stopped=inventory_full`, and nothing lies around. The next call is refused. The same on the way up into a hill.
+- In creative mode with a full inventory: a layer of dirt is dug all the same, and nothing comes into the inventory.
 - One block of dirt for three holes: `stopped=no_blocks` with the exact next step. Dirt that lay there before the call is not picked up. In creative mode all three are filled with cobblestone, without any block to begin with.
 - A villager in a hole: the other hole is filled, and this one is left with the reason.
 - `build` while it digs: `ERR BUSY`, and it goes on.

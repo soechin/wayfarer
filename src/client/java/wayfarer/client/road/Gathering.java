@@ -100,9 +100,9 @@ public final class Gathering {
 		return hasRoom(Stream.of(item.getDefaultInstance()));
 	}
 
-	/** Whether it has room for all of these, besides those that lie there. */
+	/** Whether it has room for all of these, besides those that lie there. In creative mode it needs none, because blocks drop nothing then. */
 	public boolean hasRoom(Stream<ItemStack> items) {
-		return Carried.tooMuch(player, Stream.concat(around().stream().map(there -> there.getItem().copy()), items)) == null;
+		return player.preventsBlockDrops() || Carried.tooMuch(player, Stream.concat(around().stream().map(there -> there.getItem().copy()), items)) == null;
 	}
 
 	/** To be told when a block is gone from which something can come: in the next ticks something appears or begins to fall. */

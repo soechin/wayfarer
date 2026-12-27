@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.PauseControls;
 
@@ -19,6 +20,7 @@ import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.Y;
 import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.expectCarried;
+import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.placeAsGenerated;
 import static wayfarer.gametest.BlockScene.placeDoor;
 import static wayfarer.gametest.BlockScene.player;
@@ -75,6 +77,7 @@ public class TearDownGameTest implements FabricClientGameTest {
 			leavesADoorOfWhichOneHalfIsToStay(ctx, server, mcp);
 			letsNothingFallOnThePlayer(ctx, server, mcp);
 			stopsBeforeAnythingIsLeftBehind(ctx, server, mcp);
+			needsNoRoomInCreativeMode(ctx, server, mcp);
 			goesOnAfterAPause(ctx, server, mcp);
 			tellsThatTheBuildingIsStillRemembered(ctx, server, mcp);
 			tellsThatNothingOfItStands(ctx, server, mcp);
@@ -391,6 +394,14 @@ public class TearDownGameTest implements FabricClientGameTest {
 		String full = mcp.call(ctx, "tear_down", wall);
 		checkStart("ERR NOT_TORN_DOWN | nothing was taken down, and 3 blocks are left: ", full, "with a full inventory");
 		checkEnd(" | hint=put things into a chest or drop some" + AGAIN, full, "with a full inventory");
+	}
+
+	private static void needsNoRoomInCreativeMode(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		fill(ctx, server, new BlockPos(-2, FEET, 0), new BlockPos(2, FEET, 0), "cobblestone");
+		carry(ctx, server, 0, Collections.nCopies(36, "stick 64"));
+		gameMode(ctx, server, GameType.CREATIVE);
+		checkStart("OK broke=5 pos=", mcp.call(ctx, "tear_down", blocks("cobblestone at=-2..2,251,0")), "with a full inventory in creative mode");
 	}
 
 	private static void goesOnAfterAPause(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

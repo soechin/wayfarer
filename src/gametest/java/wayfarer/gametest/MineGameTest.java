@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import wayfarer.client.PauseControls;
@@ -23,6 +24,7 @@ import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.count;
 import static wayfarer.gametest.BlockScene.expectCarried;
 import static wayfarer.gametest.BlockScene.expectOnServer;
+import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.placeAsGenerated;
 import static wayfarer.gametest.BlockScene.placeDoor;
 import static wayfarer.gametest.BlockScene.standAt;
@@ -101,6 +103,7 @@ public class MineGameTest implements FabricClientGameTest {
 			goesOnWhenTheTimeIsUpOnTheWay(ctx, server, mcp);
 			forgetsATreeThatIsGone(ctx, server, mcp);
 			stopsWhenTheInventoryIsFull(ctx, server, mcp);
+			needsNoRoomInCreativeMode(ctx, server, mcp);
 			stopsWhenTheToolIsGone(ctx, server, mcp);
 			keepsAGoodToolFromBreaking(ctx, server, mcp);
 			leavesAloneWhatIsNoVeinOrTree(ctx, server, mcp);
@@ -398,6 +401,16 @@ public class MineGameTest implements FabricClientGameTest {
 		check("ERR NOT_MINED | there is no room for raw_iron in the inventory | hint=make room with drop, then call it again",
 			mine(ctx, mcp, left(answer)), "with a full inventory");
 		checkCount(server, Blocks.IRON_ORE, 2, "ore with a full inventory");
+	}
+
+	private static void needsNoRoomInCreativeMode(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		wall(ctx, server);
+		for (int x = 0; x <= 1; x++) placeAsGenerated(ctx, server, ORE.east(x), "iron_ore");
+		carry(ctx, server, 0, Collections.nCopies(36, "stick 64"));
+		gameMode(ctx, server, GameType.CREATIVE);
+		String answer = mine(ctx, mcp, ORE);
+		if (!answer.startsWith("OK mined=iron_ore n=2 ") || answer.contains("left=")) throw new AssertionError("with a full inventory in creative mode: " + answer);
+		gameMode(ctx, server, GameType.SURVIVAL);
 	}
 
 	/** Vanilla: a stone pickaxe lasts for 131 blocks. */
