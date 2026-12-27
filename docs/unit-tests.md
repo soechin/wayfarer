@@ -1376,6 +1376,8 @@ What `build` refuses before the first block, and why it leaves some out.
 | `aBlockThatIsGoneAgainSaysSo` | With what to do when water has washed it away, otherwise the usual next step |
 | `whatIsBehindAnotherBlockHasANextStep` | What is behind a door that stays closed, and what would close the way to blocks that are missing |
 | `withTooFewHelperBlocksTheNextStepIsToGetSome` | The reason names how many there were, and the hint how many to get |
+| `whatWouldStandRightAgainstAHelperBlockNeedsEnoughOfThem` | A log that stands upright for want of helper blocks is told so, a candle is not |
+| `aPlaceIsAsHighAsItIsAboveTheHighestOneNearIt` | How high a place is above the ground goes by where the player gets to right there |
 
 ### AimTest
 

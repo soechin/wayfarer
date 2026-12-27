@@ -46,6 +46,12 @@ final class Helpers {
 	/** Measured in creative mode: 5 ticks lie between two blocks of a pillar that the player takes away under their feet, although each of them is gone at once. */
 	private static final int FALL = 5;
 
+	/**
+	 * For how many ticks what was taken away can still come back. Vanilla: nobody picks it up in the first 10 ({@code ItemEntity.setDefaultPickUpDelay}).
+	 * Estimated, not measured: as many again for it to fall to the feet, and for the server to tell of it.
+	 */
+	private static final int COMING = 20;
+
 	private final LocalPlayer player;
 	private final Plot plot;
 	private final HelperBlocks blocks;
@@ -62,6 +68,8 @@ final class Helpers {
 	/** What the building still takes, which none of them is made of. */
 	private List<Need> needs = List.of();
 	private int many;
+	/** In which tick of the player one of them was taken away for the last time. */
+	private int taken = -COMING;
 	/** On how many of them the player stands at most to place something, or to dig it. */
 	private int highest = HelperBlocks.MAX_PILLAR;
 
@@ -111,9 +119,14 @@ final class Helpers {
 		return Math.min(many, WorkProgress.PILLAR_TICKS / each);
 	}
 
-	/** How many they had when they had the most of them. */
-	int many() {
-		return many;
+	/** How many they have when they are down from the pillar. */
+	int own() {
+		return blocks.all() + pillar.blocks().size();
+	}
+
+	/** Whether some that the player has just taken away may still come back to them. In creative mode nothing drops. */
+	boolean areComing() {
+		return !player.hasInfiniteMaterials() && player.tickCount - taken < COMING;
 	}
 
 	/** Whether the player has a block for one more. */
@@ -257,6 +270,7 @@ final class Helpers {
 	}
 
 	void lowered() {
+		taken = player.tickCount;
 		pillar.lowered();
 	}
 
@@ -306,6 +320,7 @@ final class Helpers {
 	}
 
 	void cleared(Pos block) {
+		taken = player.tickCount;
 		beside.remove(block);
 		inVain.changed(block);
 	}

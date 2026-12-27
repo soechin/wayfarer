@@ -1,5 +1,6 @@
 package wayfarer.core.building;
 
+import wayfarer.core.nav.Pos;
 import wayfarer.core.placing.CarriedBlocks;
 import wayfarer.core.placing.WantedBlock;
 import wayfarer.core.result.ErrorCode;
@@ -125,8 +126,8 @@ public final class BuildRules {
 	 * Why nothing is placed where the player gets at from nowhere.
 	 *
 	 * @param higher on how many helper blocks they can stand with what they carry
-	 * @param above  how many layers of the building are below that place
-	 * @param many   how many blocks they have for a way up onto the building
+	 * @param above  as {@link #above} tells it
+	 * @param many   how many blocks they have for helper blocks
 	 */
 	public static String outOfReach(int higher, int above, int many) {
 		return noWay(higher) + tooFewHelpers(above, many);
@@ -144,6 +145,16 @@ public final class BuildRules {
 
 	private static String onPillar(String also, int higher) {
 		return higher == 0 ? "" : also + " on a pillar of " + higher + (higher == 1 ? " block" : " blocks");
+	}
+
+	/**
+	 * How far a place is above the highest one near it to which the player gets, where a pillar for it would begin; 0 when there is none.
+	 *
+	 * @param reached where they get to
+	 * @param range   how far the hand gets, in blocks
+	 */
+	public static int above(Pos place, Collection<Pos> reached, double range) {
+		return reached.stream().filter(feet -> feet.y() <= place.y() && feet.distance(place) <= range).mapToInt(feet -> place.y() - feet.y()).min().orElse(0);
 	}
 
 	/** Derived: as in {@link #HELPERS}, a pillar from the ground up to that place, and the row that leads from there to it. */
@@ -184,6 +195,12 @@ public final class BuildRules {
 		boolean never = wanted.state().entrySet().stream().filter(property -> !BY_PLACE.contains(property.getKey()))
 			.anyMatch(property -> possible.stream().noneMatch(block -> property.getValue().equals(block.state().get(property.getKey()))));
 		return "it can only become " + possible.stream().map(BuildRules::text).collect(Collectors.joining(" or ")) + " and not " + text(wanted) + (never ? NOT_AT_ONCE : NOT_LIKE_THAT);
+	}
+
+	/** The same for one that would stand as it is to against a helper block, with the parameters of {@link #outOfReach}. */
+	public static String notLikeThat(WantedBlock wanted, Collection<WantedBlock> possible, int above, int many) {
+		String why = notLikeThat(wanted, possible);
+		return why.endsWith(NOT_LIKE_THAT) ? why + tooFewHelpers(above, many) : why;
 	}
 
 	private static String text(WantedBlock block) {
@@ -234,9 +251,11 @@ public final class BuildRules {
 		}
 		if (why.equals(CLOSES)) return MISSING;
 		if (why.startsWith(BEHIND_DOOR)) return "call goto to " + why.substring(BEHIND_DOOR.length()) + ", then call build again with the same arguments";
-		String get = "get " + HELPERS + " besides what the building takes, as helper blocks";
+		String get = "get as many blocks such as dirt or cobblestone as the highest of these places is above the ground, and " + MAX_ROW
+			+ " more, besides what the building takes, as helper blocks";
 		String again = ", then call build again with the same arguments";
 		if (why.startsWith(NO_HOLD)) return get + again;
+		if (why.endsWith(NOT_LIKE_THAT + NO_HELPERS)) return get + ", or name a block beside, below or above it as well that it can be placed against to stand like that" + again;
 		boolean otherwise = why.startsWith(OTHERWISE);
 		if (!otherwise && !why.startsWith(NO_WAY)) return null;
 		String road = otherwise ? "leave the side open from which it has to be placed, which is the front of a chest or a furnace and the low side of stairs,"

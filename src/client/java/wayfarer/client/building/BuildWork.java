@@ -176,6 +176,8 @@ final class BuildWork implements Action {
 	private int widest;
 	/** The blocks that part the player from others for which they lack the blocks, as far as that was looked at since something was done. */
 	private final Set<Pos> closing = new HashSet<>();
+	/** How many helper blocks they had at the least since all of it was gone through for the last time. */
+	private int fewest = Integer.MAX_VALUE;
 	/** Whether the player has done something at the building already. */
 	private boolean arrived;
 
@@ -493,6 +495,7 @@ final class BuildWork implements Action {
 
 	/** Goes to where the player can do something, stage by stage; answers whether there is anything left to do or to wait for. */
 	private boolean goOn(Look look, Tasks tasks) {
+		fewest = Math.min(fewest, helpers.own());
 		long start = System.nanoTime();
 		if (!look.place.equals(idle.place()) || !tasks.all().equals(idle.tasks())) idle = new Idle(look.place, tasks.all());
 		// Whoever is somewhere does all that there is to do right there before they go on.
@@ -538,10 +541,12 @@ final class BuildWork implements Action {
 			part = part.next();
 			return true;
 		}
-		if (changed || !crowded.isEmpty()) {
+		if (helpers.areComing()) return true;
+		if (changed || !crowded.isEmpty() || helpers.own() > fewest) {
 			// What could not be done before can be possible with all that has come since, or when a mob has gone.
 			changed = false;
 			crowded.clear();
+			fewest = Integer.MAX_VALUE;
 			moving.forget();
 			return again();
 		}
@@ -600,7 +605,9 @@ final class BuildWork implements Action {
 		Stage stage = search.stage();
 		Pos place = help.task().pos();
 		List<Pos> row = help.row();
-		Views views = tasks.alsoUp();
+		// All of these are still there when the player is up for the last one.
+		int left = helpers.own() - row.size();
+		Views views = tasks.alsoUp(Math.min(helpers.wayUp(), left));
 		if (row.stream().anyMatch(look::closes) || !stage.allows(tasks.others().hiddenBy(place))
 				|| !views.isHelped(place, row, (feet, higher) -> may(look, tasks, stage, help.task(), feet, higher))) return false;
 		for (int i = 0; i < row.size(); i++) {

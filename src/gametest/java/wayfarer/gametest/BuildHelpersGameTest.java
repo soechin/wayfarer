@@ -30,7 +30,7 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 	/** As high as the player gets from 3 blocks above the floor, from where they click on the top of the block below the last one. */
 	private static final String COLUMN = "oak_planks at=0,251..255,0";
 	private static final String TOO_FEW = "; you carry too few helper blocks, which are blocks such as dirt that the building does not need";
-	private static final String GET_SOME = "when it is too high to reach from the ground, get as many blocks such as dirt or cobblestone as the building is high, and 3 more, besides what the building takes, as helper"
+	private static final String GET_SOME = "when it is too high to reach from the ground, get as many blocks such as dirt or cobblestone as the highest of these places is above the ground, and 3 more, besides what the building takes, as helper"
 		+ " blocks, otherwise call goto to a place beside it (or make_path when goto finds no way), or name stairs that lead up to it as well, then call build again with the same arguments";
 
 	@Override
@@ -54,6 +54,7 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 			standsHigherForWhatIsLeft(ctx, server, mcp);
 			connectsWhatIsHighUp(ctx, server, mcp);
 			laysLogsOnPosts(ctx, server, mcp);
+			leavesALogWithTooFew(ctx, server, mcp);
 			buildsAHipRoof(ctx, server, mcp);
 			laysBeams(ctx, server, mcp);
 			buildsWhatHangsFromAbove(ctx, server, mcp);
@@ -187,6 +188,20 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 		checkFinished(3, mcp.await(ctx, "build", building), "logs on posts");
 		checkThere(server, "logs on posts", posts, "oak_log[axis=x] at=-6,256,0;0,256,0;6,256,0");
 		if (beside.size() != 6) throw new AssertionError("logs on posts: expected 2 helper blocks beside each of the 3 posts, but there were some at " + beside);
+		digAsUsual(ctx, server);
+	}
+
+	/** Two go beside the post, and four under the feet of who places the second one. With one less, the player does not even begin. */
+	private static void leavesALogWithTooFew(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		digAtOnce(ctx, server);
+		fill(server, new BlockPos(0, FEET, 0), new BlockPos(0, FEET + 4, 0), "stone");
+		carry(ctx, server, 0, List.of("oak_log", "dirt 5"));
+		checkStart("ERR NOT_BUILT | no block was placed, and 1 is left: it can only become oak_log[axis=y] and not oak_log[axis=x] with the blocks that are there now" + TOO_FEW,
+			mcp.call(ctx, "build", blocks("oak_log[axis=x] at=0,256,0")), "a log on a post with too few helper blocks");
+		checkThere(server, "a log on a post with too few helper blocks", "stone at=0,251..255,0");
+		expectCarried(ctx, server, "dirt 5, oak_log 1", "after a log on a post with too few helper blocks");
+		mcp.call(ctx, "build", flag("forget"));
 		digAsUsual(ctx, server);
 	}
 

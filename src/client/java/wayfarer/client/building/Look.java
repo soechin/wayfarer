@@ -298,10 +298,10 @@ final class Look {
 		return closing.computeIfAbsent(block, _ -> plot.bars(block) || WaysOut.parts(ground, plot.cells(block), this::isReached) || closesLastWay(block) || closesWayUp(block));
 	}
 
-	/** Where the player gets to, also over a pillar that is not there yet. */
-	Set<Pos> alsoUp() {
+	/** Where the player gets to, also over a pillar that is not there yet, of so many blocks at the most. */
+	Set<Pos> alsoUp(int highest) {
 		Set<Pos> all = new LinkedHashSet<>(region().ticks().keySet());
-		tops().forEach(top -> all.addAll(top.places()));
+		tops().stream().filter(top -> top.higher() <= highest).forEach(top -> all.addAll(top.places()));
 		return all;
 	}
 

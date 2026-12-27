@@ -31,7 +31,7 @@ final class Reasons {
 	 * @param here   from where they get to
 	 * @param behind from where they get to only through one that stays closed
 	 */
-	private record Reach(Grid grid, Views here, Views behind) {
+	private record Reach(Grid grid, Set<Pos> places, Views here, Views behind) {
 	}
 
 	/** The places of one room, between which one can walk without going through a door, and the one of them that the AI is told. */
@@ -108,16 +108,20 @@ final class Reasons {
 		Pos first = begins.get(place);
 		if (first == null && !kind.held) return BuildRules.touchesNothing(helpers.most() > 0);
 		if (first != null && !first.equals(place)) return Objects.requireNonNullElse(of(first), BuildRules.waits());
+		if (reach == null) reach = reach();
+		int above = BuildRules.above(place, reach.places(), player.blockInteractionRange());
 		if (kind.isTurned()) {
 			List<WantedBlock> ways = site.ways(place);
 			if (ways.isEmpty()) return Hold.touches(place, left::contains) ? BuildRules.waits() : BuildRules.notHeld(site.wanted(place));
-			if (!site.canCome(place)) return BuildRules.notLikeThat(kind.as(kind.placed), ways);
+			if (!site.canCome(place)) {
+				WantedBlock wanted = kind.as(kind.placed);
+				// What something else holds would come down with a helper block.
+				return kind.held ? BuildRules.notLikeThat(wanted, ways) : BuildRules.notLikeThat(wanted, ways, above, helpers.own());
+			}
 		}
-		if (reach == null) reach = reach();
 		Views.View behind = reach.behind().of(place);
 		if (behind != null) return BuildRules.behindDoor(BlockSurroundings.text(BlockSurroundings.at(told(behind.feet()))));
-		int above = place.y() - site.box().y1();
-		return reach.here().isReached(place) ? BuildRules.onlyOtherwise(helpers.most(), above, helpers.many()) : BuildRules.outOfReach(helpers.most(), above, helpers.many());
+		return reach.here().isReached(place) ? BuildRules.onlyOtherwise(helpers.most(), above, helpers.own()) : BuildRules.outOfReach(helpers.most(), above, helpers.own());
 	}
 
 	private Reach reach() {
@@ -126,7 +130,7 @@ final class Reasons {
 		Set<Pos> here = Region.around(around, place, Look.AROUND).ticks().keySet();
 		Set<Pos> behind = Region.around(grid, place, Look.AROUND).ticks().keySet().stream().filter(feet -> !here.contains(feet))
 			.collect(Collectors.toCollection(LinkedHashSet::new));
-		return new Reach(grid, views(grid, here), views(grid, behind));
+		return new Reach(grid, here, views(grid, here), views(grid, behind));
 	}
 
 	private Views views(Grid grid, Set<Pos> from) {

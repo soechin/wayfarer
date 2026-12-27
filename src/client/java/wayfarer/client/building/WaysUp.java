@@ -23,6 +23,8 @@ import java.util.stream.IntStream;
  * thread only.
  */
 final class WaysUp {
+	/** Derived: what a player takes on top of a pillar, the feet, the head, and the place above it into which they jump for the last block. */
+	private static final int ROOM = 3;
 	/**
 	 * One of these ways.
 	 *
@@ -109,6 +111,11 @@ final class WaysUp {
 	 * @param ways   what each of the pillars takes that lead there, with the room of the player on top of it, or only one of them when nobody asks for all
 	 */
 	record Top(Set<Pos> places, List<Set<Pos>> ways) {
+		/** Of how many blocks the lowest of these pillars is. */
+		int higher() {
+			return ways.stream().mapToInt(Set::size).min().orElseThrow() - ROOM;
+		}
+
 		/** Whether no such pillar can be there any more when there is something in these places. */
 		boolean isCut(Set<Pos> taken) {
 			return ways.stream().noneMatch(way -> Collections.disjoint(way, taken));
@@ -134,7 +141,7 @@ final class WaysUp {
 					if (known != null && !all || reached.contains(to) || !grid.standable(to) || grid.isDoorway(to)) continue;
 					int most = Math.min(highest, y - 1 - lowest);
 					List<Set<Pos>> ways = to.beside().stream().flatMap(beside -> IntStream.rangeClosed(1, most).filter(higher -> reached.contains(beside.down(higher + 1)))
-						.mapToObj(higher -> IntStream.rangeClosed(0, higher + 2).mapToObj(beside.down(higher + 1)::up).collect(Collectors.toSet())))
+						.mapToObj(higher -> IntStream.range(0, higher + ROOM).mapToObj(beside.down(higher + 1)::up).collect(Collectors.toSet())))
 						.filter(way -> way.stream().allMatch(at -> grid.cell(at).kind() == Cell.Kind.OPEN)).toList();
 					if (ways.isEmpty()) continue;
 					if (known == null) {

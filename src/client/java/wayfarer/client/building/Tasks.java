@@ -27,7 +27,7 @@ final class Tasks {
 	private final List<Task> all = new ArrayList<>();
 	private final Map<Stage, Reachable> reachable = new EnumMap<>(Stage.class);
 	private final Views views;
-	private Views alsoUp;
+	private final Map<Integer, Views> alsoUp = new HashMap<>();
 	private final Others others;
 	/** Those for which the player has too few blocks of a kind for all the places that need one, and the lowest layer in which that kind is still to come. */
 	private final Map<Task, Integer> few = new HashMap<>();
@@ -96,10 +96,9 @@ final class Tasks {
 		return left.stream().anyMatch(which);
 	}
 
-	/** From where the player can place which block when they get up on the building over a pillar, too. */
-	Views alsoUp() {
-		if (alsoUp == null) alsoUp = views.from(look.alsoUp());
-		return alsoUp;
+	/** From where the player can place which block when they get up on the building over a pillar, too, of so many blocks at the most. */
+	Views alsoUp(int highest) {
+		return alsoUp.computeIfAbsent(highest, most -> views.from(look.alsoUp(most)));
 	}
 
 	/** All that can be placed at some time, whether the player carries the blocks for it or not, and the helper blocks that are to be taken away. */

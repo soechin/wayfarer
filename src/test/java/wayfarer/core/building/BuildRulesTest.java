@@ -2,6 +2,7 @@ package wayfarer.core.building;
 
 import org.junit.jupiter.api.Test;
 import wayfarer.core.building.BuildRules.Asked;
+import wayfarer.core.nav.Pos;
 import wayfarer.core.placing.WantedBlock;
 
 import java.util.List;
@@ -133,7 +134,7 @@ class BuildRulesTest {
 
 	@Test
 	void withTooFewHelperBlocksTheNextStepIsToGetSome() {
-		String get = "get as many blocks such as dirt or cobblestone as the building is high, and 3 more, besides what the building takes, as helper blocks";
+		String get = "get as many blocks such as dirt or cobblestone as the highest of these places is above the ground, and 3 more, besides what the building takes, as helper blocks";
 		String again = ", then call build again with the same arguments";
 		String high = "when it is too high to reach from the ground, " + get + ", otherwise call goto to a place beside it (or make_path when goto finds no way), or name stairs that lead up to it as well" + again;
 		String few = "; you carry too few helper blocks, which are blocks such as dirt that the building does not need";
@@ -152,6 +153,28 @@ class BuildRulesTest {
 			"you reach it, but only from where it would get to stand in another way" + few, BuildRules.onlyOtherwise(0, 0, 0));
 		assertEquals("you reach it, but only from where it would get to stand in another way, also on a pillar of 7 blocks" + few, BuildRules.onlyOtherwise(7, 11, 7));
 		assertHint(get + again, "nothing is next to it to place it against" + few, BuildRules.touchesNothing(false));
+	}
+
+	@Test
+	void whatWouldStandRightAgainstAHelperBlockNeedsEnoughOfThem() {
+		WantedBlock lying = WantedBlock.parse("oak_log[axis=x]");
+		List<WantedBlock> upright = List.of(WantedBlock.parse("oak_log[axis=y]"));
+		String why = "it can only become oak_log[axis=y] and not oak_log[axis=x] with the blocks that are there now";
+		assertEquals(why, BuildRules.notLikeThat(lying, upright, 5, 8));
+		assertHint("get as many blocks such as dirt or cobblestone as the highest of these places is above the ground, and 3 more, besides what the building takes, as helper blocks,"
+				+ " or name a block beside, below or above it as well that it can be placed against to stand like that, then call build again with the same arguments",
+			why + "; you carry too few helper blocks, which are blocks such as dirt that the building does not need", BuildRules.notLikeThat(lying, upright, 5, 7));
+		assertEquals("it can only become candle[candles=1] and not candle[candles=3] by being placed",
+			BuildRules.notLikeThat(WantedBlock.parse("candle[candles=3]"), List.of(WantedBlock.parse("candle[candles=1]")), 5, 0), "no block helps with that");
+	}
+
+	@Test
+	void aPlaceIsAsHighAsItIsAboveTheHighestOneNearIt() {
+		Pos place = new Pos(0, 70, 0);
+		assertEquals(6, BuildRules.above(place, List.of(new Pos(1, 64, 0), new Pos(-1, 62, 0)), 4.5));
+		assertEquals(6, BuildRules.above(place, List.of(new Pos(1, 64, 0), new Pos(9, 69, 0)), 4.5), "one that is too far away");
+		assertEquals(6, BuildRules.above(place, List.of(new Pos(1, 64, 0), new Pos(1, 71, 0)), 4.5), "one above it");
+		assertEquals(0, BuildRules.above(place, List.of(), 4.5), "none");
 	}
 
 	private static void assertHint(String hint, String text, String why) {

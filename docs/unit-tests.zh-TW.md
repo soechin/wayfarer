@@ -1376,6 +1376,8 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `aBlockThatIsGoneAgainSaysSo` | 被水沖走時寫出怎麼辦，其他情況用一般的下一步 |
 | `whatIsBehindAnotherBlockHasANextStep` | 在打不開的門後面的，以及放了會擋住缺料方塊的 |
 | `withTooFewHelperBlocksTheNextStepIsToGetSome` | 原因寫出本來有幾塊，提示寫出要拿幾塊 |
+| `whatWouldStandRightAgainstAHelperBlockNeedsEnoughOfThem` | 原木因為墊腳方塊不夠而只能直立時會寫出來，蠟燭不會 |
+| `aPlaceIsAsHighAsItIsAboveTheHighestOneNearIt` | 一格離地面多高，看玩家在它附近走得到的地方 |
 
 ### AimTest
 
