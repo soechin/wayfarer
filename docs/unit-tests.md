@@ -4074,3 +4074,20 @@ The HTTP and JSON-RPC side, over real local connections.
 | `deleteOnlyRemovesTheFileItStillOwns` | A file with another token or from another process is left alone |
 | `deleteIgnoresMissingOrBrokenFiles` | A missing or unreadable file is no error, and a broken one stays |
 | `homeComesOnlyFromTheSystemProperty` | The folder is the one set by `wayfarer.home`; without it there is none |
+
+## Designer (`designer/tests`)
+
+Run `python3 -B -m unittest discover -s designer/tests -t designer` from the checkout root.
+
+| Test | What it checks |
+|---|---|
+| `test_school` | Generates all school files and verifies the section count, placement count and project descriptions |
+| `test_comment_reader` | Reads comments, annotated headings and single sections and rejects skipped numbers |
+| `test_translation` | Translates every block and opening to a new origin, including manual water locations, and compares single and bulk exports |
+| `test_hole_survives_compression` | Preserves a door opening when packing and unpacking ranges |
+| `test_unsupported` | Rejects disconnected blocks in a section |
+| `test_bed_head` | Reserves the second half of a bed across sections |
+| `test_opening` | Protects reserved door openings from other blocks |
+| `test_bad_directions_and_ranges` | Rejects missing directions, air, inverted ranges and repeated cells |
+| `test_multiple_projects` | Discovers two themes, generates and draws each, and keeps their files separate |
+| `test_generation_failure_keeps_prior_files` | A failed generation leaves the previous files intact |

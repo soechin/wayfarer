@@ -1,0 +1,208 @@
+"""Check the actual text, including implicit halves, against design geometry."""
+
+import re
+from collections import Counter, deque
+from itertools import product
+
+from components.blocks import DIR, HEADROOM, MAX_BATCH, MAX_PIER, MAX_PLACES
+from export.delivery import adjacent, other
+
+
+def check(ok, *detail):
+    if not ok:
+        raise ValueError(detail)
+
+
+def decode(body):
+    batch = {}
+    opened = set()
+    total = 0
+    for line in body.splitlines():
+        b, places = line.split(" at=")
+        check(re.fullmatch(r"[a-z0-9_]+(?:\[facing=(north|east|south|west|up|down)\])?", b), b)
+        name = b.split("[")[0]
+        if name.endswith(
+            (
+                "_stairs",
+                "_door",
+                "_bed",
+                "_gate",
+                "_trapdoor",
+                "chest",
+                "furnace",
+                "barrel",
+                "smoker",
+                "lightning_rod",
+            )
+        ):
+            check("[facing=" in b, b)
+        check(
+            name not in {"water", "lava", "air", "painting", "armor_stand"} and not name.startswith("potted_"), b
+        )
+        for place in places.split(";"):
+            axes = []
+            for field in place.split(","):
+                ends = list(map(int, field.split("..")))
+                check(1 <= len(ends) <= 2 and ends[0] <= ends[-1], field)
+                axes.append(range(ends[0], ends[-1] + 1))
+            check(len(axes) == 3, place)
+            for p in product(*axes):
+                total += 1
+                check(total <= MAX_PLACES and p not in batch and p not in opened, place)
+                if b == "open":
+                    opened.add(p)
+                else:
+                    batch[p] = b
+    check(0 < len(batch) <= MAX_BATCH, len(batch))
+    return batch, opened
+
+
+class Survey:
+    def __init__(self, project):
+        self.project = project
+        self.world = {}
+        self.targets = []
+        self.steps = {}
+        self.roofs = []
+        self.reserved = set()
+        self.materials = Counter()
+        self.rooms = Counter()
+        self.bounds = []
+        self.max_pier = 0
+
+    def record(self, part):
+        self.targets.extend((part.name, label, p) for label, p in part.destinations)
+        self.rooms.update(label for label, _ in part.destinations)
+        self.steps.update(part.steps)
+        self.roofs.extend(part.roofs)
+
+    def consume(self, body, part):
+        batch, opened = decode(body)
+        occupied = {}
+        for p, b in batch.items():
+            q = other(p, b)
+            x, y, z = p
+            if "_door[" in b:
+                check(p in self.reserved and q in self.reserved, "doorway", p)
+                self.reserved.difference_update([p, q])
+                side = b.split("=")[1][:-1]
+                dx, dz = DIR[side]
+                for sign in (-1, 1):
+                    self.targets.append((part, "door approach", (x + sign * dx, y - 1, z + sign * dz)))
+                self.targets.append((part, "door", (x, y - 1, z)))
+            for r in [p, q] if q else [p]:
+                check(
+                    r not in self.world and r not in occupied and r not in self.reserved and r not in opened,
+                    "collision",
+                    part,
+                    r,
+                )
+                check(min(r) >= 0 and r[0] < self.project.width and r[2] < self.project.depth, r)
+                occupied[r] = b
+            self.materials[b.split("[")[0]] += 1
+        check(not opened.intersection(self.world) and not opened.intersection(self.reserved), part, "open")
+        self.reserved.update(opened)
+        # Each component must be attached at the time this section is placed.
+        remaining = set(occupied)
+        while remaining:
+            queue = [remaining.pop()]
+            attached = False
+            while queue:
+                p = queue.pop()
+                if not attached:
+                    attached = p[1] == 0 or any(r in self.world for r in adjacent(p))
+                for q in adjacent(p):
+                    if q in remaining:
+                        remaining.remove(q)
+                        queue.append(q)
+            check(attached, part, "unsupported section", p)
+        self.world.update(occupied)
+        return batch, occupied
+
+    def inspect(self):
+        w = self.world
+        check(not self.reserved, "unclosed", self.reserved)
+        isolated = set()
+        for (x, y, z), b in w.items():
+            if "_door[" in b and (x, y - 1, z) in w and "_door[" not in w[x, y - 1, z]:
+                check(y >= 1 and not w[x, y - 1, z].endswith(("_slab", "_fence", "_wall")), "door sill", x, y, z)
+            if b.startswith(("barrel[", "smoker[", "furnace[")):
+                dx, dz = DIR[b.split("=")[1][:-1]]
+                check((x + dx, y, z + dz) not in w, "blocked container", x, y, z, b)
+            if y and not any((x + i, y, z + k) in w for i, k in DIR.values()):
+                isolated.add((x, y, z))
+            if b == "lantern" or b.endswith(("_carpet", "brewing_stand")) or "_bed[" in b:
+                check((x, y - 1, z) in w, "support", b, x, y, z)
+        while isolated:
+            x, y, z = isolated.pop()
+            height = 1
+            for s in (-1, 1):
+                k = y + s
+                while (x, k, z) in isolated:
+                    isolated.remove((x, k, z))
+                    k += s
+                    height += 1
+            self.max_pier = max(height, self.max_pier)
+            check(height <= MAX_PIER, "pier", x, y, z, height)
+        for x, z, X, Z, y, Y in self.roofs:
+            for i in range(x, X + 1):
+                for k in range(z, Z + 1):
+                    check(any((i, h, k) in w for h in range(y, Y + 1)), "roof", i, k, y, Y)
+        for (x, y, z), d in self.steps.items():
+            check(w.get((x, y, z), "").endswith(f"_stairs[facing={d}]"), "step", x, y, z, d, w.get((x, y, z)))
+            check(all((x, y + j, z) not in w for j in range(1, HEADROOM + 1)), "clearance", x, y, z)
+        for building, label, (x, y, z) in self.targets:
+            if label not in {"door", "door approach"}:
+                check(
+                    all((x, y + j, z) not in w for j in range(1, HEADROOM + 1)),
+                    building,
+                    label,
+                    "low ceiling",
+                    x,
+                    y,
+                    z,
+                )
+        self.bounds = [[min(a), max(a)] for a in zip(*w)]
+        if self.project.entrance is not None:
+            self.walk()
+
+    def walk(self):
+        # Nodes are floor blocks. Doors are openable. No jumping across gaps,
+        # climbing furniture or crossing rails. Bare ground lies one below grade.
+        obstacles = {p for p, b in self.world.items() if "_door[" not in b}
+        nodes = {
+            (x, -1, z)
+            for x in range(self.project.width)
+            for z in range(self.project.depth)
+            if (x, 0, z) not in obstacles and (x, 1, z) not in obstacles
+        }
+        for p, b in self.world.items():
+            x, y, z = p
+            if (x, y + 1, z) in obstacles or (x, y + 2, z) in obstacles:
+                continue
+            if p in self.steps or self.project.floor(b, y):
+                nodes.add(p)
+        start = self.project.entrance
+        check(start in nodes, "No walkable entrance", start)
+        visited = {start}
+        queue = deque(visited)
+        while queue:
+            p = x, y, z = queue.popleft()
+            for dx, dz in DIR.values():
+                u, v = x + dx, z + dz
+                for h in (y, y - 1, y + 1):
+                    q = u, h, v
+                    if q in visited or q not in nodes:
+                        continue
+                    if y != h and min(y, h) >= 0:
+                        high, low = (p, q) if y > h else (q, p)
+                        sx, sz = high[0] - low[0], high[2] - low[2]
+                        if high not in self.steps or DIR[self.steps[high]] != (sx, sz):
+                            continue
+                        if (low[0], low[1] + 3, low[2]) in obstacles:
+                            continue
+                    visited.add(q)
+                    queue.append(q)
+        missed = [t for t in self.targets if t[2] not in visited]
+        missed.extend(("route", "stair", p) for p in self.steps if p not in visited)
+        check(not missed, "unreachable", len(missed), missed[:12])

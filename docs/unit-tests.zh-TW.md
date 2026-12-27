@@ -4074,3 +4074,20 @@ HTTP 和 JSON-RPC 的部分，用真的本機連線測試。
 | `deleteOnlyRemovesTheFileItStillOwns` | token 不同或屬於其他程序的檔案不會刪 |
 | `deleteIgnoresMissingOrBrokenFiles` | 檔案不存在或讀不懂時不會出錯，壞掉的檔案會留著 |
 | `homeComesOnlyFromTheSystemProperty` | 資料夾只由 `wayfarer.home` 決定；沒設定就沒有 |
+
+## Designer（`designer/tests`）
+
+在專案根目錄執行 `python3 -B -m unittest discover -s designer/tests -t designer`。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `test_school` | 產生學園全部施工檔，核對段數、放置次數和專案說明 |
+| `test_comment_reader` | 能讀註解、帶說明的標題與單段檔案，並拒絕跳號 |
+| `test_translation` | 平移全部方塊、門洞與注水位置，比較單段和整批匯出 |
+| `test_hole_survives_compression` | 座標壓縮成範圍再展開，門洞仍保留 |
+| `test_unsupported` | 拒絕施工段內未連到支撐的方塊 |
+| `test_bed_head` | 跨段保留床的另一半 |
+| `test_opening` | 其他方塊不會占用預留門洞 |
+| `test_bad_directions_and_ranges` | 拒絕漏填方向、空氣、顛倒範圍與重複格位 |
+| `test_multiple_projects` | 找到兩個主題，各自產生施工資料和圖面，互不覆蓋 |
+| `test_generation_failure_keeps_prior_files` | 生成失敗仍保留原先的檔案 |

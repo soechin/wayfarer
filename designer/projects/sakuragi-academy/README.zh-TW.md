@@ -1,0 +1,170 @@
+# 櫻城學園
+
+以 Designer 的 `sakuragi-academy` 專案生成。校舍配置與配色在 `campus.json`。移動校舍時，請同步調整連通橋、總圖標記與剖面範圍。
+
+## 施工說明
+
+下表是施工檔開頭的說明原文。每份檔案先寫該棟的文字，再寫 `shared` 的共用說明。編號由施工順序決定。
+
+| 檔名（略去編號） | 說明 |
+|---|---|
+| `front-gate.txt` | 南校門：校園南邊正中央的大門，正面有櫻花校徽。 |
+| `sakura-avenue.txt` | 櫻花大道：從南校門往北到噴泉廣場的步道，兩旁有櫻花樹、路燈和長椅。 |
+| `fountain-plaza.txt` | 噴泉廣場：紅磚本館南邊的圓形廣場，中央是噴泉。蓋完後，要在檔案座標 250,5,321 放一格水源。 |
+| `honkan-and-clock.txt` | 紅磚本館與鐘樓：五層樓的主校舍，中間有鐘樓，鐘樓最上層可以看風景，南北兩側都有門。 |
+| `blossom-quadrangle.txt` | 櫻花中庭：紅磚本館北邊的中庭，有圓形鋪面、四座涼亭和櫻花樹。 |
+| `junior-a.txt` | 國中部 A 棟：四層樓的教室大樓，每層四間普通教室，屋頂是天台，南北兩側都有門。二樓有連通橋接國中部 B 棟和理科教學樓。 |
+| `junior-b.txt` | 國中部 B 棟：四層樓的教室大樓，每層四間普通教室，屋頂是天台，南北兩側都有門。二樓有連通橋接國中部 A 棟和社團大樓。 |
+| `clubs.txt` | 社團大樓：三層樓，有輕音、攝影、文學、漫畫、棋藝、茶道等社團教室和學生會，南北兩側都有門。二樓有連通橋接國中部 B 棟。 |
+| `senior-a.txt` | 高中部 A 棟：四層樓的教室大樓，每層四間普通教室，屋頂是天台，南北兩側都有門。二樓有連通橋接高中部 B 棟和藝術教學樓。 |
+| `senior-b.txt` | 高中部 B 棟：四層樓的教室大樓，每層四間普通教室，屋頂是天台，南北兩側都有門。二樓有連通橋接高中部 A 棟和高中部 C 棟。 |
+| `senior-c.txt` | 高中部 C 棟：四層樓的教室大樓，每層四間普通教室，屋頂是天台，南北兩側都有門。二樓有連通橋接高中部 B 棟。 |
+| `sciences.txt` | 理科教學樓：四層樓，有實驗室和化學、烹飪、資訊、機器人教室，南北兩側都有門。二樓有連通橋接國中部 A 棟。 |
+| `arts.txt` | 藝術教學樓：四層樓，有音樂、戲劇、美術、陶藝、染織、攝影等教室，南北兩側都有門。二樓有連通橋接高中部 A 棟。 |
+| `dorm-maple.txt` | 楓寮：五層樓的學生宿舍，每層四間寢室，屋頂是天台，南北兩側都有門。 |
+| `dorm-pine.txt` | 松寮：五層樓的學生宿舍，每層四間寢室，屋頂是天台，南北兩側都有門。 |
+| `dorm-iris.txt` | 菖蒲寮：五層樓的學生宿舍，每層四間寢室，屋頂是天台，南北兩側都有門。 |
+| `dorm-snow.txt` | 雪寮：五層樓的學生宿舍，每層四間寢室，屋頂是天台，南北兩側都有門。 |
+| `skybridges.txt` | 二樓連通橋：六座有屋頂的橋，接起國中部、高中部、社團大樓、理科和藝術教學樓（檔案 06 到 13）。等這八棟都蓋好再蓋。 |
+| `library.txt` | 中央圖書館：三層樓的紅磚建築，中間挑空，屋頂有玻璃天窗，南北兩側都有門。 |
+| `refectory.txt` | 學生餐廳：一層樓，有餐桌、椅子和兩側的廚房設備，南北兩側都有門。 |
+| `exhibition-hall.txt` | 展示館：一層樓，陳列雕塑和掛畫，南北兩側都有門。 |
+| `gym.txt` | 體育館：室內籃球場，南北兩側有看台和門。 |
+| `auditorium.txt` | 大禮堂：北邊是舞台，往南是一排排座位，南北兩側都有門。 |
+| `tea-house.txt` | 茶道館：一層樓的日式建築，裡面有兩塊鋪榻榻米的區域，有矮桌和坐墊，南北兩側都有門。 |
+| `kyudo.txt` | 弓道場：一層樓的日式射箭場，箭靶在東側，南北兩側都有門。 |
+| `dojo.txt` | 武道館：一層樓的日式建築，有四塊比武場地，南北兩側都有門。 |
+| `botanical-house.txt` | 植物溫室：整棟都是玻璃，花床種著杜鵑，南北兩側都有門。 |
+| `swimming-pool.txt` | 游泳池：四周有圍欄的露天泳池。蓋完後，要把檔案座標 124..176,1,66..88 這一層放滿水源。 |
+| `basketball.txt` | 戶外籃球場：兩面球場，四周有圍欄。 |
+| `tennis.txt` | 網球場：兩面球場，四周有圍欄。 |
+| `track-and-field.txt` | 田徑場與足球場：跑道圍著足球場，南北兩側有看台。 |
+| `baseball.txt` | 棒球場：本壘在南邊，外野往北，有兩座球員休息區。 |
+| `bicycle-sheds.txt` | 自行車棚：四座有屋頂的停車棚，校園東西兩側各兩座。 |
+| `gatehouse.txt` | 警衛室：南校門內側東邊的小屋，南北兩側都有門。 |
+| `gardens.txt` | 庭園與植栽：四座庭園，以及種在校園各處的樹。 |
+| `perimeter.txt` | 校園圍牆：繞校園一圈，南邊留了校門的缺口。 |
+| `walkways.txt` | 校內步道：連接各棟建築的步道。最後才蓋。 |
+| `shared` | 櫻城學園的一部分，整間學校的檔案都用同樣的 x、y、z。檔案的 0,0,0 是校園西北角的一樓地板，x 往東、z 往南，校園是 501×501 格。地面在檔案的 y=-1，所以 build_design 的 y 要比地面方塊的 y 多 1。南校門中心在 250,0,500。 |
+
+## 製圖用語
+
+下列文字供 SVG 標題與各房間標籤使用。大括號內的數值由製圖程式填入。
+
+| 名稱 | 圖面文字 |
+|---|---|
+| `brand` | 櫻 城 學 園    /    SAKURAGI ACADEMY |
+| `section range` | 施工段 {first:03}–{last:03}　 /　{count:,} 次放置 |
+| `dimensions` | 寬 {}    ×    深 {}    ×    高 {} 格 |
+| `cut X` | X = {}　 北 → 南 |
+| `cut Z` | Z = {}　 西 → 東 |
+| `main floor` | 本館 {} 樓平面 |
+| `tower floor` | 鐘樓第 {} 層 |
+| `floor` | {} 樓平面 |
+| `ground plan` | 一樓配置與動線 |
+| `roof plan` | 校園總配置圖 |
+| `ground note` | 平面切至 Y = 2，保留家具、門窗與低矮植栽。 |
+| `roof note` | 由上往下顯示各格的最高方塊，陰影輔助辨認高度。 |
+| `site index note` | 　圖號對應施工檔，重複設施擇一標示。 |
+| `overall size` | 501 × 501 格     ·     37 個施工區     ·     西北角為原點 |
+| `blocks` | 格 |
+| `gate location` | 南門中心   (250, 0, 500)     /     X 向東增加    Z 向南增加 |
+| `drawing directory` | 施工圖索引 |
+| `lot` | 圖號與區域 |
+| `section numbers` | 全校段號 |
+| `central axis` | 主軸與本館 |
+| `teaching and residences` | 教學與住宿 |
+| `common facilities` | 公共設施 |
+| `sports grounds` | 運動場與戶外設施 |
+| `site footer` | 標高以一樓地板為 Y = 0。未鋪設區域以淺綠色表示。噴泉與泳池顯示注水前的施工狀態。 |
+| `south elevation` | 南立面 |
+| `west to east` | 西 → 東 |
+| `north elevation` | 北立面 |
+| `east to west` | 東 → 西 |
+| `east elevation` | 東立面 |
+| `south to north` | 南 → 北 |
+| `west elevation` | 西立面 |
+| `north to south` | 北 → 南 |
+| `walls` | 牆體 |
+| `glazing` | 玻璃 |
+| `doors` | 門 |
+| `woodwork` | 木作 |
+| `beds` | 床位 |
+| `up` | 上樓 |
+| `orientation` | 平面圖上北下南　 /　尺寸含兩端方塊　 /　各視圖獨立縮放 |
+| `north-south section` | 南北剖面 |
+| `east-west section` | 東西剖面 |
+| `roof` | 屋頂俯視圖 |
+| `highest block` | 最高方塊 |
+| `observation deck` | 鐘樓觀景層 |
+| `terrace` | 天台平面 |
+| `first floor` | 一樓平面 |
+| `second floor` | 二樓平面 |
+| `third floor` | 三樓平面 |
+| `bridge plan` | 二樓連通橋定位圖 |
+| `junior to science` | 國中部至理科樓 |
+| `arts to senior` | 藝術樓至高中部 |
+| `west bridges` | 西側南北連通橋 |
+| `east bridges` | 東側南北連通橋 |
+| `west bridge elevation` | 西側橋身立面 |
+| `east bridge elevation` | 東側橋身立面 |
+| `location plan` | 全區定位圖 |
+| `west garden` | 西側庭園 |
+| `east garden` | 東側庭園 |
+| `gate opening` | 南門圍牆缺口 |
+| `cycle sheds` | 車棚配置 |
+| `west shed` | 西側車棚 |
+| `west racks` | 西側停車架 |
+| `east shed` | 東側車棚 |
+| `east racks` | 東側停車架 |
+| `tree canopies` | 樹冠配置 |
+| `walkway` | 步道平面 |
+| `overhead view` | 設施俯視圖 |
+| `ground layout` | 地面配置 |
+| `sheet footer` | 平面顯示指定高度內最上層的方塊。剖面顯示單格切片。全圖使用校園相對座標，方塊以占格表示。 |
+| `bridge footer` | 灰色底圖為相鄰校舍的二樓。橋面與橋身的銜接位置以實際方塊繪製。 |
+| `room.administration` | 行政室 |
+| `room.classroom` | 普通教室 |
+| `room.residence` | 寢室 |
+| `room.faculty` | 教員室 |
+| `room.music` | 音樂教室 |
+| `room.reading` | 閱覽室 |
+| `room.conference` | 會議室 |
+| `room.archive` | 檔案室 |
+| `room.lab` | 實驗室 |
+| `room.debate` | 辯論社 |
+| `room.theatre` | 戲劇教室 |
+| `room.office` | 辦公室 |
+| `room.lockers` | 鞋櫃室 |
+| `room.languages` | 語言教室 |
+| `room.alumni` | 校友室 |
+| `room.atelier` | 美術教室 |
+| `room.broadcast` | 廣播室 |
+| `room.photo` | 攝影社 |
+| `room.chemistry` | 化學教室 |
+| `room.council` | 學生會 |
+| `room.literature` | 文學社 |
+| `room.tea` | 茶道室 |
+| `room.chess` | 棋藝社 |
+| `room.band` | 輕音社 |
+| `room.admissions` | 招生處 |
+| `room.infirmary` | 保健室 |
+| `room.counselling` | 輔導室 |
+| `room.lounge` | 休息室 |
+| `room.rest` | 休養室 |
+| `room.principal` | 校長室 |
+| `room.manga` | 漫畫社 |
+| `room.cookery` | 烹飪教室 |
+| `room.informatics` | 資訊教室 |
+| `room.robotics` | 機器人社 |
+| `room.equipment` | 器材室 |
+| `room.ceramics` | 陶藝教室 |
+| `room.textiles` | 染織教室 |
+| `room.editing` | 剪輯室 |
+| `room.observatory` | 觀景層 |
+| `room.stage` | 舞台 |
+| `room.stacks` | 書庫 |
+| `room.guard desk` | 值班室 |
+| `room.reading room` | 閱覽區 |
+| `room.honkan hall` | 中央大廳 |
+| `room.tower gallery` | 鐘樓迴廊 |

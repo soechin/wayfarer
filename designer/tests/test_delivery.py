@@ -1,0 +1,136 @@
+"""Regression tests for export, implicit halves, support and reserved openings."""
+
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+
+from core.build import generate
+from core.project import ROOT, Workspace, load
+from export.delivery import encode
+from export.text import read
+from validation.geometry import Survey, decode
+
+
+class DeliveryTest(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        temp = TemporaryDirectory()
+        cls.addClassCleanup(temp.cleanup)
+        cls.paths = Workspace("sakuragi-academy", Path(temp.name) / "designer")
+        cls.paths.root.mkdir()
+        for name in ("designer.py", "core", "components", "projects", "drafting", "export", "validation"):
+            if name.endswith(".py"):
+                shutil.copyfile(ROOT / name, cls.paths.root / name)
+            else:
+                shutil.copytree(ROOT / name, cls.paths.root / name)
+        cls.project = load(cls.paths.name)
+        cls.manifest = generate(cls.project, cls.paths)
+
+    def test_school(self):
+        self.assertEqual(len(self.manifest["components"]), 37)
+        self.assertEqual(len(self.manifest["sections"]), 639)
+        self.assertEqual(self.manifest["placements"], 539586)
+        for file in self.paths.designs.glob("*.txt"):
+            text = file.read_text(encoding="utf-8")
+            key = file.stem.split("-", 1)[1]
+            description = self.project.descriptions[key]
+            self.assertIn("build_design", description)
+            self.assertTrue(
+                text.startswith("".join(f"# {s}\n" for s in description.splitlines()) + "\n# build 1\n")
+            )
+
+    def test_comment_reader(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "design.txt"
+            path.write_text("# Notes\n# build 1: deck\n# Extra\nstone at=1,0,1\n# build 2\nstone at=1,1,1\n")
+            self.assertEqual(read(path), ["stone at=1,0,1", "stone at=1,1,1"])
+            path.write_text("# Directions\nstone at=1,0,1\n")
+            self.assertEqual(read(path), ["stone at=1,0,1"])
+            path.write_text("# build 2\nstone at=1,0,1\n")
+            with self.assertRaisesRegex(ValueError, "Expected # build"):
+                read(path)
+
+    def test_translation(self):
+        manifest = self.manifest
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "translated"
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    "-B",
+                    str(self.paths.root / "designer.py"),
+                    "section",
+                    self.paths.name,
+                    "--export",
+                    str(folder),
+                    "--origin",
+                    "-250",
+                    "64",
+                    "-500",
+                ],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            self.assertIn("0,69,-179", result.stdout)
+            self.assertIn("-126..-74,65,-434..-412", result.stdout)
+            outputs = sorted(folder.glob("*.txt"))
+            self.assertEqual(len(outputs), len(manifest["sections"]))
+            grouped = {}
+            for path, row in zip(outputs, manifest["sections"], strict=True):
+                key = row["file"]
+                if key not in grouped:
+                    grouped[key] = read(self.paths.designs / key)
+                source = grouped[key][row["build"] - 1]
+                planned, holes = decode(source)
+                blocks, opens = decode(path.read_text())
+                self.assertEqual(len(blocks), row["count"])
+                self.assertEqual({(x - 250, y + 64, z - 500): b for (x, y, z), b in planned.items()}, blocks)
+                self.assertEqual({(x - 250, y + 64, z - 500) for x, y, z in holes}, opens)
+            single = subprocess.check_output(
+                [
+                    sys.executable,
+                    "-B",
+                    str(self.paths.root / "designer.py"),
+                    "section",
+                    self.paths.name,
+                    "1",
+                    "--origin",
+                    "-250",
+                    "64",
+                    "-500",
+                ],
+                text=True,
+            )
+            self.assertEqual(outputs[0].read_text(), single)
+
+    def test_hole_survives_compression(self):
+        points = {(x, y, z): "bricks" for x in range(5) for y in range(3) for z in range(2)}
+        doors = [(3, 1, 0), (3, 2, 0)]
+        for p in doors:
+            points.pop(p)
+        self.assertEqual(decode(encode(points, doors)), (points, set(doors)))
+
+    def test_unsupported(self):
+        with self.assertRaisesRegex(ValueError, "unsupported section"):
+            Survey(self.project).consume("stone at=0,0,0;1,1,0", "test")
+
+    def test_bed_head(self):
+        survey = Survey(self.project)
+        survey.consume("stone at=1..2,0,1\nred_bed[facing=east] at=1,1,1", "test")
+        with self.assertRaisesRegex(ValueError, "collision"):
+            survey.consume("stone at=2,1,1", "test")
+
+    def test_opening(self):
+        survey = Survey(self.project)
+        survey.consume("stone at=1,0,1\nopen at=1,1..2,1", "test")
+        with self.assertRaisesRegex(ValueError, "collision"):
+            survey.consume("stone at=1,1,1", "test")
+
+    def test_bad_directions_and_ranges(self):
+        for value in ("oak_stairs at=1,0,1", "air at=1,1,1", "stone at=2..1,0,1", "stone at=1,0,1;1,0,1"):
+            with self.assertRaises(ValueError):
+                decode(value)
