@@ -106,6 +106,6 @@ public final class Building {
 	}
 
 	private static Site site(LocalPlayer player, Blueprint design) {
-		return new Site(player, design, new LevelGrid(Minecraft.getInstance().level));
+		return new Site(player, design, new LevelGrid(player));
 	}
 }

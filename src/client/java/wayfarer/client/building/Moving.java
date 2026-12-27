@@ -1,6 +1,5 @@
 package wayfarer.client.building;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Pose;
 import wayfarer.client.breaking.Breaking;
@@ -366,7 +365,7 @@ final class Moving {
 
 	/** The world as it is now, for a player who opens the doors on the way from now on. */
 	Grid throughDoors() {
-		LevelGrid blocks = new LevelGrid(Minecraft.getInstance().level);
+		LevelGrid blocks = new LevelGrid(player);
 		doors = search.doors(Walking.around(player, blocks), WayAhead.closedDoors(player.level(), blocks));
 		return doors;
 	}

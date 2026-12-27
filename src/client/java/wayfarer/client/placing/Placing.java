@@ -205,7 +205,7 @@ public final class Placing {
 		private boolean settled() {
 			if (!player.onGround()) return !jumped && brink == null;
 			if (brink == null) return true;
-			LevelGrid grid = new LevelGrid(Minecraft.getInstance().level);
+			LevelGrid grid = new LevelGrid(player);
 			Pos beyond = BlockSurroundings.pos(brink.beyond());
 			// The server confirms sand before it falls.
 			if (!comesDown && grid.holds(grid.placeOn(beyond), player.getY())) return true;

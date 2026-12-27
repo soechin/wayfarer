@@ -53,7 +53,7 @@ public final class Entering {
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;
 		BlockState portal = mc.level.getBlockState(pos);
-		Grid grid = Walking.around(player, LevelGrid.intoPortal(mc.level, portal));
+		Grid grid = Walking.around(player, LevelGrid.intoPortal(player, portal));
 		boolean open = portal.is(Blocks.NETHER_PORTAL) || portal.is(Blocks.END_PORTAL);
 		// A place that is not loaded has no blocks yet. That there is no route to it says so.
 		if (!open && grid.cell(pos.getX(), pos.getY(), pos.getZ()).kind() != Cell.Kind.UNLOADED) return Started.answered(noPortal(mc.level, pos));

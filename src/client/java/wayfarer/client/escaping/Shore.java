@@ -1,6 +1,5 @@
 package wayfarer.client.escaping;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import wayfarer.client.control.Action;
 import wayfarer.client.nav.Walking;
@@ -37,7 +36,7 @@ final class Shore {
 
 	/** The blocks around the player, who swims in lava as in water. */
 	static Grid inLava(LocalPlayer player) {
-		return Walking.around(player, LevelGrid.inLava(Minecraft.getInstance().level));
+		return Walking.around(player, LevelGrid.inLava(player));
 	}
 
 	/** To the nearest place to stand. */

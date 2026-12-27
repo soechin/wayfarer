@@ -1,6 +1,5 @@
 package wayfarer.client.nav;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.food.FoodConstants;
@@ -165,7 +164,7 @@ public final class Walking {
 
 	/** The blocks the client knows, for a walk that starts where the player is now, whatever they are in or on there. */
 	public static Grid around(LocalPlayer player) {
-		return around(player, new LevelGrid(Minecraft.getInstance().level));
+		return around(player, new LevelGrid(player));
 	}
 
 	/** The same with these blocks. */

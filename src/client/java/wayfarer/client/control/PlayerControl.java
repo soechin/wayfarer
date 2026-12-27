@@ -248,7 +248,14 @@ public final class PlayerControl {
 	}
 
 	private void interrupt(Action.Interruption why) {
-		ToolResult result = active.action().interrupted(why);
+		ToolResult result;
+		try {
+			result = active.action().interrupted(why);
+		} catch (RuntimeException e) {
+			// As in a tick of it.
+			end().completeExceptionally(e);
+			return;
+		}
 		end().complete(result);
 	}
 

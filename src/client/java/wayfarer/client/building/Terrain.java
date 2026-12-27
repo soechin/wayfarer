@@ -1,6 +1,5 @@
 package wayfarer.client.building;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.LeavesBlock;
@@ -48,7 +47,7 @@ final class Terrain extends Plot {
 		super(player);
 		this.area = area;
 		this.trees = trees;
-		grid = new LevelGrid(Minecraft.getInstance().level);
+		grid = new LevelGrid(player);
 	}
 
 	@Override

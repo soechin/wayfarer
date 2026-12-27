@@ -13,7 +13,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import wayfarer.client.PauseControls;
 
+import java.net.http.HttpResponse;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.Y;
@@ -74,6 +76,22 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 			tellsWhatTheServerTakesBack(ctx, server, mcp);
 			refuses(ctx, server, mcp);
 		}
+		answersWhoLeavesTheWorld(ctx, mcp);
+	}
+
+	/** The game has no world any more when the reply says what was built, and goes on all the same. */
+	private static void answersWhoLeavesTheWorld(ClientGameTestContext ctx, McpTestClient mcp) {
+		CompletableFuture<HttpResponse<String>> building;
+		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+			TestServerContext server = world.getServer();
+			server.runCommand("difficulty peaceful");
+			build(ctx, server, 0, -3);
+			carry(ctx, server, 0, List.of("oak_planks 6", "dirt 8"));
+			building = mcp.send("build", blocks(COLUMN));
+			ctx.waitFor(mc -> mc.level.getBlockState(mc.player.blockPosition().below()).is(Blocks.DIRT));
+		}
+		checkStart("ERR NOT_IN_WORLD | left the world while building at 0,251..256,0; so far built=2 left=4; helper_blocks that are still there: dirt at=",
+			mcp.await(ctx, "build", building), "leaving the world in the middle");
 	}
 
 	/** Nothing is placed, but the design is remembered. */

@@ -1,12 +1,11 @@
 package wayfarer.client.world;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -14,7 +13,6 @@ import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.StairsShape;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import wayfarer.core.nav.Body;
@@ -27,7 +25,7 @@ import java.util.function.Function;
 
 /** The blocks the client knows, as the path finder sees them. Use on the client thread only. */
 public final class LevelGrid implements Grid {
-	private final ClientLevel level;
+	private final Level level;
 	private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 	/** What was found out about a block state before: a search reads the same few states very often. */
 	private final Map<BlockState, Cell> known = new IdentityHashMap<>();
@@ -41,14 +39,14 @@ public final class LevelGrid implements Grid {
 	private final WorldBorder border;
 	private final int mostDrop;
 
-	public LevelGrid(ClientLevel level) {
-		this(level, _ -> null);
+	/** Those that the player is in, also when they have just left the world. The game has none any more then, but what they did there is still told. */
+	public LevelGrid(LocalPlayer player) {
+		this(player, _ -> null);
 	}
 
-	private LevelGrid(ClientLevel level, Function<String, Cell> instead) {
-		this.level = level;
+	private LevelGrid(LocalPlayer player, Function<String, Cell> instead) {
+		level = player.level();
 		this.instead = instead;
-		LocalPlayer player = Minecraft.getInstance().player;
 		border = holdsBack(player) ? level.getWorldBorder() : null;
 		// Vanilla: no fall hurts a player who may fly (Player.causeFallDamage). None is deeper than the world is high.
 		mostDrop = player.getAbilities().mayfly ? level.getHeight() : Body.MAX_DROP;
@@ -65,14 +63,14 @@ public final class LevelGrid implements Grid {
 	}
 
 	/** The same blocks for a player who is in lava. */
-	public static LevelGrid inLava(ClientLevel level) {
-		return new LevelGrid(level, Cell::inLava);
+	public static LevelGrid inLava(LocalPlayer player) {
+		return new LevelGrid(player, Cell::inLava);
 	}
 
 	/** The same blocks for a player who is to get into a portal of this kind. */
-	public static LevelGrid intoPortal(ClientLevel level, BlockState portal) {
+	public static LevelGrid intoPortal(LocalPlayer player, BlockState portal) {
 		String kind = id(portal);
-		return new LevelGrid(level, id -> Cell.intoPortal(kind, id));
+		return new LevelGrid(player, id -> Cell.intoPortal(kind, id));
 	}
 
 	private static String id(BlockState state) {
@@ -81,8 +79,7 @@ public final class LevelGrid implements Grid {
 
 	@Override
 	public Cell cell(int x, int y, int z) {
-		LevelChunk chunk = level.getChunkSource().getChunk(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z),
-			ChunkStatus.FULL, false);
+		LevelChunk chunk = level.getChunkSource().getChunkNow(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z));
 		if (chunk == null) return Cell.UNLOADED;
 		if (border != null && !border.isWithinBounds(x, z)) return Cell.AVOID;
 		pos.set(x, y, z);

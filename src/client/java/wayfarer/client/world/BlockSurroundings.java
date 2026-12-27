@@ -1,6 +1,5 @@
 package wayfarer.client.world;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
@@ -83,7 +82,7 @@ public final class BlockSurroundings {
 		LevelWith holding = withoutOpen(after);
 		boolean hangs = !stands(carrier, carried, player.level()) && cobweb(carrier, player.level()) != null && cobweb(carrier, holding) == null;
 		boolean falls = (hangs || stands(carrier, carried, player.level())) && !stands(carrier, carried, holding);
-		return new BreakRules.Block(falls ? falling(after, carried, pos, true) : null, falls ? fall(carrier, holding, hangs) : null, buries, fluid,
+		return new BreakRules.Block(falls ? falling(after, carried, pos, true) : null, falls ? fall(player, carrier, holding, hangs) : null, buries, fluid,
 			falling(after, player.getBoundingBox(), pos, false));
 	}
 
@@ -140,7 +139,7 @@ public final class BlockSurroundings {
 			outside(player.level(), pos), placed != null && !jump,
 			placed == null || !jump ? null : jumping ? new PlaceRules.Jump(true, true, null, null) : jump(player, pos, placed, top - player.getY()),
 			brink == null || placed == null ? null : new PlaceRules.Lean(leansInto(player, body, end), top > end.minY && end.intersects(new AABB(pos).expandTowards(0, 1, 0))),
-			placed != null && !jump && end.intersects(new AABB(pos)) && cell(placed, pos).kind() == Cell.Kind.HARMFUL ? id(placed) : null,
+			placed != null && !jump && end.intersects(new AABB(pos)) && cell(player, placed, pos).kind() == Cell.Kind.HARMFUL ? id(placed) : null,
 			!player.level().getEntities(player, new AABB(pos), entity -> entity.blocksBuilding).isEmpty(),
 			falls ? falling(after, end, pos, true) : null, after == null ? null : fallsWhenPlaced(after, body, pos, placed), half);
 	}
@@ -152,12 +151,12 @@ public final class BlockSurroundings {
 	private static PlaceRules.Jump jump(LocalPlayer player, BlockPos pos, BlockState placed, double rise) {
 		double height = Body.jumpHeight(player.getJumpBoostPower());
 		return new PlaceRules.Jump(Mth.floor(player.getX()) == pos.getX() && Mth.floor(player.getZ()) == pos.getZ(),
-			player.onGround() && rise <= height, ceiling(player, rise, height), cell(placed, pos).top() == 0 ? id(placed) : null);
+			player.onGround() && rise <= height, ceiling(player, rise, height), cell(player, placed, pos).top() == 0 ? id(placed) : null);
 	}
 
 	/** What {@code placed} would mean for walking at {@code pos}. */
-	private static Cell cell(BlockState placed, BlockPos pos) {
-		return new LevelGrid(Minecraft.getInstance().level).cell(placed, pos);
+	private static Cell cell(LocalPlayer player, BlockState placed, BlockPos pos) {
+		return new LevelGrid(player).cell(placed, pos);
 	}
 
 	/**
@@ -180,7 +179,7 @@ public final class BlockSurroundings {
 
 	/** The edges of the blocks under the player over which they can lean out as they stand: there is nothing beside the block, and nothing in the way of the body. */
 	public static Stream<Brink> brinks(LocalPlayer player) {
-		LevelGrid grid = new LevelGrid(Minecraft.getInstance().level);
+		LevelGrid grid = new LevelGrid(player);
 		return BlockPos.betweenClosedStream(below(standing(player), player.maxUpStep())).map(BlockPos::immutable)
 			.flatMap(floor -> Direction.Plane.HORIZONTAL.stream().map(out -> new Brink(floor, out)))
 			.filter(brink -> grid.cell(pos(brink.beyond())).kind() == Cell.Kind.OPEN && atEdge(player, brink) != null
@@ -227,7 +226,7 @@ public final class BlockSurroundings {
 
 	/** The first thing on the way that the body cannot pass or must not get into, such as lava, or null. */
 	private static String inTheWay(LocalPlayer player, AABB way) {
-		LevelGrid grid = new LevelGrid(Minecraft.getInstance().level);
+		LevelGrid grid = new LevelGrid(player);
 		for (BlockPos at : BlockPos.betweenClosed(way)) {
 			Cell cell = grid.cell(at.getX(), at.getY(), at.getZ());
 			if (cell.kind() == Cell.Kind.OPEN || !way.intersects(new AABB(at))) continue;
@@ -434,9 +433,9 @@ public final class BlockSurroundings {
 	 * @param hangs whether they hung in a cobweb rather than stood on a floor. Design choice: another one below catches them then, so that they can get out of
 	 *              several, one after the other. Cost: none, they are stuck already.
 	 */
-	private static String fall(Entity carrier, LevelWith after, boolean hangs) {
+	private static String fall(LocalPlayer player, Entity carrier, LevelWith after, boolean hangs) {
 		AABB body = carrier.getBoundingBox();
-		LevelGrid blocks = new LevelGrid(Minecraft.getInstance().level);
+		LevelGrid blocks = new LevelGrid(player);
 		Grid left = (x, y, z) -> {
 			BlockPos at = new BlockPos(x, y, z);
 			BlockState changed = after.changes().get(at);

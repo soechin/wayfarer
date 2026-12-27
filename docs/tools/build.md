@@ -284,6 +284,7 @@ On the same floor.
 - A villager in the way that goes away while the rest is built: finished in the same call. One that stays: the gap is left with the reason, and the next call fills it.
 - Pressing B while the player stands on a helper block: the exact error, which names this block and no other, and the keyboard input is back. The next call finishes the building and takes the helper block away.
 - The menu that pauses the game while the player stands on a helper block, for longer than the call waits: the same with `ERR TIMEOUT`. The building is remembered, and the next call finishes it.
+- Leaving the world while the player stands on a helper block: `ERR NOT_IN_WORLD` with what was built so far, and the game goes on.
 - Other calls of `build` while one builds, also with `forget` or `only_count`: `ERR BUSY`, and the first one finishes.
 - A hut that covers a whole island: finished, with `closed_in=true` and how to get out.
 - Sand with nothing below it is left with the reason.

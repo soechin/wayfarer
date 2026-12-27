@@ -1,6 +1,5 @@
 package wayfarer.client.road;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -37,7 +36,7 @@ import java.util.stream.Stream;
  */
 public record WayAhead(Route route, ToolResult none) {
 	public static WayAhead find(LocalPlayer player, Goal goal, RouteSearch search) {
-		LevelGrid blocks = new LevelGrid(Minecraft.getInstance().level);
+		LevelGrid blocks = new LevelGrid(player);
 		Grid grid = Walking.around(player, blocks);
 		Pos start = Walking.place(player, grid);
 		Function<Pos, Door> doors = closedDoors(player.level(), blocks);

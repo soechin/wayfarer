@@ -89,8 +89,8 @@ public class GotoGameTest implements FabricClientGameTest {
 
 			teleport(ctx, server, X - SIDE, FEET, Z);
 			readsStairs(ctx, server);
-			boolean seesUnloaded = ctx.computeOnClient(mc -> new LevelGrid(mc.level).cell(UNLOADED_X, FEET, Z) == Cell.UNLOADED
-				&& new LevelGrid(mc.level).cell(X, FEET, Z) == Cell.SOLID);
+			boolean seesUnloaded = ctx.computeOnClient(mc -> new LevelGrid(mc.player).cell(UNLOADED_X, FEET, Z) == Cell.UNLOADED
+				&& new LevelGrid(mc.player).cell(X, FEET, Z) == Cell.SOLID);
 			if (!seesUnloaded) throw new AssertionError("a far chunk should be unloaded and the wall solid");
 			int stepTop = FEET + 1;
 			check("OK pos=" + (X + SIDE) + "," + stepTop + "," + Z, mcp.call(ctx, "goto", target(X + SIDE, stepTop, Z)),
@@ -178,7 +178,7 @@ public class GotoGameTest implements FabricClientGameTest {
 			int edge = ROW_END + PathFinder.MAX_DISTANCE;
 			server.runCommand("fill " + ROW_END + " " + Y + " " + FREE_ROW + " " + edge + " " + Y + " " + FREE_ROW + " stone");
 			ctx.runOnClient(mc -> mc.options.renderDistance().set(2));
-			ctx.waitFor(mc -> new LevelGrid(mc.level).cell(edge, FEET, FREE_ROW) == Cell.UNLOADED);
+			ctx.waitFor(mc -> new LevelGrid(mc.player).cell(edge, FEET, FREE_ROW) == Cell.UNLOADED);
 			check("ERR NO_PATH | " + edge + "," + FEET + "," + FREE_ROW + " is not loaded yet, so its blocks are unknown"
 				+ " | hint=call goto to a place on the way there first, then call it again", mcp.call(ctx, "goto", target(edge, FEET, FREE_ROW)), "for a target that is not loaded");
 			check(noRoute + " in the loaded area" + nearest + " | hint=" + MAKE_PATH,
@@ -192,7 +192,7 @@ public class GotoGameTest implements FabricClientGameTest {
 				mcp.await(ctx, "goto", ended), "when the player changes dimension");
 
 			// Long enough to be under way still when the world is closed. The area around the player is still loading.
-			ctx.waitFor(mc -> new LevelGrid(mc.level).cell(X + LONG_WALK, GotoDriver.ABOVE_THE_NETHER - 1, Z) == Cell.SOLID);
+			ctx.waitFor(mc -> new LevelGrid(mc.player).cell(X + LONG_WALK, GotoDriver.ABOVE_THE_NETHER - 1, Z) == Cell.SOLID);
 			left = mcp.send("goto", target(X + LONG_WALK, GotoDriver.ABOVE_THE_NETHER, Z));
 			ctx.waitFor(mc -> mc.player.getX() >= X + PAUSE_AFTER);
 		}
@@ -208,7 +208,7 @@ public class GotoGameTest implements FabricClientGameTest {
 			.forEach((properties, expected) -> {
 				// As generated, they keep the shape and the water does not flow.
 				BlockScene.placeAsGenerated(ctx, server, pos, "oak_stairs[" + properties + "]");
-				Cell read = ctx.computeOnClient(mc -> new LevelGrid(mc.level).cell(X, AIR_Y, Z));
+				Cell read = ctx.computeOnClient(mc -> new LevelGrid(mc.player).cell(X, AIR_Y, Z));
 				if (!read.equals(expected)) throw new AssertionError("stairs with " + properties + " should be " + expected + ", but are " + read);
 				BlockScene.placeAsGenerated(ctx, server, pos, "air");
 			});

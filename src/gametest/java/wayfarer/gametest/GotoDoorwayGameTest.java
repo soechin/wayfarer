@@ -66,7 +66,7 @@ public class GotoDoorwayGameTest implements FabricClientGameTest {
 		placeDoor(ctx, server, FLOOR, "oak_door", properties);
 		Cell expected = Cell.doorway(leaf.getStepX(), leaf.getStepZ());
 		for (BlockPos half : List.of(FLOOR, FRONT)) {
-			Cell read = ctx.computeOnClient(mc -> new LevelGrid(mc.level).cell(half.getX(), half.getY(), half.getZ()));
+			Cell read = ctx.computeOnClient(mc -> new LevelGrid(mc.player).cell(half.getX(), half.getY(), half.getZ()));
 			if (!read.equals(expected)) throw new AssertionError("a door with " + properties + " should be " + expected + ", but is " + read);
 		}
 	}
