@@ -56,6 +56,14 @@ class ToolResultTest {
 	}
 
 	@Test
+	void theNextStepOfAnErrorCanBeSaidInOtherWords() {
+		assertEquals("wait", ToolResult.error(ErrorCode.TIMEOUT, "slow", "wait").hint());
+		assertEquals(ErrorCode.TIMEOUT.hint(), ToolResult.error(ErrorCode.TIMEOUT, "slow").hint());
+		assertNull(ToolResult.error(ErrorCode.INVALID_ARGUMENT, "bad").hint());
+		assertNull(ToolResult.ok("OK hint=wait").hint());
+	}
+
+	@Test
 	void errorNeedsAReason() {
 		assertThrows(IllegalArgumentException.class, () -> ToolResult.error(ErrorCode.INTERNAL, null));
 		assertThrows(IllegalArgumentException.class, () -> ToolResult.error(ErrorCode.INTERNAL, "  "));

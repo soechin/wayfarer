@@ -1246,6 +1246,9 @@ Which block goes where, out of what the AI has written.
 | `aDoorMayComeIntoADoorwayThatWasLeftOpenBefore` | `open` before the door is fine, and after it for both places the door is left out |
 | `aDesignThatPlacesNothingIsRefused` | Only places to leave alone, or all blocks taken out again |
 | `whatCannotBeReadIsRefused` | The refusal of the reader is passed on |
+| `aRefusalSaysWhichLineItIsAbout` | The line that cannot be read; 0 when it is about two entries, or when nothing is wrong |
+| `aDesignCanBeMoved` | Every position moves, those that stay open and the upper half of a door as well, and the lines can be read again |
+| `aDesignIsNotMovedFartherThanItCouldBeReadAgain` | One block too far is refused, also when only a place that stays open is there |
 
 ### AlikeTest
 
@@ -3462,6 +3465,9 @@ The box that the AI wants to look into.
 | `theLastPlaceThatCanBeAskedForIsOnlyOne` | At the highest number there is, going through the places comes to an end |
 | `severalStandInOneText` | Several boxes are written with `;` between them |
 | `twoOverlapWhenTheyHaveAPlaceInCommon` | Two that share a corner or one inside the other overlap, and two side by side do not |
+| `theBoxAroundTwoHasBothInIt` | The smallest one, also when one is inside the other |
+| `aBoxCanBeMoved` | East, up and south |
+| `noNumberOfAMovedBoxBecomesTooLargeToBeReadAgain` | 99,999,999 is the largest in each direction, and very large numbers do not turn into small ones |
 
 ### BlockKindTest
 
@@ -3516,6 +3522,7 @@ Reading the same lines, as the AI writes them to say what goes where.
 | `asManyPlacesAsAllowedCanBeRead` | 32,768 places in all lines together, those of `open` included |
 | `moreAreRefusedBeforeTheyAreLookedAt` | One more is refused, and so are boxes with more places than can be counted |
 | `aLongTextIsReadInOneGo` | 20,000 positions and a word of half a million letters |
+| `aRefusalSaysWhichLineItIsAbout` | The line of the word, or of the block that has no places; 0 when it is about all lines, or when nothing is wrong |
 
 ### NearbyListTest
 
@@ -3684,6 +3691,7 @@ The text of a success or an error.
 | `errorIsAlwaysOneLine` | Line breaks in the reason or hint become spaces |
 | `anErrorKeepsItsReasonToBeSaidInOtherWords` | The reason can be read by itself, in one line and without the hint; a success has none |
 | `anErrorCanTellMore` | More can be said at the end of a reason, before the hint; a success stays as it is |
+| `theNextStepOfAnErrorCanBeSaidInOtherWords` | The hint can be read by itself, also the usual one of the code; without one, and for a success, there is none |
 | `errorNeedsAReason` | An error without a reason is refused |
 
 ### CountTest

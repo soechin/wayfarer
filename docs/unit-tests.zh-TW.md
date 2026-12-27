@@ -1246,6 +1246,9 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `aDoorMayComeIntoADoorwayThatWasLeftOpenBefore` | `open` 寫在門前面沒關係；寫在後面而且兩格都寫，就不放門 |
 | `aDesignThatPlacesNothingIsRefused` | 只寫了要空出的位置，或方塊全都被拿掉了 |
 | `whatCannotBeReadIsRefused` | 讀不懂時，把拒絕的原因傳回去 |
+| `aRefusalSaysWhichLineItIsAbout` | 讀不懂的是哪一行；牽涉到兩筆內容，或沒有錯時是 0 |
+| `aDesignCanBeMoved` | 每個座標都會移動，留空的位置和門的上半也一樣，寫出來的內容可以再讀回來 |
+| `aDesignIsNotMovedFartherThanItCouldBeReadAgain` | 遠一格就不行，就算那裡只是留空的位置 |
 
 ### AlikeTest
 
@@ -3462,6 +3465,9 @@ AI 要看的範圍。
 | `theLastPlaceThatCanBeAskedForIsOnlyOne` | 座標是最大的數字時，逐格看也會結束 |
 | `severalStandInOneText` | 好幾個範圍之間用 `;` 隔開 |
 | `twoOverlapWhenTheyHaveAPlaceInCommon` | 共用一個角、或一個在另一個裡面，都算重疊；緊鄰的不算 |
+| `theBoxAroundTwoHasBothInIt` | 最小的那個，一個在另一個裡面時也對 |
+| `aBoxCanBeMoved` | 往東、往上和往南 |
+| `noNumberOfAMovedBoxBecomesTooLargeToBeReadAgain` | 每個方向最大到 99,999,999，很大的數字也不會變成很小的 |
 
 ### BlockKindTest
 
@@ -3516,6 +3522,7 @@ AI 要看的範圍。
 | `asManyPlacesAsAllowedCanBeRead` | 全部加起來 32,768 格可以，`open` 的也算在內 |
 | `moreAreRefusedBeforeTheyAreLookedAt` | 多一格就拒絕，多到算不出來的範圍也一樣 |
 | `aLongTextIsReadInOneGo` | 20,000 個位置，以及長達五十萬個字母的詞 |
+| `aRefusalSaysWhichLineItIsAbout` | 那個詞在哪一行，或沒寫位置的方塊在哪一行；說的是全部內容，或沒有錯時是 0 |
 
 ### NearbyListTest
 
@@ -3684,6 +3691,7 @@ AI 什麼時候會知道物品欄沒有空格了。
 | `errorIsAlwaysOneLine` | 原因和提示裡的換行會變成空白 |
 | `anErrorKeepsItsReasonToBeSaidInOtherWords` | 可以單獨讀出原因，只有一行、不含提示；成功時沒有原因 |
 | `anErrorCanTellMore` | 可以在原因的最後、提示之前多說一些；成功時維持原樣 |
+| `theNextStepOfAnErrorCanBeSaidInOtherWords` | 可以單獨讀出提示，預設的提示也一樣；沒有提示或成功時就沒有 |
 | `errorNeedsAReason` | 不接受沒有原因的錯誤 |
 
 ### CountTest

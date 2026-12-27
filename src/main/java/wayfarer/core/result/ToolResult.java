@@ -7,6 +7,8 @@ package wayfarer.core.result;
  * @param reason of an error, for an action that has to say it in other words because this was only a part of it; otherwise null
  */
 public record ToolResult(boolean ok, String text, ErrorCode code, String reason) {
+	private static final String HINT = " | hint=";
+
 	public static ToolResult ok(String text) {
 		return new ToolResult(true, text, null, null);
 	}
@@ -28,13 +30,19 @@ public record ToolResult(boolean ok, String text, ErrorCode code, String reason)
 		if (reason == null || reason.isBlank()) throw new IllegalArgumentException("reason must not be blank");
 		String h = hint == null ? code.hint() : hint.isBlank() ? null : hint;
 		String why = oneLine(reason);
-		return new ToolResult(false, beforeHint(code, why) + (h == null ? "" : " | hint=" + oneLine(h)), code, why);
+		return new ToolResult(false, beforeHint(code, why) + (h == null ? "" : HINT + oneLine(h)), code, why);
 	}
 
 	/** The same error with {@code more} at the end of its reason. A success stays as it is. */
 	public ToolResult adding(String more) {
 		if (ok) return this;
 		return new ToolResult(false, beforeHint(code, reason + more) + text.substring(beforeHint(code, reason).length()), code, reason + more);
+	}
+
+	/** The next step that an error names, or null when there is none. */
+	public String hint() {
+		int before = ok ? text.length() : beforeHint(code, reason).length();
+		return before == text.length() ? null : text.substring(before + HINT.length());
 	}
 
 	private static String beforeHint(ErrorCode code, String reason) {
