@@ -326,6 +326,7 @@ On the same floor: what comes first, so that the player still gets at the rest, 
 - A door between two rooms without a way in, on top of a block 3 high: finished in one call. The door comes before the rooms are closed.
 - A gap in the roof of a hut for which a chest is lacking: a way over the roof stays open.
 - A cellar 5 deep with walls and a ceiling: finished, and no helper block is left in it. The player gets down to its floor over what is there of its walls, and the ceiling comes last.
+- A wall 4 high, and behind it a furnace with its front to it: finished. The furnace comes before the wall is too high to see over.
 - A hall of 1,403 blocks behind a door that stays closed, and 3,750 blocks beyond a gap: the reply says why, and no tick of the game takes longer than half a second.
 
 ### BuildFurnishedGameTest

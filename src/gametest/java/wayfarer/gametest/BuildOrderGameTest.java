@@ -64,6 +64,7 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 			doorBetweenRoomsWithoutAWayIn(ctx, server, mcp);
 			keepsTheWayOverARoof(ctx, server, mcp);
 			cellar(ctx, server, mcp);
+			furnaceWithItsFrontToAWall(ctx, server, mcp);
 			looksIntoAHallWithoutHoldingTheGame(ctx, server, mcp);
 			looksOverAGapWithoutHoldingTheGame(ctx, server, mcp);
 		}
@@ -200,6 +201,14 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 		if (!clear) throw new AssertionError("a cellar: a helper block is left in it");
 		fill(server, new BlockPos(-4, Y - 7, -4), new BlockPos(4, Y - 2, 4), "air");
 		digAsUsual(ctx, server);
+	}
+
+	/** It is placed from the side on which the wall comes, and from over the wall only as long as that is low. */
+	private static void furnaceWithItsFrontToAWall(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -4);
+		carry(ctx, server, 0, List.of("oak_planks 28", "furnace 1", "dirt 8"));
+		checkFinished(29, mcp.call(ctx, "build", blocks("oak_planks at=-3..3,251..254,0\nfurnace[facing=north] at=0,251,1")), "a furnace with its front to a wall");
+		checkThere(server, "a furnace with its front to a wall", "oak_planks at=-3..3,251..254,0\nfurnace[facing=north] at=0,251,1");
 	}
 
 	/** Behind its door, which stays closed because of a torch on it, more than a thousand places wait for a block. */

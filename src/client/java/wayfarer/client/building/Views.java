@@ -457,7 +457,8 @@ final class Views {
 		for (Pos at : from) {
 			if (isFar(at, place)) continue;
 			Pos feet = goneUp(at, filled);
-			if (!world.standable(feet) || world.isDoorway(feet) || place.equals(feet) || place.equals(feet.up(1))) continue;
+			// What is to come to the place is there already in the finished building, but nobody can lean out from on top of it.
+			if (!world.standable(feet) || world.isDoorway(feet) || Stream.of(feet.down(1), feet, feet.up(1)).anyMatch(place::equals)) continue;
 			for (Pos over : WAYS) {
 				if (!world.isEdge(feet, over)) continue;
 				Vec3 eye = eyes(feet, world.floor(feet)).add(new Vec3(over.x(), 0, over.z()).scale(0.5 + Edge.OUT));
