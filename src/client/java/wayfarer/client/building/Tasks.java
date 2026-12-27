@@ -66,7 +66,7 @@ final class Tasks {
 		// Where a helper block is, that of the design is still to come.
 		Set<Pos> placed = Stream.concat(all.stream().filter(Task::builds).map(Task::pos), helpers.stream().filter(this.left::contains)).collect(Collectors.toSet());
 		this.views = views;
-		others = new Others(site, look, views, near, Stream.concat(helpers.stream(), open.stream()).toList(), placed, lacking);
+		others = new Others(site, look, views, near, Stream.concat(helpers.stream(), open.stream()).toList(), Stream.concat(helpers.stream(), every.stream()).toList(), placed, lacking);
 		if (help != null) all.addFirst(help);
 	}
 
@@ -108,14 +108,9 @@ final class Tasks {
 	Reachable of(Stage stage) {
 		return switch (stage) {
 			// With too few blocks, nothing is missing further down than it has to.
-			case LOWEST -> enough ? of(Stage.ANY) : of(stage, lowest);
-			case CLOSED_IN -> of(stage, all.stream().filter(task -> task.target() == null).mapToInt(task -> task.pos().y()).min().orElse(0));
-			case ANY, LEAVING_A_WAY_OUT, EARLY, CUTTING_OFF, CLOSED_IN_ANY -> reachable.computeIfAbsent(Stage.ANY, _ -> new Reachable(player, site, all));
+			case LOWEST -> enough ? of(Stage.ANY) : reachable.computeIfAbsent(stage, _ -> new Reachable(player, site,
+				all.stream().filter(task -> task.target() != null || task.pos().y() <= lowest).toList()));
+			case ANY, LEAVING_A_WAY_OUT, EARLY, CLOSED_IN, CUTTING_OFF, CUTTING_OFF_CLOSED_IN -> reachable.computeIfAbsent(Stage.ANY, _ -> new Reachable(player, site, all));
 		};
-	}
-
-	/** Those of the layers up to that one. */
-	private Reachable of(Stage stage, int highest) {
-		return reachable.computeIfAbsent(stage, _ -> new Reachable(player, site, all.stream().filter(task -> task.target() != null || task.pos().y() <= highest).toList()));
 	}
 }

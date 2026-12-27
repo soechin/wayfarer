@@ -124,7 +124,7 @@ final class Site extends Plot {
 	}
 
 	/** Whether the block that comes to {@code place} is one of the design, and no helper block. */
-	private boolean isWanted(Pos place) {
+	boolean isWanted(Pos place) {
 		return design.blocks().containsKey(place);
 	}
 
@@ -278,6 +278,11 @@ final class Site extends Plot {
 				return ways.stream().anyMatch(way -> !BlockSurroundings.holds(player.level(), without, at, way));
 			}).toList();
 		});
+	}
+
+	/** The layer below which all has to be there when it is the turn of that place: its own, but for a block that hangs from others above it. */
+	int turn(Pos place) {
+		return Math.max(place.y(), holders(place).stream().mapToInt(holder -> holder.y() + 1).min().orElse(place.y()));
 	}
 
 	/** Against what the block can be placed: all around it, but for one that holds only on certain others and has none of them yet. */

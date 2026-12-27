@@ -45,6 +45,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -129,7 +130,8 @@ final class BuildWork implements Action {
 	private final SmallThings doing = new SmallThings();
 	private final Moving moving;
 	/** Where the player still gets to when the building is finished, or null when that is to be looked at anew. */
-	private List<Pos> lasting;
+	private Set<Pos> lasting;
+	private Turns turns;
 	/** What the building means for walking when it is finished, or null when that is to be looked at anew. */
 	private Map<Pos, Cell> finished;
 	private final Views.Found views = new Views.Found();
@@ -256,8 +258,12 @@ final class BuildWork implements Action {
 		widest = Math.max(widest, look.wide());
 		int higher = helpers.growth() + helpers.pillar().size();
 		if (finished == null) finished = site.finished();
-		if (lasting == null) lasting = look.lasting(finished, (int) Math.ceil(player.blockInteractionRange()));
-		Views from = new Views(player, site, helpers, look.ground, look.finished(finished), look.region().ticks().keySet(), lasting, higher, views);
+		int near = (int) Math.ceil(player.blockInteractionRange());
+		if (lasting == null) lasting = look.lasting(finished, near);
+		if (turns == null) turns = new Turns(finished, site::isSolid, near);
+		Set<Pos> heldUp = places.stream().filter(place -> !progress.isDue(place) || !attempts.isOpen(place)).flatMap(place -> site.places(place).stream()).collect(Collectors.toSet());
+		Views from = new Views(player, site, helpers, look.ground, look.finished(finished), look.region().ticks().keySet(), lasting,
+			turns.look(look, heldUp), higher, views);
 		stands.comeLater(from::comesLater);
 		if (parts == null || !parts.keySet().containsAll(places)) {
 			parts = Part.of(places, site::isDoor, place -> site.kind(place).furnishes && from.comesLater(place), site::isSolid);
@@ -357,7 +363,7 @@ final class BuildWork implements Action {
 		if (closes && stage.compareTo(Stage.LEAVING_A_WAY_OUT) < 0 && look.closesForGood(pos)) return false;
 		Pos foot = helpers.foot(place);
 		boolean closedIn = closes && !look.leavesWayOut(foot, pos);
-		if (closedIn && !stage.closesAll()) return false;
+		if (closedIn && !stage.closesIn()) return false;
 		Others.Cut cut = tasks.others().hiddenBy(pos);
 		// Whatever way it closes, everything that is still to come has to be in reach by then.
 		if (closes && stage.allows(cut)) cut = Collections.max(List.of(cut, tasks.others().partedBy(pos, look.after(foot, pos), closedIn)));

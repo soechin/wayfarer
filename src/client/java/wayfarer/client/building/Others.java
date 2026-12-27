@@ -38,6 +38,7 @@ final class Others {
 	/** Derived: what hides a place, or takes the room of a player who sees it, is no farther from it than the hand gets and the player is high. */
 	private final double near;
 	private final Set<Pos> places;
+	private final Set<Pos> every;
 	private final Set<Pos> now;
 	private final Set<Pos> lacking;
 	private final Map<Pos, Cut> hidden = new HashMap<>();
@@ -48,15 +49,17 @@ final class Others {
 	/**
 	 * @param near    how far away a block can be that is in the way
 	 * @param places  where a block is still to be placed, if that is possible at all
+	 * @param every   the same with what is not to come before the others are there, such as a door
 	 * @param now     those of them that can be placed now
 	 * @param lacking those for which the player carries none
 	 */
-	Others(Site site, Look look, Views views, double near, Collection<Pos> places, Set<Pos> now, Set<Pos> lacking) {
+	Others(Site site, Look look, Views views, double near, Collection<Pos> places, Collection<Pos> every, Set<Pos> now, Set<Pos> lacking) {
 		this.site = site;
 		this.look = look;
 		this.views = views;
 		this.near = near;
 		this.places = new LinkedHashSet<>(places);
+		this.every = new LinkedHashSet<>(every);
 		this.now = now;
 		this.lacking = lacking;
 	}
@@ -64,7 +67,7 @@ final class Others {
 	/** What the player can see now, but not when that block is there, such as the edge of a roof behind the rest of it. */
 	Cut hiddenBy(Pos block) {
 		return hidden.computeIfAbsent(block, _ -> {
-			Cut cut = worst(block, look.region());
+			Cut cut = worst(block, look.region(), false);
 			return cut == Cut.NOTHING && Part.waits(block, site.box().y1(), this::stands, this::isMissing, views::comes) ? Cut.EARLY : cut;
 		});
 	}
@@ -85,27 +88,46 @@ final class Others {
 	 * @param closedIn whether no way leads out from there, so that they cannot get any more blocks
 	 */
 	Cut partedBy(Pos block, Region after, boolean closedIn) {
-		return closedIn && !lacking.isEmpty() ? Cut.LACKING : parted.computeIfAbsent(block, _ -> new IdentityHashMap<>()).computeIfAbsent(after, _ -> worst(block, after));
+		return closedIn && !lacking.isEmpty() ? Cut.LACKING : parted.computeIfAbsent(block, _ -> new IdentityHashMap<>()).computeIfAbsent(after, _ -> worst(block, after, closedIn));
 	}
 
-	private Cut worst(Pos block, Region after) {
-		Collection<Pos> then = after.ticks().keySet();
+	private Cut worst(Pos block, Region after, boolean closedIn) {
+		boolean closes = after != look.region();
 		Cut worst = Cut.NOTHING;
-		for (Pos place : places) {
-			if (place.equals(block) || after == look.region() && place.distance(block) > near) continue;
-			Cut cut = lacking.contains(place) ? Cut.LACKING : Cut.SOME;
-			if (cut == worst) continue;
-			Views.View view = views.of(place);
-			boolean isHidden = view != null && (!then.contains(view.feet()) || views.isCut(view, block)) && !views.isLeft(then, place, block);
-			// What can still be placed when the building is finished is not lost, but it takes a way around the building or a pillar of its own.
-			if (isHidden && (after != look.region() || !views.comesLater(place))) {
-				worst = cut;
-				if (cut == Cut.LACKING || lacking.isEmpty()) return worst;
-			} else if (worst == Cut.NOTHING && after == look.region()
-					&& (isHidden || now.contains(place) && views.isHarder(look.level().keySet(), place, block) || views.isLostLater(place, block))) {
-				worst = Cut.EARLY;
-			}
+		// Whoever is closed in gets at nothing any more that was to come later.
+		for (Pos place : closedIn ? every : places) {
+			if (place.equals(block) || !closes && place.distance(block) > near) continue;
+			// What cannot be placed yet can hang from others that never come, so nothing is left out because of it.
+			Cut cut = lacking.contains(place) && views.of(place) != null ? Cut.LACKING : Cut.SOME;
+			if (cut.compareTo(worst) <= 0) continue;
+			if (isLost(place, block, after, closedIn)) worst = cut;
+			else if (worst == Cut.NOTHING && !closes && isAwkward(place, block)) worst = Cut.EARLY;
+			if (worst == Cut.LACKING || worst == Cut.SOME && lacking.isEmpty()) return worst;
 		}
 		return worst;
+	}
+
+	/**
+	 * Whether a place never gets its block any more when that one comes first: not as things are now, not when it is its turn, and not when the building is
+	 * finished. When that one has closed a way, what is no higher has had its turn, and nobody can say yet which other way will lead there; but none does for
+	 * who is closed in. The player goes up with the building only from the side of it where they are.
+	 *
+	 * @param after where the player still gets to
+	 */
+	private boolean isLost(Pos place, Pos block, Region after, boolean closedIn) {
+		boolean closes = after != look.region();
+		if (closes && !closedIn && views.soon(place) == null ? views.comesLater(place) || !views.comesInTurn(place) : !views.comes(place)) return false;
+		if (closes ? site.turn(place) > block.y() && views.isLeftInTurn(place, block, after) : views.isLeftLater(place, block) || views.isLeftInTurn(place, block)) return false;
+		return !views.isLeft(after.ticks().keySet(), place, block);
+	}
+
+	/**
+	 * Whether a place gets its block with more trouble when that one comes first: no more as things are now, or only over helper blocks. What belongs higher up
+	 * than that one is no reason to wait, when it still has its turn.
+	 */
+	private boolean isAwkward(Pos place, Pos block) {
+		if (site.turn(place) > block.y() && views.isLeftInTurn(place, block)) return false;
+		return views.of(place) != null && !views.isLeft(look.region().ticks().keySet(), place, block)
+			|| now.contains(place) && views.isHarder(look.level().keySet(), place, block);
 	}
 }

@@ -8,13 +8,14 @@ import wayfarer.core.nav.Region;
 import wayfarer.core.observe.Box;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
@@ -93,31 +94,58 @@ final class WaysUp {
 	}
 
 	/**
-	 * The places on a building to which a player gets over such a pillar.
+	 * A part of a building to which a player gets over such a pillar.
+	 *
+	 * @param places where they walk around there
+	 * @param ways   what each of the pillars takes that lead there, with the room of the player on top of it, or only one of them when nobody asks for all
+	 */
+	record Top(Set<Pos> places, List<Set<Pos>> ways) {
+		/** Whether no such pillar can be there any more when there is something in these places. */
+		boolean isCut(Set<Pos> taken) {
+			return ways.stream().noneMatch(way -> Collections.disjoint(way, taken));
+		}
+	}
+
+	/**
+	 * The parts of a building to which a player gets over such a pillar.
 	 *
 	 * @param grid    the world with the building in it
 	 * @param reached where they get to without a pillar
+	 * @param highest how many blocks a pillar has at most
+	 * @param all     whether to look for all of the pillars
 	 */
-	static Set<Pos> onTop(Grid grid, Region reached, Box box, int highest) {
-		Set<Pos> all = new LinkedHashSet<>();
-		int lowest = lowest(reached.ticks().keySet());
+	static List<Top> tops(Grid grid, Set<Pos> reached, Box box, int highest, boolean all) {
+		List<Top> tops = new ArrayList<>();
+		int lowest = lowest(reached);
 		for (int x = box.x1() - 1; x <= box.x2() + 1; x++) {
 			for (int z = box.z1() - 1; z <= box.z2() + 1; z++) {
 				for (int y = box.y1(); y <= box.y2() + 1; y++) {
 					Pos to = new Pos(x, y, z);
-					if (reached.has(to) || all.contains(to) || !grid.standable(to)) continue;
-					if (to.beside().stream().anyMatch(beside -> IntStream.rangeClosed(1, Math.min(highest, to.y() - 1 - lowest)).anyMatch(higher -> reached.has(beside.down(higher + 1))
-						&& IntStream.rangeClosed(0, higher + 2).allMatch(up -> grid.cell(beside.down(higher + 1).up(up)).kind() == Cell.Kind.OPEN)))) {
-						Region.around(grid, to, Look.AROUND).ticks().keySet().stream().filter(place -> !reached.has(place)).forEach(all::add);
+					Top known = tops.stream().filter(top -> top.places().contains(to)).findFirst().orElse(null);
+					if (known != null && !all || reached.contains(to) || !grid.standable(to)) continue;
+					int most = Math.min(highest, y - 1 - lowest);
+					List<Set<Pos>> ways = to.beside().stream().flatMap(beside -> IntStream.rangeClosed(1, most).filter(higher -> reached.contains(beside.down(higher + 1)))
+						.mapToObj(higher -> IntStream.rangeClosed(0, higher + 2).mapToObj(beside.down(higher + 1)::up).collect(Collectors.toSet())))
+						.filter(way -> way.stream().allMatch(at -> grid.cell(at).kind() == Cell.Kind.OPEN)).toList();
+					if (ways.isEmpty()) continue;
+					if (known == null) {
+						known = new Top(Region.around(grid, to, Look.AROUND).ticks().keySet().stream().filter(place -> !reached.contains(place)).collect(Collectors.toSet()), new ArrayList<>());
+						tops.add(known);
 					}
+					known.ways().addAll(ways);
 				}
 			}
 		}
-		return all;
+		return tops;
 	}
 
 	private static int lowest(Set<Pos> places) {
 		return places.stream().mapToInt(Pos::y).min().orElse(0);
+	}
+
+	/** The places in them. */
+	static Set<Pos> onTop(Grid grid, Set<Pos> reached, Box box, int highest) {
+		return tops(grid, reached, box, highest, false).stream().flatMap(top -> top.places().stream()).collect(Collectors.toSet());
 	}
 
 	/** How long it takes to get to each place, the soonest first. */

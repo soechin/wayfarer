@@ -15,13 +15,17 @@ import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Sight;
 import wayfarer.core.building.Air;
 import wayfarer.core.building.Clicks;
+import wayfarer.core.building.Hold;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Edge;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
+import wayfarer.core.nav.Region;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Deque;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
@@ -32,7 +36,9 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiPredicate;
+import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -57,8 +63,18 @@ final class Views {
 		NOW,
 		/** On what is still to be placed as well, from where they get to now. */
 		SOON,
-		/** The same from where they still get to when the building is finished, whose floors, walls and roof can be in the way then. */
+		/** On what is there or belongs below its layer when all of that is there, from where they get to by then, see {@link Turns}. */
+		FIRST_IN_TURN,
+		/** The same also on others of its layer. */
+		IN_TURN,
+		/** The same as the last one of its layer, such as the edge of a roof that hangs on to the rest of it, on which the player stands. */
+		LAST_IN_TURN,
+		/** The same as {@link #SOON} from where they still get to when the building is finished, whose floors, walls and roof can be in the way then. */
 		LATER
+	}
+
+	/** A row, told by one of its places, and the block that has come before it. */
+	private record Begun(Pos row, Pos block) {
 	}
 
 	/** A view of each place, for each time, or null where there is none. */
@@ -94,6 +110,7 @@ final class Views {
 	private final Grid finished;
 	private final Collection<Pos> from;
 	private final Set<Pos> lasting;
+	private final Turns turns;
 	private final int highest;
 	private final double range;
 	private final Found before;
@@ -103,26 +120,33 @@ final class Views {
 	private final Map<Pos, Optional<View>> walking = new HashMap<>();
 	private final Air air;
 	private final Map<Grid, Map<Pos, Integer>> heights = new IdentityHashMap<>();
+	private final Map<Pos, Grid> lastWorlds = new HashMap<>();
+	private final Map<Pos, Set<Pos>> rows = new HashMap<>();
+	/** Whether one of a row can still be placed in its turn when a block has come before it, and the player gets only to a region, or null for all. */
+	private final Map<Region, Map<Begun, Boolean>> begun = new IdentityHashMap<>();
 	private final Map<Pos, Map<Pos, Cell>> cells = new HashMap<>();
 	private final Map<Pos, List<AABB>> boxes = new HashMap<>();
-	private final Map<Pos, Turning> turns = new HashMap<>();
+	private final Map<Pos, Turning> turnings = new HashMap<>();
 
 	/**
 	 * @param grid    the world in which the player walks
 	 * @param finished the same with the whole building in it
 	 * @param from    the places where they can stand
 	 * @param lasting those to which they get when the building is finished, also on top of what is still to be placed
+	 * @param turns   where they get to when it is the turn of a layer; null for whoever asks only for what they can do now
 	 * @param highest on how many helper blocks they can do so
 	 * @param before  what was found last, because it is good for the next tick as a rule. What is found now is added to it
 	 */
-	Views(LocalPlayer player, Site site, Helpers helpers, Grid grid, Grid finished, Collection<Pos> from, Collection<Pos> lasting, int highest, Found before) {
+	Views(LocalPlayer player, Site site, Helpers helpers, Grid grid, Grid finished, Collection<Pos> from, Set<Pos> lasting, Turns turns,
+			int highest, Found before) {
 		this.player = player;
 		this.site = site;
 		this.helpers = helpers;
 		this.grid = grid;
 		this.finished = finished;
 		this.from = from;
-		this.lasting = new LinkedHashSet<>(lasting);
+		this.lasting = lasting;
+		this.turns = turns;
 		this.highest = highest;
 		this.before = before;
 		before.lookFrom(this.lasting, highest);
@@ -135,6 +159,11 @@ final class Views {
 		return of(place, When.NOW);
 	}
 
+	/** The same for one that waits for another block. */
+	View soon(Pos place) {
+		return of(place, When.SOON);
+	}
+
 	/** Whether that place can still get its block when the floors, the walls and the roof of the building are there. */
 	boolean comesLater(Pos place) {
 		return of(place, When.LATER) != null;
@@ -142,7 +171,33 @@ final class Views {
 
 	/** Whether that place can get its block sooner or later. */
 	boolean comes(Pos place) {
-		return comesLater(place) || of(place, When.SOON) != null;
+		return comesLater(place) || of(place, When.SOON) != null || comesInTurn(place);
+	}
+
+	/** Whether that place can get its block when it is the turn of its layer. */
+	boolean comesInTurn(Pos place) {
+		return (of(place, When.IN_TURN) != null || of(place, When.LAST_IN_TURN) != null) && begins(row(place), first -> of(first, When.FIRST_IN_TURN) != null);
+	}
+
+	/** Whether one of a row can be the first, because then the others can come after it. A row that touches nothing else begins with helper blocks. */
+	private boolean begins(Set<Pos> row, Predicate<Pos> canBeFirst) {
+		return row.stream().anyMatch(canBeFirst) || helpers.wayUp() > 0
+			&& row.stream().noneMatch(one -> Hold.touches(one, beside -> site.isSolid(beside) || site.isWanted(beside) && site.turn(beside) < site.turn(one)));
+	}
+
+	/** Those that are still to come to the same layer and touch it, or one another. */
+	private Set<Pos> row(Pos place) {
+		Set<Pos> known = rows.get(place);
+		if (known != null) return known;
+		Set<Pos> row = new LinkedHashSet<>(Set.of(place));
+		Deque<Pos> next = new ArrayDeque<>(row);
+		while (!next.isEmpty()) {
+			for (Pos beside : Hold.around(next.remove())) {
+				if (site.isWanted(beside) && !site.isSolid(beside) && site.turn(beside) == site.turn(place) && row.add(beside)) next.add(beside);
+			}
+		}
+		row.forEach(one -> rows.put(one, row));
+		return row;
 	}
 
 	private View of(Pos place, When when) {
@@ -151,25 +206,50 @@ final class Views {
 		// What is found of a helper block says nothing of the one that comes to its place after it.
 		Map<Pos, View> last = helpers.has(place) ? new HashMap<>() : before.of(when);
 		if (when == When.LATER && last.containsKey(place) && last.get(place) == null) return null;
-		View view = isStillThere(place, last.get(place), when) ? last.get(place) : search(from(when), place, List.of(), when, 0, (_, _) -> true);
-		if (view == null && highest > 0) view = search(from(when), place, List.of(), when, highest, (_, _) -> true);
+		View view = isStillThere(place, last.get(place), when) ? last.get(place) : search(from(when, place), place, List.of(), when, 0, (_, _) -> true);
+		if (view == null && highest > 0) view = search(from(when, place), place, List.of(), when, highest, (_, _) -> true);
 		known.put(place, view);
 		last.put(place, view);
 		return view;
 	}
 
 	/** The world in which the player stands then. */
-	private Grid world(When when) {
-		return when == When.LATER ? finished : grid;
+	private Grid world(When when, Pos place) {
+		return switch (when) {
+			case NOW, SOON -> grid;
+			case FIRST_IN_TURN, IN_TURN -> turns.world(site.turn(place));
+			case LAST_IN_TURN -> lastWorlds.computeIfAbsent(place, _ -> turns.world(site.turn(place) + 1).with(gone(place)));
+			case LATER -> finished;
+		};
 	}
 
-	private Collection<Pos> from(When when) {
-		return when == When.LATER ? lasting : from;
+	private Map<Pos, Cell> gone(Pos block) {
+		return cells(block).keySet().stream().collect(Collectors.toMap(place -> place, _ -> Cell.OPEN));
+	}
+
+	/** Below which layer all is there then, but for that place. */
+	private int layer(When when, Pos place) {
+		return switch (when) {
+			case NOW, SOON -> Integer.MIN_VALUE;
+			case FIRST_IN_TURN, IN_TURN -> site.turn(place);
+			case LAST_IN_TURN -> site.turn(place) + 1;
+			case LATER -> Integer.MAX_VALUE;
+		};
+	}
+
+	private Collection<Pos> from(When when, Pos place) {
+		return switch (when) {
+			case NOW, SOON -> from;
+			case FIRST_IN_TURN, IN_TURN -> turns.places(site.turn(place));
+			case LAST_IN_TURN -> turns.places(site.turn(place) + 1);
+			case LATER -> lasting;
+		};
 	}
 
 	private boolean isStillThere(Pos place, View last, When when) {
-		return last != null && last.higher() <= highest && from(when).contains(last.feet()) && isSupport(last.support(), when)
-			&& (last.over() == null ? height(world(when), last.feet()) >= last.higher() : world(when).isEdge(last.feet(), last.over())) && isClear(last.eye(), last.point(), place, when);
+		return last != null && last.higher() <= highest && from(when, place).contains(last.feet()) && isSupport(last.support(), when)
+			&& (last.over() == null ? height(world(when, place), last.feet()) >= last.higher() : world(when, place).isEdge(last.feet(), last.over()))
+			&& isClear(last.eye(), last.point(), place, when);
 	}
 
 	private boolean isSupport(Pos block, When when) {
@@ -177,12 +257,13 @@ final class Views {
 	}
 
 	/**
-	 * Whether there is one when {@code block} has got its block, too.
+	 * Whether a place still gets its block as things are now when {@code block} has got its block before it. One that cannot get it yet does so as soon as
+	 * there is something to place it against.
 	 *
 	 * @param then where the player can stand by then
 	 */
 	boolean isLeft(Collection<Pos> then, Pos place, Pos block) {
-		return search(then, place, List.of(block), When.NOW, highest, (_, _) -> true) != null;
+		return isLeft(then, place, block, of(place) != null ? When.NOW : When.SOON);
 	}
 
 	/**
@@ -195,14 +276,34 @@ final class Views {
 		return view != null && isCut(view, block) && search(level, place, List.of(block), When.NOW, 0, (_, _) -> true) == null;
 	}
 
+	/** The same when it is the turn of its layer. */
+	boolean isLeftInTurn(Pos place, Pos block) {
+		return isLeftInTurn(place, block, null);
+	}
+
 	/**
-	 * Whether there is one of a place that comes later, but no longer when {@code block} has got its block before it. What does not get its block any more
-	 * when the building is finished, such as a bed that is placed over the wall behind it, does so from where the player gets to now.
+	 * The same when {@code block}, which belongs below that layer, has closed a way.
+	 *
+	 * @param after where the player gets to from then on, or null when it has closed none
 	 */
-	boolean isLostLater(Pos place, Pos block) {
-		When when = comesLater(place) ? When.LATER : When.SOON;
+	boolean isLeftInTurn(Pos place, Pos block, Region after) {
+		return (isLeft(place, block, after, When.IN_TURN) || isLeft(place, block, after, When.LAST_IN_TURN))
+			&& begun.computeIfAbsent(after, _ -> new HashMap<>()).computeIfAbsent(new Begun(row(place).iterator().next(), block),
+				_ -> begins(row(place), first -> isLeft(first, block, after, When.FIRST_IN_TURN)));
+	}
+
+	private boolean isLeft(Pos place, Pos block, Region after, When when) {
+		return of(place, when) != null && isLeft(after == null ? from(when, place) : turns.places(layer(when, place), block.y() + 1, after), place, block, when);
+	}
+
+	/** The same when the building is finished. */
+	boolean isLeftLater(Pos place, Pos block) {
+		return isLeft(lasting, place, block, When.LATER);
+	}
+
+	private boolean isLeft(Collection<Pos> then, Pos place, Pos block, When when) {
 		View view = of(place, when);
-		return view != null && isCut(view, block) && search(from(when), place, List.of(block), when, highest, (_, _) -> true) == null;
+		return view != null && (then.contains(view.feet()) && !isCut(view, block) || search(then, place, List.of(block), when, highest, (_, _) -> true) != null);
 	}
 
 	/**
@@ -260,9 +361,9 @@ final class Views {
 	}
 
 	private View search(Collection<Pos> from, Pos place, List<Pos> there, When when, int highest, BiPredicate<Pos, Integer> may) {
-		Grid blocks = world(when);
+		Grid blocks = world(when, place);
 		if (helpers.has(place)) return search(blocks, from, place, outside(place), null, there, 0, when, may);
-		Turning turn = turns.computeIfAbsent(place, site::turning);
+		Turning turn = turnings.computeIfAbsent(place, site::turning);
 		View view = search(blocks, from, place, around(place, there, when).stream().filter(side -> turn == null || turn.canCome(side)).toList(), turn, there, highest, when, may);
 		return view != null || when == When.NOW ? view : search(blocks, from, place, site.holding(place), null, there, highest, when, may);
 	}
@@ -292,6 +393,10 @@ final class Views {
 	 */
 	private View search(Grid blocks, Collection<Pos> from, Pos place, List<Clicks.Side> sides, Turning turn, List<Pos> there, int highest, When when,
 			BiPredicate<Pos, Integer> may) {
+		if (isInTurn(when)) {
+			int top = when == When.FIRST_IN_TURN ? site.turn(place) - 1 : Math.max(place.y(), site.turn(place) - 1);
+			sides = sides.stream().filter(side -> side.block().y() <= top || when == When.FIRST_IN_TURN && site.isSolid(side.block())).toList();
+		}
 		if (sides.isEmpty()) return null;
 		List<AABB> between = there.stream().flatMap(block -> boxes(block).stream()).toList();
 		Map<Pos, Cell> filled = cells(there);
@@ -329,6 +434,10 @@ final class Views {
 			}
 		}
 		return null;
+	}
+
+	private static boolean isInTurn(When when) {
+		return when == When.FIRST_IN_TURN || when == When.IN_TURN || when == When.LAST_IN_TURN;
 	}
 
 	private boolean isFar(Pos feet, Pos place) {
@@ -382,9 +491,10 @@ final class Views {
 	}
 
 	private boolean isClear(Vec3 eye, Vec3 point, Pos place, When when) {
-		return isClear(eye, point, place) && (when != When.LATER || BlockGetter.traverseBlocks(eye, point, place, (own, at) -> {
+		int layer = layer(when, place);
+		return isClear(eye, point, place) && (when == When.NOW || when == When.SOON || BlockGetter.traverseBlocks(eye, point, place, (own, at) -> {
 			Pos there = BlockSurroundings.pos(at);
-			return !there.equals(own) && site.closesIn(there) && boxes(there).stream().anyMatch(box -> box.clip(eye, point).isPresent()) ? false : null;
+			return !there.equals(own) && there.y() < layer && site.closesIn(there) && boxes(there).stream().anyMatch(box -> box.clip(eye, point).isPresent()) ? false : null;
 		}, _ -> true));
 	}
 

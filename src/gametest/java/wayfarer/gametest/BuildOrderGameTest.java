@@ -60,6 +60,7 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 			goesUpForTheRoofOnce(ctx, server, mcp);
 			ladderToTheUpperFloor(ctx, server, mcp);
 			staysOutsideOfARoomThatLacksSomething(ctx, server, mcp);
+			lampInAClosedRoom(ctx, server, mcp);
 			keepsTheWayOverARoof(ctx, server, mcp);
 			cellar(ctx, server, mcp);
 			looksIntoAHallWithoutHoldingTheGame(ctx, server, mcp);
@@ -143,6 +144,17 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("oak_planks 2", "chest 1", "dirt 8"));
 		checkFinished(3, mcp.call(ctx, "build", blocks(room)), "the chest and the last planks");
 		checkThere(server, "the chest and the last planks", room);
+		digAsUsual(ctx, server);
+	}
+
+	/** It hangs from the roof, so it cannot come before that, and once the last gap is closed nobody gets at its place any more. */
+	private static void lampInAClosedRoom(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -5);
+		digAtOnce(ctx, server);
+		carry(ctx, server, 0, List.of("oak_planks 64", "oak_planks 9", "lantern 1", "dirt 15"));
+		String room = "oak_planks at=-2..2,251..254,-2..2\nopen at=-1..1,251..253,-1..1\nlantern[hanging=true] at=0,253,0";
+		checkFinished(74, mcp.call(ctx, "build", blocks(room)), "a room without a door, and its lamp");
+		checkThere(server, "a room without a door, and its lamp", room);
 		digAsUsual(ctx, server);
 	}
 

@@ -126,7 +126,7 @@ final class Reasons {
 	}
 
 	private Views views(Grid grid, Collection<Pos> from) {
-		return new Views(player, site, helpers, grid, grid, from, List.of(), helpers.most(), new Views.Found());
+		return new Views(player, site, helpers, grid, grid, from, Set.of(), null, helpers.most(), new Views.Found());
 	}
 
 	/** One place for all of the same room, so that the reply does not tell another one for each block. */
