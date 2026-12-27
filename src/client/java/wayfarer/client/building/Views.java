@@ -16,6 +16,7 @@ import wayfarer.client.world.Sight;
 import wayfarer.core.building.Air;
 import wayfarer.core.building.Clicks;
 import wayfarer.core.nav.Cell;
+import wayfarer.core.nav.Edge;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
 
@@ -45,8 +46,9 @@ final class Views {
 	 * @param feet    where the player stands
 	 * @param higher  on how many helper blocks
 	 * @param support the block to which the side belongs
+	 * @param over    which way they lean out over the edge there, or null
 	 */
-	record View(Pos feet, int higher, Vec3 eye, Vec3 point, Pos support) {
+	record View(Pos feet, int higher, Vec3 eye, Vec3 point, Pos support, Pos over) {
 	}
 
 	/** When a block is placed: what is there to click on by then, and where the player can stand. */
@@ -80,6 +82,10 @@ final class Views {
 
 	/** How far in front of a side to look at, and to go on behind a helper block, in blocks. Any length does that is not lost by rounding. */
 	private static final double BEFORE = 0.001;
+	/** To which sides of the middle to look as well, along each of the two axes of a side. */
+	private static final int[][] ASIDE = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}, {-1, -1}, {1, -1}, {-1, 1}, {1, 1}};
+	/** The ways in which they can lean out over an edge. */
+	private static final List<Pos> WAYS = Direction.Plane.HORIZONTAL.stream().map(way -> new Pos(way.getStepX(), 0, way.getStepZ())).toList();
 
 	private final LocalPlayer player;
 	private final Site site;
@@ -163,7 +169,7 @@ final class Views {
 
 	private boolean isStillThere(Pos place, View last, When when) {
 		return last != null && last.higher() <= highest && from(when).contains(last.feet()) && isSupport(last.support(), when)
-			&& height(world(when), last.feet()) >= last.higher() && isClear(last.eye(), last.point(), place, when);
+			&& (last.over() == null ? height(world(when), last.feet()) >= last.higher() : world(when).isEdge(last.feet(), last.over())) && isClear(last.eye(), last.point(), place, when);
 	}
 
 	private boolean isSupport(Pos block, When when) {
@@ -226,7 +232,7 @@ final class Views {
 
 	/** Whether {@code block} would be in the way of that one, or of the player there. */
 	boolean isCut(View view, Pos block) {
-		return isIn(view.feet(), view.higher(), cells(block)) || boxes(block).stream().anyMatch(box -> box.clip(view.eye(), view.point()).isPresent());
+		return isIn(view.feet(), view.higher(), cells(block)) || view.over() != null && isIn(view.feet().offset(view.over().x(), 0, view.over().z()), 0, cells(block)) || boxes(block).stream().anyMatch(box -> box.clip(view.eye(), view.point()).isPresent());
 	}
 
 	/** Whether blocks in these places would take the room of a player who stands there on so many helper blocks. */
@@ -290,28 +296,64 @@ final class Views {
 		List<AABB> between = there.stream().flatMap(block -> boxes(block).stream()).toList();
 		Map<Pos, Cell> filled = cells(there);
 		Grid world = there.isEmpty() ? blocks : blocks.with(filled);
-		for (Pos feet : from) {
-			if (Math.hypot(feet.x() - place.x(), feet.z() - place.z()) > range) continue;
-			// With the blocks there, nobody stands in their places any more.
+		if (!air.leadsFrom(place)) return null;
+		for (Pos at : from) {
+			if (isFar(at, place)) continue;
+			Pos feet = goneUp(at, filled);
+			if (!there.isEmpty() && !world.standable(feet)) continue;
 			double floor = world.floor(feet);
 			if (Double.isNaN(floor)) continue;
-			if (!air.leadsFrom(place)) return null;
-			Vec3 low = SneakInput.eyes(player, new Vec3(feet.x() + 0.5, floor, feet.z() + 0.5));
-			int most = highest == 0 ? 0 : Math.min(highest, height(blocks, feet));
+			Vec3 low = eyes(feet, floor);
+			int most = highest == 0 ? 0 : Math.min(highest, height(blocks, at));
 			for (int higher = 0; higher <= most && !isIn(feet, higher, filled); higher++) {
 				Vec3 eye = low.add(0, higher, 0);
 				Clicks.Eye eyes = new Clicks.Eye(eye.x, eye.y, eye.z, Reachable.OFF_EACH);
 				if (eyes.isAbove(place)) break;
-				for (Clicks.Side side : sides) {
-					// Only then the player tries it once they are there.
-					if (!Clicks.isInReach(side, eyes, range, turn)) continue;
-					for (Vec3 point : points(side)) {
-						Vec3 look = point.subtract(eye);
-						if (turn != null && !turn.comes(side, point.y > place.y() + 0.5, look.x, look.y, look.z)) continue;
-						if (between.stream().noneMatch(box -> box.clip(eye, point).isPresent()) && isClear(eye, point, place, when) && may.test(feet, higher)) {
-							return new View(feet, higher, eye, point, side.block());
-						}
-					}
+				View view = look(feet, higher, null, eye, eyes, place, sides, turn, between, when);
+				if (view != null && may.test(feet, higher)) return view;
+			}
+		}
+		// Nobody leans out to take something away.
+		if (sides.stream().allMatch(side -> side.block().equals(place))) return null;
+		for (Pos at : from) {
+			if (isFar(at, place)) continue;
+			Pos feet = goneUp(at, filled);
+			if (!world.standable(feet) || place.equals(feet) || place.equals(feet.up(1))) continue;
+			for (Pos over : WAYS) {
+				if (!world.isEdge(feet, over)) continue;
+				Vec3 eye = eyes(feet, world.floor(feet)).add(new Vec3(over.x(), 0, over.z()).scale(0.5 + Edge.OUT));
+				Clicks.Eye eyes = new Clicks.Eye(eye.x, eye.y, eye.z, 0, world.floor(feet));
+				if (eyes.isAbove(place)) continue;
+				View view = look(feet, 0, over, eye, eyes, place, sides, turn, between, when);
+				if (view != null && may.test(feet, 0)) return view;
+			}
+		}
+		return null;
+	}
+
+	private boolean isFar(Pos feet, Pos place) {
+		return Math.hypot(feet.x() - place.x(), feet.z() - place.z()) > range;
+	}
+
+	/** Whoever builds up what they stand on goes up with it. */
+	private static Pos goneUp(Pos feet, Map<Pos, Cell> filled) {
+		return filled.containsKey(feet) ? feet.up(1) : feet;
+	}
+
+	private Vec3 eyes(Pos feet, double floor) {
+		return SneakInput.eyes(player, new Vec3(feet.x() + 0.5, floor, feet.z() + 0.5));
+	}
+
+	/** The first side that they can click on with the eyes there, or null. */
+	private View look(Pos feet, int higher, Pos over, Vec3 eye, Clicks.Eye eyes, Pos place, List<Clicks.Side> sides, Turning turn, List<AABB> between, When when) {
+		for (Clicks.Side side : sides) {
+			// Only then the player tries it once they are there.
+			if (!Clicks.isInReach(side, eyes, range, turn)) continue;
+			for (Vec3 point : points(side)) {
+				Vec3 look = point.subtract(eye);
+				if (turn != null && !turn.comes(side, point.y > place.y() + 0.5, look.x, look.y, look.z)) continue;
+				if (between.stream().noneMatch(box -> box.clip(eye, point).isPresent()) && isClear(eye, point, place, when)) {
+					return new View(feet, higher, eye, point, side.block(), over);
 				}
 			}
 		}
@@ -337,11 +379,9 @@ final class Views {
 		Vec3 out = new Vec3(side.way().x(), side.way().y(), side.way().z());
 		Vec3 middle = Vec3.atCenterOf(BlockSurroundings.at(side.block())).add(out.scale(0.5 + BEFORE));
 		List<Vec3> points = new ArrayList<>(List.of(middle));
-		for (Direction.Axis axis : Direction.Axis.values()) {
-			if (out.get(axis) != 0) continue;
-			points.add(middle.with(axis, middle.get(axis) - Sight.ASIDE));
-			points.add(middle.with(axis, middle.get(axis) + Sight.ASIDE));
-		}
+		Vec3 along = (side.way().x() == 0 ? new Vec3(1, 0, 0) : new Vec3(0, 0, 1)).scale(Sight.ASIDE);
+		Vec3 up = (side.way().y() == 0 ? new Vec3(0, 1, 0) : new Vec3(0, 0, 1)).scale(Sight.ASIDE);
+		for (int[] aside : ASIDE) points.add(middle.add(along.scale(aside[0])).add(up.scale(aside[1])));
 		return points;
 	}
 

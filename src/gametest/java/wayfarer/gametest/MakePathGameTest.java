@@ -269,7 +269,7 @@ public class MakePathGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("iron_pickaxe", "cobblestone 64"));
 		check("ERR NO_PATH | no way to " + text(BEHIND_THE_GAP) + " by walking, digging and placing; the nearest place it can get to is "
 			+ text(new BlockPos(0, FEET, ledge)) + "; what it left alone, not always in the way: blocks that you cannot break; one block could not be"
-			+ " placed: nether_portal at " + text(new BlockPos(0, FEET + 1, ledge)) + " is in front of " + text(new BlockPos(0, Y, ledge - 1))
+			+ " placed: you would have to lean out over the edge to see where to place it, and into nether_portal at " + text(new BlockPos(0, FEET, ledge))
 			+ GO_ON_OTHERWISE,
 			makePath(ctx, mcp, BEHIND_THE_GAP), "out of a portal on a ledge");
 	}

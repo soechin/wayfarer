@@ -9,6 +9,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.control.SneakInput;
 import wayfarer.client.world.BlockSurroundings;
+import wayfarer.client.world.Brink;
 import wayfarer.client.world.Sight;
 import wayfarer.core.building.Clicks;
 import wayfarer.core.nav.Grid;
@@ -20,6 +21,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.function.Predicate;
@@ -32,6 +34,9 @@ final class Reachable {
 	static final double OFF_EACH = 0.2;
 	/** Derived: that is 0.28 in all. So much nearer than the hand gets has to be what is to be clicked on from there. */
 	static final double OFF_MIDDLE = 0.3;
+
+	/** How far below the feet to look for the block that they stand on, in blocks. Any length does that is less than a block and not lost by rounding. */
+	private static final double ON = 0.01;
 
 	/** Which of the tasks a player may do from how high up. */
 	@FunctionalInterface
@@ -126,20 +131,19 @@ final class Reachable {
 	}
 
 	/**
-	 * Those that a player in the middle of that place can do when they lean out over the edge of the block that they stand on.
+	 * Those that a player in the middle of that place can do when they lean out over an edge there: whatever they see from there, such as the side of the
+	 * block they stand on, or the next step of a gable.
 	 *
 	 * @param may as for {@link #from}
 	 */
 	Stream<Task> overEdge(Grid grid, Pos place, Predicate<Task> may) {
-		if (grid.floor(place) != place.y()) return Stream.empty();
-		return place.down(1).beside().stream().map(tasks::get).filter(task -> task != null && !task.digs() && may.test(task) && isSeenOverEdge(place, task));
-	}
-
-	private boolean isSeenOverEdge(Pos place, Task task) {
-		BlockPos floor = BlockSurroundings.at(place.down(1));
-		Direction out = Direction.getNearest(task.pos().x() - place.x(), 0, task.pos().z() - place.z(), Direction.NORTH);
-		AABB body = BlockSurroundings.atEdge(player, new Vec3(place.x() + 0.5, place.y(), place.z() + 0.5), floor, out);
-		return body != null && isSeen(SneakInput.eyes(player, body.getBottomCenter()), 0, task, player.blockInteractionRange());
+		double floor = grid.floor(place);
+		if (Double.isNaN(floor)) return Stream.empty();
+		Vec3 feet = new Vec3(place.x() + 0.5, floor, place.z() + 0.5);
+		return Direction.Plane.HORIZONTAL.stream().filter(out -> grid.isEdge(place, new Pos(out.getStepX(), 0, out.getStepZ())))
+			.map(out -> BlockSurroundings.atEdge(player, feet, new Brink(BlockPos.containing(feet.add(0, -ON, 0)), out))).filter(Objects::nonNull)
+			.flatMap(body -> seenOver(clicks(place, 0), body, may))
+			.filter(task -> !task.digs()).distinct();
 	}
 
 	/** Those with something to place them against, which can be out of sight. */
@@ -156,6 +160,12 @@ final class Reachable {
 	 * @param order in which to look at them, or null for the usual one
 	 * @param off   how far off that the player can be along x and along z
 	 */
+	private Stream<Task> seenOver(Clicks among, AABB body, Predicate<Task> may) {
+		Vec3 eye = SneakInput.eyes(player, body.getBottomCenter());
+		double range = player.blockInteractionRange();
+		return among.from(new Clicks.Eye(eye.x, eye.y, eye.z, 0, body.minY), range).stream().map(tasks::get).filter(may).filter(task -> isSeen(eye, 0, task, range));
+	}
+
 	private Stream<Task> seen(Clicks among, Comparator<Task> order, Vec3 eye, double off, double range, Predicate<Task> may) {
 		Stream<Task> near = among.from(eye(eye, off), range).stream().map(tasks::get).filter(may);
 		return (order == null ? near : near.sorted(order)).filter(task -> isSeen(eye, off, task, range));

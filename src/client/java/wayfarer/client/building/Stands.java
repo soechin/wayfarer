@@ -26,6 +26,9 @@ import java.util.stream.Stream;
 
 /** Where the player goes to do more, on how many helper blocks they stand there, and where that was of no use. Client thread only. */
 final class Stands {
+	/** Estimated: how many ticks longer a block takes that the player leans out over an edge for, there and back. */
+	private static final int LEAN = 20;
+
 	/**
 	 * A place to go to.
 	 *
@@ -275,7 +278,7 @@ final class Stands {
 		}
 	}
 
-	/** The better one of two of these, or the first one when they are equally good. */
+	/** The better one of two of these, where the player leans out over an edge for the other one. */
 	private record Better(Choice one, Choice other) implements StandSearch.Way {
 		@Override
 		public boolean goOn(BooleanSupplier hasTime) {
@@ -284,7 +287,7 @@ final class Stands {
 
 		@Override
 		public Stand found() {
-			return (other.search().least() < one.search().least() ? other : one).found();
+			return (other.search().least() + LEAN < one.search().least() ? other : one).found();
 		}
 	}
 

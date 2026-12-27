@@ -32,10 +32,10 @@ ERR NO_ITEM | you carry no stone; the blocks you carry: dirt n=20, oak_log n=1 |
 
 ### From where the player stands
 
-It does not walk, except to the [edge of the block the player stands on](#building-a-bridge). The place has to be:
+It does not walk, except to an [edge of the block the player stands on](#over-an-edge). The place has to be:
 
 - within reach: 4.5 blocks from the eyes in survival mode
-- in sight, also with the lower eyes of a sneaking player; for an empty place it is enough to see a side to click on beside it, such as through a narrow gap
+- in sight, also with the lower eyes of a sneaking player or from over the edge; for an empty place it is enough to see a side to click on beside it, such as through a narrow gap
 
 When something is in front, the error names that block and where it is.
 
@@ -67,7 +67,7 @@ Vanilla decides that by where the player looks and what they click on. Some exam
 | Log | `axis` | It lies along the direction into the side it is placed against |
 
 - When `block` names no property, the first click with which the block holds is taken.
-- Otherwise the first with which it also stands as wanted. Up to 7 points on each side in sight are tried, first from where the player stands and then from the edge. That takes less than 0.1 milliseconds (measured).
+- Otherwise the first with which it also stands as wanted. Up to 9 points on each side in sight are tried, first from where the player stands and then from over each edge. That takes 0.02 milliseconds on average (measured over 9,500 blocks of large buildings).
 - When there is none, the error lists what can be had from there:
 
 ```
@@ -85,7 +85,7 @@ As [break_block](break_block.md#taking-it-in-hand) does with a tool. The block s
 The player sneaks from the first tick to the last, because then a click on a chest or a door places the block and does not open anything.
 
 - One tick after they look at the spot, they click, so the server knows both by then.
-- The player stands still meanwhile, jumps on the spot or walks to the edge of the block they stand on. They do not fall over it.
+- The player stands still meanwhile, jumps on the spot or walks to an edge of the block they stand on. They do not fall over it.
 
 ### Building up
 
@@ -98,9 +98,15 @@ When the block goes where the player stands, they jump and place it below them, 
 
 What fits around the player, such as a torch, is placed without a jump.
 
+### Over an edge
+
+From the middle of a block the player does not see its sides. Where there is nothing beside that block, they lean out over its edge and place whatever they see from there: beside the block they stand on, below that, or beside the next one, such as the edge of a roof. When there is more than one edge, the one toward the place comes first.
+
+A place where their body would be while they lean out has to wait. Afterwards they are back on the block, or on the new one when it goes on from theirs.
+
 ### Building a bridge
 
-From the middle of a block the player does not see its sides. So when the block goes beside the one they stand on, over a gap, they lean out over the edge, as a player who builds a bridge does:
+When the block goes beside the one they stand on, over a gap, they lean out as a player who builds a bridge does:
 
 - They walk backwards toward the gap, looking down, for about half a second.
 - With the middle of the body 0.1 blocks past the edge they see the side of the block, stop and click.
@@ -255,6 +261,7 @@ Placed:
 - A door with the hinge on either side.
 - A chest beside another one, so that they do not become one large chest.
 - Stairs that face to the side, from the edge of a block, also on the server.
+- Dirt from over the edge below the block beside the player's, and beside the next one: the player is back on the block.
 - Dirt under the player's feet, and again on that with just enough room above. The replies say where the player is, and they stand on the block.
 - A slab under the player's feet, and a second one on it.
 - Dirt under the feet on gravel that floats: the gravel falls, and the dirt holds the player.

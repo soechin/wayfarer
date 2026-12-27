@@ -93,6 +93,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 			buildsABridge(ctx, server, mcp);
 			choosesTheWayABridgeStands(ctx, server, mcp);
 			buildsABridgeOverLowerBlocks(ctx, server, mcp);
+			placesOverTheEdgeWhatIsNotRightBesideIt(ctx, server, mcp);
 			refusesToLeanIntoSomething(ctx, server, mcp);
 			staysOnTheBlockWithoutABridge(ctx, server, mcp);
 			refusesWhereTheBlockCannotGo(ctx, server, mcp);
@@ -426,6 +427,22 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		check("OK placed=dirt pos=" + text(EDGE.east()) + " left=1", placeBlock(ctx, mcp, EDGE.east(), "dirt"), "over a torch");
 		GotoDriver.teleport(ctx, server, 3, FEET, 0);
 		for (BlockPos pos : List.of(EDGE.east(), torch, torch.below())) place(ctx, server, pos, "air");
+	}
+
+	/** From over the edge they also see the sides of the block below the one that they stand on, and of the one beside it. */
+	private static void placesOverTheEdgeWhatIsNotRightBesideIt(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("dirt 2"));
+		place(ctx, server, EDGE.below(), "stone");
+		GotoDriver.teleport(ctx, server, 3, FEET, 0);
+		int left = 2;
+		List<BlockPos> places = List.of(EDGE.east().below(), EDGE.east().south());
+		for (BlockPos pos : places) {
+			left--;
+			check("OK placed=dirt pos=" + text(pos) + " left=" + left, placeBlock(ctx, mcp, pos, "dirt"), "from over the edge");
+			staysOnTheEdge(ctx, "after a block that is not beside theirs");
+		}
+		for (BlockPos pos : places) place(ctx, server, pos, "air");
+		place(ctx, server, EDGE.below(), "air");
 	}
 
 	private static void refusesToLeanIntoSomething(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

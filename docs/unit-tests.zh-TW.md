@@ -34,6 +34,7 @@
 |---|---|
 | `theFeetAreAboveAFullBlockButInsideAPartialOne` | 站在完整方塊上時，腳在它上面那一格；站在半磚上時，腳在半磚那一格 |
 | `aPartialBlockNeedsRoomForTheWholeBodyAboveItsTop` | 同樣高的天花板下，半磚上站不下，比較矮的方塊上站得下 |
+| `whoLeansOutOverAnEdgeNeedsRoomThereAndNothingToStandOn` | 旁邊有身體的空間、又沒有東西可站的地方，才是能探出去的邊 |
 | `otherBlocksChangeNothingElse` | 換掉一些方塊的世界，其他的都不變：路可以在哪裡結束、多花的時間、爬牆，以及玩家能掉多深。只有必須走得回來的人，才不會掉得更深 |
 | `aPlayerInAPortalStandsThereButOthersDoNot` | 已經在地獄傳送門裡的玩家算是站在那裡，所以走得出來；傳送門的其他部分還是要避開 |
 | `aPlayerInAFireStandsThereButOthersDoNot` | 已經在火裡的玩家也一樣；旁邊的火還是要避開 |
@@ -1396,6 +1397,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `nothingIsInReachWhereNobodyCanStand` | 沒有地板的位置沒有視線高度，那裡什麼都不算 |
 | `aSideThatFacesAwayCannotBeClicked` | 從下面點不到方塊的頂面，從後面點不到前面 |
 | `thePlaceOfThePlayerAndWhatIsBelowThemWaitUntilTheyAreGone` | 玩家所在的格子不放，頭頂上的可以放 |
+| `whoLeansOutOverAnEdgeGetsAtWhatIsBelowTheirFeet` | 探出邊緣的玩家，腳下是空的，所以放得了方塊；身體旁邊那一格不行 |
 | `whatIsToBeDugNeedsNoSideToClickOn` | 植物只要搆得到就行 |
 | `aPlaceTouchesNothingUntilThereIsABlockBesideIt` | 格子旁邊要先有方塊 |
 | `theCountHasThoseThatFollowOthers` | 放在前一塊上面的也算進去，除非那一面看不到，或中間隔了一格 |
@@ -1404,6 +1406,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `aBlockThatIsTurnedComesFromTheRightSideOnly` | 只有點下去會擺成要的樣子的地方才算 |
 | `whoStillHasToWalkThereCanStandALittleAside` | 剛好在兩個方向交界的地方，只有已經站在那裡的玩家才算；還要走過去的不算 |
 | `eachHalfOfASideCanMatter` | 側面的上半和下半分開看，例如放半磚時 |
+| `whoStandsBesideThePlaceLooksPastTheMiddleOfASide` | 緊貼著格子站時，看一面的邊緣或最近的角落能把方塊轉對，看正中間不行 |
 | `aSideOnWhichItCannotStandLikeThatIsNone` | 擺不成要的樣子時，算沒有地方可點 |
 | `theOtherHalfComesToTheOneThatIsThere` | 點在第一塊半磚上，放第二塊 |
 | `whatIsToBeDugHasNoSides` | 植物是用挖的，不用挑哪一面來點 |

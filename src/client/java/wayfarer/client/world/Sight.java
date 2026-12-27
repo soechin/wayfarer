@@ -14,9 +14,15 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
+import wayfarer.core.building.Clicks;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * What the player sees of a block from where they stand.
@@ -25,11 +31,8 @@ import java.util.List;
  * @param blocker the block in front of it when no point can be seen; otherwise null
  */
 public record Sight(Vec3 aim, BlockPos blocker) {
-	/**
-	 * Design choice: how far from the middle of a block to look for a visible point, as a part of its size, to each side.
-	 * Cost: a block of which only a thinner strip shows at an edge counts as hidden.
-	 */
-	public static final double ASIDE = 0.375;
+	/** How far from the middle of a block to look for a visible point, as a part of its size, to each side. */
+	public static final double ASIDE = Clicks.ASIDE;
 	static final List<Vec3> POINTS = List.of(Vec3.ZERO, new Vec3(0, -ASIDE, 0), new Vec3(0, ASIDE, 0), new Vec3(0, 0, -ASIDE),
 		new Vec3(0, 0, ASIDE), new Vec3(-ASIDE, 0, 0), new Vec3(ASIDE, 0, 0));
 	/**
@@ -50,6 +53,9 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 	 */
 	private static final Vec3[] LOW_POINTS = {OFF.with(Direction.Axis.Y, -ASIDE), OFF, OFF.with(Direction.Axis.Z, -ASIDE),
 		OFF.with(Direction.Axis.Z, ASIDE), OFF.with(Direction.Axis.X, -ASIDE), OFF.with(Direction.Axis.X, ASIDE), OFF.with(Direction.Axis.Y, ASIDE)};
+
+	/** The same for a side across each axis, and then the four corners of it: a player who stands beside the block looks at the nearest one to turn what they place. */
+	private static final Map<Direction.Axis, List<Vec3>> SIDE_POINTS = Stream.of(Direction.Axis.values()).collect(Collectors.toMap(axis -> axis, Sight::sidePoints));
 
 	private static final String OUTSIDE = "that is outside the world";
 
@@ -118,7 +124,7 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 		double plane = side.getAxisDirection() == Direction.AxisDirection.POSITIVE ? box.max(axis) : box.min(axis);
 		boolean facesAway = (eye.get(axis) - plane) * side.getAxisDirection().getStep() <= 0;
 		if (facesAway) return hits;
-		for (Vec3 point : LOW_POINTS) {
+		for (Vec3 point : SIDE_POINTS.get(axis)) {
 			Vec3 to = box.getCenter().add(point.multiply(box.getXsize(), box.getYsize(), box.getZsize())).with(axis, plane);
 			BlockHitResult hit = look(player, eye, to, box.getSize(), ClipContext.Fluid.NONE);
 			if (hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(pos) && hit.getDirection() == side
@@ -153,6 +159,16 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 	private static BlockHitResult look(LocalPlayer player, Vec3 eye, Vec3 to, double beyond, ClipContext.Fluid fluids) {
 		Vec3 end = to.add(to.subtract(eye).normalize().scale(beyond));
 		return player.level().clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, fluids, player));
+	}
+
+	private static List<Vec3> sidePoints(Direction.Axis across) {
+		Set<Vec3> points = Stream.of(LOW_POINTS).map(point -> point.with(across, 0)).collect(Collectors.toCollection(LinkedHashSet::new));
+		Direction.Axis along = across == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X;
+		Direction.Axis up = across == Direction.Axis.Y ? Direction.Axis.Z : Direction.Axis.Y;
+		for (double low : new double[] {-ASIDE, ASIDE}) {
+			for (double aside : new double[] {-ASIDE, ASIDE}) points.add(Vec3.ZERO.with(along, aside).with(up, low));
+		}
+		return List.copyOf(points);
 	}
 
 	private static List<Vec3> sourcePoints() {

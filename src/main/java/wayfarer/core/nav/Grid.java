@@ -133,6 +133,12 @@ public interface Grid {
 		return Place.of(p, cell(p), cell(p.down(1)));
 	}
 
+	/** Whether a player who stands at {@code place} can lean out over an edge that way: there is room for the body beside it, and nothing to stand on. */
+	default boolean isEdge(Pos place, Pos way) {
+		Pos beyond = place.offset(way.x(), 0, way.z());
+		return cell(beyond).kind() == Cell.Kind.OPEN && cell(beyond.up(1)).kind() == Cell.Kind.OPEN && !standable(beyond);
+	}
+
 	/** The height of the feet in {@link #place}, or NaN without a floor. */
 	default double floor(Pos p) {
 		Place place = place(p);

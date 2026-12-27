@@ -45,6 +45,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 /** Reads from the world what the rules for breaking, switching and placing have to know about a block. */
 public final class BlockSurroundings {
@@ -124,13 +125,13 @@ public final class BlockSurroundings {
 	 * @param placed  the block as vanilla would put it there, or null if it would not
 	 * @param jump    whether the player has to jump out of the place first
 	 * @param jumping whether they do so already
-	 * @param out     the way in which they have to lean out over the edge first, or null
+	 * @param brink   the edge over which they have to lean out first, or null
 	 * @param half    what keeps the other half of the block out, or null
 	 */
 	public static PlaceRules.Place place(LocalPlayer player, BlockPos pos, String block, boolean taken, BlockState placed, boolean jump,
-			boolean jumping, Direction out, PlaceRules.Half half) {
-		AABB body = out == null ? player.getBoundingBox() : wayOut(player, pos, out);
-		AABB end = out == null ? body : atEdge(player, pos.relative(out, -1), out);
+			boolean jumping, Brink brink, PlaceRules.Half half) {
+		AABB body = brink == null ? player.getBoundingBox() : wayOut(player, brink);
+		AABB end = brink == null ? body : atEdge(player, brink);
 		double top = placed == null ? 0 : pos.getY() + placed.getCollisionShape(player.level(), pos).max(Direction.Axis.Y);
 		if (jump && placed != null) end = body.move(0, top - player.getY(), 0);
 		LevelWith after = placed == null ? null : Collapse.after(player.level(), pos, placed);
@@ -138,7 +139,7 @@ public final class BlockSurroundings {
 		return new PlaceRules.Place(block, taken ? id(player.level().getBlockState(pos)) : null,
 			outside(player.level(), pos), placed != null && !jump,
 			placed == null || !jump ? null : jumping ? new PlaceRules.Jump(true, true, null, null) : jump(player, pos, placed, top - player.getY()),
-			out == null || placed == null ? null : new PlaceRules.Lean(leansInto(player, body, end), top > end.minY),
+			brink == null || placed == null ? null : new PlaceRules.Lean(leansInto(player, body, end), top > end.minY && end.intersects(new AABB(pos).expandTowards(0, 1, 0))),
 			placed != null && !jump && end.intersects(new AABB(pos)) && cell(placed, pos).kind() == Cell.Kind.HARMFUL ? id(placed) : null,
 			!player.level().getEntities(player, new AABB(pos), entity -> entity.blocksBuilding).isEmpty(),
 			falls ? falling(after, end, pos, true) : null, after == null ? null : fallsWhenPlaced(after, body, pos, placed), half);
@@ -169,24 +170,36 @@ public final class BlockSurroundings {
 		return inTheWay(player, standing.setMaxY(player.getY() + Math.max(rise + standing.getYsize(), jumping)));
 	}
 
-	/** Where the body can get when it leans out over the edge toward {@code pos}: with its other side still on the block. */
-	private static AABB wayOut(LocalPlayer player, BlockPos pos, Direction out) {
+	/** Where the body can get when it leans out over that edge: with its other side still on the block. */
+	private static AABB wayOut(LocalPlayer player, Brink brink) {
 		AABB standing = standing(player);
-		double middle = edge(pos.relative(out, -1), out) + out.getAxisDirection().getStep() * standing.getXsize() / 2;
+		Direction out = brink.out();
+		double middle = edge(brink.floor(), out) + out.getAxisDirection().getStep() * standing.getXsize() / 2;
 		return standing.minmax(standing.move(Vec3.ZERO.with(out.getAxis(), middle - player.position().get(out.getAxis()))));
 	}
 
+	/** The edges of the blocks under the player over which they can lean out as they stand: there is nothing beside the block, and nothing in the way of the body. */
+	public static Stream<Brink> brinks(LocalPlayer player) {
+		LevelGrid grid = new LevelGrid(Minecraft.getInstance().level);
+		return BlockPos.betweenClosedStream(below(standing(player), player.maxUpStep())).map(BlockPos::immutable)
+			.flatMap(floor -> Direction.Plane.HORIZONTAL.stream().map(out -> new Brink(floor, out)))
+			.filter(brink -> grid.cell(pos(brink.beyond())).kind() == Cell.Kind.OPEN && atEdge(player, brink) != null
+				&& leansInto(player, wayOut(player, brink), atEdge(player, brink)) == null);
+	}
+
 	/**
-	 * The body of the player once they see the side of {@code floor}, a block below them, from over its edge, or null if it does not
+	 * The body of the player once they see the side of a block below them from over its edge, or null if it does not
 	 * hold them there. It can be lower than their feet by a step, which they go down on the way, as from stone onto a slab or off a
 	 * carpet.
 	 */
-	public static AABB atEdge(LocalPlayer player, BlockPos floor, Direction out) {
-		return atEdge(player, player.position(), floor, out);
+	public static AABB atEdge(LocalPlayer player, Brink brink) {
+		return atEdge(player, player.position(), brink);
 	}
 
 	/** The same for when they stand at {@code feet}. */
-	public static AABB atEdge(LocalPlayer player, Vec3 feet, BlockPos floor, Direction out) {
+	public static AABB atEdge(LocalPlayer player, Vec3 feet, Brink brink) {
+		BlockPos floor = brink.floor();
+		Direction out = brink.out();
 		AABB body = standing(player).move(feet.subtract(player.position()));
 		float step = player.maxUpStep();
 		VoxelShape shape = player.level().getBlockState(floor).getCollisionShape(player.level(), floor).move(floor);

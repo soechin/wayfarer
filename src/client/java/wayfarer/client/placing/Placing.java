@@ -6,7 +6,6 @@ import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -29,6 +28,7 @@ import wayfarer.client.control.SneakInput;
 import wayfarer.client.control.UseKey;
 import wayfarer.client.world.BlockChanges;
 import wayfarer.client.world.BlockSurroundings;
+import wayfarer.client.world.Brink;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.LevelGrid;
 import wayfarer.client.world.Names;
@@ -145,8 +145,8 @@ public final class Placing {
 		private boolean comesDown;
 		/** Whether the player has jumped for it. */
 		private boolean jumped;
-		/** The way in which the player has leaned out over the edge for it, or null. */
-		private Direction out;
+		/** The edge over which the player has leaned out for it, or null. */
+		private Brink brink;
 		/** Whether they have seen where to click. */
 		private boolean seen;
 		/** The look at the end of the last tick, or null before the first one. */
@@ -203,15 +203,15 @@ public final class Placing {
 
 		/** Whether the player has landed, and has a block below the middle of the body; if not, brings them back onto the last one. */
 		private boolean settled() {
-			if (!player.onGround()) return !jumped && out == null;
-			if (out == null) return true;
+			if (!player.onGround()) return !jumped && brink == null;
+			if (brink == null) return true;
 			LevelGrid grid = new LevelGrid(Minecraft.getInstance().level);
-			Pos beyond = BlockSurroundings.pos(pos);
+			Pos beyond = BlockSurroundings.pos(brink.beyond());
 			// The server confirms sand before it falls.
 			if (!comesDown && grid.holds(grid.placeOn(beyond), player.getY())) return true;
-			Pos block = beyond.offset(-out.getStepX(), 0, -out.getStepZ());
+			Pos block = BlockSurroundings.pos(brink.floor());
 			Motion motion = PlayerMotion.of(player);
-			player.setYRot(out.getOpposite().toYRot());
+			player.setYRot(brink.out().getOpposite().toYRot());
 			input.walk(Edge.back(motion, block, beyond));
 			return Edge.isBack(motion, block, beyond);
 		}
@@ -227,7 +227,7 @@ public final class Placing {
 					yield null;
 				}
 				case BLOCKED -> notPlaced(busy() != null ? busy()
-					: out != null && !seen ? "you did not get to the edge of the block you stand on, where you could see its side"
+					: brink != null && !seen ? "you did not get to the edge of the block you stand on, where you could see its side"
 					: jumped ? "a jump did not get you out of " + BlockSurroundings.text(pos) + ", or something else is in the way, such as a mob"
 					: "something is in the way of " + name() + ", such as a mob");
 				case TAKEN_BACK -> notPlaced("the server took " + name() + " back; it may not allow placing blocks here");
@@ -282,9 +282,9 @@ public final class Placing {
 			Supplies.hold(player, block.id());
 			boolean steady = look(spot);
 			boolean busy = busy() != null;
-			if (spot.out() != null) {
+			if (spot.brink() != null) {
 				// In the air, sneaking does not hold the player back at the edge.
-				if (!busy && player.onGround()) leanOut(spot.out());
+				if (!busy && player.onGround()) leanOut(spot.brink());
 				return null;
 			}
 			seen = true;
@@ -317,16 +317,15 @@ public final class Placing {
 		private boolean look(Spot spot) {
 			player.lookAt(EntityAnchorArgument.Anchor.EYES, player.getEyePosition().add(spot.look()));
 			// Edge counts on it, also when the spot is on another block than the one they stand on.
-			if (spot.out() != null) player.setYRot(spot.out().getOpposite().toYRot());
+			if (spot.brink() != null) player.setYRot(spot.brink().out().getOpposite().toYRot());
 			Vec2 last = look;
 			look = new Vec2(player.getXRot(), player.getYRot());
 			return last != null && Mth.degreesDifferenceAbs(last.x, look.x) <= STEADY && Mth.degreesDifferenceAbs(last.y, look.y) <= STEADY;
 		}
 
-		private void leanOut(Direction way) {
-			out = way;
-			Pos beyond = BlockSurroundings.pos(pos);
-			input.walk(Edge.out(PlayerMotion.of(player), beyond.offset(-way.getStepX(), 0, -way.getStepZ()), beyond));
+		private void leanOut(Brink over) {
+			brink = over;
+			input.walk(Edge.out(PlayerMotion.of(player), BlockSurroundings.pos(over.floor()), BlockSurroundings.pos(over.beyond())));
 		}
 
 		/** Once the server has been told of the click, it goes on with it, so the reply says how far that has got. */
@@ -364,11 +363,11 @@ public final class Placing {
 	private static ToolResult refusal(LocalPlayer player, BlockPos pos, WantedBlock block, Predicate<BlockState> wanted, ItemStack item, Spot spot,
 			boolean jumping) {
 		// Whoever sees from here what to click on beside an empty place sees into it, be it only through a narrow gap.
-		boolean seen = spot != null && spot.out() == null && BlockSurroundings.nothing(player.level(), pos);
-		ToolResult hidden = seen ? null : Sight.hidden(player, SneakInput.eyes(player), pos, spot != null);
+		boolean seen = spot != null && spot.brink() == null && BlockSurroundings.nothing(player.level(), pos);
+		ToolResult hidden = seen ? null : Sight.hidden(player, spot == null ? SneakInput.eyes(player) : spot.eye(), pos, spot != null);
 		if (hidden != null) return hidden;
 		PlaceRules.Place place = BlockSurroundings.place(player, pos, block.id(), spot == null, spot == null ? null : spot.placed(),
-			spot != null && spot.bodyInIt(), jumping, spot == null ? null : spot.out(), spot == null ? null : spot.half());
+			spot != null && spot.bodyInIt(), jumping, spot == null ? null : spot.brink(), spot == null ? null : spot.half());
 		String rule = PlaceRules.refusal(place);
 		if (rule != null) return ToolResult.error(ErrorCode.NOT_ALLOWED, rule, PlaceRules.hint(place));
 		return spot.placed() == null || spot.isAs(wanted) ? null : notAs(block, item.getItem(), Spot.ways(player, pos, item));

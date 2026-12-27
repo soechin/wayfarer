@@ -75,6 +75,14 @@ class ClicksTest {
 	}
 
 	@Test
+	void whoLeansOutOverAnEdgeGetsAtWhatIsBelowTheirFeet() {
+		Pos beside = new Pos(1, 1, 0), feet = beside.up(1);
+		Clicks clicks = new Clicks(List.of(beside, feet), Set.of(), pos -> pos.x() == 0, _ -> null);
+		assertEquals(List.of(beside), clicks.from(new Eye(1.2, 2 + EYES, 0.5, 0, 2), RANGE), "from the block beside it, with the body over the edge");
+		assertEquals(List.of(), clicks.from(new Eye(1.2, 2 + EYES, 0.5, 0), RANGE), "who stands there");
+	}
+
+	@Test
 	void whatIsToBeDugNeedsNoSideToClickOn() {
 		Pos flower = new Pos(1, 1, 0);
 		Clicks clicks = new Clicks(List.of(flower), Set.of(flower), _ -> false, _ -> null);
@@ -139,11 +147,9 @@ class ClicksTest {
 		assertEquals(List.of(), clicks.sides(place, eyeAt(3, EYES, 0), RANGE));
 	}
 
-	@Test
-	void whoStillHasToWalkThereCanStandALittleAside() {
-		Pos place = new Pos(1, 1, 1);
-		Side floor = new Side(place.down(1), new Pos(0, 1, 0));
-		Turn along = new Turn() {
+	/** Turns the block as it is wanted for who looks along x more than along z. */
+	private static Turn turnsAlong() {
+		return new Turn() {
 			@Override
 			public boolean canCome(Side side) {
 				return true;
@@ -154,9 +160,16 @@ class ClicksTest {
 				return x > Math.abs(z);
 			}
 		};
+	}
+
+	@Test
+	void whoStillHasToWalkThereCanStandALittleAside() {
+		Pos place = new Pos(1, 1, 1);
+		Side floor = new Side(place.down(1), new Pos(0, 1, 0));
+		Turn along = turnsAlong();
 		Eye across = eyeAt(0, EYES, 0), ahead = eyeAt(-1, EYES, 0);
-		assertTrue(Clicks.isInReach(floor, new Eye(across.x() - 0.1, EYES, across.z(), 0), RANGE, along), "a little farther along x than along z");
-		assertFalse(Clicks.isInReach(floor, new Eye(across.x() - 0.1, EYES, across.z(), 0.2), RANGE, along), "a step to a side would turn it");
+		assertTrue(Clicks.isInReach(floor, new Eye(across.x() + 0.4, EYES, across.z(), 0), RANGE, along), "with a look at a corner of the side");
+		assertFalse(Clicks.isInReach(floor, new Eye(across.x() + 0.4, EYES, across.z(), 0.2), RANGE, along), "a step to a side would turn it");
 		assertTrue(Clicks.isInReach(floor, new Eye(ahead.x(), EYES, ahead.z(), 0.2), RANGE, along));
 		assertTrue(Clicks.isInReach(floor, new Eye(across.x(), EYES, across.z(), 0.2), RANGE, null), "one that nothing turns");
 		assertFalse(Clicks.isInReach(floor, eyeAt(9, EYES, 0), RANGE, null), "too far away");
@@ -172,6 +185,16 @@ class ClicksTest {
 		}
 		Clicks none = new Clicks(List.of(place), Set.of(), pos -> pos.equals(wall), _ -> turn(_ -> true, (_, _, _) -> false));
 		assertEquals(List.of(), none.from(eyeAt(-1, EYES, 0), RANGE));
+	}
+
+	@Test
+	void whoStandsBesideThePlaceLooksPastTheMiddleOfASide() {
+		Turn along = turnsAlong();
+		Eye beside = new Eye(1.5, EYES, 0.9, 0, 2);
+		assertTrue(Clicks.isInReach(new Side(new Pos(1, 0, 0), new Pos(0, 1, 0)), new Eye(1.3, EYES, 0.3, 0, 2), RANGE, along), "the top of the one below it");
+		assertTrue(Clicks.isInReach(new Side(new Pos(1, 1, -1), new Pos(0, 0, 1)), new Eye(1.4, EYES, 0.2, 0, 2), RANGE, along), "a side of the one beside it");
+		assertTrue(Clicks.isInReach(new Side(new Pos(1, 0, 1), new Pos(0, 1, 0)), new Eye(0.92, EYES, 0.5, 0, 2), RANGE, along), "the nearest corner, from over an edge");
+		assertFalse(Clicks.isInReach(new Side(new Pos(1, 1, -1), new Pos(0, 0, 1)), beside, RANGE, along), "too far from it");
 	}
 
 	@Test

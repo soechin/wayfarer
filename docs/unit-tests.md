@@ -34,6 +34,7 @@ Where the feet are, and what room the body needs there.
 |---|---|
 | `theFeetAreAboveAFullBlockButInsideAPartialOne` | On a full block the feet are in the block above it, on a slab in the slab itself |
 | `aPartialBlockNeedsRoomForTheWholeBodyAboveItsTop` | Under the same ceiling there is no room on a slab, but there is on a low block |
+| `whoLeansOutOverAnEdgeNeedsRoomThereAndNothingToStandOn` | An edge is where the body has room beside the block and nothing holds it up there |
 | `otherBlocksChangeNothingElse` | A world with some blocks exchanged keeps all else: where a way can end, delays, climbs and how deep the player can fall. Only who has to get back drops no farther than a player can climb |
 | `aPlayerInAPortalStandsThereButOthersDoNot` | Whoever is in a nether portal can stand there and so walk out; the rest of the portal stays avoided |
 | `aPlayerInAFireStandsThereButOthersDoNot` | So can whoever is in a fire; the fire beside it stays avoided |
@@ -1396,6 +1397,7 @@ To which places a block can come from where the player looks.
 | `nothingIsInReachWhereNobodyCanStand` | A place without a floor gives no height to look from, and counts for nothing |
 | `aSideThatFacesAwayCannotBeClicked` | From below nobody clicks on the top of a block, and from behind not on its front |
 | `thePlaceOfThePlayerAndWhatIsBelowThemWaitUntilTheyAreGone` | Nothing is placed where the player is, but above their head it is |
+| `whoLeansOutOverAnEdgeGetsAtWhatIsBelowTheirFeet` | Below the feet nothing holds up who leans out, so a block can come there; beside the body none can |
 | `whatIsToBeDugNeedsNoSideToClickOn` | A plant only has to be in reach |
 | `aPlaceTouchesNothingUntilThereIsABlockBesideIt` | A place needs a block beside it |
 | `theCountHasThoseThatFollowOthers` | A block on one that comes first counts too, unless its side is out of sight or there is a gap |
@@ -1404,6 +1406,7 @@ To which places a block can come from where the player looks.
 | `aBlockThatIsTurnedComesFromTheRightSideOnly` | Only from where a click turns it as wanted |
 | `whoStillHasToWalkThereCanStandALittleAside` | From right between two ways that a block can face, it counts only for a player who stands there already |
 | `eachHalfOfASideCanMatter` | The upper and the lower half of a side are looked at on their own, as for a slab |
+| `whoStandsBesideThePlaceLooksPastTheMiddleOfASide` | From right beside a place, a look at the edge of a side, or at its nearest corner, turns the block where a look at its middle does not |
 | `aSideOnWhichItCannotStandLikeThatIsNone` | It counts as a place with nothing to click on |
 | `theOtherHalfComesToTheOneThatIsThere` | The second one of two slabs comes with a click on the first one |
 | `whatIsToBeDugHasNoSides` | A plant is dug, not clicked on, so there is none to choose from |

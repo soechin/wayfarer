@@ -31,6 +31,16 @@ class GridTest {
 	}
 
 	@Test
+	void whoLeansOutOverAnEdgeNeedsRoomThereAndNothingToStandOn() {
+		Pos east = new Pos(1, 0, 0);
+		TestGrid drop = new TestGrid(0, 3).set(0, 0, 0, Cell.SOLID);
+		assertTrue(drop.isEdge(ABOVE, east));
+		assertFalse(new TestGrid(0, 3).set(0, 0, 0, Cell.SOLID).set(1, 0, 0, Cell.SOLID).isEdge(ABOVE, east), "the floor goes on");
+		assertFalse(new TestGrid(0, 3).set(0, 0, 0, Cell.SOLID).set(1, 1, 0, Cell.SOLID).isEdge(ABOVE, east), "a wall beside the feet");
+		assertFalse(new TestGrid(0, 3).set(0, 0, 0, Cell.SOLID).set(1, 2, 0, Cell.SOLID).isEdge(ABOVE, east), "a wall beside the head");
+	}
+
+	@Test
 	void otherBlocksChangeNothingElse() {
 		Grid world = new Grid() {
 			@Override

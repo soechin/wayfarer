@@ -23,17 +23,31 @@ public final class Clicks {
 	private static final int[][] BESIDE = {{0, -1, 0}, {0, 0, -1}, {0, 0, 1}, {-1, 0, 0}, {1, 0, 0}, {0, 1, 0}};
 	/** Which part of a side is above the middle of its upper half, or below that of its lower one. Where on a half it is does not matter to a block. */
 	private static final double HALF = 0.25;
+	/**
+	 * Design choice: how far from the middle of a block to look for a point to click on, as a part of its size, to each side.
+	 * Cost: a block of which only a thinner strip shows at an edge counts as hidden.
+	 */
+	public static final double ASIDE = 0.375;
+	/** The points on a side that are tried, along each of its two axes. A player who stands beside a place turns a block by a look past the middle. */
+	private static final double[][] POINTS = {{0, 0}, {-ASIDE, 0}, {ASIDE, 0}, {0, -ASIDE}, {0, ASIDE},
+		{-ASIDE, -ASIDE}, {ASIDE, -ASIDE}, {-ASIDE, ASIDE}, {ASIDE, ASIDE}};
 
 	/**
 	 * Where the eyes of the player are.
 	 *
 	 * @param y   NaN in a place without a floor, such as one where a helper block is: nobody stands there, so nothing is in reach
 	 * @param off how far off that they can be along x and along z, for a player who still has to walk there
+	 * @param low how far down the player takes up what is below the eyes: only the body does when they lean out over an edge
 	 */
-	public record Eye(double x, double y, double z, double off) {
+	public record Eye(double x, double y, double z, double off, double low) {
+		/** Those of a player who stands right below them, so that all that is there holds them up. */
+		public Eye(double x, double y, double z, double off) {
+			this(x, y, z, off, Double.NEGATIVE_INFINITY);
+		}
+
 		/** Whether the place is right below the eyes or where they are, so that the player is in it or stands on it. */
 		public boolean isAbove(Pos place) {
-			return place.x() == (int) Math.floor(x) && place.z() == (int) Math.floor(z) && place.y() <= y;
+			return place.x() == (int) Math.floor(x) && place.z() == (int) Math.floor(z) && place.y() <= y && place.y() + 1 > low;
 		}
 
 		private double aside(Pos place) {
@@ -84,8 +98,12 @@ public final class Clicks {
 			Pos way = side.way();
 			if (toX * way.x() + toY * way.y() + toZ * way.z() >= 0) return false;
 			if (turn == null) return true;
-			if (way.y() != 0) return comes(turn, false, toX, toY, toZ, eye.off());
-			return comes(turn, false, toX, toY - HALF, toZ, eye.off()) || comes(turn, true, toX, toY + HALF, toZ, eye.off());
+			for (double[] point : POINTS) {
+				boolean comes = way.y() != 0 ? comes(turn, false, toX + point[0], toY, toZ + point[1], eye.off())
+					: comes(turn, point[1] > 0, toX + (way.x() == 0 ? point[0] : 0), toY + (point[1] > 0 ? HALF : -HALF), toZ + (way.z() == 0 ? point[0] : 0), eye.off());
+				if (comes) return true;
+			}
+			return false;
 		}
 
 		/** Whether it does so wherever they get to stand there: right between two ways that a block can face, one step to a side would turn it. */
