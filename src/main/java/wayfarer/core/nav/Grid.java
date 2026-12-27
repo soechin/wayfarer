@@ -1,6 +1,7 @@
 package wayfarer.core.nav;
 
 import java.util.List;
+import java.util.Map;
 
 /** The world as the path finder sees it. The game reads real blocks; tests draw their own. */
 @FunctionalInterface
@@ -20,6 +21,11 @@ public interface Grid {
 	/** The same world with these blocks. */
 	default Grid with(Cells cells) {
 		return new Changed(this, cells);
+	}
+
+	/** The same world after something has come to these places. */
+	default Grid with(Map<Pos, Cell> cells) {
+		return cells.isEmpty() ? this : new Patched(this, cells);
 	}
 
 	/**
@@ -76,18 +82,20 @@ public interface Grid {
 	 * water gets out of it wherever they can.
 	 */
 	default Grid andBack() {
-		return new Changed(this, this::cell) {
-			@Override
-			public double delay(Pos before, Pos place, Pos next) {
-				return swims(place) || Moves.canClimb(place(next), place(place)) ? super.delay(before, place, next) : Double.POSITIVE_INFINITY;
-			}
+		return new Back(this);
+	}
 
-			/** Farther down than that they do not go, so there is no need to look there. */
-			@Override
-			public int mostDrop() {
-				return Body.MAX_DROP;
-			}
-		};
+	/** Where the player gets to from there with one move, whatever {@link #delay} says to it. */
+	default Steps steps(Pos from) {
+		return Steps.of(this, from);
+	}
+
+	/**
+	 * The same world for whoever looks for many ways in it: each block is looked at only once, and so are the steps from each place, also of what is
+	 * {@link #with(Map)} other blocks or {@link #andBack} from here. What changes afterwards, they do not see.
+	 */
+	default Grid remembered() {
+		return new Remembered(this);
 	}
 
 	/** Whether a route can end in that place, rather than only lead through it. */

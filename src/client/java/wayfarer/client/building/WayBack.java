@@ -65,7 +65,7 @@ final class WayBack {
 		Set<Pos> room = starts.stream().filter(start -> start.around().has(from)).findFirst().orElseGet(() -> start(from)).room();
 		if (room == null) return true;
 		Set<Pos> taken = plot.cells(block).keySet();
-		After then = after.computeIfAbsent(block, _ -> new After(WaysOut.with(world, plot.cells(block)), WaysOut.parts(world, plot.cells(block), reached),
+		After then = after.computeIfAbsent(block, _ -> new After(world.with(plot.cells(block)), WaysOut.parts(world, plot.cells(block), reached),
 			new ArrayList<>(), new ArrayList<>()));
 		if (!then.parts() && taken.stream().noneMatch(room::contains) || isAmong(then.open(), from)) return false;
 		if (isAmong(then.cut(), from)) return true;

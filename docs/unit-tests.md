@@ -434,6 +434,16 @@ Where a player can walk to.
 | `itEndsAfterSoMany` | It says when there are more than were looked at |
 | `nobodyGetsAnywhereFromWhereNobodyCanStand` | From the middle of the air there are none |
 
+### StepsTest
+
+What is remembered of a world for many searches in it.
+
+| Test | What it checks |
+|---|---|
+| `aroundOtherBlocksTheyAreFoundAnewAndElsewhereTheyAreKnown` | In 60 random worlds, after some blocks have changed, the moves from every place are those that one finds who looks at the whole world again, also where only ways that lead back count |
+| `aWorldThatRemembersLooksAtEachBlockOnce` | Two searches around a player look at no block twice |
+| `withoutAnyOtherBlocksItIsTheSameWorld` | Nothing is made anew when no block has changed |
+
 ### SwimTest
 
 Where a player in water can get to, in a channel one block wide.

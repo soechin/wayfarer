@@ -15,7 +15,6 @@ import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Sight;
 import wayfarer.core.building.Air;
 import wayfarer.core.building.Clicks;
-import wayfarer.core.building.WaysOut;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
@@ -290,7 +289,7 @@ final class Views {
 		if (sides.isEmpty()) return null;
 		List<AABB> between = there.stream().flatMap(block -> boxes(block).stream()).toList();
 		Map<Pos, Cell> filled = cells(there);
-		Grid world = there.isEmpty() ? blocks : WaysOut.with(blocks, filled);
+		Grid world = there.isEmpty() ? blocks : blocks.with(filled);
 		for (Pos feet : from) {
 			if (Math.hypot(feet.x() - place.x(), feet.z() - place.z()) > range) continue;
 			// With the blocks there, nobody stands in their places any more.

@@ -46,14 +46,6 @@ public final class WaysOut {
 	private WaysOut() {
 	}
 
-	/** The world after something has come to these places. Which ways can be walked in it, {@link Grid#andBack} has to say anew. */
-	public static Grid with(Grid grid, Map<Pos, Cell> cells) {
-		return grid.with((x, y, z) -> {
-			Cell cell = cells.get(new Pos(x, y, z));
-			return cell == null ? grid.cell(x, y, z) : cell;
-		});
-	}
-
 	/**
 	 * Whether a block would part places beside it between which one can walk now. The same when it is {@link Cell#OPEN}, for one that is dug.
 	 *
@@ -62,7 +54,7 @@ public final class WaysOut {
 	 * @param reached where the player gets to now
 	 */
 	public static boolean parts(Grid grid, Map<Pos, Cell> cells, Predicate<Pos> reached) {
-		Grid after = with(grid, cells).andBack();
+		Grid after = grid.with(cells).andBack();
 		Set<Pos> near = new HashSet<>();
 		for (Map.Entry<Pos, Cell> block : cells.entrySet()) {
 			// It is in the way of whoever has the feet or the head there, or jumps from two blocks below, and each of them gets one block up or down.

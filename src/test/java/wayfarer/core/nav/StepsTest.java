@@ -1,0 +1,89 @@
+package wayfarer.core.nav;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+
+/** What a world remembers for many searches is the same as what one that looks anew each time finds. */
+class StepsTest {
+	/** Every kind of block that a move depends on, and room more often than the rest. */
+	private static final List<Cell> KINDS = List.of(Cell.OPEN, Cell.OPEN, Cell.OPEN, Cell.OPEN, Cell.OPEN, Cell.OPEN, Cell.SOLID, Cell.SOLID, Cell.SOLID, Cell.floor(0.5),
+		Cell.stairs(1, 0), Cell.WATER, Cell.HARMFUL, Cell.doorway(0, 1));
+	private static final int WIDE = 7;
+	private static final int HIGH = 14;
+
+	/** A world of random blocks, for a player who falls that far and has blocks for walls that are so much too high. */
+	private record Random3D(Map<Pos, Cell> cells, int mostDrop, int mostLift) implements Grid {
+		@Override
+		public Cell cell(int x, int y, int z) {
+			return cells.getOrDefault(new Pos(x, y, z), Cell.OPEN);
+		}
+
+		@Override
+		public double lift(Pos foot, int blocks) {
+			return 20.0 * blocks;
+		}
+	}
+
+	private static Map<Pos, Cell> blocks(Random random) {
+		Map<Pos, Cell> cells = new HashMap<>();
+		for (int x = 0; x < WIDE; x++) for (int y = 0; y < HIGH; y++) for (int z = 0; z < WIDE; z++) cells.put(new Pos(x, y, z), kind(random));
+		return cells;
+	}
+
+	private static Cell kind(Random random) {
+		return KINDS.get(random.nextInt(KINDS.size()));
+	}
+
+	@Test
+	void aroundOtherBlocksTheyAreFoundAnewAndElsewhereTheyAreKnown() {
+		Random random = new Random(5);
+		for (int round = 0; round < 60; round++) {
+			Map<Pos, Cell> before = blocks(random);
+			Map<Pos, Cell> changed = new HashMap<>();
+			Pos at = new Pos(random.nextInt(WIDE), random.nextInt(HIGH), random.nextInt(WIDE));
+			for (int i = 0; i <= random.nextInt(3); i++) changed.put(at.up(i), kind(random));
+			Map<Pos, Cell> after = new HashMap<>(before);
+			after.putAll(changed);
+			int mostDrop = random.nextBoolean() ? Body.MAX_DROP : 6;
+			int mostLift = random.nextInt(3);
+			Grid world = new Random3D(before, mostDrop, mostLift).remembered();
+			before.keySet().forEach(world::steps);
+			Grid patched = world.with(changed);
+			Grid anew = new Random3D(after, mostDrop, mostLift);
+			for (Pos place : before.keySet()) {
+				assertEquals(anew.cell(place), patched.cell(place));
+				assertEquals(anew.steps(place), patched.steps(place), () -> "from " + place + " with " + changed);
+				Steps back = patched.andBack().steps(place);
+				assertEquals(anew.andBack().steps(place), back, () -> "back from " + place + " with " + changed);
+				for (Moves.Move move : back.moves()) assertEquals(anew.andBack().delay(null, place, move.to()), patched.andBack().delay(null, place, move.to()));
+			}
+		}
+	}
+
+	@Test
+	void aWorldThatRemembersLooksAtEachBlockOnce() {
+		Map<Pos, Integer> looked = new HashMap<>();
+		Grid world = (x, y, z) -> {
+			looked.merge(new Pos(x, y, z), 1, Integer::sum);
+			return y < 0 ? Cell.SOLID : Cell.OPEN;
+		};
+		Grid remembered = world.remembered();
+		Region.around(remembered, new Pos(-20, 0, 15), 500);
+		Region.around(remembered.andBack(), new Pos(-20, 0, 15), 500);
+		assertEquals(1, looked.values().stream().mapToInt(times -> times).max().orElseThrow());
+		assertSame(remembered.andBack(), remembered.andBack());
+	}
+
+	@Test
+	void withoutAnyOtherBlocksItIsTheSameWorld() {
+		Grid world = TestGrid.flat(0, 1, 0);
+		assertSame(world, world.with(Map.of()));
+	}
+}

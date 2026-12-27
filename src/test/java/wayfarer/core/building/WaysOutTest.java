@@ -88,7 +88,7 @@ class WaysOutTest {
 		}
 		Pos west = new Pos(-1, 0, 0);
 		Region now = region(bridge, new Pos(0, 1, 0));
-		Grid after = WaysOut.with(bridge, Map.of(west, Cell.OPEN));
+		Grid after = bridge.with(Map.of(west, Cell.OPEN));
 		assertEquals(List.of(new Pos(-2, 1, 0)), WaysOut.cutOff(after, west, now::has, region(after, new Pos(0, 1, 0))), "the land in the west");
 		assertEquals(List.of(new Pos(0, 1, 0)), WaysOut.cutOff(after, west, now::has, region(after, new Pos(-2, 1, 0))), "the rest of the bridge");
 		assertEquals(List.of(), WaysOut.cutOff(after, west, _ -> false, region(after, new Pos(-2, 1, 0))), "where the player did not get before");
@@ -103,7 +103,7 @@ class WaysOutTest {
 
 	@Test
 	void theWorldHasTheBlockInItsPlaceAlone() {
-		Grid grid = WaysOut.with(TestGrid.flat(-1, 1, 0), Map.of(GAP, Cell.SOLID));
+		Grid grid = TestGrid.flat(-1, 1, 0).with(Map.of(GAP, Cell.SOLID));
 		assertEquals(Cell.SOLID, grid.cell(GAP));
 		for (Pos other : new Pos[] {GAP.offset(1, 0, 0), GAP.up(1), GAP.offset(0, 0, 1)}) assertEquals(Cell.OPEN, grid.cell(other));
 	}

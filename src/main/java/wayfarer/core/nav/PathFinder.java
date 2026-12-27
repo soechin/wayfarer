@@ -254,10 +254,9 @@ public final class PathFinder {
 			if (canEnd && goal.reachedAt(n.pos(), n.cost())) return new Result(route(cameFrom, start, n.pos()), null, null);
 			if (++visited > most) return Result.of(nearest == null ? Failure.NO_SHORE : Failure.TOO_FAR_TO_SEARCH, nearest);
 			if (canEnd && (nearest == null || goal.distance(n.pos()) < goal.distance(nearest))) nearest = n.pos();
-			// Once for each place and not for each move, because it reads about as many blocks as all four moves together. Whoever swims goes the
-			// shortest way: they do not slip, and in lava every detour hurts more than what is beside it.
-			double factor = (swims ? 1 : Danger.factor(grid, n.pos())) * goal.factor(n.pos());
-			for (Moves.Move move : swims ? Swim.from(grid, n.pos()) : Moves.from(grid, n.pos())) {
+			Steps steps = grid.steps(n.pos());
+			double factor = steps.danger() * goal.factor(n.pos());
+			for (Moves.Move move : steps.moves()) {
 				Pos next = move.to();
 				double cost = n.cost() + move.ticks() * factor + grid.delay(cameFrom.get(n.pos()), n.pos(), next);
 				if (best.getOrDefault(next, Double.POSITIVE_INFINITY) <= cost) continue;

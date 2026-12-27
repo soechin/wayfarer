@@ -68,11 +68,11 @@ final class Look {
 	/** @param blocks as {@link #blocks} */
 	Look(LocalPlayer player, Plot plot, Helpers helpers, Grid blocks) {
 		this.plot = plot;
-		this.blocks = blocks;
-		grid = blocks.andBack();
+		this.blocks = blocks.remembered();
+		grid = this.blocks.andBack();
 		place = Walking.place(player, grid);
 		this.helpers = helpers;
-		helpers.look(blocks, place);
+		helpers.look(this.blocks, place);
 		foot = helpers.foot(place);
 		List<List<Pos>> left = helpers.left();
 		base = left.isEmpty() ? foot : left.getFirst().getFirst();
@@ -83,7 +83,7 @@ final class Look {
 	}
 
 	private Grid without(Set<Pos> gone) {
-		return gone.isEmpty() ? blocks : blocks.with((x, y, z) -> gone.contains(new Pos(x, y, z)) ? Cell.OPEN : blocks.cell(x, y, z));
+		return gone.isEmpty() ? blocks : blocks.with(gone.stream().collect(Collectors.toMap(block -> block, _ -> Cell.OPEN))).remembered();
 	}
 
 	/** Where the player gets to once they are down from the pillar, also over those that they have left before. */
@@ -204,7 +204,7 @@ final class Look {
 	 * @param finished what the work means for walking by then
 	 */
 	Grid finished(Map<Pos, Cell> finished) {
-		return WaysOut.with(ground, finished);
+		return ground.with(finished).remembered();
 	}
 
 	/**
@@ -250,7 +250,7 @@ final class Look {
 
 	/** Whether a player at {@code from} can still get away from the building when that block is there. */
 	boolean leavesWayOut(Pos from, Pos block) {
-		return !WaysOut.isClosedIn(part(parts(block), WaysOut.with(ground, plot.cells(block)), exit(from)), wide(), plot::isWithin);
+		return !WaysOut.isClosedIn(part(parts(block), ground.with(plot.cells(block)), exit(from)), wide(), plot::isWithin);
 	}
 
 	/** From where they walk away once they are down. */
@@ -279,7 +279,7 @@ final class Look {
 	 * @param isLeft whether a block is one of them
 	 */
 	boolean cutsOff(Pos from, Pos block, Predicate<Pos> isLeft) {
-		Grid after = WaysOut.with(ground, plot.cells(block)).andBack();
+		Grid after = ground.with(plot.cells(block)).andBack();
 		Predicate<Pos> isOn = place -> isLeft.test(place.down(1)) || isLeft.test(place);
 		return WaysOut.cutOff(after, block, region()::has, after(from, block)).stream()
 			.anyMatch(place -> after(place, block).ticks().keySet().stream().anyMatch(isOn));
@@ -287,7 +287,7 @@ final class Look {
 
 	/** Where the player gets to from there when that block has closed a way, also over the pillars that they have left. */
 	Region after(Pos from, Pos block) {
-		Grid world = WaysOut.with(ground, plot.cells(block));
+		Grid world = ground.with(plot.cells(block));
 		region();
 		if (levels.size() == 1) return part(parts(block), world, from);
 		List<Region> each = levels.entrySet().stream().map(level -> part(parts(block), world, level.getValue().has(from) ? from : level.getKey())).distinct().toList();

@@ -434,6 +434,16 @@
 | `itEndsAfterSoMany` | 還有沒看到的地方時會說 |
 | `nobodyGetsAnywhereFromWhereNobodyCanStand` | 從半空中出發時一格都沒有 |
 
+### StepsTest
+
+為了在同一個世界裡找很多次路而記住的東西。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aroundOtherBlocksTheyAreFoundAnewAndElsewhereTheyAreKnown` | 在 60 個隨機世界裡換掉幾個方塊之後，從每一格能走的每一步，都和把整個世界重看一遍找到的一樣；只算回得來的路時也一樣 |
+| `aWorldThatRemembersLooksAtEachBlockOnce` | 在玩家四周找兩次路，沒有一個方塊看過兩次 |
+| `withoutAnyOtherBlocksItIsTheSameWorld` | 沒有方塊改變時，不另外做一份 |
+
 ### SwimTest
 
 玩家在水裡能去哪些地方，場景是一格寬的水道。
