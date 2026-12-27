@@ -89,7 +89,8 @@ final class Turning implements Clicks.Turn {
 		Boolean before = known.get(click);
 		if (before != null) return before;
 		boolean now = asked.getAsBoolean();
-		known.put(click, now);
+		// Something can have come to the place by now, such as the block itself, and then the answer is another one.
+		if (player.level().getBlockState(BlockSurroundings.at(place)) == this.before) known.put(click, now);
 		return now;
 	}
 

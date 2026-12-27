@@ -221,7 +221,8 @@ final class Site extends Plot {
 		Kind kind = kind(place);
 		if (!kind.isTurned() || isOccupied(place)) return null;
 		BlockState before = state(place);
-		Map<Turning.Click, Boolean> known = kind.clicks(before);
+		// What is in the place, such as a helper block, changes what a click does.
+		Map<Turning.Click, Boolean> known = before.canBeReplaced() ? kind.clicks(before) : null;
 		return new Turning(player, kind, place, before, known == null ? around(place).clicks() : known);
 	}
 
