@@ -13,6 +13,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
+import wayfarer.client.control.Dropping;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.control.Ready;
@@ -31,10 +32,13 @@ import java.util.stream.Stream;
 /** Uses an item that the player carries on the world. Client thread only. */
 public final class Using {
 	private final PlayerControl control;
+	private final Dropping.PickedUp then;
 	private final EyeWays ways = new EyeWays();
 
-	public Using(PlayerControl control) {
+	/** @param then how the player gets what an item makes drop that the AI has had them use */
+	public Using(PlayerControl control, Dropping.PickedUp then) {
 		this.control = control;
+		this.then = then;
 		ClientTickEvents.START_CLIENT_TICK.register(mc -> {
 			if (mc.player == null) ways.forget();
 		});
@@ -73,16 +77,19 @@ public final class Using {
 			EntityType<?> kind = kinds.stream().filter(one -> MobSight.id(one).equals(target.animal())).findFirst().orElseThrow();
 			UsingOnAnimal action = new UsingOnAnimal(player, kind, item, onAnimal);
 			ToolResult impossible = action.refusal();
-			return impossible != null ? Started.answered(impossible) : control.start(player, action, cancelled);
+			return impossible != null ? Started.answered(impossible) : control.start(player, then.after(player, action), cancelled);
 		}
-		return control.start(player, onPlace(player, item, pos, count == null ? 1 : count), cancelled);
-	}
-
-	/** Uses an item that the player carries on a place, up to so many times; or why that is not possible. */
-	public static Ready onPlace(LocalPlayer player, Item item, BlockPos pos, int times) {
 		Use use = use(item, player.level().getBlockState(pos));
 		ToolResult impossible = use.aim(player, pos).refused();
-		return impossible != null ? Ready.answered(impossible) : Ready.to(new UsingOnPlace(player, pos, item, use, times));
+		return impossible != null ? Started.answered(impossible)
+			: control.start(player, then.after(player, new UsingOnPlace(player, pos, item, use, count == null ? 1 : count)), cancelled);
+	}
+
+	/** Uses an item that the player carries on a place; or why that is not possible. */
+	public static Ready onPlace(LocalPlayer player, Item item, BlockPos pos) {
+		Use use = use(item, player.level().getBlockState(pos));
+		ToolResult impossible = use.aim(player, pos).refused();
+		return impossible != null ? Ready.answered(impossible) : Ready.to(new UsingOnPlace(player, pos, item, use, 1));
 	}
 
 	/** What the player does with an item that is for a place, where {@code there} is now. */

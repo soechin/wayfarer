@@ -712,27 +712,31 @@ What to do in each tick while breaking a block, from what the last tick brought.
 
 ### DropsTest
 
-What a block dropped, from the items around it before and after.
+What an action made drop, from the items around it before and after.
 
 | Test | What it checks |
 |---|---|
-| `aNewItemIsADropOnceItLies` | It waits while the item flies, and names the place where it lies |
-| `withoutAnyItemItWaitsForALateOne` | Nothing has dropped only after a few ticks without an item |
-| `waitsWhileThereIsMoreToCome` | It is not over while something else still comes off, even when an item lies already, and then waits for a late item again |
-| `doesNotWaitLongerForWhatNeverComes` | But not longer than for an item that never lies |
-| `doesNotWaitLongerForAnItemThatNeverLies` | At the time limit an item in the air is listed where it is |
-| `waitsUntilThePlayerHasLanded` | It is not over while the player still falls, even when all items lie |
-| `doesNotWaitLongerForAPlayerWhoNeverLands` | But not longer than for an item that never lies |
-| `whatLayThereBeforeIsNotADrop` | Items that were there before count neither in the amount nor in the places |
-| `countsADropThatWentIntoAnItemLyingThereBefore` | An older item that has grown counts with what came on top |
-| `countsOnlyTheDropWhenAnOlderItemWentIntoIt` | A new item that took in an older one counts without that one |
-| `anOlderItemPickedUpAtThatMomentHidesASmallerDrop` | A known gap: the amount around the block has gone down, so the drop is not seen |
-| `whatIsPickedUpStaysListedWithoutAPlace` | A drop that is gone again keeps its number and has no place |
-| `whatHasBurntIsToldApartFromWhatWasPickedUp` | What was in lava or fire when it was last seen gets a line of its own with the reason |
+| `aNewItemIsADrop` | A new item gets a line with the place where it is now |
+| `whatLayThereBeforeIsNoDrop` | Items that were there before count neither in the amount nor in the places |
+| `countsADropThatWentIntoAnItemLyingThereBefore` | Of an older item that has grown, only what came on top counts |
+| `whatIsPickedUpIsNotListed` | What the player has picked up is not among what still lies there |
+| `namesEveryPlaceOfAKindOnce` | Several items of a kind share a line, with each block named once |
+| `aLineOfItsOwnTellsKindNumberAndPlaces` | The line that `mine` and others use has the kind, the number and the places |
+| `thoseWithDifferentReasonsAreInDifferentLines` | Items of a kind that stayed for different reasons have a line for each reason |
+| `whatHasBurntIsToldApartFromWhatWasPickedUp` | What was in lava or fire when it was last seen gets a line of its own with the reason, once the inventory could have told that the player has it |
 | `whatThePlayerCatchesOverLavaHasNotBurnt` | What is gone over lava but has come into the inventory was picked up; only the rest has burnt |
 | `whatIsAboutToBurnButStillThereHasNotBurnt` | It has a place as long as it is there |
-| `countsTheMostThatEverLayThere` | The number is the most that ever lay there, also when the player picks some up |
-| `namesEveryPlaceOfAKindOnce` | Several items of a kind share a line, with each block named once |
+
+### AftermathTest
+
+How long to wait for what comes off or down after a block is gone.
+
+| Test | What it checks |
+|---|---|
+| `itIsOverWhenNothingHasComeForAWhile` | It waits a few ticks for something that comes late |
+| `waitsWhileThereIsMoreToCome` | It is not over while something else still comes off, and then waits for a late item again |
+| `waitsUntilThePlayerHasLanded` | It is not over while the player still falls |
+| `doesNotWaitLongerForWhatNeverEnds` | But not longer than the time limit |
 
 ## Making roads (`core/road`)
 
@@ -1034,6 +1038,17 @@ Looking for a place that fits, near a block.
 | `theWalkEndsAtTheFirstPlaceThatFits` | The way leads to the nearest place that fits |
 | `withoutAPlaceThatFitsTheNearestIsTold` | When none fits, the search tells the place nearest to the block |
 | `theWayThatIsLeftIsNeverTakenForLongerThanItIs` | The estimate of what is left counts only the way to where the block is in reach, and nothing when it is |
+
+### PickUpTest
+
+What the AI is told of picking up what an action made drop.
+
+| Test | What it checks |
+|---|---|
+| `theFirstReasonThatHoldsIsTold` | No room comes before no way, and that before the time |
+| `whatThePlayerHasGotIsToldApartFromWhatStillLiesThere` | The reply has a section for each, and says where the player is |
+| `itSaysWhenNothingWasGot` | Without anything, it says `got none=true` |
+| `whatMakesNothingDropTellsOnlyWhereThePlayerIs` | After what made nothing drop, there is no such section |
 
 ## Mining (`core/mining`)
 
@@ -2401,8 +2416,6 @@ Which state a click brings a door, a lever, a repeater or the like into, when th
 | `nothingOpensUnderAPlayerWhoWouldGetHurt` | A trapdoor stays closed under a player who would fall too far |
 | `nothingIsSwitchedThatLetsGravelFallWhereThePlayerIs` | A block is not opened or closed when gravel would then fall on the player or give way under them |
 | `tellsTheStateThatTheServerHasConfirmed` | The reply after a click |
-| `tellsWhereThePlayerIsAfterAFall` | The reply says where the player is when they are not where they were |
-| `tellsWhatCameOff` | The reply lists what came off the block |
 | `anErrorAfterTheFirstClicksTellsWhatTheyHaveDone` | An error says how far a repeater has got when not all clicks were made |
 | `onlyAClickThatHasWorkedTellsOfAChange` | A reply after a click tells of a change; one that nothing was clicked, and an error, do not |
 
@@ -2918,10 +2931,8 @@ What the mobs of a fight have dropped and still lies there.
 | `waitsUntilItLies` | And as long as something still flies |
 | `doesNotWaitForWhatWasThereBefore` | But not for an item from before the fight |
 | `doesNotWaitLongerForWhatNeverLies` | Nor longer than the most ticks, as for one that floats in water |
-| `tellsOnlyWhatHasCome` | One line for each kind, with how many and all places, without what lay there before |
-| `countsWhatWasAddedToAStack` | When new ones join a stack that lay there, only those count |
-| `inShortItNamesKindsAndPlaces` | In the event there are the kinds, then each place once |
-| `inShortNothingIsLeftOut` | When nothing has come, the event has neither |
+| `itNamesKindsAndPlaces` | There are the kinds, then each place once |
+| `whatWasThereBeforeIsLeftOut` | When only something from before the fight lies there, the event has neither |
 
 ## Getting out of lava (`core/escaping`)
 

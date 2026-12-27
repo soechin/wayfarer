@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import net.minecraft.core.BlockPos;
 import wayfarer.client.breaking.Breaking;
 import wayfarer.client.control.PlayerControl;
+import wayfarer.client.road.PickingUp;
 import wayfarer.mcp.Args;
 import wayfarer.mcp.ToolRegistry;
 
@@ -13,7 +14,7 @@ public final class BreakBlockTool {
 	}
 
 	public static void register(ToolRegistry registry, PlayerControl control) {
-		Breaking breaking = new Breaking(control);
+		Breaking breaking = new Breaking(control, PickingUp::andBack);
 		JsonObject props = new JsonObject();
 		props.add("x", Args.integerSchema("block x, such as 12; east is +x"));
 		props.add("y", Args.integerSchema("block y, such as 63; the block you stand on is one below your feet, or at your feet if it is a partial one such as a slab"));
@@ -28,10 +29,10 @@ public final class BreakBlockTool {
 				+ "vines and glass drop what they drop by hand. To dig down, break the block you stand on: you land on the floor below, when that is "
 				+ "less than 4 blocks down. To keep you safe, a block stays when you would fall deeper or onto something that hurts, when water or "
 				+ "lava above or beside it would flow out, or when something such as gravel would fall on you. The error says which it is and what to do. With "
-				+ "lava below the block, what it drops falls in and burns. The reply comes when the block is gone. The lines under drops are what it "
-				+ "has dropped, and pos= and others= where that lies: go there with goto to pick it up. A line with why= is lost, and that is the "
-				+ "reason. Any other line without pos= lies there no more, for example because you have picked it up. none=true means that nothing "
-				+ "dropped. you= is where you are now, when you have fallen.",
+				+ "lava below the block, what it drops falls in and burns. When the block is gone, you pick up what it dropped, as "
+				+ "far as you can walk there and back, and go back to where you stood. The reply comes after that. got lists what you have picked up, "
+				+ "or got none=true. drops lists what is left of it, with pos= and others= where it lies, and why= the reason, such as no room in the "
+				+ "inventory. you= is where you are now, when that is another place than before, such as after a fall.",
 			ToolRegistry.Hints.BREAK, Args.schema(props), (args, cancelled) -> {
 				BlockPos pos = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));
 				return ActionCall.run("breaking a block", cancelled, stop -> breaking.start(pos, stop));

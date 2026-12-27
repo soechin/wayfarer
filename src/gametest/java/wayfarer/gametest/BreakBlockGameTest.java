@@ -10,7 +10,6 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Items;
@@ -25,6 +24,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static wayfarer.gametest.BlockScene.FEET;
@@ -83,7 +83,8 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 			build(ctx, server);
 			refusesWhatItCannotReach(ctx, server, mcp);
 			breaksAnyKindOfBlock(ctx, server, mcp);
-			saysWhatDrops(ctx, server, mcp);
+			picksUpWhatDrops(ctx, server, mcp);
+			leavesWhatItCannotPickUp(ctx, server, mcp);
 			saysThatItBrokeWhenPausedAfterwards(ctx, server, mcp);
 			leavesAloneWhatIsBeyondTheBorder(ctx, server, mcp);
 			tellsOfTheLastHitWhenCancelledRightAfterIt(ctx, server, mcp);
@@ -166,25 +167,16 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		clear(ctx, server);
 	}
 
-	private static void saysWhatDrops(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		// Too far to be picked up, on the floor two blocks in front of the player.
+	/** The player goes for what has dropped, leaves what lay there before, and goes back: otherwise the reply would tell where they are. */
+	private static void picksUpWhatDrops(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		// On the floor two blocks in front of the player.
 		BlockPos low = FRONT.below().south();
 		server.runCommand("kill @e[type=item]");
-		server.runCommand("summon item 0.5 " + FEET + " 3.5 {Item:{id:coal,count:7},PickupDelay:32767}");
+		server.runCommand("summon item 0.5 " + FEET + " 5.5 {Item:{id:coal,count:7},PickupDelay:32767}");
 		place(ctx, server, low, "chest");
 		server.runCommand("item replace block " + text(low).replace(',', ' ') + " container.0 with coal 64");
 		server.runCommand("item replace block " + text(low).replace(',', ' ') + " container.5 with stick 3");
-		String reply = breakBlock(ctx, mcp, low);
-		checkBroke("chest", low, reply, "a chest with something in it and coal beside it", "coal n=64", "stick n=3", "chest");
-		// Vanilla still puts items of a kind together when they lie up to half a block apart, so one can be in the next block now.
-		List<BlockPos> lie = ctx.computeOnClient(mc -> mc.level.getEntitiesOfClass(ItemEntity.class, new AABB(low).inflate(4)).stream()
-			.map(ItemEntity::blockPosition).toList());
-		for (String place : reply.lines().skip(2).flatMap(line -> Stream.of(line.replaceFirst(".* pos=", "").split(" others=|;"))).toList()) {
-			int[] at = Stream.of(place.split(",")).mapToInt(Integer::parseInt).toArray();
-			if (lie.stream().noneMatch(item -> item.distChessboard(new BlockPos(at[0], at[1], at[2])) <= 1)) {
-				throw new AssertionError("nothing lies at " + place + " but at " + lie + ", after " + reply);
-			}
-		}
+		checkBroke("chest", low, breakBlock(ctx, mcp, low), "a chest with something in it and coal behind it", "coal n=64", "stick n=3", "chest");
 
 		// What is above comes down one after the other.
 		server.runCommand("kill @e[type=item]");
@@ -204,6 +196,29 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		server.runCommand("kill @e[type=item]");
 	}
 
+	private static void leavesWhatItCannotPickUp(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		// A shaft three blocks deep, out of which nobody gets by jumping.
+		BlockPos top = FLOOR.below();
+		BlockPos bottom = top.below(2);
+		for (BlockPos deep : List.of(top.below(), bottom)) {
+			for (BlockPos wall : List.of(deep.north(), deep.south(), deep.east(), deep.west())) place(ctx, server, wall, "stone");
+		}
+		place(ctx, server, bottom.below(), "stone");
+		place(ctx, server, top, "dirt");
+		checkLeft("dirt", top, breakBlock(ctx, mcp, top), "above a shaft", "dirt pos=" + text(bottom) + " why=\"there is no safe way there and back\"");
+		for (BlockPos deep : List.of(top.below(), bottom)) {
+			for (BlockPos wall : List.of(deep.north(), deep.south(), deep.east(), deep.west())) place(ctx, server, wall, "air");
+		}
+		place(ctx, server, bottom.below(), "air");
+		place(ctx, server, top, "stone");
+
+		carry(ctx, server, 0, Collections.nCopies(Inventory.INVENTORY_SIZE, "stick 64"));
+		place(ctx, server, FRONT, "dirt");
+		String full = breakBlock(ctx, mcp, FRONT);
+		checkLeft("dirt", FRONT, full.replaceFirst(" pos=\\S+ why", " why"), "with a full inventory", "dirt why=\"there is no room for it in the inventory\"\nevents\n- inventory_full");
+		carry(ctx, server, 0, List.of());
+	}
+
 	/** The block is gone already, so pausing only ends the look at what it drops. */
 	private static void saysThatItBrokeWhenPausedAfterwards(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		var breaking = startOnALog(ctx, server, mcp);
@@ -212,7 +227,8 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		ctx.waitTicks(2);
 		if (breaking.isDone()) throw new AssertionError("break_block should wait until the log lies on the ground");
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-		checkBroke("oak_log", FRONT, mcp.await(ctx, "break_block", breaking), "when paused while the log falls", "oak_log");
+		checkLeft("oak_log", FRONT, mcp.await(ctx, "break_block", breaking).replaceFirst("(?m)^- oak_log pos=\\S+$", "- oak_log"), "when paused while the log falls", "oak_log");
+		server.runCommand("kill @e[type=item]");
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		ctx.waitTick();
 	}
@@ -330,8 +346,8 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		for (String fluid : List.of("water", "lava")) {
 			for (BlockPos pos : pool) placeAsGenerated(ctx, server, pos, fluid);
 			place(ctx, server, FLOOR, "dirt");
-			String burnt = fluid.equals("lava") ? " why=\"it has burnt in lava or fire\"" : "";
-			checkBroke("dirt", FLOOR, breakBlock(ctx, mcp, FLOOR), "above " + fluid, "dirt" + burnt);
+			String why = fluid.equals("lava") ? "it has burnt in lava or fire" : "there is no safe way there and back";
+			checkLeft("dirt", FLOOR, breakBlock(ctx, mcp, FLOOR).replaceFirst(" pos=\\S+ why", " why"), "above " + fluid, "dirt why=\"" + why + "\"");
 			ctx.waitTicks(SETTLE_TICKS);
 			expectOnServer(server, FLOOR, "air", "above " + fluid);
 		}
@@ -422,7 +438,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		// Over two blocks, of which one goes and the other holds the player.
 		server.runCommand("tp @a 0.9 " + FEET + " 0.5");
 		ctx.waitFor(mc -> mc.player.getX() > 0.8);
-		checkBroke("stone", UNDER.east(), breakBlock(ctx, mcp, UNDER.east()), "beside the block that holds the player", "cobblestone");
+		checkGone("stone", UNDER.east(), breakBlock(ctx, mcp, UNDER.east()), "beside the block that holds the player");
 		place(ctx, server, UNDER.east(), "stone");
 		teleport(ctx, server, 0, FEET, 0);
 
@@ -761,11 +777,20 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		checkGone(block, pos, breakBlock(ctx, mcp, pos), "from beside it");
 	}
 
-	/** @param drops the lines about what it dropped, without the places, which are random */
-	private static void checkBroke(String block, BlockPos pos, String actual, String when, String... drops) {
-		StringBuilder expected = new StringBuilder("OK broke=" + block + " pos=" + text(pos) + "\ndrops" + (drops.length == 0 ? " none=true" : ""));
-		for (String drop : drops) expected.append("\n- ").append(drop);
-		check(expected.toString(), actual.replaceAll("(?m)^(- .*?) pos=.*$", "$1"), when);
+	/**
+	 * That the player has got all of it, and stands where they stood.
+	 *
+	 * @param got what it dropped, in any order, such as {@code coal n=64} or {@code dirt} for a single one
+	 */
+	private static void checkBroke(String block, BlockPos pos, String actual, String when, String... got) {
+		String start = "OK broke=" + block + " pos=" + text(pos) + "\ngot" + (got.length == 0 ? " none=true" : "");
+		String expected = start + Stream.of(got).map(item -> "\n- " + item + (item.contains(" n=") ? "" : " n=1")).sorted().collect(Collectors.joining());
+		check(expected, actual.lines().limit(2).collect(Collectors.joining("\n")) + actual.lines().skip(2).map(line -> "\n" + line).sorted().collect(Collectors.joining()), when);
+	}
+
+	/** That the player has got nothing of it. */
+	private static void checkLeft(String block, BlockPos pos, String actual, String when, String left) {
+		check("OK broke=" + block + " pos=" + text(pos) + "\ngot none=true\ndrops\n- " + left, actual, when);
 	}
 
 	/** For a block that does not always drop the same. */

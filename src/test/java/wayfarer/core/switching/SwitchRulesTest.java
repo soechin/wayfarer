@@ -162,18 +162,7 @@ class SwitchRulesTest {
 
 	@Test
 	void tellsTheStateThatTheServerHasConfirmed() {
-		assertEquals("OK block=oak_door pos=1,2,3 state=open", SwitchRules.reply(DOOR, "open", null, List.of()).text());
-	}
-
-	@Test
-	void tellsWhereThePlayerIsAfterAFall() {
-		assertEquals("OK block=oak_door pos=1,2,3 state=open you=1,0,3", SwitchRules.reply(DOOR, "open", "1,0,3", List.of()).text());
-	}
-
-	@Test
-	void tellsWhatCameOff() {
-		assertEquals("OK block=oak_door pos=1,2,3 state=open\ndrops\n- torch pos=1,3,3",
-			SwitchRules.reply(DOOR, "open", null, List.of("torch pos=1,3,3")).text());
+		assertEquals("OK block=oak_door pos=1,2,3 state=open", SwitchRules.reply(DOOR, "open").text());
 	}
 
 	@Test
@@ -183,8 +172,7 @@ class SwitchRulesTest {
 
 	@Test
 	void onlyAClickThatHasWorkedTellsOfAChange() {
-		assertTrue(SwitchRules.tellsOfChange(SwitchRules.reply(DOOR, "open", null, List.of())));
-		assertTrue(SwitchRules.tellsOfChange(SwitchRules.reply(DOOR, "open", "1,1,3", List.of("torch"))));
+		assertTrue(SwitchRules.tellsOfChange(SwitchRules.reply(DOOR, "open")));
 		assertFalse(SwitchRules.tellsOfChange(SwitchRules.answer(door("open"), "open", SAFE)), "open already");
 		assertFalse(SwitchRules.tellsOfChange(ToolResult.error(ErrorCode.NOT_SWITCHED, "the server did not answer")));
 	}

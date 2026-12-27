@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -36,8 +37,8 @@ public final class Gathering {
 	private static final int MAX_TRIES = 3;
 
 	private final LocalPlayer player;
-	private final Predicate<String> kinds;
-	private final AABB area;
+	private final Predicate<ItemEntity> which;
+	private final Supplier<AABB> area;
 	private final List<ItemList.Item> before;
 	/** Items that are no matter of this work, by their numbers. */
 	private final Set<Integer> others = new HashSet<>();
@@ -52,9 +53,21 @@ public final class Gathering {
 	 * @param blocks where the blocks are, at least one
 	 */
 	public Gathering(LocalPlayer player, Predicate<String> kinds, List<Pos> blocks) {
+		this(player, ItemsAround.area(blocks.stream().map(pos -> new AABB(BlockSurroundings.at(pos))).reduce(AABB::minmax).orElseThrow()), kinds);
+	}
+
+	private Gathering(LocalPlayer player, AABB area, Predicate<String> kinds) {
+		this(player, () -> area, item -> kinds.test(Carried.id(item.getItem().getItem())));
+	}
+
+	/**
+	 * @param area  where to look for it, asked anew each time
+	 * @param which which items to pick up
+	 */
+	Gathering(LocalPlayer player, Supplier<AABB> area, Predicate<ItemEntity> which) {
 		this.player = player;
-		this.kinds = kinds;
-		area = ItemsAround.area(blocks.stream().map(pos -> new AABB(BlockSurroundings.at(pos))).reduce(AABB::minmax).orElseThrow());
+		this.area = area;
+		this.which = which;
 		before = ArrivingItem.inventory(player);
 	}
 
@@ -149,14 +162,18 @@ public final class Gathering {
 	}
 
 	private List<ItemEntity> around() {
-		return player.level().getEntitiesOfClass(ItemEntity.class, area, item -> kinds.test(Carried.id(item.getItem().getItem())) && !others.contains(item.getId()));
+		return player.level().getEntitiesOfClass(ItemEntity.class, area.get(), item -> !others.contains(item.getId()) && which.test(item));
 	}
 
 	/** One line for each kind of item of which the player has more than at first, whatever it came from. */
 	public List<String> got() {
-		List<ItemList.Item> now = ArrivingItem.inventory(player);
-		return now.stream().map(ItemList.Item::id).distinct().filter(id -> Gain.of(id, before, now) > 0)
-			.map(id -> Kv.of(id).put("n", Gain.of(id, before, now)).toString()).toList();
+		return ArrivingItem.inventory(player).stream().map(ItemList.Item::id).distinct().filter(id -> got(id) > 0)
+			.map(id -> Kv.of(id).put("n", got(id)).toString()).toList();
+	}
+
+	/** How many more of the item with this id the player has than at first. */
+	int got(String id) {
+		return Gain.of(id, before, ArrivingItem.inventory(player));
 	}
 
 	/** One line for each kind of item that is still there. */

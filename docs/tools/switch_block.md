@@ -35,12 +35,12 @@ OK block=lever pos=3,65,8 state=on changed=false
 | `changed` | `false` when it was in that state already, and nothing was clicked; left out otherwise |
 | `you` | The block in which the player's feet are now; only there when that has changed, as after a trapdoor opened under them |
 
-When something came off the block, the reply lists it, in the same way as [break_block](break_block.md#drops):
+When something came off the block, the player [picks it up](README.md#picking-up-what-drops) and goes back, and the reply tells of it:
 
 ```
 OK block=oak_trapdoor pos=12,66,-5 state=open
-drops
-- lantern pos=12,64,-5
+got
+- lantern n=1
 ```
 
 ## How it switches
@@ -64,8 +64,8 @@ drops
 ### What comes off
 
 - An open trapdoor holds nothing up: a torch or a rail on it comes off, and so does a lantern that hangs from it. The same goes for a torch or a ladder on the side of a door or trapdoor, whichever way that turns.
-- The reply comes when that lies on the ground, after at most 2 seconds. The tool does not pick it up, and does not put it back.
-- Sand and gravel on a trapdoor stay on it. What floats beside the block, as world generation leaves it, falls. The reply does not list that, unless it breaks and drops as an item.
+- The player picks it up. They do not put it back.
+- Sand and gravel on a trapdoor stay on it. What floats beside the block, as world generation leaves it, falls. The reply does not tell of that, unless it breaks and drops as an item.
 
 ### What it works elsewhere
 
@@ -132,7 +132,7 @@ Switched:
 - A repeater from 1 to 4 and back to 1, a comparator, and a daylight detector.
 - A repeater to 4 that somebody else sets to 4 after the first click.
 - A trapdoor under the player, 2 blocks above a floor. The reply comes when they stand on it and says where that is, also with Slow Falling.
-- A trapdoor with a lantern below, and one with a torch on it. Both are listed.
+- A trapdoor with a lantern below, and one with a torch on it. The player has got both, and stands where they stood.
 
 Left as it is, with `changed=false`:
 

@@ -48,6 +48,6 @@ public final class NaturalDigging {
 	/** Checks whether a natural block may and can be dug, see {@link #carries}. */
 	public static Ready ready(LocalPlayer player, BlockPos pos, Predicate<BlockState> natural) {
 		String carries = carries(player, pos, natural);
-		return carries == null ? Breaking.ready(player, pos, false) : Ready.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, carries));
+		return carries == null ? Breaking.ready(player, pos) : Ready.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, carries));
 	}
 }

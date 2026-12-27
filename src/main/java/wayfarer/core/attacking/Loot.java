@@ -14,12 +14,11 @@ import java.util.stream.Collectors;
  * meanwhile and picks up some of it, so it tells only what still lies there. Cost: what something else drops during the fight is told as well.
  */
 public final class Loot {
-	/** How many there were of each item in the world, by its number. */
-	private final Map<Integer, Integer> before;
+	private final Drops drops;
 
 	/** @param items all that are known when the fight begins */
 	public Loot(List<Item> items) {
-		before = items.stream().collect(Collectors.toMap(Item::entity, Item::count));
+		drops = new Drops(items);
 	}
 
 	/**
@@ -29,25 +28,14 @@ public final class Loot {
 	 * @param since how many game ticks ago the last mob has died. Vanilla: it drops its loot in that very tick ({@code LivingEntity.die}).
 	 */
 	public boolean isComing(List<Item> items, long since) {
-		return since <= Drops.NOTHING_TICKS || since <= Drops.MAX_TICKS && items.stream().anyMatch(item -> added(item) > 0 && !item.lies());
-	}
-
-	/** How many of the item have come since the fight began. Vanilla puts items of a kind that lie together into one. */
-	private int added(Item item) {
-		return item.count() - before.getOrDefault(item.entity(), 0);
+		return since <= Drops.NOTHING_TICKS || since <= Drops.MAX_TICKS && items.stream().anyMatch(item -> drops.added(item) > 0 && !item.lies());
 	}
 
 	private Map<String, List<Item>> kinds(List<Item> items) {
-		return items.stream().filter(item -> added(item) > 0).collect(Collectors.groupingBy(Item::kind, LinkedHashMap::new, Collectors.toList()));
+		return items.stream().filter(item -> drops.added(item) > 0).collect(Collectors.groupingBy(Item::kind, LinkedHashMap::new, Collectors.toList()));
 	}
 
-	/** One line per kind, as for a block. */
-	public List<String> lines(List<Item> items) {
-		return kinds(items).entrySet().stream()
-			.map(kind -> Drops.line(kind.getKey(), kind.getValue().stream().mapToInt(this::added).sum(), kind.getValue())).toList();
-	}
-
-	/** The same in short, at the end of a line: only the kinds, and the places of all of them together. */
+	/** Adds it at the end of a line: only the kinds, and the places of all of them together. */
 	public Kv addTo(Kv line, List<Item> items) {
 		Map<String, List<Item>> kinds = kinds(items);
 		if (kinds.isEmpty()) return line;

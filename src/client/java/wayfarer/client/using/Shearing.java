@@ -1,13 +1,9 @@
 package wayfarer.client.using;
 
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.sheep.Sheep;
-import net.minecraft.world.item.Items;
-import wayfarer.client.world.Carried;
-import wayfarer.core.result.Kv;
 import wayfarer.core.using.AnimalRules.Unfit;
 
 import java.util.List;
@@ -31,7 +27,7 @@ record Shearing() implements OnAnimal {
 	}
 
 	@Override
-	public void tell(Kv reply, LocalPlayer player, Animal animal) {
-		reply.put("drops", Carried.id(Items.WOOL.pick(((Sheep) animal).getColor())));
+	public boolean drops() {
+		return true;
 	}
 }

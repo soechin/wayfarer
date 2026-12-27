@@ -197,7 +197,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 		var attacking = mcp.send("attack", husk());
 		awaitAction(ctx, mcp, "attack", attacking);
 		hurt(ctx, server, "husk");
-		check("OK killed=husk pos=" + text(FLOOR) + " with=stone_sword health=19", mcp.await(ctx, "attack", attacking), "an attack during which the husk hits back");
+		check("OK killed=husk pos=" + text(FLOOR) + " with=stone_sword health=19\ngot none=true", mcp.await(ctx, "attack", attacking).replaceFirst(" you=\\S+", ""), "an attack during which the husk hits back");
 		reset(ctx, server);
 	}
 

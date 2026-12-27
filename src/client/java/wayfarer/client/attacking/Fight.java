@@ -6,8 +6,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.food.FoodConstants;
+import net.minecraft.world.phys.AABB;
 import wayfarer.client.attacking.Combat.Found;
-import wayfarer.client.control.Action;
+import wayfarer.client.control.Dropping;
 import wayfarer.client.control.Hand;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Health;
@@ -16,12 +17,10 @@ import wayfarer.client.world.Names;
 import wayfarer.client.world.Nearby;
 import wayfarer.core.attacking.FightOdds;
 import wayfarer.core.attacking.FightProgress;
-import wayfarer.core.breaking.Drops;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
-import wayfarer.core.result.Section;
 import wayfarer.core.result.ToolResult;
 
 import java.util.Comparator;
@@ -29,12 +28,14 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /** Attacking a kind of mob until one is dead and no other mob is after the player. They go after it. */
-final class Fight implements Action {
+final class Fight implements Dropping {
 	private final LocalPlayer player;
 	private final EntityType<?> kind;
 	private final boolean anyway;
 	private final Combat combat;
 	private final Hunt hunt;
+	/** Where what the mobs have dropped can be, or null while the player fights. */
+	private AABB area;
 
 	/** @param anyway whether to attack also when that would likely kill the player */
 	Fight(LocalPlayer player, EntityType<?> kind, boolean anyway) {
@@ -67,7 +68,12 @@ final class Fight implements Action {
 
 	@Override
 	public int maxTicks() {
-		return FightProgress.MAX_TICKS + Drops.MAX_TICKS;
+		return FightProgress.MAX_TICKS;
+	}
+
+	@Override
+	public AABB area() {
+		return area;
 	}
 
 	/** It fights whatever else attacks the player. */
@@ -93,10 +99,7 @@ final class Fight implements Action {
 	@Override
 	public ToolResult tick() {
 		Found found = combat.look(hunt.cutOff());
-		if (!found.more() && combat.place() != null) {
-			hunt.rest();
-			return combat.awaitsLoot() ? null : won();
-		}
+		if (!found.more() && combat.place() != null) return won();
 		if (!found.more() && combat.gotAway()) return gotAway();
 		if (!found.more() && !found.isHunt() && found.refused() != null) {
 			if (combat.blewUp()) return gone();
@@ -112,11 +115,10 @@ final class Fight implements Action {
 	private ToolResult won() {
 		long count = combat.killed().stream().filter(one -> one == kind).count();
 		String others = combat.killed().stream().filter(one -> one != kind).map(MobSight::id).distinct().collect(Collectors.joining(","));
-		Kv first = Kv.of("OK").put(count > 0 ? "killed" : "died", MobSight.id(kind)).put("n", count > 1 ? count : null)
+		area = player.getBoundingBox().inflate(Nearby.RADIUS);
+		return ToolResult.ok(Kv.of("OK").put(count > 0 ? "killed" : "died", MobSight.id(kind)).put("n", count > 1 ? count : null)
 			.put("pos", BlockSurroundings.text(combat.place())).put("also", others.isEmpty() ? null : others)
-			.put("with", Weapons.name(player.getMainHandItem())).put("health", player.getHealth());
-		List<String> loot = combat.loot();
-		return ToolResult.ok(loot.isEmpty() ? first.toString() : first + "\n" + Section.of(Kv.of("drops"), loot));
+			.put("with", Weapons.name(player.getMainHandItem())).put("health", player.getHealth()));
 	}
 
 	private ToolResult gone() {

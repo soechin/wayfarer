@@ -11,7 +11,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [inspect_area](inspect_area.md) | Which block is where in a box of at most 1000 blocks, with states such as the age of wheat, and what of it is not loaded |
 | [read_text](read_text.md) | What stands on a sign, in the book on a lectern within reach, or in a book that the player carries |
 | [goto](goto.md) | Walks to a block position, and opens and closes the doors on the way; answers when it arrives, gets stuck or is paused, after 140 seconds at the latest |
-| [break_block](break_block.md) | Breaks one block within reach, whatever it is; answers when it is gone, with what it dropped, or when it may not be broken or cannot be broken |
+| [break_block](break_block.md) | Breaks one block within reach, whatever it is; picks up what it drops and goes back; answers with what the player has got and what still lies there, or when it may not be broken or cannot be broken |
 | [mine](mine.md) | Mines a whole vein of ore or fells a whole tree, of which the AI names one block, or gathers one kind of ground or rock around the player, picks up what drops, and puts up torches in the dark; answers when it is done, or after a part of it, with what is left and why |
 | [make_path](make_path.md) | Gets to a block position however far away: digs through natural blocks where walking does not get there, places blocks over gaps, water and lava, and puts up torches in the dark; answers when it arrives, after a part of a long way, or when there is no way |
 | [place_block](place_block.md) | Places one block the player carries within reach; answers when it is there, or why it cannot be placed |
@@ -34,7 +34,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [switch_block](switch_block.md) | Opens and closes doors, trapdoors and fence gates, switches levers, presses buttons, and sets repeaters, comparators and daylight detectors within reach; answers with the state that the server has confirmed, or why it cannot be done |
 | [fish](fish.md) | Fishes with a rod that the player carries, from the shore where they stand, for as many catches as wanted; answers what was caught when the server has confirmed it, or what stopped it |
 | [barter](barter.md) | Gives gold ingots to a piglin within reach, one after the other; answers what it threw for them and where that lies, or what stopped it |
-| [attack](attack.md) | Fights mobs of a kind, such as for defense, food or a drop; answers when one is dead and nothing else is after the player, or why not, also when the fight would likely kill the player |
+| [attack](attack.md) | Fights mobs of a kind, such as for defense, food or a drop; picks up what they drop; answers when one is dead and nothing else is after the player, or why not, also when the fight would likely kill the player |
 | [enter_portal](enter_portal.md) | Walks into an open nether or end portal; answers on the other side, or why the player did not get there |
 | [eat](eat.md) | Eats or drinks one thing that the player carries: food, milk or a potion; answers when the server has confirmed it, or why it cannot be eaten |
 | [sleep](sleep.md) | Sleeps in a bed until the morning and makes it the spawn, or by day only the latter; answers when the player is awake, or why they cannot sleep |
@@ -147,6 +147,52 @@ Time of day and weather, which are those of the overworld:
 - It comes again only after there has been an empty slot. When there is one again by the next success, nothing is told.
 - While the screen of a block or a trader is open, such as that of an enchanting table, nothing counts: the slot of what lies in the table is not empty for long.
 - An inventory that was already full when the player entered the world is not told.
+
+## Picking up what drops
+
+[break_block](break_block.md), [use](use.md), [switch_block](switch_block.md) and [attack](attack.md) can make something drop. When they are done, the player picks that up by the same rules, and the reply comes after that:
+
+```
+OK broke=iron_ore pos=12,64,-3
+got
+- raw_iron n=1
+drops
+- cobblestone n=2 pos=14,60,-3 why="there is no safe way there and back"
+```
+
+- `got` lists what came into the inventory during the call, or says `got none=true`.
+- `drops` lists what still lies there or is lost. When nothing is left, it is missing.
+
+| Key | Meaning |
+|---|---|
+| `n` | How many; under `drops` left out when it is one |
+| `pos` | The block in which it lies, or one of them |
+| `others` | The other blocks in which some of it lies |
+| `why` | Why it was not picked up, see below. Missing when the player paused the AI meanwhile, or it ended early for another reason |
+
+| `why` | When |
+|---|---|
+| `there is no room for it in the inventory` | Neither an empty slot nor a stack that takes all of it |
+| `there is no safe way there and back` | The player only walks, by the same rules as [goto](goto.md): they dig nothing, place nothing and go through no door for it. A place from which they would not get back they leave alone, such as a hole two blocks deep. The same goes for what floats in water |
+| `the time for one call was over` | After 15 seconds they go for nothing more |
+| `you did not get to it` | They went there up to 3 times in vain, or it did not come to them although they stood beside it |
+| `it has burnt in lava or fire` | This much of it is lost, so there is no `pos`. What still lies there has a line of its own |
+
+How it goes:
+
+1. It waits until everything lies on the ground, usually 10 to 20 ticks (measured), and at most 2 seconds.
+2. The player goes for the nearest item, then for the next. What comes to them where they stand needs no step.
+3. They go back to where they stood when the block was gone. After `attack` they stay where they picked up the last one, because the fight has taken them elsewhere anyway.
+
+After 30 seconds it ends wherever they are. `you` in the first line is the block in which their feet are, when that is not where they were before the call.
+
+- What lay there before is left alone: the amounts are compared with those before the call. When something new joins a stack that lay there, both come along.
+- Only items that the client sees count. What a block could drop is not looked up.
+- An item that someone throws there meanwhile counts as well.
+- When the player pauses the AI meanwhile, or a mob attacks, the reply is still `OK`, with what they have got so far and what still lies there.
+- Who stands in a doorway or in water gets only what comes to them there.
+
+[mine](mine.md), [level_ground](level_ground.md) and [tear_down](tear_down.md) pick up what drops while they work, and [make_path](make_path.md) only what the player walks over.
 
 ## Fighting back
 

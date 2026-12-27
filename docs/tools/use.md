@@ -36,7 +36,7 @@ Give either all of `x`, `y` and `z`, or `entity`, or none of them [to throw an `
 
 | Item | `entity` | What it does |
 |---|---|---|
-| `shears` | `sheep` | Takes the wool, which falls on the ground |
+| `shears` | `sheep` | Takes the wool, 1 to 3 of it |
 | `bucket` | `cow`, `mooshroom`, `goat` | Milks it, and is a `milk_bucket` afterwards |
 | what the animal eats | [one of these](#what-animals-eat) | [Feeds it](#having-young) |
 
@@ -50,7 +50,10 @@ Give either all of `x`, `y` and `z`, or `entity`, or none of them [to throw an `
 
 ```
 OK used=water_bucket pos=69,20,-13 now=water carry=bucket
-OK used=shears on=sheep pos=12,64,8 drops=white_wool
+OK used=shears on=sheep pos=12,64,8
+got
+- white_wool n=2
+
 OK used=wheat on=cow pos=14,64,9 left=11
 OK used=ender_eye dir=n toward=-173,64,-984 eye=-3,71,-11 left=11
 ```
@@ -66,8 +69,9 @@ OK used=ender_eye dir=n toward=-173,64,-984 eye=-3,71,-11 left=11
 | `opened` | Only for `ender_eye`, and only as `opened=end_portal`: the portal is open |
 | `dir`, `toward`, `near`, `stronghold`, `eye` | Only for an `ender_eye` that was thrown: [the way to the stronghold, and where the eye is](#finding-a-stronghold) |
 | `left` | For `bone_meal`, `ender_eye`, `glass_bottle`, `honeycomb`, food and what goes into a composter: how many the player still carries |
-| `drops` | Only for `shears` and a full composter: the wool, the seeds or the bone meal. They lie on the ground near `pos`, 1 to 3 of the wool, if the player has not picked them up at once. Go there with [goto](goto.md) to do so |
 | `baby` | Only for food, and only as `baby=true`: a young animal ate it. It grows faster, and has no young |
+
+When something drops, such as the wool, the player [picks it up](README.md#picking-up-what-drops) and goes back. `got` is what they have picked up, and `drops` what still lies there and why. That is so for `shears`, a full composter, a hoe on `rooted_dirt` and bone meal on a tall flower.
 
 With an item that it does not work with, the error lists those that the player carries and it works with:
 
@@ -122,7 +126,7 @@ OK used=bone_meal pos=12,64,-3 now=oak_sapling[stage=0] changed=false left=10
 - A sapling takes two uses that work, each with a chance of 45% (vanilla). With `count=16`, only about 1 in 1000 is still a sapling afterwards (derived).
 - A tree also needs room. Without it, bone meal is used up and nothing comes of it. So a sapling that is still there after 16 uses needs what is above and beside it to go first.
 - On a `grass_block`, grass and flowers grow on and around it. The block itself stays as it is, so it always has `changed=false`.
-- A tall flower stays as it is, too. It drops another one.
+- A tall flower stays as it is, too. The player gets another one.
 - When the server uses up none, the answer is `NOT_USED`. A single dark oak sapling is such a case: it needs four in a square.
 
 In creative mode nothing is used up, so there `changed=false` can also mean that the server did not allow it.
@@ -136,7 +140,7 @@ OK used=honeycomb pos=12,64,-5 now=waxed_exposed_copper left=4
 ```
 
 - Which block a tool makes of which, the server tells the client. So it is right as well where a data pack changes that. Only the hints name what vanilla does.
-- The ground changes only with nothing but air above it, so grass and snow have to go first. Only `rooted_dirt` becomes `dirt` in any case, and drops `hanging_roots`.
+- The ground changes only with nothing but air above it, so grass and snow have to go first. Only `rooted_dirt` becomes `dirt` in any case, and the player gets `hanging_roots`.
 - A hoe and a shovel do nothing to the bottom of the ground. Only a hoe on `rooted_dirt` works from any side.
 - To plant, place the seeds on top of the `farmland` with [place_block](place_block.md#planting). Farmland dries out and turns back into dirt after a while without a plant, unless there is water at most 4 blocks away to each side, at its height or one above. Whoever jumps or falls on it can turn it into dirt, too.
 - The player sneaks, and stands up only for a pumpkin, a campfire and a composter, which do nothing for a player who sneaks.
@@ -148,7 +152,9 @@ OK used=honeycomb pos=12,64,-5 now=waxed_exposed_copper left=4
 ```
 OK used=wheat_seeds pos=12,64,-3 now=composter[level=3] left=20
 OK used=wheat_seeds pos=12,64,-3 now=composter[level=3] changed=false left=19
-OK used=wheat_seeds pos=12,64,-3 now=composter[level=0] drops=bone_meal
+OK used=wheat_seeds pos=12,64,-3 now=composter[level=0]
+got
+- bone_meal n=1
 ```
 
 - Each plant fills the composter by one level, but only by chance: seeds, saplings and leaves in 30% of the cases, wheat in 65%, and a pumpkin pie always. The first one in an empty composter always counts. The plant is used up either way, so give a [`count`](#using-it-several-times) to fill it in one call.
@@ -466,10 +472,11 @@ On the same platform, with a shield in the off hand, with which vanilla does not
 - Honeycomb waxes copper. One is used up.
 - `NOT_ALLOWED`: a hoe on stone and on dirt with grass on it, a shovel on dirt under water, an axe on copper without rust, and honeycomb on waxed copper.
 - `CANNOT_REACH`: a hoe on dirt right above the player.
-- Shears carve a pumpkin. Its face is toward the player, who has picked up 4 seeds soon after. `NOT_ALLOWED`: once more.
+- Shears carve a pumpkin. Its face is toward the player, who has got 4 seeds. `NOT_ALLOWED`: once more.
 - A shovel puts out a campfire. `NOT_ALLOWED`: once more.
 - Seeds go into an empty composter, and then into the same one, where the reply fits what happened. One is used up each time.
 - A pie fills a composter, and a stick takes the bone meal out, although it is there only a second later. `NOT_ALLOWED`: a stick on an empty one.
+- A hoe on `rooted_dirt` and bone meal on a sunflower: the player has got the `hanging_roots` and another sunflower.
 - With `count`: pies until the composter is full or none is left, an axe until copper has neither wax nor rust, and bone meal until wheat is ripe. On a full composter it only takes the bone meal out.
 - Pressing B in between, once with a use on its way to the server and once right after the server has confirmed one: what the error says fits the number of pies that are gone.
 
@@ -481,7 +488,7 @@ On the same platform. The animals have no AI and stand still, unless it says oth
 
 Used:
 
-- Shears on a sheep behind a lamb. The red wool lies on the ground.
+- Shears on a sheep behind a lamb. The player has got the red wool, and stands where they stood.
 - A bucket on a cow, a mooshroom and a goat, and one of two buckets.
 - Wheat twice on two cows, with one call each. When they have AI again, there is a calf.
 - Wheat on a cow behind a calf, and then on the calf.

@@ -1,6 +1,6 @@
 # attack
 
-Fights mobs of a kind for any purpose, such as defense, food or a drop, and answers when one of them is dead and nothing else is after the player.
+Fights mobs of a kind for any purpose, such as defense, food or a drop, and picks up what they drop. It answers when one of them is dead and nothing else is after the player.
 
 ## Arguments
 
@@ -12,10 +12,10 @@ Fights mobs of a kind for any purpose, such as defense, food or a drop, and answ
 ## Reply
 
 ```
-OK killed=zombie n=2 pos=84,68,-17 also=spider with=stone_sword health=17
-drops
-- rotten_flesh n=3 pos=84,68,-17 others=82,68,-15
-- string pos=83,68,-16
+OK killed=zombie n=2 pos=84,68,-17 also=spider with=stone_sword health=17 you=83,68,-16
+got
+- rotten_flesh n=3
+- string n=1
 ```
 
 | Key | Meaning |
@@ -26,15 +26,15 @@ drops
 | `also` | Other kinds that attacked the player meanwhile and were killed; left out when there are none |
 | `with` | What is in hand now, `none` for the bare hand |
 | `health` | The health that is left |
+| `you` | The block in which the player's feet are now; left out when that is where they were before the call |
 
 ### Drops
 
-One line per kind of item, with the same keys as for [break_block](break_block.md#drops):
+After the fight the player picks up what dropped, by the [rules for all tools](README.md#picking-up-what-drops), and stays where they got the last of it.
 
-- Everything within 16 blocks is listed that lies there now and did not when the fight began, whichever mob it is from. What something else has dropped meanwhile cannot be told apart.
-- What the player has picked up during the fight is not listed.
-- When nothing lies there, the `drops` line is left out.
-- The answer waits until it lies on the ground, for at most 2 seconds. The player stands still meanwhile, and fights on when another mob comes.
+- Everything within 16 blocks counts that did not lie there when the fight began, whichever mob it is from. What something else has dropped meanwhile cannot be told apart.
+- What the player has picked up during the fight is listed under `got`, too.
+- When another mob attacks meanwhile, the reply comes at once with what they have got so far, and they [fight back](README.md#fighting-back).
 
 ## How it fights
 
@@ -145,7 +145,6 @@ During a fight the player works that out again every second, with the health tha
 - **A shield wears out** with each blow, and an [event](README.md#events) tells when it is about to break. How often it still holds is not in that number either.
 - **A creeper** breaks blocks when it explodes.
 - **Mobs that fly** are only hit when they come into reach.
-- **What a mob dropped** is not picked up. The AI goes there with `goto`.
 - **Knockback** can push the player off an edge or into lava.
 - **Enchantments** do not count, neither for the weapon nor for the armor.
 - **Paused right after a click**: that hit still counts.
@@ -191,7 +190,7 @@ Killed, with the reply as expected:
 
 - A husk and a cow, with a stone sword from the inventory instead of the cobblestone in hand.
 - A zombie that comes from 5 blocks away, with a bare hand and without losing any health.
-- A cow that is 5 blocks away, and not the calf next to the player. The reply tells how much meat lies where.
+- A cow that is 5 blocks away, and not the calf next to the player. The player has got its meat, stays there, and the reply says where that is.
 - A cow that is free, although one in a fence is nearer.
 - A frog that is 5 blocks away.
 - A cow in reach, although a husk in a cage nearby has hurt the player during the fight, or was after them already before it.

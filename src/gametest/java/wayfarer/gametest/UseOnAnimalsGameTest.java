@@ -9,7 +9,6 @@ import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -89,10 +88,10 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("stick", "shears"));
 		summon(ctx, server, "sheep", NEAR, "Age:-24000");
 		summon(ctx, server, "sheep", BESIDE, "Color:14b");
-		check("OK used=shears on=sheep pos=" + BESIDE_TEXT + " drops=red_wool", use(ctx, mcp, "shears", "sheep"), "on a sheep behind a lamb");
-		boolean wool = server.computeOnServer(s -> s.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(BESIDE).inflate(2),
-			drop -> BlockScene.isItem(drop.getItem(), "red_wool")).size() > 0);
-		if (!wool) throw new AssertionError("there should be red wool on the ground");
+		String reply = use(ctx, mcp, "shears", "sheep");
+		check("OK used=shears on=sheep pos=" + BESIDE_TEXT + "\ngot\n- red_wool", reply.replaceFirst(" n=[123]$", ""), "on a sheep behind a lamb");
+		// Going back, they do not stop right in the middle of the block.
+		GotoDriver.teleport(ctx, server, 0, FEET, 0);
 		check("ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, sheared already: 1); the nearest is at " + NEAR_TEXT
 			+ AWAY + "; the wool comes back when a sheep eats grass", use(ctx, mcp, "shears", "sheep"), "on the same sheep");
 		removeAnimals(ctx, server);

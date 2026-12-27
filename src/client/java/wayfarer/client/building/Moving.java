@@ -252,7 +252,7 @@ final class Moving {
 		Pos block = helpers.toClear(look.place, isNeeded);
 		if (block == null) return false;
 		if (!isUpright()) return true;
-		doing.begin(Breaking.ready(player, BlockSurroundings.at(block), false), result -> {
+		doing.begin(Breaking.ready(player, BlockSurroundings.at(block)), result -> {
 			searches.clear();
 			if (result.ok()) helpers.cleared(block);
 			else helpers.giveUp(block);

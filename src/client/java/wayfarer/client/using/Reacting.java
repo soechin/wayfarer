@@ -35,9 +35,14 @@ record Reacting(Item item) implements OnTheBlock {
 			: TargetRules.transform(Carried.id(item), BlockSurroundings.name(player.level(), pos), null, false);
 	}
 
-	/** {@inheritDoc} Vanilla: what comes out of the pumpkin is in {@code loot_table/carve/pumpkin}. */
+	/** {@inheritDoc} Vanilla: seeds come out of the pumpkin ({@code loot_table/carve/pumpkin}). */
+	@Override
+	public boolean drops(Result result) {
+		return item == Items.SHEARS;
+	}
+
 	@Override
 	public void tell(Kv reply, LocalPlayer player, Result result) {
-		reply.put("now", BlockSurroundings.described(result.now())).put("drops", item == Items.SHEARS ? Carried.id(Items.PUMPKIN_SEEDS) : null);
+		reply.put("now", BlockSurroundings.described(result.now()));
 	}
 }

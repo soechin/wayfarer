@@ -8,7 +8,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
 
@@ -75,10 +74,10 @@ public class AttackGameTest implements FabricClientGameTest {
 	private static void takesTheBestWeapon(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("cobblestone", "stone_pickaxe", "stone_sword"));
 		summon(ctx, server, "husk", FLOOR, "NoAI:1b");
-		check("OK killed=husk pos=" + FLOOR_TEXT + " with=stone_sword health=20", attack(ctx, mcp, "husk", false), "on a husk");
+		checkWon("OK killed=husk pos=" + FLOOR_TEXT + " with=stone_sword health=20", attack(ctx, mcp, "husk", false), "on a husk");
 		reset(ctx, server);
 		summon(ctx, server, "cow", FLOOR, "NoAI:1b");
-		check("OK killed=cow pos=" + FLOOR_TEXT + " with=stone_sword health=20", attack(ctx, mcp, "cow", false), "on a cow");
+		checkWon("OK killed=cow pos=" + FLOOR_TEXT + " with=stone_sword health=20", attack(ctx, mcp, "cow", false), "on a cow");
 		reset(ctx, server);
 	}
 
@@ -87,7 +86,7 @@ public class AttackGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of());
 		// It would take 22 hits to kill a healthy one, which pushes it farther than there is floor.
 		String reply = attackAsItComes(ctx, server, mcp, "zombie", BEHIND, "IsBaby:0b,Health:6f");
-		if (!reply.matches("OK killed=zombie pos=\\S+ with=none health=20")) throw new AssertionError("attack on a zombie that comes: " + reply);
+		if (!reply.matches("OK killed=zombie pos=\\S+ with=none health=20( you=\\S+)?\ngot none=true")) throw new AssertionError("attack on a zombie that comes: " + reply);
 		reset(ctx, server);
 	}
 
@@ -107,7 +106,7 @@ public class AttackGameTest implements FabricClientGameTest {
 			ctx.waitTick();
 		}
 		server.runCommand("damage @p 6 mob_attack by @e[type=hoglin,limit=1]");
-		check("OK killed=hoglin pos=" + text(FLOOR) + " with=stone_sword health=20", mcp.await(ctx, "attack", fight), "on a hoglin that hits the shield");
+		checkWon("OK killed=hoglin pos=" + text(FLOOR) + " with=stone_sword health=20", mcp.await(ctx, "attack", fight), "on a hoglin that hits the shield");
 		ctx.waitFor(mc -> !mc.player.isUsingItem());
 		if (ctx.computeOnClient(mc -> mc.player.getOffhandItem().getDamageValue()) == 0) throw new AssertionError("the shield should have stopped the blow");
 		server.runCommand("attribute @p knockback_resistance base reset");
@@ -122,17 +121,11 @@ public class AttackGameTest implements FabricClientGameTest {
 		dropLoot(server, true);
 		String killed = attack(ctx, mcp, "cow", false);
 		dropLoot(server, false);
-		if (!killed.startsWith("OK killed=cow pos=" + text(FAR) + " with=stone_sword health=20\ndrops\n- ")) {
+		// How much it drops depends on chance, and there can be leather, too. The player stays where they have picked it up.
+		String here = text(ctx.computeOnClient(mc -> mc.player.blockPosition()));
+		if (!killed.matches("OK killed=cow pos=" + text(FAR) + " with=stone_sword health=20 you=" + here + "\ngot(\n- (beef|leather) n=\\d)+") || !killed.contains("- beef ")) {
 			throw new AssertionError("attack on a cow that is 5 blocks away: " + killed);
 		}
-		// How much it drops depends on chance, and there can be leather, too.
-		ItemEntity beef = ctx.computeOnClient(mc -> mc.level.getEntitiesOfClass(ItemEntity.class, new AABB(FAR).inflate(3)).stream()
-			.filter(item -> isItem(item.getItem(), "beef")).findFirst().orElseThrow());
-		int count = beef.getItem().getCount();
-		BlockPos lies = beef.blockPosition();
-		String line = "\n- beef " + (count > 1 ? "n=" + count + " " : "") + "pos=";
-		boolean told = BlockScene.landings(lies).anyMatch(pos -> (killed + "\n").contains(line + pos + "\n"));
-		if (!told) throw new AssertionError("the reply should tell of the meat with " + line + text(lies) + ", but was " + killed);
 		reset(ctx, server);
 		// Around the cow, so that there is no way to it.
 		for (BlockPos fence : List.of(FAR.north(), FAR.south(), FAR.east(), FAR.west())) place(ctx, server, fence, "oak_fence");
@@ -143,14 +136,14 @@ public class AttackGameTest implements FabricClientGameTest {
 		// Farther away than that one.
 		BlockPos free = new BlockPos(-3, FEET, 6);
 		summon(ctx, server, "cow", free, "NoAI:1b");
-		check("OK killed=cow pos=" + text(free) + " with=stone_sword health=20", attack(ctx, mcp, "cow", false), "on a cow in a fence and a free one");
+		checkWon("OK killed=cow pos=" + text(free) + " with=stone_sword health=20", attack(ctx, mcp, "cow", false), "on a cow in a fence and a free one");
 		reset(ctx, server);
 		clear(ctx, server);
 		// Across the whole floor.
 		server.runCommand("fill -3 " + FEET + " 2 3 " + (FEET + 2) + " 2 stone");
 		placeDoor(ctx, server, new BlockPos(2, FEET, 2), "oak_door", "facing=south,open=true");
 		summon(ctx, server, "cow", FAR, "NoAI:1b");
-		check("OK killed=cow pos=" + text(FAR) + " with=stone_sword health=20", attack(ctx, mcp, "cow", false), "on a cow behind an open door");
+		checkWon("OK killed=cow pos=" + text(FAR) + " with=stone_sword health=20", attack(ctx, mcp, "cow", false), "on a cow behind an open door");
 		reset(ctx, server);
 		clear(ctx, server);
 		GotoDriver.teleport(ctx, server, 0, FEET, 0);
@@ -160,7 +153,7 @@ public class AttackGameTest implements FabricClientGameTest {
 	private static void goesAfterAnAnimalThatHurtsOnlyItsPrey(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("stone_sword"));
 		summon(ctx, server, "frog", FAR, "NoAI:1b");
-		check("OK killed=frog pos=" + text(FAR) + " with=stone_sword health=20", attack(ctx, mcp, "frog", false), "on a frog that is 5 blocks away");
+		checkWon("OK killed=frog pos=" + text(FAR) + " with=stone_sword health=20", attack(ctx, mcp, "frog", false), "on a frog that is 5 blocks away");
 		reset(ctx, server);
 	}
 
@@ -198,7 +191,7 @@ public class AttackGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("cobblestone", "stone_sword"));
 		summon(ctx, server, "husk", FLOOR, "NoAI:1b");
 		summonVillager(ctx, server, BESIDE);
-		check("OK killed=husk pos=" + FLOOR_TEXT + " with=cobblestone health=20", attack(ctx, mcp, "husk", false), "beside a villager");
+		checkWon("OK killed=husk pos=" + FLOOR_TEXT + " with=cobblestone health=20", attack(ctx, mcp, "husk", false), "beside a villager");
 		boolean unhurt = server.computeOnServer(s -> s.overworld().getEntitiesOfClass(LivingEntity.class, new AABB(BESIDE)).stream()
 			.anyMatch(villager -> villager.getHealth() == villager.getMaxHealth()));
 		if (!unhurt) throw new AssertionError("the villager should be unhurt");
@@ -238,12 +231,12 @@ public class AttackGameTest implements FabricClientGameTest {
 		// Vanilla: 4 health for each level, which a hit takes first. That makes 48.
 		server.runCommand("effect give @a absorption infinite 6");
 		ctx.waitFor(mc -> mc.player.getAbsorptionAmount() == 28);
-		check("OK killed=warden pos=" + FLOOR_TEXT + " with=none health=20", attack(ctx, mcp, "warden", false), "on a warden with golden hearts");
+		checkWon("OK killed=warden pos=" + FLOOR_TEXT + " with=none health=20", attack(ctx, mcp, "warden", false), "on a warden with golden hearts");
 		server.runCommand("effect clear @a");
 		ctx.waitFor(mc -> mc.player.getAbsorptionAmount() == 0);
 		reset(ctx, server);
 		summon(ctx, server, "warden", FLOOR, "NoAI:1b,Health:1f");
-		check("OK killed=warden pos=" + FLOOR_TEXT + " with=none health=20", attack(ctx, mcp, "warden", true), "on a warden anyway");
+		checkWon("OK killed=warden pos=" + FLOOR_TEXT + " with=none health=20", attack(ctx, mcp, "warden", true), "on a warden anyway");
 		reset(ctx, server);
 		server.runCommand("attribute @p max_health base set 8");
 		ctx.waitFor(mc -> mc.player.getHealth() == 8);
@@ -283,6 +276,11 @@ public class AttackGameTest implements FabricClientGameTest {
 		args.addProperty("entity", entity);
 		if (anyway) args.addProperty("anyway", true);
 		return mcp.call(ctx, "attack", args);
+	}
+
+	/** That it is dead and has dropped nothing. Where the player is by then depends on the fight. */
+	private static void checkWon(String expected, String actual, String when) {
+		check(expected + "\ngot none=true", actual.replaceFirst(" you=\\S+", ""), when);
 	}
 
 	private static void check(String expected, String actual, String when) {

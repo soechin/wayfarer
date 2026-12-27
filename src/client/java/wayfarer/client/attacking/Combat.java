@@ -203,12 +203,7 @@ final class Combat {
 		shield.lower();
 	}
 
-	/** What the mobs have dropped and still lies there, one line for each kind; empty when none has died. */
-	List<String> loot() {
-		return killed.isEmpty() && died.isEmpty() ? List.of() : loot.lines(items());
-	}
-
-	/** The same in short, at the end of a line. */
+	/** Adds what the mobs have dropped and still lies there, in short, at the end of a line. */
 	Kv addLootTo(Kv line) {
 		return killed.isEmpty() && died.isEmpty() ? line : loot.addTo(line, items());
 	}

@@ -43,6 +43,6 @@ final class Dousing {
 
 	private Action with(Item bucket) {
 		boolean can = player.mayBuild() && Carried.slot(player, stack -> stack.is(bucket)) >= 0;
-		return can ? Using.onPlace(player, bucket, place, 1).action() : null;
+		return can ? Using.onPlace(player, bucket, place).action() : null;
 	}
 }

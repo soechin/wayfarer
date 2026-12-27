@@ -68,6 +68,11 @@ interface Use {
 		return true;
 	}
 
+	/** Whether something has dropped by it, from what was there before the first use to what is there after the last. */
+	default boolean drops(Result result) {
+		return false;
+	}
+
 	/** The answer when it has not {@link #worked}. */
 	default ToolResult nothing(String doing) {
 		return ToolResult.error(ErrorCode.NOT_USED, "the server undid " + doing + "; it may not allow it here");

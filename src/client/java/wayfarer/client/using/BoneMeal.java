@@ -10,6 +10,7 @@ import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.MangrovePropaguleBlock;
 import net.minecraft.world.level.block.MushroomBlock;
 import net.minecraft.world.level.block.SaplingBlock;
+import net.minecraft.world.level.block.TallFlowerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
@@ -48,6 +49,12 @@ record BoneMeal() implements OnTheBlock {
 	public ToolResult nothing(String doing) {
 		return ToolResult.error(ErrorCode.NOT_USED, "nothing came of " + doing + ", and none was used up; the server may not allow it here",
 			"for dark_oak_sapling and pale_oak_sapling, plant four in a square first; for anything else, use it on another plant");
+	}
+
+	/** {@inheritDoc} Vanilla: a tall flower drops another one ({@link TallFlowerBlock#performBonemeal}). */
+	@Override
+	public boolean drops(Result result) {
+		return result.before().getBlock() instanceof TallFlowerBlock;
 	}
 
 	@Override

@@ -3,6 +3,7 @@ package wayfarer.client.tools;
 import com.google.gson.JsonObject;
 import net.minecraft.world.entity.player.Player;
 import wayfarer.client.control.PlayerControl;
+import wayfarer.client.road.PickingUp;
 import wayfarer.client.using.Using;
 import wayfarer.core.using.EyeFlight;
 import wayfarer.core.using.UseRules;
@@ -19,7 +20,7 @@ public final class UseTool {
 	}
 
 	public static void register(ToolRegistry registry, PlayerControl control) {
-		Using using = new Using(control);
+		Using using = new Using(control, PickingUp::andBack);
 		JsonObject props = new JsonObject();
 		props.add("item", Args.textSchema("id of an item that you carry: bucket, water_bucket, lava_bucket, glass_bottle, flint_and_steel, bone_meal, "
 			+ "ender_eye, honeycomb, shears, a hoe, axe or shovel such as stone_hoe, what an animal eats, such as wheat, or a plant for a composter"));
@@ -53,9 +54,9 @@ public final class UseTool {
 				+ "- axe: strips a log, or takes wax or one step of rust off copper. shovel: makes a dirt_path, or puts out a campfire. honeycomb: "
 				+ "waxes copper. shears: carve a pumpkin.\n"
 				+ "- a plant, such as wheat_seeds or a sapling, on a composter: fills it by chance, so give count. At level=7 or 8 it is full: use "
-				+ "any item on it once more, and it drops bone_meal.\n"
+				+ "any item on it once more, and you get bone_meal.\n"
 				+ "On an animal, the nearest one within reach that the item does something to:\n"
-				+ "- shears on a sheep: its wool falls to the ground.\n"
+				+ "- shears on a sheep: takes its wool.\n"
 				+ "- bucket on a cow, mooshroom or goat: milks it.\n"
 				+ "- what it eats, such as wheat for cow and sheep, carrot for pig and wheat_seeds for chicken: feeds one. Two grown ones that were "
 				+ "fed near each other have a young one. baby=true: a young one ate, and only grows faster.\n"
@@ -64,8 +65,9 @@ public final class UseTool {
 				+ "When it has toward= instead, a point " + EyeFlight.AHEAD + " blocks that way, go 300 blocks toward it and throw the next one. "
 				+ "near=true: the stronghold begins at most " + (int) EyeFlight.FAR_OUT + " blocks from you. eye= is where the eye lies: go there to "
 				+ "pick it up. eye=broken: one in five breaks.\n"
-				+ "The reply: now= what is at the position, carry= what the bucket or bottle has become, left= how many of the item you still have, "
-				+ "drops= what fell to the ground near pos=: get_surroundings lists where, so go there with goto to pick it up. changed=false: the "
+				+ "The reply: now= what is at the position, carry= what the bucket or bottle has become, left= how many of the item you still have. "
+				+ "When something dropped, such as wool, you pick it up and go back: got lists what you have picked up, and drops what is left, with "
+				+ "pos= where it lies and why=. changed=false: the "
 				+ "item is used up, but the block is as it was. On a composter, use it again. On a grass_block it is always so: look for what has "
 				+ "grown around it.",
 			ToolRegistry.Hints.USE, Args.schema(props, "x", "y", "z", "count", "entity"), (args, cancelled) -> {

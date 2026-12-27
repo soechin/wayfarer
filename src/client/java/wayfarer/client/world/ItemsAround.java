@@ -58,14 +58,19 @@ public final class ItemsAround {
 		return alone;
 	}
 
-	public List<Drops.Item> items() {
-		return read(level.getEntitiesOfClass(ItemEntity.class, area));
+	/** Where the items can be. */
+	public AABB area() {
+		return area;
 	}
 
 	/** What the rules have to know about these. */
 	public static List<Drops.Item> read(List<ItemEntity> items) {
-		return items.stream().map(e -> new Drops.Item(e.getId(), BuiltInRegistries.ITEM.getKey(e.getItem().getItem()).toShortString(),
-			e.getItem().getCount(), e.getX(), e.getY(), e.getZ(), e.onGround(), burns(e))).toList();
+		return items.stream().map(ItemsAround::read).toList();
+	}
+
+	public static Drops.Item read(ItemEntity item) {
+		return new Drops.Item(item.getId(), BuiltInRegistries.ITEM.getKey(item.getItem().getItem()).toShortString(),
+			item.getItem().getCount(), item.getX(), item.getY(), item.getZ(), item.onGround(), burns(item));
 	}
 
 	private static boolean burns(ItemEntity item) {

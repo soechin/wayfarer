@@ -5,10 +5,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.ComposterBlock;
-import net.minecraft.world.phys.AABB;
 import wayfarer.client.PauseControls;
 import wayfarer.client.world.BlockChanges;
 
@@ -18,6 +16,7 @@ import java.util.regex.Pattern;
 
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.FLOOR;
+import static wayfarer.gametest.BlockScene.FRONT;
 import static wayfarer.gametest.BlockScene.build;
 import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.clear;
@@ -60,6 +59,7 @@ public class UseToolsGameTest implements FabricClientGameTest {
 			leavesTheGround(ctx, server, mcp);
 			changesWhatStandsThere(ctx, server, mcp);
 			carvesAPumpkin(ctx, server, mcp);
+			picksUpWhatElseDrops(ctx, server, mcp);
 			putsOutACampfire(ctx, server, mcp);
 			fillsAComposter(ctx, server, mcp);
 			fillsAComposterInOneCall(ctx, server, mcp);
@@ -124,14 +124,24 @@ public class UseToolsGameTest implements FabricClientGameTest {
 	private static void carvesAPumpkin(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("stick", "shears", "wooden_shovel"));
 		place(ctx, server, FLOOR, "pumpkin");
-		check("OK used=shears pos=" + FLOOR_TEXT + " now=carved_pumpkin[facing=north] drops=pumpkin_seeds", use(ctx, mcp, "shears", FLOOR), "on a pumpkin");
+		check("OK used=shears pos=" + FLOOR_TEXT + " now=carved_pumpkin[facing=north]\ngot\n- pumpkin_seeds n=4", use(ctx, mcp, "shears", FLOOR), "on a pumpkin");
 		expectOnServer(server, FLOOR, "carved_pumpkin", "after shears");
-		// They come out of the side that was clicked on, so the player picks them up at once.
-		ctx.waitFor(mc -> BlockScene.count(mc.player, "pumpkin_seeds") == 4);
 		check("ERR NOT_ALLOWED | shears does nothing to carved_pumpkin at " + FLOOR_TEXT + " | hint=use it on something else: shears carve a pumpkin, and take the"
 			+ " wool of a sheep",
 			use(ctx, mcp, "shears", FLOOR), "on a carved pumpkin");
 		clear(ctx, server);
+	}
+
+	/** The flower stands on dirt, because it comes off stone. */
+	private static void picksUpWhatElseDrops(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("stick", "stone_hoe", "bone_meal 2"));
+		place(ctx, server, FLOOR, "rooted_dirt");
+		check("OK used=stone_hoe pos=" + FLOOR_TEXT + " now=dirt\ngot\n- hanging_roots n=1", use(ctx, mcp, "stone_hoe", FLOOR), "on rooted dirt");
+		place(ctx, server, FRONT, "sunflower[half=lower]");
+		place(ctx, server, FRONT.above(), "sunflower[half=upper]");
+		check("OK used=bone_meal pos=" + text(FRONT) + " now=sunflower[half=lower] changed=false left=1\ngot\n- sunflower n=1", use(ctx, mcp, "bone_meal", FRONT), "on a sunflower");
+		clear(ctx, server);
+		carry(ctx, server, 0, List.of("stick", "shears", "wooden_shovel"));
 	}
 
 	private static void putsOutACampfire(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
@@ -164,9 +174,7 @@ public class UseToolsGameTest implements FabricClientGameTest {
 		check(pie + "6] left=1", use(ctx, mcp, "pumpkin_pie", FLOOR), "on a composter");
 		check(pie + "7] left=0", use(ctx, mcp, "pumpkin_pie", FLOOR), "on a composter that is nearly full");
 		// It is full only a second later.
-		check("OK used=stick pos=" + FLOOR_TEXT + " now=composter[level=0] drops=bone_meal", use(ctx, mcp, "stick", FLOOR), "on a full composter");
-		ctx.waitFor(mc -> BlockScene.count(mc.player, "bone_meal") == 1
-			|| !mc.level.getEntitiesOfClass(ItemEntity.class, new AABB(FLOOR).inflate(2), drop -> drop.getItem().is(Items.BONE_MEAL)).isEmpty());
+		check("OK used=stick pos=" + FLOOR_TEXT + " now=composter[level=0]\ngot\n- bone_meal n=1", use(ctx, mcp, "stick", FLOOR), "on a full composter");
 		clear(ctx, server);
 	}
 
@@ -176,7 +184,7 @@ public class UseToolsGameTest implements FabricClientGameTest {
 		String pies = "OK used=pumpkin_pie n=";
 		check(pies + "2 pos=" + FLOOR_TEXT + " now=composter[level=2] left=10", use(ctx, mcp, "pumpkin_pie", FLOOR, 2), "twice");
 		check(pies + "5 pos=" + FLOOR_TEXT + " now=composter[level=7] left=5", use(ctx, mcp, "pumpkin_pie", FLOOR, 64), "until it is full");
-		check("OK used=pumpkin_pie pos=" + FLOOR_TEXT + " now=composter[level=0] drops=bone_meal", use(ctx, mcp, "pumpkin_pie", FLOOR, 64),
+		check("OK used=pumpkin_pie pos=" + FLOOR_TEXT + " now=composter[level=0]\ngot\n- bone_meal n=1", use(ctx, mcp, "pumpkin_pie", FLOOR, 64),
 			"on a full composter, though several times");
 
 		// Once while a click is on its way to the server, and once when the last one has just been answered.

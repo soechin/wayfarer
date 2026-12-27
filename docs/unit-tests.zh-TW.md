@@ -712,27 +712,31 @@
 
 ### DropsTest
 
-比較破壞前後附近的物品，看方塊掉了什麼。
+比較動作前後附近的物品，看掉了什麼。
 
 | 測試 | 檢查什麼 |
 |---|---|
-| `aNewItemIsADropOnceItLies` | 物品還在飛時會等，落地後寫出位置 |
-| `withoutAnyItemItWaitsForALateOne` | 過了幾個 tick 都沒有物品，才算什麼都沒掉 |
-| `waitsWhileThereIsMoreToCome` | 還有東西在脫落時不算結束，就算已經有物品落地也一樣；之後再等一次晚到的物品 |
-| `doesNotWaitLongerForWhatNeverComes` | 但不會等得比「一直沒落地的物品」更久 |
-| `doesNotWaitLongerForAnItemThatNeverLies` | 時間到了還在空中的物品，寫出當下的位置 |
-| `waitsUntilThePlayerHasLanded` | 玩家還在往下掉時不算結束，就算物品都落地了也一樣 |
-| `doesNotWaitLongerForAPlayerWhoNeverLands` | 但不會等得比「一直沒落地的物品」更久 |
-| `whatLayThereBeforeIsNotADrop` | 原本就在的物品，數量和位置都不算 |
+| `aNewItemIsADrop` | 新出現的物品有一行，寫出現在的位置 |
+| `whatLayThereBeforeIsNoDrop` | 原本就在的物品，數量和位置都不算 |
 | `countsADropThatWentIntoAnItemLyingThereBefore` | 併進舊物品的掉落物，只算多出來的 |
-| `countsOnlyTheDropWhenAnOlderItemWentIntoIt` | 吃掉舊物品的新物品，要扣掉舊的 |
-| `anOlderItemPickedUpAtThatMomentHidesASmallerDrop` | 已知缺口：附近的總數變少了，所以看不出有掉東西 |
-| `whatIsPickedUpStaysListedWithoutAPlace` | 掉下來又不見的，保留數量、不寫位置 |
-| `whatHasBurntIsToldApartFromWhatWasPickedUp` | 最後看到時在熔岩或火裡的，另外寫一行並說明原因 |
+| `whatIsPickedUpIsNotListed` | 玩家撿走的，不列在還在地上的裡面 |
+| `namesEveryPlaceOfAKindOnce` | 同種物品共用一行，每一格只寫一次 |
+| `aLineOfItsOwnTellsKindNumberAndPlaces` | `mine` 等工具用的那一行，寫出種類、數量和位置 |
+| `thoseWithDifferentReasonsAreInDifferentLines` | 同種物品沒撿的原因不同時，每個原因一行 |
+| `whatHasBurntIsToldApartFromWhatWasPickedUp` | 最後看到時在熔岩或火裡的，等到能確定不是玩家撿走後，另外寫一行並說明原因 |
 | `whatThePlayerCatchesOverLavaHasNotBurnt` | 在熔岩上方消失、但背包裡多出來的，是撿到了；其餘的才算燒掉 |
 | `whatIsAboutToBurnButStillThereHasNotBurnt` | 只要還在，就照樣寫位置 |
-| `countsTheMostThatEverLayThere` | 數量以曾經最多的為準，玩家撿走一部分也不會變少 |
-| `namesEveryPlaceOfAKindOnce` | 同種物品共用一行，每一格只寫一次 |
+
+### AftermathTest
+
+方塊不見後，要等多久才算沒有東西會再掉下來。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `itIsOverWhenNothingHasComeForAWhile` | 會等幾個 tick，看有沒有晚到的 |
+| `waitsWhileThereIsMoreToCome` | 還有東西在脫落時不算結束；之後再等一次晚到的物品 |
+| `waitsUntilThePlayerHasLanded` | 玩家還在往下掉時不算結束 |
+| `doesNotWaitLongerForWhatNeverEnds` | 但不會等超過時間上限 |
 
 ## 開路（`core/road`）
 
@@ -1034,6 +1038,17 @@
 | `theWalkEndsAtTheFirstPlaceThatFits` | 路線通到最近的合適地方 |
 | `withoutAPlaceThatFitsTheNearestIsTold` | 沒有合適的地方時，會說出離方塊最近的位置 |
 | `theWayThatIsLeftIsNeverTakenForLongerThanItIs` | 估計剩下的路時，只算到搆得到方塊為止；已經搆得到就是零 |
+
+### PickUpTest
+
+撿起掉落物之後，怎麼回報給 AI。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theFirstReasonThatHoldsIsTold` | 先看裝不裝得下，再看有沒有路，最後看時間夠不夠 |
+| `whatThePlayerHasGotIsToldApartFromWhatStillLiesThere` | 回傳內容分成兩段，並寫出玩家在哪裡 |
+| `itSaysWhenNothingWasGot` | 什麼都沒撿到時寫 `got none=true` |
+| `whatMakesNothingDropTellsOnlyWhereThePlayerIs` | 沒有讓東西掉出來時，兩段都沒有 |
 
 ## 挖礦和砍樹（`core/mining`）
 
@@ -2401,8 +2416,6 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `nothingOpensUnderAPlayerWhoWouldGetHurt` | 玩家會掉太深時，腳下的地板門不打開 |
 | `nothingIsSwitchedThatLetsGravelFallWhereThePlayerIs` | 礫石會因此掉到玩家身上，或讓玩家腳下垮掉時，不打開也不關上 |
 | `tellsTheStateThatTheServerHasConfirmed` | 點下去之後的回傳內容 |
-| `tellsWhereThePlayerIsAfterAFall` | 玩家的位置變了時，回傳內容會說現在在哪裡 |
-| `tellsWhatCameOff` | 回傳內容會列出從方塊上掉下來的東西 |
 | `anErrorAfterTheFirstClicksTellsWhatTheyHaveDone` | 中繼器要點的次數沒有點完時，錯誤會說它到了哪一級 |
 | `onlyAClickThatHasWorkedTellsOfAChange` | 點過之後的回傳內容表示有改變；不用點的回傳內容和錯誤都不算 |
 
@@ -2918,10 +2931,8 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `waitsUntilItLies` | 還有東西在空中時會繼續等 |
 | `doesNotWaitForWhatWasThereBefore` | 不等戰鬥前就在的物品 |
 | `doesNotWaitLongerForWhatNeverLies` | 也不會等超過上限，例如浮在水裡的物品 |
-| `tellsOnlyWhatHasCome` | 每種一行，寫出數量和所有位置，不含原本就在的 |
-| `countsWhatWasAddedToAStack` | 新的併進原本那一疊時，只算新的 |
-| `inShortItNamesKindsAndPlaces` | 事件裡先列種類，再列位置，每個位置一次 |
-| `inShortNothingIsLeftOut` | 什麼都沒有時，事件兩樣都不寫 |
+| `itNamesKindsAndPlaces` | 先列種類，再列位置，每個位置一次 |
+| `whatWasThereBeforeIsLeftOut` | 只有開打前就在的東西時，事件兩樣都不寫 |
 
 ## 離開熔岩（`core/escaping`）
 

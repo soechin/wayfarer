@@ -40,24 +40,13 @@ class LootTest {
 	}
 
 	@Test
-	void tellsOnlyWhatHasCome() {
-		List<Item> items = List.of(item(1, "bone", 2, 5, true), item(2, "beef", 2, 6, true), item(3, "leather", 1, 7, true), item(4, "beef", 1, 8, true));
-		assertEquals(List.of("beef n=3 pos=6,64,0 others=8,64,0", "leather pos=7,64,0"), loot.lines(items));
-	}
-
-	@Test
-	void countsWhatWasAddedToAStack() {
-		assertEquals(List.of("bone n=3 pos=5,64,0"), loot.lines(List.of(item(1, "bone", 5, 5, true))));
-	}
-
-	@Test
-	void inShortItNamesKindsAndPlaces() {
+	void itNamesKindsAndPlaces() {
 		List<Item> items = List.of(item(2, "beef", 2, 6, true), item(3, "leather", 1, 7, true), item(4, "beef", 1, 7, true));
 		assertEquals("attacked drops=beef,leather pos=6,64,0 others=7,64,0", loot.addTo(Kv.of("attacked"), items).toString());
 	}
 
 	@Test
-	void inShortNothingIsLeftOut() {
+	void whatWasThereBeforeIsLeftOut() {
 		assertEquals("attacked", loot.addTo(Kv.of("attacked"), List.of(item(1, "bone", 2, 5, true))).toString());
 	}
 

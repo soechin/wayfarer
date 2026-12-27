@@ -36,7 +36,7 @@
 
 | 物品 | `entity` | 做什麼 |
 |---|---|---|
-| `shears` | `sheep` | 剪羊毛，羊毛會掉在地上 |
+| `shears` | `sheep` | 剪羊毛，會得到 1 到 3 個 |
 | `bucket` | `cow`、`mooshroom`、`goat` | 擠奶，變成 `milk_bucket` |
 | 動物吃的東西 | [這些動物](#動物吃什麼) | [餵食](#讓動物生小孩) |
 
@@ -50,7 +50,10 @@
 
 ```
 OK used=water_bucket pos=69,20,-13 now=water carry=bucket
-OK used=shears on=sheep pos=12,64,8 drops=white_wool
+OK used=shears on=sheep pos=12,64,8
+got
+- white_wool n=2
+
 OK used=wheat on=cow pos=14,64,9 left=11
 OK used=ender_eye dir=n toward=-173,64,-984 eye=-3,71,-11 left=11
 ```
@@ -66,8 +69,9 @@ OK used=ender_eye dir=n toward=-173,64,-984 eye=-3,71,-11 left=11
 | `opened` | 只有 `ender_eye` 會有，而且只會是 `opened=end_portal`：傳送門打開了 |
 | `dir`、`toward`、`near`、`stronghold`、`eye` | 只有丟出 `ender_eye` 時會有：[要塞的方向，以及眼睛在哪裡](#找要塞) |
 | `left` | 用 `bone_meal`、`ender_eye`、`glass_bottle`、`honeycomb`、餵食和放進堆肥桶時，玩家還剩幾個 |
-| `drops` | 只有 `shears` 和滿了的堆肥桶會有：剪下的羊毛（1 到 3 個）、種子或骨粉。如果玩家沒有當場撿到，就掉在 `pos` 附近的地上，用 [goto](goto.zh-TW.md) 走過去撿 |
 | `baby` | 只有餵食會有，而且只會是 `baby=true`：吃的是幼年動物，牠會長得比較快，但不會生小孩 |
+
+有東西掉出來時（例如羊毛），玩家會[撿起來](README.zh-TW.md#撿起掉落物)再走回原地。`got` 是撿到什麼，`drops` 是還有什麼在地上、為什麼沒撿。會這樣的有 `shears`、滿了的堆肥桶、用在 `rooted_dirt` 上的鋤頭，以及用在兩格高的花上的骨粉。
 
 物品不能用時，錯誤會列出玩家帶著哪些能用的：
 
@@ -122,7 +126,7 @@ OK used=bone_meal pos=12,64,-3 now=oak_sapling[stage=0] changed=false left=10
 - 樹苗要成功兩次才會長成樹，每次的機會是 45%（原版）。給 `count=16` 時，大約 1000 棵裡只有 1 棵用完還是樹苗（推算）。
 - 樹還需要足夠的空間，空間不夠時骨粉會用掉，但什麼都長不出來。所以用了 16 次還是樹苗時，要先清掉它上面和旁邊的東西。
 - 用在 `grass_block` 上，草和花會長在它上面和周圍，方塊本身不變，所以一定是 `changed=false`。
-- 兩格高的花也不會變，而是多掉一朵。
+- 兩格高的花也不會變，但玩家會多得到一朵。
 - 伺服器沒有用掉骨粉時，回傳 `NOT_USED`。例如只有一棵黑橡木樹苗時就會這樣，它要四棵排成正方形才會長。
 
 創造模式不會用掉骨粉，所以在那裡 `changed=false` 也可能是伺服器不允許。
@@ -136,7 +140,7 @@ OK used=honeycomb pos=12,64,-5 now=waxed_exposed_copper left=4
 ```
 
 - 哪種工具把哪種方塊變成什麼，是伺服器告訴客戶端的，所以資料包改過也不會錯。只有提示裡寫的是原版的規則。
-- 地面上方必須是空的才會變，所以要先清掉草和雪。只有 `rooted_dirt` 不受限制，一定會變成 `dirt`，並掉出 `hanging_roots`。
+- 地面上方必須是空的才會變，所以要先清掉草和雪。只有 `rooted_dirt` 不受限制，一定會變成 `dirt`，玩家還會得到 `hanging_roots`。
 - 鋤頭和鏟子對地面方塊的底面沒有用。只有鋤頭用在 `rooted_dirt` 上時，哪一面都可以。
 - 要種東西，用 [place_block](place_block.zh-TW.md#種植) 把種子放在 `farmland` 上面。耕地附近沒有水會乾掉，上面又沒有植物的話，過一陣子會變回泥土。水要在往每一邊 4 格以內，高度相同或高一格。在上面跳或掉到上面，也可能把它變回泥土。
 - 玩家會潛行，只有對南瓜、營火和堆肥桶時站著，因為潛行時它們不會有反應。
@@ -148,7 +152,9 @@ OK used=honeycomb pos=12,64,-5 now=waxed_exposed_copper left=4
 ```
 OK used=wheat_seeds pos=12,64,-3 now=composter[level=3] left=20
 OK used=wheat_seeds pos=12,64,-3 now=composter[level=3] changed=false left=19
-OK used=wheat_seeds pos=12,64,-3 now=composter[level=0] drops=bone_meal
+OK used=wheat_seeds pos=12,64,-3 now=composter[level=0]
+got
+- bone_meal n=1
 ```
 
 - 每個植物會讓堆肥桶升一級，但要看運氣：種子、樹苗和樹葉的機會是 30%，小麥是 65%，南瓜派一定會升。空的堆肥桶放進第一個時一定會升。不管有沒有升，植物都會用掉，所以給 [`count`](#連續用好幾次) 就能一次裝滿。
@@ -466,10 +472,11 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 - 蜂巢替銅上蠟，用掉一個。
 - `NOT_ALLOWED`：鋤頭用在石頭上、用在長了草的泥土上，鏟子用在水底的泥土上，斧頭用在沒有生鏽的銅上，以及蜂巢用在上過蠟的銅上。
 - `CANNOT_REACH`：鋤頭用在玩家正上方的泥土上。
-- 剪刀雕南瓜，臉朝向玩家，隨後玩家撿到 4 個種子。`NOT_ALLOWED`：再雕一次。
+- 剪刀雕南瓜，臉朝向玩家，玩家得到 4 個種子。`NOT_ALLOWED`：再雕一次。
 - 鏟子熄滅營火。`NOT_ALLOWED`：再熄一次。
 - 把種子放進空的堆肥桶，再往同一個堆肥桶放一個，回傳內容要和實際情況一致。每次用掉一個。
 - 用南瓜派裝滿堆肥桶，再用木棒取出骨粉，雖然骨粉要一秒後才會有。`NOT_ALLOWED`：把木棒用在空的堆肥桶上。
+- 鋤頭用在 `rooted_dirt` 上、骨粉用在向日葵上：玩家得到 `hanging_roots` 和另一朵向日葵。
 - 給 `count`：放南瓜派到堆肥桶滿了或用完為止，用斧頭刮到銅沒有蠟也沒有鏽為止，用骨粉到小麥成熟為止。用在滿了的堆肥桶上，只會取出骨粉。
 - 中途按 B，一次是在使用已經送往伺服器時，一次是在伺服器剛確認完時：錯誤說的次數和用掉的南瓜派數量一致。
 
@@ -481,7 +488,7 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 
 用得了：
 
-- 用剪刀剪小羊後面的羊，紅色羊毛掉在地上。
+- 用剪刀剪小羊後面的羊，玩家撿到紅色羊毛，最後站在原地。
 - 用桶子擠牛、哞菇和山羊的奶，以及用兩個桶子中的一個擠奶。
 - 呼叫兩次，用小麥餵兩隻牛，每次餵到不同的一隻。讓牠們恢復 AI 後，生下一隻小牛。
 - 用小麥餵小牛後面的牛，再餵那隻小牛。

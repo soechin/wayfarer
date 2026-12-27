@@ -8,12 +8,14 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import wayfarer.client.control.Action;
+import net.minecraft.world.phys.AABB;
+import wayfarer.client.control.Dropping;
 import wayfarer.client.control.Hand;
 import wayfarer.client.control.RestInput;
 import wayfarer.client.control.UseKey;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
+import wayfarer.client.world.ItemsAround;
 import wayfarer.client.world.MobSight;
 import wayfarer.client.world.Names;
 import wayfarer.client.world.Nearby;
@@ -34,7 +36,7 @@ import java.util.Set;
  * Using an item on an animal of a kind, until the server has shown what came of it. The player stands still and does not sneak. In each tick
  * they look at the best animal where it is then, so it does not matter that animals walk around.
  */
-final class UsingOnAnimal implements Action {
+final class UsingOnAnimal implements Dropping {
 	private final LocalPlayer player;
 	private final EntityType<?> kind;
 	private final Item item;
@@ -73,6 +75,11 @@ final class UsingOnAnimal implements Action {
 	@Override
 	public int maxTicks() {
 		return AnimalProgress.MAX_TICKS;
+	}
+
+	@Override
+	public AABB area() {
+		return clicked != null && use.drops() ? ItemsAround.area(clicked.getBoundingBox()) : null;
 	}
 
 	/** Why the player cannot use the item on any animal of the kind now, or null. */

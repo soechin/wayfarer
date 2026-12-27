@@ -7,7 +7,8 @@ import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.state.BlockState;
-import wayfarer.client.control.Action;
+import net.minecraft.world.phys.AABB;
+import wayfarer.client.control.Dropping;
 import wayfarer.client.control.Hand;
 import wayfarer.client.control.RestInput;
 import wayfarer.client.control.SneakInput;
@@ -15,6 +16,7 @@ import wayfarer.client.control.UseKey;
 import wayfarer.client.world.BlockChanges;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
+import wayfarer.client.world.ItemsAround;
 import wayfarer.client.world.Names;
 import wayfarer.core.control.ClickProgress;
 import wayfarer.core.hud.HudText;
@@ -25,7 +27,7 @@ import wayfarer.core.result.ToolResult;
 import wayfarer.core.using.UseRules;
 
 /** Using an item on one place, once or several times, until the server has confirmed it. The player stands still. */
-final class UsingOnPlace implements Action {
+final class UsingOnPlace implements Dropping {
 	private final LocalPlayer player;
 	private final BlockPos pos;
 	private final Item item;
@@ -79,6 +81,11 @@ final class UsingOnPlace implements Action {
 	@Override
 	public int maxTicks() {
 		return ClickProgress.MAX_TICKS * times;
+	}
+
+	@Override
+	public AABB area() {
+		return last != null && use.drops(all()) ? ItemsAround.area(new AABB(pos)) : null;
 	}
 
 	@Override
@@ -151,8 +158,13 @@ final class UsingOnPlace implements Action {
 
 	private ToolResult used() {
 		Kv reply = Kv.of("OK").put("used", Carried.id(item)).put("n", done == 1 ? null : done).put("pos", BlockSurroundings.text(pos));
-		use.tell(reply, player, new Use.Result(pos, first, last.now(), last.usedUp()));
+		use.tell(reply, player, all());
 		return ToolResult.ok(reply);
+	}
+
+	/** What all uses together have brought. */
+	private Use.Result all() {
+		return new Use.Result(pos, first, last.now(), last.usedUp());
 	}
 
 	/**

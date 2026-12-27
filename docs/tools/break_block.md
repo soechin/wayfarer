@@ -1,6 +1,6 @@
 # break_block
 
-Breaks one block that the player can see and reach, and answers when the server has confirmed that it is gone.
+Breaks one block that the player can see and reach, picks up what it drops, and goes back to where the player stood.
 
 It gets the block out of the way; what kind of block it is, who put it there and whether anything drops do not matter to it. For a whole vein of ore or a whole tree there is [mine](mine.md), which never wastes ore, and for many blocks that somebody has placed there is [tear_down](tear_down.md).
 
@@ -14,35 +14,22 @@ It gets the block out of the way; what kind of block it is, who put it there and
 
 ```
 OK broke=chest pos=12,64,-5
-drops
-- coal n=64 pos=12,64,-4 others=13,64,-5;12,64,-6
-- chest pos=12,64,-5
+got
+- coal n=64
+- chest n=1
 ```
 
 - `broke` is what the block was.
 - `you` is the block in which the player's feet are now. It is only there when that has changed, as after breaking the block underfoot.
+- `got` lists what the player has picked up, and `drops` what still lies there and why, by the [rules for all tools](README.md#picking-up-what-drops). `got none=true` alone means that nothing dropped, for example for stone broken by hand.
 
-### Drops
-
-One line per kind of item, with its id (without `minecraft:`):
-
-| Key | Meaning |
-|---|---|
-| `n` | How many dropped; left out when it is one |
-| `pos` | The block in which it lies, or one of them |
-| `others` | The other blocks in which some of it lies |
-| `why` | `it has burnt in lava or fire`: this much of it is lost. What lies there or was picked up has a line of its own |
-
-- When nothing dropped, the line is `drops none=true`, for example for stone broken by hand.
-- Everything that comes with the break is listed: what was in a chest, a torch that was on the block, or sugar cane above it.
-- The tool does not pick anything up. Vanilla does when the player stands close enough. What is gone again by the time of the reply has no `pos`, and `why` when it was in lava or fire or fell right into lava when it was last seen, and has not come into the inventory.
-- Only items that the client sees are listed. What a block could drop is not looked up.
+Everything that comes with the break counts: what was in a chest, a torch that was on the block, or sugar cane above it.
 
 ## How it breaks
 
 ### From where the player stands
 
-It does not walk. The block has to be:
+It does not walk to the block. That has to be:
 
 - within reach: 4.5 blocks from the eyes in survival mode
 - in sight: its middle, or one of six points around the middle
@@ -104,14 +91,11 @@ The client takes the block away by itself first, and the server can put it back.
 
 A server that is behind puts the block back and breaks it a little later; that counts as broken. So when the block comes back, the tool waits as long as breaking it takes, and a second more, before it says so.
 
-### Waiting for the drops
+### Waiting for the rest
 
-Once the block is gone, it waits until what dropped lies on the ground, usually 10 to 20 ticks (measured), and at most 2 seconds. What still falls or floats in water then is listed where it is.
+Once the block is gone, it waits while something still comes off, as scaffolding does block by block, or still falls, as dripstone does before it drops, and until the player has landed. That takes at most 2 seconds. When nothing has come after 3 ticks, nothing does. In the game, the first item was always there in the same tick as the server's answer (measured).
 
-- The amounts around the block are compared with those before, so what lay there already does not count.
-- It also waits while something still comes off, as scaffolding does block by block, or still falls, as dripstone does before it drops.
-- When nothing has appeared after 3 ticks, nothing dropped. In the game, the first item was always there in the same tick as the server's answer (measured).
-- When the player pauses the AI meanwhile, or it ends early for another reason, the reply is still `OK`, with what has dropped so far.
+Then the player [picks up what dropped](README.md#picking-up-what-drops).
 
 ### Game paused
 
@@ -153,7 +137,8 @@ The player can dig down. They stand still and fall straight down, so it looks at
 | `you would fall onto lava at 1,2,3` | The floor is something goto does not stand on, such as water, magma or a fence, or farmland, which the fall would destroy |
 | `gravel at 1,2,3 would give way under you` | Sand, gravel or the like below falls as well, and could bury the player |
 
-- The reply comes when the player, or what they ride, has landed. That takes less than the 2 seconds it waits for the drops, also with Slow Falling. One who floats, as with Levitation, gets it after these 2 seconds.
+- It waits until the player, or what they ride, has landed. That takes less than 2 seconds, also with Slow Falling. For one who floats, as with Levitation, it goes on after these 2 seconds.
+- The place where they have landed is the one to which they go back after picking something up.
 - Riding: the mount falls together with the player, so it looks below the mount.
 - Onto stairs, the fall counts down to their lower half, which the body can meet at an edge.
 - Ice on another block becomes water when it breaks, so it is refused as a fall onto water. Brittle ice does not.
@@ -179,10 +164,6 @@ It only looks at what is within 6 blocks of the block, which covers everything a
 - It breaks blocks even when nothing drops.
   - Stone broken by hand is gone, and so is diamond ore broken with a stone pickaxe.
   - What drops only with shears or silk touch, such as vines and packed ice, is broken with an ordinary tool or by hand even when the player carries the right one.
-- `n` can be too low:
-  - when the player picks up an older item of the same kind at that moment
-  - when the player picks some up while more still comes down, as from tall bamboo
-- An item that someone throws there at that moment counts as a drop.
 - A painting or an item frame on the block comes down up to 5 seconds later, and is not listed.
 - It does not say what else the break does:
   - Silverfish come out of infested stone.
@@ -190,7 +171,7 @@ It only looks at what is within 6 blocks of the block, which covers everything a
   - Adult piglins within 16 blocks attack the player who breaks something of gold, such as gold ore, or a chest, barrel or shulker box, whether they see it or not.
 - It does not know what a player on a ladder, in water or in the air would fall onto; rule 1 is only for who stands on a block or hangs in a cobweb.
 - After a fall onto slime, the reply can come while the player still bounces. `you` is then a place in the air.
-- Vines and the like that hang farther than 6 blocks below the block come off later than it waits, so `n` is too low.
+- Vines and the like that hang farther than 6 blocks below the block come off later than it waits, so they are neither picked up nor listed.
 - When the player pauses the AI right after the last hit, before the server has answered, the block still breaks. The error then tells of that hit.
 - Turtle eggs break one at a time. While some are left, the reply is `NOT_BROKEN`, as if the server had put them back.
 - A dragon egg jumps to another place when it is hit; the reply says that it is broken.
@@ -247,7 +228,7 @@ Broken:
 - Dirt with a torch on it.
 - Ice, which leaves water.
 - Leaves with a vine on them that hangs down to water.
-- Dirt above water and above lava: it breaks, neither comes up, and the reply says that the dirt that fell into the lava has burnt.
+- Dirt above water and above lava: it breaks, and neither comes up. The dirt that fell into the lava has burnt, and there is no safe way to the one in the water.
 - Dirt above the head with dripstone on it that points up.
 - Stone, by hand.
 - Three blocks of gravel that bury the player, who gets out.
@@ -263,10 +244,12 @@ Digging down:
 
 Drops:
 
-- Each of these replies says what dropped, or that nothing did. For blocks that do not always drop the same, only the first line is checked.
-- A chest with coal and sticks in it: all of it and the chest itself are listed, but not the coal that lay beside it. Something lies at or beside every place named.
+- In each of the cases above the player has picked up what dropped, or the reply says that there was nothing. For blocks that do not always drop the same, only the first line is checked.
+- A chest with coal and sticks in it, three blocks away: the player gets all of it and the chest itself, but not the coal that lay behind it, and stands where they stood.
+- Dirt above a shaft: it falls three blocks deep, and is listed with its place and that there is no safe way there and back.
+- With a full inventory it stays, and the reply says that there is no room.
 - Sugar cane three blocks high: all three.
-- Dripstone below glass: it is listed, although it drops only when it has landed.
+- Dripstone below glass: they get it, although it drops only when it has landed.
 - Scaffolding with an arm six blocks long: all eight.
 - When the player pauses the AI while the log still falls, the reply is `OK` with the log.
 

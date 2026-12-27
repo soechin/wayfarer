@@ -42,6 +42,12 @@ interface OnAnimal {
 		return Unfit.UNMOVED;
 	}
 
-	/** Adds to the reply what has come of it. */
-	void tell(Kv reply, LocalPlayer player, Animal animal);
+	/** Whether something drops by it. */
+	default boolean drops() {
+		return false;
+	}
+
+	/** Adds to the reply what has come of it, besides that. */
+	default void tell(Kv reply, LocalPlayer player, Animal animal) {
+	}
 }

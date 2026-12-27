@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import net.minecraft.world.entity.player.Player;
 import wayfarer.client.attacking.Attacking;
 import wayfarer.client.control.PlayerControl;
+import wayfarer.client.road.PickingUp;
 import wayfarer.core.attacking.HuntProgress;
 import wayfarer.mcp.Args;
 import wayfarer.mcp.ToolRegistry;
@@ -16,7 +17,7 @@ public final class AttackTool {
 	}
 
 	public static void register(ToolRegistry registry, PlayerControl control) {
-		Attacking attacking = new Attacking(control);
+		Attacking attacking = new Attacking(control, PickingUp::andStay);
 		JsonObject props = new JsonObject();
 		props.add("entity", Args.textSchema("kind of mob to fight, such as zombie, enderman or cow"));
 		props.add("anyway", Args.flagSchema("true to fight although that would likely kill you. Leave it out at first: such a fight is then refused, and the error says "
@@ -37,7 +38,9 @@ public final class AttackTool {
 				+ "about how much health it could cost; fire and poison come on top. When it gets that bad during the fight, you get away if you are "
 				+ "faster, and the answer says where you are. The reply: killed= the kind, or died= when something else killed it; n= how many of it "
 				+ "if more than one; pos= where the last one died; also= other kinds that you killed; with= your weapon, none for a bare hand; "
-				+ "health= what you have left. Then drops lists what lies there now, with pos= and others= where: go there with goto to pick it up.",
+				+ "health= what you have left. After the fight you pick up what dropped, as far as you can walk there and back, and stay there: you= is "
+				+ "where you are now. got lists what you have picked up, or got none=true, and drops what is left, with pos= and others= where it lies "
+				+ "and why= the reason.",
 			ToolRegistry.Hints.USE, Args.schema(props, "anyway"), (args, cancelled) -> {
 			String entity = Args.text(args, "entity");
 			boolean anyway = Args.flag(args, "anyway");

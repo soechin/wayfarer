@@ -93,7 +93,7 @@ public final class Pillar {
 
 	/** Taking away the highest one, on which the player stands. */
 	public Ready lower() {
-		return Breaking.ready(player, BlockSurroundings.at(placed.getLast()), false);
+		return Breaking.ready(player, BlockSurroundings.at(placed.getLast()));
 	}
 
 	public void lowered() {

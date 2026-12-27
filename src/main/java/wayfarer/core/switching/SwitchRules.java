@@ -5,7 +5,6 @@ import wayfarer.core.breaking.Drops;
 import wayfarer.core.control.ClickProgress;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
-import wayfarer.core.result.Section;
 import wayfarer.core.result.ToolResult;
 
 import java.util.List;
@@ -164,11 +163,9 @@ public final class SwitchRules {
 	 * The answer when the player has clicked, and the server has the block in the state that the AI wanted.
 	 *
 	 * @param block as it was before
-	 * @param you   where the player is now if they are not where they were, as when it opened under them, or null
-	 * @param drops what came off with it, as in {@link wayfarer.core.breaking.Drops#lines}
 	 */
-	public static ToolResult reply(Block block, String target, String you, List<String> drops) {
-		return ToolResult.ok(state(block, target).put("you", you) + (drops.isEmpty() ? "" : "\n" + Section.of(Kv.of("drops"), drops)));
+	public static ToolResult reply(Block block, String target) {
+		return ToolResult.ok(state(block, target));
 	}
 
 	/** Whether an answer or a reply tells that a click has changed the block, rather than that it was in the state already, or that it is not in it. */

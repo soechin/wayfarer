@@ -6,41 +6,40 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
-import wayfarer.client.control.Action;
+import net.minecraft.world.phys.AABB;
 import wayfarer.client.control.AttackKey;
+import wayfarer.client.control.Dropping;
 import wayfarer.client.control.Hand;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.control.Ready;
 import wayfarer.client.control.RestInput;
-import wayfarer.client.world.ArrivingItem;
 import wayfarer.client.world.BlockChanges;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.ItemsAround;
 import wayfarer.client.world.Names;
 import wayfarer.client.world.Sight;
+import wayfarer.core.breaking.Aftermath;
 import wayfarer.core.breaking.BreakProgress;
 import wayfarer.core.breaking.BreakRules;
 import wayfarer.core.breaking.Drops;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
-import wayfarer.core.items.Gain;
-import wayfarer.core.observe.ItemList;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
-import wayfarer.core.result.Section;
 import wayfarer.core.result.ToolResult;
 
-import java.util.List;
-import java.util.OptionalInt;
 import java.util.concurrent.Future;
 
 /** Breaks blocks the player can see and reach, one {@link Break} at a time. Client thread only. */
 public final class Breaking {
 	private final PlayerControl control;
+	private final Dropping.PickedUp then;
 
-	public Breaking(PlayerControl control) {
+	/** @param then how the player gets what a block drops that the AI has named */
+	public Breaking(PlayerControl control, Dropping.PickedUp then) {
 		this.control = control;
+		this.then = then;
 	}
 
 	/** Checks whether the block may and can be broken, and starts breaking it until {@code cancelled} is done. */
@@ -48,41 +47,45 @@ public final class Breaking {
 		ToolResult unavailable = control.unavailableTo("break");
 		if (unavailable != null) return Started.answered(unavailable);
 		LocalPlayer player = Minecraft.getInstance().player;
-		return control.start(player, ready(player, pos, true), cancelled);
+		// The AI has named this very block, and hears what becomes of what it drops.
+		ToolResult impossible = impossible(player, pos, false);
+		return impossible != null ? Started.answered(impossible) : control.start(player, then.after(player, Break.of(player, pos, false)), cancelled);
 	}
 
 	/**
-	 * Checks whether the block may and can be broken.
-	 *
-	 * @param named whether the AI has named this very block. Then the reply tells what it drops, which takes until that lies on the ground, and water
-	 *              or lava right below does not keep it there. Otherwise the action ends as soon as nothing more comes off or down because of the block.
+	 * Checks whether the block may and can be broken. The action ends as soon as nothing more comes off or down because of the block. What it drops is left
+	 * to the caller, so a block stays from which that would fall into water or lava right below.
 	 */
-	public static Ready ready(LocalPlayer player, BlockPos pos, boolean named) {
-		ToolResult refused = refusal(player, pos, !named);
-		if (refused != null) return Ready.answered(refused);
-		BlockState state = player.level().getBlockState(pos);
-		OptionalInt ticks = Tools.ticks(player, state, pos);
-		if (ticks.isEmpty()) {
-			return Ready.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, "it would take longer than " + BreakProgress.MAX_SECONDS
-				+ " seconds with the best tool you carry", "when you are in water or in the air, stand on a floor with your head above water and call it again; otherwise get a better tool first"));
+	public static Ready ready(LocalPlayer player, BlockPos pos) {
+		ToolResult impossible = impossible(player, pos, true);
+		return impossible != null ? Ready.answered(impossible) : Ready.to(Break.of(player, pos, true));
+	}
+
+	/** Why the block may not or cannot be broken now, or null. */
+	private static ToolResult impossible(LocalPlayer player, BlockPos pos, boolean careful) {
+		ToolResult refused = refusal(player, pos, careful);
+		if (refused != null || Tools.ticks(player, player.level().getBlockState(pos), pos).isPresent()) return refused;
+		return ToolResult.error(ErrorCode.NOT_ALLOWED, "it would take longer than " + BreakProgress.MAX_SECONDS + " seconds with the best tool you carry",
+			"when you are in water or in the air, stand on a floor with your head above water and call it again; otherwise get a better tool first");
+	}
+
+	/**
+	 * Breaking one block. The player stands still, or falls when it was the floor: the input presses nothing.
+	 *
+	 * @param stood   whether the player stood on a block at the start, or what they ride did
+	 * @param careful as for {@link BlockSurroundings#of}
+	 */
+	private record Break(LocalPlayer player, BlockPos pos, BlockState state, BreakProgress progress, ItemsAround around, boolean stood, boolean careful,
+			Aftermath aftermath, ClientInput input) implements Dropping {
+		/** For a block of which nothing says that it is {@link #impossible}. */
+		static Break of(LocalPlayer player, BlockPos pos, boolean careful) {
+			((AttackKey) Minecraft.getInstance()).wayfarer$forget();
+			BlockState state = player.level().getBlockState(pos);
+			return new Break(player, pos, state, new BreakProgress(Tools.ticks(player, state, pos).orElseThrow()),
+				new ItemsAround(player.level(), pos, BlockSurroundings.goesWith(player.level(), pos)), BlockSurroundings.stands(player), careful,
+				new Aftermath(), new RestInput());
 		}
-		((AttackKey) Minecraft.getInstance()).wayfarer$forget();
-		return Ready.to(new Break(player, player.blockPosition(), pos, state, new BreakProgress(ticks.getAsInt()),
-			new ItemsAround(player.level(), pos, BlockSurroundings.goesWith(player.level(), pos)), BlockSurroundings.stands(player), named,
-			new Drops(), ArrivingItem.inventory(player), new RestInput()));
-	}
 
-	/**
-	 * Breaking one block, and then a look at what it drops. The player stands still, or falls when it was the floor: the input
-	 * presses nothing.
-	 *
-	 * @param from       where the player was at the start
-	 * @param stood      whether they stood on a block then, or what they ride did
-	 * @param named      as for {@link #ready}
-	 * @param had        what the player carried then
-	 */
-	private record Break(LocalPlayer player, BlockPos from, BlockPos pos, BlockState state, BreakProgress progress, ItemsAround around,
-			boolean stood, boolean named, Drops drops, List<ItemList.Item> had, ClientInput input) implements Action {
 		@Override
 		public String doing() {
 			return "breaking " + name();
@@ -95,7 +98,12 @@ public final class Breaking {
 
 		@Override
 		public Work work() {
-			return drops.watching() ? null : Work.digging(pos);
+			return aftermath.begun() ? null : Work.digging(pos);
+		}
+
+		@Override
+		public AABB area() {
+			return around.area();
 		}
 
 		@Override
@@ -105,16 +113,15 @@ public final class Breaking {
 
 		@Override
 		public ToolResult tick() {
-			if (drops.watching()) return watch();
+			if (aftermath.begun()) return watch();
 			if (replaced()) return notBroken("the block turned into " + BlockSurroundings.id(player.level().getBlockState(pos)));
 			if (progress.hitting() && !gone()) {
-				ToolResult refused = refusal(player, pos, !named);
+				ToolResult refused = refusal(player, pos, careful);
 				if (refused != null) return refused;
 			}
 			return switch (goOn()) {
 				case HITTING -> {
 					AttackKey key = (AttackKey) Minecraft.getInstance();
-					drops.before(around.items());
 					boolean inHand = Hand.hold(player, Tools.best(player, state, pos).slot());
 					player.lookAt(EntityAnchorArgument.Anchor.EYES, Sight.of(player, pos).aim());
 					// With something else, the block could drop nothing.
@@ -147,33 +154,25 @@ public final class Breaking {
 			return progress.tick(key.wayfarer$attacked(), key.wayfarer$broke(), gone(), changes.wayfarer$lastSent(), changes.wayfarer$acknowledged());
 		}
 
-		/** Answers once what it dropped lies on the ground, and the player stands on it again, or when that takes too long. */
+		/** Answers once nothing more comes off or down with it, and the player stands on the ground again, or when that takes too long. */
 		private ToolResult watch() {
 			boolean falling = stood && !BlockSurroundings.stands(player);
-			if (!named && around.alone() && !falling) return broken();
-			return drops.watch(named ? around.items() : List.of(), around.moreToCome(), falling) ? broken() : null;
+			return around.alone() && !falling || aftermath.over(around.moreToCome(), falling) ? broken() : null;
 		}
 
 		private ToolResult broken() {
-			List<String> lines = drops.lines(kind -> Gain.of(kind, had, ArrivingItem.inventory(player)));
-			BlockPos now = player.blockPosition();
-			return ToolResult.ok(Kv.of("OK").put("broke", BlockSurroundings.id(state)).put("pos", BlockSurroundings.text(pos))
-				.put("you", now.equals(from) ? null : BlockSurroundings.text(now)) + "\n"
-				+ Section.of(Kv.of("drops").put("none", lines.isEmpty() ? true : null), lines));
+			return ToolResult.ok(Kv.of("OK").put("broke", BlockSurroundings.id(state)).put("pos", BlockSurroundings.text(pos)));
 		}
 
 		/**
-		 * Once the block is gone, the reply says so, with what it has dropped so far. Once the server has been told that it is, it breaks it
-		 * all the same, so the reply says that too.
+		 * Once the block is gone, the reply says so. Once the server has been told that it is, it breaks it all the same, so the reply says that too.
 		 */
 		@Override
 		public ToolResult interrupted(Interruption why) {
-			if (drops.watching()) return broken();
+			if (aftermath.begun()) return broken();
 			if (replaced()) return why.reply(doing(), ErrorCode.NOT_BROKEN);
 			BreakProgress.State state = goOn();
-			if (state != BreakProgress.State.BROKEN) return why.reply(BreakProgress.soFar(doing(), state), ErrorCode.NOT_BROKEN);
-			watch();
-			return broken();
+			return state == BreakProgress.State.BROKEN ? broken() : why.reply(BreakProgress.soFar(doing(), state), ErrorCode.NOT_BROKEN);
 		}
 
 		private String name() {

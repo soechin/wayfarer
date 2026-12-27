@@ -189,7 +189,7 @@ final class MineWork extends MiningSteps {
 		String inFront = itself ? "" : BlockSurroundings.name(player.level(), dig) + " is in front of it, and cannot be dug: ";
 		boolean floor = isFloor(grid, BlockSurroundings.pos(dig));
 		wanted = null;
-		begin(itself ? Breaking.ready(player, dig, false) : NaturalDigging.ready(player, dig, inTheWay::isNatural), result -> {
+		begin(itself ? Breaking.ready(player, dig) : NaturalDigging.ready(player, dig, inTheWay::isNatural), result -> {
 			if (result.ok()) {
 				progress.worked();
 				failedRoads = 0;

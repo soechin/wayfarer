@@ -110,7 +110,7 @@ final class TearWork extends DigWork {
 		if (!progress.hasTimeFor(Tools.ticks(player, site.state(pos), at).orElse(0) + helpers.ticks())) return true;
 		// What falls is not gone, but lies farther down.
 		List<Pos> named = with.stream().filter(other -> other.equals(pos) || todo.go().contains(other) && !BlockSurroundings.falls(site.state(other))).toList();
-		return begin(look, pos, Breaking.ready(player, at, false), () -> {
+		return begin(look, pos, Breaking.ready(player, at), () -> {
 			broke += named.size();
 			gone.addAll(with);
 			tell.accept(Set.copyOf(gone));

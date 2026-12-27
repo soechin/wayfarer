@@ -3,6 +3,7 @@ package wayfarer.client.attacking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.EntityType;
+import wayfarer.client.control.Dropping;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.world.MobSight;
@@ -14,9 +15,12 @@ import java.util.concurrent.Future;
 /** Attacks mobs. Client thread only. */
 public final class Attacking {
 	private final PlayerControl control;
+	private final Dropping.PickedUp then;
 
-	public Attacking(PlayerControl control) {
+	/** @param then how the player gets what the mobs drop */
+	public Attacking(PlayerControl control, Dropping.PickedUp then) {
 		this.control = control;
+		this.then = then;
 	}
 
 	/**
@@ -36,6 +40,6 @@ public final class Attacking {
 		}
 		Fight fight = new Fight(player, kind, anyway);
 		ToolResult refused = fight.refusal();
-		return refused != null ? Started.answered(refused) : control.start(player, fight, cancelled);
+		return refused != null ? Started.answered(refused) : control.start(player, then.after(player, fight), cancelled);
 	}
 }

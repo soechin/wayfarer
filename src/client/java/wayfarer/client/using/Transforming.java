@@ -86,6 +86,12 @@ record Transforming(Item item) implements Use {
 		return true;
 	}
 
+	/** {@inheritDoc} Vanilla: a hoe gets the roots out of the ground ({@code loot_table/till/rooted_dirt}). */
+	@Override
+	public boolean drops(Result result) {
+		return new ItemStack(item).is(ItemTags.HOES) && result.before().is(Blocks.ROOTED_DIRT);
+	}
+
 	@Override
 	public void tell(Kv reply, LocalPlayer player, Result result) {
 		reply.put("now", BlockSurroundings.described(result.now())).put("left", new ItemStack(item).isStackable() ? Carried.count(player, item) : null);
