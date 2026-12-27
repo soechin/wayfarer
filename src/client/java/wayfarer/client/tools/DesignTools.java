@@ -2,7 +2,6 @@ package wayfarer.client.tools;
 
 import com.google.gson.JsonObject;
 import wayfarer.client.building.Building;
-import wayfarer.client.control.PlayerControl;
 import wayfarer.core.building.Blueprint;
 import wayfarer.core.designs.DesignReply;
 import wayfarer.core.designs.Designs;
@@ -19,9 +18,10 @@ public final class DesignTools {
 	private DesignTools() {
 	}
 
-	public static void register(ToolRegistry registry, PlayerControl control, DesignFolder folder) {
+	/** @param building the one that {@code build} has, too, because each of them goes on with what the other one has begun */
+	public static void register(ToolRegistry registry, Building building, DesignFolder folder) {
 		registerReading(registry, folder);
-		registerBuilding(registry, new Building(control), folder);
+		registerBuilding(registry, building, folder);
 	}
 
 	private static void registerReading(ToolRegistry registry, DesignFolder folder) {

@@ -17,12 +17,6 @@ import java.util.stream.Stream;
 
 /** Which ways a building leaves open to the player, so that nobody walls themselves in while there is something else to do. */
 public final class WaysOut {
-	/**
-	 * Design choice: how many places to look at for a way around a new block. Enough for the way out of a door and once around a house of 20 by 20. Cost:
-	 * a block that can only be walked around on a longer way counts as one that parts the places beside it, and is placed later than others.
-	 */
-	static final int AROUND = 2_000;
-
 	/** Ends when all of these places were reached. */
 	private record Each(Set<Pos> missing) implements PathFinder.Target {
 		@Override
@@ -67,7 +61,7 @@ public final class WaysOut {
 			}
 		}
 		near.removeIf(place -> !reached.test(place) || !after.standable(place));
-		return near.size() > 1 && !PathFinder.search(after, near.iterator().next(), new Each(near), AROUND).found();
+		return near.size() > 1 && !PathFinder.search(after, near.iterator().next(), new Each(near), PathFinder.MAX_VISITED).found();
 	}
 
 	/**

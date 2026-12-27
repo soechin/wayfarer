@@ -1394,6 +1394,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `aBlockThatNoCommandBringsSaysSo` | 用一般的下一步 |
 | `aBlockThatIsGoneAgainSaysSo` | 被水沖走時寫出怎麼辦，其他情況用一般的下一步 |
 | `whatIsBehindAnotherBlockHasANextStep` | 在打不開的門後面的，以及放了會擋住缺料方塊的 |
+| `whatIsOutOfSightHasANextStep` | 叫 AI 走過去，每次走 `goto` 走得到的距離 |
 | `withTooFewHelperBlocksTheNextStepIsToGetSome` | 原因寫出本來有幾塊，提示寫出要拿幾塊 |
 | `whatWouldStandRightAgainstAHelperBlockNeedsEnoughOfThem` | 原木因為墊腳方塊不夠而只能直立時會寫出來，蠟燭不會 |
 | `aPlaceIsAsHighAsItIsAboveTheHighestOneNearIt` | 一格離地面多高，看玩家在它附近走得到的地方 |
@@ -1480,6 +1481,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 |---|---|
 | `aBlockInTheOnlyGapPartsTheTwoSides` | 放在腳的高度或頭的高度都會隔開兩邊 |
 | `aBlockThatOneCanWalkAroundPartsNothing` | 空地上，或還有另一個缺口時，不會隔開 |
+| `theWayAroundCanBeAsLongAsALargeBuildingIsWide` | 牆的遠端有缺口就算繞得過去，不管離多遠 |
 | `aBlockPartsNothingThatWasNotOneBefore` | 玩家本來就只到得了其中一邊，或兩邊都到不了 |
 | `ofABlockInTwoPlacesBothAreInTheWay` | 門和床的任何一半都會擋住通路 |
 | `aStepThatIsDugPartsWhatIsAboveItFromWhatIsBelow` | 挖掉通往岩石的最後一階，上下就會隔開；還有另一階、只是挖出一格凹洞，或根本沒有岩石時不會 |
@@ -1697,6 +1699,16 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `withoutOneThereIsNoLine` | 沒有的話就沒有那一行，要繼續會被拒絕 |
 | `oneThatCannotBeReadHasALineThatSaysSo` | 寫 `unreadable=true`，要繼續會被拒絕並說原因 |
 | `aBuildingIsStillRememberedWhenBlocksOfItWereTakenDown` | `tear_down` 的回傳會多一行，並寫出下一步；拆的是旁邊的方塊、在別的維度，或結果是錯誤時，就沒有那一行 |
+
+### LastSeenTest
+
+設計裡每一格最後一次看到時有什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatIsTooFarAwayIsAsItWasSeenLast` | 同一格先後有兩種方塊時，記得後來的那一種 |
+| `whatWasNeverSeenIsUnknown` | 看過別的格子也一樣 |
+| `otherPlacesThanThoseOfTheDesignAreForgotten` | 設計裡的格子留著 |
 
 ### KeptTest
 

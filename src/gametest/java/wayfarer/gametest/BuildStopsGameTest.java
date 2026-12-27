@@ -17,6 +17,7 @@ import wayfarer.client.PauseControls;
 import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Stream;
 
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.Y;
@@ -45,6 +46,11 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 	private static final String COLUMN = "oak_planks at=0,251..256,0";
 	private static final String AT_COLUMN = "at=0,251..256,0 dim=minecraft:overworld";
 
+	/** Where the second floor of a wide design begins. Farther away than the chunks that the game keeps with the view distance of the tests, which is 5. */
+	private static final int FAR = 160;
+
+	/** A floor on top of a rock. */
+	private static final String ON_ROCK = "oak_planks at=-4..4,256,-4..4";
 	/** Whether the server lets players place blocks. */
 	private static volatile boolean serverAllows = true;
 
@@ -71,6 +77,7 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 			putsUpThePillarElsewhere(ctx, server, mcp);
 			namesHelperBlocksWhenPaused(ctx, server, mcp);
 			getsDownOverThePillarAfterAPause(ctx, server, mcp);
+			jumpsDownToTakeThePillarAway(ctx, server, mcp);
 			namesHelperBlocksWhenTheGameIsPaused(ctx, server, mcp);
 			isBusyWhileItBuilds(ctx, server, mcp);
 			tellsThatItIsClosedIn(ctx, server, mcp);
@@ -78,6 +85,7 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 			leavesWhatWouldWake(ctx, server, mcp);
 			tellsWhatWaterWashesAway(ctx, server, mcp);
 			tellsWhatTheServerTakesBack(ctx, server, mcp);
+			finishesWhatIsWiderThanTheView(ctx, server, mcp);
 			refuses(ctx, server, mcp);
 		}
 		answersWhoLeavesTheWorld(ctx, mcp);
@@ -111,6 +119,33 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 		check("OK forgotten=true " + AT_WALL + "\ndesign\n- " + WALL, mcp.call(ctx, "build", flag("forget")), "forgetting");
 		expectRemembered(null, mcp.call(ctx, "get_status"), "after forgetting");
 		checkThere(server, "after counting");
+	}
+
+	/** From each end the other one is out of sight. What was never seen is told, and what the player has placed there counts as long as they do not see it gone. */
+	private static void finishesWhatIsWiderThanTheView(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		String wide = "oak_planks at=-1..1,251,0;" + (FAR - 1) + ".." + (FAR + 1) + ",251,0";
+		String unseen = (FAR - 1) + ".." + (FAR + 1) + ",251,0 why=\"it is too far away for the game to know what is there\"";
+		String hint = " hint=\"call goto toward it, at most 64 blocks with each call, until you are next to it, then call build again with the same arguments\"";
+		build(ctx, server, 0, -3);
+		// So that the server can change what is out of sight.
+		server.runCommand("forceload add 0 0");
+		server.runCommand("forceload add " + (FAR - 3) + " -3 " + (FAR + 3) + " 3");
+		fill(server, new BlockPos(FAR - 3, Y, -3), new BlockPos(FAR + 3, Y, 3), "stone");
+		carry(ctx, server, 0, List.of("oak_planks 7", "dirt 8"));
+		String near = mcp.call(ctx, "build", blocks(wide));
+		checkStart("OK built=3 left=3 pos=", near, "with the second floor out of sight");
+		checkEnd(hint + "\nleft\n- oak_planks n=3 at=" + unseen, near, "with the second floor out of sight");
+		checkStart("ERR INVALID_ARGUMENT | " + (FAR - 1) + ",251,0 is ", mcp.call(ctx, "build", blocks(wide)), "again from the same place");
+		GotoDriver.teleport(ctx, server, FAR, FEET, -3);
+		ctx.waitFor(mc -> !mc.level.getChunkSource().hasChunk(0, 0));
+		checkFinished(3, mcp.call(ctx, "build", blocks(wide)), "with the first floor out of sight");
+		expectRemembered(null, mcp.call(ctx, "get_status"), "after both ends");
+		fill(server, new BlockPos(1, FEET, 0), new BlockPos(1, FEET, 0), "air");
+		check("OK built=0 already_there=6", mcp.call(ctx, "build", blocks(wide)).split(" pos=")[0], "a block that was taken away out of sight");
+		GotoDriver.teleport(ctx, server, 0, FEET, -3);
+		checkFinished(1, mcp.call(ctx, "build", blocks(wide)), "back where it is missing");
+		checkThere(server, "a design wider than the view", "oak_planks at=-1..1,251,0");
+		server.runCommand("forceload remove all");
 	}
 
 	/** Such as with {@code place_block}. As long as a block is missing, the one before stays. */
@@ -253,12 +288,24 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 
 	/** They are stopped on a rock, onto which they have got over a pillar as high as it. The next call leaves that until they have come down over it. */
 	private static void getsDownOverThePillarAfterAPause(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		pauseOnARock(ctx, server, mcp);
+		finishOnARock(ctx, server, mcp, "after a pause on a rock");
+	}
+
+	/** Meanwhile there is a ledge from which one jumps down, but not up again. So nobody leaves the pillar for the way down, and it is taken away from the floor. */
+	private static void jumpsDownToTakeThePillarAway(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		pauseOnARock(ctx, server, mcp);
+		String ledge = "stone at=5,251..253,0";
+		BuildScene.fill(ctx, server, new BlockPos(5, FEET, 0), new BlockPos(5, 253, 0), "stone");
+		finishOnARock(ctx, server, mcp, "beside a ledge", ledge);
+	}
+
+	private static void pauseOnARock(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, 0, -7);
 		digAtOnce(ctx, server);
 		BuildScene.fill(ctx, server, new BlockPos(-4, FEET, -4), new BlockPos(4, 255, 4), "stone");
-		String floor = "oak_planks at=-4..4,256,-4..4";
 		carry(ctx, server, 0, List.of("oak_planks 64", "oak_planks 17", "dirt 12"));
-		var building = mcp.send("build", blocks(floor));
+		var building = mcp.send("build", blocks(ON_ROCK));
 		ctx.waitFor(mc -> mc.player.onGround() && mc.player.getY() > 255 && !mc.level.getBlockState(mc.player.blockPosition().below()).is(Blocks.DIRT), 1200);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		String paused = mcp.await(ctx, "build", building);
@@ -266,11 +313,15 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 		if (!paused.contains("; helper_blocks that are still there: dirt n=5 at=")) throw new AssertionError("pausing on a rock: a pillar of 5 blocks should be there: " + paused);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		ctx.waitTick();
-		checkStart("OK built=", mcp.call(ctx, "build", new JsonObject()), "after a pause on a rock");
-		checkThere(server, "after a pause on a rock", "stone at=-4..4,251..255,-4..4", floor);
+	}
+
+	/** @param others what else is there */
+	private static void finishOnARock(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String when, String... others) {
+		checkStart("OK built=", mcp.call(ctx, "build", new JsonObject()), when);
+		checkThere(server, when, Stream.concat(Stream.of("stone at=-4..4,251..255,-4..4", ON_ROCK), Stream.of(others)).toArray(String[]::new));
 		float health = ctx.computeOnClient(mc -> mc.player.getHealth());
 		int y = ctx.computeOnClient(mc -> mc.player.getBlockY());
-		if (health < 20 || y != FEET) throw new AssertionError("after a pause on a rock the player should be back on the floor unhurt, but is at y " + y + " with " + health);
+		if (health < 20 || y != FEET) throw new AssertionError(when + " the player should be back on the floor unhurt, but is at y " + y + " with " + health);
 		digAsUsual(ctx, server);
 	}
 

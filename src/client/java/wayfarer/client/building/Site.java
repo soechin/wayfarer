@@ -29,6 +29,7 @@ import wayfarer.core.building.Blueprint;
 import wayfarer.core.building.Clicks;
 import wayfarer.core.building.FillCommands;
 import wayfarer.core.building.Hold;
+import wayfarer.core.building.LastSeen;
 import wayfarer.core.building.Need;
 import wayfarer.core.building.Unfinished;
 import wayfarer.core.nav.Cell;
@@ -41,6 +42,7 @@ import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
@@ -77,16 +79,19 @@ final class Site extends Plot {
 	/** All blocks of the design in their places. */
 	private final Map<BlockPos, BlockState> placed;
 	private final LevelGrid grid;
+	private final LastSeen<BlockState> seen;
 	/** Which sides a block fills, as far as that was asked before. */
 	private final Map<BlockState, Set<Pos>> shut = new IdentityHashMap<>();
 	/** The places of the floors, walls and roof, and of all else that is there before the player brings in what one uses, and hangs the doors. */
 	private final Set<Pos> shell;
 
-	Site(LocalPlayer player, Blueprint design, LevelGrid grid) {
+	/** @param seen what was in its places before, and from now on also what this finds there */
+	Site(LocalPlayer player, Blueprint design, LevelGrid grid, LastSeen<BlockState> seen) {
 		super(player);
 		this.design = design;
 		box = design.box();
 		this.grid = grid;
+		this.seen = seen;
 		placed = design.blocks().keySet().stream().collect(Collectors.toMap(BlockSurroundings::at, place -> kind(place).placed));
 		shell = design.blocks().keySet().stream().filter(place -> !isDoor(place) && !kind(place).furnishes).collect(Collectors.toSet());
 	}
@@ -96,9 +101,20 @@ final class Site extends Plot {
 		return box;
 	}
 
-	/** The places that have not got their block, the lowest first. Those that are not loaded count as such. */
+	/** The places that have not got their block as far as is known, the lowest first. Those that were never seen count as such. */
 	List<Pos> left() {
-		return design.blocks().entrySet().stream().filter(place -> !kind(place.getValue()).isThere(state(place.getKey()))).map(Map.Entry::getKey).toList();
+		return design.blocks().entrySet().stream().filter(place -> !kind(place.getValue()).isThere(lastSeen(place.getKey()))).map(Map.Entry::getKey).toList();
+	}
+
+	/** What is there, or was there when the game last knew it. */
+	private BlockState lastSeen(Pos place) {
+		BlockState there = state(place);
+		return Objects.requireNonNullElse(seen.at(place, isLoaded(place) ? there : null), there);
+	}
+
+	/** Whether the game knows that place, or has known it before. */
+	boolean isKnown(Pos place) {
+		return isLoaded(place) || seen.at(place, null) != null;
 	}
 
 	private Kind kind(WantedBlock wanted) {
@@ -426,7 +442,7 @@ final class Site extends Plot {
 
 	/** What the design takes now. */
 	List<Need> needs() {
-		return Need.of(design.blocks(), place -> kind(place).left(state(place)), Materials::item, item -> Materials.count(player, item));
+		return Need.of(design.blocks(), place -> kind(place).left(lastSeen(place)), Materials::item, item -> Materials.count(player, item));
 	}
 
 	/** @param helpers the helper blocks that are there, each with its id */

@@ -94,6 +94,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 			choosesTheWayABridgeStands(ctx, server, mcp);
 			buildsABridgeOverLowerBlocks(ctx, server, mcp);
 			placesOverTheEdgeWhatIsNotRightBesideIt(ctx, server, mcp);
+			leansOutToWhereItSeesThePlace(ctx, server, mcp);
 			refusesToLeanIntoSomething(ctx, server, mcp);
 			staysOnTheBlockWithoutABridge(ctx, server, mcp);
 			refusesWhereTheBlockCannotGo(ctx, server, mcp);
@@ -443,6 +444,23 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		}
 		for (BlockPos pos : places) place(ctx, server, pos, "air");
 		place(ctx, server, EDGE.below(), "air");
+	}
+
+	/**
+	 * At a corner, from a little beside the middle of the block: over the edge to the east they see some of the block below the place, but not into the place
+	 * itself, and over the one to the south all of it.
+	 */
+	private static void leansOutToWhereItSeesThePlace(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("dirt"));
+		BlockPos place = new BlockPos(3, Y - 2, 7);
+		place(ctx, server, place.below(), "stone");
+		GotoDriver.teleport(ctx, server, 3, FEET, 6);
+		server.runCommand("tp @a 3.44 " + FEET + " 6.53");
+		ctx.waitFor(mc -> mc.player.getX() < 3.45 && mc.player.onGround());
+		check("OK placed=dirt pos=" + text(place) + " left=0", placeBlock(ctx, mcp, place, "dirt"), "at a corner");
+		GotoDriver.teleport(ctx, server, 3, FEET, 0);
+		place(ctx, server, place, "air");
+		place(ctx, server, place.below(), "air");
 	}
 
 	private static void refusesToLeanIntoSomething(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

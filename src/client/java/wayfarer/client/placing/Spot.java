@@ -68,13 +68,14 @@ record Spot(Vec3 eye, Brink brink, BlockHitResult hit, BlockState placed, boolea
 
 	/**
 	 * The spots to click on from where the player stands, and then from the edge of the blocks they stand on: first of those that are beside {@code pos},
-	 * because from the middle of a block they do not see its sides, and then of all of them, from where they see more of what is around. Each is looked for
-	 * only when it is asked for.
+	 * because from the middle of a block they do not see its sides, and then of all of them, from where they see more of what is around. At a corner, they can
+	 * see something to click on over one edge, but the place only over the other one, so that this one counts. Each is looked for only when it is asked for.
 	 */
 	private static Stream<Spot> all(LocalPlayer player, BlockPos pos, ItemStack item) {
 		return Stream.<Supplier<Stream<Spot>>>of(() -> from(player, SneakInput.eyes(player), null, pos, item),
 			() -> Direction.Plane.HORIZONTAL.stream().flatMap(out -> fromEdge(player, new Brink(pos.relative(out, -1), out), pos, item)),
-			() -> BlockSurroundings.brinks(player).filter(brink -> !brink.beyond().equals(pos)).flatMap(brink -> fromEdge(player, brink, pos, item)))
+			() -> BlockSurroundings.brinks(player).filter(brink -> !brink.beyond().equals(pos)).flatMap(brink -> fromEdge(player, brink, pos, item))
+				.filter(spot -> Sight.hidden(player, spot.eye(), pos, true) == null))
 			.flatMap(Supplier::get);
 	}
 

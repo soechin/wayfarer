@@ -1394,6 +1394,7 @@ What `build` refuses before the first block, and why it leaves some out.
 | `aBlockThatNoCommandBringsSaysSo` | With the usual next step |
 | `aBlockThatIsGoneAgainSaysSo` | With what to do when water has washed it away, otherwise the usual next step |
 | `whatIsBehindAnotherBlockHasANextStep` | What is behind a door that stays closed, and what would close the way to blocks that are missing |
+| `whatIsOutOfSightHasANextStep` | To go there, in steps that `goto` can take |
 | `withTooFewHelperBlocksTheNextStepIsToGetSome` | The reason names how many there were, and the hint how many to get |
 | `whatWouldStandRightAgainstAHelperBlockNeedsEnoughOfThem` | A log that stands upright for want of helper blocks is told so, a candle is not |
 | `aPlaceIsAsHighAsItIsAboveTheHighestOneNearIt` | How high a place is above the ground goes by where the player gets to right there |
@@ -1480,6 +1481,7 @@ Which ways a building leaves open.
 |---|---|
 | `aBlockInTheOnlyGapPartsTheTwoSides` | At the feet and at the head |
 | `aBlockThatOneCanWalkAroundPartsNothing` | On open ground, or when there is another gap |
+| `theWayAroundCanBeAsLongAsALargeBuildingIsWide` | A gap at the far end of a wall is a way around, however far away it is |
 | `aBlockPartsNothingThatWasNotOneBefore` | Where the player got to one side only, or to none |
 | `ofABlockInTwoPlacesBothAreInTheWay` | A door or a bed closes a way with either half |
 | `aStepThatIsDugPartsWhatIsAboveItFromWhatIsBelow` | The last step up to a rock parts it from the ground when it is dug; with another step, in a hollow, or without a rock it does not |
@@ -1697,6 +1699,16 @@ What there is to go on with.
 | `withoutOneThereIsNoLine` | None has no line, and going on is refused |
 | `oneThatCannotBeReadHasALineThatSaysSo` | `unreadable=true`, and going on is refused with the reason |
 | `aBuildingIsStillRememberedWhenBlocksOfItWereTakenDown` | One more line in the reply of `tear_down`, with the next step; none for blocks beside it, in another dimension, or after an error |
+
+### LastSeenTest
+
+What was in the places of a design when the game last knew them.
+
+| Test | What it checks |
+|---|---|
+| `whatIsTooFarAwayIsAsItWasSeenLast` | The last one of two blocks in the same place |
+| `whatWasNeverSeenIsUnknown` | Also when another place was seen |
+| `otherPlacesThanThoseOfTheDesignAreForgotten` | Those of the design stay |
 
 ### KeptTest
 

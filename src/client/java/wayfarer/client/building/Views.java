@@ -3,6 +3,7 @@ package wayfarer.client.building;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
@@ -477,7 +478,8 @@ final class Views {
 	}
 
 	private boolean isFar(Pos feet, Pos place) {
-		return Math.hypot(feet.x() - place.x(), feet.z() - place.z()) > range;
+		// Without a root, because this is asked for every place in a large building.
+		return Mth.square(feet.x() - place.x()) + Mth.square(feet.z() - place.z()) > Mth.square(range);
 	}
 
 	/** Whoever builds up what they stand on goes up with it. */
@@ -495,6 +497,8 @@ final class Views {
 			// Only then the player tries it once they are there.
 			if (!Clicks.isInReach(side, eyes, range, turn)) continue;
 			for (Vec3 point : points(side)) {
+				// Some of a side can be in reach, and this point of it not.
+				if (!point.closerThan(eye, range)) continue;
 				Vec3 look = point.subtract(eye);
 				if (turn != null && !turn.comes(side, point.y > place.y() + 0.5, look.x, look.y, look.z)) continue;
 				if (between.stream().noneMatch(box -> box.clip(eye, point).isPresent()) && isClear(eye, point, place, when)) {

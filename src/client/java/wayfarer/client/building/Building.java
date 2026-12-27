@@ -2,6 +2,8 @@ package wayfarer.client.building;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
@@ -12,6 +14,7 @@ import wayfarer.client.world.LevelGrid;
 import wayfarer.core.building.Blueprint;
 import wayfarer.core.building.BuildReport;
 import wayfarer.core.building.BuildRules;
+import wayfarer.core.building.LastSeen;
 import wayfarer.core.building.Need;
 import wayfarer.core.building.Unfinished;
 import wayfarer.core.nav.Goal;
@@ -20,15 +23,21 @@ import wayfarer.core.nav.Pos;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
+import java.lang.ref.WeakReference;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.Future;
 import java.util.function.Consumer;
 
 /** Builds what the AI has designed, one {@link BuildWork} or {@link CommandWork} at a time, or counts what it takes. Client thread only. */
 public final class Building {
 	private final PlayerControl control;
+	/** What was in the places of the design that was built last, for the next call. */
+	private final LastSeen<BlockState> seen = new LastSeen<>();
+	/** Where that was. In another world the places are others. */
+	private WeakReference<Level> world = new WeakReference<>(null);
 
 	public Building(PlayerControl control) {
 		this.control = control;
@@ -49,10 +58,11 @@ public final class Building {
 		return control.start(player, ready(player, design, before, helpers, remember), cancelled);
 	}
 
-	private static Ready ready(LocalPlayer player, Blueprint design, Unfinished before, Map<Pos, String> helpers, Consumer<Unfinished> remember) {
+	private Ready ready(LocalPlayer player, Blueprint design, Unfinished before, Map<Pos, String> helpers, Consumer<Unfinished> remember) {
 		ToolResult refused = refusal(player, design, before);
 		if (refused != null) return Ready.answered(refused);
 		Site site = site(player, design);
+		seen.keep(design.blocks().keySet());
 		if (CommandWork.isPossible(player)) return Ready.to(new CommandWork(player, site, helpers, remember));
 		List<Pos> left = site.left();
 		ToolResult tooMany = BuildRules.tooMany(BuildReport.left(site.needs()));
@@ -84,19 +94,20 @@ public final class Building {
 		ToolResult refused = refusal(player, design, before);
 		if (refused != null) return refused;
 		Site site = site(player, design);
+		seen.keep(design.blocks().keySet());
 		List<Need> needs = site.needs();
 		ToolResult tooMany = BuildRules.tooMany(BuildReport.left(needs));
 		if (tooMany != null && !CommandWork.isPossible(player)) return tooMany;
 		remember.accept(site.unfinished(needs, helpers));
-		return BuildReport.counted(design, needs, (int) site.left().stream().filter(place -> !site.isLoaded(place)).count(), before != null);
+		return BuildReport.counted(design, needs, (int) site.left().stream().filter(place -> !site.isKnown(place)).count(), before != null);
 	}
 
-	/** What is left of a building as the world is now, or null when that cannot be seen from here. */
+	/** What is left of a building as far as is known, or null when some of it was never seen. */
 	public Unfinished recount(Unfinished building) {
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player == null || refusal(player, building.design(), building) != null) return null;
 		Site site = site(player, building.design());
-		return building.design().blocks().keySet().stream().allMatch(site::isLoaded) ? site.unfinished(site.needs(), building.helpers()) : null;
+		return building.design().blocks().keySet().stream().allMatch(site::isKnown) ? site.unfinished(site.needs(), building.helpers()) : null;
 	}
 
 	private static ToolResult refusal(LocalPlayer player, Blueprint design, Unfinished before) {
@@ -106,7 +117,11 @@ public final class Building {
 		return outside != null ? outside : Materials.refusal(player, design.blocks().values());
 	}
 
-	private static Site site(LocalPlayer player, Blueprint design) {
-		return new Site(player, design, new LevelGrid(player));
+	private Site site(LocalPlayer player, Blueprint design) {
+		if (!world.refersTo(player.level())) {
+			world = new WeakReference<>(player.level());
+			seen.keep(Set.of());
+		}
+		return new Site(player, design, new LevelGrid(player), seen);
 	}
 }

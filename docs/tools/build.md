@@ -100,7 +100,7 @@ missing
 ```
 
 - `needed` has a line for each kind: `n` is how many the design has, `left` how many of them are still to be placed, and `carried` how many the player has, or `unlimited` in creative mode, where it [takes the blocks by itself](README.md#blocks-in-creative-mode).
-- `not_loaded` in the first line is how many of the places are too far away for the game to know them. They count as still to be placed.
+- `not_loaded` in the first line is how many of the places are too far away for the game to know them and [were not seen before](#what-counts-as-done). They count as still to be placed.
 - Without `blocks`, a section `design` gives back the remembered design, for an AI that no longer knows it.
 
 ## The unfinished building
@@ -117,6 +117,8 @@ missing
 A block that is there already as the design wants it, with all that the brackets say. `dirt` and `grass_block` count as the same, because grass grows over dirt, and so do `kelp` and `kelp_plant`, into which it turns when more of it is placed on top; vines of the Nether and of caves likewise. So the same call again goes on where the last one has stopped.
 
 What the blocks beside it decide does not count, even if the brackets have it: the corners of stairs, rails and walls (`shape`), to which sides fences, panes and walls reach, and whether two chests side by side are one large one (`type`). For a rail, `shape=east_west` or `north_south` says along which way it is placed, and what the rails beside it make of that later is fine.
+
+The game knows only the blocks near the player, as far as its view distance goes, or that of the server when it is shorter. Farther away, what was there when it last knew the place counts. So a design that is wider than that is finished, too, although nobody sees all of it at once. This is remembered for the design that was built last, until the player leaves the world or the dimension. A place that was never seen counts as still to be placed.
 
 ## What it refuses
 
@@ -172,7 +174,7 @@ At the building the player walks further down at once than a jump goes up only t
 - They are of what `make_path` places ([the same list](make_path.md#what-it-places)), and of these, what the player can take away the soonest.
 - What the building still takes is never used for them, because not every one comes back: without a pickaxe cobblestone drops nothing, and what drops can fall to where nobody picks it up. So the player needs some more than the design takes. As many as the building is high, and 3 more, are enough for all of this. With fewer they get onto the building over a lower pillar, or up over what is built, and otherwise the reason says that they are too few.
 - It places none in or beside water and lava, because it could not take them away again.
-- It takes them away as soon as they are no longer needed, and all of them before the call ends. Before it leaves a place without a block, it waits a second for those that it has just taken away to come back to the player. Before the player comes down from the building, they take away those up there. Those that lead to a place go when the place has something else to hold on to. One that is just what the design wants in its place stays there.
+- It takes them away as soon as they are no longer needed, and all of them before the call ends. Before it leaves a place without a block, it waits a second for those that it has just taken away to come back to the player. Before the player comes down from the building, they take away those up there. Those that lead to a place go when the place has something else to hold on to. One that is just what the design wants in its place stays there. When everything else is done, the player need not get back up any more: for the last ones they also jump down where the fall does not hurt and they can walk away from there.
 
 ### With commands
 
@@ -214,6 +216,7 @@ What keeps a single block out, as `why` says it, and what the hint says then:
 | It cannot be placed like that at all, such as three candles at once | Name it as it can stand |
 | The blocks would become a golem, which is a mob | Name another block in one of the places, or place the last one with `place_block` to get the golem |
 | It was gone again soon after it was placed, because water washes it away, such as a torch | Name a block that fills the place, or take the water away first |
+| It is too far away for the game to know what is there | Go there with `goto`, and call it again there |
 | What it is to be placed against is still missing | That of the block that is missing |
 | The server did not do it when a [command](#with-commands) asked for it, twice | Call it again; when that fails too, place the block with `place_block` |
 | Something that may go away stayed there, such as a mob, or something went wrong with it | Call it again; when that fails too, place the block with `place_block` |
@@ -244,6 +247,8 @@ How long it takes, measured with a player who digs away helper blocks at once:
 - When time runs out, or something ends the call, some blocks can be up to 5 layers above others that are missing.
 - When something ends the call at once, helper blocks stay. They are remembered with the unfinished building, and the next call that goes on with it, or with a changed design in the same place, takes them away. A pillar over which the player gets down from where they are goes last, under their feet. When the building is no longer remembered, [break_block](break_block.md) does.
 - `closed_in` goes by how far the player can walk with `goto`, up to 2,000 places. So on top of a tower it is `true` for a player whom the fall would hurt, and left out in creative mode. On an island hardly larger than the building it is `true` in the open, too. A player who swims is never closed in.
+- Which block closes a way goes by the whole building, however large it is, and by up to 5 blocks around it. Where the only way around leads farther away, such as along a cliff, there is none for `build`: it places the block that closes the near one later than others.
+- What somebody takes away while it is out of sight is noticed only when the player is near it again and calls it with the same design.
 - It does not watch out for mobs. Blocks that would become a golem are left out, but not those that would become a wither.
 - What lava washes away at the very end of a call is not noticed, because lava flows slowly. Another call with the same design places it again.
 
@@ -304,12 +309,14 @@ On the same floor.
 - The menu that pauses the game while the player stands on a helper block, for longer than the call waits: the same with `ERR TIMEOUT`. The building is remembered, and the next call finishes it.
 - Leaving the world while the player stands on a helper block: `ERR NOT_IN_WORLD` with what was built so far, and the game goes on.
 - Pressing B while the player is on a rock 5 high, onto which they have got over a pillar: the next call finishes the floor on it, brings them down over the pillar unhurt, and no helper block is left.
+- The same when there is a ledge meanwhile from which one jumps down, but not up again: they come down over it unhurt, and take the pillar away from the floor.
 - Other calls of `build` while one builds, also with `forget` or `only_count`: `ERR BUSY`, and the first one finishes.
 - A hut that covers a whole island: finished, with `closed_in=true` and how to get out.
 - Sand with nothing below it is left with the reason.
 - A statue of four blocks of iron and a carved pumpkin: the pumpkin is left with the reason, and there is no golem.
 - A torch in a pool of water, which washes it away: it is tried three times at most and left with the reason, and the wall beside the pool is built.
 - A server that takes every block back: the error says so.
+- Two floors 160 blocks apart, farther than the game sees in these tests: the first call builds the near one and says that the other is too far away. At the other end, the next call finishes the building, and it is no longer remembered. A block that is taken away out of sight is placed again when the player is back.
 - The errors for blocks without a direction, a direction that there is not, an unknown id, water, a water bucket, a cauldron with water, no remembered building, and a place without a way to it. The same for a design that reaches above or below the world, also with `only_count=true`: it is not remembered.
 
 ### BuildCommandsGameTest
@@ -352,6 +359,7 @@ On the same floor: what comes first, so that the player still gets at the rest, 
 - A hut of 5 by 5 with a gabled roof of stairs and a door, 64 blocks: finished in one call.
 - A house of 5 by 7 with a floor, walls, a flat roof 6 high, two windows and a door: finished in one call, and the player has gone up from the ground once.
 - A tower with a ladder to an upper floor, on which there is a torch: finished in one call, with the player outside.
+- A tower with a ladder through three closed rooms up to the roof, in creative mode: finished, with every piece of the ladder.
 - A room without a door, for which a chest is lacking: the player begins inside, comes out, and leaves a gap open through which they get in, with the reason. With the chest it is finished.
 - A room without a door, with a lamp that hangs from its roof: finished in one call. The lamp comes after the roof and before the last gap is closed.
 - A door between two rooms without a way in, on top of a block 3 high: finished in one call. The door comes before the rooms are closed.

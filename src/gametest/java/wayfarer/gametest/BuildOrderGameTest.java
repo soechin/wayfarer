@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.fabric.api.event.Event;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.List;
@@ -15,6 +16,7 @@ import java.util.List;
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.Y;
 import static wayfarer.gametest.BlockScene.carry;
+import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.placeDoor;
 import static wayfarer.gametest.BuildScene.SIDE;
@@ -59,6 +61,7 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 			gabledRoof(ctx, server, mcp);
 			goesUpForTheRoofOnce(ctx, server, mcp);
 			ladderToTheUpperFloor(ctx, server, mcp);
+			ladderThroughClosedRooms(ctx, server, mcp);
 			staysOutsideOfARoomThatLacksSomething(ctx, server, mcp);
 			lampInAClosedRoom(ctx, server, mcp);
 			doorBetweenRoomsWithoutAWayIn(ctx, server, mcp);
@@ -113,6 +116,25 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 		checkThere(server, "a house with a flat roof", house);
 		if (up != 1) throw new AssertionError("a house with a flat roof: expected that the player goes up once, but they did " + up + " times");
 		digAsUsual(ctx, server);
+	}
+
+	/**
+	 * From below, one piece of the ladder in the closed room above is only just in reach, and the one below it hides it. In creative mode, because in survival
+	 * the hand does not get there at all, so that it is placed before the room is closed.
+	 */
+	private static void ladderThroughClosedRooms(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -5);
+		gameMode(ctx, server, GameType.CREATIVE);
+		String tower = """
+			oak_planks at=-3..3,251..262,-3;-3..3,251..262,3;-3,251..262,-2..2;3,251..262,-2..2;-2..2,254,-2..2;-2..2,258,-2..2;-2..2,262,-2..2
+			ladder[facing=south] at=2,251..262,-2
+			oak_door[facing=east] at=-3,251,0""";
+		String reply = mcp.call(ctx, "build", blocks(tower));
+		// One call can be too short for it.
+		if (reply.contains(" stopped=time_up")) reply = mcp.call(ctx, "build", blocks(tower));
+		if (!reply.startsWith("OK ") || reply.contains(" left=")) throw new AssertionError("a ladder through closed rooms: " + reply);
+		checkThere(server, "a ladder through closed rooms", tower);
+		gameMode(ctx, server, GameType.SURVIVAL);
 	}
 
 	/** No tool climbs the ladder, so the player has to be out of the upper room before the way they came is closed. */
