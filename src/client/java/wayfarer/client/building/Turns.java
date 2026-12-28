@@ -1,6 +1,7 @@
 package wayfarer.client.building;
 
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -29,10 +30,6 @@ final class Turns {
 		private Set<Pos> places;
 	}
 
-	/** A player who gets only to these places, and begins with that layer there. */
-	private record Parted(Set<Pos> after, int first) {
-	}
-
 	private final Map<Pos, Cell> all;
 	private Set<Pos> heldUp = Set.of();
 	/** The same without what is held up. */
@@ -41,9 +38,18 @@ final class Turns {
 	private final Map<Integer, Turn> turns = new HashMap<>();
 	/** The same as far as it was asked for since the world was looked at last. */
 	private final Map<Integer, Set<Pos>> places = new HashMap<>();
-	private final Map<Parted, Map<Integer, Set<Pos>>> parted = new HashMap<>();
+	/**
+	 * The same for a player who gets only to some places from now on, for each layer with which they begin there. It is told by the region, because to tell it by
+	 * its places takes long, and there are many blocks after which it is the same.
+	 */
+	private final Map<Region, Map<Integer, Map<Integer, Set<Pos>>>> parted = new IdentityHashMap<>();
+	private final Map<Set<Pos>, Map<Integer, Map<Integer, Set<Pos>>>> partedBy = new HashMap<>();
 	private final Map<Integer, Grid> worlds = new HashMap<>();
+	/** What belongs below each layer, without what is held up. */
+	private final Map<Integer, Map<Pos, Cell>> below = new HashMap<>();
 	private Look look;
+	/** Where the player gets to now. As long as that stays the same, it is the same set, which tells that nothing is to be looked for again. */
+	private Set<Pos> from = Set.of();
 	/** The lowest layer in which something is still to come. */
 	private int lowest;
 
@@ -69,10 +75,14 @@ final class Turns {
 			finished = new HashMap<>(all);
 			finished.keySet().removeAll(heldUp);
 			turns.clear();
+			below.clear();
 		}
 		lowest = finished.keySet().stream().filter(isThere.negate()).mapToInt(Pos::y).min().orElse(Integer.MAX_VALUE);
 		places.clear();
 		parted.clear();
+		partedBy.clear();
+		Set<Pos> now = look.region().ticks().keySet();
+		if (!now.equals(from)) from = now;
 		worlds.clear();
 		return this;
 	}
@@ -86,13 +96,20 @@ final class Turns {
 	Set<Pos> places(int layer) {
 		Set<Pos> known = places.get(layer);
 		if (known != null) return known;
-		Set<Pos> from = layer <= lowest ? look.region().ticks().keySet() : places(layer - 1);
-		known = goingOn(layer, from);
-		places.put(layer, known);
-		return known;
+		Set<Pos> from = layer <= lowest ? this.from : places(layer - 1);
+		Turn turn = turn(layer);
+		// To compare two large sets takes as long as to look, so this is only for the very same one, as the layer below answers it again and again.
+		if (turn.from != from) {
+			Set<Pos> now = look.goingOn(world(layer), below(layer).keySet(), from, turn.areas);
+			if (!now.equals(turn.places)) turn.places = now;
+			turn.from = from;
+		}
+		places.put(layer, turn.places);
+		return turn.places;
 	}
 
-	private Set<Pos> goingOn(int layer, Set<Pos> from) {
+	/** What is known of a layer, as far as it still holds. */
+	private Turn turn(int layer) {
 		Set<Pos> above = finished.keySet().stream().filter(place -> place.y() >= layer && isThere.test(place)).collect(Collectors.toSet());
 		Turn turn = turns.computeIfAbsent(layer, _ -> new Turn());
 		if (!turn.above.equals(above)) {
@@ -101,12 +118,7 @@ final class Turns {
 			turn.above = above;
 			turn.from = null;
 		}
-		// To compare two large sets takes as long as to look, so this is only for the very same one, as the layer below answers it again and again.
-		if (turn.from != from) {
-			turn.places = look.goingOn(below(layer), from, turn.areas);
-			turn.from = from;
-		}
-		return turn.places;
+		return turn;
 	}
 
 	/**
@@ -116,16 +128,17 @@ final class Turns {
 	 */
 	Set<Pos> places(int layer, int first, Region after) {
 		if (layer < first) return after.ticks().keySet();
-		Map<Integer, Set<Pos>> each = parted.computeIfAbsent(new Parted(after.ticks().keySet(), Math.max(first, lowest)), _ -> new HashMap<>());
+		Map<Integer, Set<Pos>> each = parted.computeIfAbsent(after, _ -> partedBy.computeIfAbsent(after.ticks().keySet(), _ -> new HashMap<>()))
+			.computeIfAbsent(Math.max(first, lowest), _ -> new HashMap<>());
 		Set<Pos> known = each.get(layer);
 		if (known == null) {
-			known = goingOn(layer, layer <= Math.max(first, lowest) ? after.ticks().keySet() : places(layer - 1, first, after));
+			known = look.goingOn(world(layer), below(layer).keySet(), layer <= Math.max(first, lowest) ? after.ticks().keySet() : places(layer - 1, first, after), turn(layer).areas);
 			each.put(layer, known);
 		}
 		return known;
 	}
 
 	private Map<Pos, Cell> below(int layer) {
-		return finished.entrySet().stream().filter(block -> block.getKey().y() < layer).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+		return below.computeIfAbsent(layer, _ -> finished.entrySet().stream().filter(block -> block.getKey().y() < layer).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)));
 	}
 }

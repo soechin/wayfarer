@@ -32,11 +32,10 @@ final class WayBack {
 	 * What a block does.
 	 *
 	 * @param world with that block
-	 * @param parts whether it parts places between which the player gets in both ways
 	 * @param cut   around places from which they do not get back then
 	 * @param open  around places from which they do
 	 */
-	private record After(Grid world, boolean parts, List<Region> cut, List<Region> open) {
+	private record After(Grid world, List<Region> cut, List<Region> open) {
 	}
 
 	private final Grid world;
@@ -46,6 +45,8 @@ final class WayBack {
 	private final List<Start> starts = new ArrayList<>();
 	/** For each block that was looked at. */
 	private final Map<Pos, After> after = new HashMap<>();
+	/** Whether each of them parts places between which the player gets in both ways. */
+	private final Map<Pos, Boolean> parts = new HashMap<>();
 
 	/**
 	 * @param world   the one in which the player walks back
@@ -64,11 +65,10 @@ final class WayBack {
 		if (from.equals(to)) return false;
 		Set<Pos> room = starts.stream().filter(start -> start.around().has(from)).findFirst().orElseGet(() -> start(from)).room();
 		if (room == null) return true;
-		Set<Pos> taken = plot.cells(block).keySet();
-		After then = after.computeIfAbsent(block, _ -> new After(world.with(plot.cells(block)), WaysOut.parts(world, plot.cells(block), reached),
-			new ArrayList<>(), new ArrayList<>()));
-		if (!then.parts() && taken.stream().noneMatch(room::contains) || isAmong(then.open(), from)) return false;
+		After then = after.computeIfAbsent(block, _ -> new After(world.with(plot.cells(block)), new ArrayList<>(), new ArrayList<>()));
+		if (isAmong(then.open(), from)) return false;
 		if (isAmong(then.cut(), from)) return true;
+		if (plot.cells(block).keySet().stream().noneMatch(room::contains) && !parts.computeIfAbsent(block, _ -> WaysOut.parts(world, plot.cells(block), reached))) return false;
 		boolean isCut = !PathFinder.find(then.world(), from, Goal.at(to)).found();
 		// Whoever gets to a place from where the way is cut has none, either, and whoever gets there and back from where it is open has one.
 		if (isCut) then.cut().add(Region.around(then.world(), from, Look.AROUND));

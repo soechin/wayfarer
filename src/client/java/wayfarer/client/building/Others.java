@@ -115,7 +115,7 @@ final class Others {
 		Cut worst = Cut.NOTHING;
 		// Whoever is closed in gets at nothing any more that was to come later.
 		for (Pos place : closedIn ? every : places) {
-			if (place.equals(block) || !closes && place.distance(block) > near) continue;
+			if (place.equals(block) || !closes && (place.distance(block) > near || isAside(block, place))) continue;
 			// What cannot be placed yet can hang from others that never come, so nothing is left out because of it.
 			Cut cut = lacking.contains(place) && views.of(place) != null ? Cut.LACKING : Cut.SOME;
 			if (cut.compareTo(worst) <= 0) continue;
@@ -124,6 +124,11 @@ final class Others {
 			if (worst == Cut.LACKING || worst == Cut.SOME && lacking.isEmpty()) return worst;
 		}
 		return worst;
+	}
+
+	/** Whether that one is out of the way of a player who places the other one as things are now, so that this one is neither lost nor awkward because of it. */
+	private boolean isAside(Pos block, Pos place) {
+		return views.isAside(block, place, now.contains(place) ? look.level().keySet() : Set.of());
 	}
 
 	/**

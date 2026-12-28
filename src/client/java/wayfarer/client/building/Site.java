@@ -72,7 +72,10 @@ final class Site extends Plot {
 
 	private final Blueprint design;
 	private final Box box;
-	private final Map<WantedBlock, Kind> kinds = new HashMap<>();
+	/** What each block of the design is, by its place. */
+	private final Map<Pos, Kind> kinds = new HashMap<>();
+	/** The places that each of them takes. */
+	private final Map<Pos, List<Pos>> places = new HashMap<>();
 	private final Map<Pos, Around> around = new HashMap<>();
 	/** What of the design holds each block that holds only on certain others, as far as that was asked before. */
 	private final Map<Pos, List<Pos>> holders = new HashMap<>();
@@ -92,6 +95,11 @@ final class Site extends Plot {
 		box = design.box();
 		this.grid = grid;
 		this.seen = seen;
+		Map<WantedBlock, Kind> each = new HashMap<>();
+		design.blocks().forEach((place, wanted) -> {
+			kinds.put(place, each.computeIfAbsent(wanted, kind -> new Kind(player, kind)));
+			places.put(place, design.places(place));
+		});
 		placed = design.blocks().keySet().stream().collect(Collectors.toMap(BlockSurroundings::at, place -> kind(place).placed));
 		shell = design.blocks().keySet().stream().filter(place -> !isDoor(place) && !kind(place).furnishes).collect(Collectors.toSet());
 	}
@@ -103,7 +111,7 @@ final class Site extends Plot {
 
 	/** The places that have not got their block as far as is known, the lowest first. Those that were never seen count as such. */
 	List<Pos> left() {
-		return design.blocks().entrySet().stream().filter(place -> !kind(place.getValue()).isThere(lastSeen(place.getKey()))).map(Map.Entry::getKey).toList();
+		return design.blocks().keySet().stream().filter(place -> !kind(place).isThere(lastSeen(place))).toList();
 	}
 
 	/** What is there, or was there when the game last knew it. */
@@ -117,13 +125,9 @@ final class Site extends Plot {
 		return isLoaded(place) || seen.at(place, null) != null;
 	}
 
-	private Kind kind(WantedBlock wanted) {
-		return kinds.computeIfAbsent(wanted, kind -> new Kind(player, kind));
-	}
-
 	/** What the design wants there. */
 	Kind kind(Pos place) {
-		return kind(design.blocks().get(place));
+		return kinds.get(place);
 	}
 
 	boolean isLoaded(Pos place) {
@@ -154,7 +158,7 @@ final class Site extends Plot {
 
 	/** Whether the block that comes to {@code place} is one of the design, and no helper block. */
 	boolean isWanted(Pos place) {
-		return design.blocks().containsKey(place);
+		return kinds.containsKey(place);
 	}
 
 	@Override
@@ -169,7 +173,8 @@ final class Site extends Plot {
 
 	/** The places that the block at {@code place} takes. */
 	List<Pos> places(Pos place) {
-		return isWanted(place) ? design.places(place) : List.of(place);
+		List<Pos> taken = places.get(place);
+		return taken == null ? List.of(place) : taken;
 	}
 
 	/** What one sees of the block at {@code place} once it is there. A helper block fills its place. */

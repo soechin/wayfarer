@@ -17,6 +17,8 @@ import wayfarer.client.world.Sight;
 import wayfarer.core.building.Air;
 import wayfarer.core.building.Clicks;
 import wayfarer.core.building.Hold;
+import wayfarer.core.building.Nearby;
+import wayfarer.core.nav.Body;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Edge;
 import wayfarer.core.nav.Grid;
@@ -33,6 +35,7 @@ import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiPredicate;
@@ -116,6 +119,11 @@ final class Views {
 
 	/** How far in front of a side to look at, and to go on behind a helper block, in blocks. Any length does that is not lost by rounding. */
 	private static final double BEFORE = 0.001;
+	/**
+	 * Derived: how far above a place the eyes of who stands there can be at the most, in blocks: the body, up to a block of floor, and the block that they build up
+	 * under themselves.
+	 */
+	private static final double HIGHEST_EYES = Body.HEIGHT + 2;
 	/** To which sides of the middle to look as well, along each of the two axes of a side. */
 	private static final int[][] ASIDE = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}, {-1, -1}, {1, -1}, {-1, 1}, {1, 1}};
 	/** The ways in which they can lean out over an edge. */
@@ -138,12 +146,17 @@ final class Views {
 	private final Map<Pos, Optional<View>> walking = new HashMap<>();
 	private final Air air;
 	private final Map<Grid, Map<Pos, Integer>> heights = new IdentityHashMap<>();
+	/** For all places from which something was looked for, those of them that are near a block. */
+	private final Map<Collection<Pos>, Nearby> near = new IdentityHashMap<>();
 	private final Map<Pos, Grid> lastWorlds = new HashMap<>();
 	private final Map<Pos, Set<Pos>> rows = new HashMap<>();
 	/** Whether one of a row can still be placed in its turn when a block has come before it, and the player gets only to a region, or null for all. */
 	private final Map<Region, Map<Begun, Boolean>> begun = new IdentityHashMap<>();
 	private final Map<Pos, Map<Pos, Cell>> cells = new HashMap<>();
 	private final Map<Pos, List<AABB>> boxes = new HashMap<>();
+	private final Map<Pos, List<AABB>> taken = new HashMap<>();
+	/** For each place that was asked for, the room that is to stay free for it. */
+	private final Map<Pos, Optional<AABB>> rooms = new HashMap<>();
 	private final Map<Pos, Turning> turnings = new HashMap<>();
 
 	/**
@@ -306,8 +319,47 @@ final class Views {
 	 * @param level where they can walk
 	 */
 	boolean isHarder(Collection<Pos> level, Pos place, Pos block) {
-		View view = walking.computeIfAbsent(place, _ -> Optional.ofNullable(search(level, place, List.of(), When.NOW, 0, (_, _) -> true))).orElse(null);
+		View view = walking(level, place);
 		return view != null && isCut(view, block) && search(level, place, List.of(block), When.NOW, 0, (_, _) -> true) == null;
+	}
+
+	private View walking(Collection<Pos> level, Pos place) {
+		return walking.computeIfAbsent(place, _ -> {
+			View now = of(place);
+			return Optional.ofNullable(now != null && now.higher() == 0 && level.contains(now.feet()) ? now : search(level, place, List.of(), When.NOW, 0, (_, _) -> true));
+		}).orElse(null);
+	}
+
+	/**
+	 * Whether {@code block} is out of the way of a player who places the other one: that one gets its block after it just as before, and with no more trouble.
+	 * This is told at once, and holds for nearly all of the blocks around.
+	 *
+	 * @param level where they can walk, when it matters whether they get there without helper blocks
+	 */
+	boolean isAside(Pos block, Pos place, Collection<Pos> level) {
+		AABB room = rooms.computeIfAbsent(place, _ -> Optional.ofNullable(room(place, level))).orElse(null);
+		if (room == null) return true;
+		for (AABB taken : taken(block)) if (taken.intersects(room)) return false;
+		return true;
+	}
+
+	/** The room that is to stay free so that a place gets its block just as before: for one view of it, the first time that there is one. Null when there is none. */
+	private AABB room(Pos place, Collection<Pos> level) {
+		View now = of(place);
+		View walking = now == null || level.isEmpty() ? null : walking(level, place);
+		if (now != null) return walking == null ? room(now) : room(now).minmax(room(walking));
+		View view = Stream.of(When.LATER, When.SOON).map(when -> of(place, when)).filter(Objects::nonNull).findFirst().orElse(null);
+		if (view != null || !comesInTurn(place)) return view == null ? null : room(view);
+		// The others of its row come after the first one, so there has to be room for that one, too, when it needs any.
+		return Stream.concat(Stream.of(When.IN_TURN, When.LAST_IN_TURN).map(when -> of(place, when)).filter(Objects::nonNull).limit(1),
+			row(place).stream().map(first -> of(first, When.FIRST_IN_TURN)).filter(Objects::nonNull).limit(1)).map(Views::room).reduce(AABB::minmax).orElseThrow();
+	}
+
+	/** All the room in which something could be in the way of that view, and a little more, see {@link #isCut}. */
+	private static AABB room(View view) {
+		AABB body = new AABB(BlockSurroundings.at(view.feet())).expandTowards(0, view.higher() + 1, 0);
+		if (view.over() != null) body = body.expandTowards(view.over().x(), 0, view.over().z());
+		return body.minmax(new AABB(view.eye(), view.point())).inflate(BEFORE);
 	}
 
 	/** The same when it is the turn of its layer. */
@@ -376,6 +428,11 @@ final class Views {
 			&& taken.getKey().y() >= feet.y() && taken.getKey().y() <= feet.y() + higher + 1 && (higher > 0 || taken.getValue().kind() != Cell.Kind.OPEN));
 	}
 
+	/** The places that the block takes, and what one sees of it there, which can reach a little farther. */
+	private List<AABB> taken(Pos block) {
+		return taken.computeIfAbsent(block, _ -> Stream.concat(cells(block).keySet().stream().map(place -> new AABB(BlockSurroundings.at(place))), boxes(block).stream()).toList());
+	}
+
 	private List<AABB> boxes(Pos block) {
 		return boxes.computeIfAbsent(block, _ -> site.places(block).stream().map(taken -> {
 			BlockPos at = BlockSurroundings.at(taken);
@@ -436,36 +493,36 @@ final class Views {
 		Map<Pos, Cell> filled = cells(there);
 		Grid world = there.isEmpty() ? blocks : blocks.with(filled);
 		if (!air.leadsFrom(place)) return null;
-		for (Pos at : from) {
-			if (isFar(at, place)) continue;
+		List<Pos> around = near.computeIfAbsent(from, all -> new Nearby(all, range)).of(place);
+		for (Pos at : around) {
+			if (isFar(at, place, highest)) continue;
 			Pos feet = goneUp(at, filled);
 			if (!there.isEmpty() && !world.standable(feet)) continue;
 			double floor = world.floor(feet);
 			if (Double.isNaN(floor) || world.isDoorway(feet)) continue;
 			Vec3 low = eyes(feet, floor);
 			if (Clicks.isTooFar(place, low.x, low.y, low.z, highest, range)) continue;
-			int most = highest == 0 ? 0 : Math.min(highest, height(when == When.LAST_IN_TURN ? turns.world(layer(when, place)) : blocks, at));
-			for (int higher = 0; higher <= most && !isIn(feet, higher, filled); higher++) {
+			for (int higher = 0; higher <= highest && !isIn(feet, higher, filled); higher++) {
 				Vec3 eye = low.add(0, higher, 0);
 				Clicks.Eye eyes = new Clicks.Eye(eye.x, eye.y, eye.z, Reachable.OFF_EACH);
-				if (eyes.isAbove(place)) break;
+				// How high a pillar can be there takes longer to tell than all that is asked before.
+				if (eyes.isAbove(place) || higher > 0 && higher > height(when == When.LAST_IN_TURN ? turns.world(layer(when, place)) : blocks, at)) break;
 				View view = look(feet, higher, null, eye, eyes, place, sides, turn, between, when);
 				if (view != null && may.test(feet, higher)) return view;
 			}
 		}
 		// Nobody leans out to take something away.
 		if (sides.stream().allMatch(side -> side.block().equals(place))) return null;
-		for (Pos at : from) {
-			if (isFar(at, place)) continue;
+		for (Pos at : around) {
+			if (isFar(at, place, 0)) continue;
 			Pos feet = goneUp(at, filled);
 			// What is to come to the place is there already in the finished building, but nobody can lean out from on top of it.
 			if (!world.standable(feet) || world.isDoorway(feet) || Stream.of(feet.down(1), feet, feet.up(1)).anyMatch(place::equals)) continue;
 			for (Pos over : WAYS) {
-				if (!world.isEdge(feet, over)) continue;
 				Vec3 eye = eyes(feet, world.floor(feet)).add(new Vec3(over.x(), 0, over.z()).scale(0.5 + Edge.OUT));
 				if (Clicks.isTooFar(place, eye.x, eye.y, eye.z, 0, range)) continue;
 				Clicks.Eye eyes = new Clicks.Eye(eye.x, eye.y, eye.z, 0, world.floor(feet));
-				if (eyes.isAbove(place)) continue;
+				if (eyes.isAbove(place) || !world.isEdge(feet, over)) continue;
 				View view = look(feet, 0, over, eye, eyes, place, sides, turn, between, when);
 				if (view != null && may.test(feet, 0)) return view;
 			}
@@ -477,7 +534,9 @@ final class Views {
 		return when == When.FIRST_IN_TURN || when == When.IN_TURN || when == When.LAST_IN_TURN;
 	}
 
-	private boolean isFar(Pos feet, Pos place) {
+	/** Whether the hand does not get there from those feet, on so many helper blocks at the most, as far as that can be told without looking at the world. */
+	private boolean isFar(Pos feet, Pos place, int highest) {
+		if (place.y() - feet.y() - highest > range + HIGHEST_EYES || feet.y() - place.y() > range + 1) return true;
 		// Without a root, because this is asked for every place in a large building.
 		return Mth.square(feet.x() - place.x()) + Mth.square(feet.z() - place.z()) > Mth.square(range);
 	}

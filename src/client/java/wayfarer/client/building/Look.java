@@ -250,8 +250,13 @@ final class Look {
 
 	/** The way back from the building to {@code to}, which is where a pillar that is not there yet would lead to. */
 	WayBack wayBack(Pos to, Predicate<Pos> reached) {
+		return wayBack(blocks, to, reached);
+	}
+
+	/** The same in that world. It ends near the building, see {@link #near}, so that what is asked before there is a pillar and on top of it is answered alike. */
+	private WayBack wayBack(Grid world, Pos to, Predicate<Pos> reached) {
 		// A pillar can stand farther away, at the edge of a roof that is not part of the building.
-		return new WayBack(isNear(to) ? near(blocks) : blocks, to, plot, reached);
+		return new WayBack(isNear(to) ? near(world) : world, to, plot, reached);
 	}
 
 	/** Whether that is the place on top of the last pillar that the player has left, from which they only come down. */
@@ -268,7 +273,7 @@ final class Look {
 		if (helpers.hold(place)) pillars.add(helpers.pillar());
 		for (List<Pos> pillar : pillars.reversed()) {
 			Pos on = pillar.getLast().up(1);
-			all.put(on, new WayBack(without(Set.copyOf(gone)), on, plot, region()::has));
+			all.put(on, wayBack(without(Set.copyOf(gone)), on, region()::has));
 			if (after != null) feet.put(after, on);
 			after = pillar.getFirst();
 			gone.addAll(pillar);
@@ -296,28 +301,28 @@ final class Look {
 		Grid then = near(finished(finished)).andBack();
 		Pos outside = Stream.<Supplier<Region>>of(this::region, () -> Region.around(ground, base, AROUND)).flatMap(from -> from.get().ticks().keySet().stream())
 			.filter(place -> !plot.isWithin(place) && then.standable(place)).findFirst().orElse(null);
-		return goingOn(then, finished.keySet(), outside == null ? region().ticks().keySet() : List.of(outside), areas);
+		return onward(then, finished.keySet(), outside == null ? region().ticks().keySet() : List.of(outside), areas);
 	}
 
 	/**
 	 * The places at the building to which the player gets from any of these when a part of the work is done, and from which they get away again: nobody stays
 	 * under a roof that closes, for something that they could have placed before. Whoever is closed in already gets to what is there.
 	 *
-	 * @param done  what that part means for walking by then
+	 * @param then  the {@link #finished} world by then
+	 * @param done  where the blocks of that part are
 	 * @param from  where they can be while they do it; whoever builds up what they stand on goes up with it
 	 * @param areas those of that world, as far as they are known
 	 */
-	Set<Pos> goingOn(Map<Pos, Cell> done, Collection<Pos> from, Areas areas) {
-		return goingOn(near(finished(done)).andBack(), done.keySet(), from, areas);
+	Set<Pos> goingOn(Grid then, Collection<Pos> done, Collection<Pos> from, Areas areas) {
+		return onward(near(then).andBack(), done, from, areas);
 	}
 
 	/**
 	 * @param then   a world that ends near the building, so that there is no need to end the search anywhere else
 	 * @param blocks what of the building is there by then
 	 */
-	private Set<Pos> goingOn(Grid then, Collection<Pos> blocks, Collection<Pos> from, Areas areas) {
-		List<Pos> on = from.stream().map(place -> onTop(then, place, plot.box().y2() + 1)).filter(then::standable).toList();
-		return areas.from(on, at -> isOutside(then, at), place -> Region.around(then, place, Integer.MAX_VALUE).ticks().keySet(), reached -> {
+	private Set<Pos> onward(Grid then, Collection<Pos> blocks, Collection<Pos> from, Areas areas) {
+		return areas.from(then, from, place -> isNear(place) ? onTop(then, place, plot.box().y2() + 1) : place, at -> isOutside(then, at), reached -> {
 			Set<Pos> floors = new LinkedHashSet<>(floors());
 			blocks.forEach(block -> floors.addAll(List.of(block, block.up(1))));
 			reached.addAll(WaysUp.onTop(then, floors, reached, helpers.wayUp()));
@@ -354,7 +359,7 @@ final class Look {
 	 * such as along a cliff, there is none for the building.
 	 */
 	private Grid near(Grid world) {
-		return near.computeIfAbsent(world, _ -> world.with((x, y, z) -> isNear(new Pos(x, y, z)) ? world.cell(x, y, z) : Cell.AVOID).remembered());
+		return near.computeIfAbsent(world, _ -> world.within(new Pos(around.x1(), around.y1(), around.z1()), new Pos(around.x2(), around.y2(), around.z2())).remembered());
 	}
 
 	private boolean isNear(Pos place) {
