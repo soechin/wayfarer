@@ -331,11 +331,16 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 		finishOnARock(ctx, server, mcp, "after a pause on a rock");
 	}
 
-	/** They want to do something else first. Whoever took the pillar away from beside it would be left up there. */
+	/** They want to do something else first. Whoever took the pillar away from beside it would be left up there, or in creative mode get at its lowest blocks only. */
 	private static void comesDownWithTearDown(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		comesDown(ctx, mcp, pauseOnARock(ctx, server, mcp), "after a pause");
-		digAsUsual(ctx, server);
-		mcp.call(ctx, "build", flag("forget"));
+		for (GameType mode : List.of(GameType.SURVIVAL, GameType.CREATIVE)) {
+			String pillar = pauseOnARock(ctx, server, mcp);
+			gameMode(ctx, server, mode);
+			comesDown(ctx, mcp, pillar, "after a pause in " + mode + " mode");
+			gameMode(ctx, server, GameType.SURVIVAL);
+			digAsUsual(ctx, server);
+			mcp.call(ctx, "build", flag("forget"));
+		}
 	}
 
 	private static void comesDown(ClientGameTestContext ctx, McpTestClient mcp, String pillar, String when) {

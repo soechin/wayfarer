@@ -312,7 +312,7 @@ On the same floor.
 - Leaving the world while the player stands on a helper block: `ERR NOT_IN_WORLD` with what was built so far, and the game goes on.
 - Pressing B while the player is on a rock 5 high, onto which they have got over a pillar: the next call finishes the floor on it, brings them down over the pillar unhurt, and no helper block is left.
 - The same when there is a ledge meanwhile from which one jumps down, but not up again.
-- The same, but with `tear_down` for the pillar instead, called while the player stands beside it on the rock: they come down over it unhurt, and the building stays remembered.
+- The same, but with `tear_down` for the pillar instead, called while the player stands beside it on the rock, in survival and in creative mode: they come down over it unhurt, and the building stays remembered.
 - Two floors of 19 by 19 on a rock 5 high, which take longer than one call: when the time is up, the player stays up there, the pillar stays, and the reply tells both next steps. `tear_down` with that line brings them down unhurt, and the next call finishes the floors and leaves no helper block.
 - The same by hand in creative mode on a rock 9 high, where no fall hurts: no block of the pillar is left up in the air.
 - By hand in creative mode, pressing B on the way up a pillar for two stairs beside the top of a post 19 high: the next call goes on up from there, and does not come down first.
