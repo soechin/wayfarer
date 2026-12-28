@@ -1,4 +1,4 @@
-"""Keep the class buildings and residences of the academy free of copied rooms."""
+"""Keep the class buildings, the residences and the main building of the academy free of copied rooms."""
 
 from collections import Counter
 from importlib import import_module
@@ -12,16 +12,26 @@ HOMEROOMS = import_module("projects.sakuragi-academy.homerooms").HOMEROOMS
 Part = import_module("projects.sakuragi-academy.model").Part
 furnish = import_module("projects.sakuragi-academy.rooms").furnish
 PLANS = import_module("projects.sakuragi-academy.wings").PLANS
+MAIN = import_module("projects.sakuragi-academy.honkan").PLANS
 
 
 class RoomsTest(TestCase):
     def test_rooms_are_not_copies(self):
         sides = [side for floors in PLANS.values() for floor in floors for side in floor]
         kinds = Counter(kind for side in sides for kind in side)
+        kinds.update(kind for floor in MAIN for side in floor for kind, _ in side)
         self.assertEqual(set(kinds.values()), {1})
         self.assertLessEqual(HOMEROOMS.keys() | BEDROOMS.keys(), kinds.keys())
         for side in sides:
             self.assertLessEqual(len(HOMEROOMS.keys() & set(side)), 1, side)
+
+    def test_sides_of_the_main_building_are_full(self):
+        for n, floor in enumerate(MAIN):
+            for i, side in enumerate(floor):
+                # A balcony belongs to a hall that fills the same side one floor below.
+                rooms = side or MAIN[n - 1][i][:1]
+                self.assertEqual(sum(bays for _, bays in rooms), 4, (n, i))
+                self.assertTrue(side or n, (n, i))
 
     def assert_different(self, kinds):
         layouts = {}
@@ -38,6 +48,9 @@ class RoomsTest(TestCase):
 
     def test_bedrooms_differ_in_their_furniture(self):
         self.assert_different(BEDROOMS)
+
+    def test_rooms_of_the_main_building_differ_in_their_furniture(self):
+        self.assert_different([kind for floor in MAIN for side in floor for kind, _ in side])
 
     def test_beds_are_free_above(self):
         for kind in BEDROOMS:

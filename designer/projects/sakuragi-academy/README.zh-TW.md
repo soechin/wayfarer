@@ -4,6 +4,8 @@
 
 五棟教室大樓和四棟宿舍每層有哪些房間寫在 `wings.py` 的 `PLANS`，樓層數要和 `campus.json` 一致。同一種房間只出現一次，普通教室（`homerooms.py`）共 12 間，從四月到隔年三月各是一個月份，彼此不相鄰。其他房間在 `daily.py`、`workshops.py` 和 `festival.py`，教室大樓的外牆與屋頂在 `facades.py`。
 
+本館的 `PLANS` 在 `honkan.py`，每間房間寫明寬幾個開間，每側共四個開間。空的一側是樓下大廳的看台。房間在 `offices.py`、`museums.py` 和 `salons.py`，中央大廳與鐘樓各層在 `lobby.py`。
+
 四棟宿舍共有 23 間寢室（`bedrooms.py`）和 17 間公共房間（`commons.py`），每間都不同。外牆、陽台與屋頂在 `residences.py`。
 
 ## 施工說明
@@ -15,7 +17,7 @@
 | `front-gate.txt` | 南校門：校園南邊正中央的大門，正面有櫻花校徽。 |
 | `sakura-avenue.txt` | 櫻花大道：從南校門往北到噴泉廣場的步道，兩旁有櫻花樹、路燈和長椅。 |
 | `fountain-plaza.txt` | 噴泉廣場：紅磚本館南邊的圓形廣場，中央是噴泉。蓋完後，要在檔案座標 250,5,321 放一格水源。 |
-| `honkan-and-clock.txt` | 紅磚本館與鐘樓：五層樓的主校舍，中間有鐘樓，鐘樓最上層可以看風景，南北兩側都有門。 |
+| `honkan-and-clock.txt` | 紅磚本館與鐘樓：五層樓的主校舍，32 間房間都不同。恐龍化石館、飛機館和大舞廳各有兩層樓高，樓上的門通往看台。每層的中央大廳也各有布置，鐘樓往上依序是入口、齒輪層、鐘室和觀景層。南北兩側都有門。 |
 | `blossom-quadrangle.txt` | 櫻花中庭：紅磚本館北邊的中庭，有圓形鋪面、四座涼亭和櫻花樹。 |
 | `junior-a.txt` | 國中部 A 棟：三層樓，主題是國中生的一天。有鞋櫃大廳、三間布置不同的普通教室、福利社、教材室、遊戲室、自習室和唱片室，屋頂是球場，南北兩側都有門。二樓有連通橋接國中部 B 棟和理科教學樓。 |
 | `junior-b.txt` | 國中部 B 棟：三層樓，主題是動手做。有三間布置不同的普通教室、木工坊、修理間、模型室、午餐廚房、標本室，以及玻璃屋頂下的植物栽培室，南北兩側都有門。二樓有連通橋接國中部 A 棟和社團大樓。 |
@@ -127,7 +129,6 @@
 | `ground layout` | 地面配置 |
 | `sheet footer` | 平面顯示指定高度內最上層的方塊。剖面顯示單格切片。全圖使用校園相對座標，方塊以占格表示。 |
 | `bridge footer` | 灰色底圖為相鄰校舍的二樓。橋面與橋身的銜接位置以實際方塊繪製。 |
-| `room.administration` | 行政室 |
 | `room.april` | 國一甲・入學 |
 | `room.may` | 國一乙・分組 |
 | `room.june` | 國二甲・梅雨 |
@@ -210,18 +211,39 @@
 | `room.exam` | 考前衝刺房 |
 | `room.messy` | 沒整理的房間 |
 | `room.attic` | 閣樓房 |
+| `room.lost` | 失物招領處 |
+| `room.parlour` | 貴賓室 |
+| `room.daycare` | 托兒室 |
+| `room.vault` | 檔案庫 |
+| `room.printing` | 印刷室 |
+| `room.fossils` | 恐龍化石館 |
+| `room.history` | 校史館 |
+| `room.railway` | 鐵道模型館 |
+| `room.flight` | 飛機館 |
+| `room.paintings` | 畫廊 |
+| `room.kites` | 風箏室 |
+| `room.oldtown` | 懷舊老街 |
+| `room.etiquette` | 禮法室 |
+| `room.puppets` | 人偶劇場 |
+| `room.ballroom` | 大舞廳 |
+| `room.planetarium` | 天象館 |
+| `room.organ` | 管風琴廳 |
+| `room.clockwork` | 時鐘工坊 |
+| `room.pigeons` | 鴿舍 |
+| `room.festival` | 祭典倉庫 |
+| `room.capsule` | 時光膠囊室 |
+| `room.hideout` | 秘密基地 |
+| `room.musicbox` | 音樂盒室 |
+| `room.radio` | 無線電室 |
+| `room.gears` | 齒輪層 |
+| `room.bells` | 鐘室 |
 | `room.faculty` | 教員室 |
 | `room.music` | 音樂教室 |
-| `room.reading` | 閱覽室 |
 | `room.conference` | 會議室 |
-| `room.archive` | 檔案室 |
 | `room.lab` | 實驗室 |
 | `room.debate` | 辯論社 |
 | `room.theatre` | 戲劇教室 |
-| `room.office` | 辦公室 |
-| `room.lockers` | 鞋櫃室 |
-| `room.languages` | 語言教室 |
-| `room.alumni` | 校友室 |
+| `room.languages` | 外語教室 |
 | `room.atelier` | 美術教室 |
 | `room.broadcast` | 廣播室 |
 | `room.photo` | 攝影社 |
@@ -234,8 +256,7 @@
 | `room.admissions` | 招生處 |
 | `room.infirmary` | 保健室 |
 | `room.counselling` | 輔導室 |
-| `room.lounge` | 休息室 |
-| `room.rest` | 休養室 |
+| `room.rest` | 教師休息室 |
 | `room.principal` | 校長室 |
 | `room.manga` | 漫畫社 |
 | `room.cookery` | 烹飪教室 |
@@ -251,4 +272,4 @@
 | `room.guard desk` | 值班室 |
 | `room.reading room` | 閱覽區 |
 | `room.honkan hall` | 中央大廳 |
-| `room.tower gallery` | 鐘樓迴廊 |
+| `room.tower gallery` | 鐘樓入口 |

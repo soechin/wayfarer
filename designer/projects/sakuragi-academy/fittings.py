@@ -1,12 +1,29 @@
 """Furniture placed in room coordinates, shared by every kind of room."""
 
-from components.blocks import DIR, LIGHT, between, facing
+from components.blocks import DIR, LIGHT, PITCH, between, facing
 
-from .model import WOOD, P
+from .model import TRIM, WOOD, P
 
 AWAY = {"north": "south", "south": "north", "east": "west", "west": "east"}
 # No leaves of the game are red, so wool stands for the foliage of a maple.
 MAPLE = ("orange_wool", "red_wool", "yellow_wool", "orange_wool")
+# The letters of a picture.
+WOOLS = {
+    "w": "white_wool",
+    "a": "gray_wool",
+    "k": "black_wool",
+    "r": "red_wool",
+    "n": "brown_wool",
+    "o": "orange_wool",
+    "y": "yellow_wool",
+    "l": "lime_wool",
+    "g": "green_wool",
+    "s": "light_blue_wool",
+    "b": "blue_wool",
+    "v": "purple_wool",
+    "m": "magenta_wool",
+    "p": "pink_wool",
+}
 
 
 def crown(radius, layers):
@@ -102,6 +119,29 @@ class Room:
         """Open a way through furniture."""
         k, K = sorted((self.z + self.sign * v, self.z + self.sign * V))
         self.a.clear(self.x + u, self.y + 1, k, self.x + U, self.y + high, K)
+
+    def picture(self, u, v, top, rows, across="u", colors=WOOLS):
+        """One letter for each block, from the top row down. A dot leaves the place empty."""
+        for down, row in enumerate(rows):
+            for i, letter in enumerate(row):
+                if letter != ".":
+                    place = (u + i, v) if across == "u" else (u, v + i)
+                    self.item(*place, colors[letter], top - down)
+
+    def gallery(self, right, rail):
+        """Open the ceiling. A balcony stays in front of the doors of the next storey."""
+        k, K = sorted((self.z, self.z + self.sign * 10))
+        self.a.clear(self.x, self.y + PITCH, k, self.x + right, self.y + PITCH, K)
+        self.line(0, 11, right, 11, TRIM, PITCH, PITCH)
+        self.line(0, 11, right, 11, rail, PITCH + 1, PITCH + 1)
+
+    def chandelier(self, u, v, h, chain):
+        """Four lamps on golden arms below a chain that ends at this height."""
+        self.line(u - 2, v, u + 2, v, "gold_block", h, h)
+        self.line(u, v - 2, u, v + 2, "gold_block", h, h)
+        self.items([(u - 2, v), (u + 2, v), (u, v - 2), (u, v + 2), (u, v)], LIGHT, h - 1)
+        if chain > h:
+            self.line(u, v, u, v, "iron_bars", h + 1, chain)
 
     def mark(self, label, u, v):
         """Name the room on the drawings and demand a way to this place."""

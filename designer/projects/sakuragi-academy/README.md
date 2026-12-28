@@ -4,6 +4,8 @@ Generate the `sakuragi-academy` project with Designer. Edit `campus.json` for la
 
 `PLANS` in `wings.py` lists the rooms on each floor of the five class buildings and the four residences. Its floors match those in `campus.json`. Every kind of room appears once. The twelve homerooms in `homerooms.py` stand for the months from April to March, and no two of them are neighbours. The other rooms are in `daily.py`, `workshops.py` and `festival.py`, the walls and roofs of the class buildings in `facades.py`.
 
+`PLANS` in `honkan.py` lists the rooms of the main building with their width in bays. Each side has four bays, and an empty side is the balcony of the hall below. The rooms are in `offices.py`, `museums.py` and `salons.py`, the halls between the stairs and the landings of the tower in `lobby.py`.
+
 The residences have 23 bedrooms in `bedrooms.py` and 17 shared rooms in `commons.py`, all of them different. Their walls, balconies and roofs are in `residences.py`.
 
 ## Construction notes
@@ -15,7 +17,7 @@ The [Traditional Chinese table](README.zh-TW.md) supplies the original comments 
 | `front-gate.txt` | South gate. The main gate stands at the centre of the southern boundary, with a cherry blossom crest. |
 | `sakura-avenue.txt` | Cherry avenue. The walk north from the south gate to the fountain is lined with cherry trees, lamps and benches. |
 | `fountain-plaza.txt` | Fountain plaza. Place water at 250,5,321 in the fountain on the circular plaza south of the brick hall. |
-| `honkan-and-clock.txt` | Brick hall and clock tower. Five storeys with north and south entrances and a lookout at the top of the central tower. |
+| `honkan-and-clock.txt` | Brick hall and clock tower. Five storeys with 32 rooms that all differ. The fossils, the aircraft and the ballroom each have a hall two storeys high, with a balcony behind the upper doors. The hall between the stairs changes from floor to floor. The tower leads past its entrance, the gears and the bells to a lookout. North and south entrances. |
 | `blossom-quadrangle.txt` | Blossom courtyard. Circular paving, four pergolas and cherry trees north of the brick hall. |
 | `junior-a.txt` | Junior A. A pupil's day on three floors. Shoe racks, three homerooms that all differ, a shop, teaching materials, games, study booths and records. A ball court on the roof, north and south doors and second-floor bridges to Junior B and Science. |
 | `junior-b.txt` | Junior B. Three floors for making things. Three homerooms that all differ, a woodshop, repairs, models, the lunch kitchen, specimens and a nursery under a glass roof. North and south doors and second-floor bridges to Junior A and Clubs. |

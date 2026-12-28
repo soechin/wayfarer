@@ -3,16 +3,45 @@
 from components.blocks import LIGHT, PITCH, stairs
 from components.roofs import hips
 
+from .lobby import CENTRES, DIAMONDS, LANDINGS, corridor
 from .model import CFG, ROOF, TRIM, WOOD, P, Part
 from .rooms import furnish
 
-PROGRAM = [
-    ["admissions", "infirmary", "lockers", "administration", "office", "lockers", "counselling", "lounge"],
-    ["faculty", "languages", "conference", "reading", "faculty", "faculty", "rest", "archive"],
-    ["council", "debate", "alumni", "principal", "conference", "archive", "office", "faculty"],
-    ["literature", "archive", "reading", "languages", "music", "atelier", "tea", "chess"],
-    ["broadcast", "photo", "alumni", "conference", "reading", "debate", "theatre", "music"],
+# Rooms of each floor in the north-west, the south-west, the north-east and the south-east, with their
+# width in bays. An empty side is the balcony of the hall below.
+PLANS = [
+    (
+        [("admissions", 2), ("infirmary", 2)],
+        [("fossils", 4)],
+        [("history", 3), ("lost", 1)],
+        [("parlour", 2), ("counselling", 1), ("daycare", 1)],
+    ),
+    (
+        [("faculty", 4)],
+        [],
+        [("conference", 2), ("principal", 2)],
+        [("vault", 1), ("printing", 1), ("rest", 2)],
+    ),
+    (
+        [("languages", 3), ("radio", 1)],
+        [("railway", 4)],
+        [("flight", 4)],
+        [("etiquette", 2), ("puppets", 2)],
+    ),
+    (
+        [("kites", 1), ("paintings", 3)],
+        [("oldtown", 4)],
+        [],
+        [("ballroom", 4)],
+    ),
+    (
+        [("planetarium", 2), ("clockwork", 1), ("pigeons", 1)],
+        [("festival", 2), ("capsule", 1), ("hideout", 1)],
+        [("musicbox", 1), ("organ", 3)],
+        [],
+    ),
 ]
+BAY = 15
 
 
 def clock(a, x, z, base):
@@ -52,10 +81,8 @@ def belfry(a, x, z, base, flights):
             a.flight(x - 1, y, z + 3, material="dark_oak")
             for u in (x - 2, x + 2):
                 a.tile(u, z - 2, u, z + 3, "dark_oak_fence", y + 7)
-        for k in (z - 7, z + 7):
-            for u in (x - 8, x + 4):
-                a.tile(u, k, u + 4, k, stairs("dark_oak", "south" if k > z else "north"), y + 1)
-        a.marker("observatory" if y == top else "tower gallery", x, y, z + 6)
+    for n, furnishing in zip(range(flights + 1), LANDINGS, strict=True):
+        furnishing(a, x, z, base + n * PITCH)
     a.ring(x - 10, z - 10, x + 10, z + 10, P["main"], top + 7, 6)
     for i in (-10, 10):
         for j in (-10, 10):
@@ -66,6 +93,45 @@ def belfry(a, x, z, base, flights):
     hips(a, x - 11, z - 11, x + 11, z + 11, cap + 1, 3, ROOF)
     a.put(x, cap + 3, z, "gold_block")
     a.cover(x - 10, z - 10, x + 10, z + 10, cap)
+
+
+def wing_side(a, u, y, z, rooms, reverse, n):
+    """The rooms on one side of a corridor, with their windows and the wall between them and the corridor."""
+    front, wall, start, near = (z + 40, z + 24, z + 39, z + 23) if reverse else (z, z + 16, z + 1, z + 17)
+    k, K = sorted((front, wall))
+    a.box(u, y + 1, wall, u + 4 * BAY, y + 5, wall, "birch_planks")
+    a.box(u + 4 * BAY, y + 1, k, u + 4 * BAY, y + 5, K, P["main"])
+    outside = front + (1 if reverse else -1)
+    for j in range(5):
+        a.box(u + j * BAY, y + 1, outside, u + j * BAY, y + 5, outside, TRIM)
+    for j in range(4):
+        edge = u + j * BAY
+        for i in (3, 7, 11):
+            a.box(edge + i - 1, y + 2, front, edge + i + 1, y + 4, front, "glass")
+            a.put(edge + i, y + 5, front, TRIM)
+            a.tile(edge + i - 1, front, edge + i + 1, front, TRIM, y + 1)
+        a.box(edge + 5, y + 3, wall, edge + 10, y + 4, wall, "glass")
+        corridor(a, edge + 6, near, y, n + j + 2 * reverse, "north" if reverse else "south")
+    for kind, bays in rooms or [(None, 4)]:
+        width = bays * BAY
+        middle = (width // 2 + 1, width // 2 + 2) if bays > 2 else ()
+        for dx in (3, *middle, width - 4):
+            a.door(u + dx, y, wall, "south" if reverse else "north")
+        a.box(u, y + 1, k, u, y + 5, K, P["main"])
+        if kind:
+            furnish(a, u + 1, y, start, kind, "red", reverse)
+        u += width
+
+
+def outdoor_lamps(a, left, z, right, top):
+    """Lamps in the ledges, the roofs and the closed clockwork, so that no monster comes by night."""
+    for (u, y, k), block in list(a.blocks.items()):
+        if block not in (ROOF, TRIM) or (u, y + 1, k) in a.blocks or (u, y + 2, k) in a.blocks:
+            continue
+        across, along = u % 8 == 2, k % 8 == 4
+        ledge = u in (left - 1, right + 1) and along or k in (z - 1, z + 41) and across
+        if 0 < y <= top and ledge or y > top and across and along:
+            a.put(u, y, k, LIGHT)
 
 
 def main_hall():
@@ -86,9 +152,8 @@ def main_hall():
             for v in range(-5, 6):
                 radius = abs(u) + abs(v)
                 if radius <= 5:
-                    a.put(
-                        x + u, y, z + 20 + v, {0: "gold_block", 3: "pink_terracotta", 5: brick}.get(radius, TRIM)
-                    )
+                    colors = {0: "gold_block", 3: DIAMONDS[y // PITCH % len(DIAMONDS)], 5: brick}
+                    a.put(x + u, y, z + 20 + v, colors.get(radius, TRIM))
         if y:
             a.lights(left + 3, z + 3, right - 3, z + 37, y, 5)
         a.ring(left - 1, z - 1, right + 1, z + 41, TRIM, y)
@@ -99,38 +164,17 @@ def main_hall():
         for u in (left, right):
             for k in range(z + 5, z + 40, 6):
                 a.box(u, y + 2, k - 1, u, y + 4, k + 1, "glass")
-        for side in (-1, 1):
-            edge = x - 75 if side < 0 else x + 15
-            for v in (z + 16, z + 24):
-                a.box(edge, y + 1, v, edge + 60, y + 5, v, "birch_planks")
-            for u in range(edge, edge + 61, 15):
-                for k in (z, z + 24):
-                    if left < u < right:
-                        a.box(u, y + 1, k, u, y + 5, k + 16, brick)
-                for k in (z - 1, z + 41):
-                    a.box(u, y + 1, k, u, y + 5, k, TRIM)
-            for j in range(4):
-                u = edge + j * 15
-                for rev in (False, True):
-                    k = z + 40 if rev else z
-                    for i in (3, 7, 11):
-                        a.box(u + i - 1, y + 2, k, u + i + 1, y + 4, k, "glass")
-                        a.put(u + i, y + 5, k, TRIM)
-                        a.tile(u + i - 1, k, u + i + 1, k, TRIM, y + 1)
-                    wall = z + 24 if rev else z + 16
-                    a.box(u + 5, y + 3, wall, u + 10, y + 4, wall, "glass")
-                    for dx in (3, 11):
-                        a.door(u + dx, y, wall, "south" if rev else "north")
-                    idx = j + (4 if side == 1 else 0)
-                    kind = PROGRAM[n % len(PROGRAM)][(idx + (3 if rev else 0)) % 8]
-                    furnish(a, u + 1, y, z + (39 if rev else 1), kind, "red", rev)
+        for i, rooms in enumerate(PLANS[n]):
+            wing_side(a, left if i < 2 else x + 15, y, z, rooms, bool(i % 2), n)
+        for end in (-1, 1):
             # Open at both ends. Keep the east-west route in front of the stairs.
-            u = x + side * 8
+            u = x + end * 8
             a.flight(u - 1, y, z + 20, material="quartz")
             for i in (u - 2, u + 2):
                 a.tile(i, z + 15, i, z + 20, "dark_oak_fence", y + 7)
             for k in (z + 6, z + 33):
                 a.tile(u - 2, k, u + 2, k, stairs("dark_oak", "north" if k < z + 20 else "south"), y + 1)
+        CENTRES[n](a, x, z, y)
         for k in (z, z + 40):
             for u in range(x - 12, x + 13, 4):
                 a.box(u - 1, y + 1, k, u + 1, y + 4, k, "light_blue_stained_glass")
@@ -155,6 +199,7 @@ def main_hall():
             for edge in (-w, w):
                 a.tile(x + edge, min(k, v), x + edge, max(k, v), ROOF, 13 + j)
         a.put(x, 15, v, "gold_block")
+        a.put(x, 12, v + side, LIGHT)
     # Low hipped wings and two raised end pavilions.
     for u in (left - 1, x + 13):
         hips(a, u, z - 1, u + 63, z + 41, top + 1, 5, ROOF)
@@ -164,4 +209,5 @@ def main_hall():
     a.clear(x - 12, top + 1, z + 11, x + 12, top + 1, z + 31)
     belfry(a, x, z + 20, top, spec["tower_flights"])
     a.cover(left, z, right, z + 40, top, top + 6)
+    outdoor_lamps(a, left, z, right, top)
     return a

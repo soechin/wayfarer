@@ -4233,7 +4233,9 @@ Run `python3 -B -m unittest discover -s designer/tests -t designer` from the che
 | `test_checkpoint_sequence` | Checks all three checkpoints for the tested layout, independent lamp support, two plates and a reserved door installed last |
 | `test_dry_watercourse` | Checks the manual water rows and the channel bed, drop clearance, banks and end wall, then rechecks walking with water blocking the channel |
 | `test_unseated_plate` | Rejects a stone pressure plate with side contact and no floor |
-| `test_rooms_are_not_copies` | Every kind of room appears once in the five class buildings and four residences, and no two homerooms share one side of a floor |
+| `test_rooms_are_not_copies` | Every kind of room appears once in the five class buildings, the four residences and the main building, and no two homerooms share one side of a floor |
 | `test_homerooms_differ_in_their_furniture` | Any two of the twelve homerooms differ in at least half of their blocks |
 | `test_bedrooms_differ_in_their_furniture` | Any two of the bedrooms in the residences differ in at least half of their blocks |
+| `test_rooms_of_the_main_building_differ_in_their_furniture` | Any two rooms of the main building differ in at least half of their blocks |
+| `test_sides_of_the_main_building_are_full` | The rooms on each side of a floor of the main building fill its four bays, and an empty side lies above a hall that fills them |
 | `test_beds_are_free_above` | Every bedroom has a bed, and nothing stands above either half of it |
