@@ -1,8 +1,8 @@
-"""Teaching bars, residence halls, roof terraces and covered skybridges."""
+"""Teaching bars, residence halls and covered skybridges."""
 
 from components.blocks import LIGHT, PITCH, between, facing, stairs
 
-from .facades import DEPTH, FACADES, WALLS, WIDTH, benches, parapet, stairhouse
+from .facades import DEPTH, FACADES, WALLS, WIDTH
 from .homerooms import HOMEROOMS
 from .model import CFG, TRIM, WOOD, P, Part
 from .residences import HOUSES, balconies
@@ -12,9 +12,9 @@ from .rooms import furnish
 # and none leaves the space to the hall below. No homeroom has another as its neighbour.
 PLANS = {
     "clubs": [
-        (["band", "photo"], ["literature", "manga"]),
-        (["chess", "tea"], ["debate", "broadcast"]),
-        (["theatre", "robotics"], ["council", "equipment"]),
+        (["band", "photo"], ["theatre"]),
+        (["tea", "chess"], []),
+        (["manga", "mystery"], ["council", "literature"]),
     ],
     "sciences": [
         (["helix"], ["elements"]),
@@ -92,27 +92,14 @@ SHOWCASES = {
         ("pink_wool", "yellow_wool", "white_wool", "light_blue_wool", "magenta_wool"),
         ("note_block", "jukebox", "lantern", "jukebox", "note_block"),
     ),
+    "club": (
+        ("gold_block", "bookshelf", "iron_block", "bookshelf", "gold_block"),
+        ("cake", "lantern", "cake", "lantern", "cake"),
+        ("smooth_quartz", "polished_deepslate", "smooth_quartz", "polished_deepslate", "smooth_quartz"),
+        ("cherry_leaves", "cauldron", "flowering_azalea_leaves", "cauldron", "cherry_leaves"),
+        ("target", "white_wool", "note_block", "white_wool", "target"),
+    ),
 }
-
-
-def terrace(a, x, z, y, color):
-    parapet(a, x, z, y)
-    stairhouse(a, x, z, y)
-    # Tank on a broad plinth, plant room with ventilation louvres.
-    a.tile(x + 22, z + 4, x + 30, z + 12, "stone_bricks", y + 1)
-    for i in (-3, 3):
-        for k in (-3, 3):
-            a.box(x + 26 + i, y + 2, z + 8 + k, x + 26 + i, y + 4, z + 8 + k, "iron_block")
-    for i in range(-4, 5):
-        for k in range(-4, 5):
-            if i * i + k * k <= 18:
-                a.box(x + 26 + i, y + 5, z + 8 + k, x + 26 + i, y + 9, z + 8 + k, "smooth_stone")
-                a.put(x + 26 + i, y + 7, z + 8 + k, color)
-                a.put(x + 26 + i, y + 10, z + 8 + k, TRIM)
-    for i in (-29, -23, -17):
-        a.box(x + i, y + 1, z + 5, x + i + 3, y + 2, z + 10, "smooth_stone")
-        a.tile(x + i + 1, z + 6, x + i + 2, z + 9, "polished_deepslate", y + 3)
-    benches(a, x, z, y, (-25, -13, 10, 22))
 
 
 def washroom(a, x, z, y):
@@ -179,7 +166,7 @@ def wing(key, x, z, levels, color, use):
             for i, kind in enumerate(rooms):
                 start = u + 14 * i
                 furnish(a, start + 1, y, z + 1, kind, color)
-                if kind in HOMEROOMS or use == "club":
+                if kind in HOMEROOMS:
                     a.tile(start + 5, z + 16, start + 9, z + 16, facing("barrel", "south"), y + 1)
             if use in SHOWCASES:
                 for i in (0, 1):
@@ -224,7 +211,7 @@ def wing(key, x, z, levels, color, use):
     if house:
         house.roof(a, x, z, top)
     else:
-        FACADES.get(key, terrace)(a, x, z, top, stripe)
+        FACADES[key](a, x, z, top, stripe)
     return a
 
 

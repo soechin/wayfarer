@@ -52,8 +52,8 @@ class RoomsTest(TestCase):
     def test_rooms_of_the_main_building_differ_in_their_furniture(self):
         self.assert_different([kind for floor in MAIN for side in floor for kind, _ in side])
 
-    def test_rooms_of_science_and_arts_differ_in_their_furniture(self):
-        floors = PLANS["sciences"] + PLANS["arts"]
+    def test_rooms_of_clubs_science_and_arts_differ_in_their_furniture(self):
+        floors = PLANS["clubs"] + PLANS["sciences"] + PLANS["arts"]
         self.assert_different([kind for floor in floors for side in floor for kind in side])
 
     def test_empty_sides_lie_above_a_hall(self):

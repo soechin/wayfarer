@@ -4241,8 +4241,8 @@ Run `python3 -B -m unittest discover -s designer/tests -t designer` from the che
 | `test_rooms_are_not_copies` | Every kind of room appears once in the main building, the class buildings, the clubs, science, arts and the residences, and no two homerooms share one side of a floor |
 | `test_homerooms_differ_in_their_furniture` | Any two of the twelve homerooms differ in at least half of their blocks |
 | `test_bedrooms_differ_in_their_furniture` | Any two of the bedrooms in the residences differ in at least half of their blocks |
+| `test_rooms_of_clubs_science_and_arts_differ_in_their_furniture` | Any two rooms of the clubs, science and arts buildings differ in at least half of their blocks |
 | `test_rooms_of_the_main_building_differ_in_their_furniture` | Any two rooms of the main building differ in at least half of their blocks |
-| `test_rooms_of_science_and_arts_differ_in_their_furniture` | Any two rooms of the science and arts buildings differ in at least half of their blocks |
 | `test_empty_sides_lie_above_a_hall` | An empty side of a floor in the teaching buildings lies above a single room that fills the same side |
 | `test_sides_of_the_main_building_are_full` | The rooms on each side of a floor of the main building fill its four bays, and an empty side lies above a hall that fills them |
 | `test_beds_are_free_above` | Every bedroom has a bed, and nothing stands above either half of it |

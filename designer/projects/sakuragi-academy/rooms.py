@@ -1,8 +1,7 @@
-"""Furniture of a room by its kind. The board is at the far wall."""
-
-from components.blocks import LIGHT, facing
+"""Furniture of a room by its kind."""
 
 from .bedrooms import BEDROOMS
+from .clubs import CLUBS
 from .commons import COMMONS
 from .daily import DAILY
 from .festival import FESTIVAL
@@ -15,98 +14,9 @@ from .salons import SALONS
 from .studios import STUDIOS
 from .workshops import WORKSHOPS
 
-UNIQUE = HOMEROOMS | DAILY | WORKSHOPS | FESTIVAL | BEDROOMS | COMMONS
-UNIQUE |= OFFICES | MUSEUMS | SALONS | LABORATORIES | STUDIOS
+KINDS = HOMEROOMS | DAILY | WORKSHOPS | FESTIVAL | BEDROOMS | COMMONS
+KINDS |= OFFICES | MUSEUMS | SALONS | LABORATORIES | STUDIOS | CLUBS
 
 
 def furnish(a, x, floor, z, kind, color, reverse=False):
-    r = Room(a, x, floor, z, color, reverse)
-    if kind in UNIQUE:
-        UNIQUE[kind](r)
-        return
-    line, item, bench, seat, books = r.line, r.item, r.bench, r.seat, r.books
-    front, back, sign, accent = r.front, r.back, r.sign, r.accent
-
-    def board():
-        line(2, 0, 10, 0, "dark_oak_planks", 2, 4)
-        line(3, 0, 9, 0, "green_concrete", 2, 4)
-        bench(5, 1, 3, "stripped_oak_wood")
-        item(10, 0, LIGHT, 4)
-
-    marble = "polished_diorite"
-    r.mark(kind, 6, 11)
-    if kind == "robotics":
-        board()
-        for u in (1, 8):
-            for v in (4, 8):
-                bench(u, v, 4, marble)
-                item(u, v, "cauldron")
-                item(u + 3, v, "crafting_table")
-                seat(u + 1, v + 1)
-                seat(u + 3, v + 1)
-        bench(4, 12, 5, facing("barrel", back))
-    elif kind in ("band", "theatre"):
-        # Grand piano with a stepped lid and a row of keys.
-        line(3, 0, 8, 2, "black_concrete")
-        line(3, 0, 5, 1, "black_concrete", 2, 2)
-        bench(3, 3, 6, "quartz_slab")
-        seat(5, 4)
-        for u in (0, 12):
-            line(u, 0, u, 1, "note_block", 1, 3)
-        for v in (6, 8, 10):
-            for u in (2, 4, 8, 10):
-                seat(u, v)
-    elif kind in ("photo", "manga"):
-        for u in (1, 5, 9):
-            for v in (2, 7):
-                bench(u, v, 3)
-                line(u, v, u + 2, v, "white_wool", 2, 3)
-                item(u + 1, v, accent, 3)
-                item(u + 2, v, "pink_wool", 2)
-                seat(u + 1, v + 2)
-        bench(4, 12, 5, facing("barrel", back))
-    elif kind == "broadcast":
-        board()
-        for v in (3, 6, 9):
-            for u in (1, 4, 8, 11):
-                item(u, v, marble)
-                item(u, v, "black_concrete", 2)
-                seat(u, v + 1)
-        line(0, 0, 0, 1, "polished_deepslate", 1, 4)
-    elif kind == "literature":
-        for u in (0, 3, 9, 12):
-            line(u, 1, u, 9, "bookshelf", 1, 3)
-        for v in (3, 7):
-            bench(5, v, 3)
-            seat(5, v + 1)
-            seat(7, v + 1)
-        books(4, 0, 5)
-    elif kind == "equipment":
-        for u in (0, 4, 8, 12):
-            for j in (1, 6):
-                line(u, j, u, j + 3, facing("barrel", "east" if u < 7 else "west"), 1, 2)
-        bench(5, 0, 3, accent)
-    elif kind in ("tea", "chess"):
-        for u in (1, 8):
-            for v in (3, 8):
-                bench(u, v, 4, "cherry_slab")
-                for i in (u + 1, u + 2):
-                    seat(i, v - 1, back)
-                    seat(i, v + 1)
-        books(4, 0, 5, 2)
-        for u in (0, 12):
-            item(u, 0, "stripped_cherry_wood")
-            item(u, 0, "flowering_azalea_leaves", 2)
-    elif kind in ("council", "debate"):
-        books(0, 0, 3)
-        books(10, 0, 3)
-        line(4, 4, 8, 8, "dark_oak_planks")
-        for j in (4, 6, 8):
-            seat(3, j, "west")
-            seat(9, j, "east")
-        seat(6, 3, back)
-        seat(6, 9)
-        line(5, 0, 7, 0, accent, 1, 4)
-        item(6, 0, "gold_block", 3)
-    else:
-        raise ValueError(kind)
+    KINDS[kind](Room(a, x, floor, z, color, reverse))

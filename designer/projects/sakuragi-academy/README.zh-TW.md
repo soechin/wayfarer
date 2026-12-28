@@ -2,7 +2,7 @@
 
 以 Designer 的 `sakuragi-academy` 專案生成。校舍配置與配色在 `campus.json`。移動校舍時，請同步調整連通橋、總圖標記與剖面範圍。
 
-教室大樓、社團大樓、科學館、藝術館和宿舍每層有哪些房間寫在 `wings.py` 的 `PLANS`，樓層數要和 `campus.json` 一致。同一種房間只出現一次，普通教室（`homerooms.py`）共 12 間，從四月到隔年三月各是一個月份，彼此不相鄰。教室大樓的其他房間在 `daily.py`、`workshops.py` 和 `festival.py`，科學館的在 `laboratories.py`，藝術館的在 `studios.py`，這幾棟的外牆與屋頂在 `facades.py`。空的一側是樓下大廳的上半部。
+教室大樓、社團大樓、科學館、藝術館和宿舍每層有哪些房間寫在 `wings.py` 的 `PLANS`，樓層數要和 `campus.json` 一致。同一種房間只出現一次，普通教室（`homerooms.py`）共 12 間，從四月到隔年三月各是一個月份，彼此不相鄰。教室大樓的其他房間在 `daily.py`、`workshops.py` 和 `festival.py`，科學館的在 `laboratories.py`，藝術館的在 `studios.py`，社團大樓的在 `clubs.py`，這幾棟的外牆與屋頂在 `facades.py`。空的一側是樓下大廳的上半部。
 
 本館的 `PLANS` 在 `honkan.py`，每間房間寫明寬幾個開間，每側共四個開間。空的一側是樓下大廳的看台。房間在 `offices.py`、`museums.py` 和 `salons.py`，中央大廳與鐘樓各層在 `lobby.py`。
 
@@ -21,7 +21,7 @@
 | `blossom-quadrangle.txt` | 櫻花中庭：紅磚本館北邊的中庭，有圓形鋪面、四座涼亭和櫻花樹。 |
 | `junior-a.txt` | 國中部 A 棟：三層樓，主題是國中生的一天。有鞋櫃大廳、三間布置不同的普通教室、福利社、教材室、遊戲室、自習室和唱片室，屋頂是球場，南北兩側都有門。二樓有連通橋接國中部 B 棟和理科教學樓。 |
 | `junior-b.txt` | 國中部 B 棟：三層樓，主題是動手做。有三間布置不同的普通教室、木工坊、修理間、模型室、午餐廚房、標本室，以及玻璃屋頂下的植物栽培室，南北兩側都有門。二樓有連通橋接國中部 A 棟和社團大樓。 |
-| `clubs.txt` | 社團大樓：三層樓，有輕音、攝影、文學、漫畫、棋藝、茶道等社團教室和學生會，南北兩側都有門。二樓有連通橋接國中部 B 棟。 |
+| `clubs.txt` | 社團大樓：三層樓的木造校舍，九間社團都不同。戲劇社的劇場有兩層樓高，樓上的門通往看台。其他有輕音、攝影、茶道、棋藝、漫畫、推理、文學社和學生會。外牆掛著八面社團旗，東面有戲劇面具。屋頂一邊是蓋著的大書，另一邊是走得進去的大茶壺。南北兩側都有門，二樓有連通橋接國中部 B 棟。 |
 | `senior-a.txt` | 高中部 A 棟：三層樓，主題是高中生活。有鞋櫃大廳、三間布置不同的普通教室、升學資料室、學生交誼廳、茶水間、校刊編輯室和舞蹈教室，兩端是斜屋頂，南北兩側都有門。二樓有連通橋接高中部 B 棟和藝術教學樓。 |
 | `senior-b.txt` | 高中部 B 棟：三層樓，主題是講堂。有兩層樓高的階梯教室、兩間布置不同的普通教室、小組討論室、地板是世界地圖的地理教室、模擬法庭和視聽室，西側是銅綠色的拱頂，南北兩側都有門。二樓有連通橋接高中部 A 棟和高中部 C 棟。 |
 | `senior-c.txt` | 高中部 C 棟：三層樓，主題是學園祭。有鬼屋、射擊攤、咖啡廳、紙箱迷宮、演唱舞台、占卜館、後台準備室和一間畢業當天的教室，屋頂是攤位，南北兩側都有門。二樓有連通橋接高中部 B 棟。 |
@@ -239,11 +239,9 @@
 | `room.bells` | 鐘室 |
 | `room.faculty` | 教員室 |
 | `room.conference` | 會議室 |
-| `room.debate` | 辯論社 |
-| `room.theatre` | 戲劇教室 |
+| `room.theatre` | 戲劇社劇場 |
 | `room.languages` | 外語教室 |
 | `room.atelier` | 畫室 |
-| `room.broadcast` | 廣播室 |
 | `room.photo` | 攝影社 |
 | `room.helix` | 生命科學廳 |
 | `room.elements` | 元素教室 |
@@ -266,7 +264,7 @@
 | `room.chemistry` | 化學實驗室 |
 | `room.council` | 學生會 |
 | `room.literature` | 文學社 |
-| `room.tea` | 茶道室 |
+| `room.tea` | 茶道社 |
 | `room.chess` | 棋藝社 |
 | `room.band` | 輕音社 |
 | `room.admissions` | 招生處 |
@@ -275,8 +273,8 @@
 | `room.rest` | 教師休息室 |
 | `room.principal` | 校長室 |
 | `room.manga` | 漫畫社 |
-| `room.robotics` | 機器人社 |
-| `room.equipment` | 器材室 |
+| `room.mystery` | 推理社 |
+| `room.teapot` | 屋頂茶壺 |
 | `room.observatory` | 觀景層 |
 | `room.stage` | 舞台 |
 | `room.stacks` | 書庫 |

@@ -11,8 +11,8 @@ from validation.geometry import check, decode
 # Architectural drawing colours. Each swatch belongs to a specific block family.
 PALETTE = {
     "df826e": "bricks",
-    "ae6354": "red_terracotta polished_granite",
-    "a47860": "brown_terracotta brown_wool brown_bed",
+    "ae6354": "red_terracotta polished_granite red_nether_brick_stairs",
+    "a47860": "brown_terracotta brown_wool brown_bed brown_carpet",
     "f8b56c": "orange_terracotta orange_concrete orange_wool orange_carpet pumpkin carved_pumpkin jack_o_lantern"
     " orange_bed orange_stained_glass",
     "e39999": "pink_terracotta",
@@ -31,7 +31,7 @@ PALETTE = {
     "a57b56": "spruce_stairs spruce_fence",
     "755344": "dark_oak_planks dark_oak_fence dark_oak_stairs oak_log cherry_log dark_oak_slab spruce_log",
     "ddac67": "oak_planks stripped_oak_wood",
-    "e8ca8c": "birch_planks bamboo_planks smooth_sandstone birch_fence birch_log birch_slab",
+    "e8ca8c": "birch_planks bamboo_planks smooth_sandstone birch_fence birch_log birch_slab bamboo_fence",
     "c99791": "cherry_planks cherry_slab stripped_cherry_wood cherry_stairs cherry_fence",
     "c79350": "birch_stairs",
     "65a9bb": "glass white_stained_glass white_stained_glass_pane",
@@ -53,7 +53,7 @@ PALETTE = {
     "9386ae": "purple_concrete purple_wool purple_candle purple_carpet purple_stained_glass allium",
     "d75d57": "red_concrete red_bed red_carpet red_wool red_candle poppy target red_stained_glass",
     "e4e9e8": "white_bed lily_of_the_valley",
-    "de949e": "pink_wool pink_concrete pink_carpet cake pink_bed",
+    "de949e": "pink_wool pink_concrete pink_carpet cake pink_bed pink_candle",
     "c37ca5": "magenta_concrete magenta_wool magenta_stained_glass magenta_bed",
     "7c976f": "azalea_leaves azalea spruce_leaves",
     "609076": "oak_leaves",

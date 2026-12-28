@@ -4241,8 +4241,8 @@ HTTP 和 JSON-RPC 的部分，用真的本機連線測試。
 | `test_rooms_are_not_copies` | 本館、教室大樓、社團大樓、科學館、藝術館和宿舍裡每種房間只出現一次，同一層同一側不會有兩間普通教室 |
 | `test_homerooms_differ_in_their_furniture` | 12 間普通教室任兩間相比，至少一半的方塊不同 |
 | `test_bedrooms_differ_in_their_furniture` | 宿舍的寢室任兩間相比，至少一半的方塊不同 |
+| `test_rooms_of_clubs_science_and_arts_differ_in_their_furniture` | 社團大樓、科學館和藝術館的房間任兩間相比，至少一半的方塊不同 |
 | `test_rooms_of_the_main_building_differ_in_their_furniture` | 本館的房間任兩間相比，至少一半的方塊不同 |
-| `test_rooms_of_science_and_arts_differ_in_their_furniture` | 科學館和藝術館的房間任兩間相比，至少一半的方塊不同 |
 | `test_empty_sides_lie_above_a_hall` | 教學大樓某層空的一側，樓下一定是獨占同一側的一間房間 |
 | `test_sides_of_the_main_building_are_full` | 本館每層每側的房間剛好填滿四個開間，空的一側樓下一定是填滿四個開間的大廳 |
 | `test_beds_are_free_above` | 每間寢室都有床，而且床的兩半上方都是空的 |

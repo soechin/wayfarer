@@ -1,16 +1,18 @@
 """Walls and roofs that tell the teaching buildings apart, and roof parts for the residences."""
 
-from math import cos, pi, sin, sqrt
+from math import atan2, cos, pi, sin, sqrt
 
 from components.blocks import LIGHT, PITCH, facing, stairs
 from components.roofs import hips
 
+from .fittings import WOOLS
 from .model import ROOF, TRIM, WOOD, P
 
 WIDTH = 34
 DEPTH = 22
 # Wall blocks from the ground floor up. The last one also serves the floors above.
 WALLS = {
+    "clubs": ["cherry_planks"],
     "junior-b": ["smooth_stone"],
     "senior-a": [P["main"], P["facade"]],
     "senior-b": ["smooth_sandstone"],
@@ -339,7 +341,126 @@ def paintbox(a, x, z, y, color):
     benches(a, x, z, y, (-30, -20))
 
 
+# Each club has a flag of three by five blocks in the letters of WOOLS.
+FLAGS = {
+    "tea": ("wow", "www", "ggg", "ggg", "wgw"),
+    "chess": ("wkw", "kkk", "wkw", "wkw", "kkk"),
+    "band": ("skk", "sks", "sks", "kks", "kks"),
+    "photo": ("yyr", "kkk", "kwk", "kkk", "yyy"),
+    "manga": ("ywy", "yry", "yry", "ywy", "yry"),
+    "mystery": ("nnw", "wwn", "wnw", "www", "wnw"),
+    "council": ("bbb", "yby", "yyy", "yyy", "bbb"),
+    "literature": ("rrw", "rww", "rwr", "rwr", "krr"),
+}
+BLOSSOM = ("..www..", "www.www", "wwwywww", ".wwwww.", ".ww.ww.")
+MASKS = (
+    "rrrrrrrrrrrrr",
+    "ryyyyrrrrrrrr",
+    "yyyyyyrrssssr",
+    "ykyykyrssssss",
+    "yyyyyyrskssks",
+    "kyyyykrssssss",
+    "ykkkkyrssssss",
+    "ryyyyrrsskkss",
+    "rryyrrrskssks",
+    "rrrrrrrrssssr",
+    "rrrrrrrrrssrr",
+)
+
+
+def teapot(a, x, y, z, color):
+    """A pot of six blocks' radius pours into its cup. The room inside opens to the south."""
+
+    def girth(h):
+        return 6.4 * sqrt(max(0, 1 - ((h - 4.5) / 4.9) ** 2))
+
+    turns = [pi * n / 4 for n in (-3, -2, -1, 1, 3)]
+    for i in range(-6, 7):
+        for j in range(-6, 7):
+            for h in range(1, 10):
+                # Each layer of the wall overlaps the ones below and above it.
+                hollow = min(girth(h) - 1.45, girth(max(1, h - 1)) - 0.3, girth(h + 1) - 0.3)
+                if not hollow < sqrt(i * i + j * j) <= girth(h):
+                    continue
+                # Blossoms circle the belly between two bands.
+                far = min(abs((atan2(j, i) - turn + pi) % (2 * pi) - pi) for turn in turns) * 6
+                petal = far**2 + (h - 5) ** 2
+                paint = "gold_block" if petal < 0.5 else "pink_wool" if petal < 3 else "white_concrete"
+                a.put(x + i, y + h, z + j, color if h in (2, 8) else paint)
+    a.clear(x - 1, y + 1, z + 3, x + 1, y + 3, z + 6)
+    a.tile(x - 2, z - 1, x + 2, z + 1, "white_concrete", y + 10)
+    a.tile(x - 1, z - 2, x + 1, z + 2, "white_concrete", y + 10)
+    a.put(x, y + 11, z, "gold_block")
+    a.put(x, y + 12, z, LIGHT)
+    for step in range(5):
+        wide = 1 if step < 2 else 0
+        a.box(x + 6 + step, y + 3 + step, z - wide, x + 6 + step, y + 5 + step, z + wide, "white_concrete")
+    a.tile(x - 9, z, x - 6, z, color, y + 7)
+    a.box(x - 10, y + 4, z, x - 10, y + 7, z, color)
+    a.tile(x - 10, z, x - 6, z, color, y + 3)
+
+    cup = x + 11
+    a.tile(cup - 2, z - 2, cup + 2, z + 2, "white_concrete", y + 1)
+    a.ring(cup - 2, z - 2, cup + 2, z + 2, "white_concrete", y + 2, 2)
+    a.tile(cup - 1, z - 1, cup + 1, z + 1, "orange_terracotta", y + 2)
+    for i in (cup - 2, cup + 2):
+        for k in (z - 2, z + 2):
+            a.clear(i, y + 1, k, i, y + 3, k)
+    a.box(cup, y + 3, z, cup, y + 7, z, "orange_stained_glass")
+
+    a.tile(x - 1, z - 2, x + 1, z - 1, "cherry_planks", y + 1)
+    a.put(x, y + 2, z - 1, "cake")
+    a.put(x - 1, y + 2, z - 2, "lantern")
+    a.put(x - 2, y + 1, z - 1, stairs("cherry", "west"))
+    a.put(x + 2, y + 1, z - 1, stairs("cherry", "east"))
+    a.marker("teapot", x, y, z + 1)
+
+
+def clubhouse(a, x, z, y, color):
+    """Clubs. An open book roofs the poets and a teapot stands on the other half."""
+    south = z + DEPTH + 1
+    places = [(d, floor, k) for floor in (PITCH, 2 * PITCH) for d in (-20, 20) for k in (z - 1, south)]
+    for (d, floor, k), rows in zip(places, FLAGS.values(), strict=True):
+        for down, row in enumerate(rows):
+            # From the north one reads towards the west.
+            for i, letter in enumerate(row if k == south else row[::-1], -1):
+                a.put(x + d + i, floor + 5 - down, k, WOOLS[letter])
+    # The masks of the theatre laugh and cry on the wall behind its stage.
+    right = x + WIDTH
+    for down, row in enumerate(MASKS):
+        for i, letter in enumerate(row):
+            a.put(right, 11 - down, z + 13 - i, WOOLS[letter])
+
+    parapet(a, x, z, y)
+    stairhouse(a, x, z, y)
+    teapot(a, x - 22, y, z + 11, color)
+    benches(a, x, z, y, (-32, -18))
+
+    left = x + 7
+    rise = [1 + min(t, 27 - t) * 8 // 13 for t in range(28)]
+    ridge(a, z, z + DEPTH, left, rise, y, color, "white_concrete", "x")
+    for t, h in enumerate(rise):
+        for k in (z, z + DEPTH):
+            for line in range(1, h, 2):
+                a.put(left + t, y + line, k, "smooth_quartz")
+        # The covers reach a little beyond the pages.
+        beside = min(rise[max(0, t - 1)], rise[min(27, t + 1)], h)
+        for k in (z - 1, south):
+            a.box(left + t, y + min(h, beside + 1), k, left + t, y + h, k, color)
+        # A golden frame and a cherry blossom decorate both of them.
+        d = min(t, 27 - t)
+        for k in range(1, DEPTH):
+            if d in (0, 7, 13) and k in (3, 11, 19):
+                a.put(left + t, y + h, z + k, LIGHT)
+            elif d in (2, 11) or 2 < d < 11 and k in (1, 21):
+                a.put(left + t, y + h, z + k, "gold_block")
+            elif 4 <= d <= 8 and 8 <= k <= 14 and BLOSSOM[8 - d][k - 8] != ".":
+                a.put(left + t, y + h, z + k, WOOLS[BLOSSOM[8 - d][k - 8]])
+    a.box(left + 13, y + 2, south + 1, left + 13, y + 9, south + 1, "red_wool")
+
+
 FACADES = {
+    "clubs": clubhouse,
     "sciences": antenna,
     "arts": paintbox,
     "junior-a": playground,
