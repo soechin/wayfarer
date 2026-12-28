@@ -10,6 +10,7 @@ import java.util.PriorityQueue;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import java.util.function.ToDoubleFunction;
+import java.util.stream.Stream;
 
 /**
  * Finds a walking route between two places to stand with A*, using the {@link Moves} between neighbors. It never digs,
@@ -80,6 +81,12 @@ public final class PathFinder {
 
 		public boolean found() {
 			return failure == null;
+		}
+
+		/** This way and another one that begins where it ends, or why there is none. */
+		public Result then(Result next) {
+			if (!found()) return this;
+			return next.found() ? new Result(Stream.concat(steps.stream(), next.steps.stream()).toList(), null, null) : next;
 		}
 	}
 
@@ -194,7 +201,7 @@ public final class PathFinder {
 	/**
 	 * Like {@link #find}, for a target that is not one certain place, and only for a player who stands.
 	 *
-	 * @param most how many places to try, at most {@link #MAX_VISITED}
+	 * @param most how many places to try, at most {@link #MAX_VISITED} unless the grid itself has an end, such as one around a building
 	 */
 	public static Result search(Grid grid, Pos start, Target goal, int most) {
 		return grid.standable(start) ? from(grid, start, goal, most) : Result.of(Failure.START_NOT_STANDABLE, null);

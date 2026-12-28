@@ -6,6 +6,7 @@ import net.minecraft.world.level.block.DoorBlock;
 import wayfarer.client.nav.Walking;
 import wayfarer.core.building.WaysOut;
 import wayfarer.core.nav.Cell;
+import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
@@ -123,11 +124,27 @@ final class Look {
 		return around(world, near(world), from);
 	}
 
+	/**
+	 * The way to a place. Where a search all around is too long for it, such as from outside to a room high up in a large building, it leads to the building
+	 * first and stays there from then on, as {@link #region} does. Otherwise the player would know that they get there, but not how.
+	 */
+	PathFinder.Result way(Pos to) {
+		PathFinder.Result way = PathFinder.find(grid, place, Goal.at(to));
+		if (way.failure() != PathFinder.Failure.TOO_FAR_TO_SEARCH) return way;
+		return first(Region.around(grid, place, AROUND))
+			.map(first -> PathFinder.find(grid, place, Goal.at(first)).then(PathFinder.search(near(grid), first, Goal.at(to), Integer.MAX_VALUE))).orElse(way);
+	}
+
+	/** The nearest of these places that is at the building. */
+	private Optional<Pos> first(Region nearest) {
+		return nearest.ticks().keySet().stream().filter(this::isNear).findFirst();
+	}
+
 	/** @param near the same world without what is farther from the building */
 	private Region around(Grid world, Grid near, Pos from) {
 		Region nearest = Region.around(world.andBack(), from, AROUND);
 		if (nearest.whole()) return nearest;
-		Pos first = nearest.ticks().keySet().stream().filter(this::isNear).findFirst().orElse(null);
+		Pos first = first(nearest).orElse(null);
 		if (first == null) return nearest;
 		double before = nearest.ticks().get(first);
 		Map<Pos, Double> all = new HashMap<>(nearest.ticks());

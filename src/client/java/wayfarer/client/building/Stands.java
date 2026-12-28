@@ -4,7 +4,6 @@ import net.minecraft.client.player.LocalPlayer;
 import wayfarer.core.building.InVain;
 import wayfarer.core.building.StandChoice;
 import wayfarer.core.building.Vicinity;
-import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
@@ -303,7 +302,7 @@ final class Stands {
 			Pos foot = helpers.foot(look.place);
 			if (up != null && up.foot().equals(foot)) return new Stand(look.grid, best.place(), List.of(), 0, up, false);
 			if (helpers.hold(look.place)) return new Stand(look.grid, best.place(), List.of(), 0, null, true);
-			PathFinder.Result way = PathFinder.find(look.grid, look.place, Goal.at(up == null ? best.place() : up.foot()));
+			PathFinder.Result way = look.way(up == null ? best.place() : up.foot());
 			return new Stand(look.grid, best.place(), way.steps(), up == null ? best.higher() : 0, up, !way.found());
 		}
 	}

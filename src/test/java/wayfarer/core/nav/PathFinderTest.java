@@ -443,4 +443,18 @@ class PathFinderTest {
 		assertEquals(PathFinder.Failure.NO_ROUTE, r.failure(), "without a height");
 		assertEquals(1, r.nearest().stepsToColumn(toll), "the nearest place is another one");
 	}
+
+	@Test
+	void twoWaysMakeOneUnlessThereIsNone() {
+		Grid g = TestGrid.flat(-5, 5, 0);
+		Pos middle = START.offset(2, 0, 0);
+		Pos end = middle.offset(0, 0, 2);
+		var first = PathFinder.find(g, START, Goal.at(middle));
+		var next = PathFinder.find(g, middle, Goal.at(end));
+		var none = PathFinder.find(g, middle, Goal.at(end.up(1)));
+		assertEquals(List.of(START.offset(1, 0, 0), middle, middle.offset(0, 0, 1), end), first.then(next).steps());
+		assertTrue(first.then(next).found());
+		assertEquals(none, first.then(none));
+		assertEquals(none, none.then(next));
+	}
 }

@@ -293,6 +293,7 @@
 | `aSearchInPartsFindsTheSame` | 分成好幾段找，結果和一次找完一樣 |
 | `goesAroundWhatTakesLongerThanTheDetour` | 會耽擱的地方，比繞路快就穿過去；根本過不去時一定繞開 |
 | `endsOnlyWhereARouteCanEnd` | 只能經過、不能停的地方不能當目標，也不會當成最近的位置 |
+| `twoWaysMakeOneUnlessThereIsNone` | 兩段路可以接成一段；其中一段沒有路時，會說出原因 |
 
 ### WalkerTest
 

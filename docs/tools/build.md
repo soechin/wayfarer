@@ -373,6 +373,12 @@ On the same floor: what comes first, so that the player still gets at the rest, 
 
 ### BuildFurnishedGameTest
 
+### BuildFarGameTest
+
+On open ground, where the player sees 8 chunks to each side.
+
+- A house of ten corridors, each of which leads back beside the one before it, with a crafting table that is missing at the end of the last one. The player stands right outside of that, and the way in is on the other side: they walk in and place it.
+
 On the same floor.
 
 - Stairs to all four sides, also upside down, slabs of all three kinds, logs along all three axes, and the two halves of a large chest. Stairs with `facing=east` are high in the east.

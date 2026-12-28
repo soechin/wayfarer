@@ -293,6 +293,7 @@ Which routes there are and which one is chosen.
 | `aSearchInPartsFindsTheSame` | A search that is made a part at a time ends like one made at once |
 | `goesAroundWhatTakesLongerThanTheDetour` | A place that holds the player up is gone through when that takes less time than the way around, and never when it is no way at all |
 | `endsOnlyWhereARouteCanEnd` | A place that only leads somewhere else is no target, and not the nearest place either |
+| `twoWaysMakeOneUnlessThereIsNone` | Two ways, one after the other, make one; when there is none for one of them, the reason is told |
 
 ### WalkerTest
 
