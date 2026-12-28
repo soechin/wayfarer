@@ -614,10 +614,10 @@ final class BuildWork implements Action {
 		}
 		// From the foot of the pillar they get farther down than they get up again, such as out of a gap in a wall, and to what is there.
 		if (!tasks.all().isEmpty() && !helpers.left().isEmpty() && (moving.clear(look, isNeeded(tasks)) || moving.back(look))) return again();
-		// The last resort, because it takes a high pillar for a few blocks: what one gets at neither from the building nor from a small pillar.
-		if (!tasks.all().isEmpty() && helpers.goHigher(look.region().ticks().keySet())) return again();
 		// Around a large building, or on the roof beside a tower, there can be another way up. To look for it takes too long to do so each time.
 		if (!tasks.all().isEmpty() && helpers.left().isEmpty() && moving.lookFarther(look, tasks.of(Stage.ANY))) return again();
+		// The last resort, because it takes a high pillar for a few blocks: what one gets at neither from the building nor from a small pillar.
+		if (!tasks.all().isEmpty() && helpers.goHigher(look.region().ticks().keySet())) return again();
 		over = true;
 		return false;
 	}

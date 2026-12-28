@@ -63,6 +63,7 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 			goesUpForTheRoofOnce(ctx, server, mcp);
 			finishesOneLampPostFirst(ctx, server, mcp);
 			finishesOnePierFirst(ctx, server, mcp);
+			stepsOntoWhatIsBesideTheDesign(ctx, server, mcp);
 			keepsRoomForTheHead(ctx, server, mcp);
 			ladderToTheUpperFloor(ctx, server, mcp);
 			ladderThroughClosedRooms(ctx, server, mcp);
@@ -76,6 +77,24 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 			looksIntoAHallWithoutHoldingTheGame(ctx, server, mcp);
 			looksOverAGapWithoutHoldingTheGame(ctx, server, mcp);
 		}
+	}
+
+	/**
+	 * The edge of a roof leads up to the row that is still missing, as after an earlier part of a design. It begins outside of the box around that row. From one
+	 * pillar only a part of the row is in reach, so whoever stayed on top of it would need several.
+	 */
+	private static void stepsOntoWhatIsBesideTheDesign(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, 9);
+		gameMode(ctx, server, GameType.CREATIVE);
+		BuildCommandsGameTest.allowCommands(ctx, server, false);
+		String roof = "stone at=-12..12,251..263,-1;-12..12,259,0..1;-12..12,258,1..2;-12..12,257,2..3";
+		fill(server, new BlockPos(-12, FEET, -1), new BlockPos(12, 263, -1), "stone");
+		for (int step = 0; step < 3; step++) fill(server, new BlockPos(-12, 259 - step, step), new BlockPos(12, 259 - step, step + 1), "stone");
+		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(12, 257, 3)).is(Blocks.STONE));
+		String row = "oak_planks at=-6..6,260,0";
+		checkFinished(13, once(ctx, mcp, row, "a row above the edge of a roof"), "a row above the edge of a roof");
+		checkThere(server, "a row above the edge of a roof", roof, row);
+		gameMode(ctx, server, GameType.SURVIVAL);
 	}
 
 	/**
@@ -129,7 +148,14 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 			open at=-1..1,252..255,-2..2
 			glass at=-2,253,0;2,253,0
 			oak_door[facing=north] at=0,252,3""";
-		var building = mcp.send("build", blocks(house));
+		checkFinished(149, once(ctx, mcp, house, "a house with a flat roof"), "a house with a flat roof");
+		checkThere(server, "a house with a flat roof", house);
+		digAsUsual(ctx, server);
+	}
+
+	/** The reply of {@code build} for this, for which the player has to go up once. */
+	private static String once(ClientGameTestContext ctx, McpTestClient mcp, String design, String when) {
+		var building = mcp.send("build", blocks(design));
 		int up = 0;
 		boolean wasUp = false;
 		while (!building.isDone()) {
@@ -139,10 +165,9 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 			if (feet > FEET + 3 && !wasUp) up++;
 			wasUp = feet > FEET + 3 || wasUp && feet > FEET + 1;
 		}
-		checkFinished(149, mcp.await(ctx, "build", building), "a house with a flat roof");
-		checkThere(server, "a house with a flat roof", house);
-		if (up != 1) throw new AssertionError("a house with a flat roof: expected that the player goes up once, but they did " + up + " times");
-		digAsUsual(ctx, server);
+		String reply = mcp.await(ctx, "build", building);
+		if (up != 1) throw new AssertionError(when + ": expected that the player goes up once, but they did " + up + " times");
+		return reply;
 	}
 
 	/** Its lamp and the slab on that take a pillar, so that the player would need two of them for each post if they went to the other one in between. */
