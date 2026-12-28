@@ -4240,6 +4240,8 @@ Run `python3 -B -m unittest discover -s designer/tests -t designer` from the che
 | `test_hole_survives_compression` | Preserves a door opening when packing and unpacking ranges |
 | `test_unsupported` | Rejects disconnected blocks in a section |
 | `test_plants_need_soil` | Rejects a flower on planks and accepts one on moss |
+| `test_cactus_stands_alone_on_sand` | Accepts a cactus with a flower on sand, and rejects one on stone, one beside a block and sand over nothing |
+| `test_lamps_stand_on_a_whole_block` | Accepts a lantern, a candle and a pressure plate on planks and rejects them on a slab |
 | `test_text_of_signs_travels_in_comments` | The texts of signs are written in front of a section and read back, and the blocks are the same with them |
 | `test_changed_text_of_a_sign_is_stale` | A design file whose text of a sign differs from the source is rejected |
 | `test_signs_fit_and_hang_on_a_wall` | Rejects a sign without a wall, in a block, without a text, with an empty or too wide line or with five lines |

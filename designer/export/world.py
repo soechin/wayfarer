@@ -30,7 +30,7 @@ APPROACH = 16
 STORAGE = 19133
 # LevelChunk.postProcessGeneration completes the positions that a chunk lists, before a player gets the chunk.
 # Blocks take the shape that their neighbours give them, and water starts to flow. The rules stay in the game.
-UNFINISHED = re.compile(r"(_stairs|_fence|_wall|_pane|_bars|^note_block|^water)$")
+UNFINISHED = re.compile(r"(_stairs|_fence|_wall|_pane|_bars|_mushroom_block|^mushroom_stem|^note_block|^water)$")
 # These keep more than a state. The game draws a chest only when the chunk lists it. The names are those of
 # BlockEntityType.
 ENTITIES = {
@@ -39,6 +39,7 @@ ENTITIES = {
     "brewing_stand",
     "chest",
     "dispenser",
+    "enchanting_table",
     "furnace",
     "jukebox",
     "lectern",

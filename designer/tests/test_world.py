@@ -28,6 +28,7 @@ def parts():
     deck.put(2, 1, 1, facing("chest", "south"))
     deck.put(3, 1, 1, "oak_leaves")
     deck.put(4, 1, 1, facing("oak_stairs", "north"))
+    deck.box(5, 1, 14, 5, 2, 14, "red_mushroom_block")
     deck.beds[5, 1, 2] = facing("red_bed", "north")
     deck.ring(1, 5, 3, 7, "stone", 1)
     deck.box(1, 1, 10, 1, 3, 10, "stone")
@@ -147,7 +148,7 @@ class WorldTest(TestCase):
 
     def test_game_completes_shapes_and_water(self):
         self.assertEqual(self.block(2, 1, 6)[0], "water")
-        for p in ((1, 1, 1), (4, 1, 1), (2, 1, 6)):
+        for p in ((1, 1, 1), (4, 1, 1), (2, 1, 6), (5, 1, 14)):
             self.assertTrue(self.completed(*p), p)
         for p in ((2, 1, 1), (3, 1, 1), (5, 1, 2), (2, 1, 5)):
             self.assertFalse(self.completed(*p), p)

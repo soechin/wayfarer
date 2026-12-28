@@ -4240,6 +4240,8 @@ HTTP 和 JSON-RPC 的部分，用真的本機連線測試。
 | `test_hole_survives_compression` | 座標壓縮成範圍再展開，門洞仍保留 |
 | `test_unsupported` | 拒絕施工段內未連到支撐的方塊 |
 | `test_plants_need_soil` | 拒絕種在木板上的花，接受種在苔蘚上的 |
+| `test_cactus_stands_alone_on_sand` | 接受沙子上開花的仙人掌，拒絕種在石頭上的、旁邊有方塊的，以及底下懸空的沙子 |
+| `test_lamps_stand_on_a_whole_block` | 接受放在木板上的燈籠、蠟燭和壓力板，拒絕放在半磚上的 |
 | `test_text_of_signs_travels_in_comments` | 牌子的文字寫在每段前面後能讀回來，方塊不受影響 |
 | `test_changed_text_of_a_sign_is_stale` | 施工檔裡牌子的文字和原始碼不同時會被拒絕 |
 | `test_signs_fit_and_hang_on_a_wall` | 拒絕後面沒有牆的、放在方塊裡的、沒有文字的、有空行或太寬的行，以及有五行的牌子 |

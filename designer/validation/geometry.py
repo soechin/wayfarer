@@ -26,6 +26,15 @@ PLANTS = re.compile(
     r"allium|azalea|azure_bluet|blue_orchid|cornflower|dandelion|fern|flowering_azalea|lily_of_the_valley|oxeye_daisy|"
     r"poppy|short_grass|\w+_(sapling|tulip)"
 )
+# The block tags minecraft:sand and minecraft:overrides_mushroom_light_requirement. Other plants need one of these.
+SAND = {"sand", "red_sand"}
+GROUNDS = {
+    "cactus": SAND | {"cactus"},
+    "cactus_flower": {"cactus"},
+    "dead_bush": SAND,
+    "red_mushroom": {"mycelium", "podzol"},
+    "brown_mushroom": {"mycelium", "podzol"},
+}
 
 # SignText.LINES and SignBlockEntity.MAX_TEXT_LINE_WIDTH in the game, the width in pixels.
 SIGN_LINES = 4
@@ -171,13 +180,22 @@ class Survey:
                 check((x + dx, y, z + dz) not in w, "blocked container", x, y, z, b)
             if y and not any((x + i, y, z + k) in w for i, k in DIR.values()):
                 isolated.add((x, y, z))
-            if b in {"lantern", "stone_pressure_plate"} or b.endswith(("_carpet", "brewing_stand")) or "_bed[" in b:
+            if b.endswith(("_carpet", "brewing_stand")) or "_bed[" in b:
                 check((x, y - 1, z) in w, "support", b, x, y, z)
+            if b in {"lantern", "stone_pressure_plate"} or b.endswith("candle"):
+                # LanternBlock, CandleBlock and BasePressurePlateBlock ask for a floor at full height.
+                check((x, y - 1, z) in w and not w[x, y - 1, z].endswith("_slab"), "support", b, x, y, z)
             if "_wall_sign[" in b:
                 dx, dz = DIR[b.split("=")[1][:-1]]
                 check((x - dx, y, z - dz) in w, "wall of a sign", b, x, y, z)
             if PLANTS.fullmatch(b):
                 check(w.get((x, y - 1, z)) in SOIL or y == 0, "soil", b, x, y, z)
+            if b in GROUNDS:
+                check(w.get((x, y - 1, z)) in GROUNDS[b], "soil", b, x, y, z)
+            if b in SAND:
+                check(y == 0 or (x, y - 1, z) in w, "falling", b, x, y, z)
+            if b == "cactus":
+                check(not any((x + i, y, z + k) in w for i, k in DIR.values()), "cactus beside a block", x, y, z)
         while isolated:
             x, y, z = isolated.pop()
             height = 1

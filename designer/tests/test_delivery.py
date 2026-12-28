@@ -180,6 +180,32 @@ class DeliveryTest(TestCase):
         with self.assertRaisesRegex(ValueError, "soil"):
             survey.inspect()
 
+    def test_cactus_stands_alone_on_sand(self):
+        for body, problem in (
+            ("sand at=1,0,1\ncactus at=1,1..2,1\ncactus_flower at=1,3,1", None),
+            ("stone at=1,0,1\ncactus at=1,1,1", "soil"),
+            ("sand at=0..1,0,1\ncactus at=1,1,1\nstone at=0,1,1", "beside a block"),
+            ("stone at=0,0..1,1\nsand at=1,1,1", "falling"),
+        ):
+            survey = Survey(Project(list, 3, 3))
+            survey.consume(body, "test")
+            if problem:
+                with self.assertRaisesRegex(ValueError, problem):
+                    survey.inspect()
+            else:
+                survey.inspect()
+
+    def test_lamps_stand_on_a_whole_block(self):
+        for thing in ("lantern", "white_candle", "stone_pressure_plate"):
+            for floor, stands in (("oak_planks", True), ("oak_slab", False)):
+                survey = Survey(Project(list, 1, 1))
+                survey.consume(f"{floor} at=0,0,0\n{thing} at=0,1,0", "test")
+                if stands:
+                    survey.inspect()
+                else:
+                    with self.assertRaisesRegex(ValueError, "support"):
+                        survey.inspect()
+
     def test_text_of_signs_travels_in_comments(self):
         texts = {(1, 2, 3): ("櫻城學園", "Library: 1 F"), (0, 1, 0): ("Gate",)}
         body = inscribe("stone at=1,0,1", texts)
