@@ -364,6 +364,7 @@ On the same floor: what comes first, so that the player still gets at the rest, 
 - A house of 5 by 7 with a floor, walls, a flat roof 6 high, two windows and a door: finished in one call, and the player has gone up from the ground once.
 - Two lamp posts 16 apart, each a fence 3 high with a lamp and a slab on it: finished in one call, and the second one begins only when the first one is finished.
 - Two piers 19 high and 16 apart, by hand in creative mode: finished in one call, and the second one begins only when the top of the first one is there.
+- A player on the edge of a step of stairs, with a block to place that would be over their head and one farther up the stairs: they place both, the first one from where they can still stand up and walk on.
 - A tower with a ladder to an upper floor, on which there is a torch: finished in one call, with the player outside.
 - A tower with a ladder through three closed rooms up to the roof, by hand in creative mode: finished, with every piece of the ladder.
 - A room without a door, for which a chest is lacking: the player begins inside, comes out, and leaves a gap open through which they get in, with the reason. With the chest it is finished.

@@ -220,7 +220,8 @@ public final class BlockSurroundings {
 		return pos.get(side.getAxis()) + (side.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1 : 0);
 	}
 
-	private static AABB standing(LocalPlayer player) {
+	/** The body of the player when they stand up. Whoever has just placed a block still sneaks, and is lower than that. */
+	public static AABB standing(LocalPlayer player) {
 		return player.getDimensions(Pose.STANDING).makeBoundingBox(player.position());
 	}
 

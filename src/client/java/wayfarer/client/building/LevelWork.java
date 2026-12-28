@@ -166,7 +166,7 @@ final class LevelWork extends DigWork {
 
 	private boolean fill(Look look, Pos pos) {
 		BlockPos at = BlockSurroundings.at(pos);
-		if (player.getBoundingBox().intersects(new AABB(at))) return false;
+		if (BlockSurroundings.standing(player).intersects(new AABB(at))) return false;
 		if (terrain.isOccupied(pos)) {
 			if (!progress.postpone(pos)) attempts.giveUp(pos, LevelRules.inTheWay());
 			return false;

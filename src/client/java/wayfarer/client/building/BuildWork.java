@@ -472,9 +472,9 @@ final class BuildWork implements Action {
 		return task.target() == null ? attempts : helping;
 	}
 
-	/** Whether the player's body is in that place. */
+	/** Whether the player's body is in that place, or would be when they stand up: with a block there they could not walk on. */
 	private boolean isIn(Pos place) {
-		return player.getBoundingBox().intersects(new AABB(BlockSurroundings.at(place)));
+		return BlockSurroundings.standing(player).intersects(new AABB(BlockSurroundings.at(place)));
 	}
 
 	private String name(Task task) {

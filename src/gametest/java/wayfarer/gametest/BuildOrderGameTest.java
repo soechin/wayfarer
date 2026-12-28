@@ -63,6 +63,7 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 			goesUpForTheRoofOnce(ctx, server, mcp);
 			finishesOneLampPostFirst(ctx, server, mcp);
 			finishesOnePierFirst(ctx, server, mcp);
+			keepsRoomForTheHead(ctx, server, mcp);
 			ladderToTheUpperFloor(ctx, server, mcp);
 			ladderThroughClosedRooms(ctx, server, mcp);
 			staysOutsideOfARoomThatLacksSomething(ctx, server, mcp);
@@ -75,6 +76,28 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 			looksIntoAHallWithoutHoldingTheGame(ctx, server, mcp);
 			looksOverAGapWithoutHoldingTheGame(ctx, server, mcp);
 		}
+	}
+
+	/**
+	 * On the edge of a step, the player still sneaks from the first block when it is the turn of the one over their head, which only just fits there then.
+	 * Whoever has it over them can neither stand up nor go on up the stairs, to where the last one belongs.
+	 */
+	private static void keepsRoomForTheHead(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -6);
+		gameMode(ctx, server, GameType.CREATIVE);
+		BuildCommandsGameTest.allowCommands(ctx, server, false);
+		fill(server, new BlockPos(2, FEET, 0), new BlockPos(9, 251, 0), "stone");
+		fill(server, new BlockPos(3, 252, 0), new BlockPos(9, 252, 0), "stone");
+		fill(server, new BlockPos(4, 253, 0), new BlockPos(9, 253, 0), "stone");
+		fill(server, new BlockPos(0, FEET, 1), new BlockPos(3, 255, 1), "stone");
+		for (int step = 0; step < 3; step++) server.runCommand("setblock " + (1 + step) + " " + (FEET + step) + " 0 oak_stairs[facing=east]");
+		server.runCommand("tp @a 1.9 252.5 0.5");
+		ctx.waitFor(mc -> mc.player.onGround() && mc.player.getY() == 252.5 && mc.level.getBlockState(new BlockPos(3, 253, 0)).is(Blocks.OAK_STAIRS));
+		String scene = "stone at=2..9,251,0;3..9,252,0;4..9,253,0;0..3,251..255,1\noak_stairs[facing=east] at=1,251,0;2,252,0;3,253,0";
+		String design = "oak_planks at=1,251,-2;1,254,0;9,254,0";
+		checkFinished(3, mcp.call(ctx, "build", blocks(design)), "over the head on stairs");
+		checkThere(server, "over the head on stairs", scene, design);
+		gameMode(ctx, server, GameType.SURVIVAL);
 	}
 
 	/** Its stairs hang on each other, and each is seen only as long as others are missing. Helper blocks beside them have to come out again. */
