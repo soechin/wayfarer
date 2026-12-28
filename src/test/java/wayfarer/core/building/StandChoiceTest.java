@@ -39,20 +39,19 @@ class StandChoiceTest {
 	}
 
 	@Test
-	void theLeastTimeForEachBlockDecides() {
-		// 15 ticks for 1 block, or 50 for 6 and for 2.
-		assertEquals(new StandChoice(FAR, 0), onTheGround(places(5, 40), Map.of(NEAR, 1, FAR, 6)));
-		assertEquals(new StandChoice(NEAR, 0), onTheGround(places(5, 40), Map.of(NEAR, 1, FAR, 2)));
+	void theLastBlockNearbyIsNotLeftBehindForManyFarAway() {
+		assertEquals(new StandChoice(NEAR, 0), onTheGround(places(5, 40), Map.of(NEAR, 1, FAR, 1_000)));
+	}
+
+	@Test
+	void ofTwoPlacesSideBySideTheOneForMoreBlocksIsTaken() {
+		// 5 ticks to walk and 10 to begin with 1 block, or 10 to walk and 10 to begin with 5 of them.
+		assertEquals(new StandChoice(FAR, 0), onTheGround(places(5, 10), Map.of(NEAR, 1, FAR, 5)));
 	}
 
 	@Test
 	void ofTwoThatAreEquallyGoodTheNearerOneIsTaken() {
-		assertEquals(new StandChoice(NEAR, 0), onTheGround(places(20, 50), Map.of(NEAR, 2, FAR, 4)));
-	}
-
-	@Test
-	void moreThanEnoughCountsNoMore() {
-		assertEquals(new StandChoice(NEAR, 0), onTheGround(places(20, 30), Map.of(NEAR, StandChoice.ENOUGH, FAR, 10 * StandChoice.ENOUGH)));
+		assertEquals(new StandChoice(NEAR, 0), onTheGround(places(20, 25), Map.of(NEAR, 1, FAR, 2)));
 	}
 
 	@Test
@@ -73,7 +72,7 @@ class StandChoiceTest {
 		StandChoice.Search search = new StandChoice.Search(places(5, 40), 0, 0, (place, _) -> place.equals(FAR) ? 5 : 0, (_, _) -> true);
 		assertEquals(Double.POSITIVE_INFINITY, search.least());
 		assertTrue(search.goOn(() -> true));
-		assertEquals((40.0 + StandChoice.BEGIN) / 5, search.least());
+		assertEquals(40 + StandChoice.BEGIN / 5.0, search.least());
 	}
 
 	@Test
@@ -99,7 +98,6 @@ class StandChoiceTest {
 		assertNull(search.best());
 		assertFalse(search.goOn(() -> false));
 		assertEquals(new StandChoice(NEAR, 0), search.best());
-		assertFalse(search.goOn(() -> false));
 		assertTrue(search.goOn(() -> false));
 		assertEquals(new StandChoice(NEAR, 0), search.best());
 	}

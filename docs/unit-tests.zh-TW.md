@@ -1467,12 +1467,12 @@ AI 寫下的內容裡，哪裡要放什麼。
 
 | 測試 | 檢查什麼 |
 |---|---|
-| `theLeastTimeForEachBlockDecides` | 能放很多塊時值得走遠一點，只能放幾塊時不值得 |
+| `theLastBlockNearbyIsNotLeftBehindForManyFarAway` | 附近剩最後一塊時先放完，不先走去遠處能放很多塊的地方 |
+| `ofTwoPlacesSideBySideTheOneForMoreBlocksIsTaken` | 多走一步能放更多塊時，值得多走 |
 | `ofTwoThatAreEquallyGoodTheNearerOneIsTaken` | 一樣好時選近的 |
-| `moreThanEnoughCountsNoMore` | 超過 64 塊就不再加分 |
 | `helperBlocksTakeTheirTime` | 要墊高的地方，得值得花時間放墊腳方塊再收回 |
 | `aPlaceThatOnlySeemedGoodIsLeftOut` | 其實一塊都放不了的地方不選 |
-| `theSearchTellsHowGoodTheBestOneIs` | 最好的地方平均每塊要多少 tick；還沒有找到時是無限大 |
+| `theSearchTellsHowGoodTheBestOneIs` | 最好的地方要多少 tick，走過去的時間全算；還沒有找到時是無限大 |
 | `thereIsNoneWhereNothingCanBePlaced` | 完全沒有可去的地方 |
 | `theSearchEndsWhereNothingCanBeBetter` | 遠到不可能更好的地方就不看了 |
 | `withoutTimeItLooksAtOnePlaceEachTime` | 可以分段找，找到的地方一樣 |

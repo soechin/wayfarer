@@ -311,7 +311,7 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 		BuildScene.fill(ctx, server, new BlockPos(-4, FEET, -4), new BlockPos(4, 259, 4), "stone");
 		String layer = "oak_planks at=-4..4,260,-4..4";
 		var building = mcp.send("build", blocks(layer));
-		ctx.waitFor(mc -> mc.player.onGround() && mc.level.getBlockState(mc.player.blockPosition().below()).is(Blocks.STONE) && mc.player.getY() > 259, 1200);
+		ctx.waitFor(mc -> mc.player.onGround() && !mc.level.getBlockState(mc.player.blockPosition().below()).is(Blocks.COBBLESTONE) && mc.player.getY() > 259, 1200);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		String paused = mcp.await(ctx, "build", building);
 		checkStart("ERR PAUSED | ", paused, "pausing on a high rock");
