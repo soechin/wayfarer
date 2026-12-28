@@ -2,11 +2,42 @@
 
 from components.blocks import LIGHT, PITCH, between, facing, stairs
 
+from .facades import DEPTH, FACADES, WALLS, WIDTH, benches, parapet, stairhouse
+from .homerooms import HOMEROOMS
 from .model import CFG, TRIM, WOOD, P, Part
 from .rooms import furnish
 
+# Rooms west and east of the stairs on each floor. A single name fills both bays,
+# and none leaves the space to the lecture hall below. No homeroom has another as its neighbour.
+PLANS = {
+    "junior-a": [
+        (["arrivals"], ["april", "shop"]),
+        (["materials", "june"], ["games"]),
+        (["study"], ["october", "records"]),
+    ],
+    "junior-b": [
+        (["woodshop"], ["may", "repairs"]),
+        (["models", "july"], ["canteen"]),
+        (["nursery"], ["november", "specimens"]),
+    ],
+    "senior-a": [
+        (["foyer"], ["september", "careers"]),
+        (["saloon"], ["august", "pantry"]),
+        (["press", "january"], ["dance"]),
+    ],
+    "senior-b": [
+        (["lecture"], ["december", "seminar"]),
+        ([], ["geography"]),
+        (["court"], ["february", "listening"]),
+    ],
+    "senior-c": [
+        (["haunted"], ["march", "gallery"]),
+        (["cafe"], ["maze"]),
+        (["concert"], ["fortune", "backstage"]),
+    ],
+}
+# Kinds of rooms in the other wings, repeated from the ground floor up.
 PROGRAM = {
-    "class": ["classroom"] * 4,
     "dorm": ["residence"] * 4,
     "club": [
         "band",
@@ -38,18 +69,22 @@ PROGRAM = {
         "broadcast",
     ],
 }
-WIDTH = 34
-DEPTH = 22
+
+
+def plan(key, levels, use):
+    """The rooms on both sides of each floor."""
+    if key in PLANS:
+        if len(PLANS[key]) != levels:
+            raise ValueError("The plan of " + key + " does not match its floors")
+        return PLANS[key]
+    rooms = PROGRAM[use]
+    kinds = [rooms[i % len(rooms)] for i in range(4 * levels)]
+    return [(kinds[i : i + 2], kinds[i + 2 : i + 4]) for i in range(0, 4 * levels, 4)]
 
 
 def terrace(a, x, z, y, color):
-    a.ring(x - WIDTH, z, x + WIDTH, z + DEPTH, "iron_bars", y + 1)
-    a.ring(x - 3, z + 3, x + 3, z + 14, P["facade"], y + 1, 4)
-    a.clear(x - 1, y + 1, z + 3, x + 1, y + 3, z + 3)
-    a.tile(x - 4, z + 2, x + 4, z + 15, "polished_andesite", y + 5)
-    a.lights(x - 2, z + 4, x + 2, z + 13, y + 5, 4)
-    a.cover(x - 3, z + 3, x + 3, z + 14, y + 5)
-    a.marker("rooftop", x, y, z + 1)
+    parapet(a, x, z, y)
+    stairhouse(a, x, z, y)
     # Tank on a broad plinth, plant room with ventilation louvres.
     a.tile(x + 22, z + 4, x + 30, z + 12, "stone_bricks", y + 1)
     for i in (-3, 3):
@@ -64,11 +99,7 @@ def terrace(a, x, z, y, color):
     for i in (-29, -23, -17):
         a.box(x + i, y + 1, z + 5, x + i + 3, y + 2, z + 10, "smooth_stone")
         a.tile(x + i + 1, z + 6, x + i + 2, z + 9, "polished_deepslate", y + 3)
-    for i in (-25, -13, 10, 22):
-        a.tile(x + i, z + 19, x + i + 4, z + 19, stairs("spruce", "south"), y + 1)
-        for j in (i - 1, i + 5):
-            a.put(x + j, y + 1, z + 19, TRIM)
-            a.put(x + j, y + 2, z + 19, "azalea_leaves")
+    benches(a, x, z, y, (-25, -13, 10, 22))
 
 
 def washroom(a, x, z, y):
@@ -108,11 +139,20 @@ def loggias(a, x, z, y):
         a.cover(u - 12, z + 23, u + 12, z + 26, y + 6)
 
 
+def bays(a, u, y, z, wall, stripe, glass):
+    """Windows on both sides of the rooms and the corridor for a pair of bays."""
+    for left in (u, u + 14):
+        for k in (z, z + 15, z + 22):
+            a.box(left + 2, y + 2, k, left + 12, y + 4, k, glass)
+            a.box(left + 7, y + 2, k, left + 7, y + 4, k, wall)
+            a.tile(left + 1, k, left + 13, k, stripe if k != z + 15 else WOOD, y + 1)
+
+
 def wing(key, x, z, levels, color, use):
     a = Part(key)
     left, right = x - WIDTH, x + WIDTH
     stripe = color + "_concrete"
-    wall = "birch_planks" if use == "dorm" else P["facade"]
+    walls = WALLS.get(key, ["birch_planks" if use == "dorm" else P["facade"]])
     glass = "light_blue_stained_glass" if use == "science" else "glass"
     top = PITCH * levels
     for y in range(0, top + 1, PITCH):
@@ -123,23 +163,29 @@ def wing(key, x, z, levels, color, use):
             a.lights(left + 3, z + 2, right - 2, z + 20, y, 4)
             for k in (z - 1, z + 23):
                 a.tile(left, k, right, k, "quartz_slab", y)
-    for n in range(levels):
+    for n, sides in enumerate(plan(key, levels, use)):
         y = n * PITCH
+        wall = walls[min(n, len(walls) - 1)]
         a.ring(left, z, right, z + DEPTH, wall, y + 1, 5)
         a.box(left, y + 1, z + 15, right, y + 5, z + 15, wall)
-        for u in (left, x - 20, x - 6, x + 6, x + 20, right):
+        for u in (left, x - 6, x + 6, right):
             a.box(u, y + 1, z, u, y + 5, z + 15, wall)
-        for i, u in enumerate((left, x - 20, x + 6, x + 20)):
-            for k in (z, z + 15, z + 22):
-                a.box(u + 2, y + 2, k, u + 12, y + 4, k, glass)
-                a.box(u + 7, y + 2, k, u + 7, y + 4, k, wall)
-                a.tile(u + 1, k, u + 13, k, stripe if k != z + 15 else WOOD, y + 1)
-            for dx in (3, 11):
+        for u, rooms in zip((left, x + 6), sides, strict=True):
+            bays(a, u, y, z, wall, stripe, glass)
+            if not rooms:
+                # A glazed gallery overlooks the hall. Its door opens on the highest seats.
+                a.box(u + 1, y + 2, z + 15, u + 25, y + 4, z + 15, glass)
+                a.door(u + 27, y, z + 15, "north", material="birch")
+                continue
+            for dx in (3, 11, 17, 25):
                 a.door(u + dx, y, z + 15, "north", material="birch")
-            program = PROGRAM[use]
-            furnish(a, u + 1, y, z + 1, program[(n * 4 + i) % len(program)], color)
-            if use != "dorm":
-                a.tile(u + 5, z + 16, u + 9, z + 16, facing("barrel", "south"), y + 1)
+            if len(rooms) == 2:
+                a.box(u + 14, y + 1, z + 1, u + 14, y + 5, z + 14, wall)
+            for i, kind in enumerate(rooms):
+                start = u + 14 * i
+                furnish(a, start + 1, y, z + 1, kind, color)
+                if kind in HOMEROOMS or use not in ("class", "dorm"):
+                    a.tile(start + 5, z + 16, start + 9, z + 16, facing("barrel", "south"), y + 1)
         for k in (z, z + 22):
             a.box(x - 5, y + 1, k, x + 5, y + 5, k, glass)
             for dx in (-6, -2, 2, 6):
@@ -175,7 +221,7 @@ def wing(key, x, z, levels, color, use):
             loggias(a, x, z, y)
         a.marker("hall", x, y, z + 18)
     a.cover(left, z, right, z + DEPTH, top, top + 5)
-    terrace(a, x, z, top, stripe)
+    FACADES.get(key, terrace)(a, x, z, top, stripe)
     return a
 
 

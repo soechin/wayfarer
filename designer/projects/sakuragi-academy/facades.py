@@ -1,0 +1,208 @@
+"""Walls and roofs that tell the five class buildings apart from the outside."""
+
+from math import sqrt
+
+from components.blocks import LIGHT, PITCH, facing, stairs
+from components.roofs import hips
+
+from .model import ROOF, TRIM, WOOD, P
+
+WIDTH = 34
+DEPTH = 22
+# Wall blocks from the ground floor up. The last one also serves the floors above.
+WALLS = {
+    "junior-b": ["smooth_stone"],
+    "senior-a": [P["main"], P["facade"]],
+    "senior-b": ["smooth_sandstone"],
+}
+
+
+def parapet(a, x, z, y, height=1):
+    a.ring(x - WIDTH, z, x + WIDTH, z + DEPTH, "iron_bars", y + 1, height)
+
+
+def stairhouse(a, x, z, y):
+    a.ring(x - 3, z + 3, x + 3, z + 14, P["facade"], y + 1, 4)
+    a.clear(x - 1, y + 1, z + 3, x + 1, y + 3, z + 3)
+    a.tile(x - 4, z + 2, x + 4, z + 15, "polished_andesite", y + 5)
+    a.lights(x - 2, z + 4, x + 2, z + 13, y + 5, 4)
+    a.cover(x - 3, z + 3, x + 3, z + 14, y + 5)
+    a.marker("rooftop", x, y, z + 1)
+
+
+def benches(a, x, z, y, offsets):
+    for i in offsets:
+        a.tile(x + i, z + 19, x + i + 4, z + 19, stairs("spruce", "south"), y + 1)
+        for j in (i - 1, i + 5):
+            a.put(x + j, y + 1, z + 19, TRIM)
+            a.put(x + j, y + 2, z + 19, "azalea_leaves")
+
+
+def playground(a, x, z, y, color):
+    """Junior A. A ball court and a shaded corner behind a high fence."""
+    parapet(a, x, z, y, 3)
+    stairhouse(a, x, z, y)
+    l, r = x - 30, x - 8
+    for u in range(l, r + 1):
+        for k in range(z + 4, z + 19):
+            if a.blocks[u, y, k] == LIGHT:
+                continue
+            edge = u in (l, r, (l + r) // 2) or k in (z + 4, z + 18)
+            a.put(u, y, k, "white_concrete" if edge else "cyan_terracotta")
+    for u in (l - 1, r + 1):
+        a.box(u, y + 1, z + 11, u, y + 4, z + 11, "polished_andesite")
+        a.box(u, y + 4, z + 10, u, y + 5, z + 12, "white_concrete")
+    # Hopscotch leads from the stairs to the canopies.
+    for n in range(7):
+        for k in (z + 16, z + 18) if n % 3 == 2 else (z + 17,):
+            if a.blocks[x + 8 + n, y, k] != LIGHT:
+                a.put(x + 8 + n, y, k, ("yellow_concrete", "white_concrete")[n % 2])
+    for u, shade in ((x + 12, color), (x + 23, "white_wool")):
+        for i in (0, 7):
+            for k in (z + 4, z + 11):
+                a.box(u + i, y + 1, k, u + i, y + 3, k, "dark_oak_fence")
+        a.tile(u, z + 4, u + 7, z + 11, shade, y + 4)
+        a.tile(u + 2, z + 7, u + 5, z + 8, "birch_planks", y + 1)
+        a.tile(u + 2, z + 6, u + 5, z + 6, stairs("birch", "north"), y + 1)
+        a.tile(u + 2, z + 9, u + 5, z + 9, stairs("birch", "south"), y + 1)
+
+
+def workshop(a, x, z, y, color):
+    """Junior B. A glasshouse above the nursery and a saw-tooth roof with northern light."""
+    for u in (x - 27, x - 13, x + 13, x + 27):
+        for k in (z, z + DEPTH):
+            for floor in range(0, y, PITCH):
+                a.box(u, floor + 2, k, u, floor + 4, k, "glass")
+    parapet(a, x, z, y)
+    stairhouse(a, x, z, y)
+    l, r = x - WIDTH + 1, x - 7
+    a.clear(l + 2, y, z + 3, r - 2, y, z + 12)
+    hips(a, l, z + 1, r, z + 14, y + 1, 5, "glass")
+    for u in range(l + 5, r - 4, 4):
+        a.tile(u, z + 6, u, z + 9, TRIM, y + 5)
+        a.put(u, y + 5, z + 7, LIGHT)
+    for start in (x + 8, x + 16, x + 24):
+        for i in range(8):
+            h = 1 + i // 2
+            a.tile(start + i, z + 2, start + i, z + 20, ROOF, y + h)
+            if h > 1:
+                a.tile(start + i, z + 2, start + i, z + 20, ROOF, y + h - 1)
+                for k in (z + 2, z + 20):
+                    a.box(start + i, y + 1, k, start + i, y + h - 1, k, "smooth_stone")
+        a.box(start + 7, y + 1, z + 3, start + 7, y + 3, z + 19, "glass")
+        for k in (z + 4, z + 11, z + 18):
+            a.put(start + 4, y + 3, k, LIGHT)
+    for u in range(x - 32, x - 8, 6):
+        a.tile(u, z + 18, u + 3, z + 19, color, y + 1)
+
+
+def pavilions(a, x, z, y, color):
+    """Senior A. Tiled hips on both ends with a small court between them."""
+    for l, r in ((x - WIDTH, x - 8), (x + 8, x + WIDTH)):
+        hips(a, l, z, r, z + DEPTH, y + 1, 5, ROOF)
+        for u in (l + 5, r - 5):
+            a.put(u, y + 6, z + 11, "gold_block")
+        # Lamps in the tiles keep monsters off the roof at night.
+        for u in range(l + 3, r, 5):
+            for k in (z + 2, z + 11, z + 20):
+                a.put(u, y + (5 if k == z + 11 else 3), k, LIGHT)
+        for u in (l + 1, r - 1):
+            for k in (z + 6, z + 16):
+                a.put(u, y + 2, k, LIGHT)
+        # A dormer in the middle of each slope faces the campus.
+        c = (l + r) // 2
+        for k in (z, z + DEPTH):
+            a.box(c - 2, y + 1, k, c + 2, y + 3, k, P["main"])
+            a.box(c - 1, y + 1, k, c + 1, y + 2, k, "glass")
+            a.tile(c - 3, k, c + 3, k, TRIM, y + 4)
+    for k in (z, z + DEPTH):
+        a.tile(x - 7, k, x + 7, k, "iron_bars", y + 1)
+    stairhouse(a, x, z, y)
+    for u in (x - 6, x + 3):
+        a.tile(u, z + 20, u + 3, z + 20, stairs("spruce", "south"), y + 1)
+    a.tile(x - 1, z + 18, x + 1, z + 18, color, y + 1)
+    a.tile(x - 1, z + 18, x + 1, z + 18, "flowering_azalea_leaves", y + 2)
+
+
+def lecture_hall(a, x, z, y, color):
+    """Senior B. Windows climb with the seats of the lecture hall below a copper vault."""
+    l, r = x - WIDTH, x - 6
+    wall = WALLS["senior-b"][0]
+    a.clear(l, PITCH, z - 1, r - 1, PITCH, z - 1)
+    a.box(l + 1, 1, z, r - 1, 2 * PITCH - 1, z, wall)
+    for u in range(27):
+        if (u - 7) % 3 == 0:
+            a.box(l + 1 + u, 1, z, l + 1 + u, 2 * PITCH - 1, z, TRIM)
+        else:
+            sill = max(0, (u - 7) // 3) + 3
+            a.box(l + 1 + u, sill, z, l + 1 + u, 2 * PITCH - 2, z, "glass")
+    # The end wall carries the blackboard. Outside it shows an open book.
+    a.box(l, 1, z + 1, l, 2 * PITCH - 1, z + 13, wall)
+    a.box(l, 3, z + 2, l, 9, z + 12, color)
+    for lo, hi in ((z + 3, z + 6), (z + 8, z + 11)):
+        a.box(l, 4, lo, l, 8, hi, "white_concrete")
+        for h in (5, 7):
+            a.box(l, h, lo + 1, l, h, hi - 1, "polished_andesite")
+
+    parapet(a, x, z, y)
+    stairhouse(a, x, z, y)
+    rise = [1 + round(4 * sqrt(1 - ((k - 11) / 11) ** 2)) for k in range(DEPTH + 1)]
+    for k, h in enumerate(rise):
+        near = min(rise[max(0, k - 1)], rise[min(DEPTH, k + 1)], h)
+        low = min(h, near + 1)
+        a.box(l, y + low, z + k, x - 8, y + h, z + k, "oxidized_copper")
+        for u in (l, x - 8):
+            a.box(u, y + 1, z + k, u, y + h, z + k, "oxidized_copper" if h - low or h == 1 else wall)
+            a.put(u, y + h, z + k, "oxidized_copper")
+    for u in (l, x - 8):
+        a.box(u, y + 1, z + 8, u, y + 3, z + 14, "glass")
+    for u in range(l + 3, x - 8, 5):
+        for k in (3, 11, 19):
+            a.put(u, y + rise[k], z + k, LIGHT)
+    benches(a, x, z, y, (8, 17, 26))
+    for u in (x + 12, x + 20, x + 28):
+        a.tile(u, z + 5, u + 2, z + 11, "moss_block", y + 1)
+        a.ring(u, z + 5, u + 2, z + 11, "stone_brick_slab", y + 1)
+        for k in (z + 7, z + 9):
+            a.put(u + 1, y + 2, k, "flowering_azalea")
+
+
+def fairground(a, x, z, y, color):
+    """Senior C. Cloths hang from the eaves and stalls fill the roof."""
+    cloth = ("orange_wool", "yellow_wool", "white_wool", "magenta_wool")
+    piers = [side * d for side in (-1, 1) for d in (6, 13, 20, 27, 34)]
+    for n, d in enumerate(piers):
+        for k in (z - 1, z + 23):
+            if abs(d) == 6:
+                continue
+            for floor in range(PITCH, y, PITCH):
+                a.box(x + d, floor + 1, k, x + d, floor + 5, k, cloth[(n + floor // PITCH) % 4])
+    for u in range(-6, 7):
+        a.box(x + u, 6, z + 25, x + u, 7, z + 25, cloth[abs(u) % 4])
+    parapet(a, x, z, y)
+    stairhouse(a, x, z, y)
+    for n, u in enumerate((-31, -22, -13, 8, 17, 26)):
+        left = x + u
+        for i in (0, 5):
+            a.box(left + i, y + 1, z + 5, left + i, y + 3, z + 5, "spruce_fence")
+            a.box(left + i, y + 1, z + 9, left + i, y + 3, z + 9, "spruce_fence")
+        for i in range(6):
+            a.tile(left + i, z + 4, left + i, z + 10, cloth[n % 2] if i % 2 else "white_wool", y + 4)
+        a.tile(left + 1, z + 9, left + 4, z + 9, "birch_planks", y + 1)
+        a.put(left + 1, y + 2, z + 9, "lantern")
+        a.put(left + 3, y + 2, z + 9, ("cake", "melon", "pumpkin")[n % 3])
+        a.put(left + 2, y + 1, z + 5, facing("smoker", "south"))
+        a.put(left + 3, y + 1, z + 5, facing("barrel", "south"))
+    for u in (-29, -20, -11, 8, 17, 26):
+        a.tile(x + u, z + 14, x + u + 3, z + 15, WOOD, y + 1)
+        a.tile(x + u, z + 13, x + u + 3, z + 13, stairs("spruce", "north"), y + 1)
+        a.tile(x + u, z + 16, x + u + 3, z + 16, stairs("spruce", "south"), y + 1)
+
+
+FACADES = {
+    "junior-a": playground,
+    "junior-b": workshop,
+    "senior-a": pavilions,
+    "senior-b": lecture_hall,
+    "senior-c": fairground,
+}

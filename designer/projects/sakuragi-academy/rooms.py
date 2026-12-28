@@ -1,30 +1,24 @@
-"""Furniture in classroom coordinates. The board is at the far wall."""
+"""Furniture of the single rooms in the halls. The board is at the far wall."""
 
 from components.blocks import LIGHT, facing
 
-from .model import CFG, TRIM, WOOD, P
+from .daily import DAILY
+from .festival import FESTIVAL
+from .fittings import Room
+from .homerooms import HOMEROOMS
+from .model import TRIM, WOOD, P
+from .workshops import WORKSHOPS
+
+UNIQUE = HOMEROOMS | DAILY | WORKSHOPS | FESTIVAL
 
 
 def furnish(a, x, floor, z, kind, color, reverse=False):
-    sign = -1 if reverse else 1
-    front = "north" if reverse else "south"
-    back = "south" if reverse else "north"
-
-    def line(u, v, U, V, block, low=1, high=1):
-        k, K = sorted((z + sign * v, z + sign * V))
-        a.box(x + u, floor + low, k, x + U, floor + high, K, block)
-
-    def item(u, v, b, h=1):
-        line(u, v, u, v, b, h, h)
-
-    def bench(u, v, length, b=WOOD):
-        line(u, v, u + length - 1, v, b)
-
-    def seat(u, v, direction=front):
-        item(u, v, facing(P["seat"], direction))
-
-    def books(u, v, length, high=3):
-        line(u, v, u + length - 1, v, "bookshelf", 1, high)
+    r = Room(a, x, floor, z, color, reverse)
+    if kind in UNIQUE:
+        UNIQUE[kind](r)
+        return
+    line, item, bench, seat, books = r.line, r.item, r.bench, r.seat, r.books
+    front, back, sign, accent = r.front, r.back, r.sign, r.accent
 
     def board():
         line(2, 0, 10, 0, "dark_oak_planks", 2, 4)
@@ -42,23 +36,8 @@ def furnish(a, x, floor, z, kind, color, reverse=False):
 
     locker = facing("barrel", front)
     marble = "polished_diorite"
-    accent = color + "_concrete"
-    a.marker(kind, x + 6, floor, z + sign * 11)
-    if kind == "classroom":
-        board()
-        rows, cols = (CFG["classroom"]["rows"], CFG["classroom"]["columns"])
-        if not (1 <= rows <= 4 and 1 <= cols <= 5):
-            raise ValueError("Desk grid exceeds the classroom aisles")
-        for j in range(rows):
-            for i in range(cols):
-                u, v = 6 - (cols - 1) + 2 * i, 3 + j * 2
-                item(u, v, P["desk"])
-                seat(u, v + 1)
-        bench(4, 12, 5, facing("barrel", back))
-        books(0, 1, 1)
-        books(12, 1, 1)
-        line(0, 8, 0, 10, accent, 2, 3)
-    elif kind == "residence":
+    r.mark(kind, 6, 11)
+    if kind == "residence":
         for u in (1, 11):
             for v in (2, 8):
                 a.bed(x + u, floor + 1, z + v, "north", color)

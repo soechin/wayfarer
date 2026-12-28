@@ -4231,3 +4231,5 @@ Run `python3 -B -m unittest discover -s designer/tests -t designer` from the che
 | `test_checkpoint_sequence` | Checks all three checkpoints for the tested layout, independent lamp support, two plates and a reserved door installed last |
 | `test_dry_watercourse` | Checks the manual water rows and the channel bed, drop clearance, banks and end wall, then rechecks walking with water blocking the channel |
 | `test_unseated_plate` | Rejects a stone pressure plate with side contact and no floor |
+| `test_rooms_are_not_copies` | Every kind of room appears once in the five class buildings, and no two homerooms share one side of a floor |
+| `test_homerooms_differ_in_their_furniture` | Any two of the twelve homerooms differ in at least half of their blocks |

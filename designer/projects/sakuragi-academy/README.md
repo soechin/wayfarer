@@ -2,6 +2,8 @@
 
 Generate the `sakuragi-academy` project with Designer. Edit `campus.json` for layout and materials. When moving wings, adjust bridges, site markers and section cuts together.
 
+`PLANS` in `wings.py` lists the rooms on each floor of the five class buildings. Its floors match those in `campus.json`. Every kind of room appears once. The twelve homerooms in `homerooms.py` stand for the months from April to March, and no two of them are neighbours. The other rooms are in `daily.py`, `workshops.py` and `festival.py`, the walls and roofs of these buildings in `facades.py`.
+
 ## Construction notes
 
 The [Traditional Chinese table](README.zh-TW.md) supplies the original comments in each file, followed by the shared note. Construction order determines the numeric prefix.
@@ -13,12 +15,12 @@ The [Traditional Chinese table](README.zh-TW.md) supplies the original comments 
 | `fountain-plaza.txt` | Fountain plaza. Place water at 250,5,321 in the fountain on the circular plaza south of the brick hall. |
 | `honkan-and-clock.txt` | Brick hall and clock tower. Five storeys with north and south entrances and a lookout at the top of the central tower. |
 | `blossom-quadrangle.txt` | Blossom courtyard. Circular paving, four pergolas and cherry trees north of the brick hall. |
-| `junior-a.txt` | Junior A. Four levels of four classrooms, a roof terrace, north and south doors and second-floor bridges to Junior B and Science. |
-| `junior-b.txt` | Junior B. Four levels of four classrooms, a roof terrace, north and south doors and second-floor bridges to Junior A and Clubs. |
+| `junior-a.txt` | Junior A. A pupil's day on three floors. Shoe racks, three homerooms that all differ, a shop, teaching materials, games, study booths and records. A ball court on the roof, north and south doors and second-floor bridges to Junior B and Science. |
+| `junior-b.txt` | Junior B. Three floors for making things. Three homerooms that all differ, a woodshop, repairs, models, the lunch kitchen, specimens and a nursery under a glass roof. North and south doors and second-floor bridges to Junior A and Clubs. |
 | `clubs.txt` | Clubs. Three storeys with music, photography, literature, comics, chess, tea and student council rooms. North and south doors. A bridge leads to Junior B. |
-| `senior-a.txt` | Senior A. Four levels of four classrooms, a roof terrace, north and south doors and second-floor bridges to Senior B and Arts. |
-| `senior-b.txt` | Senior B. Four levels of four classrooms, a roof terrace, north and south doors and second-floor bridges to Senior A and Senior C. |
-| `senior-c.txt` | Senior C. Four levels of four classrooms, a roof terrace, north and south doors and a second-floor bridge to Senior B. |
+| `senior-a.txt` | Senior A. Senior life on three floors. Shoe racks, three homerooms that all differ, careers, a lounge, a pantry, the school magazine and a dance studio below hipped roofs. North and south doors and second-floor bridges to Senior B and Arts. |
+| `senior-b.txt` | Senior B. Three floors for speaking and listening. A lecture hall two storeys high below a copper vault, two homerooms that differ, a seminar room, a world map to walk on, a practice court and booths for films. North and south doors and second-floor bridges to Senior A and Senior C. |
+| `senior-c.txt` | Senior C. The school festival on three floors. A haunted house, a shooting gallery, a café, a cardboard maze, a stage, a fortune teller, the backstage and one homeroom on graduation day. Stalls on the roof, north and south doors and a second-floor bridge to Senior B. |
 | `sciences.txt` | Science. Four storeys of labs, chemistry, cookery, computing and robotics rooms. North and south doors. A second-floor bridge leads to Junior A. |
 | `arts.txt` | Arts. Four storeys of music, theatre, visual arts, ceramics, textiles, photography and editing rooms. North and south doors. A bridge leads to Senior A. |
 | `dorm-maple.txt` | Maple residence. Five floors of four rooms, a roof terrace and north and south doors. |

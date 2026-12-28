@@ -14,12 +14,12 @@
   },
   "main": {"x": 250, "z": 252, "floors": 5, "tower_flights": 3},
   "wings": [
-    ["junior-a",75,111,4, "light_blue", "class"],
-    ["junior-b",75,164,4, "cyan", "class"],
+    ["junior-a",75,111,3, "light_blue", "class"],
+    ["junior-b",75,164,3, "cyan", "class"],
     ["clubs",75,217,3, "pink", "club"],
-    ["senior-a",425,111,4, "blue", "class"],
-    ["senior-b",425,164,4, "green", "class"],
-    ["senior-c",425,217,4, "orange", "class"],
+    ["senior-a",425,111,3, "blue", "class"],
+    ["senior-b",425,164,3, "green", "class"],
+    ["senior-c",425,217,3, "orange", "class"],
     ["sciences",165,111,4, "cyan", "science"],
     ["arts",335,111,4, "magenta", "arts"],
     ["dorm-maple",54,21,5, "red", "dorm"],
@@ -27,6 +27,5 @@
     ["dorm-iris",352,21,5, "purple", "dorm"],
     ["dorm-snow",446,21,5, "light_blue", "dorm"]
   ],
-  "avenue": {"first": 347, "last": 477, "spacing": 13, "offset": 13},
-  "classroom": {"rows": 4, "columns": 5}
+  "avenue": {"first": 347, "last": 477, "spacing": 13, "offset": 13}
 }

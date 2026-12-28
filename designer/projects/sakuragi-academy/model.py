@@ -11,6 +11,8 @@ P = CFG["palette"]
 TRIM = P["trim"]
 WOOD = P["timber"]
 ROOF = P["roof"]
+# The levels of the lecture hall. No other floor uses this block.
+RISER = "polished_granite"
 
 
 class Part(BasePart):
@@ -50,4 +52,6 @@ WALKABLE = {
 
 
 def floor(block, y):
+    if block == RISER:
+        return True
     return block in WALKABLE and (y % PITCH == 0 or y == 2 and block == "dark_oak_planks")
