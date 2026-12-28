@@ -33,7 +33,8 @@ loom {
 }
 
 // The game tests to run: all, or with -Ptests=Lava,GotoMaze only LavaGameTest and GotoMazeGameTest.
-def gameTestMod = new JsonSlurper().parse(file('src/gametest/resources/fabric.mod.json'))
+// Read through a provider, so that the configuration cache notices a change in the list.
+def gameTestMod = new JsonSlurper().parseText(providers.fileContents(layout.projectDirectory.file('src/gametest/resources/fabric.mod.json')).asText.get())
 def allGameTests = gameTestMod.entrypoints['fabric-client-gametest'].collect { it.tokenize('.').last() }
 def chosenGameTests = findProperty('tests')?.tokenize(',')?.collect { it.trim() - ~/GameTest$/ + 'GameTest' } ?: allGameTests
 def unknownGameTests = chosenGameTests - allGameTests
