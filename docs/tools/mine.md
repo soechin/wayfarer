@@ -146,7 +146,7 @@ A mob that attacks the player, lava that they get into, and the player who pause
 - Whether a drop falls into lava is looked up straight below the block only.
 - Without a block to place, or when the time runs out, a hole stays where it has dug a floor. [make_path](make_path.md) leads out then.
 - A hole stays when something is in the way of the block, such as a mob in it, which takes 3 seconds to find out, or when it is out of sight from three places. After three holes in a row with something in the way, it mends no more in that call. So this costs about 9 seconds, or more where others in between can be mended.
-- A drop can roll away or fall deep. After 3 tries it is left, and listed under `drops`.
+- A drop can roll away or fall deep. After 3 tries it is left, and listed under `drops`. The same goes for one to which there is still no way when the last block is mined.
 - When the time is over on top of the pillar, or something ends the call there, its blocks stay. The player can walk down from it.
 - A vein to which two ways in a row could not be dug is left.
 - Adult piglins within 16 blocks attack the player who breaks gold ore, also in the Nether, see [break_block](break_block.md#limits).
@@ -211,6 +211,7 @@ On a rock at y=250.
 On the same rock, with only `block`.
 
 - A hill of 100 blocks of stone on a floor of stone: exactly 64 are mined, the player has them, and the floor has no hole.
+- A block of stone that the player sees only through a window, and that drops into a closed passage: they have it at the end, because two other blocks that they mine later open the passage.
 - A heap of 27 blocks of sand: all of it is mined, with `stopped=none_near`; sand that lay there before stays.
 - Dirt with grass blocks on top of it: both are taken, and all that dropped is picked up.
 - Four blocks of dirt, three of which are beside water, lava or planks: only the free one is mined.

@@ -413,7 +413,7 @@ abstract class DigWork implements Action {
 		if (gathering.waits() || comesOff()) return true;
 		ItemEntity item = gathering.next();
 		if (item == null) return false;
-		if (!goFor(look, item)) gathering.giveUp(item);
+		if (!goFor(look, item)) gathering.findsNoWay(item);
 		return true;
 	}
 

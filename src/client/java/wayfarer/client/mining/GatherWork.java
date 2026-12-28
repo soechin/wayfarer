@@ -176,7 +176,7 @@ final class GatherWork extends MiningSteps {
 			gathering.goesFor(item);
 			walk(grid, place, route.steps());
 		} else {
-			gathering.giveUp(item);
+			gathering.findsNoWay(item);
 		}
 		return true;
 	}

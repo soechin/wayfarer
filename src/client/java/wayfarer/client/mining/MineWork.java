@@ -303,7 +303,7 @@ final class MineWork extends MiningSteps {
 		}
 		// A road could lead up into the tree.
 		if (lode.tree()) {
-			gathering.giveUp(item);
+			gathering.findsNoWay(item);
 			return true;
 		}
 		gathering.goesFor(item);
@@ -325,7 +325,7 @@ final class MineWork extends MiningSteps {
 			gathering.goesFor(item);
 			walk(grid, place, route.steps());
 		} else {
-			gathering.giveUp(item);
+			gathering.findsNoWay(item);
 		}
 	}
 

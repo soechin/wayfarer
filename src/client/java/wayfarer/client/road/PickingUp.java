@@ -26,9 +26,7 @@ import wayfarer.core.nav.Way;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.road.PickUp;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
@@ -49,8 +47,6 @@ public final class PickingUp implements Action {
 	private final Gathering gathering;
 	private final Access access;
 	private final SmallThings doing = new SmallThings();
-	/** The numbers of the items to which no way leads. */
-	private final Set<Integer> outOfReach = new HashSet<>();
 	/** The reply of the first action once that is done, or null before. */
 	private ToolResult done;
 	private AABB area;
@@ -194,8 +190,7 @@ public final class PickingUp implements Action {
 			gathering.goesFor(item);
 			walk(grid, place, route);
 		} else {
-			gathering.giveUp(item);
-			outOfReach.add(item.getId());
+			gathering.findsNoWay(item);
 		}
 	}
 
@@ -208,7 +203,7 @@ public final class PickingUp implements Action {
 
 	private String why(Drops.Item lying) {
 		boolean fits = !(player.level().getEntity(lying.entity()) instanceof ItemEntity item) || Carried.tooMuch(player, Stream.of(item.getItem().copy())) == null;
-		return PickUp.why(fits, lying.lies() && !outOfReach.contains(lying.entity()), ticks <= PickUp.LAST_START);
+		return PickUp.why(fits, lying.lies() && !gathering.isOutOfReach(lying.entity()), ticks <= PickUp.LAST_START);
 	}
 
 	private ToolResult told(Function<Drops.Item, String> why) {

@@ -28,7 +28,7 @@ import static wayfarer.gametest.RockScene.fill;
 import static wayfarer.gametest.RockScene.rock;
 
 /**
- * {@code mine} with only a kind of block, on a rock high in the air: it takes one stack of a hill and nothing of the floor; all of a heap that is smaller, and says where more is; the grass together with the dirt; leaves what is
+ * {@code mine} with only a kind of block, on a rock high in the air: it takes one stack of a hill and nothing of the floor; all of a heap that is smaller, and says where more is; the grass together with the dirt; what it gets at only once more is mined; leaves what is
  * beside water, lava or planks, and what lies there already; and refuses what it does not gather.
  */
 public class GatherGameTest implements FabricClientGameTest {
@@ -46,6 +46,7 @@ public class GatherGameTest implements FabricClientGameTest {
 			var server = world.getServer();
 			build(ctx, server);
 			takesAStackOfAHillAndNothingOfTheFloor(ctx, server, mcp);
+			fetchesWhatItGetsAtOnlyLater(ctx, server, mcp);
 			takesAllOfAHeapThatFalls(ctx, server, mcp);
 			takesTheGrassWithTheDirt(ctx, server, mcp);
 			leavesWhatIsBesideWaterLavaAndPlanks(ctx, server, mcp);
@@ -69,6 +70,23 @@ public class GatherGameTest implements FabricClientGameTest {
 		}
 		checkHas(server, "cobblestone", 64, "a hill");
 		checkKeyboard(ctx, "after gathering stone");
+	}
+
+	/**
+	 * The player digs the first block through a window, so that what it drops lies in a closed passage. The other two shut its far end, out of reach from
+	 * there and too far away for the drop to roll to them.
+	 */
+	private static void fetchesWhatItGetsAtOnlyLater(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		rock(server);
+		int window = -3;
+		int end = 9;
+		fill(server, new BlockPos(-1, FEET, window), new BlockPos(1, FEET + 2, end), "dirt");
+		fill(server, new BlockPos(0, FEET, window + 1), new BlockPos(0, FEET + 1, end - 1), "air");
+		fill(server, new BlockPos(0, FEET + 1, window), new BlockPos(0, FEET + 1, window), "air");
+		fill(server, new BlockPos(0, FEET, window + 1), new BlockPos(0, FEET, window + 1), "stone");
+		fill(server, new BlockPos(0, FEET, end), new BlockPos(0, FEET + 1, end), "stone");
+		start(ctx, server, window - 1, "diamond_pickaxe");
+		check("OK mined=stone n=3 stopped=none_near", mine(ctx, mcp, "stone"), "a passage behind a window", "cobblestone n=3");
 	}
 
 	private static void takesAllOfAHeapThatFalls(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

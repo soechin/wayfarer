@@ -44,6 +44,8 @@ public final class Gathering {
 	private final Set<Integer> others = new HashSet<>();
 	/** How often the player has gone for each item. */
 	private final Map<Integer, Integer> tries = new HashMap<>();
+	/** Those to which no way led since the last block was gone, by their numbers. */
+	private final Set<Integer> outOfReach = new HashSet<>();
 	/** How many ticks something can still appear or begin to fall because of the last block. */
 	private int expecting;
 	private int waited;
@@ -105,8 +107,12 @@ public final class Gathering {
 		return player.preventsBlockDrops() || Carried.tooMuch(player, Stream.concat(around().stream().map(there -> there.getItem().copy()), items)) == null;
 	}
 
-	/** To be told when a block is gone from which something can come: in the next ticks something appears or begins to fall. */
+	/**
+	 * To be told when a block is gone from which something can come: in the next ticks something appears or begins to fall. Without the block, a way can also
+	 * lead to what was out of reach.
+	 */
 	public void expect() {
+		outOfReach.clear();
 		expecting = Drops.NOTHING_TICKS;
 		waited = 0;
 	}
@@ -156,8 +162,18 @@ public final class Gathering {
 		return item.isRemoved() || ItemFlight.pickup(player).intersects(item.getBoundingBox());
 	}
 
+	/** Takes note that no way leads to the item, so that the player looks for one again only when another block is gone. */
+	public void findsNoWay(ItemEntity item) {
+		outOfReach.add(item.getId());
+	}
+
+	/** Whether there was no way to the item with this number when the player looked last. */
+	boolean isOutOfReach(int item) {
+		return outOfReach.contains(item);
+	}
+
 	private Stream<ItemEntity> wanted() {
-		return around().stream().filter(item -> tries.getOrDefault(item.getId(), 0) < MAX_TRIES)
+		return around().stream().filter(item -> tries.getOrDefault(item.getId(), 0) < MAX_TRIES && !isOutOfReach(item.getId()))
 			.filter(item -> Carried.tooMuch(player, Stream.of(item.getItem().copy())) == null);
 	}
 

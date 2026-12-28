@@ -196,7 +196,7 @@ drops
 - 撿到一半玩家暫停 AI，或有生物攻擊時，仍然回傳 `OK`，寫出目前撿到什麼、地上還有什麼。
 - 玩家站在門口或水裡時，只會撿到自己過來的東西。
 
-[mine](mine.zh-TW.md)、[level_ground](level_ground.zh-TW.md) 和 [tear_down](tear_down.zh-TW.md) 會邊做邊撿；[make_path](make_path.zh-TW.md) 只會撿到路上經過的。
+[mine](mine.zh-TW.md)、[level_ground](level_ground.zh-TW.md) 和 [tear_down](tear_down.zh-TW.md) 會邊做邊撿，撿法和上面第 1、2 步相同；沒有路可以到的東西，等又挖掉一個方塊後會再找一次路。[make_path](make_path.zh-TW.md) 只會撿到路上經過的。
 
 ## 自己還手
 

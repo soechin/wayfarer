@@ -196,7 +196,7 @@ After 30 seconds it ends wherever they are. `you` in the first line is the block
 - When the player pauses the AI meanwhile, or a mob attacks, the reply is still `OK`, with what they have got so far and what still lies there.
 - Who stands in a doorway or in water gets only what comes to them there.
 
-[mine](mine.md), [level_ground](level_ground.md) and [tear_down](tear_down.md) pick up what drops while they work, and [make_path](make_path.md) only what the player walks over.
+[mine](mine.md), [level_ground](level_ground.md) and [tear_down](tear_down.md) pick up what drops while they work, as in steps 1 and 2. When no way leads to an item, they look for one again once another block is gone. [make_path](make_path.md) picks up only what the player walks over.
 
 ## Fighting back
 
