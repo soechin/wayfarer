@@ -2,7 +2,7 @@
 
 以 Designer 的 `sakuragi-academy` 專案生成。校舍配置與配色在 `campus.json`。移動校舍時，請同步調整連通橋、總圖標記與剖面範圍。
 
-五棟教室大樓和四棟宿舍每層有哪些房間寫在 `wings.py` 的 `PLANS`，樓層數要和 `campus.json` 一致。同一種房間只出現一次，普通教室（`homerooms.py`）共 12 間，從四月到隔年三月各是一個月份，彼此不相鄰。其他房間在 `daily.py`、`workshops.py` 和 `festival.py`，教室大樓的外牆與屋頂在 `facades.py`。
+教室大樓、社團大樓、科學館、藝術館和宿舍每層有哪些房間寫在 `wings.py` 的 `PLANS`，樓層數要和 `campus.json` 一致。同一種房間只出現一次，普通教室（`homerooms.py`）共 12 間，從四月到隔年三月各是一個月份，彼此不相鄰。教室大樓的其他房間在 `daily.py`、`workshops.py` 和 `festival.py`，科學館的在 `laboratories.py`，藝術館的在 `studios.py`，這幾棟的外牆與屋頂在 `facades.py`。空的一側是樓下大廳的上半部。
 
 本館的 `PLANS` 在 `honkan.py`，每間房間寫明寬幾個開間，每側共四個開間。空的一側是樓下大廳的看台。房間在 `offices.py`、`museums.py` 和 `salons.py`，中央大廳與鐘樓各層在 `lobby.py`。
 
@@ -25,8 +25,8 @@
 | `senior-a.txt` | 高中部 A 棟：三層樓，主題是高中生活。有鞋櫃大廳、三間布置不同的普通教室、升學資料室、學生交誼廳、茶水間、校刊編輯室和舞蹈教室，兩端是斜屋頂，南北兩側都有門。二樓有連通橋接高中部 B 棟和藝術教學樓。 |
 | `senior-b.txt` | 高中部 B 棟：三層樓，主題是講堂。有兩層樓高的階梯教室、兩間布置不同的普通教室、小組討論室、地板是世界地圖的地理教室、模擬法庭和視聽室，西側是銅綠色的拱頂，南北兩側都有門。二樓有連通橋接高中部 A 棟和高中部 C 棟。 |
 | `senior-c.txt` | 高中部 C 棟：三層樓，主題是學園祭。有鬼屋、射擊攤、咖啡廳、紙箱迷宮、演唱舞台、占卜館、後台準備室和一間畢業當天的教室，屋頂是攤位，南北兩側都有門。二樓有連通橋接高中部 B 棟。 |
-| `sciences.txt` | 理科教學樓：四層樓，有實驗室和化學、烹飪、資訊、機器人教室，南北兩側都有門。二樓有連通橋接國中部 A 棟。 |
-| `arts.txt` | 藝術教學樓：四層樓，有音樂、戲劇、美術、陶藝、染織、攝影等教室，南北兩側都有門。二樓有連通橋接高中部 A 棟。 |
+| `sciences.txt` | 科學館：四層樓，10 間房間都不同。生命科學廳有兩層樓高，立著雙螺旋、人體骨架和大顯微鏡，樓上的門通往看台。其他有鋪在地上的元素週期表、化學、礦物、物理、電腦、機器人、烘焙、昆蟲和太空任務室。屋頂有電波望遠鏡、太陽能板和風車，東面外牆有原子圖案。南北兩側都有門，二樓有連通橋接國中部 A 棟。 |
+| `arts.txt` | 藝術館：四層樓，10 間房間都不同。雕刻廳有兩層樓高，上面是玻璃天窗，樓上的門通往看台。其他有管弦樂、陶藝、玻璃、染織、錄音、繪畫、攝影、動畫和特攝片場。外牆有往下流的顏料，屋頂有彩色鉛筆、調色盤和金色畫框。南北兩側都有門，二樓有連通橋接高中部 A 棟。 |
 | `dorm-maple.txt` | 楓寮：四層樓的學生宿舍，主題是楓樹下的紅磚屋。有七間布置都不同的寢室，例如樹屋、帳篷和畫室，還有壁爐交誼廳、餐廳、果醬廚房和賞楓廳。屋頂一邊是紅色斜屋頂，一邊種了三棵楓樹，南北兩側都有門。 |
 | `dorm-pine.txt` | 松寮：三層樓的學生宿舍，主題是和風旅館。有四間布置都不同的寢室，包括十二人的大通鋪，還有大浴場、榻榻米宴會廳、歌留多室和枯山水庭園。黑瓦屋頂的屋簷很深，南北兩側都有門。浴場的水用彩色玻璃代替，不用注水。 |
 | `dorm-iris.txt` | 菖蒲寮：三層樓的學生宿舍，主題是水邊的花園。有五間布置都不同的寢室，例如船艙、水上小屋和黃色潛水艇，還有水族交誼廳、洗衣房、花藝室和早餐廳。屋頂是有曲折木橋的池塘和紫色玻璃涼亭，南北兩側都有門。水池用彩色玻璃代替，不用注水。 |
@@ -238,16 +238,32 @@
 | `room.gears` | 齒輪層 |
 | `room.bells` | 鐘室 |
 | `room.faculty` | 教員室 |
-| `room.music` | 音樂教室 |
 | `room.conference` | 會議室 |
-| `room.lab` | 實驗室 |
 | `room.debate` | 辯論社 |
 | `room.theatre` | 戲劇教室 |
 | `room.languages` | 外語教室 |
-| `room.atelier` | 美術教室 |
+| `room.atelier` | 畫室 |
 | `room.broadcast` | 廣播室 |
 | `room.photo` | 攝影社 |
-| `room.chemistry` | 化學教室 |
+| `room.helix` | 生命科學廳 |
+| `room.elements` | 元素教室 |
+| `room.crystals` | 礦物洞 |
+| `room.physics` | 物理實驗室 |
+| `room.computers` | 電腦教室 |
+| `room.arena` | 機器人競技場 |
+| `room.bakery` | 烘焙教室 |
+| `room.insects` | 昆蟲室 |
+| `room.space` | 太空任務室 |
+| `room.orchestra` | 管弦樂練習室 |
+| `room.pottery` | 陶藝教室 |
+| `room.glassworks` | 玻璃工坊 |
+| `room.weaving` | 染織教室 |
+| `room.studio` | 錄音室 |
+| `room.sculpture` | 雕刻廳 |
+| `room.darkroom` | 攝影棚與暗房 |
+| `room.animation` | 動畫室 |
+| `room.monsters` | 特攝片場 |
+| `room.chemistry` | 化學實驗室 |
 | `room.council` | 學生會 |
 | `room.literature` | 文學社 |
 | `room.tea` | 茶道室 |
@@ -259,13 +275,8 @@
 | `room.rest` | 教師休息室 |
 | `room.principal` | 校長室 |
 | `room.manga` | 漫畫社 |
-| `room.cookery` | 烹飪教室 |
-| `room.informatics` | 資訊教室 |
 | `room.robotics` | 機器人社 |
 | `room.equipment` | 器材室 |
-| `room.ceramics` | 陶藝教室 |
-| `room.textiles` | 染織教室 |
-| `room.editing` | 剪輯室 |
 | `room.observatory` | 觀景層 |
 | `room.stage` | 舞台 |
 | `room.stacks` | 書庫 |

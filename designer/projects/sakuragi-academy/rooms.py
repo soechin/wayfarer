@@ -8,12 +8,15 @@ from .daily import DAILY
 from .festival import FESTIVAL
 from .fittings import Room
 from .homerooms import HOMEROOMS
+from .laboratories import LABORATORIES
 from .museums import MUSEUMS
 from .offices import OFFICES
 from .salons import SALONS
+from .studios import STUDIOS
 from .workshops import WORKSHOPS
 
-UNIQUE = HOMEROOMS | DAILY | WORKSHOPS | FESTIVAL | BEDROOMS | COMMONS | OFFICES | MUSEUMS | SALONS
+UNIQUE = HOMEROOMS | DAILY | WORKSHOPS | FESTIVAL | BEDROOMS | COMMONS
+UNIQUE |= OFFICES | MUSEUMS | SALONS | LABORATORIES | STUDIOS
 
 
 def furnish(a, x, floor, z, kind, color, reverse=False):
@@ -32,27 +35,17 @@ def furnish(a, x, floor, z, kind, color, reverse=False):
 
     marble = "polished_diorite"
     r.mark(kind, 6, 11)
-    if kind in ("lab", "chemistry", "cookery", "robotics", "ceramics"):
+    if kind == "robotics":
         board()
         for u in (1, 8):
             for v in (4, 8):
                 bench(u, v, 4, marble)
                 item(u, v, "cauldron")
-                item(
-                    u + 3,
-                    v,
-                    {
-                        "cookery": facing("smoker", "east"),
-                        "robotics": "crafting_table",
-                        "ceramics": facing("furnace", "east"),
-                    }.get(kind, facing("barrel", "east")),
-                )
-                if kind in ("chemistry", "lab"):
-                    item(u + 2, v, "brewing_stand", 2)
+                item(u + 3, v, "crafting_table")
                 seat(u + 1, v + 1)
                 seat(u + 3, v + 1)
         bench(4, 12, 5, facing("barrel", back))
-    elif kind in ("music", "band", "theatre"):
+    elif kind in ("band", "theatre"):
         # Grand piano with a stepped lid and a row of keys.
         line(3, 0, 8, 2, "black_concrete")
         line(3, 0, 5, 1, "black_concrete", 2, 2)
@@ -63,7 +56,7 @@ def furnish(a, x, floor, z, kind, color, reverse=False):
         for v in (6, 8, 10):
             for u in (2, 4, 8, 10):
                 seat(u, v)
-    elif kind in ("atelier", "photo", "manga", "textiles"):
+    elif kind in ("photo", "manga"):
         for u in (1, 5, 9):
             for v in (2, 7):
                 bench(u, v, 3)
@@ -72,7 +65,7 @@ def furnish(a, x, floor, z, kind, color, reverse=False):
                 item(u + 2, v, "pink_wool", 2)
                 seat(u + 1, v + 2)
         bench(4, 12, 5, facing("barrel", back))
-    elif kind in ("informatics", "broadcast", "editing"):
+    elif kind == "broadcast":
         board()
         for v in (3, 6, 9):
             for u in (1, 4, 8, 11):

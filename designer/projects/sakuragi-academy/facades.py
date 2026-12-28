@@ -1,6 +1,6 @@
-"""Walls and roofs that tell the five class buildings apart, and roof parts for the residences."""
+"""Walls and roofs that tell the teaching buildings apart, and roof parts for the residences."""
 
-from math import sqrt
+from math import cos, pi, sin, sqrt
 
 from components.blocks import LIGHT, PITCH, facing, stairs
 from components.roofs import hips
@@ -88,6 +88,15 @@ def playground(a, x, z, y, color):
         a.tile(u + 2, z + 9, u + 5, z + 9, stairs("birch", "south"), y + 1)
 
 
+def skylight(a, l, r, z, y):
+    """A glasshouse in place of the ceiling below."""
+    a.clear(l + 2, y, z + 3, r - 2, y, z + 12)
+    hips(a, l, z + 1, r, z + 14, y + 1, 5, "glass")
+    for u in range(l + 5, r - 4, 4):
+        a.tile(u, z + 6, u, z + 9, TRIM, y + 5)
+        a.put(u, y + 5, z + 7, LIGHT)
+
+
 def workshop(a, x, z, y, color):
     """Junior B. A glasshouse above the nursery and a saw-tooth roof with northern light."""
     for u in (x - 27, x - 13, x + 13, x + 27):
@@ -97,11 +106,7 @@ def workshop(a, x, z, y, color):
     parapet(a, x, z, y)
     stairhouse(a, x, z, y)
     l, r = x - WIDTH + 1, x - 7
-    a.clear(l + 2, y, z + 3, r - 2, y, z + 12)
-    hips(a, l, z + 1, r, z + 14, y + 1, 5, "glass")
-    for u in range(l + 5, r - 4, 4):
-        a.tile(u, z + 6, u, z + 9, TRIM, y + 5)
-        a.put(u, y + 5, z + 7, LIGHT)
+    skylight(a, l, r, z, y)
     for start in (x + 8, x + 16, x + 24):
         for i in range(8):
             h = 1 + i // 2
@@ -214,7 +219,129 @@ def fairground(a, x, z, y, color):
         a.tile(x + u, z + 16, x + u + 3, z + 16, stairs("spruce", "south"), y + 1)
 
 
+def antenna(a, x, z, y, color):
+    """Science. Glass tubes climb the piers and an atom marks the end wall. A dish listens to the sky."""
+    liquids = ("red", "yellow", "lime", "magenta", "orange")
+    for n, d in enumerate(side * d for side in (-1, 1) for d in (13, 20, 27, 34)):
+        for k in (z - 1, z + 23):
+            for floor in range(PITCH, y, PITCH):
+                full = 1 + (n * 2 + floor // PITCH) % 4
+                liquid = liquids[(n + floor // PITCH) % 5] + "_stained_glass"
+                a.box(x + d, floor + 1, k, x + d, floor + full, k, liquid)
+                a.box(x + d, floor + full + 1, k, x + d, floor + 5, k, "glass")
+    # Three orbits around a golden nucleus.
+    right, middle, center = x + WIDTH, z + 7, 12
+    a.box(right, center - 6, middle - 6, right, center + 6, middle + 6, P["facade"])
+    for turn in (0, pi / 3, 2 * pi / 3):
+        for step in range(120):
+            t = 2 * pi * step / 120
+            i, j = 6.4 * cos(t), 2.3 * sin(t)
+            k, h = round(i * cos(turn) - j * sin(turn)), round(i * sin(turn) + j * cos(turn))
+            a.put(right, center + h, middle + k, color)
+    for h, k in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+        a.put(right, center + h, middle + k, "gold_block")
+
+    parapet(a, x, z, y)
+    stairhouse(a, x, z, y)
+    # The bowl of the radio telescope rests on a drum. Four struts hold its receiver.
+    u, k = x + 20, z + 10
+    a.box(u - 2, y + 1, k - 2, u + 2, y + 2, k + 2, "polished_andesite")
+    a.box(u - 1, y + 3, k - 1, u + 1, y + 3, k + 1, "iron_block")
+    for i in range(-8, 9):
+        for j in range(-8, 9):
+            far = i * i + j * j
+            if far <= 68:
+                # Each column reaches down to its neighbour nearer to the middle.
+                inner = max(0, far - 2 * max(abs(i), abs(j)) + 1)
+                block = color if far > 52 else "white_concrete"
+                a.box(u + i, y + 4 + inner // 14, k + j, u + i, y + 4 + far // 14, k + j, block)
+    for i, j in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+        for step in range(1, 6):
+            h = y + 11 - step
+            a.box(u + i * step, h, k + j * step, u + i * step, h + 1, k + j * step, "iron_bars")
+    a.put(u, y + 11, k, "gold_block")
+    a.put(u, y + 10, k, LIGHT)
+    # Panels lean towards the southern sun.
+    for start in (x - 31, x - 21):
+        for k in (z + 3, z + 9):
+            for step in range(4):
+                for i in (0, 8):
+                    a.box(start + i, y + 1, k + step, start + i, y + 4 - step, k + step, "iron_block")
+                for i in range(1, 8):
+                    a.put(start + i, y + 4 - step, k + step, "black_concrete" if i == 4 else "blue_concrete")
+                    if step < 3:
+                        a.put(start + i, y + 3 - step, k + step, "iron_block")
+            a.put(start + 4, y + 1, k + 1, LIGHT)
+    # A windmill turns at the corner.
+    u, k = x - 30, z + 18
+    a.box(u, y + 1, k, u, y + 9, k, "white_concrete")
+    a.put(u, y + 9, k + 1, LIGHT)
+    a.box(u, y + 10, k + 1, u, y + 13, k + 1, "white_wool")
+    for side in (-1, 1):
+        for i, h in ((1, 9), (1, 8), (2, 8), (2, 7), (3, 7)):
+            a.put(u + side * i, y + h, k + 1, "white_wool")
+    benches(a, x, z, y, (-20, 26))
+
+
+def paintbox(a, x, z, y, color):
+    """Arts. Paint runs down the walls, crayons stand on the roof and a golden frame holds the view."""
+    paints = ("red", "orange", "yellow", "lime", "light_blue", "blue", "purple", "magenta")
+    drops = (9, 4, 14, 6, 11, 3, 8, 17, 5, 12)
+    left, right = x - WIDTH, x + WIDTH
+    wall = P["facade"]
+    edges = [(u, k) for u in range(left, right + 1) for k in (z, z + DEPTH) if (u - left) % 14 in (0, 1, 13)]
+    edges += [(left, k) for k in range(z + 1, z + DEPTH)]
+    for n, (u, k) in enumerate(edges):
+        for h in range(y - drops[n * 3 % 10], y):
+            if a.blocks.get((u, h, k)) == wall:
+                a.put(u, h, k, paints[n * 3 % 8] + "_concrete")
+    # The upper panes of the rooms have the colours of the paint box.
+    for n, u in enumerate(range(left + 2, right - 1)):
+        for k in (z, z + DEPTH):
+            for floor in range(0, y, PITCH):
+                if a.blocks[u, floor + 4, k] == "glass" and abs(u - x) > 6:
+                    a.put(u, floor + 4, k, paints[(n // 3 + floor // 2) % 8] + "_stained_glass")
+
+    parapet(a, x, z, y)
+    stairhouse(a, x, z, y)
+    crayons = [(u, k) for u in range(left, right + 1, 4) for k in (z, z + DEPTH)]
+    crayons += [(u, z + d) for u in (left, right) for d in (4, 8, 14, 18)]
+    for n, (u, k) in enumerate(crayons):
+        # None stands in the view from the frame.
+        if k == z + DEPTH and x + 14 < u < x + 24:
+            continue
+        paint = paints[n * 3 % 8]
+        a.box(u, y + 1, k, u, y + 3, k, paint + "_concrete")
+        a.put(u, y + 4, k, "birch_planks")
+        a.put(u, y + 5, k, paint + "_wool")
+    # The other lamps of the roof do not reach the crayon at this corner.
+    a.put(right - 1, y, z + DEPTH - 1, LIGHT)
+    skylight(a, left + 1, x - 7, z, y)
+    # The mobile in the hall of sculpture hangs from the ridge.
+    a.box(left + 6, y, z + 6, left + 6, y + 4, z + 6, "iron_bars")
+
+    # The palette lies flat with a brush across it. From the frame one sees the park as a picture.
+    for i in range(-11, 12):
+        for j in range(-7, 8):
+            inside = (i / 11.5) ** 2 + (j / 7.5) ** 2 <= 1 and (i + 7) ** 2 + (j - 3) ** 2 > 3
+            if inside and a.blocks[x + 20 + i, y, z + 10 + j] != LIGHT:
+                a.put(x + 20 + i, y, z + 10 + j, "birch_planks")
+    blobs = ((-7, -3, "red"), (-2, -6, "orange"), (4, -5, "yellow"), (8, -1, "lime"), (5, 4, "blue"))
+    for i, j, paint in blobs:
+        a.tile(x + 19 + i, z + 10 + j, x + 21 + i, z + 11 + j, paint + "_wool", y + 1)
+    a.tile(x + 14, z + 12, x + 21, z + 12, "birch_planks", y + 1)
+    a.put(x + 22, y + 1, z + 12, "iron_block")
+    a.tile(x + 23, z + 12, x + 25, z + 12, color, y + 1)
+    for u in (x + 14, x + 24):
+        a.box(u, y + 1, z + 19, u, y + 7, z + 19, "gold_block")
+    for h in (1, 7):
+        a.tile(x + 14, z + 19, x + 24, z + 19, "gold_block", y + h)
+    benches(a, x, z, y, (-30, -20))
+
+
 FACADES = {
+    "sciences": antenna,
+    "arts": paintbox,
     "junior-a": playground,
     "junior-b": workshop,
     "senior-a": pavilions,

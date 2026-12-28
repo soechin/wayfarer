@@ -1,4 +1,4 @@
-"""Keep the class buildings, the residences and the main building of the academy free of copied rooms."""
+"""Keep the buildings of the academy free of copied rooms."""
 
 from collections import Counter
 from importlib import import_module
@@ -51,6 +51,18 @@ class RoomsTest(TestCase):
 
     def test_rooms_of_the_main_building_differ_in_their_furniture(self):
         self.assert_different([kind for floor in MAIN for side in floor for kind, _ in side])
+
+    def test_rooms_of_science_and_arts_differ_in_their_furniture(self):
+        floors = PLANS["sciences"] + PLANS["arts"]
+        self.assert_different([kind for floor in floors for side in floor for kind in side])
+
+    def test_empty_sides_lie_above_a_hall(self):
+        for key, floors in PLANS.items():
+            for n, floor in enumerate(floors):
+                for i, side in enumerate(floor):
+                    if not side:
+                        self.assertGreater(n, 0, key)
+                        self.assertEqual(len(floors[n - 1][i]), 1, (key, n))
 
     def test_beds_are_free_above(self):
         for kind in BEDROOMS:

@@ -9,8 +9,25 @@ from .residences import HOUSES, balconies
 from .rooms import furnish
 
 # Rooms west and east of the stairs on each floor. A single name fills both bays,
-# and none leaves the space to the lecture hall below. No homeroom has another as its neighbour.
+# and none leaves the space to the hall below. No homeroom has another as its neighbour.
 PLANS = {
+    "clubs": [
+        (["band", "photo"], ["literature", "manga"]),
+        (["chess", "tea"], ["debate", "broadcast"]),
+        (["theatre", "robotics"], ["council", "equipment"]),
+    ],
+    "sciences": [
+        (["helix"], ["elements"]),
+        ([], ["chemistry", "crystals"]),
+        (["physics"], ["computers", "arena"]),
+        (["bakery", "insects"], ["space"]),
+    ],
+    "arts": [
+        (["orchestra"], ["pottery", "glassworks"]),
+        (["weaving", "studio"], ["atelier"]),
+        (["sculpture"], ["darkroom", "animation"]),
+        ([], ["monsters"]),
+    ],
     "junior-a": [
         (["arrivals"], ["april", "shop"]),
         (["materials", "june"], ["games"]),
@@ -59,49 +76,23 @@ PLANS = {
         (["exam", "messy"], ["attic"]),
     ],
 }
-# Kinds of rooms in the other wings, repeated from the ground floor up.
-PROGRAM = {
-    "club": [
-        "band",
-        "photo",
-        "literature",
-        "manga",
-        "chess",
-        "tea",
-        "debate",
-        "broadcast",
-        "theatre",
-        "robotics",
-        "council",
-        "equipment",
-    ],
-    "science": ["lab", "chemistry", "cookery", "lab", "informatics", "robotics", "chemistry", "lab"],
-    "arts": [
-        "music",
-        "band",
-        "theatre",
-        "music",
-        "atelier",
-        "ceramics",
-        "textiles",
-        "atelier",
-        "photo",
-        "manga",
-        "editing",
-        "broadcast",
-    ],
+# Objects between two doors on the corridor. Neighbours and the floors above each other differ.
+SHOWCASES = {
+    "science": (
+        ("amethyst_block", "glass", "oxidized_copper", "glass", "gold_block"),
+        ("brewing_stand", "lime_stained_glass", "brewing_stand", "orange_stained_glass", "brewing_stand"),
+        ("bone_block", "dead_brain_coral_block", "glass", "bone_block", "cobweb"),
+        ("iron_block", facing("end_rod", "up"), "note_block", facing("end_rod", "up"), "iron_block"),
+        ("azalea_leaves", "oak_leaves", "lantern", "flowering_azalea_leaves", "azalea_leaves"),
+    ),
+    "arts": (
+        ("orange_terracotta", "brown_terracotta", "cauldron", "red_terracotta", "pink_terracotta"),
+        ("quartz_pillar", facing("carved_pumpkin", "south"), "quartz_pillar", "calcite", "quartz_pillar"),
+        tuple(color + "_stained_glass" for color in ("red", "yellow", "lime", "cyan", "purple")),
+        ("pink_wool", "yellow_wool", "white_wool", "light_blue_wool", "magenta_wool"),
+        ("note_block", "jukebox", "lantern", "jukebox", "note_block"),
+    ),
 }
-
-
-def plan(key, levels, use):
-    """The rooms on both sides of each floor."""
-    if key in PLANS:
-        if len(PLANS[key]) != levels:
-            raise ValueError("The plan of " + key + " does not match its floors")
-        return PLANS[key]
-    rooms = PROGRAM[use]
-    kinds = [rooms[i % len(rooms)] for i in range(4 * levels)]
-    return [(kinds[i : i + 2], kinds[i + 2 : i + 4]) for i in range(0, 4 * levels, 4)]
 
 
 def terrace(a, x, z, y, color):
@@ -154,6 +145,9 @@ def wing(key, x, z, levels, color, use):
     stripe = color + "_concrete"
     house = HOUSES.get(key)
     walls = house.walls if house else WALLS.get(key, [P["facade"]])
+    plan = PLANS[key]
+    if len(plan) != levels:
+        raise ValueError("The plan of " + key + " does not match its floors")
     glass = "light_blue_stained_glass" if use == "science" else house.window if house else "glass"
     top = PITCH * levels
     for y in range(0, top + 1, PITCH):
@@ -164,16 +158,16 @@ def wing(key, x, z, levels, color, use):
             a.lights(left + 3, z + 2, right - 2, z + 20, y, 4)
             for k in (z - 1, z + 23):
                 a.tile(left, k, right, k, "quartz_slab", y)
-    for n, sides in enumerate(plan(key, levels, use)):
+    for n, sides in enumerate(plan):
         y = n * PITCH
         wall = walls[min(n, len(walls) - 1)]
         a.ring(left, z, right, z + DEPTH, wall, y + 1, 5)
         a.box(left, y + 1, z + 15, right, y + 5, z + 15, wall)
         for u in (left, x - 6, x + 6, right):
             a.box(u, y + 1, z, u, y + 5, z + 15, wall)
-        for u, rooms in zip((left, x + 6), sides, strict=True):
+        for side, (u, rooms) in enumerate(zip((left, x + 6), sides, strict=True)):
             bays(a, u, y, z, wall, stripe, glass)
-            if not rooms:
+            if not rooms and plan[n - 1][side] == ["lecture"]:
                 # A glazed gallery overlooks the hall. Its door opens on the highest seats.
                 a.box(u + 1, y + 2, z + 15, u + 25, y + 4, z + 15, glass)
                 a.door(u + 27, y, z + 15, "north", material="birch")
@@ -185,8 +179,13 @@ def wing(key, x, z, levels, color, use):
             for i, kind in enumerate(rooms):
                 start = u + 14 * i
                 furnish(a, start + 1, y, z + 1, kind, color)
-                if kind in HOMEROOMS or use not in ("class", "dorm"):
+                if kind in HOMEROOMS or use == "club":
                     a.tile(start + 5, z + 16, start + 9, z + 16, facing("barrel", "south"), y + 1)
+            if use in SHOWCASES:
+                for i in (0, 1):
+                    a.tile(u + 14 * i + 5, z + 16, u + 14 * i + 9, z + 16, "dark_oak_planks", y + 1)
+                    for d, item in enumerate(SHOWCASES[use][(n + 2 * side + i) % 5], 5):
+                        a.put(u + 14 * i + d, y + 2, z + 16, item)
         for k in (z, z + 22):
             a.box(x - 5, y + 1, k, x + 5, y + 5, k, glass)
             for dx in (-6, -2, 2, 6):
