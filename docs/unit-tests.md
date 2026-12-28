@@ -4242,3 +4242,11 @@ Run `python3 -B -m unittest discover -s designer/tests -t designer` from the che
 | `test_empty_sides_lie_above_a_hall` | An empty side of a floor in the teaching buildings lies above a single room that fills the same side |
 | `test_sides_of_the_main_building_are_full` | The rooms on each side of a floor of the main building fill its four bays, and an empty side lies above a hall that fills them |
 | `test_beds_are_free_above` | Every bedroom has a bed, and nothing stands above either half of it |
+| `test_settings` | The save carries the name, the version, the start of the player and flat ground of 128 layers |
+| `test_ground_continues_below_the_design` | Grass, dirt, stone and bedrock lie below the floor of a design in the save, and air above it |
+| `test_states_of_furniture` | A bed gets its head, leaves stay without a trunk, and a chest is listed with its position |
+| `test_game_completes_shapes_and_water` | The save asks the game to complete fences, stairs and water, and nothing else |
+| `test_double_doors_open_from_the_middle` | Two doors side by side get their hinges on the outside in all four directions, on both halves |
+| `test_numbers_do_not_cross_words` | Packs block numbers of 5 bits so that none crosses a word of 64 bits |
+| `test_player_starts_outside_the_entrance` | The player starts in front of the entrance and looks at it, whichever side it is on |
+| `test_version_comes_from_the_checkout` | Reads the version from the game that gradle.properties names, and says what to run when it is missing |

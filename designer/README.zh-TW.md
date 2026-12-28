@@ -9,22 +9,31 @@ python3 designer/designer.py list
 python3 designer/designer.py generate sakuragi-academy
 python3 designer/designer.py validate --all
 python3 designer/designer.py draw sakuragi-academy
+python3 designer/designer.py world sakuragi-academy
 ```
 
 [折城](projects/folded-city/README.zh-TW.md)占地 241 × 241 格，高 223 格。把指令中的主題換成 `folded-city` 即可。專案說明列出步行路線、三組自動門與燈號操作，以及完工後的注水位置。
 
-`generate`、`validate` 和 `draw` 都可以指定主題或使用 `--all`。先執行 `./gradlew build`，再於 `validate` 加上 `--wayfarer`，就能核對遊戲方塊與物品，並由 Java 解析器驗證兩組原點。
+`generate`、`validate`、`draw` 和 `world` 都可以指定主題或使用 `--all`。先執行 `./gradlew build`，再於 `validate` 加上 `--wayfarer`，就能核對遊戲方塊與物品，並由 Java 解析器驗證兩組原點。
 
 | `designer/` 下的目錄 | 用途 |
 |---|---|
 | `projects/<主題>/` | 編輯主題原始碼、配色、說明和專屬圖面 |
 | `designs/<主題>/` | 給 `read_design` 與 `build_design` 使用的 UTF-8 施工文字檔 |
 | `drawings/<主題>/` | 從施工資料繪製的 SVG 圖面 |
-| `reports/<主題>/` | `build-order.json` 全域段號與 `materials.csv` 材料統計 |
+| `reports/<主題>/` | `build-order.json` 全域段號、`materials.csv` 材料統計，以及 `world` 產生的存檔 `<主題>.zip` |
 
 原始碼交給 Git 管理，後三項由 Designer 在本機生成。要在遊戲中使用施工資料，可以讓遊戲目錄下的 `wayfarer/designs` 符號連結直接指向本專案的 `designer/designs`，或將生成的主題資料夾複製到遊戲的 `wayfarer/designs` 目錄。Wayfarer 會略過這個目錄內的符號連結。
 
 生成時會先檢查暫存檔，通過後才替換該主題有變動的檔案。直接改輸出檔的內容會在重新生成時被取代。要改櫻城學園的說明，請編輯[中文原文表](projects/sakuragi-academy/README.zh-TW.md)，裡面有每棟的介紹、共用座標說明和圖面標籤。
+
+## 蓋好的世界
+
+`world` 會寫出 `reports/<主題>/<主題>.zip`，這是原版遊戲的存檔，整個主題已經蓋好。執行前要先 `generate`，並用 `./gradlew build` 讓專案目錄裡有遊戲檔案，程式從那裡得知版本。把壓縮檔解到遊戲的 `saves` 目錄，確認 `saves/<主題>/level.dat` 存在，就能像其他世界一樣打開。遊戲版本要和 [gradle.properties](../gradle.properties) 裡的相同。檔案由 Python 直接寫出，不會動到遊戲目錄裡的任何世界，每次執行只替換這個壓縮檔。
+
+主題蓋在 Y=63 的平坦草地上，入口在 X=0、Z=0。玩家從入口前方 16 格開始，創造模式、可用指令、難度為和平。`manual` 列出的水已經放好。地獄和終界是一般的樣子。
+
+樓梯、柵欄、圍牆、玻璃片和欄杆的形狀留給遊戲決定，遊戲第一次載入區塊時會補好。所以不透過遊戲、直接讀檔案的檢視工具會看到它們沒有連在一起。`./gradlew gameTests -Ptests=FinishedDesign` 會用 `python3` 執行 Designer，再打開學園的存檔，把每一格和施工檔比對。
 
 ## 施工
 

@@ -4242,3 +4242,11 @@ HTTP 和 JSON-RPC 的部分，用真的本機連線測試。
 | `test_empty_sides_lie_above_a_hall` | 教學大樓某層空的一側，樓下一定是獨占同一側的一間房間 |
 | `test_sides_of_the_main_building_are_full` | 本館每層每側的房間剛好填滿四個開間，空的一側樓下一定是填滿四個開間的大廳 |
 | `test_beds_are_free_above` | 每間寢室都有床，而且床的兩半上方都是空的 |
+| `test_settings` | 存檔帶有名稱、版本、玩家起點，以及 128 層的平坦地面 |
+| `test_ground_continues_below_the_design` | 存檔裡設計的地板下方是草、泥土、石頭和基岩，上方是空氣 |
+| `test_states_of_furniture` | 床有床頭，樹葉沒有樹幹也不會枯掉，箱子連同位置都有列出 |
+| `test_game_completes_shapes_and_water` | 存檔請遊戲補完柵欄、樓梯和水，其他的不用 |
+| `test_double_doors_open_from_the_middle` | 並排的兩扇門在四個方向都把鉸鏈放在外側，上下半都一樣 |
+| `test_numbers_do_not_cross_words` | 把 5 位元的方塊編號打包，沒有編號跨越 64 位元的字組 |
+| `test_player_starts_outside_the_entrance` | 不論入口在哪一側，玩家都從入口外面開始並面向入口 |
+| `test_version_comes_from_the_checkout` | 從 gradle.properties 指定的遊戲讀出版本，沒有時說明該執行什麼 |

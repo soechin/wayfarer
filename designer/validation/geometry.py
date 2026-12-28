@@ -32,6 +32,17 @@ def check(ok, *detail):
         raise ValueError(detail)
 
 
+def cells(place):
+    """All positions of one place, such as 1..3,0,5."""
+    axes = []
+    for field in place.split(","):
+        ends = list(map(int, field.split("..")))
+        check(1 <= len(ends) <= 2 and ends[0] <= ends[-1], field)
+        axes.append(range(ends[0], ends[-1] + 1))
+    check(len(axes) == 3, place)
+    return product(*axes)
+
+
 def decode(body):
     batch = {}
     opened = set()
@@ -59,13 +70,7 @@ def decode(body):
             name not in {"water", "lava", "air", "painting", "armor_stand"} and not name.startswith("potted_"), b
         )
         for place in places.split(";"):
-            axes = []
-            for field in place.split(","):
-                ends = list(map(int, field.split("..")))
-                check(1 <= len(ends) <= 2 and ends[0] <= ends[-1], field)
-                axes.append(range(ends[0], ends[-1] + 1))
-            check(len(axes) == 3, place)
-            for p in product(*axes):
+            for p in cells(place):
                 total += 1
                 check(total <= MAX_PLACES and p not in batch and p not in opened, place)
                 if b == "open":

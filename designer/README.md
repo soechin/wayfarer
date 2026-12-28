@@ -9,22 +9,31 @@ python3 designer/designer.py list
 python3 designer/designer.py generate sakuragi-academy
 python3 designer/designer.py validate --all
 python3 designer/designer.py draw sakuragi-academy
+python3 designer/designer.py world sakuragi-academy
 ```
 
 [The Folded City](projects/folded-city/README.md) covers 241 × 241 blocks and rises 223 blocks. Use `folded-city` with the same commands. The project guide includes the walking route, three automatic doors, switched signals and the water rows to place at the end.
 
-`generate`, `validate` and `draw` accept a project name or `--all`. After running `./gradlew build`, add `--wayfarer` to `validate` to check the client assets and call the Java blueprint parser at two origins.
+`generate`, `validate`, `draw` and `world` accept a project name or `--all`. After running `./gradlew build`, add `--wayfarer` to `validate` to check the client assets and call the Java blueprint parser at two origins.
 
 | Directory under `designer/` | Contents |
 |---|---|
 | `projects/<name>/` | Editable source, materials, descriptions and optional drawing layouts |
 | `designs/<name>/` | Numbered UTF-8 text files for `read_design` and `build_design` |
 | `drawings/<name>/` | SVG sheets generated from the construction files |
-| `reports/<name>/` | Global section numbers in `build-order.json` and item counts in `materials.csv` |
+| `reports/<name>/` | Global section numbers in `build-order.json`, item counts in `materials.csv` and the save from `world` in `<name>.zip` |
 
 Keep the source in Git. Designer generates the last three directories locally. To use the files in a game, point its `wayfarer/designs` symbolic link directly at `designer/designs` in this checkout, or copy the generated project folders into the game's `wayfarer/designs` directory. Wayfarer skips symbolic links inside that directory.
 
 Generation validates a temporary copy before replacing changed files for the selected project. Edit descriptions in the source. Regeneration replaces edits made directly to generated text. For Sakuragi Academy the [Traditional Chinese table](projects/sakuragi-academy/README.zh-TW.md) contains the original descriptions, the shared coordinate note and drawing labels.
+
+## A finished world
+
+`world` writes `reports/<name>/<name>.zip`, a save of the vanilla game in which the project is already built. It needs the result of `generate`, and the game files that `./gradlew build` leaves in the checkout tell it the version. Unzip it into the `saves` directory of a game of the version in [gradle.properties](../gradle.properties), so that `saves/<name>/level.dat` exists, and open it like any other world. Python writes the files itself. It touches no world in a game directory, and each run replaces only the archive.
+
+The project stands on flat grass at Y=63, with its entrance at X=0, Z=0. The player starts 16 blocks in front of the entrance in creative mode, with commands allowed and the difficulty at peaceful. The water listed under `manual` is in place. The Nether and the End are ordinary.
+
+The save leaves the shapes of stairs, fences, walls, panes and bars to the game, which completes them when it loads a chunk for the first time. For the same reason a viewer that reads the files without the game shows them unconnected. `./gradlew gameTests -Ptests=FinishedDesign` runs Designer with `python3`, opens the save of the academy and compares every block with the design files.
 
 ## Construction
 

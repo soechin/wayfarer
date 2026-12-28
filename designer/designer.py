@@ -1,4 +1,4 @@
-"""Generate and check Wayfarer designs, render SVGs or extract blocks strings."""
+"""Generate and check Wayfarer designs, render SVGs, extract blocks strings or save a finished world."""
 
 import argparse
 import subprocess
@@ -9,6 +9,7 @@ from core.build import generate, validate
 from core.project import Workspace, available, load
 from drafting.render import draw
 from export.text import extract
+from export.world import release, save
 from validation.wayfarer import verify
 
 
@@ -20,6 +21,7 @@ def arguments():
         ("generate", "Write construction files and reports"),
         ("validate", "Check existing construction files"),
         ("draw", "Draw SVGs from validated construction files"),
+        ("world", "Write a save of the game in which the validated construction files are built"),
     ]:
         command = commands.add_parser(name, help=description)
         target = command.add_mutually_exclusive_group(required=True)
@@ -47,6 +49,9 @@ def run(args, name):
         manifest = validate(project, paths)
         if args.command == "draw":
             draw(project, paths, manifest)
+            return
+        if args.command == "world":
+            print(save(project, paths, manifest, release(paths.root.parent)))
             return
         if args.command == "section":
             extract(paths.designs, manifest, args.number, args.export, args.origin)
