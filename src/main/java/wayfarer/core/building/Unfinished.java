@@ -13,10 +13,10 @@ import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
 
 /**
- * A building as it is when a call ends, to go on with it later.
+ * A building as it is when a call ends, to go on with it later. It is finished when each of its blocks is there, and no helper block is left to take away.
  *
  * @param dimension its id, such as {@code minecraft:overworld}
- * @param left      how many blocks are still to be placed, by the id of the item; nothing when it is finished
+ * @param left      how many blocks are still to be placed, by the id of the item
  * @param helpers   the helper blocks that are still there, each with its id
  */
 public record Unfinished(String dimension, Blueprint design, Map<String, Integer> left, Map<Pos, String> helpers) {
@@ -28,7 +28,26 @@ public record Unfinished(String dimension, Blueprint design, Map<String, Integer
 	}
 
 	public boolean isFinished() {
-		return left.isEmpty();
+		return left.isEmpty() && helpers.isEmpty();
+	}
+
+	/**
+	 * The same when the work has ended by itself, not because of something else: without the helper blocks when another call would not take them away either.
+	 *
+	 * @param stop why no further block was begun, or null if there was nothing more to do
+	 */
+	public Unfinished ended(Stop stop) {
+		return goesOn(!left.isEmpty(), !helpers.isEmpty(), stop) ? this : new Unfinished(dimension, design, left, Map.of());
+	}
+
+	/**
+	 * Whether there is something to do for another call: blocks to place, or helper blocks that there was no time to take away.
+	 *
+	 * @param left    whether blocks are still to be placed
+	 * @param helpers whether helper blocks are still there
+	 */
+	static boolean goesOn(boolean left, boolean helpers, Stop stop) {
+		return left || helpers && stop == Stop.TIME_UP;
 	}
 
 	/**
@@ -88,7 +107,8 @@ public record Unfinished(String dimension, Blueprint design, Map<String, Integer
 
 	/** What the reply says of it when another building has taken its place, whose design does not say what is to become of all of it. */
 	public String forgottenLine() {
-		return place("forgotten_build").put("left", left.entrySet().stream().map(kind -> kind.getKey() + ":" + kind.getValue()).collect(Collectors.joining(","))).toString();
+		String blocks = left.entrySet().stream().map(kind -> kind.getKey() + ":" + kind.getValue()).collect(Collectors.joining(","));
+		return place("forgotten_build").put("left", blocks.isEmpty() ? null : blocks).toString();
 	}
 
 	/** Whether one of its blocks belongs in one of these places. */

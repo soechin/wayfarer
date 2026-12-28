@@ -42,6 +42,9 @@ class DesignReplyTest {
 	void whenTheTimeIsUpItIsToBeCalledAgain() {
 		String told = reply(1).told(report(null).told(Stop.TIME_UP, "0,64,0", false), false).text();
 		assertTrue(told.contains(" stopped=time_up pos=0,64,0 hint=\"" + AGAIN + "\"\n"), told);
+		BuildReport onlyHelpers = new BuildReport(3, List.of(), List.of(), List.of(new BlockLines.Block(new Pos(7, 64, 0), "dirt", null)), List.of());
+		assertEquals("OK built=3 stopped=time_up pos=0,64,0 hint=\"" + AGAIN + ", which takes the helper blocks away\"\nhelper_blocks\n- dirt at=7,64,0\ndesign file=\"a/b.txt\" part=1 parts=3",
+			reply(1).told(onlyHelpers.told(Stop.TIME_UP, "0,64,0", false), false).text());
 	}
 
 	@Test

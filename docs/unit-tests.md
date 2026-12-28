@@ -1573,6 +1573,7 @@ What the reply of `build` says.
 | `theNextStepIsThatOfTheFirstBlockWithAReason` | Unless blocks or time ran out, which concerns all of them; the usual one where a reason has none of its own |
 | `whatWaitsForAnotherBlockIsNoReasonOfItsOwn` | The reason of another block decides the next step; without one it is to get what is missing |
 | `whatIsMissingAndHelperBlocksAreTold` | Each has a section of its own, and what they carry enough of is not missing |
+| `helperBlocksThatThereWasNoTimeForTakeAnotherCall` | With no block missing, `stopped=time_up` and the next step say so; not when nobody gets at them |
 | `doorsThatAreStillOpenAreNamed` | `left_open=` in the reply, and the same in both errors, say where doors are that could not be closed again |
 | `withoutBlocksItIsAnErrorWithWhatIsMissing` | When they carry none of the blocks, the error says how many of each kind to get |
 | `withoutASingleBlockItIsAnErrorWithWhatKeptTheFirst` | Otherwise the error names the first reason, its next step, and helper blocks that are still there |
@@ -1721,13 +1722,14 @@ A building to go on with later.
 | Test | What it checks |
 |---|---|
 | `onlyWhatIsStillToBePlacedIsLeft` | Kinds that are all placed are left out, and with none left it is finished |
+| `withAHelperBlockThatAnotherCallCanTakeAwayItIsNotFinished` | Only when the time was up; one that the player did not get at is given up, unless blocks are missing, too |
 | `theLineTellsWhereItIsAndWhatHasToBeGot` | The box, the dimension, and what is left less what is carried now; without `missing=` when they carry enough |
 | `grassIsCarriedForDirt` | Grass blocks count where dirt is left to place |
 | `itIsCoveredByADesignThatNamesAllOfItsPlaces` | With whatever blocks or left open, and more on top; not when one place is missing, nor in another dimension |
 | `itTakesThePlaceOfTheOneBeforeInTheSamePlace` | It replaces the one before when their boxes overlap, and otherwise the reason says which one stays and how to change that |
 | `inAnotherDimensionItIsRefused` | Nobody can go on with it from another dimension, and the reason says where it is |
 | `whenForgottenItsDesignIsTold` | The reply has where it was and the design, to give it again |
-| `whenAnotherTakesItsPlaceItsBoxAndWhatWasLeftAreTold` | In one line, whatever the player carries |
+| `whenAnotherTakesItsPlaceItsBoxAndWhatWasLeftAreTold` | In one line, whatever the player carries; without `left=` when only helper blocks were left |
 | `itsHelperBlocksGoWithADesignInTheSamePlace` | Also with a changed one; not with one beside it, nor in another dimension |
 
 ### RememberedTest
@@ -1827,7 +1829,7 @@ The reply of `build`, for an AI that has only named the design.
 |---|---|
 | `theLastLineSaysWhichPartItWas` | The file, the part and how many there are |
 | `aPartThatIsFinishedLeadsToTheNextOne` | Not after the last one |
-| `whenTheTimeIsUpItIsToBeCalledAgain` | `build_design`, with the same arguments |
+| `whenTheTimeIsUpItIsToBeCalledAgain` | `build_design`, with the same arguments, also when only helper blocks are left |
 | `whatIsInTheWayIsTakenAwayOrStays` | Without a word about `open`, which only the file could have |
 | `whatTheFileDoesNotNameGoesToBuild` | What the AI adds goes into a call of `build` |
 | `noNextStepLeadsToBuildWithTheArgumentsOfTheOther` | For each reason that keeps a block out, and each reason to stop |
@@ -3468,7 +3470,7 @@ The unfinished building of a world and its file, in a real folder.
 |---|---|
 | `withoutAFileNothingIsRememberedAndNothingIsWritten` | Going on, forgetting and finishing make no file |
 | `whatIsUnfinishedIsThereAfterARestart` | Another one reads the same; there is only the one file, and a person can read it |
-| `helperBlocksThatAreStillThereAreKeptWithIt` | Each with its place and its id; a file without any has none |
+| `helperBlocksThatAreStillThereAreKeptWithIt` | Each with its place and its id, also when no block is missing; a file without any has none |
 | `whatIsFinishedIsNoLongerRemembered` | The file is gone |
 | `soIsOneThatIsFoundFinished` | When the world has all its blocks, by whatever they have come there; not when some are missing or nobody knows |
 | `soIsOneWhoseDesignWasChangedBeforeItWasFinished` | With a window and a doorway more |

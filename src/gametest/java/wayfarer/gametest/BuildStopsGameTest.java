@@ -78,6 +78,7 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 			waitsForAMobWhereAHelperBlockGoes(ctx, server, mcp);
 			putsUpThePillarElsewhere(ctx, server, mcp);
 			namesHelperBlocksWhenPaused(ctx, server, mcp);
+			isNotFinishedWithHelperBlocks(ctx, server, mcp);
 			getsDownOverThePillarAfterAPause(ctx, server, mcp);
 			getsDownOverThePillarBesideALedge(ctx, server, mcp);
 			getsDownOverAHighPillarInCreativeMode(ctx, server, mcp);
@@ -288,6 +289,35 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 		expectRemembered(AT_COLUMN, mcp.call(ctx, "get_status"), "after pausing");
 		checkFinished(4, mcp.call(ctx, "build", new JsonObject()), "after a pause");
 		checkThere(server, "after a pause", COLUMN);
+	}
+
+	/** The last block is there, and the pillar has still to go. The next call takes it away. When somebody else does that, there is nothing left to go on with. */
+	private static void isNotFinishedWithHelperBlocks(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		pauseOnThePillar(ctx, server, mcp);
+		check("OK built=0 already_there=6", mcp.call(ctx, "build", new JsonObject()).split(" pos=")[0], "with only helper blocks left");
+		checkThere(server, "with only helper blocks left", COLUMN);
+		expectRemembered(null, mcp.call(ctx, "get_status"), "without helper blocks");
+		pauseOnThePillar(ctx, server, mcp);
+		server.runCommand("fill -6 " + FEET + " -6 6 260 6 air replace dirt");
+		ctx.waitFor(mc -> BlockPos.betweenClosedStream(-6, FEET, -6, 6, 260, 6).noneMatch(pos -> mc.level.getBlockState(pos).is(Blocks.DIRT)) && mc.player.onGround());
+		JsonObject other = blocks("oak_planks at=-5,251..252,0");
+		other.addProperty("only_count", true);
+		mcp.call(ctx, "build", other);
+		expectRemembered("at=-5,251..252,0 dim=minecraft:overworld missing=oak_planks:2", mcp.call(ctx, "get_status"), "after somebody else took the helper blocks away");
+		mcp.call(ctx, "build", flag("forget"));
+	}
+
+	private static void pauseOnThePillar(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		carry(ctx, server, 0, List.of("oak_planks 6", "dirt 8"));
+		var building = mcp.send("build", blocks(COLUMN));
+		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(0, FEET + 5, 0)).is(Blocks.OAK_PLANKS));
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		checkStart("ERR PAUSED | the user paused you while building at 0,251..256,0; so far built=6 left=0; helper_blocks that are still there: dirt ",
+			mcp.await(ctx, "build", building), "pausing on the pillar when the last block is there");
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.waitTick();
+		expectRemembered(AT_COLUMN, mcp.call(ctx, "get_status"), "with only helper blocks left");
 	}
 
 	/** They are stopped on a rock, onto which they have got over a pillar as high as it. The next call leaves that until they have come down over it. */

@@ -31,21 +31,25 @@ public record BuildReport(int built, List<BlockLines.Block> left, List<Need> nee
 	public ToolResult told(Stop stop, String pos, boolean closedIn) {
 		if (built == 0 && !left.isEmpty()) return nothing(stop, pos);
 		Kv first = Kv.of("OK").put("built", built).put("already_there", built == 0 ? all(needs) : null).put("left", left.isEmpty() ? null : left(needs))
-			.put("stopped", left.isEmpty() || stop == null ? null : stop.word()).put("pos", pos).put("left_open", open.isEmpty() ? null : String.join(";", open)).put("closed_in", closedIn ? true : null).quote("hint", next(stop, closedIn));
+			.put("stopped", stop == null || !goesOn(stop) ? null : stop.word()).put("pos", pos).put("left_open", open.isEmpty() ? null : String.join(";", open)).put("closed_in", closedIn ? true : null).quote("hint", next(stop, closedIn));
 		return ToolResult.ok(first + BlockLines.section("left", BlockLines.of(left)) + BlockLines.section("missing", missing(needs))
 			+ BlockLines.section("helper_blocks", BlockLines.of(helpers)));
 	}
 
+	private boolean goesOn(Stop stop) {
+		return Unfinished.goesOn(!left.isEmpty(), !helpers.isEmpty(), stop);
+	}
+
 	/** The next steps, or null when there is none. */
 	private String next(Stop stop, boolean closedIn) {
-		String next = left.isEmpty() ? null : next(stop);
+		String next = goesOn(stop) ? next(stop) : null;
 		return closedIn ? next == null ? OUT : next + "; " + OUT : next;
 	}
 
 	/** The next step when some are left: for all of them after a stop that concerns them all, otherwise for the first one that something keeps out. */
 	private String next(Stop stop) {
 		if (stop == Stop.NO_BLOCKS) return BuildRules.MISSING;
-		if (stop == Stop.TIME_UP) return "call build again with the same arguments";
+		if (stop == Stop.TIME_UP) return "call build again with the same arguments" + (left.isEmpty() ? ", which takes the helper blocks away" : "");
 		String hint = hint(why());
 		return hint == null ? ErrorCode.NOT_BUILT.hint() : hint;
 	}

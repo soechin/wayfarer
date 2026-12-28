@@ -1573,6 +1573,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `theNextStepIsThatOfTheFirstBlockWithAReason` | 方塊或時間用完時除外，因為那跟全部都有關；原因沒有自己的提示時，用一般的 |
 | `whatWaitsForAnotherBlockIsNoReasonOfItsOwn` | 下一步看其他方塊的原因；都沒有時，就是去拿缺的方塊 |
 | `whatIsMissingAndHelperBlocksAreTold` | 各有自己的一段；帶得夠的不算缺少 |
+| `helperBlocksThatThereWasNoTimeForTakeAnotherCall` | 方塊都不缺時，用 `stopped=time_up` 和下一步說明；搆不到的就不說 |
 | `doorsThatAreStillOpenAreNamed` | 關不回去的門在哪裡，回傳用 `left_open=` 寫，兩種錯誤裡也會寫 |
 | `withoutBlocksItIsAnErrorWithWhatIsMissing` | 一塊能放的都沒帶時，錯誤會寫出每種還要拿幾個 |
 | `withoutASingleBlockItIsAnErrorWithWhatKeptTheFirst` | 否則錯誤會寫出第一個原因、下一步，以及還留著的墊腳方塊 |
@@ -1721,13 +1722,14 @@ AI 寫下的內容裡，哪裡要放什麼。
 | 測試 | 檢查什麼 |
 |---|---|
 | `onlyWhatIsStillToBePlacedIsLeft` | 全部放好的種類不會列出；都沒有剩就是蓋完了 |
+| `withAHelperBlockThatAnotherCallCanTakeAwayItIsNotFinished` | 只有時間到了才算；玩家搆不到的就放棄，除非還缺方塊 |
 | `theLineTellsWhereItIsAndWhatHasToBeGot` | 範圍、維度，以及還沒放的減掉現在身上的；帶得夠時沒有 `missing=` |
 | `grassIsCarriedForDirt` | 還缺泥土時，草地也算 |
 | `itIsCoveredByADesignThatNamesAllOfItsPlaces` | 不管寫什麼方塊或留空，也可以多蓋；少寫一格，或在別的維度，就不算 |
 | `itTakesThePlaceOfTheOneBeforeInTheSamePlace` | 範圍和之前的重疊時就取代它；否則原因會寫出留下的是哪一個，以及怎麼換 |
 | `inAnotherDimensionItIsRefused` | 在別的維度不能繼續蓋，原因會寫出它在哪裡 |
 | `whenForgottenItsDesignIsTold` | 回傳內容有它的位置和設計，可以再寫一次 |
-| `whenAnotherTakesItsPlaceItsBoxAndWhatWasLeftAreTold` | 寫成一行，不管玩家帶了什麼 |
+| `whenAnotherTakesItsPlaceItsBoxAndWhatWasLeftAreTold` | 寫成一行，不管玩家帶了什麼；只剩墊腳方塊時沒有 `left=` |
 | `itsHelperBlocksGoWithADesignInTheSamePlace` | 設計改過也算；在旁邊的，或在別的維度的，就不算 |
 
 ### RememberedTest
@@ -1827,7 +1829,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 |---|---|
 | `theLastLineSaysWhichPartItWas` | 寫出檔案、第幾段、共幾段 |
 | `aPartThatIsFinishedLeadsToTheNextOne` | 最後一段就沒有 |
-| `whenTheTimeIsUpItIsToBeCalledAgain` | 用同樣的參數再呼叫 `build_design` |
+| `whenTheTimeIsUpItIsToBeCalledAgain` | 用同樣的參數再呼叫 `build_design`，只剩墊腳方塊時也一樣 |
 | `whatIsInTheWayIsTakenAwayOrStays` | 不會提到 `open`，因為那要寫在檔案裡 |
 | `whatTheFileDoesNotNameGoesToBuild` | AI 要補的東西，另外用 `build` 放 |
 | `noNextStepLeadsToBuildWithTheArgumentsOfTheOther` | 每一種放不了的原因，和每一種停下來的原因 |
@@ -3468,7 +3470,7 @@ AI 什麼時候會知道有筆記。
 |---|---|
 | `withoutAFileNothingIsRememberedAndNothingIsWritten` | 繼續、忘記、蓋完，都不會產生檔案 |
 | `whatIsUnfinishedIsThereAfterARestart` | 重新開啟後讀到的一樣；只有一個檔案，而且人也看得懂 |
-| `helperBlocksThatAreStillThereAreKeptWithIt` | 每一塊的位置和 id 都在；沒有的話檔案裡就不寫 |
+| `helperBlocksThatAreStillThereAreKeptWithIt` | 每一塊的位置和 id 都在，不缺方塊時也一樣；沒有的話檔案裡就不寫 |
 | `whatIsFinishedIsNoLongerRemembered` | 檔案會刪掉 |
 | `soIsOneThatIsFoundFinished` | 世界裡已經有它的每一塊時，不管是怎麼放上去的；還有缺的或沒人知道時不算 |
 | `soIsOneWhoseDesignWasChangedBeforeItWasFinished` | 多了一扇窗和一個門口 |

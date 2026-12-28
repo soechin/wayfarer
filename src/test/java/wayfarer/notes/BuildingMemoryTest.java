@@ -71,6 +71,9 @@ class BuildingMemoryTest {
 		assertSame(REPLY, memory.ended(building, REPLY));
 		assertEquals(building, ofSave().recall().building());
 		assertTrue(Files.readString(file).contains("dirt at=9,64,0"));
+		Unfinished onlyThese = new Unfinished("minecraft:overworld", building.design(), Map.of(), building.helpers());
+		assertSame(REPLY, memory.ended(onlyThese, REPLY));
+		assertEquals(onlyThese, ofSave().recall().building());
 	}
 
 	@Test

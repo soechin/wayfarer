@@ -98,7 +98,7 @@ public final class Building {
 		List<Need> needs = site.needs();
 		ToolResult tooMany = BuildRules.tooMany(BuildReport.left(needs));
 		if (tooMany != null && !CommandWork.isPossible(player)) return tooMany;
-		remember.accept(site.unfinished(needs, helpers));
+		remember.accept(site.unfinished(needs, site.stillThere(helpers)));
 		return BuildReport.counted(design, needs, (int) site.left().stream().filter(place -> !site.isKnown(place)).count(), before != null);
 	}
 
@@ -107,7 +107,7 @@ public final class Building {
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player == null || refusal(player, building.design(), building) != null) return null;
 		Site site = site(player, building.design());
-		return building.design().blocks().keySet().stream().allMatch(site::isKnown) ? site.unfinished(site.needs(), building.helpers()) : null;
+		return building.design().blocks().keySet().stream().allMatch(site::isKnown) ? site.unfinished(site.needs(), site.stillThere(building.helpers())) : null;
 	}
 
 	private static ToolResult refusal(LocalPlayer player, Blueprint design, Unfinished before) {

@@ -74,7 +74,7 @@ public final class BuildTool {
 				+ "forgotten_build says which. To know beforehand how many blocks a design takes, call it with only_count=true: it places nothing, says how "
 				+ "many of each kind are needed and missing, and remembers the design. The reply comes "
 				+ "when it is finished, or after about " + WorkProgress.MAX_TICKS / WaitLimits.SECOND / 60 + " minutes, in which it places 200 to 400 blocks: "
-				+ "built= is how many blocks it has placed, left= how many are still to be placed, left out when it is finished. already_there= is how many "
+				+ "built= is how many blocks it has placed, left= how many are still to be placed, left out when none are. already_there= is how many "
 				+ "there were when none was left to place. stopped= says why it ended before it had tried all of them, and hint= what to do about those "
 				+ "that are left. The lines under left say where those are, and why= what keeps a block out. Those under missing say how many more of each "
 				+ "kind you need. helper_blocks are blocks to stand on that are still there: while the building is remembered, the next call of build tries "

@@ -26,6 +26,19 @@ class UnfinishedTest {
 	}
 
 	@Test
+	void withAHelperBlockThatAnotherCallCanTakeAwayItIsNotFinished() {
+		Map<Pos, String> helpers = Map.of(new Pos(9, 64, 0), "dirt");
+		Unfinished building = new Unfinished(OVERWORLD, design("stone at=0..8,64,0"), Map.of(), helpers);
+		assertFalse(building.isFinished());
+		assertEquals(building, building.ended(Stop.TIME_UP));
+		assertTrue(building.ended(null).isFinished(), "the player did not get at it");
+		assertTrue(building.ended(Stop.STUCK).isFinished());
+		assertTrue(new Unfinished(OVERWORLD, building.design(), Map.of(), Map.of()).ended(Stop.TIME_UP).isFinished());
+		Unfinished more = new Unfinished(OVERWORLD, building.design(), Map.of("stone", 3), helpers);
+		assertEquals(more, more.ended(null), "the next call goes on with the building anyway");
+	}
+
+	@Test
 	void theLineTellsWhereItIsAndWhatHasToBeGot() {
 		Map<String, Integer> left = new LinkedHashMap<>();
 		left.put("oak_planks", 800);
@@ -85,6 +98,8 @@ class UnfinishedTest {
 		left.put("glass", 44);
 		assertEquals("forgotten_build at=0..19,64..74,0..14 dim=minecraft:overworld left=oak_planks:770,glass:44",
 			new Unfinished(OVERWORLD, design("oak_planks at=0..19,64..74,0..14"), left, Map.of()).forgottenLine());
+		assertEquals("forgotten_build at=0..8,64,0 dim=minecraft:overworld",
+			new Unfinished(OVERWORLD, design("stone at=0..8,64,0"), Map.of(), Map.of(new Pos(9, 64, 0), "dirt")).forgottenLine(), "with only a helper block left");
 	}
 
 	@Test

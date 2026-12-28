@@ -93,6 +93,14 @@ class BuildReportTest {
 	}
 
 	@Test
+	void helperBlocksThatThereWasNoTimeForTakeAnotherCall() {
+		String helpers = "\nhelper_blocks\n- dirt n=2 at=7,64..65,0";
+		assertEquals("OK built=7 stopped=time_up pos=" + POS + " hint=\"call build again with the same arguments, which takes the helper blocks away\"" + helpers,
+			new BuildReport(7, List.of(), DONE, HELPERS, List.of()).told(Stop.TIME_UP, POS, false).text());
+		assertEquals("OK built=7 pos=" + POS + helpers, new BuildReport(7, List.of(), DONE, HELPERS, List.of()).told(null, POS, false).text(), "nobody gets at them");
+	}
+
+	@Test
 	void doorsThatAreStillOpenAreNamed() {
 		List<String> open = List.of("0,64,3", "5,64,3");
 		assertEquals("OK built=286 pos=" + POS + " left_open=0,64,3;5,64,3", new BuildReport(286, List.of(), DONE, List.of(), open).told(null, POS, false).text());

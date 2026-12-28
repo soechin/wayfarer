@@ -40,6 +40,7 @@ import wayfarer.core.placing.WantedBlock;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -448,6 +449,18 @@ final class Site extends Plot {
 	/** What the design takes now. */
 	List<Need> needs() {
 		return Need.of(design.blocks(), place -> kind(place).left(lastSeen(place)), Materials::item, item -> Materials.count(player, item));
+	}
+
+	/**
+	 * Those of the helper blocks that an earlier call has left which are still there, as far as the game knows: somebody else may have taken them away, or the
+	 * building has a block there by now.
+	 *
+	 * @param helpers each with its id
+	 */
+	Map<Pos, String> stillThere(Map<Pos, String> helpers) {
+		Map<Pos, String> there = new LinkedHashMap<>(helpers);
+		there.entrySet().removeIf(helper -> isLoaded(helper.getKey()) && (!BlockSurroundings.id(state(helper.getKey())).equals(helper.getValue()) || isDone(helper.getKey())));
+		return there;
 	}
 
 	/** @param helpers the helper blocks that are there, each with its id */

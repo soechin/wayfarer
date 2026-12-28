@@ -263,7 +263,7 @@ final class BuildWork implements Action {
 	@Override
 	public ToolResult interrupted(Interruption why) {
 		doing.interrupt(why);
-		return left().addTo(why.reply(doing(), ErrorCode.NOT_BUILT));
+		return left(unfinished()).addTo(why.reply(doing(), ErrorCode.NOT_BUILT));
 	}
 
 	/** Looks at the world and begins the next small thing, or waits; answers the reply when the work is over. */
@@ -354,7 +354,7 @@ final class BuildWork implements Action {
 	private ToolResult ashore(Look look) {
 		if (stop == null) stop = progress.stop(null);
 		if (stop != null) return report();
-		return moving.ashore(look, new Pos(site.box().x1(), 0, site.box().z1())) ? null : left().addTo(Walking.noShore(""));
+		return moving.ashore(look, new Pos(site.box().x1(), 0, site.box().z1())) ? null : left(unfinished()).addTo(Walking.noShore(""));
 	}
 
 	/** Begins with the first block that the player can place from where they are; answers whether there is one, or they have to wait for a moment. */
@@ -702,7 +702,7 @@ final class BuildWork implements Action {
 	}
 
 	private ToolResult report() {
-		return left().told(stop, BlockSurroundings.text(player.blockPosition()), Look.isClosedIn(player, site, widest));
+		return left(unfinished().ended(stop)).told(stop, BlockSurroundings.text(player.blockPosition()), Look.isClosedIn(player, site, widest));
 	}
 
 	private void count(List<Need> needs) {
@@ -710,10 +710,14 @@ final class BuildWork implements Action {
 		left = BuildReport.left(needs);
 	}
 
+	private Unfinished unfinished() {
+		return site.unfinished(site.needs(), helpers.there());
+	}
+
 	/** What is left now, which is remembered. */
-	private BuildReport left() {
+	private BuildReport left(Unfinished now) {
 		List<Need> needs = site.needs();
-		remember.accept(site.unfinished(needs, helpers.there()));
+		remember.accept(now);
 		List<Pos> places = missing();
 		Reasons reasons = new Reasons(player, site, moving.throughDoors(), attempts, helpers, stop, over, closing, places);
 		return new BuildReport(built.values().stream().mapToInt(Built::blocks).sum(),

@@ -162,7 +162,7 @@ final class CommandWork implements Action {
 
 	@Override
 	public ToolResult interrupted(Interruption why) {
-		return left().addTo(why.reply(doing(), ErrorCode.NOT_BUILT));
+		return left(unfinished()).addTo(why.reply(doing(), ErrorCode.NOT_BUILT));
 	}
 
 	/** Whether the last commands were carried out, as far as they ever will be. Takes note of what has come. */
@@ -254,17 +254,10 @@ final class CommandWork implements Action {
 
 	/** Takes away the helper blocks of an earlier call, unless something else is there by now; answers whether it has asked for any. */
 	private boolean clearHelpers() {
-		boolean clears = false;
-		for (Pos place : List.copyOf(helpers.keySet())) {
-			if (!isKnown(place)) continue;
-			if (!BlockSurroundings.id(site.state(place)).equals(helpers.get(place)) || site.isDone(place)) {
-				helpers.remove(place);
-			} else if (cleared.add(place)) {
-				run(FillCommands.clear(place));
-				clears = true;
-			}
-		}
-		return clears;
+		helpers.keySet().retainAll(site.stillThere(helpers).keySet());
+		List<Pos> now = helpers.keySet().stream().filter(this::isKnown).filter(cleared::add).toList();
+		for (Pos place : now) run(FillCommands.clear(place));
+		return !now.isEmpty();
 	}
 
 	/** Whether the game knows what is there and right beside it, so that it can tell whether something holds a block. */
@@ -315,13 +308,17 @@ final class CommandWork implements Action {
 
 	private ToolResult report() {
 		if (player.getAbilities().flying != flew) fly(flew);
-		return left().told(stop, BlockSurroundings.text(player.blockPosition()), Look.isClosedIn(player, site, 0));
+		return left(unfinished().ended(stop)).told(stop, BlockSurroundings.text(player.blockPosition()), Look.isClosedIn(player, site, 0));
+	}
+
+	private Unfinished unfinished() {
+		return site.unfinished(site.needs(), helpers);
 	}
 
 	/** What is left now, which is remembered. */
-	private BuildReport left() {
+	private BuildReport left(Unfinished now) {
 		List<Need> needs = site.needs();
-		remember.accept(site.unfinished(needs, helpers));
+		remember.accept(now);
 		List<BlockLines.Block> places = new ArrayList<>();
 		for (Pos place : site.left()) places.add(new BlockLines.Block(place, site.wanted(place), kept.get(place)));
 		return new BuildReport(built.entrySet().stream().filter(place -> !kept.containsKey(place.getKey())).mapToInt(Map.Entry::getValue).sum(), places, needs,

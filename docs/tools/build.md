@@ -73,8 +73,8 @@ missing
 |---|---|
 | `built` | How many blocks this call has placed |
 | `already_there` | How many there were already, when none was left to place |
-| `left` | How many are still to be placed; left out when it is finished |
-| `stopped` | Why the call ended before it had tried them all, see [below](#when-it-stops); left out when it tried them all |
+| `left` | How many are still to be placed; left out when none are |
+| `stopped` | Why the call ended before it had tried them all, or had taken all helper blocks away, see [below](#when-it-stops); left out otherwise |
 | `pos` | Where the player is now |
 | `closed_in` | `true` when no way on foot leads away from the building from where the player is now, such as out of a shelter for the night. Doors count as ways out. Left out otherwise |
 | `left_open` | Where a door is that the player has opened on the way and that is still open, because it could not be closed again. It is the lower half, and several are separated by `;`. Left out otherwise |
@@ -82,7 +82,7 @@ missing
 
 - `left` has a line for each kind and reason. `why` is what keeps the block out; without it, it was not its turn yet, or there are too few of it. After `time_up`, only those reasons are told that do not go away with the rest of the building, such as sand over a place that stays empty. A long `at` is cut, with `cut=true`.
 - `missing` tells how many more of each kind the player needs.
-- `helper_blocks` are blocks to stand on that are still there, because it could not take them away any more. While the building is remembered, the next call tries again.
+- `helper_blocks` are blocks to stand on that are still there, because it could not take them away any more. While the building is remembered, the next call tries again. When there was no time for them, that holds for a building without a missing block, too: the reply has `stopped=time_up` without `left=`, and the next step is to call again. Those that the player does not get at are left for [break_block](break_block.md) then.
 - `building remembered=false why="..."` comes when the building is not finished and [not remembered](#the-unfinished-building) either.
 - `forgotten_build at=0..19,64..74,0..14 dim=minecraft:overworld left=oak_planks:770,glass:44` comes when this design has taken the place of another one: where that was, and what was left of it.
 - When not a single block was placed although some were to be, the reply is an error with the reason.
@@ -108,7 +108,7 @@ missing
 - There is one for each world, in a file next to the [notes](write_note.md).
 - A call with `blocks` that does not finish is remembered, and so is one with `only_count`. A new design takes the place of the one before when the boxes around the two overlap: then it is a changed design of the same building. Otherwise the one before stays, and the reply says how to remember the new one instead.
 - When the new design does not say of all places of the one before what is to be there, such as furniture inside a house that is half built, the reply says in the line `forgotten_build` which building is no longer remembered.
-- When it is finished, it is no longer remembered. The same holds when its design was changed before the end, such as with one more window: when a finished design says of all its places what is to be there, or that they stay open, there is nothing left to go on with. A call with other `blocks` also looks at the building that is remembered: when none of its blocks is missing any more, however they have come there, it is no longer remembered. In another dimension or too far away to be loaded, it stays.
+- When it is finished, it is no longer remembered. It is not finished as long as there are helper blocks to take away, unless the player does not get at them. The same holds when its design was changed before the end, such as with one more window: when a finished design says of all its places what is to be there, or that they stay open, there is nothing left to go on with. A call with other `blocks` also looks at the building that is remembered: when none of its blocks is missing any more and its helper blocks are gone, whoever has done that, it is no longer remembered. In another dimension or too far away to be loaded, it stays.
 - While a call builds, every other call of `build`, [level_ground](level_ground.md) and [tear_down](tear_down.md) answers `BUSY`, also one with `only_count` or `forget`.
 - [get_status](get_status.md#unfinished-building) shows it. In another dimension `build` without `blocks` is refused, and the error names the dimension and the place.
 
@@ -307,6 +307,7 @@ On the same floor.
 - A chicken where a helper block goes, and no other way to connect the two blocks: once it has gone, the same call finishes them.
 - An armor stand where the pillar would stand over which the player gets onto a rock: they put it up beside it.
 - Pressing B while the player stands on a helper block: the exact error, which names this block and no other, and the keyboard input is back. The next call finishes the building and takes the helper block away.
+- The same when the last block has just been placed, and the player still stands on the pillar: the building stays remembered, and the next call takes the pillar away. When somebody else does that, another design is remembered instead.
 - The menu that pauses the game while the player stands on a helper block, for longer than the call waits: the same with `ERR TIMEOUT`. The building is remembered, and the next call finishes it.
 - Leaving the world while the player stands on a helper block: `ERR NOT_IN_WORLD` with what was built so far, and the game goes on.
 - Pressing B while the player is on a rock 5 high, onto which they have got over a pillar: the next call finishes the floor on it, brings them down over the pillar unhurt, and no helper block is left.
@@ -364,8 +365,8 @@ On the same floor: what comes first, so that the player still gets at the rest, 
 - A house of 5 by 7 with a floor, walls, a flat roof 6 high, two windows and a door: finished in one call, and the player has gone up from the ground once.
 - Two lamp posts 16 apart, each a fence 3 high with a lamp and a slab on it: finished in one call, and the second one begins only when the first one is finished.
 - Two piers 19 high and 16 apart, by hand in creative mode: finished in one call, and the second one begins only when the top of the first one is there.
-- A player on the edge of a step of stairs, with a block to place that would be over their head and one farther up the stairs: they place both, the first one from where they can still stand up and walk on.
 - A row on the edge of a roof that is there already and is not part of the design, 9 high: finished, and the player has gone up from the ground once and walked along the edge, instead of putting up a pillar for each few blocks.
+- A player on the edge of a step of stairs, with a block to place that would be over their head and one farther up the stairs: they place both, the first one from where they can still stand up and walk on.
 - A tower with a ladder to an upper floor, on which there is a torch: finished in one call, with the player outside.
 - A tower with a ladder through three closed rooms up to the roof, by hand in creative mode: finished, with every piece of the ladder.
 - A room without a door, for which a chest is lacking: the player begins inside, comes out, and leaves a gap open through which they get in, with the reason. With the chest it is finished.
