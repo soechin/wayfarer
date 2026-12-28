@@ -3,10 +3,10 @@
 from drafting.blocks import GRASS, paint, view
 from drafting.paper import BLUE, INK, MUTED, OCHRE, PINK, RULE, TEAL, Paper
 
-from .labels import descriptions
 from .labels import labels as T
+from .labels import names
 
-NAMES = [text.split("\N{FULLWIDTH COLON}", 1)[0] for text in descriptions.values()]
+NAMES = list(names.values())
 # Positions are in campus coordinates. A dot identifies one instance of a repeated feature.
 ANCHORS = [
     (250, 493),

@@ -8,6 +8,8 @@
 
 四棟宿舍共有 23 間寢室（`bedrooms.py`）和 17 間公共房間（`commons.py`），每間都不同。外牆、陽台與屋頂在 `residences.py`。
 
+圖書館在 `library.py`，三層樓各有自己的分區。展示館在 `exhibition.py`，`MODELS` 列出每座模型的位置。植物溫室在 `greenhouse.py`，每個角落是一種氣候。其他獨立的建築在 `halls.py`。
+
 ## 施工說明
 
 下表是施工檔開頭的說明原文。每份檔案先寫該棟的文字，再寫 `shared` 的共用說明。編號由施工順序決定。
@@ -32,15 +34,15 @@
 | `dorm-iris.txt` | 菖蒲寮：三層樓的學生宿舍，主題是水邊的花園。有五間布置都不同的寢室，例如船艙、水上小屋和黃色潛水艇，還有水族交誼廳、洗衣房、花藝室和早餐廳。屋頂是有曲折木橋的池塘和紫色玻璃涼亭，南北兩側都有門。水池用彩色玻璃代替，不用注水。 |
 | `dorm-snow.txt` | 雪寮：四層樓的學生宿舍，主題是雪山木屋。有七間布置都不同的寢室，例如臥鋪列車、雪屋和觀星房，還有山屋大廳、滑雪裝備室、收發室、熱可可吧和雪仗場。屋頂一邊是積雪的尖屋頂，一邊是望遠鏡圓頂，南北兩側都有門。 |
 | `skybridges.txt` | 二樓連通橋：六座有屋頂的橋，接起國中部、高中部、社團大樓、理科和藝術教學樓（檔案 06 到 13）。等這八棟都蓋好再蓋。 |
-| `library.txt` | 中央圖書館：三層樓的紅磚建築，中間挑空，屋頂有玻璃天窗，南北兩側都有門。 |
+| `library.txt` | 中央圖書館：三層樓的紅磚建築，一棵櫻花樹從中庭長到玻璃屋頂下，每層樓都不同。一樓有借還書櫃台、新書展示、報刊區、檢索區、影音區，以及可以走進鯨魚肚子裡看書的繪本區。二樓有自然科學書庫、圓形的文學書庫、地圖室和自習座位。三樓有古書室、壁爐閱覽室、樂譜與畫冊，還有一本像房間一樣大的辭典。南北兩側都有門。 |
 | `refectory.txt` | 學生餐廳：一層樓，有餐桌、椅子和兩側的廚房設備，南北兩側都有門。 |
-| `exhibition-hall.txt` | 展示館：一層樓，陳列雕塑和掛畫，南北兩側都有門。 |
+| `exhibition-hall.txt` | 展示館：一層樓，展出十一座世界建築的模型，每座都不同，例如萬里長城、金字塔、帕德嫩神廟、泰姬瑪哈陵、艾菲爾鐵塔和倫敦塔橋。中間的臺北 101 最高，頂端伸進屋頂上的玻璃塔。南北兩側都有門。 |
 | `gym.txt` | 體育館：室內籃球場，南北兩側有看台和門。 |
 | `auditorium.txt` | 大禮堂：北邊是舞台，往南是一排排座位，南北兩側都有門。 |
 | `tea-house.txt` | 茶道館：一層樓的日式建築，裡面有兩塊鋪榻榻米的區域，有矮桌和坐墊，南北兩側都有門。 |
 | `kyudo.txt` | 弓道場：一層樓的日式射箭場，箭靶在東側，南北兩側都有門。 |
 | `dojo.txt` | 武道館：一層樓的日式建築，有四塊比武場地，南北兩側都有門。 |
-| `botanical-house.txt` | 植物溫室：整棟都是玻璃，花床種著杜鵑，南北兩側都有門。 |
+| `botanical-house.txt` | 植物溫室：整棟都是玻璃，四個角落各是一種氣候：有瀑布的熱帶雨林、沙漠、排成彩虹的花圃，以及有小屋的蘑菇森林。中間是王蓮池，水用彩色玻璃代替，不用注水。南北兩側都有門。 |
 | `swimming-pool.txt` | 游泳池：四周有圍欄的露天泳池。蓋完後，要把檔案座標 124..176,1,66..88 這一層放滿水源。 |
 | `basketball.txt` | 戶外籃球場：兩面球場，四周有圍欄。 |
 | `tennis.txt` | 網球場：兩面球場，四周有圍欄。 |
@@ -51,11 +53,11 @@
 | `gardens.txt` | 庭園與植栽：四座庭園，以及種在校園各處的樹。 |
 | `perimeter.txt` | 校園圍牆：繞校園一圈，南邊留了校門的缺口。 |
 | `walkways.txt` | 校內步道：連接各棟建築的步道。最後才蓋。 |
-| `shared` | 櫻城學園的一部分，整間學校的檔案都用同樣的 x、y、z。檔案的 0,0,0 是校園西北角的一樓地板，x 往東、z 往南，校園是 501×501 格。地面在檔案的 y=-1，所以 build_design 的 y 要比地面方塊的 y 多 1。南校門中心在 250,0,500。 |
+| `shared` | 櫻城學園的一部分，整間學校的檔案都用同樣的 x、y、z。檔案的 0,0,0 是校園西北角的一樓地板，x 往東、z 往南，校園是 501×501 格。地面在檔案的 y=-1，所以 build_design 的 y 要比地面方塊的 y 多 1。南校門中心在 250,0,500。以 # sign 開頭的行寫著一塊牌子的位置和文字，直線隔開各行。牌子蓋好時是空白的，要用 write_text 寫上去。 |
 
 ## 製圖用語
 
-下列文字供 SVG 標題與各房間標籤使用。大括號內的數值由製圖程式填入。
+下列文字供 SVG 標題、各房間標籤和遊戲裡的牌子使用。大括號內的數值由程式填入。
 
 | 名稱 | 圖面文字 |
 |---|---|
@@ -129,6 +131,20 @@
 | `ground layout` | 地面配置 |
 | `sheet footer` | 平面顯示指定高度內最上層的方塊。剖面顯示單格切片。全圖使用校園相對座標，方塊以占格表示。 |
 | `bridge footer` | 灰色底圖為相鄰校舍的二樓。橋面與橋身的銜接位置以實際方塊繪製。 |
+| `sign.school` | 櫻城學園 |
+| `sign.library-1` | 1 樓・櫃台 檢索・繪本 新書・報刊 影音 |
+| `sign.library-2` | 2 樓・自然科學・文學 地圖・自習座位 |
+| `sign.library-3` | 3 樓・古書室・壁爐閱覽室・樂譜 辭典 |
+| `sign.mathematics` | 數學 |
+| `sign.physics` | 物理 |
+| `sign.chemistry` | 化學 |
+| `sign.astronomy` | 天文 |
+| `sign.geology` | 地科 |
+| `sign.biology` | 生物 |
+| `sign.medicine` | 醫學 |
+| `sign.engineering` | 工程 |
+| `sign.fiction` | 小說 |
+| `sign.poetry` | 詩 |
 | `room.april` | 國一甲・入學 |
 | `room.may` | 國一乙・分組 |
 | `room.june` | 國二甲・梅雨 |
@@ -277,8 +293,38 @@
 | `room.teapot` | 屋頂茶壺 |
 | `room.observatory` | 觀景層 |
 | `room.stage` | 舞台 |
-| `room.stacks` | 書庫 |
+| `room.counter` | 借還書櫃台 |
+| `room.novelties` | 新書展示 |
+| `room.picturebooks` | 繪本區 |
+| `room.whale` | 鯨魚肚子 |
+| `room.periodicals` | 報刊區 |
+| `room.catalogue` | 檢索區 |
+| `room.listening` | 影音區 |
+| `room.sciencebooks` | 自然科學書庫 |
+| `room.novels` | 文學書庫 |
+| `room.maps` | 地圖室 |
+| `room.carrels` | 自習座位 |
+| `room.oldbooks` | 古書室 |
+| `room.secret` | 秘密書庫 |
+| `room.fireside` | 壁爐閱覽室 |
+| `room.scores` | 樂譜與畫冊 |
+| `room.dictionary` | 巨大的辭典 |
+| `room.greatwall` | 萬里長城・中國 |
+| `room.pyramid` | 古夫金字塔・埃及 |
+| `room.stonehenge` | 巨石陣・英國 |
+| `room.parthenon` | 帕德嫩神廟・希臘 |
+| `room.windmill` | 風車・荷蘭 |
+| `room.taipei` | 臺北 101・臺灣 |
+| `room.tajmahal` | 泰姬瑪哈陵・印度 |
+| `room.moai` | 摩艾石像・智利 |
+| `room.eiffel` | 艾菲爾鐵塔・法國 |
+| `room.torii` | 嚴島神社鳥居・日本 |
+| `room.towerbridge` | 倫敦塔橋・英國 |
+| `room.rainforest` | 熱帶雨林 |
+| `room.desert` | 沙漠 |
+| `room.rainbow` | 彩虹花圃 |
+| `room.mushrooms` | 蘑菇森林 |
+| `room.pond` | 王蓮池 |
 | `room.guard desk` | 值班室 |
-| `room.reading room` | 閱覽區 |
 | `room.honkan hall` | 中央大廳 |
 | `room.tower gallery` | 鐘樓入口 |

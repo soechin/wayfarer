@@ -8,6 +8,8 @@ Generate the `sakuragi-academy` project with Designer. Edit `campus.json` for la
 
 The residences have 23 bedrooms in `bedrooms.py` and 17 shared rooms in `commons.py`, all of them different. Their walls, balconies and roofs are in `residences.py`.
 
+The library is in `library.py`, and each of its three floors has its own parts. The exhibition hall is in `exhibition.py`, where `MODELS` says where each model stands. The greenhouse is in `greenhouse.py`, with another climate in each corner. The other separate halls are in `halls.py`.
+
 ## Construction notes
 
 The [Traditional Chinese table](README.zh-TW.md) supplies the original comments in each file, followed by the shared note. Construction order determines the numeric prefix.
@@ -32,15 +34,15 @@ The [Traditional Chinese table](README.zh-TW.md) supplies the original comments 
 | `dorm-iris.txt` | Iris residence. A garden by the water on three floors. Five bedrooms that all differ, among them a ship's cabin, huts on a lagoon and a yellow submarine, with an aquarium, a laundry, a florist and a breakfast room. A pond with a zigzag boardwalk and a violet pavilion on the roof, north and south doors. Coloured glass stands for the water. |
 | `dorm-snow.txt` | Snow residence. A mountain lodge on four floors. Seven bedrooms that all differ, among them a night train, an igloo and a room for stargazers, with a great chimney, ski racks, a mail room, a cocoa bar and two snow forts. A steep snowy gable and a telescope dome on the roof, north and south doors. |
 | `skybridges.txt` | Skybridges. Build all eight teaching and club buildings in files 06 through 13 before the six covered second-floor bridges. |
-| `library.txt` | Library. Three floors with a central atrium, glass skylight and doors on the north and south. |
+| `library.txt` | Library. Three brick floors that all differ around a cherry tree, which grows through the atrium up to the glass roof. The ground floor has the counter, new books, newspapers, screens to look for books, booths for music and films, and picture books with a whale to read in. The second floor has the shelves of science, a round library of novels, a map room and quiet desks. The third floor has old books, armchairs at a fireplace, scores and paintings, and a dictionary as large as a room. North and south doors. |
 | `refectory.txt` | Refectory. A single floor with tables and kitchen equipment on both sides. North and south doors. |
-| `exhibition-hall.txt` | Exhibition hall. A single floor with sculpture and wall art. North and south doors. |
+| `exhibition-hall.txt` | Exhibition hall. A single floor with models of eleven buildings from all over the world that all differ, among them the Great Wall, a pyramid, the Parthenon, the Taj Mahal, the Eiffel Tower and Tower Bridge. Taipei 101 in the middle is the tallest and grows into a tower of glass on the roof. North and south doors. |
 | `gym.txt` | Gymnasium. Indoor basketball with stands and entrances to the north and south. |
 | `auditorium.txt` | Auditorium. A north stage, rows of seats to the south and doors on both sides. |
 | `tea-house.txt` | Tea house. A single floor with two tatami areas, low tables and cushions. North and south doors. |
 | `kyudo.txt` | Archery hall. A single floor with targets at the east end. North and south doors. |
 | `dojo.txt` | Dojo. Four martial arts areas on one floor. North and south doors. |
-| `botanical-house.txt` | Greenhouse. Glasshouse with azalea beds and north and south doors. |
+| `botanical-house.txt` | Greenhouse. A glasshouse with another climate in each corner: a rainforest with a waterfall, a desert, a rainbow of flowers and a mushroom forest with a small house. A pond with giant lilies lies in the middle. Coloured glass stands for the water. North and south doors. |
 | `swimming-pool.txt` | Pool. Fill the fenced outdoor pool at 124..176,1,66..88 with water sources after construction. |
 | `basketball.txt` | Basketball. Two fenced outdoor courts. |
 | `tennis.txt` | Tennis. Two fenced courts. |
@@ -51,8 +53,8 @@ The [Traditional Chinese table](README.zh-TW.md) supplies the original comments 
 | `gardens.txt` | Gardens. Four gardens and trees across the campus. |
 | `perimeter.txt` | Perimeter. The boundary wall has an opening at the south gate. |
 | `walkways.txt` | Walkways. Lay paths between buildings last. |
-| `shared` | All files share an origin at the northwest floor of a 501 by 501 site. X increases east, Z south. Set build_design Y one above the supporting blocks. The south gate centre is 250,0,500. |
+| `shared` | All files share an origin at the northwest floor of a 501 by 501 site. X increases east, Z south. Set build_design Y one above the supporting blocks. The south gate centre is 250,0,500. A line that begins with # sign has the position of a sign and its text, with a bar between two lines. A sign is blank when it is built, and write_text writes on it. |
 
 ## Drawing labels
 
-The Traditional Chinese edition contains the localized SVG headings and room names. The renderer fills in placeholders in braces.
+The Traditional Chinese edition contains the localized SVG headings, the room names and the texts of the signs in the game. The program fills in placeholders in braces.

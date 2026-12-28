@@ -1,5 +1,7 @@
 """The construction sequence. Each component owns its complete footprint."""
 
+from .exhibition import exhibition
+from .greenhouse import greenhouse
 from .grounds import (
     avenue,
     boundary,
@@ -11,8 +13,9 @@ from .grounds import (
     paths,
     quadrangle,
 )
-from .halls import auditorium, commons, greenhouse, japanese, library
+from .halls import auditorium, japanese, refectory
 from .honkan import main_hall
+from .library import library
 from .model import CFG
 from .sports import baseball, stadium, swimming, training
 from .wings import bridges, wing
@@ -38,8 +41,8 @@ def buildings():
         yield wing(*spec)
     yield bridges()
     yield library()
-    yield commons(True)
-    yield commons(False)
+    yield refectory()
+    yield exhibition()
     yield auditorium(True)
     yield auditorium(False)
     yield japanese("tea-house", 250, 21, 13, 18)

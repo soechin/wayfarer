@@ -4264,6 +4264,9 @@ Run `python3 -B -m unittest discover -s designer/tests -t designer` from the che
 | `test_empty_sides_lie_above_a_hall` | An empty side of a floor in the teaching buildings lies above a single room that fills the same side |
 | `test_sides_of_the_main_building_are_full` | The rooms on each side of a floor of the main building fill its four bays, and an empty side lies above a hall that fills them |
 | `test_beds_are_free_above` | Every bedroom has a bed, and nothing stands above either half of it |
+| `test_floors_of_the_library_differ` | Any two floors of the library differ in at least half of their blocks |
+| `test_models_in_the_exhibition_differ` | Any two models in the exhibition hall differ in at least half of their blocks |
+| `test_marked_places_have_a_sign_with_their_name` | Every marked place in the library, the exhibition hall and the greenhouse has a sign with its name on its floor |
 | `test_settings` | The save carries the name, the version, the start of the player and flat ground of 128 layers |
 | `test_ground_continues_below_the_design` | Grass, dirt, stone and bedrock lie below the floor of a design in the save, and air above it |
 | `test_states_of_furniture` | A bed gets its head, leaves stay without a trunk, and a chest is listed with its position |

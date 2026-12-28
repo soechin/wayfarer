@@ -5,6 +5,7 @@ from importlib import import_module
 from itertools import combinations
 from unittest import TestCase
 
+from components.blocks import PITCH
 from export.delivery import other
 
 BEDROOMS = import_module("projects.sakuragi-academy.bedrooms").BEDROOMS
@@ -13,6 +14,10 @@ Part = import_module("projects.sakuragi-academy.model").Part
 furnish = import_module("projects.sakuragi-academy.rooms").furnish
 PLANS = import_module("projects.sakuragi-academy.wings").PLANS
 MAIN = import_module("projects.sakuragi-academy.honkan").PLANS
+LABELS = import_module("projects.sakuragi-academy.labels")
+buildings = import_module("projects.sakuragi-academy.campus").buildings
+MODELS = import_module("projects.sakuragi-academy.exhibition").MODELS
+library = import_module("projects.sakuragi-academy.library").library
 
 
 class RoomsTest(TestCase):
@@ -39,6 +44,9 @@ class RoomsTest(TestCase):
             room = Part(kind)
             furnish(room, 0, 0, 0, kind, "blue")
             layouts[kind] = set((room.blocks | room.beds).items())
+        self.assert_unlike(layouts)
+
+    def assert_unlike(self, layouts):
         for (first, a), (second, b) in combinations(layouts.items(), 2):
             # At least half of all blocks in either room are unlike the other.
             self.assertGreaterEqual(2 * len(a ^ b), len(a | b), (first, second))
@@ -72,3 +80,36 @@ class RoomsTest(TestCase):
             for p, bed in room.beds.items():
                 for x, y, z in (p, other(p, bed)):
                     self.assertNotIn((x, y + 1, z), room.blocks | room.beds, kind)
+
+    def test_floors_of_the_library_differ(self):
+        floors = {n: set() for n in range(3)}
+        for (x, y, z), block in library().blocks.items():
+            if y < 18 and y % PITCH and 218 < x < 282 and 76 < z < 124:
+                floors[y // PITCH].add(((x, y % PITCH, z), block))
+        self.assert_unlike(floors)
+
+    def test_models_in_the_exhibition_differ(self):
+        models = {}
+        for build in MODELS:
+            model = Part("model")
+            build(model, 10, 10)
+            models[build.__name__] = set(model.blocks.items())
+        self.assert_unlike(models)
+
+
+class SignsTest(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.parts = {part.name: part for part in buildings()}
+
+    def assert_named(self, part, floor, kind):
+        name = tuple(LABELS.labels["room." + kind].split("\N{KATAKANA MIDDLE DOT}"))
+        found = {lines[: len(name)] for (_, y, _), lines in part.signs.items() if y // PITCH == floor}
+        self.assertIn(name, found, (part.name, floor, kind))
+
+    def test_marked_places_have_a_sign_with_their_name(self):
+        for key in ("library", "exhibition-hall", "botanical-house"):
+            part = self.parts[key]
+            for label, (_, y, _) in part.destinations:
+                if label != key:
+                    self.assert_named(part, y // PITCH, label)

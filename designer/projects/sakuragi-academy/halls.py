@@ -4,9 +4,11 @@ from components.blocks import LIGHT, facing, stairs
 from components.roofs import hips
 
 from .model import ROOF, TRIM, WOOD, P, Part
+from .signs import entrance
 
 
-def shell(a, x, z, w, d, h, wall, floor, roof):
+def shell(a, x, z, w, d, h, wall, floor, roof, rise=0):
+    """Four walls with doors in the north and the south. Parts of the roof may be higher by the rise."""
     l, r, end = x - w, x + w, z + d
     a.tile(l, z, r, end, floor)
     a.ring(l, z, r, end, wall, 1, h - 1)
@@ -17,6 +19,8 @@ def shell(a, x, z, w, d, h, wall, floor, roof):
         for j in (-2, -1, 1, 2):
             a.door(x + j, 0, v, "north" if v == end else "south", True)
         a.box(x - 3, 4, v, x + 3, h - 2, v, "light_blue_stained_glass")
+        for u in (x - 3, x + 3):
+            entrance(a, u, *((v + 1, "south") if v == end else (v - 1, "north")))
     for u in (l, r):
         for v in range(z + 4, end - 3, 6):
             a.box(u, 3, v - 1, u, h - 2, v + 2, "glass")
@@ -24,61 +28,8 @@ def shell(a, x, z, w, d, h, wall, floor, roof):
             a.box(u, 1, v, u, h - 1, v, "stripped_spruce_wood")
     a.tile(l - 1, z - 1, r + 1, end + 1, roof, h)
     a.lights(l + 2, z + 2, r - 2, end - 2, h)
-    a.cover(l, z, r, end, h)
+    a.cover(l, z, r, end, h, h + rise)
     a.marker(a.name, x, 0, end - 2)
-
-
-def library():
-    a = Part("library")
-    x, z = 250, 76
-    shell(a, x, z, 32, 48, 18, P["main"], WOOD, ROOF)
-    for y in (0, 6, 12):
-        if y:
-            a.tile(218, 76, 282, 124, WOOD, y)
-            a.clear(236, y, 89, 264, y, 111)
-            a.ring(235, 88, 265, 112, "dark_oak_fence", y + 1)
-            a.lights(221, 78, 279, 122, y, 4)
-            a.ring(217, 75, 283, 125, TRIM, y)
-        for side in (-1, 1):
-            for i in (18, 21, 24, 27):
-                for v in (80, 93, 106):
-                    u = x + side * i
-                    a.box(u, y + 1, v, u, y + 3, v + (5 if v == 106 else 8), "bookshelf")
-                    a.put(u, y + 4, v + 4, "lantern")
-            for k in (82, 118):
-                u = x + side * 9
-                a.tile(u - 3, k, u + 3, k + 1, "dark_oak_planks", y + 1)
-                for j in (-2, 0, 2):
-                    a.put(u + j, y + 1, k - 1, stairs("spruce", "north"))
-                    a.put(u + j, y + 1, k + 2, stairs("spruce", "south"))
-                a.put(u, y + 2, k, LIGHT)
-            a.marker("stacks", x + side * 20, y, 91)
-        a.marker("reading room", x, y, 116)
-    for y in (0, 6):
-        for u in (222, 276):
-            a.flight(u, y, 119, material="dark_oak")
-            for col in (u - 1, u + 3):
-                a.tile(col, 114, col, 119, "dark_oak_fence", y + 7)
-    for v in (94, 100, 106):
-        for u in (242, 258):
-            a.tile(u - 4, v, u + 4, v + 1, "spruce_planks", 1)
-            for dx in range(-3, 4, 2):
-                a.put(u + dx, 1, v - 1, stairs("birch", "north"))
-                a.put(u + dx, 1, v + 2, stairs("birch", "south"))
-            a.put(u, 2, v, "lantern")
-    a.tile(234, 87, 266, 113, "glass", 18)
-    for u in range(234, 267, 4):
-        a.tile(u, 87, u, 113, TRIM, 18)
-    for v in range(87, 114, 4):
-        a.tile(234, v, 266, v, TRIM, 18)
-        for u in range(234, 267, 4):
-            a.put(u, 18, v, LIGHT)
-    for r in range(3):
-        a.ring(233 + r, 86 + r, 267 - r, 114 - r, TRIM, 19 + r)
-        a.ring(234 + r, 87 + r, 266 - r, 113 - r, "glass", 19 + r)
-    a.tile(236, 89, 264, 111, "light_blue_stained_glass", 21)
-    a.ring(218, 76, 282, 124, "stone_brick_wall", 19)
-    return a
 
 
 def court(a, x, z, w, d, floor):
@@ -168,40 +119,27 @@ def auditorium(gym):
     return a
 
 
-def commons(dining):
-    center = 156 if dining else 344
-    a = Part("refectory" if dining else "exhibition-hall")
-    shell(a, center, 200, 28, 36, 9, P["facade"], "polished_diorite", TRIM)
-    a.ring(center - 28, 200, center + 28, 236, "light_blue_stained_glass", 10)
+def refectory():
+    a = Part("refectory")
+    x = 156
+    shell(a, x, 200, 28, 36, 9, P["facade"], "polished_diorite", TRIM)
+    a.ring(x - 28, 200, x + 28, 236, "light_blue_stained_glass", 10)
     for side in (-1, 1):
-        u = center + side * 22
-        if dining:
-            a.box(u, 1, 206, u, 1, 230, "quartz_block")
-            for v in range(207, 231, 4):
-                a.put(u, 2, v, "lantern")
-                a.put(u + side * 3, 1, v, facing("smoker", "west" if side > 0 else "east"))
-                a.put(u + side * 3, 1, v + 1, "crafting_table")
-                a.put(u + side * 3, 1, v + 2, "cauldron")
-        else:
-            for v in range(205, 231, 5):
-                a.box(u + side * 5, 2, v, u + side * 5, 6, v + 3, "black_concrete")
-                a.box(
-                    u + side * 5, 3, v + 1, u + side * 5, 5, v + 2, "orange_wool" if v % 2 else "light_blue_wool"
-                )
+        u = x + side * 22
+        a.box(u, 1, 206, u, 1, 230, "quartz_block")
+        for v in range(207, 231, 4):
+            a.put(u, 2, v, "lantern")
+            a.put(u + side * 3, 1, v, facing("smoker", "west" if side > 0 else "east"))
+            a.put(u + side * 3, 1, v + 1, "crafting_table")
+            a.put(u + side * 3, 1, v + 2, "cauldron")
         for j in (7, 16):
-            u = center + side * j
+            u = x + side * j
             for k in range(206, 232, 6):
-                if dining:
-                    a.tile(u - 3, k, u + 3, k + 1, "birch_planks", 1)
-                    for dx in (-2, 0, 2):
-                        a.put(u + dx, 1, k - 1, stairs("spruce", "north"))
-                        a.put(u + dx, 1, k + 2, stairs("spruce", "south"))
-                else:
-                    a.tile(u - 2, k - 1, u + 2, k + 1, "polished_blackstone", 1)
-                    a.box(u - 1, 2, k, u + 1, 2 + (k + j) % 3, k, "oxidized_copper" if k % 4 else "gold_block")
-                    a.put(u, 3 + (k + j) % 3, k, "amethyst_block")
-                    a.ring(u - 2, k - 1, u + 2, k + 1, "glass", 2, 3)
-    for u in range(center - 25, center + 26, 5):
+                a.tile(u - 3, k, u + 3, k + 1, "birch_planks", 1)
+                for dx in (-2, 0, 2):
+                    a.put(u + dx, 1, k - 1, stairs("spruce", "north"))
+                    a.put(u + dx, 1, k + 2, stairs("spruce", "south"))
+    for u in range(x - 25, x + 26, 5):
         a.tile(u, 204, u, 232, "glass", 9)
     return a
 
@@ -239,27 +177,4 @@ def japanese(name, x, z, w, d):
                 for k in (z + 6, z + 11):
                     a.put(x + i + u, 1, k, "red_carpet")
             a.put(x + i, 1, z + 1, "bookshelf")
-    return a
-
-
-def greenhouse():
-    a = Part("botanical-house")
-    shell(a, 350, 62, 29, 30, 7, "glass", "moss_block", "glass")
-    hips(a, 320, 61, 380, 93, 8, 5, "glass")
-    for u in range(322, 380, 7):
-        for j in range(5):
-            if 320 + j <= u <= 380 - j:
-                a.tile(u, 61 + j, u, 62 + j, TRIM, 8 + j)
-                a.tile(u, 92 - j, u, 93 - j, TRIM, 8 + j)
-        if 324 <= u <= 376:
-            a.tile(u, 65, u, 89, TRIM, 12)
-    for u in range(325, 377, 5):
-        if abs(350 - u) < 4:
-            continue
-        for k in (66, 78):
-            a.tile(u - 1, k, u + 1, k + 9, "dirt", 1)
-            a.ring(u - 1, k, u + 1, k + 9, "spruce_planks", 1)
-            for j in (2, 4, 6, 8):
-                a.put(u, 2, k + j, "flowering_azalea_leaves" if j % 4 else "azalea_leaves")
-    a.tile(347, 63, 353, 91, "polished_andesite")
     return a

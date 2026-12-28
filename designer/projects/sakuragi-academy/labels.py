@@ -12,4 +12,5 @@ def table():
 
 
 labels = dict(table())
+names = {key[:-4]: value.split("\N{FULLWIDTH COLON}")[0] for key, value in labels.items() if key.endswith(".txt")}
 descriptions = {key[:-4]: value + "\n" + labels["shared"] for key, value in labels.items() if key.endswith(".txt")}
