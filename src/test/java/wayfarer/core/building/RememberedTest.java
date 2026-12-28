@@ -11,6 +11,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RememberedTest {
 	@Test
@@ -32,6 +33,17 @@ class RememberedTest {
 		Remembered remembered = Remembered.unreadable("the file is damaged", "tell the user");
 		assertEquals("ERR NOT_READ | the file is damaged | hint=tell the user", remembered.refusal().text());
 		assertEquals("unfinished_build unreadable=true", remembered.line(_ -> 0));
+	}
+
+	@Test
+	void itsHelperBlocksAreKnownInItsDimension() {
+		Map<Pos, String> helpers = Map.of(new Pos(9, 64, 0), "dirt");
+		Remembered remembered = Remembered.of(new Unfinished("minecraft:overworld", Blueprint.read("stone at=0..8,64,0").design(), Map.of("stone", 3), helpers));
+		assertEquals(helpers, remembered.helpers("minecraft:overworld"));
+		assertEquals(Map.of(), remembered.helpers("minecraft:the_nether"));
+		assertEquals(Map.of(), Remembered.NOTHING.helpers("minecraft:overworld"));
+		ToolResult reply = ToolResult.ok("OK broke=1 pos=0,64,2");
+		assertTrue(remembered.addTo(reply, "minecraft:overworld", Set.of(new Pos(9, 64, 0))).text().contains(" still_remembered=true "), "whoever comes down over them is told");
 	}
 
 	@Test

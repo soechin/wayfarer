@@ -15,6 +15,7 @@ import wayfarer.core.nav.Pos;
 import wayfarer.core.result.ToolResult;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.Future;
 import java.util.function.Consumer;
@@ -33,21 +34,22 @@ public final class Tearing {
 	 * {@link wayfarer.client.nav.Landing} instead, so that what they do begins on the ground.
 	 *
 	 * @param natural whether what the world itself makes goes as well
+	 * @param helpers the helper blocks that a call of {@code build} has left, each with its id
 	 * @param tell    is told all places from which blocks were taken, again and again
 	 */
-	public Started start(TearList list, boolean natural, Consumer<Set<Pos>> tell, Future<?> cancelled) {
+	public Started start(TearList list, boolean natural, Map<Pos, String> helpers, Consumer<Set<Pos>> tell, Future<?> cancelled) {
 		ToolResult unavailable = control.unavailableToSneakAnd("break");
 		if (unavailable != null) return Started.answered(unavailable);
 		LocalPlayer player = Minecraft.getInstance().player;
-		return control.start(player, ready(player, list, natural, tell), cancelled);
+		return control.start(player, ready(player, list, natural, helpers, tell), cancelled);
 	}
 
-	private Ready ready(LocalPlayer player, TearList list, boolean natural, Consumer<Set<Pos>> tell) {
+	private Ready ready(LocalPlayer player, TearList list, boolean natural, Map<Pos, String> helpers, Consumer<Set<Pos>> tell) {
 		ToolResult unknown = TearRules.unknown(list.ids().stream().filter(id -> BlockSurroundings.block(id) == null && !(Carried.item(id) instanceof BlockItem)).toList());
 		if (unknown != null) return Ready.answered(unknown);
 		ToolResult outside = Plot.outsideWorld(player, "the box around all blocks", list.box());
 		if (outside != null) return Ready.answered(outside);
-		TearSite site = new TearSite(player, list, natural);
+		TearSite site = new TearSite(player, list, natural, helpers);
 		List<Pos> go = List.copyOf(site.look(_ -> false).go());
 		ToolResult tooMany = TearRules.tooMany(go.size());
 		if (tooMany != null) return Ready.answered(tooMany);

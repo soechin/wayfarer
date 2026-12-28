@@ -5,6 +5,7 @@ import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
 
+import java.util.Map;
 import java.util.Set;
 import java.util.function.ToIntFunction;
 
@@ -37,6 +38,11 @@ public record Remembered(Unfinished building, ToolResult refusal) {
 	public String line(ToIntFunction<String> carried) {
 		if (building != null) return building.line(carried);
 		return refusal.code() == ErrorCode.NOT_READ ? Kv.of(LINE).put("unreadable", true).toString() : null;
+	}
+
+	/** The helper blocks that are still there of the building, each with its id, for a player in the dimension with the id {@code here}. */
+	public Map<Pos, String> helpers(String here) {
+		return building == null || !building.dimension().equals(here) ? Map.of() : building.helpers();
 	}
 
 	/**

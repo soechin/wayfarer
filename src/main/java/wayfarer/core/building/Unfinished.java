@@ -111,9 +111,9 @@ public record Unfinished(String dimension, Blueprint design, Map<String, Integer
 		return place("forgotten_build").put("left", blocks.isEmpty() ? null : blocks).toString();
 	}
 
-	/** Whether one of its blocks belongs in one of these places. */
+	/** Whether one of its blocks belongs in one of these places, or one of its helper blocks was there. */
 	boolean isIn(String where, Set<Pos> places) {
-		return dimension.equals(where) && places.stream().anyMatch(design.blocks()::containsKey);
+		return dimension.equals(where) && places.stream().anyMatch(place -> design.blocks().containsKey(place) || helpers.containsKey(place));
 	}
 
 	/** What the reply says of it after blocks of it were taken down. */

@@ -1741,6 +1741,7 @@ What there is to go on with.
 | `aBuildingCanBeGoneOnWith` | One that is there has a line for `get_status` |
 | `withoutOneThereIsNoLine` | None has no line, and going on is refused |
 | `oneThatCannotBeReadHasALineThatSaysSo` | `unreadable=true`, and going on is refused with the reason |
+| `itsHelperBlocksAreKnownInItsDimension` | None in another dimension or without a building; when they are taken down, the reply says that the building is still remembered |
 | `aBuildingIsStillRememberedWhenBlocksOfItWereTakenDown` | One more line in the reply of `tear_down`, with the next step; none for blocks beside it, in another dimension, or after an error |
 
 ### LastSeenTest

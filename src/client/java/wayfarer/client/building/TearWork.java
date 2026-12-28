@@ -43,6 +43,8 @@ final class TearWork extends DigWork {
 	private TearSite.Todo todo;
 	/** Whether ways over which the player gets to other blocks that are to go may go now, because nothing else can be done. The last one that leads away stays. */
 	private boolean cutsWays;
+	/** The helper blocks of a building over which the player comes down. They go last, under their feet: from beside them, the player would be left up there. */
+	private final List<Pos> wayDown;
 	private int broke;
 	private final Set<Pos> gone = new HashSet<>();
 
@@ -54,6 +56,7 @@ final class TearWork extends DigWork {
 		super(player, site, ErrorCode.NOT_TORN_DOWN, lying);
 		this.site = site;
 		this.tell = tell;
+		wayDown = helpers.takeWaysDown(site.helpers());
 		left = lookAgain();
 	}
 
@@ -69,14 +72,20 @@ final class TearWork extends DigWork {
 
 	@Override
 	int done() {
-		return broke;
+		return broke + wayDown.size() - onWayDown().size();
+	}
+
+	/** What is still there of the way down. */
+	private List<Pos> onWayDown() {
+		return wayDown.stream().filter(site::isSolid).toList();
 	}
 
 	@Override
 	int lookAgain() {
 		todo = site.look(helpers::has);
+		if (gone.addAll(wayDown.stream().filter(pos -> !site.isSolid(pos)).toList())) tell.accept(Set.copyOf(gone));
 		columns = new Columns(todo.go().stream().filter(this::isOpen).toList());
-		return todo.go().size();
+		return todo.go().size() + onWayDown().size();
 	}
 
 	/** What hangs comes first, also so that doors are gone before the player needs to get in. The rest is done as for {@link LevelWork}, the highest layers first. */
@@ -149,6 +158,11 @@ final class TearWork extends DigWork {
 			return true;
 		}
 		if (comesDown(look)) return true;
+		if (moving.back(look)) {
+			// From below they get at others.
+			forgetReach();
+			return true;
+		}
 		end();
 		return false;
 	}
@@ -189,7 +203,9 @@ final class TearWork extends DigWork {
 		List<BlockLines.Block> all = new ArrayList<>();
 		todo.go().forEach(pos -> all.add(new BlockLines.Block(pos, site.there(pos), why(pos, look, TearRules.lastWay(), other -> whyOutOfReach(other, look)))));
 		all.addAll(todo.stay());
-		return new TearReport(broke, all, helpers.told());
+		List<Pos> still = onWayDown();
+		still.forEach(pos -> all.add(new BlockLines.Block(pos, site.there(pos), null)));
+		return new TearReport(done(), all, helpers.told().stream().filter(helper -> !still.contains(helper.pos())).toList());
 	}
 
 	private String whyOutOfReach(Pos pos, Look look) {

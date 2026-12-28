@@ -161,11 +161,15 @@ final class Helpers {
 		before.forEach((block, id) -> {
 			if (BlockSurroundings.id(state(block)).equals(id)) beside.put(block, null);
 		});
-		if (beside.isEmpty()) return;
-		Grid blocks = Walking.around(player).remembered();
-		Pos place = Walking.place(player, blocks);
-		left.addAll(WaysDown.pillars(blocks, beside.keySet(), place));
-		left.stream().flatMap(List::stream).forEach(beside::remove);
+		takeWaysDown(beside.keySet()).forEach(beside::remove);
+	}
+
+	/** Takes over the pillars among these blocks over which the player gets down, so that they go when the player does; answers of which blocks these are. */
+	List<Pos> takeWaysDown(Set<Pos> blocks) {
+		if (blocks.isEmpty()) return List.of();
+		Grid grid = Walking.around(player).remembered();
+		left.addAll(WaysDown.pillars(grid, blocks, Walking.place(player, grid)));
+		return left.stream().flatMap(List::stream).toList();
 	}
 
 	/** Takes note of where the player stands now, and of what somebody else has taken away. */

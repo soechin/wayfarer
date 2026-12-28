@@ -65,7 +65,7 @@ Each of these is listed under `left`, and the others are taken down all the same
 | What | Next step |
 |---|---|
 | What can have something in it: everything that holds items, such as chests, furnaces, hoppers, shelves, lecterns and campfires, and the ender chest. A crafting table holds nothing and goes | Take out what is in it and break it with `break_block`, before the call or after it |
-| What the world itself makes, [as `make_path` sees it](make_path.md#what-it-digs), such as stone, dirt, sand and logs. So the ground below a house stays. Cobblestone and planks are not natural | Set `natural=true`, with lines for only what is to go |
+| What the world itself makes, [as `make_path` sees it](make_path.md#what-it-digs), such as stone, dirt, sand and logs. So the ground below a house stays. Cobblestone and planks are not natural, and neither are the helper blocks that [build](build.md#helper-blocks) has left at the building that is remembered, whatever they are made of | Set `natural=true`, with lines for only what is to go |
 | Water and lava, every block beside them, because they would flow out, and blocks with water in them | Place a block into it with `place_block` |
 | What carries or holds something that is not named and not natural, such as a torch on a wall. Both stay | Name it as well, if nobody needs it |
 | What would drop nothing, because the player carries no tool that is good enough, or only one that is about to break and worth a repair | Craft the tool that the reason names, or repair the one |
@@ -86,7 +86,7 @@ Like [make_path](make_path.md), it does one small thing at a time and then looks
 2. Then it takes what is in sight and reach, the highest first, and of these the nearest. It begins with nothing that is more than 5 layers below the highest block that is left.
 3. When there is none, the player goes to where they get at the most for the time that the way takes. For what is higher they stand on up to 3 [helper blocks](build.md#helper-blocks), from which they reach a block 8 higher than their feet on the ground, and take these away again.
 4. What the player walks on goes last, and from its far end: a bridge or a stairway is taken down in such a way that nothing of it is left where they do not get any more.
-5. On top of a pillar or a wall, they take away the block under their feet and come down with it, one block at a time, if they get away from where it ends.
+5. On top of a pillar or a wall, they take away the block under their feet and come down with it, one block at a time, if they get away from where it ends. When one of the pillars that `build` has left for its next call is the way down, such as from a roof, the player walks onto its top for that after everything else is done, instead of taking it away from beside it.
 6. When nothing more is to be done, it picks up what lies around. An item frame or a painting comes off up to 5 seconds after the block that it hangs on, and the player waits for that. In work that takes several calls, it does so as soon as something has lain there for as long as a call takes, because items vanish after 5 minutes.
 
 Something that may go away, such as a mob in front of a block, is tried again as with [build](build.md#how-it-works). A player in the air [comes down first](goto.md#in-the-air), and one who is pushed into water swims ashore and goes on.
@@ -179,6 +179,7 @@ On a stone floor at y=250. After each scene the whole place is compared: what wa
 - `build` while it works: `ERR BUSY`, and it goes on.
 - Pressing B while it works stops it, the error says how much is done, and the keyboard input is back. The next call does the rest, and the player has every block.
 - A part of the remembered building: the reply says that it is still remembered, and `forget=true` of `build` ends that.
+- The pillar that `build` has left, with the player beside it on top of a rock: they come down over it unhurt. The scenes for that are [those of build](build.md#buildstopsgametest).
 - Nothing that is named stands there, and a block that does not exist: the exact replies.
 
 ### Not checked in the game

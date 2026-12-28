@@ -16,6 +16,7 @@ import wayfarer.mcp.Args;
 import wayfarer.mcp.ToolRegistry;
 import wayfarer.notes.BuildingMemory;
 
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.atomic.AtomicReference;
@@ -46,7 +47,8 @@ public final class TearDownTool {
 				+ "where that kind really stands, whichever way it is turned, so one box around a whole house for each of its kinds is enough. It works from "
 				+ "the top down, walks around by itself and picks up what drops. It opens no doors: those in the list go first, so that it gets inside. It "
 				+ "leaves natural blocks, such as stone, dirt, sand and logs, unless you say natural=true, so the ground below a house stays. Cobblestone and "
-				+ "planks count as placed by somebody and go without it. It leaves chests, furnaces and everything else that can have something in it, and "
+				+ "planks count as placed by somebody and go without it, and so do the helper_blocks of build, over which it brings you down. It "
+				+ "leaves chests, furnaces and everything else that can have something in it, and "
 				+ "names them: before the call or after it, take out what is in them and break them with break_block. Glass drops nothing. Item "
 				+ "frames and paintings that hang on a block come off with it, and what they drop is picked up, too. For a single block, call break_block. "
 				+ "The reply comes when it is done, or after about " + WorkProgress.MAX_TICKS / WaitLimits.SECOND / 60 + " minutes, in which it takes down about 120 blocks with "
@@ -66,8 +68,9 @@ public final class TearDownTool {
 		Here here = ClientThread.call(TearDownTool::here);
 		if (here.refusal() != null) return here.refusal();
 		AtomicReference<Set<Pos>> gone = new AtomicReference<>(Set.of());
-		ToolResult reply = ActionCall.runOnceDown("taking blocks down", cancelled, stop -> tearing.start(list, natural, gone::set, stop));
 		// The disk is read on the thread of the call.
+		Map<Pos, String> helpers = here.memory().recall().helpers(here.dimension());
+		ToolResult reply = ActionCall.runOnceDown("taking blocks down", cancelled, stop -> tearing.start(list, natural, helpers, gone::set, stop));
 		return gone.get().isEmpty() ? reply : here.memory().recall().addTo(reply, here.dimension(), gone.get());
 	}
 

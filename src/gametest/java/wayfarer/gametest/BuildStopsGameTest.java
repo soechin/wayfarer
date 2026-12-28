@@ -18,6 +18,8 @@ import wayfarer.client.PauseControls;
 import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import static wayfarer.gametest.BlockScene.FEET;
@@ -81,6 +83,7 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 			isNotFinishedWithHelperBlocks(ctx, server, mcp);
 			getsDownOverThePillarAfterAPause(ctx, server, mcp);
 			getsDownOverThePillarBesideALedge(ctx, server, mcp);
+			comesDownWithTearDown(ctx, server, mcp);
 			getsDownOverAHighPillarInCreativeMode(ctx, server, mcp);
 			takesAwayTheRestOfAHighPillarLater(ctx, server, mcp);
 			namesHelperBlocksWhenTheGameIsPaused(ctx, server, mcp);
@@ -326,6 +329,22 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 		finishOnARock(ctx, server, mcp, "after a pause on a rock");
 	}
 
+	/** They want to do something else first. Whoever took the pillar away from beside it would be left up there. */
+	private static void comesDownWithTearDown(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		comesDown(ctx, mcp, pauseOnARock(ctx, server, mcp), "after a pause");
+		digAsUsual(ctx, server);
+		mcp.call(ctx, "build", flag("forget"));
+	}
+
+	private static void comesDown(ClientGameTestContext ctx, McpTestClient mcp, String pillar, String when) {
+		String reply = mcp.call(ctx, "tear_down", blocks(pillar));
+		checkStart("OK broke=" + pillar.split("n=| at=")[1] + " pos=", reply, when + " on the way down");
+		if (!reply.contains(" still_remembered=true ")) throw new AssertionError(when + ": the building should still be remembered, but the reply was <" + reply + ">");
+		float health = ctx.computeOnClient(mc -> mc.player.getHealth());
+		int y = ctx.computeOnClient(mc -> mc.player.getBlockY());
+		if (health < 20 || y != FEET) throw new AssertionError(when + " the player should have come down unhurt, but is at y " + y + " with " + health);
+	}
+
 	/** Meanwhile there is a ledge from which one jumps down, but not up again. Whoever takes away the top of the pillar for that would leave it out of reach. */
 	private static void getsDownOverThePillarBesideALedge(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		pauseOnARock(ctx, server, mcp);
@@ -372,7 +391,8 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 		gameMode(ctx, server, GameType.SURVIVAL);
 	}
 
-	private static void pauseOnARock(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+	/** Answers the line that names the pillar over which they have got there. */
+	private static String pauseOnARock(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, 0, -7);
 		digAtOnce(ctx, server);
 		BuildScene.fill(ctx, server, new BlockPos(-4, FEET, -4), new BlockPos(4, 255, 4), "stone");
@@ -382,9 +402,11 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		String paused = mcp.await(ctx, "build", building);
 		checkStart("ERR PAUSED | the user paused you while building at -4..4,256,-4..4; so far built=", paused, "pausing on a rock");
-		if (!paused.contains("; helper_blocks that are still there: dirt n=5 at=")) throw new AssertionError("pausing on a rock: a pillar of 5 blocks should be there: " + paused);
+		Matcher pillar = Pattern.compile("; helper_blocks that are still there: (dirt n=5 at=\\S+)").matcher(paused);
+		if (!pillar.find()) throw new AssertionError("pausing on a rock: a pillar of 5 blocks should be there: " + paused);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		ctx.waitTick();
+		return pillar.group(1);
 	}
 
 	/** @param others what else is there */

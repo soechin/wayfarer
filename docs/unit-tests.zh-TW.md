@@ -1741,6 +1741,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `aBuildingCanBeGoneOnWith` | 有的話，`get_status` 會有一行 |
 | `withoutOneThereIsNoLine` | 沒有的話就沒有那一行，要繼續會被拒絕 |
 | `oneThatCannotBeReadHasALineThatSaysSo` | 寫 `unreadable=true`，要繼續會被拒絕並說原因 |
+| `itsHelperBlocksAreKnownInItsDimension` | 在別的維度或沒有記住建築時就沒有；拆掉它們時，回傳會說建築還記著 |
 | `aBuildingIsStillRememberedWhenBlocksOfItWereTakenDown` | `tear_down` 的回傳會多一行，並寫出下一步；拆的是旁邊的方塊、在別的維度，或結果是錯誤時，就沒有那一行 |
 
 ### LastSeenTest

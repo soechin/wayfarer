@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 /** What is to be taken down in the world: which of the named blocks still stand, and which of them stay. Client thread only. */
 final class TearSite extends Plot {
@@ -45,17 +46,23 @@ final class TearSite extends Plot {
 
 	private final TearList list;
 	private final boolean natural;
+	/** The helper blocks that a call of {@code build} has left, each with its id. Whatever they are made of, the world has not made them. */
+	private final Map<Pos, String> placed;
 	private final Box box;
 	/** The blocks to take away at the last look. */
 	private Set<Pos> go = Set.of();
 	/** Whether a block holds only on others. */
 	private final Map<BlockState, Boolean> hanging = new IdentityHashMap<>();
 
-	/** @param natural whether what the world itself makes goes as well */
-	TearSite(LocalPlayer player, TearList list, boolean natural) {
+	/**
+	 * @param natural whether what the world itself makes goes as well
+	 * @param placed  the helper blocks that a call of {@code build} has left, each with its id
+	 */
+	TearSite(LocalPlayer player, TearList list, boolean natural, Map<Pos, String> placed) {
 		super(player);
 		this.list = list;
 		this.natural = natural;
+		this.placed = placed;
 		box = list.box();
 	}
 
@@ -93,12 +100,22 @@ final class TearSite extends Plot {
 			Pos other = otherHalf(place);
 			boolean staysWhole = other != null && list.leavesOpen(other) && state(other).is(there.getBlock());
 			String why = staysWhole ? BlockSurroundings.name(player.level(), BlockSurroundings.at(other)) + NaturalBlocks.GOES_WITH_IT
-				: TearRules.stays(kind.known(), beside(BlockSurroundings.at(place)), natural);
+				: TearRules.stays(kind.known(), beside(BlockSurroundings.at(place)), natural || isPlaced(place));
 			if (why == null) todo.go().add(place);
 			else todo.stay().add(new BlockLines.Block(place, id, why));
 		}
 		go = todo.go();
 		return todo;
+	}
+
+	/** Whether a helper block of a building is there. */
+	private boolean isPlaced(Pos place) {
+		return there(place).equals(placed.get(place));
+	}
+
+	/** Those of the helper blocks of a building that are to go. */
+	Set<Pos> helpers() {
+		return go.stream().filter(this::isPlaced).collect(Collectors.toSet());
 	}
 
 	/** Whether it is the second half of a door or a bed whose first one is named as well, so that the two count as one. */
