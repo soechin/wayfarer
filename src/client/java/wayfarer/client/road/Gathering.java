@@ -123,11 +123,11 @@ public final class Gathering {
 			expecting--;
 			return true;
 		}
-		boolean coming = wanted().anyMatch(item -> !item.onGround() || isNear(item));
+		boolean coming = wanted().anyMatch(item -> !item.onGround() || ItemFlight.comesTo(player, item));
 		waited = coming ? waited + 1 : 0;
 		if (waited <= Drops.MAX_TICKS) return coming;
 		// What has not come by now does not.
-		wanted().filter(this::isNear).toList().forEach(this::giveUp);
+		wanted().filter(item -> ItemFlight.comesTo(player, item)).toList().forEach(this::giveUp);
 		return false;
 	}
 
@@ -155,11 +155,6 @@ public final class Gathering {
 	/** Leaves the item where it is. */
 	public void giveUp(ItemEntity item) {
 		tries.put(item.getId(), MAX_TRIES);
-	}
-
-	/** Whether the item is where the player picks it up, or gone. */
-	public boolean isNear(ItemEntity item) {
-		return item.isRemoved() || ItemFlight.pickup(player).intersects(item.getBoundingBox());
 	}
 
 	/** Takes note that no way leads to the item, so that the player looks for one again only when another block is gone. */

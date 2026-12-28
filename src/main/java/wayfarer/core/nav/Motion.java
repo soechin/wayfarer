@@ -109,12 +109,22 @@ public record Motion(double x, double y, double z, double vx, double vy, double 
 		return inBlock >= Body.HALF_WIDTH && inBlock <= 1 - Body.HALF_WIDTH;
 	}
 
+	/** The x where the middle of the body comes to rest without keys. */
+	double restX() {
+		return x + coast(vx);
+	}
+
+	/** Like {@link #restX}, for z. */
+	double restZ() {
+		return z + coast(vz);
+	}
+
 	/**
 	 * How far into the block {@code to} the middle of the body comes to rest without keys, measured from the side it
 	 * shares with the column of {@code from}, a neighbor.
 	 */
 	double restDepth(Pos from, Pos to) {
-		return depth(x + coast(vx), z + coast(vz), from, to);
+		return depth(restX(), restZ(), from, to);
 	}
 
 	/** The same as {@link #restDepth}, but where the middle of the body is now. */

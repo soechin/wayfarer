@@ -71,6 +71,7 @@ public class TearDownGameTest implements FabricClientGameTest {
 			countsWhatFallsOnce(ctx, server, mcp);
 			digAsUsual(ctx, server);
 			leavesWhatItHasNoToolFor(ctx, server, mcp);
+			picksUpWhatLiesHighUpAndFarIn(ctx, server, mcp);
 			leavesLogsUnlessTheAiSaysSo(ctx, server, mcp);
 			leavesWhatHoldsWaterBack(ctx, server, mcp);
 			leavesWhatCarriesSomethingElse(ctx, server, mcp);
@@ -308,6 +309,25 @@ public class TearDownGameTest implements FabricClientGameTest {
 		checkEnd("\nleft\n- cobblestone at=-1,251,0 why=\"" + nothing + "wooden_pickaxe or a better one\"\n- snow_block at=0,251,0 why=\"" + nothing
 			+ "wooden_shovel or a better one\"\n- cobweb at=1,251,0 why=\"" + nothing + "wooden_sword or a better one\"", reply, "blocks that need a tool");
 		checkEnd(" | hint=craft a wooden_shovel or a better one" + AGAIN + ", or leave it there", mcp.call(ctx, "tear_down", natural("snow_block at=0,251,0")), "snow by hand");
+	}
+
+	/**
+	 * Planks appear while the player digs others, so they count as dropped. They lie on two blocks, at the far end of a niche, so that the player walks there
+	 * and then sneaks closer. But they reach so high only once they stand upright again.
+	 */
+	private static void picksUpWhatLiesHighUpAndFarIn(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -4);
+		BlockPos niche = new BlockPos(0, FEET + 2, 1);
+		fill(ctx, server, niche.offset(-1, -2, 0), niche.offset(1, 1, 1), "stone");
+		placeAsGenerated(ctx, server, niche, "air");
+		placeAsGenerated(ctx, server, new BlockPos(0, FEET, -2), "oak_planks");
+		carry(ctx, server, 0, List.of());
+		var tearing = mcp.send("tear_down", blocks("oak_planks at=0,251,-2"));
+		ctx.waitFor(mc -> mc.gameMode.isDestroying());
+		server.runCommand("summon item 0.5 " + niche.getY() + " 1.875 {Item:{id:oak_planks}}");
+		String reply = mcp.await(ctx, "tear_down", tearing);
+		checkStart("OK broke=1 pos=", reply, "planks in front of a niche");
+		checkEnd("\ngot\n- oak_planks n=2", reply, "planks in front of a niche");
 	}
 
 	private static void leavesLogsUnlessTheAiSaysSo(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

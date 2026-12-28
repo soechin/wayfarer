@@ -243,6 +243,18 @@
 | `isBackOnlyWhenTheWholeBodyIsOnTheBlock` | 整個身體真的都在方塊上，才算退回來了 |
 | `comesToRestAboutAsFarOutAsItSays` | 不管從哪裡出發，停下的位置和預估探出去的位置最多差 0.035 格 |
 
+### CloserTest
+
+玩家怎麼在站的那一格裡，盡量靠近一樣東西。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theClosestIsWhereTheWholeBodyIsStillInThePlace` | 最靠近的點，是身體還完全在那一格裡的地方，或東西的正前方 |
+| `looksTowardTheClosestPointAndNotTowardTheThingItself` | 看向那個點，方向可能和東西本身不同 |
+| `letsGoOnceItSlidesThere` | 滑得到那裡時就放開按鍵 |
+| `isThereOnlyAtRest` | 夠近而且不再滑動，才算到了 |
+| `comesToRestAsCloseAsItSaysAndInsideThePlace` | 不管從那一格的哪裡出發，都會停在找路時預估的距離內，而且不會離開那一格 |
+
 ### PathFinderTest
 
 有哪些路，以及選哪一條。

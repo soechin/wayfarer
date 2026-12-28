@@ -243,6 +243,18 @@ How the player gets over the edge of a block and back.
 | `isBackOnlyWhenTheWholeBodyIsOnTheBlock` | It is back only once the whole body is there |
 | `comesToRestAboutAsFarOutAsItSays` | From wherever it sets out, it comes to rest at most 0.035 blocks from where a body past the edge is taken to be |
 
+### CloserTest
+
+How the player gets as close to something as the block where they stand allows.
+
+| Test | What it checks |
+|---|---|
+| `theClosestIsWhereTheWholeBodyIsStillInThePlace` | The closest point is where the body still fits into the block, or right in front of the thing |
+| `looksTowardTheClosestPointAndNotTowardTheThingItself` | It looks toward that point, which can be another way than toward the thing |
+| `letsGoOnceItSlidesThere` | It lets go once the slide is enough to get there |
+| `isThereOnlyAtRest` | It is there only when it is close enough and no longer slides |
+| `comesToRestAsCloseAsItSaysAndInsideThePlace` | From wherever in the block it sets out, it comes to rest as close as the search for a way counts on, and never leaves the block |
+
 ### PathFinderTest
 
 Which routes there are and which one is chosen.

@@ -169,6 +169,7 @@ On a stone floor at y=250. After each scene the whole place is compared: what wa
 - Cobblestone, snow, a cobweb and planks without any tool: the planks go, and each of the others names the tool that it takes.
 - A tower of 12 blocks, from the ground: all of it stays, with the reason and the next step. With natural steps beside it, all of the tower goes and the steps stay.
 - A block 8 above the ground: the player gets it from on top of helper blocks, none of which is left.
+- Planks that appear on two blocks, at the far end of a niche, while the player takes others down: they have both at the end.
 - A wall of logs with planks on it: the planks go, and the logs stay with the reason. With `natural=true` the logs go, too.
 - A basin with water in it: the 4 blocks that hold the water stay, the others go, and nothing flows out.
 - A wall with a torch and a flower that are not named: the block that carries the torch stays with the torch, and the flower goes.

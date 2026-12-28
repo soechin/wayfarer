@@ -7,10 +7,13 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import wayfarer.client.control.Action;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.ItemFlight;
+import wayfarer.client.world.PlayerMotion;
 import wayfarer.client.world.Sight;
 import wayfarer.core.nav.Body;
+import wayfarer.core.nav.Closer;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Motion;
 import wayfarer.core.nav.PathFinder;
@@ -88,14 +91,21 @@ public final class Access {
 			place.distance(block) > FAR ? PathFinder.MAX_VISITED : FEW_PLACES);
 	}
 
-	/** The way from {@code place} to the nearest one where the item comes to the player, wherever in it they stand. */
+	/** The way from {@code place} to the nearest one where the item comes to the player, at the latest once they have gone {@link #closer}. */
 	public PathFinder.Result way(Grid grid, Pos place, ItemEntity item) {
 		Pos at = BlockSurroundings.pos(item.blockPosition());
 		return PathFinder.search(grid, place, new Around(at, BESIDE, p -> picksUp(grid, p, item.getBoundingBox())), FEW_PLACES);
 	}
 
 	private boolean picksUp(Grid grid, Pos place, AABB item) {
-		AABB body = player.getDimensions(Pose.STANDING).makeBoundingBox(feet(grid, place));
-		return ItemFlight.pickup(body.inflate(-OFF_MIDDLE, 0, -OFF_MIDDLE)).intersects(item);
+		Vec3 middle = item.getCenter();
+		Vec3 closest = new Vec3(Closer.closest(place.x(), middle.x), grid.floor(place), Closer.closest(place.z(), middle.z));
+		AABB body = player.getDimensions(Pose.STANDING).makeBoundingBox(closest);
+		return ItemFlight.pickup(body.inflate(-Closer.SHORT, 0, -Closer.SHORT)).intersects(item);
+	}
+
+	/** What to do at the end of that way when the item has not come yet: a step closer to it. Null for a player who still has to walk there. */
+	public Action closer(Pos place, PathFinder.Result way, ItemEntity item) {
+		return way.steps().isEmpty() && PlayerMotion.of(player).isInside(place) ? new StepCloser(player, place, item) : null;
 	}
 }

@@ -19,6 +19,7 @@ import wayfarer.client.road.RoadMaking;
 import wayfarer.client.road.Torches;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
+import wayfarer.client.world.ItemFlight;
 import wayfarer.client.world.Names;
 import wayfarer.client.world.PlayerMotion;
 import wayfarer.core.breaking.BreakRules;
@@ -293,7 +294,7 @@ final class MineWork extends MiningSteps {
 		PathFinder.Result route = access.way(grid, place, item);
 		if (route.found()) {
 			gathering.goesFor(item);
-			walk(grid, place, route.steps());
+			goFor(grid, place, route, access, item);
 			return true;
 		}
 		Pos under = BlockSurroundings.pos(item.getOnPos());
@@ -308,7 +309,7 @@ final class MineWork extends MiningSteps {
 		}
 		gathering.goesFor(item);
 		// The item can lie on the edge of a block with its middle beside it, where there may be no floor.
-		begin(road(under.up(1), () -> gathering.isNear(item)), result -> {
+		begin(road(under.up(1), () -> ItemFlight.comesTo(player, item)), result -> {
 			if (!result.ok()) gathering.giveUp(item);
 		});
 		return true;

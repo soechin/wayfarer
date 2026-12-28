@@ -6,9 +6,11 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import wayfarer.client.PauseControls;
 
 import java.util.ArrayList;
@@ -44,7 +46,7 @@ import static wayfarer.gametest.RockScene.rock;
 import static wayfarer.gametest.RockScene.tunnel;
 
 /**
- * {@code mine} on a rock high in the air: it takes a vein that goes on behind stone, one deep below the player, one at the end of a dark tunnel, which gets torches, and a tree higher than the player reaches;
+ * {@code mine} on a rock high in the air: it takes a vein that goes on behind stone, one deep below the player, one at the end of a dark tunnel, which gets torches, and a tree higher than the player reaches; steps closer to what lies in a slot;
  * walks down no further than a jump goes up; does not begin in a doorway, nor go on in one; gets out of water that something has pushed the player into; digs nothing with a pickaxe that is not good enough; leaves ore beside or above lava; goes on in a second call when the time is up, also on the way there; stops when the
  * inventory is full or the tool is gone; leaves alone what players have built; and stops when paused.
  */
@@ -90,6 +92,7 @@ public class MineGameTest implements FabricClientGameTest {
 			givesUpHolesThatCannotBeMended(ctx, server, mcp);
 			lightsTheWayToAVein(ctx, server, mcp);
 			fellsATreeHigherThanThePlayerReaches(ctx, server, mcp);
+			stepsCloserToWhatLiesInASlot(ctx, server, mcp);
 			walksDownAsFarAsAJumpGoesUp(ctx, server, mcp);
 			walksDownNoFurtherThanAJumpGoesUp(ctx, server, mcp);
 			doesNotBeginInADoorway(ctx, server, mcp);
@@ -224,6 +227,28 @@ public class MineGameTest implements FabricClientGameTest {
 		checkHas(server, "oak_log", height, "a high tree");
 		int y = ctx.computeOnClient(mc -> mc.player.getBlockY());
 		if (y != FEET) throw new AssertionError("after felling a tree the player should be on the ground, but is at y=" + y);
+	}
+
+	/**
+	 * A log lies under a ceiling one block high, against the wall at the back. It comes only to a player who goes farther into the place in front than they
+	 * have to for standing there.
+	 */
+	private static void stepsCloserToWhatLiesInASlot(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		rock(server);
+		BlockPos log = new BlockPos(0, FEET, 3);
+		placeAsGenerated(ctx, server, log, "oak_log");
+		placeAsGenerated(ctx, server, log.above(), GROWN);
+		BlockPos slot = log.east(2);
+		fill(server, slot.offset(0, 0, -1), slot.offset(1, 1, 1), "stone");
+		fill(server, slot, slot, "air");
+		carry(ctx, server, 0, List.of("iron_axe"));
+		teleport(ctx, server, 0, FEET, 0);
+		server.runCommand("summon item " + (slot.getX() + 0.875) + " " + FEET + " " + (slot.getZ() + 0.5) + " {Item:{id:oak_log}}");
+		ctx.waitFor(mc -> !mc.level.getEntitiesOfClass(ItemEntity.class, new AABB(slot)).isEmpty());
+		String answer = mine(ctx, mcp, log);
+		if (!answer.matches("OK mined=oak_log n=1 pos=\\S+\ngot\n- oak_log n=2")) {
+			throw new AssertionError("mine beside a log in a slot: expected <OK mined=oak_log n=1 pos=...> with oak_log n=2 and nothing left lying but was <" + answer + ">");
+		}
 	}
 
 	/** From stone onto soul sand it is 1.125 blocks down, although the feet are two blocks lower then. */

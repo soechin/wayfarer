@@ -174,7 +174,7 @@ final class GatherWork extends MiningSteps {
 		PathFinder.Result route = access.way(grid, place, item);
 		if (route.found()) {
 			gathering.goesFor(item);
-			walk(grid, place, route.steps());
+			goFor(grid, place, route, access, item);
 		} else {
 			gathering.findsNoWay(item);
 		}

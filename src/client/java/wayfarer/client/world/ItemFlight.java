@@ -4,6 +4,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -54,7 +55,10 @@ public record ItemFlight(Vec3 at, Vec3 speed, boolean landed) {
 	 * ({@code Player.aiStep}).
 	 */
 	public static AABB pickup(LocalPlayer player) {
-		AABB body = player.getBoundingBox();
+		return pickup(player, player.getBoundingBox());
+	}
+
+	private static AABB pickup(LocalPlayer player, AABB body) {
 		Entity ridden = player.getVehicle();
 		return ridden == null || ridden.isRemoved() ? pickup(body) : body.minmax(ridden.getBoundingBox()).inflate(PICKUP, 0, PICKUP);
 	}
@@ -62,6 +66,15 @@ public record ItemFlight(Vec3 at, Vec3 speed, boolean landed) {
 	/** The same for a player on foot whose body is there. */
 	public static AABB pickup(AABB body) {
 		return body.inflate(PICKUP, PICKUP_UP, PICKUP);
+	}
+
+	/**
+	 * Whether the item is where the player picks it up, or gone. Who sneaks does not reach so high up, but stands upright again as soon as they have nothing
+	 * else to do. Cost: who has no room for that waits for it in vain.
+	 */
+	public static boolean comesTo(LocalPlayer player, ItemEntity item) {
+		AABB upright = player.getDimensions(Pose.STANDING).makeBoundingBox(player.position());
+		return item.isRemoved() || pickup(player, upright).intersects(item.getBoundingBox());
 	}
 
 	/** The same item a tick later. */

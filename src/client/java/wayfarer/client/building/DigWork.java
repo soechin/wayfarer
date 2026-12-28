@@ -452,7 +452,13 @@ abstract class DigWork implements Action {
 		PathFinder.Result route = access.way(look.grid, look.place, item);
 		if (!route.found()) return false;
 		gathering.goesFor(item);
-		moving.walk(look.grid, look.place, route.steps());
+		Action closer = access.closer(look.place, route, item);
+		if (closer == null) {
+			moving.walk(look.grid, look.place, route.steps());
+		} else {
+			doing.begin(Ready.to(closer), _ -> {
+			});
+		}
 		return true;
 	}
 

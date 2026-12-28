@@ -3,10 +3,12 @@ package wayfarer.client.mining;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.item.ItemEntity;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Ready;
 import wayfarer.client.control.SmallThings;
 import wayfarer.client.nav.Walking;
+import wayfarer.client.road.Access;
 import wayfarer.client.road.OffLeaves;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.core.control.WaitLimits;
@@ -157,6 +159,17 @@ abstract class MiningSteps implements Action {
 			if (!result.ok()) progress.failed();
 		});
 		walks = doing.running() != null;
+	}
+
+	/** Goes for an item to which that way leads. */
+	final void goFor(Grid grid, Pos place, PathFinder.Result way, Access access, ItemEntity item) {
+		Action closer = access.closer(place, way, item);
+		if (closer == null) {
+			walk(grid, place, way.steps());
+		} else {
+			begin(Ready.to(closer), _ -> {
+			});
+		}
 	}
 
 	static Pos end(Pos place, List<Pos> steps) {

@@ -188,7 +188,9 @@ public final class PickingUp implements Action {
 		PathFinder.Result route = grid.standable(place) ? access.way(grid, place, item) : null;
 		if (route != null && route.found()) {
 			gathering.goesFor(item);
-			walk(grid, place, route);
+			Action closer = access.closer(place, route, item);
+			if (closer == null) walk(grid, place, route);
+			else begin(closer);
 		} else {
 			gathering.findsNoWay(item);
 		}
@@ -197,7 +199,11 @@ public final class PickingUp implements Action {
 	private void walk(Grid grid, Pos place, PathFinder.Result route) {
 		Pos end = route.steps().isEmpty() ? place : route.steps().getLast();
 		// However it ends, what to do next is up to where the player is then.
-		doing.begin(Ready.to(Walking.along(player, grid, Goal.at(end), place, route.steps(), true)), _ -> {
+		begin(Walking.along(player, grid, Goal.at(end), place, route.steps(), true));
+	}
+
+	private void begin(Action next) {
+		doing.begin(Ready.to(next), _ -> {
 		});
 	}
 
