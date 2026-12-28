@@ -294,6 +294,7 @@ Which routes there are and which one is chosen.
 | `goesAroundWhatTakesLongerThanTheDetour` | A place that holds the player up is gone through when that takes less time than the way around, and never when it is no way at all |
 | `endsOnlyWhereARouteCanEnd` | A place that only leads somewhere else is no target, and not the nearest place either |
 | `twoWaysMakeOneUnlessThereIsNone` | Two ways, one after the other, make one; when there is none for one of them, the reason is told |
+| `aRouteTellsHowLongItTakes` | The ticks of a route, of two that make one, and 0 without a route |
 
 ### WalkerTest
 

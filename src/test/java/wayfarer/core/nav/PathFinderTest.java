@@ -457,4 +457,15 @@ class PathFinderTest {
 		assertEquals(none, first.then(none));
 		assertEquals(none, none.then(next));
 	}
+
+	@Test
+	void aRouteTellsHowLongItTakes() {
+		Grid g = TestGrid.flat(-5, 5, 0);
+		Pos middle = START.offset(2, 0, 0);
+		var first = PathFinder.find(g, START, Goal.at(middle));
+		var next = PathFinder.find(g, middle, Goal.at(middle.offset(0, 0, 3)));
+		assertEquals(2 * Moves.ticks(0), first.ticks());
+		assertEquals(5 * Moves.ticks(0), first.then(next).ticks());
+		assertEquals(0, PathFinder.find(g, START, Goal.at(middle.up(1))).ticks(), "without a route");
+	}
 }

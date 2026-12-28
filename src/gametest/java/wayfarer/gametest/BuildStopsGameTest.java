@@ -81,6 +81,7 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 			getsDownOverThePillarAfterAPause(ctx, server, mcp);
 			getsDownOverThePillarBesideALedge(ctx, server, mcp);
 			getsDownOverAHighPillarInCreativeMode(ctx, server, mcp);
+			takesAwayTheRestOfAHighPillarLater(ctx, server, mcp);
 			namesHelperBlocksWhenTheGameIsPaused(ctx, server, mcp);
 			isBusyWhileItBuilds(ctx, server, mcp);
 			tellsThatItIsClosedIn(ctx, server, mcp);
@@ -320,6 +321,24 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 		ctx.waitTick();
 		checkStart("OK built=", mcp.call(ctx, "build", new JsonObject()), "down from a high rock");
 		checkThere(server, "down from a high rock", "stone at=-4..4,251..259,-4..4", layer);
+		gameMode(ctx, server, GameType.SURVIVAL);
+	}
+
+	/** From the ground they get at its lowest blocks only. The door on the post takes another pillar beside it, from which the others are in reach. */
+	private static void takesAwayTheRestOfAHighPillarLater(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -7);
+		gameMode(ctx, server, GameType.CREATIVE);
+		BuildCommandsGameTest.allowCommands(ctx, server, false);
+		String post = "oak_planks at=0,251..265,0\noak_door[facing=north] at=0,266,0";
+		var building = mcp.send("build", blocks(post));
+		ctx.waitFor(mc -> !mc.level.isEmptyBlock(new BlockPos(0, 265, 0)), 1200);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		checkStart("ERR PAUSED | ", mcp.await(ctx, "build", building), "pausing beside a high post");
+		GotoDriver.teleport(ctx, server, 0, FEET, -7);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.waitTick();
+		checkStart("OK built=", mcp.call(ctx, "build", new JsonObject()), "a door on a high post");
+		checkThere(server, "a door on a high post", post);
 		gameMode(ctx, server, GameType.SURVIVAL);
 	}
 

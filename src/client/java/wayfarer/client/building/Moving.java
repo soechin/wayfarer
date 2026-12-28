@@ -120,6 +120,7 @@ final class Moving {
 	/** Forgets where the player was for nothing, to try all of it once more. */
 	void forget() {
 		stands.forget();
+		helpers.forget();
 		hasChanged();
 	}
 

@@ -68,7 +68,8 @@ final class WaysUp {
 		(farther ? look.farAround() : look.region()).ticks().forEach((place, way) -> all.put(place, way + size * each));
 		int most = stands.isUpInVain() ? 0 : Math.min(helpers.wayUp(), size == 0 ? helpers.spare() : helpers.spare() + size);
 		int lowest = lowest(all.keySet());
-		Predicate<Pos> isUp = to -> !all.containsKey(to) && look.grid.standable(to) && !look.grid.isDoorway(to);
+		// On top of the pillar that they have left, the player is on the way down. They need no second one to get there.
+		Predicate<Pos> isUp = to -> !all.containsKey(to) && !look.isTop(to) && look.grid.standable(to) && !look.grid.isDoorway(to);
 		Set<Pos> tops = new LinkedHashSet<>();
 		for (int x = box.x1() - 1; x <= box.x2() + 1; x++) {
 			for (int z = box.z1() - 1; z <= box.z2() + 1; z++) {
@@ -111,7 +112,7 @@ final class WaysUp {
 			}
 			List<WayUp> there = new ArrayList<>(List.of(way));
 			around(way.to()).ticks().forEach((place, on) -> {
-				if (all.containsKey(place)) return;
+				if (all.containsKey(place) || look.isTop(place)) return;
 				all.put(place, way.ticks() + on);
 				ways.put(place, there);
 			});

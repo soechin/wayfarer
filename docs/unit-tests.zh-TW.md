@@ -294,6 +294,7 @@
 | `goesAroundWhatTakesLongerThanTheDetour` | 會耽擱的地方，比繞路快就穿過去；根本過不去時一定繞開 |
 | `endsOnlyWhereARouteCanEnd` | 只能經過、不能停的地方不能當目標，也不會當成最近的位置 |
 | `twoWaysMakeOneUnlessThereIsNone` | 兩段路可以接成一段；其中一段沒有路時，會說出原因 |
+| `aRouteTellsHowLongItTakes` | 一段路要花多少刻、兩段接起來要多少刻，沒有路時是 0 |
 
 ### WalkerTest
 

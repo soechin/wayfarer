@@ -72,10 +72,11 @@ public final class PathFinder {
 	 *
 	 * @param nearest without a route, the place nearest to the goal in a straight line among those that were tried and where one can end;
 	 *                null if there is a route or no such place was tried
+	 * @param ticks   how long the route takes, or 0 without one
 	 */
-	public record Result(List<Pos> steps, Failure failure, Pos nearest) {
+	public record Result(List<Pos> steps, Failure failure, Pos nearest, double ticks) {
 		static Result of(Failure failure, Pos nearest) {
-			return new Result(List.of(), failure, nearest);
+			return new Result(List.of(), failure, nearest, 0);
 		}
 
 		public boolean found() {
@@ -85,7 +86,7 @@ public final class PathFinder {
 		/** This way and another one that begins where it ends, or why there is none. */
 		public Result then(Result next) {
 			if (!found()) return this;
-			return next.found() ? new Result(Stream.concat(steps.stream(), next.steps.stream()).toList(), null, null) : next;
+			return next.found() ? new Result(Stream.concat(steps.stream(), next.steps.stream()).toList(), null, null, ticks + next.ticks) : next;
 		}
 	}
 
@@ -267,7 +268,7 @@ public final class PathFinder {
 		private Result visit(Node n) {
 			boolean swims = grid.swims(n.pos());
 			boolean canEnd = !swims && grid.canEndAt(n.pos());
-			if (canEnd && goal.reachedAt(n.pos(), n.cost())) return new Result(route(cameFrom, start, n.pos()), null, null);
+			if (canEnd && goal.reachedAt(n.pos(), n.cost())) return new Result(route(cameFrom, start, n.pos()), null, null, n.cost());
 			if (++visited > most) return Result.of(nearest == null ? Failure.NO_SHORE : Failure.TOO_FAR_TO_SEARCH, nearest);
 			if (canEnd && (nearest == null || goal.distance(n.pos()) < goal.distance(nearest))) nearest = n.pos();
 			Steps steps = grid.steps(n.pos());

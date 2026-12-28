@@ -196,7 +196,7 @@ Measured in a singleplayer world: 44,865 blocks in 45 parts of a school, with on
 
 | `stopped` | When |
 |---|---|
-| `time_up` | After 2 minutes it begins with no further block, but still takes the helper blocks away. It answers after 140 seconds at the latest |
+| `time_up` | After 2 minutes, or sooner when the way back to a high pillar and down from it takes longer, it begins with no further block, but still takes the helper blocks away. It answers after 140 seconds at the latest |
 | `no_blocks` | The player carries none of the blocks that are still to be placed |
 | `stuck` | Three things in a row went wrong in the same place, such as blocks that the server takes away again; `why` says what |
 
@@ -312,6 +312,7 @@ On the same floor.
 - Pressing B while the player is on a rock 5 high, onto which they have got over a pillar: the next call finishes the floor on it, brings them down over the pillar unhurt, and no helper block is left.
 - The same when there is a ledge meanwhile from which one jumps down, but not up again.
 - The same by hand in creative mode on a rock 9 high, where no fall hurts: no block of the pillar is left up in the air.
+- By hand in creative mode, pressing B when a post 15 high is up, and the player is back on the floor by the next call, which has a door to place on top of the post: from the floor it takes away the lowest blocks of the pillar that was left, and the rest of them from the pillar for the door.
 - Other calls of `build` while one builds, also with `forget` or `only_count`: `ERR BUSY`, and the first one finishes.
 - A hut that covers a whole island: finished, with `closed_in=true` and how to get out.
 - Sand with nothing below it is left with the reason.

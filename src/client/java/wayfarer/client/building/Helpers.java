@@ -59,10 +59,14 @@ final class Helpers {
 	private final Access access;
 	/** The pillars from which the player has stepped onto the building, each with its blocks, the lowest first. They stay until the player comes down on them. */
 	private final Deque<List<Pos>> left = new ArrayDeque<>();
+	/** How many ticks it takes to walk back to the top of the last one of these. */
+	private double back;
 	/** Those beside a place, and which place that is; null for the rest of a pillar that the player has fallen from. */
 	private final Map<Pos, Pos> beside = new LinkedHashMap<>();
 	/** Those that could not be taken away. */
 	private final Set<Pos> stay = new HashSet<>();
+	/** Those to which there was no way, until everything is tried once more. From elsewhere, such as from the top of a pillar, they can be in reach. */
+	private final Set<Pos> away = new HashSet<>();
 	/** From where which of them could not be, although it seemed so. */
 	private final InVain inVain;
 	/** What the building still takes, which none of them is made of. */
@@ -85,6 +89,11 @@ final class Helpers {
 	/** Takes note that a block of the work has come or gone there. */
 	void changed(Pos block) {
 		inVain.changed(block);
+	}
+
+	/** Forgets to which of them there was no way, to try all of it once more. */
+	void forget() {
+		away.clear();
 	}
 
 	/** Leaves to the building what it still takes from now on. */
@@ -164,7 +173,9 @@ final class Helpers {
 		if (!pillar.holds(place)) fallen();
 		if (!left.isEmpty() && pillar.blocks().isEmpty()) {
 			List<Pos> last = left.getLast();
-			if (!last.stream().allMatch(plot::isSolid) || !PathFinder.find(blocks, place, Goal.at(last.getLast().up(1))).found()) {
+			PathFinder.Result way = PathFinder.find(blocks, place, Goal.at(last.getLast().up(1)));
+			back = way.ticks();
+			if (!last.stream().allMatch(plot::isSolid) || !way.found()) {
 				left.stream().flatMap(List::stream).forEach(block -> beside.put(block, null));
 				left.clear();
 			} else if (last.getLast().equals(place.down(1))) {
@@ -216,7 +227,7 @@ final class Helpers {
 
 	/** Those that are still to be taken away, but for the pillar on which the player stands. */
 	List<Pos> toGo() {
-		return beside.keySet().stream().filter(block -> !stay.contains(block)).toList();
+		return beside.keySet().stream().filter(block -> !stay.contains(block) && !away.contains(block)).toList();
 	}
 
 	/** Whether none is there any more. */
@@ -282,10 +293,11 @@ final class Helpers {
 		pillar.lowered();
 	}
 
-	/** How many ticks it takes about to take all of them away. */
+	/** How many ticks it takes about to take all of them away. On a large building, the way back to the pillar can take longer than the pillar itself. */
 	int ticks() {
 		return toGo().stream().mapToInt(block -> WALK + breaking(block)).sum()
-			+ Stream.concat(left.stream().flatMap(List::stream), pillar.blocks().stream()).mapToInt(block -> FALL + breaking(block)).sum() + left.size() * WALK;
+			+ Stream.concat(left.stream().flatMap(List::stream), pillar.blocks().stream()).mapToInt(block -> FALL + breaking(block)).sum()
+			+ (left.isEmpty() ? 0 : (int) back + (left.size() - 1) * WALK);
 	}
 
 	private int breaking(Pos block) {
@@ -306,19 +318,19 @@ final class Helpers {
 	}
 
 	/**
-	 * The way to where the player can take away the first of them that is no longer needed, or null. Those to which there is none stay, unless the player
-	 * has yet to come down from the building: from there they get at others.
+	 * The way to where the player can take away the first of them that is no longer needed, or null. Those to which there is none are left out from then on,
+	 * unless the player has yet to come down from the building: from there they get at others.
 	 *
 	 * @param here whether they stand in the middle of {@code place}, from where none of them can be taken away
 	 */
 	List<Pos> wayToClear(Grid grid, Pos place, boolean here, Predicate<Pos> isLeft) {
-		List<Pos> all = done(isLeft);
+		List<Pos> all = done(isLeft).stream().filter(block -> !away.contains(block)).toList();
 		// Of two places from which it only seems to be in sight, the one would lead to the other and back for ever.
 		if (here) all.forEach(block -> inVain.add(place, block));
 		for (Pos block : all) {
 			PathFinder.Result way = access.way(grid, place, block, from -> !inVain.has(from, block) && isInSight(access.eyes(grid, from, 0), block, from));
 			if (way.found()) return way.steps();
-			if (left.isEmpty() && pillar.blocks().isEmpty()) stay.add(block);
+			if (left.isEmpty() && pillar.blocks().isEmpty()) away.add(block);
 		}
 		return null;
 	}
