@@ -62,6 +62,13 @@ class WaysDownTest {
 	}
 
 	@Test
+	void whatHoldsASlabIsNoWayDown() {
+		TestGrid grid = roof(PILLAR).set(2, ROOF + 1, 0, Cell.of("oak_slab", false, false, 0.5));
+		assertEquals(List.of(), WaysDown.pillars(grid, PILLAR, new Pos(-1, ROOF + 1, 0)));
+		assertEquals(List.of(), WaysDown.pillars(grid, PILLAR, new Pos(2, ROOF + 1, 0)), "on the slab");
+	}
+
+	@Test
 	void thoseOnTopOfEachOtherAreToldFromTheLowestOn() {
 		List<Pos> upper = pillar(-1, ROOF + 1, ROOF + 5);
 		List<Pos> all = Stream.concat(upper.stream(), PILLAR.stream()).toList();

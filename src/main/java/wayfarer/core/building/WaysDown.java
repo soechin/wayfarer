@@ -23,7 +23,8 @@ public final class WaysDown {
 	/**
 	 * The pillars among the helper blocks that are still there over which the player gets down, the lowest first, each from its foot to its top: the one that
 	 * they stand on, and one to whose top they get, but not to its foot and back without it. Whoever jumped down beside a high one, where a fall does no harm,
-	 * would get at the lowest blocks of it only. The others can be taken away from beside them.
+	 * would get at the lowest blocks of it only. The others can be taken away from beside them, and so can one with something on it, such as a slab of the
+	 * building: the player would stand on that, and stay up when the pillar goes.
 	 *
 	 * @param world  as it is, with these blocks
 	 * @param blocks the helper blocks
@@ -57,6 +58,7 @@ public final class WaysDown {
 	private static boolean isWayDown(Grid now, Grid bare, Pos at, List<Pos> column) {
 		Pos top = column.getLast().up(1);
 		Pos foot = column.getFirst();
+		if (now.floor(top) > top.y()) return false;
 		return top.equals(at) || leads(now, at, top) && !(leads(bare, at, foot) && leads(bare, foot, at));
 	}
 

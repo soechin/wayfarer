@@ -1512,6 +1512,7 @@ How a player who was stopped in the middle of a building gets down from it.
 | `whoCouldJumpDownGetsDownOverItAllTheSame` | So does a player whom no fall hurts, because the blocks high up are out of reach from below |
 | `whoGetsDownAndUpWithoutItNeedsNone` | Beside a staircase, a pillar is taken away as any other helper block |
 | `aPillarThatNobodyGetsToIsNoWayDown` | A pillar at another building does not count |
+| `whatHoldsASlabIsNoWayDown` | With something on it, a pillar is taken away as any other helper block, because the player would stay up on that |
 | `thoseOnTopOfEachOtherAreToldFromTheLowestOn` | A pillar on the roof to which another one leads: both, in the order in which they were put up |
 
 ### WaysOutTest
