@@ -153,7 +153,7 @@ final class BuildWork implements Action {
 	/** What the building means for walking when it is finished. */
 	private final Map<Pos, Cell> finished;
 	/** The areas of the world by then, as far as they are known. Nothing that is placed of the building changes them, but a helper block does. */
-	private Areas whenFinished = new Areas();
+	private final Areas whenFinished = new Areas();
 	private final Views.Found views = new Views.Found();
 	/** The places that get the same block next. */
 	private List<Pos> next = List.of();
@@ -457,7 +457,7 @@ final class BuildWork implements Action {
 			if (stays) built.merge(pos, new Built(1, from), (before, one) -> new Built(before.blocks() + one.blocks(), from));
 			if (task.digs()) views.forget();
 			if (task.target() != null) views.helped(pos);
-			worked(stays || task.digs() ? pos : null);
+			worked(pos, stays || task.digs());
 		});
 		return true;
 	}
@@ -481,12 +481,13 @@ final class BuildWork implements Action {
 		return task.target() != null ? "the helper block at " + BlockSurroundings.text(BlockSurroundings.at(task.pos())) : site.wanted(task.pos());
 	}
 
-	/** @param block as for {@link Moving#worked} */
-	private void worked(Pos block) {
-		moving.worked(block);
-		if (stretch == null && block != null) begin(block);
+	/** @param isOfTheWork whether that is a block of the work, rather than a helper block */
+	private void worked(Pos block, boolean isOfTheWork) {
+		moving.worked(isOfTheWork ? block : null);
+		if (stretch == null && isOfTheWork) begin(block);
 		lasting = null;
-		if (block == null) whenFinished = new Areas();
+		whenFinished.changed(List.of(block));
+		turns.changed(block);
 		parts = null;
 		changed = true;
 		helpless.clear();

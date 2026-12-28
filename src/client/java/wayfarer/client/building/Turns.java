@@ -2,6 +2,7 @@ package wayfarer.client.building;
 
 import java.util.HashMap;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -85,6 +86,14 @@ final class Turns {
 		if (!now.equals(from)) from = now;
 		worlds.clear();
 		return this;
+	}
+
+	/** Takes note that something has come to that place, or gone from there, such as a helper block, which is no part of the building. */
+	void changed(Pos block) {
+		turns.values().forEach(turn -> {
+			turn.areas.changed(List.of(block));
+			turn.from = null;
+		});
 	}
 
 	/** The world when it is the turn of that layer. */
