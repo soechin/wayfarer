@@ -5,6 +5,7 @@ from components.blocks import LIGHT, PITCH, between, facing, stairs
 from .facades import DEPTH, FACADES, WALLS, WIDTH, benches, parapet, stairhouse
 from .homerooms import HOMEROOMS
 from .model import CFG, TRIM, WOOD, P, Part
+from .residences import HOUSES, balconies
 from .rooms import furnish
 
 # Rooms west and east of the stairs on each floor. A single name fills both bays,
@@ -35,10 +36,31 @@ PLANS = {
         (["cafe"], ["maze"]),
         (["concert"], ["fortune", "backstage"]),
     ],
+    "dorm-maple": [
+        (["hearth"], ["supper"]),
+        (["reader", "tailor"], ["treehouse"]),
+        (["camper"], ["painter", "musician"]),
+        (["collector", "jam"], ["autumn"]),
+    ],
+    "dorm-pine": [
+        (["bathhouse"], ["banquet"]),
+        (["futons"], ["calligrapher", "karuta"]),
+        (["zen"], ["bonsai", "swordsman"]),
+    ],
+    "dorm-iris": [
+        (["aquarium"], ["laundry", "florist"]),
+        (["cabin", "canopy"], ["breakfast"]),
+        (["lagoon"], ["twins", "diver"]),
+    ],
+    "dorm-snow": [
+        (["lodge"], ["skis", "mailroom"]),
+        (["sleeper"], ["kotatsu", "cocoa"]),
+        (["igloo", "stargazer"], ["snowball"]),
+        (["exam", "messy"], ["attic"]),
+    ],
 }
 # Kinds of rooms in the other wings, repeated from the ground floor up.
 PROGRAM = {
-    "dorm": ["residence"] * 4,
     "club": [
         "band",
         "photo",
@@ -117,28 +139,6 @@ def washroom(a, x, z, y):
     a.marker("washroom", x - 4, y, z + 9)
 
 
-def loggias(a, x, z, y):
-    # Recessed, sheltered clothes-drying galleries off the residence corridor.
-    for s in (-1, 1):
-        u = x + 20 * s
-        a.tile(u - 12, z + 23, u + 12, z + 26, "birch_planks", y)
-        a.tile(u - 12, z + 26, u + 12, z + 26, "dark_oak_fence", y + 1)
-        for i in (-12, 12):
-            a.tile(u + i, z + 23, u + i, z + 26, "dark_oak_fence", y + 1)
-        for i in (-12, 0, 12):
-            a.box(u + i, y + 1, z + 26, u + i, y + 5, z + 26, "stripped_spruce_wood")
-        for i in (-6, 6):
-            a.clear(u + i - 1, y + 1, z + 22, u + i + 1, y + 3, z + 22)
-            a.put(u + i, y + 5, z + 22, LIGHT)
-            a.tile(u + i - 6, z + 25, u + i + 6, z + 25, "iron_bars", y + 4)
-            for j, b in ((-3, "white_wool"), (0, "blue_wool"), (2, "pink_wool")):
-                a.put(u + i + j, y + 3, z + 25, b)
-                a.put(u + i + j, y + 2, z + 25, b)
-        a.tile(u - 12, z + 23, u + 12, z + 26, TRIM, y + 6)
-        a.marker("loggia", u, y, z + 24)
-        a.cover(u - 12, z + 23, u + 12, z + 26, y + 6)
-
-
 def bays(a, u, y, z, wall, stripe, glass):
     """Windows on both sides of the rooms and the corridor for a pair of bays."""
     for left in (u, u + 14):
@@ -152,8 +152,9 @@ def wing(key, x, z, levels, color, use):
     a = Part(key)
     left, right = x - WIDTH, x + WIDTH
     stripe = color + "_concrete"
-    walls = WALLS.get(key, ["birch_planks" if use == "dorm" else P["facade"]])
-    glass = "light_blue_stained_glass" if use == "science" else "glass"
+    house = HOUSES.get(key)
+    walls = house.walls if house else WALLS.get(key, [P["facade"]])
+    glass = "light_blue_stained_glass" if use == "science" else house.window if house else "glass"
     top = PITCH * levels
     for y in range(0, top + 1, PITCH):
         a.tile(left, z, right, z + DEPTH, WOOD if y < top else "smooth_stone", y)
@@ -217,11 +218,14 @@ def wing(key, x, z, levels, color, use):
         for u in (x - 2, x + 2):
             a.tile(u, z + 6, u, z + 11, "iron_bars", y + 7)
         washroom(a, x, z, y)
-        if use == "dorm" and n:
-            loggias(a, x, z, y)
+        if house and n:
+            balconies(a, x, z, y, house)
         a.marker("hall", x, y, z + 18)
     a.cover(left, z, right, z + DEPTH, top, top + 5)
-    FACADES.get(key, terrace)(a, x, z, top, stripe)
+    if house:
+        house.roof(a, x, z, top)
+    else:
+        FACADES.get(key, terrace)(a, x, z, top, stripe)
     return a
 
 

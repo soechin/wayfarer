@@ -1,4 +1,4 @@
-"""Walls and roofs that tell the five class buildings apart from the outside."""
+"""Walls and roofs that tell the five class buildings apart, and roof parts for the residences."""
 
 from math import sqrt
 
@@ -28,6 +28,27 @@ def stairhouse(a, x, z, y):
     a.lights(x - 2, z + 4, x + 2, z + 13, y + 5, 4)
     a.cover(x - 3, z + 3, x + 3, z + 14, y + 5)
     a.marker("rooftop", x, y, z + 1)
+
+
+def ridge(a, near, far, start, rise, y, tile, wall, across="z"):
+    """A roof with the same profile from the near to the far gable.
+
+    Rise lists the height of the tiles for each step across the ridge.
+    """
+
+    def box(t, low, high, first, last, block):
+        if across == "z":
+            a.box(first, y + low, start + t, last, y + high, start + t, block)
+        else:
+            a.box(start + t, y + low, first, start + t, y + high, last, block)
+
+    last = len(rise) - 1
+    for t, h in enumerate(rise):
+        beside = min(rise[max(0, t - 1)], rise[min(last, t + 1)], h)
+        low = min(h, beside + 1)
+        for end in (near, far):
+            box(t, 1, h, end, end, tile if h - low or h == 1 else wall)
+        box(t, low, h, near, far, tile)
 
 
 def benches(a, x, z, y, offsets):
@@ -147,13 +168,7 @@ def lecture_hall(a, x, z, y, color):
     parapet(a, x, z, y)
     stairhouse(a, x, z, y)
     rise = [1 + round(4 * sqrt(1 - ((k - 11) / 11) ** 2)) for k in range(DEPTH + 1)]
-    for k, h in enumerate(rise):
-        near = min(rise[max(0, k - 1)], rise[min(DEPTH, k + 1)], h)
-        low = min(h, near + 1)
-        a.box(l, y + low, z + k, x - 8, y + h, z + k, "oxidized_copper")
-        for u in (l, x - 8):
-            a.box(u, y + 1, z + k, u, y + h, z + k, "oxidized_copper" if h - low or h == 1 else wall)
-            a.put(u, y + h, z + k, "oxidized_copper")
+    ridge(a, l, x - 8, z, rise, y, "oxidized_copper", wall)
     for u in (l, x - 8):
         a.box(u, y + 1, z + 8, u, y + 3, z + 14, "glass")
     for u in range(l + 3, x - 8, 5):

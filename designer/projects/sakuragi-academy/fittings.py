@@ -5,6 +5,33 @@ from components.blocks import DIR, LIGHT, between, facing
 from .model import WOOD, P
 
 AWAY = {"north": "south", "south": "north", "east": "west", "west": "east"}
+# No leaves of the game are red, so wool stands for the foliage of a maple.
+MAPLE = ("orange_wool", "red_wool", "yellow_wool", "orange_wool")
+
+
+def crown(radius, layers):
+    """Offsets and wool of a round maple crown, widest at the bottom."""
+    for h in range(layers):
+        reach = (radius - h) ** 2 + 1
+        for i in between(-radius, radius):
+            for j in between(-radius, radius):
+                if i * i + j * j <= reach:
+                    yield i, j, h, MAPLE[(i * 3 + j * 5 + h) % 4]
+
+
+def dome(radius):
+    """Offsets of a hollow half sphere, a little flatter than a true one."""
+    top = {}
+    for i in between(-radius, radius):
+        for j in between(-radius, radius):
+            room = radius * radius + 1 - i * i - j * j
+            if room >= 0:
+                top[i, j] = int((room / 1.6) ** 0.5)
+    for (i, j), high in top.items():
+        # Each column reaches down to the top of its lowest neighbour, so the shell holds together.
+        low = min(top.get((i + di, j + dj), 0) for di, dj in DIR.values())
+        for h in between(min(low, high), high):
+            yield i, j, h
 
 
 class Room:
@@ -49,6 +76,20 @@ class Room:
         if top:
             self.item(u, v, top, 2)
 
+    def bed(self, u, v, toward, color, h=1):
+        """The foot is at this place and the head one step on."""
+        self.a.bed(self.x + u, self.y + h, self.z + self.sign * v, toward, color)
+
+    def loft(self, u, v, toward, color, climb, wood=WOOD, under=None):
+        """A bed on a shelf at the wall. Drawers climb to its foot, since the AI takes no ladder."""
+        dx, dz = DIR[toward]
+        self.items([(u, v), (u + dx, v + dz)], wood, 3)
+        self.bed(u, v, toward, color, 4)
+        for high, (i, j) in enumerate(climb, 1):
+            self.line(i, j, i, j, wood, 1, high)
+        if under:
+            self.bed(u, v, toward, under)
+
     def floor(self, u, v, U, V, block):
         """Recolour the floor. Lamps in it also light the storey below."""
         for i in between(u, U):
@@ -65,3 +106,10 @@ class Room:
     def mark(self, label, u, v):
         """Name the room on the drawings and demand a way to this place."""
         self.a.marker(label, self.x + u, self.y, self.z + self.sign * v)
+
+
+def tatami(r, right):
+    """Straw mats with dark seams between them."""
+    r.floor(0, 0, right, 11, "bamboo_planks")
+    for u in range(4, right, 6):
+        r.floor(u, 0, u, 11, "dark_oak_planks")

@@ -4231,5 +4231,7 @@ HTTP 和 JSON-RPC 的部分，用真的本機連線測試。
 | `test_checkpoint_sequence` | 核對三站實測配置、紅石燈作為拉桿的唯一支撐、雙壓力板與最後安裝的預留門 |
 | `test_dry_watercourse` | 檢查手動注水排、河床、落水淨空、兩岸與末端擋水牆，並將水域視為障礙再檢查通路 |
 | `test_unseated_plate` | 石製壓力板只有側面接觸、腳下沒有地板時拒絕 |
-| `test_rooms_are_not_copies` | 五棟教室大樓裡每種房間只出現一次，同一層同一側不會有兩間普通教室 |
+| `test_rooms_are_not_copies` | 五棟教室大樓和四棟宿舍裡每種房間只出現一次，同一層同一側不會有兩間普通教室 |
 | `test_homerooms_differ_in_their_furniture` | 12 間普通教室任兩間相比，至少一半的方塊不同 |
+| `test_bedrooms_differ_in_their_furniture` | 宿舍的寢室任兩間相比，至少一半的方塊不同 |
+| `test_beds_are_free_above` | 每間寢室都有床，而且床的兩半上方都是空的 |

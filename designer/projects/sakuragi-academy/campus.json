@@ -22,10 +22,10 @@
     ["senior-c",425,217,3, "orange", "class"],
     ["sciences",165,111,4, "cyan", "science"],
     ["arts",335,111,4, "magenta", "arts"],
-    ["dorm-maple",54,21,5, "red", "dorm"],
-    ["dorm-pine",148,21,5, "green", "dorm"],
-    ["dorm-iris",352,21,5, "purple", "dorm"],
-    ["dorm-snow",446,21,5, "light_blue", "dorm"]
+    ["dorm-maple",54,21,4, "orange", "dorm"],
+    ["dorm-pine",148,21,3, "green", "dorm"],
+    ["dorm-iris",352,21,3, "purple", "dorm"],
+    ["dorm-snow",446,21,4, "light_blue", "dorm"]
   ],
   "avenue": {"first": 347, "last": 477, "spacing": 13, "offset": 13}
 }

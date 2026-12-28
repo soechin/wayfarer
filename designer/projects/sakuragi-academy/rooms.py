@@ -2,14 +2,16 @@
 
 from components.blocks import LIGHT, facing
 
+from .bedrooms import BEDROOMS
+from .commons import COMMONS
 from .daily import DAILY
 from .festival import FESTIVAL
 from .fittings import Room
 from .homerooms import HOMEROOMS
-from .model import TRIM, WOOD, P
+from .model import TRIM
 from .workshops import WORKSHOPS
 
-UNIQUE = HOMEROOMS | DAILY | WORKSHOPS | FESTIVAL
+UNIQUE = HOMEROOMS | DAILY | WORKSHOPS | FESTIVAL | BEDROOMS | COMMONS
 
 
 def furnish(a, x, floor, z, kind, color, reverse=False):
@@ -37,24 +39,7 @@ def furnish(a, x, floor, z, kind, color, reverse=False):
     locker = facing("barrel", front)
     marble = "polished_diorite"
     r.mark(kind, 6, 11)
-    if kind == "residence":
-        for u in (1, 11):
-            for v in (2, 8):
-                a.bed(x + u, floor + 1, z + v, "north", color)
-                item(u, v + 1, facing("barrel", "east" if u == 1 else "west"))
-                item(u, v + 1, "lantern", 2)
-            for v in (4, 10):
-                item(u, v, P["desk"])
-                seat(2 if u == 1 else 10, v, "east" if u == 1 else "west")
-        books(4, 0, 5)
-        bench(4, 12, 5, facing("barrel", back))
-        bench(5, 5, 3, "cherry_planks")
-        for u in (5, 7):
-            seat(u, 4, back)
-            seat(u, 6)
-        for j in (0, 12):
-            line(j, 1, j, 2, accent, 2, 3)
-    elif kind in ("infirmary", "rest"):
+    if kind in ("infirmary", "rest"):
         for u, d, v in ((1, "west", 0), (11, "east", 12)):
             for j in (2, 6, 10):
                 a.bed(x + u, floor + 1, z + sign * j, d, "white")

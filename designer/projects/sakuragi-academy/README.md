@@ -2,7 +2,9 @@
 
 Generate the `sakuragi-academy` project with Designer. Edit `campus.json` for layout and materials. When moving wings, adjust bridges, site markers and section cuts together.
 
-`PLANS` in `wings.py` lists the rooms on each floor of the five class buildings. Its floors match those in `campus.json`. Every kind of room appears once. The twelve homerooms in `homerooms.py` stand for the months from April to March, and no two of them are neighbours. The other rooms are in `daily.py`, `workshops.py` and `festival.py`, the walls and roofs of these buildings in `facades.py`.
+`PLANS` in `wings.py` lists the rooms on each floor of the five class buildings and the four residences. Its floors match those in `campus.json`. Every kind of room appears once. The twelve homerooms in `homerooms.py` stand for the months from April to March, and no two of them are neighbours. The other rooms are in `daily.py`, `workshops.py` and `festival.py`, the walls and roofs of the class buildings in `facades.py`.
+
+The residences have 23 bedrooms in `bedrooms.py` and 17 shared rooms in `commons.py`, all of them different. Their walls, balconies and roofs are in `residences.py`.
 
 ## Construction notes
 
@@ -23,10 +25,10 @@ The [Traditional Chinese table](README.zh-TW.md) supplies the original comments 
 | `senior-c.txt` | Senior C. The school festival on three floors. A haunted house, a shooting gallery, a café, a cardboard maze, a stage, a fortune teller, the backstage and one homeroom on graduation day. Stalls on the roof, north and south doors and a second-floor bridge to Senior B. |
 | `sciences.txt` | Science. Four storeys of labs, chemistry, cookery, computing and robotics rooms. North and south doors. A second-floor bridge leads to Junior A. |
 | `arts.txt` | Arts. Four storeys of music, theatre, visual arts, ceramics, textiles, photography and editing rooms. North and south doors. A bridge leads to Senior A. |
-| `dorm-maple.txt` | Maple residence. Five floors of four rooms, a roof terrace and north and south doors. |
-| `dorm-pine.txt` | Pine residence. Five floors of four rooms, a roof terrace and north and south doors. |
-| `dorm-iris.txt` | Iris residence. Five floors of four rooms, a roof terrace and north and south doors. |
-| `dorm-snow.txt` | Snow residence. Five floors of four rooms, a roof terrace and north and south doors. |
+| `dorm-maple.txt` | Maple residence. A brick house below maples on four floors. Seven bedrooms that all differ, among them a tree house, tents and a studio, with a hearth, a dining room, a jam kitchen and an indoor maple grove. A red gable and three maples on the roof, north and south doors. |
+| `dorm-pine.txt` | Pine residence. A Japanese inn on three floors. Four bedrooms that all differ, one of them for twelve, with a bathhouse, a banquet room on straw mats, a room for card games and a dry garden. Dark roofs with deep eaves, north and south doors. Coloured glass stands for the water of the baths. |
+| `dorm-iris.txt` | Iris residence. A garden by the water on three floors. Five bedrooms that all differ, among them a ship's cabin, huts on a lagoon and a yellow submarine, with an aquarium, a laundry, a florist and a breakfast room. A pond with a zigzag boardwalk and a violet pavilion on the roof, north and south doors. Coloured glass stands for the water. |
+| `dorm-snow.txt` | Snow residence. A mountain lodge on four floors. Seven bedrooms that all differ, among them a night train, an igloo and a room for stargazers, with a great chimney, ski racks, a mail room, a cocoa bar and two snow forts. A steep snowy gable and a telescope dome on the roof, north and south doors. |
 | `skybridges.txt` | Skybridges. Build all eight teaching and club buildings in files 06 through 13 before the six covered second-floor bridges. |
 | `library.txt` | Library. Three floors with a central atrium, glass skylight and doors on the north and south. |
 | `refectory.txt` | Refectory. A single floor with tables and kitchen equipment on both sides. North and south doors. |

@@ -2,7 +2,9 @@
 
 以 Designer 的 `sakuragi-academy` 專案生成。校舍配置與配色在 `campus.json`。移動校舍時，請同步調整連通橋、總圖標記與剖面範圍。
 
-五棟教室大樓每層有哪些房間寫在 `wings.py` 的 `PLANS`，樓層數要和 `campus.json` 一致。同一種房間只出現一次，普通教室（`homerooms.py`）共 12 間，從四月到隔年三月各是一個月份，彼此不相鄰。其他房間在 `daily.py`、`workshops.py` 和 `festival.py`，各棟的外牆與屋頂在 `facades.py`。
+五棟教室大樓和四棟宿舍每層有哪些房間寫在 `wings.py` 的 `PLANS`，樓層數要和 `campus.json` 一致。同一種房間只出現一次，普通教室（`homerooms.py`）共 12 間，從四月到隔年三月各是一個月份，彼此不相鄰。其他房間在 `daily.py`、`workshops.py` 和 `festival.py`，教室大樓的外牆與屋頂在 `facades.py`。
+
+四棟宿舍共有 23 間寢室（`bedrooms.py`）和 17 間公共房間（`commons.py`），每間都不同。外牆、陽台與屋頂在 `residences.py`。
 
 ## 施工說明
 
@@ -23,10 +25,10 @@
 | `senior-c.txt` | 高中部 C 棟：三層樓，主題是學園祭。有鬼屋、射擊攤、咖啡廳、紙箱迷宮、演唱舞台、占卜館、後台準備室和一間畢業當天的教室，屋頂是攤位，南北兩側都有門。二樓有連通橋接高中部 B 棟。 |
 | `sciences.txt` | 理科教學樓：四層樓，有實驗室和化學、烹飪、資訊、機器人教室，南北兩側都有門。二樓有連通橋接國中部 A 棟。 |
 | `arts.txt` | 藝術教學樓：四層樓，有音樂、戲劇、美術、陶藝、染織、攝影等教室，南北兩側都有門。二樓有連通橋接高中部 A 棟。 |
-| `dorm-maple.txt` | 楓寮：五層樓的學生宿舍，每層四間寢室，屋頂是天台，南北兩側都有門。 |
-| `dorm-pine.txt` | 松寮：五層樓的學生宿舍，每層四間寢室，屋頂是天台，南北兩側都有門。 |
-| `dorm-iris.txt` | 菖蒲寮：五層樓的學生宿舍，每層四間寢室，屋頂是天台，南北兩側都有門。 |
-| `dorm-snow.txt` | 雪寮：五層樓的學生宿舍，每層四間寢室，屋頂是天台，南北兩側都有門。 |
+| `dorm-maple.txt` | 楓寮：四層樓的學生宿舍，主題是楓樹下的紅磚屋。有七間布置都不同的寢室，例如樹屋、帳篷和畫室，還有壁爐交誼廳、餐廳、果醬廚房和賞楓廳。屋頂一邊是紅色斜屋頂，一邊種了三棵楓樹，南北兩側都有門。 |
+| `dorm-pine.txt` | 松寮：三層樓的學生宿舍，主題是和風旅館。有四間布置都不同的寢室，包括十二人的大通鋪，還有大浴場、榻榻米宴會廳、歌留多室和枯山水庭園。黑瓦屋頂的屋簷很深，南北兩側都有門。浴場的水用彩色玻璃代替，不用注水。 |
+| `dorm-iris.txt` | 菖蒲寮：三層樓的學生宿舍，主題是水邊的花園。有五間布置都不同的寢室，例如船艙、水上小屋和黃色潛水艇，還有水族交誼廳、洗衣房、花藝室和早餐廳。屋頂是有曲折木橋的池塘和紫色玻璃涼亭，南北兩側都有門。水池用彩色玻璃代替，不用注水。 |
+| `dorm-snow.txt` | 雪寮：四層樓的學生宿舍，主題是雪山木屋。有七間布置都不同的寢室，例如臥鋪列車、雪屋和觀星房，還有山屋大廳、滑雪裝備室、收發室、熱可可吧和雪仗場。屋頂一邊是積雪的尖屋頂，一邊是望遠鏡圓頂，南北兩側都有門。 |
 | `skybridges.txt` | 二樓連通橋：六座有屋頂的橋，接起國中部、高中部、社團大樓、理科和藝術教學樓（檔案 06 到 13）。等這八棟都蓋好再蓋。 |
 | `library.txt` | 中央圖書館：三層樓的紅磚建築，中間挑空，屋頂有玻璃天窗，南北兩側都有門。 |
 | `refectory.txt` | 學生餐廳：一層樓，有餐桌、椅子和兩側的廚房設備，南北兩側都有門。 |
@@ -168,7 +170,46 @@
 | `room.concert` | 演唱舞台 |
 | `room.fortune` | 占卜館 |
 | `room.backstage` | 後台準備室 |
-| `room.residence` | 寢室 |
+| `room.hearth` | 壁爐交誼廳 |
+| `room.supper` | 宿舍餐廳 |
+| `room.reader` | 書蟲房 |
+| `room.tailor` | 裁縫房 |
+| `room.treehouse` | 樹屋房 |
+| `room.camper` | 露營房 |
+| `room.painter` | 畫家房 |
+| `room.musician` | 樂手房 |
+| `room.collector` | 收藏家房 |
+| `room.jam` | 果醬廚房 |
+| `room.autumn` | 賞楓廳 |
+| `room.bathhouse` | 大浴場 |
+| `room.banquet` | 宴會廳 |
+| `room.futons` | 大通鋪 |
+| `room.calligrapher` | 書法房 |
+| `room.karuta` | 歌留多室 |
+| `room.zen` | 枯山水 |
+| `room.bonsai` | 盆栽房 |
+| `room.swordsman` | 劍道房 |
+| `room.aquarium` | 水族交誼廳 |
+| `room.laundry` | 洗衣房 |
+| `room.florist` | 花藝室 |
+| `room.cabin` | 船艙房 |
+| `room.canopy` | 花帳房 |
+| `room.breakfast` | 早餐廳 |
+| `room.lagoon` | 水上屋 |
+| `room.twins` | 雙胞胎房 |
+| `room.diver` | 潛水艇房 |
+| `room.lodge` | 山屋大廳 |
+| `room.skis` | 滑雪裝備室 |
+| `room.mailroom` | 收發室 |
+| `room.sleeper` | 臥鋪列車 |
+| `room.kotatsu` | 暖桌房 |
+| `room.cocoa` | 熱可可吧 |
+| `room.igloo` | 雪屋房 |
+| `room.stargazer` | 觀星房 |
+| `room.snowball` | 雪仗場 |
+| `room.exam` | 考前衝刺房 |
+| `room.messy` | 沒整理的房間 |
+| `room.attic` | 閣樓房 |
 | `room.faculty` | 教員室 |
 | `room.music` | 音樂教室 |
 | `room.reading` | 閱覽室 |
