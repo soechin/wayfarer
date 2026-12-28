@@ -217,13 +217,32 @@ def cycle_sheds():
 
 def boundary():
     a = Part("perimeter")
-    a.ring(0, 0, 500, 500, "stone_bricks")
-    a.ring(0, 0, 500, 500, "iron_bars", 1, 2)
-    for j in range(0, 501, 10):
-        for u, v in ((0, j), (500, j), (j, 0), (j, 500)):
+    edge = CFG["size"] - 1
+    west, east = 228, 272
+    spacing = 10
+    a.ring(0, 0, edge, edge, "stone_bricks")
+    a.ring(0, 0, edge, edge, "iron_bars", 1, 2)
+    for j in range(0, edge + 1, spacing):
+        for u, v in ((0, j), (edge, j), (j, 0), (j, edge)):
             a.box(u, 0, v, u, 3, v, P["main"])
             a.put(u, 4, v, LIGHT if j % 40 == 0 else "stone_brick_slab")
-    a.clear(228, 0, 500, 272, 5, 500)
+    a.clear(west, 0, edge, east, 5, edge)
+
+    # Design choice. Seven bays keep the existing 28 sections at the cost
+    # of smaller batches. Each bay has nine three-block columns and a post.
+    bays = 7
+    a.batch = bays * ((spacing - 1) * 3 + 5)
+    # Walk clockwise from the gate. Each side owns its first corner.
+    for x in range(west - 1, 0, -1):
+        a.runs[x, edge] = len(a.runs)
+    for z in range(edge, 0, -1):
+        a.runs[0, z] = len(a.runs)
+    for x in range(edge):
+        a.runs[x, 0] = len(a.runs)
+    for z in range(edge):
+        a.runs[edge, z] = len(a.runs)
+    for x in range(edge, east, -1):
+        a.runs[x, edge] = len(a.runs)
     return a
 
 

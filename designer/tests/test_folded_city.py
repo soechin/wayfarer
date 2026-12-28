@@ -74,6 +74,26 @@ class FoldedCityTest(TestCase):
         self.assertEqual(sum(label == "mezzanine" for p in parts for label, _ in p.destinations), 18)
         self.assertIn(("headwaters", (141, 220, 5)), [m for p in parts for m in p.destinations])
 
+    def test_long_ascent_walkable_after_each_section(self):
+        survey = Survey(self.project)
+        for part, file in zip(self.project.parts(), sorted(self.paths.designs.glob("*.txt")), strict=True):
+            if part.name == "long-ascent":
+                break
+            survey.steps.update(part.steps)
+            for body in read(file):
+                survey.consume(body, part.name)
+        else:
+            self.fail("Missing long ascent")
+        # Only the streets and buildings already delivered may provide access.
+        for body, landing in zip(read(file), (30, 50, 70, 90), strict=True):
+            blocks, _ = survey.consume(body, part.name)
+            survey.steps.update({p: part.steps[p] for p in blocks if p in part.steps})
+            self.assertEqual(
+                {p for p in part.steps if p in survey.world},
+                {p for p in part.steps if p[1] <= landing},
+            )
+            survey.walk()
+
     def test_checkpoint_sequence(self):
         # Compare every station with the translated module exercised in BuildDesignGameTest.
         self.assertEqual(len(self.controls), 9)

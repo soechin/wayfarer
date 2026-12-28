@@ -62,7 +62,6 @@ def river_bridges():
 def viaduct():
     """Nine flights to the first concourse, with a level rest after every ten stairs."""
     a = attached("long-ascent")
-    a.local = True
     flights = LEVELS[0] // RISE
     for n in range(flights):
         z = 143 - n * (RISE + 3)
@@ -70,6 +69,8 @@ def viaduct():
             y = n * RISE + min(j + 1, RISE)
             k = z - j
             for x in between(124, 130):
+                # The entire pier below the landing travels with this flight.
+                a.runs[x, k] = n
                 if x in (124, 130):
                     a.put(x, y, k, COPPER)
                     rail(a, x, y + 1, k)

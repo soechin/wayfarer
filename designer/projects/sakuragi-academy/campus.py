@@ -20,7 +20,6 @@ from .wings import bridges, wing
 LOCAL = {
     "walkways",
     "gardens",
-    "perimeter",
     "skybridges",
     "bicycle-sheds",
     "track-and-field",

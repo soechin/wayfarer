@@ -31,6 +31,10 @@ class Part:
         self.timber = timber
         self.local = False
         self.attach = False
+        # Optional route for linear structures. Each (x, z) belongs to one
+        # numbered run, such as a flight with its landing and supports.
+        self.runs = {}
+        self.batch = MAX_BATCH
         self.blocks = {}
         self.doors = {}
         self.beds = {}

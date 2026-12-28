@@ -25,12 +25,9 @@ def other(p, block):
         return x + dx, y, z + dz
 
 
-def numbered(part, world):
+def numbered(part, world, todo):
     # A seed touches terrain or a finished component. Prefer low neighbours
     # and nearby strips to keep the player on the working floor.
-    todo = part.blocks | part.beds
-    if len(todo) != len(part.blocks) + len(part.beds):
-        raise ValueError("Bed overlaps furniture in " + part.name)
     frontier = []
     outdoor = part.local
 
@@ -54,33 +51,59 @@ def numbered(part, world):
         raise ValueError((part.name, "floating blocks", len(todo), list(todo.items())[:5]))
 
 
-def batches(part, world, batch_size):
-    limit = batch_size
-    if not 1 <= limit <= MAX_BATCH:
-        raise ValueError("Invalid section size")
+def along_route(part, todo, limit):
+    """Pack consecutive whole runs. Survey.consume checks each section's support."""
+    runs = defaultdict(dict)
+    for p, block in todo.items():
+        x, _, z = p
+        if (x, z) not in part.runs:
+            raise ValueError(f"Missing route for {part.name} at {p}")
+        runs[part.runs[x, z]][p] = block
+    batch = {}
+    extent = None
+    for number in sorted(runs):
+        run = runs[number]
+        # A bed counts once but its head also extends the section.
+        heads = [other(p, run[p]) for p in run if p in part.beds]
+        box = bounds([*run, *heads])
+        if len(run) > limit or any(hi - lo >= SPAN for lo, hi in box):
+            raise ValueError(f"Run {number} of {part.name} exceeds the section limits")
+        if batch:
+            combined = [(min(a, c), max(b, d)) for (a, b), (c, d) in zip(extent, box)]
+            if len(batch) + len(run) > limit or any(hi - lo >= SPAN for lo, hi in combined):
+                yield batch
+                batch = {}
+            else:
+                box = combined
+        batch.update(run)
+        extent = box
+    if batch:
+        yield batch
+
+
+def sections(part, world, limit):
+    todo = part.blocks | part.beds
+    if len(todo) != len(part.blocks) + len(part.beds):
+        raise ValueError("Bed overlaps furniture in " + part.name)
+    if part.runs:
+        yield from along_route(part, todo, limit)
+        return
     # Distribute the last few placements among the floors of large buildings.
-    # Keep doors separate even if the entire finishing pass is small.
-    if not part.blocks:
-        raise ValueError(f"Empty component {part.name}")
     if not part.local:
-        total = len(part.blocks) + len(part.beds)
+        total = len(todo)
         parts = (total + limit - 1) // limit
         limit = (total + parts - 1) // parts
-    by_level = defaultdict(list)
-    for p in part.doors:
-        by_level[p[1]].extend([p, other(p, part.doors[p])])
     batch = {}
-    openings = []
     left = right = start = end = low = high = 0
-    for p, b in numbered(part, world):
+    for p, b in numbered(part, world, todo):
         x, y, z = p
         if batch and part.local and (
             max(right, x) - min(left, x) >= SPAN
             or max(end, z) - min(start, z) >= SPAN
             or max(high, y) - min(low, y) >= SPAN
         ):
-            yield batch, openings
-            batch, openings = {}, []
+            yield batch
+            batch = {}
         if not batch:
             left = right = x
             start = end = z
@@ -89,20 +112,35 @@ def batches(part, world, batch_size):
             left, right = min(left, x), max(right, x)
             start, end = min(start, z), max(end, z)
             low, high = min(low, y), max(high, y)
-        for level in list(by_level):
-            if p[1] >= level:
-                openings.extend(by_level.pop(level))
         batch[p] = b
         if len(batch) == limit:
-            yield batch, openings
-            batch, openings = {}, []
+            yield batch
+            batch = {}
     if batch:
+        yield batch
+
+
+def batches(part, world, batch_size):
+    if not 1 <= batch_size <= MAX_BATCH or not 1 <= part.batch <= MAX_BATCH:
+        raise ValueError("Invalid section size")
+    if not part.blocks:
+        raise ValueError(f"Empty component {part.name}")
+    limit = min(part.batch, batch_size)
+    by_level = defaultdict(list)
+    for p in part.doors:
+        by_level[p[1]].extend([p, other(p, part.doors[p])])
+    for batch in sections(part, world, limit):
+        openings = []
+        if by_level:
+            highest = max(y for _, y, _ in batch)
+            for level in list(by_level):
+                if highest >= level:
+                    openings.extend(by_level.pop(level))
         yield batch, openings
     if by_level:
         raise ValueError("Unreserved doors")
     # Close the highest storey first, the external threshold last.
     doors = sorted(part.doors.items(), key=lambda t: -t[0][1])
-    limit = batch_size
     for i in range(0, len(doors), limit):
         yield dict(doors[i : i + limit]), []
 

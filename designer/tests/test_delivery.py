@@ -7,9 +7,10 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
+from components.blocks import DIR, Part
 from core.build import generate
 from core.project import ROOT, Workspace, load
-from export.delivery import encode
+from export.delivery import SPAN, batches, encode
 from export.text import read
 from validation.geometry import Survey, decode
 
@@ -41,6 +42,57 @@ class DeliveryTest(TestCase):
             self.assertTrue(
                 text.startswith("".join(f"# {s}\n" for s in description.splitlines()) + "\n# build 1\n")
             )
+
+    def test_perimeter_follows_wall_from_gate(self):
+        bodies = read(self.paths.designs / "36-perimeter.txt")
+        self.assertEqual(len(bodies), 28)
+        # Walk the delivered wall column by column, including the turns.
+        x, z = 228, 500
+        visited = set()
+        corners = {}
+        for body in bodies:
+            blocks, _ = decode(body)
+            corners.update({p: b for p, b in blocks.items() if p[0] in (0, 500) and p[1] == 4 and p[2] in (0, 500)})
+            columns = {(u, v) for u, _, v in blocks}
+            self.assertTrue(columns.isdisjoint(visited))
+            visited.update(columns)
+            while columns:
+                neighbours = {(x + dx, z + dz) for dx, dz in DIR.values()} & columns
+                self.assertEqual(len(neighbours), 1, (x, z))
+                x, z = neighbours.pop()
+                columns.remove((x, z))
+        self.assertEqual((x, z), (273, 500))
+        self.assertEqual(len(visited), 4 * 500 - 45)
+        self.assertEqual(corners[0, 4, 0], "sea_lantern")
+        for x, z in ((0, 500), (500, 0), (500, 500)):
+            self.assertEqual(corners[x, 4, z], "stone_brick_slab")
+
+    def test_route_keeps_whole_runs_within_limits(self):
+        wall = Part("wall")
+        for i, x in enumerate((0, 1, 2, 2 + SPAN)):
+            wall.runs[x, 0] = i
+        for x, z in reversed(wall.runs):
+            wall.box(x, 0, z, x, 1, z, "bricks")
+        # The first cut is for the item limit, the second for distance.
+        self.assertEqual(
+            [[x for x, _, _ in group] for group, _ in batches(wall, {}, 5)],
+            [[0, 0, 1, 1], [2, 2], [2 + SPAN, 2 + SPAN]],
+        )
+        with self.assertRaisesRegex(ValueError, "exceeds the section limits"):
+            list(batches(wall, {}, 1))
+        del wall.runs[0, 0]
+        with self.assertRaisesRegex(ValueError, "Missing route"):
+            list(batches(wall, {}, 5))
+
+    def test_route_includes_bed_head_in_span(self):
+        deck = Part("deck")
+        deck.put(0, 0, 0, "stone")
+        deck.bed(SPAN - 1, 1, 0, "east", "red")
+        deck.runs = {(0, 0): 0, (SPAN - 1, 0): 1}
+        self.assertEqual([group for group, _ in batches(deck, {}, 5)], [deck.blocks, deck.beds])
+        deck.runs[SPAN - 1, 0] = 0
+        with self.assertRaisesRegex(ValueError, "exceeds the section limits"):
+            list(batches(deck, {}, 5))
 
     def test_comment_reader(self):
         with TemporaryDirectory() as tmp:

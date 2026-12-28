@@ -30,6 +30,8 @@ python3 designer/designer.py draw sakuragi-academy
 
 用 `read_design` 顯示的檔名和檔內段號施工，同一主題所有檔案使用相同的世界原點。櫻城學園占地 501 × 501 格，地板比地面高一格。若地面方塊在 Y=63，把原點設在 (-250, 64, -500)，南門中心就會在 (0, 64, 0)。完工後要在噴泉和泳池注水，位置見報表中的 `manual`。
 
+學園圍牆（`36-perimeter.txt`）從南校門沿牆順時針施工。折城長梯（`23-long-ascent.txt`）從梯腳起分四段，依序到達標高 30、50、70、90。如果這兩份檔案有用舊順序蓋到一半的，重新生成後請從該檔第 1 段接著蓋。符合設計的方塊會算作已完成。
+
 若要將純文字交給 `build`，可用全域段號取出一段，或匯出全部到新目錄。第二個指令還會印出換算後的注水座標。
 
 ```sh
@@ -58,5 +60,7 @@ project = Project(parts, width=7, depth=3, entrance=(0, 0, 1),
 ```
 
 用同一個指令前綴執行 `generate pier` 和 `draw pier`。預設會畫俯視圖、南立面。也可以像櫻城學園一樣提供自己的 `draw` 函式。設定 `entrance` 和 `marker` 可以檢查通行。多樓層建築請用 `floor(block, y)` 指定能行走的樓板。實際放置仍需在遊戲中確認。
+
+沿著路線施工時，用 `part.runs[x, z] = n` 給每個放方塊或床尾的直行編號。例如一段樓梯、休息平台和下方支柱都用同一個編號，就會一起施工。Designer 按編號由小到大把相鄰的幾組合成一段，每組都須符合單段的跨度和放置次數上限。可用 `part.batch` 單獨調低這棟建築每段的放置次數上限。門仍在最後安裝。
 
 執行 `python3 -B -m unittest discover -s designer/tests -t designer` 可測試 Designer。

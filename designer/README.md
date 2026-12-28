@@ -30,6 +30,8 @@ Generation validates a temporary copy before replacing changed files for the sel
 
 Use the file name and local part number from `read_design` and the same world origin for all files of the project. The academy covers 501 × 501 blocks with its floor one above the supporting ground. With the ground at Y=63, an origin of (-250, 64, -500) puts the gate at (0, 64, 0). The fountain and pool need water after construction. See the `manual` entries in the report.
 
+The academy wall (`36-perimeter.txt`) follows the perimeter clockwise from the south gate. The city stairs (`23-long-ascent.txt`) rise from the foot in four sections reaching heights 30, 50, 70 and 90. If either file is partly built with the previous section order, resume that file at part 1 after regenerating. Matching blocks count as complete.
+
 To obtain plain blocks strings for `build`, use a **global** section number or export to a new directory. The second command also prints the translated water coordinates.
 
 ```sh
@@ -58,5 +60,7 @@ project = Project(parts, width=7, depth=3, entrance=(0, 0, 1),
 ```
 
 Run `generate pier` then `draw pier` with the same command prefix. The default sheets show the top and south views. Projects can provide a `draw` function like the academy's atlas. Use `entrance` and `marker` for static walking checks. Provide a `floor(block, y)` predicate for elevated floors. Check actual placement in the game.
+
+For a linear structure, assign every block or bed column a sequence number with `part.runs[x, z] = n`. Give a flight, its landing and its supports the same number to keep them together. Designer packs consecutive runs into each section in ascending order up to the span and placement limits. A single run must fit. Set `part.batch` to lower the project's placement limit for that structure. Doors still come last.
 
 Run the Python tests with `python3 -B -m unittest discover -s designer/tests -t designer`.
