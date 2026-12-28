@@ -82,6 +82,8 @@ final class Stands {
 		inVain = new InVain(range);
 		notOverEdge = new InVain(range);
 		noWayUp = new InVain(range);
+		// A pillar of an earlier call can lead to somewhere all around as well. Whoever did not look there would take it away and put it up again.
+		farther = !helpers.left().isEmpty();
 	}
 
 	/** Takes note that a block of the work has come or gone there, so that what was in vain around it need not be so any more. */
@@ -204,7 +206,7 @@ final class Stands {
 	StandSearch search(Look look, Reachable tasks, Stage stage, May may, boolean arrived, int highest) {
 		if (tasks.touching().findAny().isEmpty() || !look.grid.standable(look.place)) return new StandSearch(List.of());
 		Vicinity near = near(tasks);
-		WaysUp up = box == null ? null : new WaysUp(look, box, near, helpers, this, false);
+		WaysUp up = box == null ? null : new WaysUp(look, box, near, helpers, this, farther && helpers.hold(look.place));
 		Map<Pos, Double> places = up == null ? look.region().ticks() : up.ticks();
 		List<Supplier<? extends StandSearch.Way>> ways = new ArrayList<>(choices(look, tasks, stage, may, places, highest, up));
 		if (helpers.hold(look.place)) return new StandSearch(ways);
@@ -239,7 +241,7 @@ final class Stands {
 	/** The same only for the places on the building to which a player gets over the pillar on which they stand. */
 	StandSearch over(Look look, Reachable tasks, Stage stage, May may) {
 		if (box == null || tasks.touching().findAny().isEmpty()) return new StandSearch(List.of());
-		WaysUp up = new WaysUp(look, box, near(tasks), helpers, this, false);
+		WaysUp up = new WaysUp(look, box, near(tasks), helpers, this, farther);
 		Map<Pos, Double> places = new LinkedHashMap<>(up.ticks());
 		places.keySet().removeIf(place -> up.to(place) == null || !up.to(place).foot().equals(helpers.foot(look.place)));
 		return new StandSearch(choices(look, tasks, stage, may, places, 0, up));

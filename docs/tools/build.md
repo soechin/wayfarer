@@ -315,7 +315,7 @@ On the same floor.
 - The same, but with `tear_down` for the pillar instead, called while the player stands beside it on the rock, in survival and in creative mode: they come down over it unhurt, and the building stays remembered.
 - Two floors of 19 by 19 on a rock 5 high, which take longer than one call: when the time is up, the player stays up there, the pillar stays, and the reply tells both next steps. `tear_down` with that line brings them down unhurt, and the next call finishes the floors and leaves no helper block.
 - The same by hand in creative mode on a rock 9 high, where no fall hurts: no block of the pillar is left up in the air.
-- By hand in creative mode, pressing B on the way up a pillar for two stairs beside the top of a post 19 high: the next call goes on up from there, and does not come down first.
+- By hand in creative mode, pressing B on the way up a pillar for two stairs beside the top of a post 19 high, and for a row that is in reach only from the roof beside it: the next call goes on up from there, and does not come down first.
 - By hand in creative mode, pressing B when a post 15 high is up, and the player is back on the floor by the next call, which has a door to place on top of the post: from the floor it takes away the lowest blocks of the pillar that was left, and the rest of them from the pillar for the door.
 - Other calls of `build` while one builds, also with `forget` or `only_count`: `ERR BUSY`, and the first one finishes.
 - A hut that covers a whole island: finished, with `closed_in=true` and how to get out.
