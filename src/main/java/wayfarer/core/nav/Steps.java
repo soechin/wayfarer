@@ -9,7 +9,7 @@ import java.util.List;
  */
 public record Steps(double danger, List<Moves.Move> moves) {
 	/** Derived: a move goes one block to a side, and so far around a place reaches {@link Danger}. */
-	private static final int ASIDE = 1;
+	static final int ASIDE = 1;
 	/** Derived: at most, from less than a block above the place, the feet get to the next block and one more, and the body needs room above that. */
 	private static final int ABOVE = 1 + Body.CLIMB + (int) Math.ceil(Body.HEIGHT);
 	/** Derived: the place that is one block and a part of one farther down than the deepest fall, and the block below it. */

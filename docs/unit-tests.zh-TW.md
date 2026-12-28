@@ -436,6 +436,20 @@
 | `itEndsAfterSoMany` | 還有沒看到的地方時會說 |
 | `nobodyGetsAnywhereFromWhereNobodyCanStand` | 從半空中出發時一格都沒有 |
 
+### AreaTest
+
+彼此都走得過去也走得回來的地方，以及放上或拿走方塊之後它們怎麼變。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aBlockOnTheGroundTakesOnePlaceAndBringsAnother` | 放了方塊的那一格沒了，多出它上面那一格 |
+| `whatIsFarAwayChangesNothing` | 高高在上的方塊不影響 |
+| `theLastGapInAWallPartsIt` | 牆上最後的缺口補起來後，要重新找 |
+| `whereNothingIsLeftAroundItItIsLookedForAnew` | 方塊附近再也沒有地方可站時，要重新找 |
+| `besideWaterItIsLookedForAnew` | 方塊附近有水，或原本是它擋住水時，要重新找 |
+| `nobodyStandsInTheAir` | 從半空中出發時一格都沒有 |
+| `itIsWhatALookAllAroundFinds` | 在 300 個隨機世界裡放上或拿走方塊，每個世界最多 60 次，結果都和全部重新找一遍一樣 |
+
 ### StepsTest
 
 為了在同一個世界裡找很多次路而記住的東西。
@@ -443,6 +457,7 @@
 | 測試 | 檢查什麼 |
 |---|---|
 | `aroundOtherBlocksTheyAreFoundAnewAndElsewhereTheyAreKnown` | 在 60 個隨機世界裡換掉幾個方塊之後，從每一格能走的每一步，都和把整個世界重看一遍找到的一樣；只算回得來的路時也一樣 |
+| `whereTheWorldEndsNobodyGoesOnAndElsewhereAllIsTheSame` | 在 30 個只看到某個距離為止的隨機世界裡，從每一格能走的每一步，都和外面全部不能走的世界裡找到的一樣 |
 | `aWorldThatRemembersLooksAtEachBlockOnce` | 在玩家四周找兩次路，沒有一個方塊看過兩次 |
 | `withoutAnyOtherBlocksItIsTheSameWorld` | 沒有方塊改變時，不另外做一份 |
 
@@ -1362,6 +1377,16 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `whatIsKnownIsNotAskedAgain` | 問一個房間裡的每一格時，每格只看一次 |
 | `aPlaceBesideOneFromWhichItLeadsIsNotSearchedToTheEnd` | 知道一格的答案後，找下一格就比較快 |
 | `aHallThatIsTooLargeCountsAsOneWithAWayOut` | 超過上限時，什麼都不排除 |
+
+### NearbyTest
+
+很多地方裡，哪些在一塊方塊附近。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `noneInRangeIsLeftOut` | 對四周的每一塊方塊，搆得到它的地方一個都沒漏 |
+| `whatIsFarAwayIsLeftOut` | 沒有一個比「搆得到的距離加一個方格」還遠；從很遠的外面問則一個都沒有 |
+| `theyStayInTheirOrder` | 順序和原本給的一樣 |
 
 ### DirectionsTest
 

@@ -2,7 +2,6 @@ package wayfarer.core.nav;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -149,7 +148,18 @@ public final class PathFinder {
 		}
 	}
 
-	private record Node(Pos pos, double cost, double estimate, double aside, long order) {
+	private record Node(Pos pos, double cost, double estimate, double aside, long order) implements Comparable<Node> {
+		/**
+		 * Ties go to the node nearer the goal, then to the one nearer the straight line, then to the older one, so a search always gives the same route. In this
+		 * order it goes ahead along the line, instead of trying all that is beside it first. It is asked so often that comparators would take much of the time.
+		 */
+		@Override
+		public int compareTo(Node other) {
+			int first = Double.compare(cost + estimate, other.cost + other.estimate);
+			if (first == 0) first = Double.compare(estimate, other.estimate);
+			if (first == 0) first = Double.compare(aside, other.aside);
+			return first == 0 ? Long.compare(order, other.order) : first;
+		}
 	}
 
 	private PathFinder() {
@@ -217,10 +227,7 @@ public final class PathFinder {
 		private final Pos start;
 		private final Target goal;
 		private final int most;
-		// Ties go to the node nearer the goal, then to the one nearer the straight line, then to the older one, so a search always gives the
-		// same route. In this order it goes ahead along the line, instead of trying all that is beside it first.
-		private final PriorityQueue<Node> open = new PriorityQueue<>(Comparator.comparingDouble((Node n) -> n.cost() + n.estimate())
-			.thenComparingDouble(Node::estimate).thenComparingDouble(Node::aside).thenComparingLong(Node::order));
+		private final PriorityQueue<Node> open = new PriorityQueue<>();
 		private final Map<Pos, Double> best = new HashMap<>();
 		private final Map<Pos, Pos> cameFrom = new HashMap<>();
 		private long order;

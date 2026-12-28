@@ -28,6 +28,11 @@ public interface Grid {
 		return cells.isEmpty() ? this : new Patched(this, cells);
 	}
 
+	/** The same world without what is farther to a side than these two corners, whatever their height, so that a search ends there. */
+	default Grid within(Pos low, Pos high) {
+		return new Bounded(this, low, high);
+	}
+
 	/**
 	 * The same world for a player with the feet in {@code feet}. When they are in a nether portal there, in a cobweb or in something that hurts,
 	 * such as a fire, they are in it already, so it is room for their body, and they can walk out of it. The rest of it stays avoided. So does

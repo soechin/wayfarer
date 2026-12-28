@@ -436,6 +436,20 @@ Where a player can walk to.
 | `itEndsAfterSoMany` | It says when there are more than were looked at |
 | `nobodyGetsAnywhereFromWhereNobodyCanStand` | From the middle of the air there are none |
 
+### AreaTest
+
+Places between which the player gets to and fro, and what becomes of them when a block comes or goes.
+
+| Test | What it checks |
+|---|---|
+| `aBlockOnTheGroundTakesOnePlaceAndBringsAnother` | The place with the block is gone, and the one on top of it is new |
+| `whatIsFarAwayChangesNothing` | A block high above them |
+| `theLastGapInAWallPartsIt` | When it is closed, they are to be looked for anew |
+| `whereNothingIsLeftAroundItItIsLookedForAnew` | So they are when nobody can stand any more where the block has come |
+| `besideWaterItIsLookedForAnew` | So they are when there is water around the block, or when it held the water back |
+| `nobodyStandsInTheAir` | From there, there are none |
+| `itIsWhatALookAllAroundFinds` | In 300 random worlds in which up to 60 times some blocks come or go, they are the same as when all of them are looked for anew |
+
 ### StepsTest
 
 What is remembered of a world for many searches in it.
@@ -443,6 +457,7 @@ What is remembered of a world for many searches in it.
 | Test | What it checks |
 |---|---|
 | `aroundOtherBlocksTheyAreFoundAnewAndElsewhereTheyAreKnown` | In 60 random worlds, after some blocks have changed, the moves from every place are those that one finds who looks at the whole world again, also where only ways that lead back count |
+| `whereTheWorldEndsNobodyGoesOnAndElsewhereAllIsTheSame` | In 30 random worlds that end at some distance, the moves from every place are those that one finds in a world with nothing to stand on beyond that |
 | `aWorldThatRemembersLooksAtEachBlockOnce` | Two searches around a player look at no block twice |
 | `withoutAnyOtherBlocksItIsTheSameWorld` | Nothing is made anew when no block has changed |
 
@@ -1362,6 +1377,16 @@ Whether the eyes of the player can be in the same room as a place.
 | `whatIsKnownIsNotAskedAgain` | For all places of a room, each is looked at once |
 | `aPlaceBesideOneFromWhichItLeadsIsNotSearchedToTheEnd` | The answer for one place shortens the search for the next |
 | `aHallThatIsTooLargeCountsAsOneWithAWayOut` | Beyond the limit nothing is ruled out |
+
+### NearbyTest
+
+Which of many places are around a block.
+
+| Test | What it checks |
+|---|---|
+| `noneInRangeIsLeftOut` | For blocks all around, every place within reach is among them |
+| `whatIsFarAwayIsLeftOut` | None is farther away than the reach and a square, and from far outside there is none |
+| `theyStayInTheirOrder` | They come in the order in which all of them were given |
 
 ### DirectionsTest
 

@@ -68,6 +68,24 @@ class StepsTest {
 	}
 
 	@Test
+	void whereTheWorldEndsNobodyGoesOnAndElsewhereAllIsTheSame() {
+		Random random = new Random(7);
+		Pos low = new Pos(1, 0, 2);
+		Pos high = new Pos(5, 0, 5);
+		for (int round = 0; round < 30; round++) {
+			Map<Pos, Cell> cells = blocks(random);
+			Grid world = new Random3D(cells, Body.MAX_DROP, 0);
+			Grid within = world.remembered().within(low, high);
+			Grid anew = world.with((x, y, z) -> x < low.x() || x > high.x() || z < low.z() || z > high.z() ? Cell.AVOID : world.cell(x, y, z));
+			for (Pos place : cells.keySet()) {
+				assertEquals(anew.cell(place), within.cell(place));
+				assertEquals(anew.steps(place), within.steps(place), () -> "from " + place);
+				assertEquals(anew.andBack().steps(place), within.andBack().steps(place), () -> "back from " + place);
+			}
+		}
+	}
+
+	@Test
 	void aWorldThatRemembersLooksAtEachBlockOnce() {
 		Map<Pos, Integer> looked = new HashMap<>();
 		Grid world = (x, y, z) -> {
