@@ -1,10 +1,11 @@
 """Check the actual text, including implicit halves, against design geometry."""
 
 import re
+import unicodedata
 from collections import Counter, deque
 from itertools import product
 
-from components.blocks import DIR, HEADROOM, MAX_BATCH, MAX_PIER, MAX_PLACES
+from components.blocks import DIR, HEADROOM, MAX_BATCH, MAX_PIER, MAX_PLACES, item
 from export.delivery import adjacent, other
 
 # The block tag minecraft:supports_vegetation in the game's data. Elsewhere a plant drops.
@@ -25,6 +26,10 @@ PLANTS = re.compile(
     r"allium|azalea|azure_bluet|blue_orchid|cornflower|dandelion|fern|flowering_azalea|lily_of_the_valley|oxeye_daisy|"
     r"poppy|short_grass|\w+_(sapling|tulip)"
 )
+
+# SignText.LINES and SignBlockEntity.MAX_TEXT_LINE_WIDTH in the game, the width in pixels.
+SIGN_LINES = 4
+SIGN_WIDTH = 90
 
 
 def check(ok, *detail):
@@ -63,6 +68,7 @@ def decode(body):
                 "barrel",
                 "smoker",
                 "lightning_rod",
+                "_wall_sign",
             )
         ):
             check("[facing=" in b, b)
@@ -79,6 +85,11 @@ def decode(body):
                     batch[p] = b
     check(0 < len(batch) <= MAX_BATCH, len(batch))
     return batch, opened
+
+
+def width(line):
+    """At most this many pixels. A Chinese character takes 9 and the widest letter of the usual font 6."""
+    return sum(9 if unicodedata.east_asian_width(c) in "WFA" else 6 for c in line)
 
 
 class Survey:
@@ -99,6 +110,11 @@ class Survey:
         self.rooms.update(label for label, _ in part.destinations)
         self.steps.update(part.steps)
         self.roofs.extend(part.roofs)
+        signs = {p for p, b in part.blocks.items() if "_wall_sign[" in b}
+        check(signs == set(part.signs), part.name, "signs without a text", signs ^ set(part.signs))
+        for p, lines in part.signs.items():
+            fits = 1 <= len(lines) <= SIGN_LINES and all(line and width(line) <= SIGN_WIDTH for line in lines)
+            check(fits, part.name, "text of a sign", p, lines)
 
     def consume(self, body, part):
         batch, opened = decode(body)
@@ -123,7 +139,7 @@ class Survey:
                 )
                 check(min(r) >= 0 and r[0] < self.project.width and r[2] < self.project.depth, r)
                 occupied[r] = b
-            self.materials[b.split("[")[0]] += 1
+            self.materials[item(b)] += 1
         check(not opened.intersection(self.world) and not opened.intersection(self.reserved), part, "open")
         self.reserved.update(opened)
         # Each component must be attached at the time this section is placed.
@@ -157,6 +173,9 @@ class Survey:
                 isolated.add((x, y, z))
             if b in {"lantern", "stone_pressure_plate"} or b.endswith(("_carpet", "brewing_stand")) or "_bed[" in b:
                 check((x, y - 1, z) in w, "support", b, x, y, z)
+            if "_wall_sign[" in b:
+                dx, dz = DIR[b.split("=")[1][:-1]]
+                check((x - dx, y, z - dz) in w, "wall of a sign", b, x, y, z)
             if PLANTS.fullmatch(b):
                 check(w.get((x, y - 1, z)) in SOIL or y == 0, "soil", b, x, y, z)
         while isolated:
@@ -174,13 +193,15 @@ class Survey:
             for i in range(x, X + 1):
                 for k in range(z, Z + 1):
                     check(any((i, h, k) in w for h in range(y, Y + 1)), "roof", i, k, y, Y)
+        # A player walks through a sign.
+        solid = {p for p, b in w.items() if "_wall_sign[" not in b}
         for (x, y, z), d in self.steps.items():
             check(w.get((x, y, z), "").endswith(f"_stairs[facing={d}]"), "step", x, y, z, d, w.get((x, y, z)))
-            check(all((x, y + j, z) not in w for j in range(1, HEADROOM + 1)), "clearance", x, y, z)
+            check(all((x, y + j, z) not in solid for j in range(1, HEADROOM + 1)), "clearance", x, y, z)
         for building, label, (x, y, z) in self.targets:
             if label not in {"door", "door approach"}:
                 check(
-                    all((x, y + j, z) not in w for j in range(1, HEADROOM + 1)),
+                    all((x, y + j, z) not in solid for j in range(1, HEADROOM + 1)),
                     building,
                     label,
                     "low ceiling",
@@ -193,9 +214,10 @@ class Survey:
             self.walk()
 
     def walk(self):
-        # Nodes are floor blocks. Doors are openable. No jumping across gaps,
+        # Nodes are floor blocks. Doors are openable, signs are in nobody's way. No jumping across gaps,
         # climbing furniture or crossing rails. Bare ground lies one below grade.
-        obstacles = {p for p, b in self.world.items() if "_door[" not in b and b != "stone_pressure_plate"}
+        open_to = re.compile(r"\w+_(door|wall_sign)\[.*|stone_pressure_plate")
+        obstacles = {p for p, b in self.world.items() if not open_to.fullmatch(b)}
         nodes = {
             (x, -1, z)
             for x in range(self.project.width)

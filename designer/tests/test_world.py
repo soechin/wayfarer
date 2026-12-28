@@ -35,6 +35,7 @@ def parts():
     deck.box(2, 3, 10, 3, 3, 10, "stone")
     for x in (2, 3):
         deck.door(x, 0, 10, "south")
+    deck.sign(1, 2, 11, "south", "Hut", "櫻")
     deck.extras.append(("Fill with water", "2,1,6"))
     yield deck
 
@@ -137,6 +138,12 @@ class WorldTest(TestCase):
         self.assertEqual(self.block(2, 1, 1), ("chest", {"facing": "south"}))
         chunk, _, _ = self.section(2, 1, 1)
         self.assertEqual(chunk["block_entities"], [{"id": "minecraft:chest", "x": -1, "y": 65, "z": -19}])
+
+    def test_sign_has_its_text_in_the_middle(self):
+        self.assertEqual(self.block(1, 2, 11), ("cherry_wall_sign", {"facing": "south"}))
+        chunk, _, _ = self.section(1, 2, 11)
+        sign = {"id": "minecraft:sign", "x": -2, "y": 66, "z": -9, "is_waxed": 1}
+        self.assertIn({**sign, "front_text": {"messages": ["", "Hut", "櫻", ""]}}, chunk["block_entities"])
 
     def test_game_completes_shapes_and_water(self):
         self.assertEqual(self.block(2, 1, 6)[0], "water")

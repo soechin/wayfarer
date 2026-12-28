@@ -21,6 +21,11 @@ def stairs(material, side):
     return facing(material + "_stairs", side)
 
 
+def item(block):
+    """The item that places a block."""
+    return block.partition("[")[0].replace("_wall_sign", "_sign")
+
+
 def between(lo, hi):
     return range(lo, hi + 1)
 
@@ -38,6 +43,7 @@ class Part:
         self.blocks = {}
         self.doors = {}
         self.beds = {}
+        self.signs = {}
         self.destinations = []
         self.steps = {}
         self.roofs = []
@@ -97,6 +103,13 @@ class Part:
 
     def bed(self, x, y, z, side, color):
         self.beds[x, y, z] = facing(color + "_bed", side)
+
+    def sign(self, x, y, z, side, *lines):
+        """A sign on the wall behind it, for a reader who stands on that side of it."""
+        if (x, y, z) in self.blocks:
+            raise ValueError((self.name, "sign in a block", x, y, z, lines))
+        self.put(x, y, z, facing("cherry_wall_sign", side))
+        self.signs[x, y, z] = lines
 
     def lights(self, x, z, X, Z, y, spacing=5):
         for i in range(x, X + 1, spacing):

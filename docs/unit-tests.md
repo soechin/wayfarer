@@ -4240,6 +4240,10 @@ Run `python3 -B -m unittest discover -s designer/tests -t designer` from the che
 | `test_hole_survives_compression` | Preserves a door opening when packing and unpacking ranges |
 | `test_unsupported` | Rejects disconnected blocks in a section |
 | `test_plants_need_soil` | Rejects a flower on planks and accepts one on moss |
+| `test_text_of_signs_travels_in_comments` | The texts of signs are written in front of a section and read back, and the blocks are the same with them |
+| `test_changed_text_of_a_sign_is_stale` | A design file whose text of a sign differs from the source is rejected |
+| `test_signs_fit_and_hang_on_a_wall` | Rejects a sign without a wall, in a block, without a text, with an empty or too wide line or with five lines |
+| `test_signs_are_in_nobodys_way` | A way that leads through signs counts as open |
 | `test_bed_head` | Reserves the second half of a bed across sections |
 | `test_opening` | Protects reserved door openings from other blocks |
 | `test_bad_directions_and_ranges` | Rejects missing directions, air, inverted ranges and repeated cells |
@@ -4261,6 +4265,7 @@ Run `python3 -B -m unittest discover -s designer/tests -t designer` from the che
 | `test_settings` | The save carries the name, the version, the start of the player and flat ground of 128 layers |
 | `test_ground_continues_below_the_design` | Grass, dirt, stone and bedrock lie below the floor of a design in the save, and air above it |
 | `test_states_of_furniture` | A bed gets its head, leaves stay without a trunk, and a chest is listed with its position |
+| `test_sign_has_its_text_in_the_middle` | A sign in the save is waxed and has its two lines between two empty ones |
 | `test_game_completes_shapes_and_water` | The save asks the game to complete fences, stairs and water, and nothing else |
 | `test_double_doors_open_from_the_middle` | Two doors side by side get their hinges on the outside in all four directions, on both halves |
 | `test_numbers_do_not_cross_words` | Packs block numbers of 5 bits so that none crosses a word of 64 bits |

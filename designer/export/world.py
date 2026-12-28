@@ -13,8 +13,8 @@ from zipfile import ZIP_DEFLATED, ZipFile
 from components.blocks import DIR
 from export.anvil import BYTE, FLOAT, INT, INT_ARRAY, LONG, SHORT, compressed, indices, region
 from export.delivery import other
-from export.text import read
-from validation.geometry import cells, check, decode
+from export.text import read, signs
+from validation.geometry import SIGN_LINES, cells, check, decode
 
 # The dimension type minecraft:overworld in the game's data has min_y -64 and height 384.
 BOTTOM = -64
@@ -85,9 +85,11 @@ def finished(blocks):
 
 
 def construction(paths, manifest):
-    """All blocks of the design files, and the water that the report leaves to the player."""
+    """All blocks of the design files with the water that the player pours, and the texts of the signs."""
     blocks = {}
+    texts = {}
     for name in dict.fromkeys(row["file"] for row in manifest["sections"]):
+        texts.update(signs(paths.designs / name))
         for body in read(paths.designs / name):
             blocks.update(decode(body)[0])
     blocks = finished(blocks)
@@ -98,7 +100,7 @@ def construction(paths, manifest):
             for p in cells(place):
                 check(p not in blocks, "Water in a block", p)
                 blocks[p] = "water"
-    return blocks
+    return blocks, texts
 
 
 def state(block):
@@ -128,7 +130,14 @@ def untouched(number):
     return section(ground(number))
 
 
-def chunk(version, x, z, blocks):
+def written(lines):
+    """The data of a sign with these lines in its middle. The wax keeps it from opening when a player clicks on it."""
+    above = [""] * ((SIGN_LINES - len(lines)) // 2)
+    messages = (above + list(lines) + [""] * SIGN_LINES)[:SIGN_LINES]
+    return {"front_text": {"messages": messages}, "is_waxed": (BYTE, 1)}
+
+
+def chunk(version, x, z, blocks, texts):
     sections = {}
     entities = []
     unfinished = [[] for _ in range(SECTIONS)]
@@ -142,8 +151,11 @@ def chunk(version, x, z, blocks):
         if UNFINISHED.search(name):
             # ProtoChunk.packOffsetCoordinates.
             unfinished[number].append((SHORT, v << 8 | h << 4 | u))
+        place = {"x": (INT, i), "y": (INT, j), "z": (INT, k)}
         if name in ENTITIES:
-            entities.append({"id": "minecraft:" + name, "x": (INT, i), "y": (INT, j), "z": (INT, k)})
+            entities.append({"id": "minecraft:" + name, **place})
+        elif (i, j, k) in texts:
+            entities.append({"id": "minecraft:sign", **place, **written(texts[i, j, k])})
     # The light and the height maps are missing here. The game computes them when it loads the chunk.
     return {
         "DataVersion": (INT, version),
@@ -164,13 +176,13 @@ def chunk(version, x, z, blocks):
     }
 
 
-def regions(version, blocks):
+def regions(version, blocks, texts):
     chunks = defaultdict(list)
     for p, block in blocks.items():
         chunks[p[0] // 16, p[2] // 16].append((p, block))
     files = defaultdict(dict)
     for (x, z), content in chunks.items():
-        files[x // 32, z // 32][x, z] = chunk(version, x, z, content)
+        files[x // 32, z // 32][x, z] = chunk(version, x, z, content, texts)
     for (x, z), content in files.items():
         yield f"r.{x}.{z}.mca", region(content)
 
@@ -263,11 +275,12 @@ def settings(title, game, spawn, yaw):
 def save(project, paths, manifest, game):
     """Put the world into a new archive beside the reports. A world that is being played stays as it is."""
     origin, spawn, yaw = place(project)
-    blocks = {
-        tuple(a + b for a, b in zip(p, origin)): block for p, block in construction(paths, manifest).items()
-    }
+    blocks, texts = (
+        {tuple(a + b for a, b in zip(p, origin)): value for p, value in values.items()}
+        for values in construction(paths, manifest)
+    )
     files = settings(re.sub(r"[-_]", " ", paths.name).title(), game, spawn, yaw)
-    for name, data in regions(game["world_version"], blocks):
+    for name, data in regions(game["world_version"], blocks, texts):
         files["dimensions/minecraft/overworld/region/" + name] = data
     target = paths.reports / f"{paths.name}.zip"
     paths.reports.mkdir(parents=True, exist_ok=True)

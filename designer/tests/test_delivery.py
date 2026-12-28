@@ -8,10 +8,10 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 
 from components.blocks import DIR, Part
-from core.build import generate
+from core.build import generate, validate
 from core.project import ROOT, Project, Workspace, load
 from export.delivery import SPAN, batches, encode
-from export.text import read
+from export.text import inscribe, read, signs
 from validation.geometry import Survey, decode
 
 
@@ -179,6 +179,64 @@ class DeliveryTest(TestCase):
         survey.consume("oak_planks at=0,0,0\npoppy at=0,1,0", "test")
         with self.assertRaisesRegex(ValueError, "soil"):
             survey.inspect()
+
+    def test_text_of_signs_travels_in_comments(self):
+        texts = {(1, 2, 3): ("櫻城學園", "Library: 1 F"), (0, 1, 0): ("Gate",)}
+        body = inscribe("stone at=1,0,1", texts)
+        self.assertEqual(body, "# sign 1,2,3: 櫻城學園 | Library: 1 F\n# sign 0,1,0: Gate\nstone at=1,0,1")
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "design.txt"
+            path.write_text("# build 1\n" + body, encoding="utf-8")
+            self.assertEqual(signs(path), texts)
+            self.assertEqual(read(path), ["stone at=1,0,1"])
+
+    def test_changed_text_of_a_sign_is_stale(self):
+        def parts():
+            hut = Part("hut")
+            hut.box(0, 0, 0, 0, 2, 0, "bricks")
+            hut.sign(0, 2, 1, "south", "Hut")
+            yield hut
+
+        with TemporaryDirectory() as tmp:
+            paths = Workspace("hut", Path(tmp))
+            project = Project(parts, 1, 2)
+            generate(project, paths)
+            validate(project, paths)
+            file = paths.designs / "01-hut.txt"
+            file.write_text(file.read_text().replace(": Hut", ": Cave"))
+            with self.assertRaisesRegex(ValueError, "Texts of the signs"):
+                validate(project, paths)
+
+    def test_signs_fit_and_hang_on_a_wall(self):
+        def survey(side, *lines):
+            hut = Part("hut")
+            hut.box(1, 0, 1, 1, 2, 1, "bricks")
+            hut.sign(1, 2, 2, side, *lines)
+            result = Survey(Project(list, 3, 3))
+            result.record(hut)
+            result.consume(encode(hut.blocks, []), "hut")
+            return result
+
+        survey("south", "櫻" * 10, "m" * 15, "3", "4").inspect()
+        for lines in (("櫻" * 11,), ("m" * 16,), ("",), (), tuple("12345")):
+            with self.assertRaisesRegex(ValueError, "text of a sign"):
+                survey("south", *lines)
+        with self.assertRaisesRegex(ValueError, "wall of a sign"):
+            survey("east", "Hut").inspect()
+        hut = Part("hut")
+        hut.put(1, 1, 1, "bricks")
+        with self.assertRaisesRegex(ValueError, "sign in a block"):
+            hut.sign(1, 1, 1, "south", "Hut")
+        hut.put(1, 1, 2, "cherry_wall_sign[facing=south]")
+        with self.assertRaisesRegex(ValueError, "signs without a text"):
+            Survey(Project(list, 3, 3)).record(hut)
+
+    def test_signs_are_in_nobodys_way(self):
+        survey = Survey(Project(list, 3, 3, entrance=(0, 0, 1)))
+        survey.consume("stone at=0..2,0,0..2\nstone at=1,1..2,0;1,1..2,2", "test")
+        survey.consume("cherry_wall_sign[facing=south] at=1,1..2,1", "test")
+        survey.targets.append(("test", "end", (2, 0, 1)))
+        survey.inspect()
 
     def test_bed_head(self):
         survey = Survey(self.project)

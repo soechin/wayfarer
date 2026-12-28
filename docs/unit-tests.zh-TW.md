@@ -4240,6 +4240,10 @@ HTTP 和 JSON-RPC 的部分，用真的本機連線測試。
 | `test_hole_survives_compression` | 座標壓縮成範圍再展開，門洞仍保留 |
 | `test_unsupported` | 拒絕施工段內未連到支撐的方塊 |
 | `test_plants_need_soil` | 拒絕種在木板上的花，接受種在苔蘚上的 |
+| `test_text_of_signs_travels_in_comments` | 牌子的文字寫在每段前面後能讀回來，方塊不受影響 |
+| `test_changed_text_of_a_sign_is_stale` | 施工檔裡牌子的文字和原始碼不同時會被拒絕 |
+| `test_signs_fit_and_hang_on_a_wall` | 拒絕後面沒有牆的、放在方塊裡的、沒有文字的、有空行或太寬的行，以及有五行的牌子 |
+| `test_signs_are_in_nobodys_way` | 穿過牌子的路算是走得通 |
 | `test_bed_head` | 跨段保留床的另一半 |
 | `test_opening` | 其他方塊不會占用預留門洞 |
 | `test_bad_directions_and_ranges` | 拒絕漏填方向、空氣、顛倒範圍與重複格位 |
@@ -4261,6 +4265,7 @@ HTTP 和 JSON-RPC 的部分，用真的本機連線測試。
 | `test_settings` | 存檔帶有名稱、版本、玩家起點，以及 128 層的平坦地面 |
 | `test_ground_continues_below_the_design` | 存檔裡設計的地板下方是草、泥土、石頭和基岩，上方是空氣 |
 | `test_states_of_furniture` | 床有床頭，樹葉沒有樹幹也不會枯掉，箱子連同位置都有列出 |
+| `test_sign_has_its_text_in_the_middle` | 存檔裡的牌子上了蠟，兩行字在兩個空行中間 |
 | `test_game_completes_shapes_and_water` | 存檔請遊戲補完柵欄、樓梯和水，其他的不用 |
 | `test_double_doors_open_from_the_middle` | 並排的兩扇門在四個方向都把鉸鏈放在外側，上下半都一樣 |
 | `test_numbers_do_not_cross_words` | 把 5 位元的方塊編號打包，沒有編號跨越 64 位元的字組 |

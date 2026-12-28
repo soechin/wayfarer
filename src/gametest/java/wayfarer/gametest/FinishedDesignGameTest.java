@@ -6,9 +6,13 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.entity.SignTextSlot;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import wayfarer.client.world.BlockSurroundings;
@@ -27,6 +31,9 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -36,13 +43,16 @@ import static wayfarer.gametest.GotoDriver.check;
 /**
  * The save that {@code designer.py world} writes: the game opens it, and the whole academy stands in it. Python knows nothing about the shapes
  * that blocks take beside each other, and what stands where it cannot stay only falls once something beside it changes, so the game is asked
- * about every block.
+ * about every block. It is also the game that knows how wide a line on a sign is.
  */
 public class FinishedDesignGameTest implements FabricClientGameTest {
 	private static final String PROJECT = "sakuragi-academy";
 	/** Where the README puts the northwest corner, so that the gate is at X=0, Z=0. */
 	private static final BlockPos CORNER = new BlockPos(-250, 64, -500);
 	private static final int WIDTH = 501;
+	/** The line that says what comes on a sign, as {@code export/text.py} writes it. */
+	private static final Pattern SIGN = Pattern.compile("^# sign (\\d+),(\\d+),(\\d+): (.+)$", Pattern.MULTILINE);
+	private static final String BAR = " | ";
 	/**
 	 * Measured on an Apple M6: a thousand chunks load in 2 seconds, at most 2000 ticks. Design choice: ten times as many, for a busy computer.
 	 * Cost: a world that never loads fails that late.
@@ -61,12 +71,17 @@ public class FinishedDesignGameTest implements FabricClientGameTest {
 		Path checkout = ctx.computeOnClient(mc -> mc.gameDirectory.toPath().toAbsolutePath().normalize()).getParent().getParent().getParent();
 		Path designer = checkout.resolve("designer");
 		Map<Pos, WantedBlock> blocks = new HashMap<>();
+		Map<Pos, String> signs = new HashMap<>();
 		try {
 			for (String command : List.of("generate", "world")) run(checkout, "python3", "-B", designer.resolve("designer.py").toString(), command, PROJECT);
 			replace(save.getSaveDirectory(), designer.resolve("reports").resolve(PROJECT).resolve(PROJECT + ".zip"));
 			try (Stream<Path> files = Files.list(designer.resolve("designs").resolve(PROJECT))) {
 				for (Path file : files.toList()) {
-					for (DesignPart part : DesignFile.read(Files.readString(file)).parts()) blocks.putAll(part.design().blocks());
+					String text = Files.readString(file);
+					for (DesignPart part : DesignFile.read(text).parts()) blocks.putAll(part.design().blocks());
+					for (Matcher sign = SIGN.matcher(text); sign.find();) {
+						signs.put(new Pos(Integer.parseInt(sign.group(1)), Integer.parseInt(sign.group(2)), Integer.parseInt(sign.group(3))), sign.group(4));
+					}
 				}
 			}
 		} catch (IOException | InterruptedException | Unreadable e) {
@@ -81,13 +96,19 @@ public class FinishedDesignGameTest implements FabricClientGameTest {
 			}), "where the player starts");
 			server.runOnServer(s -> chunks().forEach(chunk -> s.overworld().setChunkForced(chunk.x(), chunk.z(), true)));
 			server.waitFor(s -> chunks().allMatch(chunk -> completed(s.overworld().getChunk(chunk.x(), chunk.z()))), LOADING);
-			List<String> wrong = server.computeOnServer(s -> wrong(s.overworld(), blocks));
-			if (!wrong.isEmpty()) {
-				throw new AssertionError(wrong.size() + " blocks do not stand as designed:\n" + String.join("\n", wrong.subList(0, Math.min(TOLD, wrong.size()))));
-			}
+			none(server.computeOnServer(s -> wrong(s.overworld(), blocks)), "blocks do not stand as designed");
+			none(server.computeOnServer(s -> misread(s.overworld(), signs)), "signs do not say what they should");
+			int widest = new SignBlockEntity(CORNER, Blocks.CHERRY_WALL_SIGN.defaultBlockState()).getMaxTextLineWidth();
+			none(ctx.computeOnClient(mc -> signs.values().stream().flatMap(text -> Stream.of(text.split(Pattern.quote(BAR))))
+				.filter(line -> mc.font.width(line) > widest).toList()), "lines are too wide for a sign");
 			// The source of the fountain lies above its lantern, and the water falls past it.
 			server.waitFor(s -> !s.overworld().getFluidState(CORNER.offset(251, 5, 321)).isEmpty());
 		}
+	}
+
+	private static void none(List<String> wrong, String problem) {
+		if (wrong.isEmpty()) return;
+		throw new AssertionError(wrong.size() + " " + problem + ":\n" + String.join("\n", wrong.subList(0, Math.min(TOLD, wrong.size()))));
 	}
 
 	private static Stream<ChunkPos> chunks() {
@@ -111,6 +132,18 @@ public class FinishedDesignGameTest implements FabricClientGameTest {
 			else if (Block.updateFromNeighbourShapes(state, level, pos) != state) problem = "has the wrong shape, " + state;
 			else if (state.hasBlockEntity() && level.getChunkAt(pos).getBlockEntity(pos, LevelChunk.EntityCreationType.CHECK) == null) problem = "is not listed";
 			if (problem != null) wrong.add(wanted.id() + " at " + place + " " + problem);
+		});
+		return wrong;
+	}
+
+	/** @param signs what each sign should say, line by line */
+	private static List<String> misread(ServerLevel level, Map<Pos, String> signs) {
+		List<String> wrong = new ArrayList<>();
+		signs.forEach((place, wanted) -> {
+			String text = level.getBlockEntity(CORNER.offset(place.x(), place.y(), place.z())) instanceof SignBlockEntity sign
+				? sign.getText(SignTextSlot.FRONT).getMessages(false).stream().map(Component::getString).filter(line -> !line.isEmpty()).collect(Collectors.joining(BAR))
+				: null;
+			if (!wanted.equals(text)) wrong.add(place + " says " + text + " instead of " + wanted);
 		});
 		return wrong;
 	}

@@ -5,6 +5,9 @@ import re
 # DesignFolder.MAX_BYTES and DesignFile.HEADING in the Wayfarer reader.
 MAX_BYTES = 1 << 20
 HEADING = re.compile(r"#\s*build\s+(\d{1,8})\b(.*)")
+# A block has no text, so a comment tells what comes on a sign. A bar separates its lines.
+SIGN = re.compile(r"# sign (\d+),(\d+),(\d+): (.+)")
+BAR = " | "
 
 
 def read(path):
@@ -29,6 +32,17 @@ def read(path):
     if not all(groups):
         raise ValueError(f"Empty section in {path}")
     return ["\n".join(group) for group in groups]
+
+
+def signs(path):
+    """What the comments of a file write on its signs, by position."""
+    found = map(SIGN.fullmatch, path.read_text(encoding="utf-8").splitlines())
+    return {tuple(map(int, sign.groups()[:3])): tuple(sign[4].split(BAR)) for sign in found if sign}
+
+
+def inscribe(body, texts):
+    """The same section with the texts of its signs in front."""
+    return "".join(f"# sign {','.join(map(str, p))}: {BAR.join(lines)}\n" for p, lines in texts.items()) + body
 
 
 def render(description, bodies):

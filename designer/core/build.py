@@ -22,7 +22,10 @@ def inspect(project, folder, existing=None):
         name = f"{index:02}-{part.name}.txt"
         path = folder / name
         if existing is not None:
-            bodies = [encode(batch, opens) for batch, opens in batches(part, survey.world, project.batch)]
+            bodies = [
+                text.inscribe(encode(batch, opens), {p: part.signs[p] for p in batch if p in part.signs})
+                for batch, opens in batches(part, survey.world, project.batch)
+            ]
             description = project.descriptions.get(part.name, "")
             path.write_text(text.render(description, bodies), encoding="utf-8")
         first = len(rows) + 1
@@ -38,6 +41,7 @@ def inspect(project, folder, existing=None):
                 {"number": len(rows) + 1, "file": name, "build": n, "count": len(data), "bounds": bounds(occupied)}
             )
         check(not expected, name, "Incomplete geometry", len(expected))
+        check(text.signs(path) == part.signs, name, "Texts of the signs")
         components.append(
             {
                 "name": part.name,
