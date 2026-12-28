@@ -12,6 +12,7 @@ import wayfarer.client.world.Carried;
 import wayfarer.client.world.ItemFlight;
 import wayfarer.client.world.ItemsAround;
 import wayfarer.core.breaking.Drops;
+import wayfarer.core.control.WaitLimits;
 import wayfarer.core.items.Gain;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.observe.ItemList;
@@ -35,6 +36,12 @@ import java.util.stream.Stream;
 public final class Gathering {
 	/** Design choice: an item can roll away or be out of reach after all, but the player does not go after it for ever. Cost: it is left there then. */
 	private static final int MAX_TRIES = 3;
+	/**
+	 * How many ticks to wait at most until what has fallen into water floats. Derived: from the bottom of water one block deep it comes up in 69 ticks, with
+	 * 0.0005 more speed a tick, of which 0.98 stays (vanilla {@code ItemEntity.setFluidMovement} and {@code tick}). Design choice: 5 seconds, so that it can
+	 * fall in and sink before that. Cost: what comes up from deeper down is looked for where it is by then, and one under a ceiling is waited for in vain.
+	 */
+	private static final int COMES_UP = 5 * WaitLimits.SECOND;
 
 	private final LocalPlayer player;
 	private final Predicate<ItemEntity> which;
@@ -46,6 +53,8 @@ public final class Gathering {
 	private final Map<Integer, Integer> tries = new HashMap<>();
 	/** Those to which no way led since the last block was gone, by their numbers. */
 	private final Set<Integer> outOfReach = new HashSet<>();
+	/** Those that count as lying although they still move: they float, or did not come to rest in the time for that. */
+	private final Set<Integer> settled = new HashSet<>();
 	/** How many ticks something can still appear or begin to fall because of the last block. */
 	private int expecting;
 	private int waited;
@@ -123,11 +132,13 @@ public final class Gathering {
 			expecting--;
 			return true;
 		}
-		boolean coming = wanted().anyMatch(item -> !item.onGround() || ItemFlight.comesTo(player, item));
+		wanted().filter(item -> ItemFlight.of(item).floats(player.level())).forEach(this::settles);
+		boolean coming = wanted().anyMatch(item -> !lies(item) || ItemFlight.comesTo(player, item));
 		waited = coming ? waited + 1 : 0;
-		if (waited <= Drops.MAX_TICKS) return coming;
-		// What has not come by now does not.
+		if (waited <= (wanted().anyMatch(ItemEntity::isInWater) ? COMES_UP : Drops.MAX_TICKS)) return coming;
+		// What has not come by now does not, and what still moves does not come to rest.
 		wanted().filter(item -> ItemFlight.comesTo(player, item)).toList().forEach(this::giveUp);
+		wanted().forEach(this::settles);
 		return false;
 	}
 
@@ -138,7 +149,7 @@ public final class Gathering {
 
 	/** All items to go for that lie there, the nearest first. */
 	public Stream<ItemEntity> lyingThere() {
-		return wanted().filter(ItemEntity::onGround).sorted(Comparator.comparingDouble(player::distanceToSqr));
+		return wanted().filter(this::lies).sorted(Comparator.comparingDouble(player::distanceToSqr));
 	}
 
 	/** Takes note that the player goes for it now. */
@@ -149,6 +160,7 @@ public final class Gathering {
 	/** Takes note that something below it is gone, so that it falls in a moment, or else can be tried as often again. */
 	public void isFreer(ItemEntity item) {
 		tries.remove(item.getId());
+		settled.remove(item.getId());
 		expect();
 	}
 
@@ -165,6 +177,15 @@ public final class Gathering {
 	/** Whether there was no way to the item with this number when the player looked last. */
 	boolean isOutOfReach(int item) {
 		return outOfReach.contains(item);
+	}
+
+	private void settles(ItemEntity item) {
+		settled.add(item.getId());
+	}
+
+	/** Whether it has come to rest. What has fallen into water has not, not even at the bottom, because it comes up again. */
+	private boolean lies(ItemEntity item) {
+		return settled.contains(item.getId()) || ItemFlight.of(item).lies() && !item.isInWater();
 	}
 
 	private Stream<ItemEntity> wanted() {

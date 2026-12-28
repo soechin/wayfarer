@@ -99,6 +99,11 @@ public record ItemFlight(Vec3 at, Vec3 speed, boolean landed) {
 		return depth(level) > 0;
 	}
 
+	/** Whether it has come up to the surface of water or lava, around which it goes up and down from then on. What falls in is faster. */
+	public boolean floats(Level level) {
+		return inFluid(level) && depth(level) <= FLOATS && speed.y > -GRAVITY;
+	}
+
 	/** How far it is below the surface of water or lava; 0 or less when it is not in any. */
 	private double depth(Level level) {
 		BlockPos pos = BlockPos.containing(at);

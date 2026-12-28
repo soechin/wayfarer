@@ -51,7 +51,7 @@ import static wayfarer.gametest.GotoDriver.teleport;
 
 /**
  * {@code break_block} in a real world: it breaks a block with the best tool the player carries whatever the player does with
- * the mouse, stops when paused or when it must not go on, says when the server keeps the block, and leaves alone what it must
+ * the mouse, picks up what floats, stops when paused or when it must not go on, says when the server keeps the block, and leaves alone what it must
  * not break.
  */
 public class BreakBlockGameTest implements FabricClientGameTest {
@@ -84,6 +84,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 			refusesWhatItCannotReach(ctx, server, mcp);
 			breaksAnyKindOfBlock(ctx, server, mcp);
 			picksUpWhatDrops(ctx, server, mcp);
+			picksUpWhatFloats(ctx, server, mcp);
 			leavesWhatItCannotPickUp(ctx, server, mcp);
 			saysThatItBrokeWhenPausedAfterwards(ctx, server, mcp);
 			leavesAloneWhatIsBeyondTheBorder(ctx, server, mcp);
@@ -194,6 +195,23 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		for (int i = 0; i <= 6; i++) placeAsGenerated(ctx, server, base.above().south(i), "scaffolding[distance=" + i + ",bottom=" + (i > 0) + "]");
 		checkBroke("scaffolding", base, breakBlock(ctx, mcp, base), "with an arm six blocks long", "scaffolding n=8");
 		server.runCommand("kill @e[type=item]");
+	}
+
+	/** Water in the floor, and the block on it between four others, so that what drops can only fall in. The player gets at it from a corner. */
+	private static void picksUpWhatFloats(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		BlockPos lid = new BlockPos(0, FEET, 3);
+		BlockPos water = lid.below();
+		place(ctx, server, water.below(), "stone");
+		placeAsGenerated(ctx, server, water, "water");
+		for (BlockPos wall : List.of(lid.north(), lid.south(), lid.east(), lid.west())) place(ctx, server, wall, "stone");
+		place(ctx, server, lid, "dirt");
+		// So near that they see the block over the one in front of it.
+		teleport(ctx, server, 0, FEET, 1);
+		checkBroke("dirt", lid, breakBlock(ctx, mcp, lid), "on water", "dirt");
+		place(ctx, server, water, "stone");
+		place(ctx, server, water.below(), "air");
+		clear(ctx, server);
+		teleport(ctx, server, 0, FEET, 0);
 	}
 
 	private static void leavesWhatItCannotPickUp(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
@@ -337,22 +355,24 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		clear(ctx, server);
 	}
 
-	/** Neither of them flows up. The lava is in the floor, where the drop falls into it. */
+	/** Neither of them flows up. */
 	private static void breaksWhatIsAboveWaterOrLava(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		// So wide, and the player so far from it, that whatever drops falls in, and nobody catches it.
-		List<BlockPos> pool = BlockPos.betweenClosedStream(FLOOR.offset(-1, -1, -1), FLOOR.offset(1, -1, 1)).map(BlockPos::immutable).toList();
-		for (BlockPos pos : pool) place(ctx, server, pos.below(), "stone");
+		// So wide that whatever drops falls in, and one block below the floor, so that the player gets at nothing that floats there.
+		BlockPos lid = FLOOR.below();
+		List<BlockPos> hole = BlockPos.betweenClosedStream(lid.offset(-1, 0, -1), lid.offset(1, 0, 1)).map(BlockPos::immutable).toList();
+		server.runCommand("fill -2 " + (Y - 2) + " 0 2 " + (Y - 1) + " 4 stone");
 		GotoDriver.teleport(ctx, server, 0, FEET, -1);
+		for (BlockPos pos : hole) place(ctx, server, pos, "air");
 		for (String fluid : List.of("water", "lava")) {
-			for (BlockPos pos : pool) placeAsGenerated(ctx, server, pos, fluid);
-			place(ctx, server, FLOOR, "dirt");
+			for (BlockPos pos : hole) placeAsGenerated(ctx, server, pos.below(), fluid);
+			place(ctx, server, lid, "dirt");
 			String why = fluid.equals("lava") ? "it has burnt in lava or fire" : "there is no safe way there and back";
-			checkLeft("dirt", FLOOR, breakBlock(ctx, mcp, FLOOR).replaceFirst(" pos=\\S+ why", " why"), "above " + fluid, "dirt why=\"" + why + "\"");
+			checkLeft("dirt", lid, breakBlock(ctx, mcp, lid).replaceFirst(" pos=\\S+ why", " why"), "above " + fluid, "dirt why=\"" + why + "\"");
 			ctx.waitTicks(SETTLE_TICKS);
-			expectOnServer(server, FLOOR, "air", "above " + fluid);
+			expectOnServer(server, lid, "air", "above " + fluid);
 		}
-		for (BlockPos pos : pool) place(ctx, server, pos, "stone");
-		for (BlockPos pos : pool) place(ctx, server, pos.below(), "air");
+		server.runCommand("fill -2 " + (Y - 2) + " 0 2 " + (Y - 1) + " 4 air");
+		for (BlockPos pos : hole) place(ctx, server, pos, "stone");
 		GotoDriver.teleport(ctx, server, 0, FEET, 0);
 	}
 

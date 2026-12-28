@@ -209,7 +209,7 @@ public final class PickingUp implements Action {
 
 	private String why(Drops.Item lying) {
 		boolean fits = !(player.level().getEntity(lying.entity()) instanceof ItemEntity item) || Carried.tooMuch(player, Stream.of(item.getItem().copy())) == null;
-		return PickUp.why(fits, lying.lies() && !gathering.isOutOfReach(lying.entity()), ticks <= PickUp.LAST_START);
+		return PickUp.why(fits, !gathering.isOutOfReach(lying.entity()), ticks <= PickUp.LAST_START);
 	}
 
 	private ToolResult told(Function<Drops.Item, String> why) {

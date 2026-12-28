@@ -177,14 +177,14 @@ drops
 | `why` | When |
 |---|---|
 | `there is no room for it in the inventory` | Neither an empty slot nor a stack that takes all of it |
-| `there is no safe way there and back` | The player only walks, by the same rules as [goto](goto.md): they dig nothing, place nothing and go through no door for it. A place from which they would not get back they leave alone, such as a hole two blocks deep. The same goes for what floats in water |
+| `there is no safe way there and back` | The player only walks, by the same rules as [goto](goto.md): they dig nothing, place nothing and go through no door for it. A place from which they would not get back they leave alone, such as a hole two blocks deep. What floats in water they get only from the shore, because they do not swim for it |
 | `the time for one call was over` | After 15 seconds they go for nothing more |
 | `you did not get to it` | They went there up to 3 times in vain, or it did not come to them although they stood beside it |
 | `it has burnt in lava or fire` | This much of it is lost, so there is no `pos`. What still lies there has a line of its own |
 
 How it goes:
 
-1. It waits until everything lies on the ground, usually 10 to 20 ticks (measured), and at most 2 seconds.
+1. It waits until everything lies still on the ground, usually 10 to 20 ticks (measured), and at most 2 seconds. What falls into water sinks first and then comes up again, which takes 69 ticks from one block deep (calculated); it waits at most 5 seconds for that.
 2. The player goes for the nearest item, then for the next. What comes to them where they stand needs no step. When an item lies in a gap that is too low for them, they sneak as close to it as they get without leaving the block where they stand.
 3. They go back to where they stood when the block was gone. After `attack` they stay where they picked up the last one, because the fight has taken them elsewhere anyway.
 

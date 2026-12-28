@@ -27,7 +27,7 @@ public final class Drops {
 	public static final int NOTHING_TICKS = 3;
 	/**
 	 * Measured: most items lie still after 10 to 20 ticks, those of bamboo 12 blocks high after 40. Design choice: no longer than
-	 * that. Cost: an item that still falls or floats then is listed where it is at that moment.
+	 * that. Cost: an item that still falls or floats then is listed where it is at that moment, or counts as lying there for who picks it up.
 	 * Derived: a player who has lost the floor lands before that. They fall less than 4 blocks, which takes 11 ticks with 0.08 more
 	 * speed a tick, and 32 with the 0.01 of Slow Falling, when 0.98 of the speed stays (vanilla {@code LivingEntity.travelInAir} and
 	 * {@code getEffectiveGravity}). Only one who floats, as with Levitation, does not.
