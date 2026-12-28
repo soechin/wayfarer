@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Test;
 import wayfarer.core.nav.Pos;
 
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -33,9 +35,14 @@ class StretchTest {
 	}
 
 	@Test
-	void aTowerAndADeepWallArePartedToo() {
-		assertEquals(2 * Stretch.FAR + 1, Stretch.around(FIRST, place -> place.x() == FIRST.x() && place.z() == FIRST.z()).size());
+	void aDeepWallIsPartedToo() {
 		assertEquals(2 * Stretch.FAR + 1, Stretch.around(FIRST, place -> place.x() == FIRST.x() && place.y() == FIRST.y()).size());
+	}
+
+	@Test
+	void aHighPierIsOneStretchFromTheGroundToItsTop() {
+		Set<Pos> pier = IntStream.range(-5, 90).mapToObj(FIRST::up).collect(Collectors.toSet());
+		assertEquals(pier, Stretch.around(FIRST, pier::contains));
 	}
 
 	@Test

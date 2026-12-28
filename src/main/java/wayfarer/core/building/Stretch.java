@@ -10,14 +10,14 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 /**
- * The part of a building on which a player works before they go on to the next one: what hangs together with a block, up to some distance from it, such as
- * a tree of an avenue or a piece of a long wall.
+ * The part of a building on which a player works before they go on to the next one: what hangs together with a block, up to some distance from it and from
+ * the ground to the top, such as a tree of an avenue, a piece of a long wall or a pier.
  */
 public final class Stretch {
 	/**
-	 * Design choice: how far it goes from the block with which it begins, in blocks along each axis. An ordinary house is one stretch like that. Estimated,
+	 * Design choice: how far it goes from the block with which it begins, in blocks to each side. An ordinary house is one stretch like that. Estimated,
 	 * not measured: to walk that far takes about as long as a small pillar that has to be placed and taken away once more. Cost: within it, the player still
-	 * goes to and fro.
+	 * goes to and fro. Upward there is no end to it: whoever came down from a pier halfway would need the same pillar once more for the rest.
 	 */
 	static final int FAR = 16;
 
@@ -48,6 +48,6 @@ public final class Stretch {
 	}
 
 	private static boolean isNear(Pos first, Pos next) {
-		return Math.abs(next.x() - first.x()) <= FAR && Math.abs(next.y() - first.y()) <= FAR && Math.abs(next.z() - first.z()) <= FAR;
+		return Math.abs(next.x() - first.x()) <= FAR && Math.abs(next.z() - first.z()) <= FAR;
 	}
 }

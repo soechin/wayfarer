@@ -1487,7 +1487,8 @@ Which part of a building is finished before the next one.
 | `whatHangsTogetherIsOneStretchAlsoOverACorner` | Blocks that touch at a side, an edge or a corner belong together |
 | `whatStandsApartIsNot` | What has a gap in between does not |
 | `aLongWallIsPartedOnEachSide` | A long wall belongs to it only up to 16 blocks to each side |
-| `aTowerAndADeepWallArePartedToo` | The same upward, downward and along the other axis |
+| `aDeepWallIsPartedToo` | The same along the other axis |
+| `aHighPierIsOneStretchFromTheGroundToItsTop` | A pier belongs to it as a whole, however high it is |
 | `itBeginsWithTheFirstBlockWhateverThatIs` | The first block belongs to it, also when nothing else does |
 
 ### VicinityTest

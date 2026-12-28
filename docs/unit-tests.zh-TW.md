@@ -1487,7 +1487,8 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `whatHangsTogetherIsOneStretchAlsoOverACorner` | 面、邊或角相碰的方塊算同一處 |
 | `whatStandsApartIsNot` | 中間有空隙的不算 |
 | `aLongWallIsPartedOnEachSide` | 長牆往兩邊各只算到 16 格 |
-| `aTowerAndADeepWallArePartedToo` | 往上、往下和另一個方向也一樣 |
+| `aDeepWallIsPartedToo` | 另一個方向也一樣 |
+| `aHighPierIsOneStretchFromTheGroundToItsTop` | 橋墩不管多高，整座都算在內 |
 | `itBeginsWithTheFirstBlockWhateverThatIs` | 第一塊一定算在內，就算旁邊什麼都沒有 |
 
 ### VicinityTest

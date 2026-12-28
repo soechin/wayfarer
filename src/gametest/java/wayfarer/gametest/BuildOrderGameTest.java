@@ -62,6 +62,7 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 			gabledRoof(ctx, server, mcp);
 			goesUpForTheRoofOnce(ctx, server, mcp);
 			finishesOneLampPostFirst(ctx, server, mcp);
+			finishesOnePierFirst(ctx, server, mcp);
 			ladderToTheUpperFloor(ctx, server, mcp);
 			ladderThroughClosedRooms(ctx, server, mcp);
 			staysOutsideOfARoomThatLacksSomething(ctx, server, mcp);
@@ -136,6 +137,23 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 		checkFinished(10, mcp.await(ctx, "build", building), "two lamp posts");
 		checkThere(server, "two lamp posts", posts);
 		digAsUsual(ctx, server);
+	}
+
+	/** Whoever came down from the one halfway would need the same pillar once more for the rest of it. In creative mode, so that the blocks do for it. */
+	private static void finishesOnePierFirst(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, 0);
+		gameMode(ctx, server, GameType.CREATIVE);
+		BuildCommandsGameTest.allowCommands(ctx, server, false);
+		String piers = "stone_bricks at=-8,251..269,0;8,251..269,0";
+		var building = mcp.send("build", blocks(piers));
+		while (!building.isDone()) {
+			ctx.waitTick();
+			boolean both = ctx.computeOnClient(mc -> Stream.of(-8, 8).allMatch(x -> !mc.level.isEmptyBlock(new BlockPos(x, FEET, 0)) && mc.level.isEmptyBlock(new BlockPos(x, 269, 0))));
+			if (both) throw new AssertionError("two piers: the second one has begun before the first one was finished");
+		}
+		checkFinished(38, mcp.await(ctx, "build", building), "two piers");
+		checkThere(server, "two piers", piers);
+		gameMode(ctx, server, GameType.SURVIVAL);
 	}
 
 	/**
