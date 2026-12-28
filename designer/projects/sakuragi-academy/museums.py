@@ -146,7 +146,7 @@ def languages(r):
         r.item(u, 0, "hay_block" if u % 3 else "cake", 2)
     for u, v in ((17, 6), (21, 7)):
         r.item(u, v, "birch_planks")
-        r.item(u, v, "poppy" if u == 17 else "lantern", 2)
+        r.item(u, v, "red_candle" if u == 17 else "lantern", 2)
         r.seat(u - 1, v, "west")
         r.seat(u + 1, v, "east")
     for u, v in ((25, 3), (27, 3), (25, 5), (27, 5)):

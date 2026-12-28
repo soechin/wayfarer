@@ -4223,6 +4223,7 @@ Run `python3 -B -m unittest discover -s designer/tests -t designer` from the che
 | `test_translation` | Translates every block and opening to a new origin, including manual water locations, and compares single and bulk exports |
 | `test_hole_survives_compression` | Preserves a door opening when packing and unpacking ranges |
 | `test_unsupported` | Rejects disconnected blocks in a section |
+| `test_plants_need_soil` | Rejects a flower on planks and accepts one on moss |
 | `test_bed_head` | Reserves the second half of a bed across sections |
 | `test_opening` | Protects reserved door openings from other blocks |
 | `test_bad_directions_and_ranges` | Rejects missing directions, air, inverted ranges and repeated cells |

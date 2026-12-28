@@ -9,7 +9,7 @@ from unittest import TestCase
 
 from components.blocks import DIR, Part
 from core.build import generate
-from core.project import ROOT, Workspace, load
+from core.project import ROOT, Project, Workspace, load
 from export.delivery import SPAN, batches, encode
 from export.text import read
 from validation.geometry import Survey, decode
@@ -169,6 +169,16 @@ class DeliveryTest(TestCase):
     def test_unsupported(self):
         with self.assertRaisesRegex(ValueError, "unsupported section"):
             Survey(self.project).consume("stone at=0,0,0;1,1,0", "test")
+
+    def test_plants_need_soil(self):
+        for ground, plant in (("moss_block", "poppy"), ("oak_planks", "red_candle")):
+            survey = Survey(Project(list, 1, 1))
+            survey.consume(f"{ground} at=0,0,0\n{plant} at=0,1,0", "test")
+            survey.inspect()
+        survey = Survey(Project(list, 1, 1))
+        survey.consume("oak_planks at=0,0,0\npoppy at=0,1,0", "test")
+        with self.assertRaisesRegex(ValueError, "soil"):
+            survey.inspect()
 
     def test_bed_head(self):
         survey = Survey(self.project)

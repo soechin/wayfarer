@@ -7,6 +7,25 @@ from itertools import product
 from components.blocks import DIR, HEADROOM, MAX_BATCH, MAX_PIER, MAX_PLACES
 from export.delivery import adjacent, other
 
+# The block tag minecraft:supports_vegetation in the game's data. Elsewhere a plant drops.
+SOIL = {
+    "coarse_dirt",
+    "dirt",
+    "farmland",
+    "grass_block",
+    "moss_block",
+    "mud",
+    "muddy_mangrove_roots",
+    "mycelium",
+    "pale_moss_block",
+    "podzol",
+    "rooted_dirt",
+}
+PLANTS = re.compile(
+    r"allium|azalea|azure_bluet|blue_orchid|cornflower|dandelion|fern|flowering_azalea|lily_of_the_valley|oxeye_daisy|"
+    r"poppy|short_grass|\w+_(sapling|tulip)"
+)
+
 
 def check(ok, *detail):
     if not ok:
@@ -133,6 +152,8 @@ class Survey:
                 isolated.add((x, y, z))
             if b in {"lantern", "stone_pressure_plate"} or b.endswith(("_carpet", "brewing_stand")) or "_bed[" in b:
                 check((x, y - 1, z) in w, "support", b, x, y, z)
+            if PLANTS.fullmatch(b):
+                check(w.get((x, y - 1, z)) in SOIL or y == 0, "soil", b, x, y, z)
         while isolated:
             x, y, z = isolated.pop()
             height = 1

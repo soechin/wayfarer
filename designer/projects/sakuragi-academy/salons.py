@@ -98,7 +98,7 @@ def ballroom(r):
     r.item(56, 1, "pink_wool", 2)
     for u, v in ((48, 6), (54, 7)):
         r.item(u, v, "cherry_planks")
-        r.item(u, v, "poppy" if u == 48 else "red_candle", 2)
+        r.item(u, v, "purple_candle" if u == 48 else "red_candle", 2)
         r.item(u - 1, v, facing("cherry_stairs", "west"))
         r.item(u + 1, v, facing("cherry_stairs", "east"))
         r.item(u, v - 1, facing("cherry_stairs", r.back))

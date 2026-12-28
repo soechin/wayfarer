@@ -4223,6 +4223,7 @@ HTTP 和 JSON-RPC 的部分，用真的本機連線測試。
 | `test_translation` | 平移全部方塊、門洞與注水位置，比較單段和整批匯出 |
 | `test_hole_survives_compression` | 座標壓縮成範圍再展開，門洞仍保留 |
 | `test_unsupported` | 拒絕施工段內未連到支撐的方塊 |
+| `test_plants_need_soil` | 拒絕種在木板上的花，接受種在苔蘚上的 |
 | `test_bed_head` | 跨段保留床的另一半 |
 | `test_opening` | 其他方塊不會占用預留門洞 |
 | `test_bad_directions_and_ranges` | 拒絕漏填方向、空氣、顛倒範圍與重複格位 |
