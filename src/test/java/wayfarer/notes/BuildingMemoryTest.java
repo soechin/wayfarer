@@ -217,6 +217,17 @@ class BuildingMemoryTest {
 	}
 
 	@Test
+	void whetherOneWillBeRememberedIsKnownBefore() {
+		String here = "minecraft:overworld";
+		Blueprint house = Blueprint.read(HOUSE).design(), elsewhere = Blueprint.read("stone at=99,64,0").design();
+		assertTrue(memory.takes(here, house));
+		memory.ended(unfinished(HOUSE), REPLY);
+		assertTrue(memory.takes(here, house));
+		assertFalse(memory.takes(here, elsewhere), "another one is remembered");
+		assertFalse(new BuildingMemory(null).takes(here, house), "nobody knows which server this is");
+	}
+
+	@Test
 	void eachWorldOnAServerHasABuildingOfItsOwn() throws Exception {
 		BuildingMemory friend = new BuildingMemory(WorldFolder.ofServer(world, "lan-1"));
 		friend.ended(unfinished(HOUSE), REPLY);

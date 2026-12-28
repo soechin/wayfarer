@@ -1575,6 +1575,7 @@ What the reply of `build` says.
 | `whatWaitsForAnotherBlockIsNoReasonOfItsOwn` | The reason of another block decides the next step; without one it is to get what is missing |
 | `whatIsMissingAndHelperBlocksAreTold` | Each has a section of its own, and what they carry enough of is not missing |
 | `helperBlocksThatThereWasNoTimeForTakeAnotherCall` | With no block missing, `stopped=time_up` and the next step say so; not when nobody gets at them |
+| `whoeverIsStillUpThereWhenTheTimeIsUpIsToldHowToGoOnAndHowToComeDown` | Both next steps are in the hint, also when not a single block was placed |
 | `doorsThatAreStillOpenAreNamed` | `left_open=` in the reply, and the same in both errors, say where doors are that could not be closed again |
 | `withoutBlocksItIsAnErrorWithWhatIsMissing` | When they carry none of the blocks, the error says how many of each kind to get |
 | `withoutASingleBlockItIsAnErrorWithWhatKeptTheFirst` | Otherwise the error names the first reason, its next step, and helper blocks that are still there |
@@ -3487,6 +3488,7 @@ The unfinished building of a world and its file, in a real folder.
 | `whenItCannotBeWrittenTheReplySaysSo` | The reply stays a success with `remembered=false`, and the one before can be read |
 | `whenItCannotBeReadTheAnswerSaysSo` | Going on and forgetting give the error, which does not tell where the folder is on this computer |
 | `onAnUnknownServerNothingIsRemembered` | The reply says why |
+| `whetherOneWillBeRememberedIsKnownBefore` | Not when another one is remembered, or on an unknown server |
 | `eachWorldOnAServerHasABuildingOfItsOwn` | The file is next to the notes of that world |
 | `ofSeveralAtTheSameTimeOneIsRemembered` | Of 20 calls at once in different places, one is remembered and the others hear that they are not |
 

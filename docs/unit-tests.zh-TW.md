@@ -1575,6 +1575,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `whatWaitsForAnotherBlockIsNoReasonOfItsOwn` | 下一步看其他方塊的原因；都沒有時，就是去拿缺的方塊 |
 | `whatIsMissingAndHelperBlocksAreTold` | 各有自己的一段；帶得夠的不算缺少 |
 | `helperBlocksThatThereWasNoTimeForTakeAnotherCall` | 方塊都不缺時，用 `stopped=time_up` 和下一步說明；搆不到的就不說 |
+| `whoeverIsStillUpThereWhenTheTimeIsUpIsToldHowToGoOnAndHowToComeDown` | 提示裡兩種下一步都有，一個方塊都沒放時也一樣 |
 | `doorsThatAreStillOpenAreNamed` | 關不回去的門在哪裡，回傳用 `left_open=` 寫，兩種錯誤裡也會寫 |
 | `withoutBlocksItIsAnErrorWithWhatIsMissing` | 一塊能放的都沒帶時，錯誤會寫出每種還要拿幾個 |
 | `withoutASingleBlockItIsAnErrorWithWhatKeptTheFirst` | 否則錯誤會寫出第一個原因、下一步，以及還留著的墊腳方塊 |
@@ -3487,6 +3488,7 @@ AI 什麼時候會知道有筆記。
 | `whenItCannotBeWrittenTheReplySaysSo` | 回傳內容還是成功，但有 `remembered=false`；之前的還讀得到 |
 | `whenItCannotBeReadTheAnswerSaysSo` | 繼續和忘記都回傳錯誤，而且不會透露資料夾在這台電腦的哪裡 |
 | `onAnUnknownServerNothingIsRemembered` | 回傳內容會說原因 |
+| `whetherOneWillBeRememberedIsKnownBefore` | 記著另一個建築時，或在不明的伺服器上，就不會記住 |
 | `eachWorldOnAServerHasABuildingOfItsOwn` | 檔案就在那個世界的筆記旁邊 |
 | `ofSeveralAtTheSameTimeOneIsRemembered` | 同時呼叫 20 次、位置都不同時，只記住一個，其他的會說沒有記住 |
 

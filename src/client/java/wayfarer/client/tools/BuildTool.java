@@ -77,8 +77,10 @@ public final class BuildTool {
 				+ "built= is how many blocks it has placed, left= how many are still to be placed, left out when none are. already_there= is how many "
 				+ "there were when none was left to place. stopped= says why it ended before it had tried all of them, and hint= what to do about those "
 				+ "that are left. The lines under left say where those are, and why= what keeps a block out. Those under missing say how many more of each "
-				+ "kind you need. helper_blocks are blocks to stand on that are still there: while the building is remembered, the next call of build tries "
-				+ "to take them away, otherwise remove them with break_block. left_open= is where a door is that it could not close again. closed_in=true means that no way on foot leads away from the building.",
+				+ "kind you need. helper_blocks are blocks to stand on that are still there. When the time is up with more to place, "
+				+ "you stay where you are, also high up, and the next call of build goes on from there; to come down instead, call tear_down with these "
+				+ "lines as blocks. left_open= is where a door is that it could not close again. closed_in=true means that no way on foot leads away from "
+				+ "the building.",
 			ToolRegistry.Hints.PLACE, Args.schema(props, "blocks", "only_count", "forget"), (args, cancelled) -> call(building, args, cancelled));
 	}
 
@@ -100,7 +102,7 @@ public final class BuildTool {
 		if (forget) return here.memory().forget();
 		Remembered remembered = here.memory().recall();
 		if (remembered.refusal() != null) return remembered.refusal();
-		return build(building, remembered.building().design(), remembered.building(), remembered.building().helpers(), onlyCount, here.memory(), cancelled).reply();
+		return build(building, remembered.building().design(), remembered.building(), remembered.building().helpers(), onlyCount, here, cancelled).reply();
 	}
 
 	/** Builds a design that is not the one that is remembered, for a call that is {@link BuildingSite#alone}. */
@@ -110,7 +112,7 @@ public final class BuildTool {
 		Unfinished other = here.memory().recall().building();
 		if (other != null) here.memory().recounted(ClientThread.call(() -> building.recount(other)));
 		Map<Pos, String> helpers = other == null ? Map.of() : other.helpersFor(here.dimension(), design);
-		return build(building, design, null, helpers, onlyCount, here.memory(), cancelled);
+		return build(building, design, null, helpers, onlyCount, here, cancelled);
 	}
 
 	/** The disk is read and written on the thread of the call, before and after what the client thread does. */
@@ -124,17 +126,18 @@ public final class BuildTool {
 	 * @param before  the building to go on with, or null for a new one
 	 * @param helpers the helper blocks that an earlier call has left there, each with its id
 	 */
-	private static Ended build(Building building, Blueprint design, Unfinished before, Map<Pos, String> helpers, boolean onlyCount, BuildingMemory memory,
+	private static Ended build(Building building, Blueprint design, Unfinished before, Map<Pos, String> helpers, boolean onlyCount, Here here,
 			CompletionStage<Void> cancelled) throws Exception {
+		boolean goesOn = here.memory().takes(here.dimension(), design);
 		AtomicReference<Unfinished> now = new AtomicReference<>();
 		ToolResult reply;
 		try {
 			reply = onlyCount ? ClientThread.call(() -> building.count(design, before, helpers, now::set))
-				: ActionCall.runOnceDown("building", cancelled, stop -> building.start(design, before, helpers, now::set, stop));
+				: ActionCall.runOnceDown("building", cancelled, stop -> building.start(design, before, helpers, goesOn, now::set, stop));
 		} catch (TimeoutException e) {
 			// The game stands still, but what it has said before that can be remembered.
 			reply = ToolResult.error(ErrorCode.TIMEOUT, e.getMessage());
 		}
-		return now.get() == null ? new Ended(reply, false) : new Ended(memory.ended(now.get(), reply), now.get().isFinished());
+		return now.get() == null ? new Ended(reply, false) : new Ended(here.memory().ended(now.get(), reply), now.get().isFinished());
 	}
 }

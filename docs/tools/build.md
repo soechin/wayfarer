@@ -82,7 +82,7 @@ missing
 
 - `left` has a line for each kind and reason. `why` is what keeps the block out; without it, it was not its turn yet, or there are too few of it. After `time_up`, only those reasons are told that do not go away with the rest of the building, such as sand over a place that stays empty. A long `at` is cut, with `cut=true`.
 - `missing` tells how many more of each kind the player needs.
-- `helper_blocks` are blocks to stand on that are still there, because it could not take them away any more. While the building is remembered, the next call tries again. When there was no time for them, that holds for a building without a missing block, too: the reply has `stopped=time_up` without `left=`, and the next step is to call again. Those that the player does not get at are left for [break_block](break_block.md) then.
+- `helper_blocks` are blocks to stand on that are still there. After `time_up` with `left=`, that is where the player stays: the next call goes straight on up there. To come down before that, such as for the night, the AI calls [tear_down](tear_down.md) with these lines as `blocks`, and the player comes down over the pillar. When only the time to take them away was too short, the reply has `stopped=time_up` without `left=`, and the next call takes them away. Those that the player does not get at are left for [break_block](break_block.md) in the end.
 - `building remembered=false why="..."` comes when the building is not finished and [not remembered](#the-unfinished-building) either.
 - `forgotten_build at=0..19,64..74,0..14 dim=minecraft:overworld left=oak_planks:770,glass:44` comes when this design has taken the place of another one: where that was, and what was left of it.
 - When not a single block was placed although some were to be, the reply is an error with the reason.
@@ -175,7 +175,7 @@ At the building the player walks further down at once than a jump goes up only t
 - They are of what `make_path` places ([the same list](make_path.md#what-it-places)), and of these, what the player can take away the soonest.
 - What the building still takes is never used for them, because not every one comes back: without a pickaxe cobblestone drops nothing, and what drops can fall to where nobody picks it up. So the player needs some more than the design takes. As many as the building is high, and 3 more, are enough for all of this. With fewer they get onto the building over a lower pillar, or up over what is built, and otherwise the reason says that they are too few.
 - It places none in or beside water and lava, because it could not take them away again.
-- It takes them away as soon as they are no longer needed, and all of them before the call ends. Before it leaves a place without a block, it waits a second for those that it has just taken away to come back to the player. Before the player comes down from the building, they take away those up there. Those that lead to a place go when the place has something else to hold on to. One that is just what the design wants in its place stays there. When everything else is done, the player need not get back up any more: for the last ones they also jump down where the fall does not hurt and they can walk away from there.
+- It takes them away as soon as they are no longer needed, and all of them before the call ends, unless [the time is up](#when-it-stops) with more to place: then the player stays up there with the pillar, because the next call would need the same one again. It stands until the building is finished or the player comes down for another reason, such as for more blocks. Before it leaves a place without a block, it waits a second for those that it has just taken away to come back to the player. Before the player comes down from the building, they take away those up there. Those that lead to a place go when the place has something else to hold on to. One that is just what the design wants in its place stays there. When everything else is done, the player need not get back up any more: for the last ones they also jump down where the fall does not hurt and they can walk away from there.
 
 ### With commands
 
@@ -196,7 +196,7 @@ Measured in a singleplayer world: 44,865 blocks in 45 parts of a school, with on
 
 | `stopped` | When |
 |---|---|
-| `time_up` | After 2 minutes, or sooner when the way back to a high pillar and down from it takes longer, it begins with no further block, but still takes the helper blocks away. It answers after 140 seconds at the latest |
+| `time_up` | After 2 minutes it begins with no further block. When there is more to place, the player stays where they are, also high up, and the helper blocks stay for the next call. When all is placed, it still takes them away, and answers after 140 seconds at the latest. Where the building [is not remembered](#the-unfinished-building), so that no later call knows of them, it also takes them away with more to place, and stops soon enough for that |
 | `no_blocks` | The player carries none of the blocks that are still to be placed |
 | `stuck` | Three things in a row went wrong in the same place, such as blocks that the server takes away again; `why` says what |
 
@@ -247,7 +247,7 @@ How long it takes, measured with a player who digs away helper blocks at once:
 - It does not pick up helper blocks that fall to a side when it takes them away. Those that come close to the player are picked up as always.
 - When time runs out, or something ends the call, one part of the building can stand up to its top while blocks are still missing far below it, or another part is not begun.
 - When something ends the call at once, helper blocks stay. They are remembered with the unfinished building, and the next call that goes on with it, or with a changed design in the same place, takes them away. A pillar over which the player gets down from where they are goes last, under their feet. When the building is no longer remembered, [tear_down](tear_down.md) or [break_block](break_block.md) does.
-- `closed_in` goes by how far the player can walk with `goto`, up to 2,000 places. So on top of a tower it is `true` for a player whom the fall would hurt, and left out in creative mode. On an island hardly larger than the building it is `true` in the open, too. A player who swims is never closed in.
+- `closed_in` goes by how far the player can walk with `goto`, up to 2,000 places. So on top of a tower it is `true` for a player whom the fall would hurt, and left out in creative mode, or while a pillar is there over which they get down. On an island hardly larger than the building it is `true` in the open, too. A player who swims is never closed in.
 - Which block closes a way goes by the whole building, however large it is, and by up to 5 blocks around it. Where the only way around leads farther away, such as along a cliff, there is none for `build`: it places the block that closes the near one later than others.
 - What somebody takes away while it is out of sight is noticed only when the player is near it again and calls it with the same design.
 - It does not watch out for mobs. Blocks that would become a golem are left out, but not those that would become a wither.
@@ -313,7 +313,9 @@ On the same floor.
 - Pressing B while the player is on a rock 5 high, onto which they have got over a pillar: the next call finishes the floor on it, brings them down over the pillar unhurt, and no helper block is left.
 - The same when there is a ledge meanwhile from which one jumps down, but not up again.
 - The same, but with `tear_down` for the pillar instead, called while the player stands beside it on the rock: they come down over it unhurt, and the building stays remembered.
+- Two floors of 19 by 19 on a rock 5 high, which take longer than one call: when the time is up, the player stays up there, the pillar stays, and the reply tells both next steps. `tear_down` with that line brings them down unhurt, and the next call finishes the floors and leaves no helper block.
 - The same by hand in creative mode on a rock 9 high, where no fall hurts: no block of the pillar is left up in the air.
+- By hand in creative mode, pressing B on the way up a pillar for two stairs beside the top of a post 19 high: the next call goes on up from there, and does not come down first.
 - By hand in creative mode, pressing B when a post 15 high is up, and the player is back on the floor by the next call, which has a door to place on top of the post: from the floor it takes away the lowest blocks of the pillar that was left, and the rest of them from the pillar for the door.
 - Other calls of `build` while one builds, also with `forget` or `only_count`: `ERR BUSY`, and the first one finishes.
 - A hut that covers a whole island: finished, with `closed_in=true` and how to get out.
@@ -402,7 +404,7 @@ On the same floor.
 
 ### Not checked in the game
 
-- `stopped=time_up`, and that helper blocks are gone then. `WorkProgressTest` checks when the time is up, also with helper blocks that are still to be taken away, and `BuildReportTest` the reply. Going on in another call is checked after a pause.
+- `stopped=time_up` while helper blocks are taken away. `WorkProgressTest` checks when the time is up then, and `BuildReportTest` the reply.
 - That the next blocks are marked on the screen. `MarksGameTest` checks the marks of the same kind for `make_path` and `place_block`.
 - A mob that attacks. Every action ends in the same way then; [README](README.md#tests-of-shared-rules) says where that is checked.
 - That the building is remembered after a restart, in another dimension, and when its file is damaged. `BuildingMemoryTest` and `UnfinishedTest` check that.

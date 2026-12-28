@@ -2,6 +2,7 @@ package wayfarer.notes;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import wayfarer.core.building.Blueprint;
 import wayfarer.core.building.Kept;
 import wayfarer.core.building.Remembered;
 import wayfarer.core.building.Unfinished;
@@ -9,6 +10,7 @@ import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
 
 import java.io.IOException;
+import java.util.Map;
 
 /**
  * The one unfinished building that is remembered in a world, also after a restart. Every call reads the file, as in {@link Notebook}. It waits for the
@@ -40,6 +42,15 @@ public final class BuildingMemory {
 				return unreadable(e);
 			}
 		}
+	}
+
+	/**
+	 * Whether a building will be remembered when a call of {@code build} ends before it is finished, unless something goes wrong with the file.
+	 *
+	 * @param dimension the id of the one in which it is
+	 */
+	public boolean takes(String dimension, Blueprint design) {
+		return file != null && new Unfinished(dimension, design, Map.of(), Map.of()).notInsteadOf(recall().building()) == null;
 	}
 
 	/**

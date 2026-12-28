@@ -101,6 +101,16 @@ class BuildReportTest {
 	}
 
 	@Test
+	void whoeverIsStillUpThereWhenTheTimeIsUpIsToldHowToGoOnAndHowToComeDown() {
+		String hint = "call build again with the same arguments; to come down before that, call tear_down with the helper_blocks of this reply as blocks";
+		assertEquals("OK built=7 left=2 stopped=time_up pos=" + POS + " hint=\"" + hint + "\"\nleft\n- stone n=2 at=1..2,64,0\nhelper_blocks\n- dirt n=2 at=7,64..65,0",
+			new BuildReport(7, NOT_YET, enough(2), HELPERS, List.of()).told(Stop.TIME_UP, POS, false).text());
+		assertEquals("ERR NOT_BUILT | no block was placed, and 2 are left: " + Stop.TIME_UP.reason() + "; you are at " + POS
+			+ "; helper_blocks that are still there: dirt n=2 at=7,64..65,0 | hint=" + hint,
+			new BuildReport(0, NOT_YET, enough(2), HELPERS, List.of()).told(Stop.TIME_UP, POS, false).text());
+	}
+
+	@Test
 	void doorsThatAreStillOpenAreNamed() {
 		List<String> open = List.of("0,64,3", "5,64,3");
 		assertEquals("OK built=286 pos=" + POS + " left_open=0,64,3;5,64,3", new BuildReport(286, List.of(), DONE, List.of(), open).told(null, POS, false).text());

@@ -99,7 +99,8 @@ final class Helpers {
 	/** Leaves to the building what it still takes from now on. */
 	void leave(List<Need> needs) {
 		this.needs = needs;
-		many = Math.max(many, blocks.all());
+		// What is there of an earlier call comes back to them as well.
+		many = Math.max(many, blocks.all() + there().size());
 	}
 
 	/** On how many the player could stand when they had the most of them. What they have just taken away comes back to them only a moment later. */
@@ -241,8 +242,9 @@ final class Helpers {
 
 	/** How many more the player can stand on with what they carry. */
 	int growth() {
-		// The pillar over which they get onto the building can be higher than that.
-		return Math.max(0, Math.min(highest - pillar.blocks().size(), blocks.all()));
+		int size = pillar.blocks().size();
+		// One that is higher than that already, such as from an earlier call, is there because nothing lower would do. So they go on up on it.
+		return Math.max(0, Math.min((size > highest ? wayUp() : highest) - size, blocks.all()));
 	}
 
 	/** How many more they go up when they stand on a pillar already: as many as they get down over again, because that takes less than another pillar later on. */

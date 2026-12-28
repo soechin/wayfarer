@@ -49,16 +49,17 @@ public final class Building {
 	 *
 	 * @param before   the building to go on with, or null for a new one
 	 * @param helpers  the helper blocks that an earlier call has left there, each with its id
+	 * @param goesOn   whether the next call will know of the building and of its helper blocks when this one does not finish it
 	 * @param remember is told what is left of it again and again, and for the last time before the reply comes; not when the work does not begin
 	 */
-	public Started start(Blueprint design, Unfinished before, Map<Pos, String> helpers, Consumer<Unfinished> remember, Future<?> cancelled) {
+	public Started start(Blueprint design, Unfinished before, Map<Pos, String> helpers, boolean goesOn, Consumer<Unfinished> remember, Future<?> cancelled) {
 		ToolResult unavailable = control.unavailableToSneakAnd("place");
 		if (unavailable != null) return Started.answered(unavailable);
 		LocalPlayer player = Minecraft.getInstance().player;
-		return control.start(player, ready(player, design, before, helpers, remember), cancelled);
+		return control.start(player, ready(player, design, before, helpers, goesOn, remember), cancelled);
 	}
 
-	private Ready ready(LocalPlayer player, Blueprint design, Unfinished before, Map<Pos, String> helpers, Consumer<Unfinished> remember) {
+	private Ready ready(LocalPlayer player, Blueprint design, Unfinished before, Map<Pos, String> helpers, boolean goesOn, Consumer<Unfinished> remember) {
 		ToolResult refused = refusal(player, design, before);
 		if (refused != null) return Ready.answered(refused);
 		Site site = site(player, design);
@@ -67,7 +68,7 @@ public final class Building {
 		List<Pos> left = site.left();
 		ToolResult tooMany = BuildRules.tooMany(BuildReport.left(site.needs()));
 		if (tooMany != null) return Ready.answered(tooMany);
-		return from(player, Walking.around(player), left, "build", new BuildWork(player, site, helpers, remember));
+		return from(player, Walking.around(player), left, "build", new BuildWork(player, site, helpers, goesOn, remember));
 	}
 
 	/**

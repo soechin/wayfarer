@@ -136,6 +136,8 @@ final class BuildWork implements Action {
 
 	private final LocalPlayer player;
 	private final Site site;
+	/** Whether the next call will know of the helper blocks, so that the player can stay up on them until then. */
+	private final boolean goesOn;
 	private final Consumer<Unfinished> remember;
 	private final WorkProgress progress = new WorkProgress();
 	private final Attempts attempts = new Attempts();
@@ -195,11 +197,13 @@ final class BuildWork implements Action {
 
 	/**
 	 * @param before   the helper blocks that an earlier call has left at this building, each with its id
+	 * @param goesOn   whether the next call will know of those that this one leaves
 	 * @param remember is told what is left whenever that is looked at, and for the last time right before the reply
 	 */
-	BuildWork(LocalPlayer player, Site site, Map<Pos, String> before, Consumer<Unfinished> remember) {
+	BuildWork(LocalPlayer player, Site site, Map<Pos, String> before, boolean goesOn, Consumer<Unfinished> remember) {
 		this.player = player;
 		this.site = site;
+		this.goesOn = goesOn;
 		this.remember = remember;
 		finished = site.finished();
 		helpers = new Helpers(player, site);
@@ -275,7 +279,7 @@ final class BuildWork implements Action {
 		if (places.isEmpty() && helpers.isGone()) return player.tickCount < settled ? null : report();
 		helpers.leave(needs);
 		remember.accept(site.unfinished(needs, helpers.there()));
-		progress.hasTimeFor(helpers.ticks());
+		if (!goesOn) progress.hasTimeFor(helpers.ticks());
 		if (!looksAgain && seen.at().equals(player.position()) && player.tickCount - seen.tick() < LOOKS_AGAIN && seen.places().equals(places)) {
 			return go(seen);
 		}
@@ -304,7 +308,9 @@ final class BuildWork implements Action {
 	private ToolResult go(Seen now) {
 		Look look = now.look();
 		Tasks tasks = now.tasks();
-		if (stop == null) stop = progress.stop(tasks.lacksBlocks() ? Stop.NO_BLOCKS : null);
+		if (stop == null && !over) stop = progress.stop(tasks.lacksBlocks() ? Stop.NO_BLOCKS : null);
+		// Whoever has more to do up there does not come down only because the time is up: they would need the same pillar again.
+		if (stop == Stop.TIME_UP && !over && goesOn && !tasks.all().isEmpty()) return report();
 		over |= stop != null;
 		if (!over && act(look, tasks, stage)) return null;
 		if (!over && moving.ascend(look)) return null;
@@ -702,7 +708,12 @@ final class BuildWork implements Action {
 	}
 
 	private ToolResult report() {
-		return left(unfinished().ended(stop)).told(stop, BlockSurroundings.text(player.blockPosition()), Look.isClosedIn(player, site, widest));
+		return left(unfinished().ended(stop)).told(stop, BlockSurroundings.text(player.blockPosition()), isClosedIn());
+	}
+
+	/** Whether no way leads out. Over a pillar that is still there the player gets down. */
+	private boolean isClosedIn() {
+		return helpers.left().isEmpty() && helpers.pillar().isEmpty() && Look.isClosedIn(player, site, widest);
 	}
 
 	private void count(List<Need> needs) {

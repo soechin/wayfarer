@@ -84,7 +84,9 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 			getsDownOverThePillarAfterAPause(ctx, server, mcp);
 			getsDownOverThePillarBesideALedge(ctx, server, mcp);
 			comesDownWithTearDown(ctx, server, mcp);
+			staysUpWhenTheTimeIsUp(ctx, server, mcp);
 			getsDownOverAHighPillarInCreativeMode(ctx, server, mcp);
+			goesOnUpAHighPillar(ctx, server, mcp);
 			takesAwayTheRestOfAHighPillarLater(ctx, server, mcp);
 			namesHelperBlocksWhenTheGameIsPaused(ctx, server, mcp);
 			isBusyWhileItBuilds(ctx, server, mcp);
@@ -345,6 +347,22 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 		if (health < 20 || y != FEET) throw new AssertionError(when + " the player should have come down unhurt, but is at y " + y + " with " + health);
 	}
 
+	/** Two floors on a wide rock take longer than one call. The pillar stays for the next one, and whoever wants to do something else first comes down over it. */
+	private static void staysUpWhenTheTimeIsUp(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -12);
+		String rock = "stone at=-9..9,251..255,-9..9", floors = "oak_planks at=-9..9,256..257,-9..9";
+		BuildScene.fill(ctx, server, new BlockPos(-9, FEET, -9), new BlockPos(9, 255, 9), "stone");
+		carry(ctx, server, 0, Stream.concat(Stream.generate(() -> "oak_planks 64").limit(12), Stream.of("dirt 12")).toList());
+		String reply = mcp.call(ctx, "build", blocks(floors));
+		Matcher pillar = Pattern.compile("(?s)OK built=\\d+ left=\\d+ stopped=time_up pos=\\S+ hint=\"call build again with the same arguments; to come down before that, call tear_down with"
+			+ " the helper_blocks of this reply as blocks\"\nleft\n- oak_planks [^\n]*\nhelper_blocks\n- (dirt n=\\d+ at=\\S+)").matcher(reply);
+		if (!pillar.matches()) throw new AssertionError("when the time is up: expected that the pillar stays, but was <" + reply + ">");
+		if (ctx.computeOnClient(mc -> mc.player.getBlockY()) <= 255) throw new AssertionError("when the time is up: the player should still be on the rock");
+		comesDown(ctx, mcp, pillar.group(1), "when the time is up");
+		checkStart("OK built=", mcp.call(ctx, "build", new JsonObject()), "after coming down");
+		checkThere(server, "after coming down", rock, floors);
+	}
+
 	/** Meanwhile there is a ledge from which one jumps down, but not up again. Whoever takes away the top of the pillar for that would leave it out of reach. */
 	private static void getsDownOverThePillarBesideALedge(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		pauseOnARock(ctx, server, mcp);
@@ -370,6 +388,31 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 		ctx.waitTick();
 		checkStart("OK built=", mcp.call(ctx, "build", new JsonObject()), "down from a high rock");
 		checkThere(server, "down from a high rock", "stone at=-4..4,251..259,-4..4", layer);
+		gameMode(ctx, server, GameType.SURVIVAL);
+	}
+
+	/** They are stopped on the way up a pillar for the top of a post. Whoever took it away first would put up the same one again. */
+	private static void goesOnUpAHighPillar(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -7);
+		gameMode(ctx, server, GameType.CREATIVE);
+		BuildCommandsGameTest.allowCommands(ctx, server, false);
+		BuildScene.fill(ctx, server, new BlockPos(0, FEET, 0), new BlockPos(0, 269, 0), "stone");
+		String top = "oak_stairs[facing=south] at=1..2,269,0";
+		var building = mcp.send("build", blocks(top));
+		ctx.waitFor(mc -> mc.player.onGround() && mc.player.getY() >= 255, 1200);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		checkStart("ERR PAUSED | ", mcp.await(ctx, "build", building), "pausing on the way up a pillar");
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.waitTick();
+		building = mcp.send("build", new JsonObject());
+		double[] lowest = {Double.MAX_VALUE};
+		ctx.waitFor(mc -> {
+			lowest[0] = Math.min(lowest[0], mc.player.getY());
+			return !mc.level.isEmptyBlock(new BlockPos(1, 269, 0));
+		}, 1200);
+		if (lowest[0] < 255) throw new AssertionError("on the way up a pillar the player should go on up, but went down to " + lowest[0]);
+		checkFinished(2, mcp.await(ctx, "build", building), "the top of a post");
+		checkThere(server, "the top of a post", "stone at=0,251..269,0", top);
 		gameMode(ctx, server, GameType.SURVIVAL);
 	}
 

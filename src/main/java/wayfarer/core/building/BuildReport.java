@@ -21,6 +21,9 @@ import java.util.Objects;
 public record BuildReport(int built, List<BlockLines.Block> left, List<Need> needs, List<BlockLines.Block> helpers, List<String> open) {
 	private static final String OUT = "to get out, open a fence gate or trapdoor of the building with switch_block, or take a block of it away with break_block";
 
+	/** The player stays up there when the time is up. This is for somebody who does not go on at once, but looks for shelter before that. */
+	private static final String DOWN = "; to come down before that, call tear_down with the helper_blocks of this reply as blocks";
+
 	/**
 	 * The reply when the work has ended by itself.
 	 *
@@ -49,7 +52,7 @@ public record BuildReport(int built, List<BlockLines.Block> left, List<Need> nee
 	/** The next step when some are left: for all of them after a stop that concerns them all, otherwise for the first one that something keeps out. */
 	private String next(Stop stop) {
 		if (stop == Stop.NO_BLOCKS) return BuildRules.MISSING;
-		if (stop == Stop.TIME_UP) return "call build again with the same arguments" + (left.isEmpty() ? ", which takes the helper blocks away" : "");
+		if (stop == Stop.TIME_UP) return "call build again with the same arguments" + (left.isEmpty() ? ", which takes the helper blocks away" : helpers.isEmpty() ? "" : DOWN);
 		String hint = hint(why());
 		return hint == null ? ErrorCode.NOT_BUILT.hint() : hint;
 	}
@@ -70,7 +73,7 @@ public record BuildReport(int built, List<BlockLines.Block> left, List<Need> nee
 		boolean noBlocks = stop == Stop.NO_BLOCKS;
 		String kept = noBlocks ? null : why();
 		String why = kept != null ? kept : stop == null ? "none of them was reached" : stop.reason();
-		String hint = noBlocks ? BuildRules.MISSING : hint(why);
+		String hint = noBlocks || stop == Stop.TIME_UP && kept == null ? next(stop) : hint(why);
 		return ToolResult.error(ErrorCode.NOT_BUILT, "no block was placed, and " + left(needs) + (left(needs) == 1 ? " is" : " are") + " left: " + why
 			+ (noBlocks ? "; missing: " + String.join(", ", missing(needs)) : "") + "; you are at " + pos + BlockLines.helpers(helpers) + leftOpen(), hint);
 	}
