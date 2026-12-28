@@ -6,6 +6,7 @@ from components.roofs import hips
 from .lobby import CENTRES, DIAMONDS, LANDINGS, corridor
 from .model import CFG, ROOF, TRIM, WOOD, P, Part
 from .rooms import furnish
+from .signs import entrance, room, storey
 
 # Rooms of each floor in the north-west, the south-west, the north-east and the south-east, with their
 # width in bays. An empty side is the balcony of the hall below.
@@ -95,9 +96,13 @@ def belfry(a, x, z, base, flights):
     a.cover(x - 10, z - 10, x + 10, z + 10, cap)
 
 
-def wing_side(a, u, y, z, rooms, reverse, n):
-    """The rooms on one side of a corridor, with their windows and the wall between them and the corridor."""
+def wing_side(a, u, y, z, rooms, reverse, n, below):
+    """The rooms on one side of a corridor, with their windows and the wall between them and the corridor.
+
+    Without rooms the doors lead to the balcony of the hall below.
+    """
     front, wall, start, near = (z + 40, z + 24, z + 39, z + 23) if reverse else (z, z + 16, z + 1, z + 17)
+    side = "north" if reverse else "south"
     k, K = sorted((front, wall))
     a.box(u, y + 1, wall, u + 4 * BAY, y + 5, wall, "birch_planks")
     a.box(u + 4 * BAY, y + 1, k, u + 4 * BAY, y + 5, K, P["main"])
@@ -111,14 +116,16 @@ def wing_side(a, u, y, z, rooms, reverse, n):
             a.put(edge + i, y + 5, front, TRIM)
             a.tile(edge + i - 1, front, edge + i + 1, front, TRIM, y + 1)
         a.box(edge + 5, y + 3, wall, edge + 10, y + 4, wall, "glass")
-        corridor(a, edge + 6, near, y, n + j + 2 * reverse, "north" if reverse else "south")
-    for kind, bays in rooms or [(None, 4)]:
+        corridor(a, edge + 6, near, y, n + j + 2 * reverse, side)
+    for kind, bays in rooms or below:
         width = bays * BAY
         middle = (width // 2 + 1, width // 2 + 2) if bays > 2 else ()
         for dx in (3, *middle, width - 4):
             a.door(u + dx, y, wall, "south" if reverse else "north")
         a.box(u, y + 1, k, u, y + 5, K, P["main"])
-        if kind:
+        for dx in (4, width - 5)[:bays]:
+            room(a, u + dx, y + 3, near, side, kind, not rooms)
+        if rooms:
             furnish(a, u + 1, y, start, kind, "red", reverse)
         u += width
 
@@ -165,7 +172,7 @@ def main_hall():
             for k in range(z + 5, z + 40, 6):
                 a.box(u, y + 2, k - 1, u, y + 4, k + 1, "glass")
         for i, rooms in enumerate(PLANS[n]):
-            wing_side(a, left if i < 2 else x + 15, y, z, rooms, bool(i % 2), n)
+            wing_side(a, left if i < 2 else x + 15, y, z, rooms, bool(i % 2), n, PLANS[n - 1][i])
         for end in (-1, 1):
             # Open at both ends. Keep the east-west route in front of the stairs.
             u = x + end * 8
@@ -175,6 +182,9 @@ def main_hall():
             for k in (z + 6, z + 33):
                 a.tile(u - 2, k, u + 2, k, stairs("dark_oak", "north" if k < z + 20 else "south"), y + 1)
         CENTRES[n](a, x, z, y)
+        for i, side in ((-14, "east"), (14, "west")):
+            for k in (z + 15, z + 25):
+                storey(a, x + i, y + 3, k, side, n + 1)
         for k in (z, z + 40):
             for u in range(x - 12, x + 13, 4):
                 a.box(u - 1, y + 1, k, u + 1, y + 4, k, "light_blue_stained_glass")
@@ -187,6 +197,8 @@ def main_hall():
         k = z + 20 + 20 * side
         for dx in (-4, -3, -1, 0, 2, 3):
             a.door(x + dx, 0, k, "north" if side == 1 else "south", True)
+        for dx in (-6, 6):
+            entrance(a, x + dx, k + 2 * side, "south" if side == 1 else "north")
         v = k + 5 * side
         for i in (-12, -6, 6, 12):
             a.box(x + i, 0, v, x + i, 10, v, "quartz_pillar")

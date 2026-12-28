@@ -4266,7 +4266,9 @@ Run `python3 -B -m unittest discover -s designer/tests -t designer` from the che
 | `test_beds_are_free_above` | Every bedroom has a bed, and nothing stands above either half of it |
 | `test_floors_of_the_library_differ` | Any two floors of the library differ in at least half of their blocks |
 | `test_models_in_the_exhibition_differ` | Any two models in the exhibition hall differ in at least half of their blocks |
+| `test_every_room_has_a_sign_on_its_floor` | Every room of the main building, the class buildings, the clubs, science, arts and the residences has a sign with its name on its floor, and so has every balcony of a high hall |
 | `test_marked_places_have_a_sign_with_their_name` | Every marked place in the library, the exhibition hall and the greenhouse has a sign with its name on its floor |
+| `test_buildings_have_their_name_on_both_sides` | Every building has its name in the north and in the south, the baseball field in the south, and gardens, paths and bridges have no sign |
 | `test_settings` | The save carries the name, the version, the start of the player and flat ground of 128 layers |
 | `test_ground_continues_below_the_design` | Grass, dirt, stone and bedrock lie below the floor of a design in the save, and air above it |
 | `test_states_of_furniture` | A bed gets its head, leaves stay without a trunk, and a chest is listed with its position |

@@ -5,7 +5,9 @@ from math import cos, hypot, pi, sin
 from components.blocks import LIGHT, between, facing, stairs
 from components.roofs import hips
 
+from .labels import labels
 from .model import CFG, ROOF, TRIM, P, Part
+from .signs import entrance, plate
 
 
 def tree(a, x, z, n, leaves=None):
@@ -67,6 +69,9 @@ def gate():
     for i, k in ((0, 0), (0, 1), (0, -1), (-1, 0), (1, 0)):
         a.put(250 + i, 14 + k, 497, "gold_block" if not i and not k else "pink_concrete")
     a.marker("south gate", 250, 0, 500)
+    # The name stands upright on the pillars, one character below the other.
+    for u in (241, 259):
+        a.sign(u, 4, 497, "south", *labels["sign.school"])
     return a
 
 
@@ -212,6 +217,7 @@ def cycle_sheds():
             a.box(c + i - 1, 0, 262, c + i + 1, 3, 262, shade + "_concrete")
             a.put(c + i, 2, 262, LIGHT)
             a.put(c + i, 1, 262, facing("barrel", "south"))
+            plate(a, c + i, 3, 263, "south", "sign.cycles", "sign.junior" if c < 250 else "sign.senior")
     return a
 
 
@@ -281,6 +287,8 @@ def gatehouse():
         a.box(u, 2, 486, u, 4, 494, "glass")
     a.door(282, 0, 496, "north", True)
     a.door(282, 0, 484, "south", True)
+    entrance(a, 283, 497, "south")
+    entrance(a, 283, 483, "north")
     a.tile(274, 483, 290, 497, TRIM, 6)
     a.lights(277, 486, 287, 494, 6, 4)
     a.cover(275, 484, 289, 496, 6)

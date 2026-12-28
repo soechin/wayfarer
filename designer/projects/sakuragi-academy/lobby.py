@@ -3,6 +3,7 @@
 from components.blocks import LIGHT, between, facing, stairs
 
 from .model import TRIM, WOOD
+from .signs import plate
 
 # The ring in the middle of each floor.
 DIAMONDS = ("pink_terracotta", "light_blue_concrete", "lime_terracotta", "orange_terracotta", "blue_concrete")
@@ -115,6 +116,12 @@ def benches(a, x, z, y):
             a.tile(u, k, u + 4, k, stairs("dark_oak", "south" if k > z else "north"), y + 1)
 
 
+def name(a, x, z, y, label):
+    """Mark a landing of the tower, with a sign between its windows."""
+    a.marker(label, x, y, z + 6)
+    plate(a, x + 3, y + 3, z + 9, "north", "sign.tower", "room." + label)
+
+
 def landing(a, x, z, y):
     # The keeper waits here with coal for the stove and a lantern for the way up.
     benches(a, x, z, y)
@@ -125,7 +132,7 @@ def landing(a, x, z, y):
     for u in (x - 9, x + 9):
         a.put(u, y + 1, z - 9, TRIM)
         a.put(u, y + 2, z - 9, "azalea_leaves")
-    a.marker("tower gallery", x, y, z + 6)
+    name(a, x, z, y, "tower gallery")
 
 
 def gears(a, x, z, y):
@@ -146,7 +153,7 @@ def gears(a, x, z, y):
     a.box(x + 5, y + 1, z - 8, x + 5, y + 5, z - 8, "iron_block")
     a.tile(x + 3, z + 8, x + 5, z + 8, WOOD, y + 1)
     a.put(x + 4, y + 2, z + 8, "lantern")
-    a.marker("gears", x, y, z + 6)
+    name(a, x, z, y, "gears")
 
 
 def bells(a, x, z, y):
@@ -160,7 +167,7 @@ def bells(a, x, z, y):
         if wide and low < 3:
             a.clear(u, y + low, k, u, y + low, k)
     a.put(x + 6, y + 2, z + 7, "gold_block")
-    a.marker("bells", x, y, z + 6)
+    name(a, x, z, y, "bells")
 
 
 def lookout(a, x, z, y):
@@ -177,7 +184,7 @@ def lookout(a, x, z, y):
     a.put(x + 8, y + 2, z + 8, "lantern")
     for i, j, side in ((-9, -6, "west"), (-9, 1, "west"), (9, 1, "east"), (0, -9, "north")):
         a.put(x + i, y + 1, z + j, stairs("dark_oak", side))
-    a.marker("observatory", x, y, z + 6)
+    name(a, x, z, y, "observatory")
 
 
 LANDINGS = (landing, gears, bells, lookout)

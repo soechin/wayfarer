@@ -6,6 +6,7 @@ from components.blocks import LIGHT, between, stairs
 
 from .halls import court
 from .model import TRIM, Part
+from .signs import entrance
 
 LINE = "white_concrete"
 TURF = "green_concrete"
@@ -13,10 +14,15 @@ CLAY = "red_terracotta"
 
 
 def fence(a, l, z, r, end, height, gap):
-    for i in between(l, r):
-        if abs(i - (r + l) // 2) > gap:
-            for k in (z, end):
+    """Bars around a field. The name hangs on the posts of both ways in."""
+    middle = (r + l) // 2
+    for k in (z, end):
+        for i in between(l, r):
+            if abs(i - middle) > gap:
                 a.box(i, 1, k, i, height, k, "iron_bars")
+        for i in (middle - gap - 1, middle + gap + 1):
+            a.box(i, 1, k, i, height, k, "polished_andesite")
+            entrance(a, i, *((k + 1, "south") if k == end else (k - 1, "north")), y=2)
     for i in (l, r):
         for k in between(z, end):
             a.box(i, 1, k, i, height, k, "iron_bars")
@@ -62,6 +68,8 @@ def stadium():
             for u in (x - 2, x - 1, x, x + 1, x + 2):
                 a.box(u, 0, k, u, j, k, "stone_bricks")
                 a.step(u, j + 1, k, "north" if s < 0 else "south", "stone_brick")
+        for u in (x - 6, x + 6):
+            entrance(a, u, z + 51 * s, "north" if s < 0 else "south")
         for t in (-1, 1):
             u, k = x + s * 64, z + t * 39
             a.box(u, 0, k, u, 11, k, "iron_block")
@@ -138,6 +146,8 @@ def baseball():
             a.put(x + i, 0, z - d, b)
     for i, d in ((0, 0), (25, 25), (0, 50), (-25, 25), (0, 25)):
         a.tile(x + i - 1, z - d - 1, x + i + 1, z - d + 1, TRIM)
+    for u in (x - 5, x + 5):
+        entrance(a, u, z + 6, "south", y=2)
     for u in (320, 449):
         a.tile(u, 449, u + 20, 461, "polished_andesite")
         for i in (u, u + 20):

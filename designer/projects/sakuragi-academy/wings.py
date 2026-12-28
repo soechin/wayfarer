@@ -4,9 +4,11 @@ from components.blocks import LIGHT, PITCH, between, facing, stairs
 
 from .facades import DEPTH, FACADES, WALLS, WIDTH
 from .homerooms import HOMEROOMS
+from .labels import names
 from .model import CFG, TRIM, WOOD, P, Part
 from .residences import HOUSES, balconies
 from .rooms import furnish
+from .signs import entrance, plate, room, storey
 
 # Rooms west and east of the stairs on each floor. A single name fills both bays,
 # and none leaves the space to the hall below. No homeroom has another as its neighbour.
@@ -115,15 +117,18 @@ def washroom(a, x, z, y):
     a.put(x - 6, y + 2, z + 10, "light_blue_stained_glass")
     a.put(x - 6, y + 3, z + 10, LIGHT)
     a.marker("washroom", x - 4, y, z + 9)
+    plate(a, x - 3, y + 3, z + 13, "south", "sign.washroom")
 
 
 def bays(a, u, y, z, wall, stripe, glass):
-    """Windows on both sides of the rooms and the corridor for a pair of bays."""
+    """Windows on both sides of the rooms and the corridor for a pair of bays. The signs hang beside the doors."""
     for left in (u, u + 14):
         for k in (z, z + 15, z + 22):
             a.box(left + 2, y + 2, k, left + 12, y + 4, k, glass)
             a.box(left + 7, y + 2, k, left + 7, y + 4, k, wall)
             a.tile(left + 1, k, left + 13, k, stripe if k != z + 15 else WOOD, y + 1)
+        for u in (left + 4, left + 10):
+            a.box(u, y + 2, z + 15, u, y + 4, z + 15, wall)
 
 
 def wing(key, x, z, levels, color, use):
@@ -158,9 +163,13 @@ def wing(key, x, z, levels, color, use):
                 # A glazed gallery overlooks the hall. Its door opens on the highest seats.
                 a.box(u + 1, y + 2, z + 15, u + 25, y + 4, z + 15, glass)
                 a.door(u + 27, y, z + 15, "north", material="birch")
+                room(a, u + 26, y + 3, z + 16, "south", "lecture", True)
                 continue
             for dx in (3, 11, 17, 25):
                 a.door(u + dx, y, z + 15, "north", material="birch")
+            halls = rooms or plan[n - 1][side]
+            for i, kind in zip((4, 18 if len(halls) == 2 else 24), halls * 2):
+                room(a, u + i, y + 3, z + 16, "south", kind, not rooms)
             if len(rooms) == 2:
                 a.box(u + 14, y + 1, z + 1, u + 14, y + 5, z + 14, wall)
             for i, kind in enumerate(rooms):
@@ -186,6 +195,9 @@ def wing(key, x, z, levels, color, use):
             for dx in (-4, -3, 3, 4):
                 a.door(x + dx, 0, z, "south", True)
                 a.door(x + dx, 0, z + DEPTH, "north", True)
+            for u in (x - 2, x + 2):
+                entrance(a, u, z - 1, "north")
+                entrance(a, u, z + 23, "south")
             for k in (z - 3, z + 23):
                 a.tile(x - 6, k, x + 6, k + 2, TRIM, 5)
                 for u in (x - 6, x + 6):
@@ -197,9 +209,13 @@ def wing(key, x, z, levels, color, use):
                     a.clear(x + 3, y + 1, wall_z, x + 5, y + 4, wall_z)
                     k = wall_z + (-1 if end == "north" else 1)
                     a.tile(x + 2, k, x + 6, k, TRIM, y)
+                    inside, side = (z + 1, "south") if end == "north" else (z + 21, "north")
+                    plate(a, x + 2, y + 3, inside, side, "sign.bridge", to=names[PORTS[key, end]])
             for u, end in ((left, "west"), (right, "east")):
                 if (key, end) in PORTS:
                     a.clear(u, y + 1, z + 17, u, y + 4, z + 19)
+                    inside, side = (left + 1, "east") if end == "west" else (right - 1, "west")
+                    plate(a, inside, y + 3, z + 21, side, "sign.bridge", to=names[PORTS[key, end]])
         a.flight(x - 1, y, z + 11)
         for u in (x - 2, x + 2):
             a.tile(u, z + 6, u, z + 11, "iron_bars", y + 7)
@@ -207,6 +223,7 @@ def wing(key, x, z, levels, color, use):
         if house and n:
             balconies(a, x, z, y, house)
         a.marker("hall", x, y, z + 18)
+        storey(a, x - 6, y + 3, z + 16, "south", n + 1)
     a.cover(left, z, right, z + DEPTH, top, top + 5)
     if house:
         house.roof(a, x, z, top)
@@ -223,8 +240,9 @@ LINKS = [
     ("junior-a", "sciences", "east"),
     ("arts", "senior-a", "east"),
 ]
-PORTS = {(first, direction) for first, _, direction in LINKS}
-PORTS.update((last, "north" if direction == "south" else "west") for _, last, direction in LINKS)
+# Where the bridge on each side of a building leads to.
+PORTS = {(first, direction): last for first, last, direction in LINKS}
+PORTS.update({(last, "north" if side == "south" else "west"): first for first, last, side in LINKS})
 
 
 def bridges():

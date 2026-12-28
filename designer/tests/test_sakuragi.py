@@ -5,7 +5,7 @@ from importlib import import_module
 from itertools import combinations
 from unittest import TestCase
 
-from components.blocks import PITCH
+from components.blocks import PITCH, facing
 from export.delivery import other
 
 BEDROOMS = import_module("projects.sakuragi-academy.bedrooms").BEDROOMS
@@ -18,6 +18,8 @@ LABELS = import_module("projects.sakuragi-academy.labels")
 buildings = import_module("projects.sakuragi-academy.campus").buildings
 MODELS = import_module("projects.sakuragi-academy.exhibition").MODELS
 library = import_module("projects.sakuragi-academy.library").library
+# Open places without a door. The signs to the bridges hang in the buildings at their ends.
+NAMELESS = {"sakura-avenue", "fountain-plaza", "blossom-quadrangle", "skybridges", "gardens", "perimeter"}
 
 
 class RoomsTest(TestCase):
@@ -107,9 +109,31 @@ class SignsTest(TestCase):
         found = {lines[: len(name)] for (_, y, _), lines in part.signs.items() if y // PITCH == floor}
         self.assertIn(name, found, (part.name, floor, kind))
 
+    def test_every_room_has_a_sign_on_its_floor(self):
+        for key, floors in PLANS.items():
+            for n, floor in enumerate(floors):
+                for side, below in zip(floor, floors[n - 1], strict=True):
+                    # The upper doors of a high hall have its name, too.
+                    for kind in side or below:
+                        self.assert_named(self.parts[key], n, kind)
+        for n, floor in enumerate(MAIN):
+            for side, below in zip(floor, MAIN[n - 1], strict=True):
+                for kind, _ in side or below:
+                    self.assert_named(self.parts["honkan-and-clock"], n, kind)
+
     def test_marked_places_have_a_sign_with_their_name(self):
         for key in ("library", "exhibition-hall", "botanical-house"):
             part = self.parts[key]
             for label, (_, y, _) in part.destinations:
                 if label != key:
                     self.assert_named(part, y // PITCH, label)
+
+    def test_buildings_have_their_name_on_both_sides(self):
+        for key, part in self.parts.items():
+            self.assertEqual(not part.signs, key in NAMELESS, key)
+            # The gate has the name of the school, and every shed says whose bicycles stand there.
+            if key in NAMELESS | {"front-gate", "bicycle-sheds"}:
+                continue
+            names = {part.blocks[p] for p, lines in part.signs.items() if lines[-1] == LABELS.names[key]}
+            wanted = {"south"} if key == "baseball" else {"north", "south"}
+            self.assertEqual(names, {facing("cherry_wall_sign", side) for side in wanted}, key)

@@ -10,6 +10,8 @@ The residences have 23 bedrooms in `bedrooms.py` and 17 shared rooms in `commons
 
 The library is in `library.py`, and each of its three floors has its own parts. The exhibition hall is in `exhibition.py`, where `MODELS` says where each model stands. The greenhouse is in `greenhouse.py`, with another climate in each corner. The other separate halls are in `halls.py`.
 
+`signs.py` hangs a sign beside the door of every room, at the stairs of every floor and at the entrances of the buildings. The texts come from the [Traditional Chinese table](README.zh-TW.md): `room.` for rooms, `sign.` for the others, and for a building what its description says before the colon. A `・` in a text begins a new line. A sign has up to four lines of up to 10 Chinese characters.
+
 ## Construction notes
 
 The [Traditional Chinese table](README.zh-TW.md) supplies the original comments in each file, followed by the shared note. Construction order determines the numeric prefix.

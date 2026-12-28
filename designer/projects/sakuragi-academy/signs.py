@@ -13,3 +13,13 @@ def plate(a, x, y, z, side, *keys, **values):
 def entrance(a, x, z, side, y=3):
     """The name of a building beside its door."""
     a.sign(x, y, z, side, labels["sign.school"], names[a.name])
+
+
+def room(a, x, y, z, side, kind, upstairs=False):
+    """The name of a room beside its door. Upstairs the door leads to the balcony of a high hall."""
+    plate(a, x, y, z, side, "room." + kind, *["sign.balcony"] * upstairs)
+
+
+def storey(a, x, y, z, side, number):
+    """Which floor of which building this is."""
+    a.sign(x, y, z, side, names[a.name], labels["sign.storey"].format(number))

@@ -4266,7 +4266,9 @@ HTTP 和 JSON-RPC 的部分，用真的本機連線測試。
 | `test_beds_are_free_above` | 每間寢室都有床，而且床的兩半上方都是空的 |
 | `test_floors_of_the_library_differ` | 圖書館任兩層樓相比，至少一半的方塊不同 |
 | `test_models_in_the_exhibition_differ` | 展示館任兩座模型相比，至少一半的方塊不同 |
+| `test_every_room_has_a_sign_on_its_floor` | 本館、教室大樓、社團大樓、科學館、藝術館和宿舍的每間房間，在它的樓層都有寫著名稱的牌子，挑高大廳的看台也有 |
 | `test_marked_places_have_a_sign_with_their_name` | 圖書館、展示館和溫室裡每個標出的地方，在它的樓層都有寫著名稱的牌子 |
+| `test_buildings_have_their_name_on_both_sides` | 每棟建築南北兩側都有名稱，棒球場在南側，庭園、步道和連通橋沒有牌子 |
 | `test_settings` | 存檔帶有名稱、版本、玩家起點，以及 128 層的平坦地面 |
 | `test_ground_continues_below_the_design` | 存檔裡設計的地板下方是草、泥土、石頭和基岩，上方是空氣 |
 | `test_states_of_furniture` | 床有床頭，樹葉沒有樹幹也不會枯掉，箱子連同位置都有列出 |
