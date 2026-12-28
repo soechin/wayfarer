@@ -396,7 +396,7 @@ final class Stands {
 
 	/** How many more helper blocks the player needs under their feet where they stand, or 0 when that does not help. */
 	int higherHere(Look look, Reachable tasks, Stage stage, May may) {
-		for (int higher = 1; higher <= helpers.growth(); higher++) {
+		for (int higher = 1; higher <= helpers.onwards(); higher++) {
 			if (count(look.grid, tasks, stage, look.place, higher) > 0 && isUseful(look.grid, tasks, may, look.place, higher)) return higher;
 		}
 		return 0;

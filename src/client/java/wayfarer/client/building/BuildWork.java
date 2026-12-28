@@ -19,6 +19,7 @@ import wayfarer.core.building.Hold;
 import wayfarer.core.building.Need;
 import wayfarer.core.building.Part;
 import wayfarer.core.building.Stop;
+import wayfarer.core.building.Stretch;
 import wayfarer.core.building.Unfinished;
 import wayfarer.core.building.WorkProgress;
 import wayfarer.core.hud.HudText;
@@ -70,6 +71,12 @@ final class BuildWork implements Action {
 	 * at the very end of a call is not noticed, because lava takes up to 30.
 	 */
 	private static final int TICKS_TO_FLOW = 10;
+
+	/**
+	 * What may be done on one stretch of the building before the player goes on to the next one: whatever is in the way of nothing, on this stretch or
+	 * elsewhere.
+	 */
+	private static final Set<Stage> ON_A_STRETCH = EnumSet.of(Stage.LOWEST, Stage.LEAVING_A_WAY_OUT);
 
 	/**
 	 * What was placed somewhere.
@@ -183,6 +190,8 @@ final class BuildWork implements Action {
 	private int fewest = Integer.MAX_VALUE;
 	/** Whether the player has done something at the building already. */
 	private boolean arrived;
+	/** The places of the stretch on which the player works, at first the one right beside them, or null when they go on to the next one. */
+	private Set<Pos> stretch;
 
 	/**
 	 * @param before   the helper blocks that an earlier call has left at this building, each with its id
@@ -197,6 +206,8 @@ final class BuildWork implements Action {
 		helpers.takeOver(before);
 		stands = new Stands(player, helpers, true, site.box());
 		moving = new Moving(player, doing, helpers, stands, progress);
+		Pos here = BlockSurroundings.pos(player.blockPosition());
+		site.left().stream().min(Comparator.comparingDouble(here::distance)).ifPresent(this::begin);
 		count(site.needs());
 	}
 
@@ -352,7 +363,7 @@ final class BuildWork implements Action {
 		Reachable reachable = tasks.of(stage);
 		Pos foot = helpers.foot(look.place);
 		int higher = look.place.y() - foot.y();
-		Iterator<Task> now = reachable.now().filter(task -> may(look, tasks, stage, task, foot, higher)).iterator();
+		Iterator<Task> now = reachable.now().filter(task -> isTurn(tasks, task) && may(look, tasks, stage, task, foot, higher)).iterator();
 		while (now.hasNext()) {
 			Task task = now.next();
 			if (!begin(look, task)) continue;
@@ -363,10 +374,10 @@ final class BuildWork implements Action {
 			return true;
 		}
 		if (PlayerMotion.of(player).isInside(look.place)) {
-			stands.inVain(look, reachable, (task, place, up) -> !site.isOccupied(task.pos()) && may(look, tasks, stage, task, place, up), foot, higher);
+			stands.inVain(look, reachable, (task, place, up) -> !site.isOccupied(task.pos()) && isTurn(tasks, task) && may(look, tasks, stage, task, place, up), foot, higher);
 		}
 		if (higher > 0) return false;
-		for (Task task : reachable.overEdge(look.grid, look.place, it -> stands.mayOverEdge(it.pos(), look.place) && may(look, tasks, stage, it, look.place, 0)).toList()) {
+		for (Task task : reachable.overEdge(look.grid, look.place, it -> stands.mayOverEdge(it.pos(), look.place) && isTurn(tasks, it) && may(look, tasks, stage, it, look.place, 0)).toList()) {
 			if (!PlayerMotion.of(player).isInside(look.place)) {
 				// From aside, a block that turns with the player can come out another way, and they lean into what is beside the edge.
 				moving.walk(look.grid, look.place, List.of());
@@ -376,6 +387,21 @@ final class BuildWork implements Action {
 			if (!site.isOccupied(task.pos())) stands.failedOverEdge(task.pos(), look.place);
 		}
 		return false;
+	}
+
+	/** Begins to work on the stretch of the building that is around that place. */
+	private void begin(Pos place) {
+		stretch = Stretch.around(place, site::isWanted);
+	}
+
+	/** Whether a block can come as long as the player works on a stretch. What else is in reach from there comes along, but for what is missing further down elsewhere. */
+	private boolean isTurn(Tasks tasks, Task task) {
+		return stretch == null || tasks.isLowest(task);
+	}
+
+	/** What is to be done in that stage: of the stretch on which the player works, or of all of the building. */
+	private Reachable turn(Tasks tasks, Stage stage) {
+		return stretch == null ? tasks.of(stage) : tasks.on(stretch);
 	}
 
 	/** Whether the player may do that from there: it has not failed from there, their body is not in the way, and no way is closed too early. */
@@ -458,6 +484,7 @@ final class BuildWork implements Action {
 	/** @param block as for {@link Moving#worked} */
 	private void worked(Pos block) {
 		moving.worked(block);
+		if (stretch == null && block != null) begin(block);
 		lasting = null;
 		if (block == null) whenFinished = new Areas();
 		parts = null;
@@ -469,39 +496,66 @@ final class BuildWork implements Action {
 		arrived = true;
 	}
 
-	/** Goes one block up on the pillar when that helps, or over to the building, otherwise down. */
+	/** Goes on from the pillar, otherwise one block down on it. */
 	private void climb(Look look, Tasks tasks) {
-		boolean stays = !over && !moving.goesDown(look);
-		List<Stage> stages = !stays ? List.of() : stage == Stage.LOWEST && !tasks.isSame(Stage.ANY) ? List.of(stage, Stage.ANY) : List.of(stage);
-		for (Stage then : stages) {
-			Stands.May may = (task, place, blocks) -> may(look, tasks, then, task, place, blocks);
-			if (then != stage && act(look, tasks, then)) return;
-			if (moving.over(look, tasks.of(then), then, may)) {
-				stage = then;
-				return;
-			}
-		}
-		for (Stage then : stages) {
-			Stands.May may = (task, place, blocks) -> may(look, tasks, then, task, place, blocks);
-			if (moving.higher(look, tasks.of(then), then, may)) {
-				stage = then;
-				return;
-			}
-			Boolean elsewhere = moving.elsewhere(look, tasks.of(then), then, may);
-			if (elsewhere == null) return;
-			if (elsewhere) break;
-		}
+		if (!over && !moving.goesDown(look) && staysUp(look, tasks)) return;
 		// From the ground they may get at none of those up there any more.
 		if (!moving.clearHere(look, isNeeded(tasks)) && !moving.clear(look, isNeeded(tasks))) moving.lower(look, stage);
 	}
 
-	/** Goes to where the player can do something, stage by stage; answers whether there is anything left to do or to wait for. */
+	/**
+	 * Goes one block up on the pillar when that helps, or over to the building; answers whether it does, or the player still looks for that. Before they come
+	 * down, they do all that there is to do on the stretch from up there, unless something else on it comes first.
+	 */
+	private boolean staysUp(Look look, Tasks tasks) {
+		long start = System.nanoTime();
+		List<List<Stage>> all = stretch != null ? Stream.concat(Stream.of(stage), ON_A_STRETCH.stream().filter(then -> then.compareTo(stage) > 0)).map(List::of).toList()
+			: List.of(stage == Stage.LOWEST && !tasks.isSame(Stage.ANY) ? List.of(stage, Stage.ANY) : List.of(stage));
+		for (List<Stage> together : all) {
+			for (Stage then : together) {
+				if (then != stage && act(look, tasks, then)) return true;
+				if (moving.over(look, turn(tasks, then), then, (task, place, blocks) -> may(look, tasks, then, task, place, blocks))) {
+					stage = then;
+					return true;
+				}
+			}
+			for (Stage then : together) {
+				Stands.May may = (task, place, blocks) -> may(look, tasks, then, task, place, blocks);
+				if (moving.higher(look, turn(tasks, then), then, may)) {
+					stage = then;
+					return true;
+				}
+				Boolean elsewhere = moving.elsewhere(look, turn(tasks, then), then, may);
+				if (elsewhere == null) return true;
+				if (elsewhere) return false;
+			}
+			if (stretch != null && findHelp(look, tasks, new Search(together.getLast(), false), start)) return true;
+		}
+		return false;
+	}
+
+	/**
+	 * Goes to where the player can do something, stage by stage; answers whether there is anything left to do or to wait for. Whoever has begun a stretch of
+	 * the building finishes it first, but for what is in the way of others.
+	 */
 	private boolean goOn(Look look, Tasks tasks) {
 		fewest = Math.min(fewest, helpers.own());
-		long start = System.nanoTime();
 		if (!look.place.equals(idle.place()) || !tasks.all().equals(idle.tasks())) idle = new Idle(look.place, tasks.all());
+		if (goOn(look, tasks, stretch == null ? EnumSet.allOf(Stage.class) : ON_A_STRETCH)) return true;
+		if (stretch != null) {
+			stretch = null;
+			idle = new Idle(look.place, tasks.all());
+			seen.acted().clear();
+			return true;
+		}
+		return goOnAgain(look, tasks);
+	}
+
+	/** Does so in these stages. */
+	private boolean goOn(Look look, Tasks tasks, Set<Stage> stages) {
+		long start = System.nanoTime();
 		// Whoever is somewhere does all that there is to do right there before they go on.
-		List<Stage> here = Stream.of(Stage.LOWEST, Stage.ANY, Stage.LEAVING_A_WAY_OUT).filter(then -> arrived && !tasks.isSame(then)
+		List<Stage> here = Stream.of(Stage.LOWEST, Stage.ANY, Stage.LEAVING_A_WAY_OUT).filter(then -> arrived && stages.contains(then) && !tasks.isSame(then)
 			&& (then != Stage.LEAVING_A_WAY_OUT || helpers.toGo().isEmpty())).toList();
 		// With too few blocks they go for the lowest layer first.
 		for (List<Stage> together : tasks.isSame(Stage.ANY) ? List.of(here) : here.stream().map(List::of).toList()) {
@@ -512,7 +566,7 @@ final class BuildWork implements Action {
 			}
 			for (Stage then : together) {
 				if (idle.here().contains(then)) continue;
-				if (moving.goHere(look, tasks.of(then), then, (task, place, higher) -> may(look, tasks, then, task, place, higher))) {
+				if (moving.goHere(look, turn(tasks, then), then, (task, place, higher) -> may(look, tasks, then, task, place, higher))) {
 					stage = then;
 					return true;
 				}
@@ -522,13 +576,13 @@ final class BuildWork implements Action {
 		// That is so of what needs helper blocks whatever else comes, too, such as the upper rows of a roof, which touch one another only at their edges. A row
 		// that has begun goes on first, wherever that is.
 		if (arrived && row.isEmpty() && findHelp(look, tasks, new Search(Stage.ANY, true), start)) return true;
-		for (Stage then : Stage.values()) {
+		for (Stage then : stages) {
 			if (tasks.isSame(then)) continue;
 			if (then == Stage.LEAVING_A_WAY_OUT && moving.clear(look, isNeeded(tasks))) return true;
 			if (then == Stage.CUTTING_OFF && waits(tasks)) return true;
 			Stands.May may = (task, place, higher) -> may(look, tasks, then, task, place, higher);
 			if (!idle.bare().contains(then) && (act(look, tasks, then)
-					|| moving.go(look, tasks.of(then), then, may, arrived, helpers.growth(), isNeeded(tasks)))) {
+					|| moving.go(look, turn(tasks, then), then, may, arrived, helpers.growth(), isNeeded(tasks)))) {
 				stage = then;
 				return true;
 			}
@@ -536,6 +590,11 @@ final class BuildWork implements Action {
 			if (!idle.lonely().contains(then) && (then != Stage.LOWEST || tasks.isSame(Stage.ANY)) && findHelp(look, tasks, new Search(then, false), start)) return true;
 			if (idle.lonely().add(then) && System.nanoTime() - start > LOOK_NANOS) return true;
 		}
+		return false;
+	}
+
+	/** Goes on with the next part of the building, or with what has become possible meanwhile; answers whether there is something like that. */
+	private boolean goOnAgain(Look look, Tasks tasks) {
 		idle = new Idle(null, List.of());
 		stage = Stage.LOWEST;
 		looksAgain = true;
@@ -577,7 +636,7 @@ final class BuildWork implements Action {
 	 * @param start when the looking began in this tick
 	 */
 	private boolean findHelp(Look look, Tasks tasks, Search search, long start) {
-		if (helpers.growth() == 0) return false;
+		if (!helpers.haveSpare()) return false;
 		for (Help help : idle.helps().computeIfAbsent(search, _ -> helps(tasks, search))) {
 			if (!helpless.add(new Looked(search, help))) continue;
 			if (canHelp(look, tasks, search, help)) {
@@ -598,7 +657,7 @@ final class BuildWork implements Action {
 		Map<Pos, Boolean> holds = new HashMap<>();
 		Predicate<Pos> isHeld = place -> holds.computeIfAbsent(place, at -> Hold.touches(at, site::isSolid));
 		// What something else holds would come down with the helper block.
-		return tasks.of(search.stage()).touchingNothing().filter(task -> task.target() == null && !site.kind(task.pos()).held && !held.contains(task.pos()))
+		return turn(tasks, search.stage()).touchingNothing().filter(task -> task.target() == null && !site.kind(task.pos()).held && !held.contains(task.pos()))
 			.flatMap(task -> idle.rows().computeIfAbsent(task, _ -> Hold.around(task.pos()).stream().filter(beside -> site.canCome(task.pos(), beside))
 				.map(beside -> new Help(task, Hold.row(task.pos(), beside, at -> free.computeIfAbsent(at, _ -> takesHelper(at, task.pos())), isHeld, most)))
 				.filter(help -> !help.row().isEmpty()).toList()).stream())

@@ -1452,6 +1452,18 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `theSearchEndsWhereNothingCanBeBetter` | 遠到不可能更好的地方就不看了 |
 | `withoutTimeItLooksAtOnePlaceEachTime` | 可以分段找，找到的地方一樣 |
 
+### StretchTest
+
+建築的哪一部分要先蓋完，才換下一處。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatHangsTogetherIsOneStretchAlsoOverACorner` | 面、邊或角相碰的方塊算同一處 |
+| `whatStandsApartIsNot` | 中間有空隙的不算 |
+| `aLongWallIsPartedOnEachSide` | 長牆往兩邊各只算到 16 格 |
+| `aTowerAndADeepWallArePartedToo` | 往上、往下和另一個方向也一樣 |
+| `itBeginsWithTheFirstBlockWhateverThatIs` | 第一塊一定算在內，就算旁邊什麼都沒有 |
+
 ### VicinityTest
 
 哪些地方離要處理的方塊夠近，值得仔細看。

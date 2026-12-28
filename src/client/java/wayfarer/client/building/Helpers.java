@@ -230,6 +230,11 @@ final class Helpers {
 		return Math.max(0, Math.min(highest - pillar.blocks().size(), blocks.all()));
 	}
 
+	/** How many more they go up when they stand on a pillar already: as many as they get down over again, because that takes less than another pillar later on. */
+	int onwards() {
+		return Math.max(growth(), Math.min(wayUp() - pillar.blocks().size(), blocks.all()));
+	}
+
 	/** How many more blocks the player has for them. */
 	int spare() {
 		return blocks.all();

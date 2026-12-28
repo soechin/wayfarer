@@ -26,6 +26,8 @@ final class Tasks {
 	private final Set<Pos> left;
 	private final List<Task> all = new ArrayList<>();
 	private final Map<Stage, Reachable> reachable = new EnumMap<>(Stage.class);
+	/** Those of the stretch on which the player works, or null as long as nobody has asked. */
+	private Reachable within;
 	private final Views views;
 	private final Map<Integer, Views> alsoUp = new HashMap<>();
 	private final Others others;
@@ -124,7 +126,15 @@ final class Tasks {
 		};
 	}
 
-	private boolean isLowest(Task task) {
+	/** What can be done on a stretch of the building, which is the same as long as these tasks are. */
+	Reachable on(Set<Pos> stretch) {
+		// The next helper block belongs to it wherever that is. Of what there is too little, the lowest layer of all of the building comes first.
+		if (within == null) within = new Reachable(player, site, all.stream().filter(task -> task.target() != null || stretch.contains(task.pos()) && isLowest(task)).toList());
+		return within;
+	}
+
+	/** Whether nothing of what a task takes is missing further down. */
+	boolean isLowest(Task task) {
 		return task.pos().y() <= few.getOrDefault(task, Integer.MAX_VALUE);
 	}
 }

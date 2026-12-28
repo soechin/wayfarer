@@ -1,0 +1,45 @@
+package wayfarer.core.building;
+
+import org.junit.jupiter.api.Test;
+import wayfarer.core.nav.Pos;
+
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class StretchTest {
+	private static final Pos FIRST = new Pos(3, 64, -2);
+
+	@Test
+	void whatHangsTogetherIsOneStretchAlsoOverACorner() {
+		Set<Pos> tree = Set.of(FIRST, FIRST.up(1), FIRST.offset(1, 2, 1), FIRST.offset(0, 3, 0));
+		assertEquals(tree, Stretch.around(FIRST, tree::contains));
+	}
+
+	@Test
+	void whatStandsApartIsNot() {
+		Pos other = FIRST.offset(2, 0, 0);
+		assertEquals(Set.of(FIRST), Stretch.around(FIRST, Set.of(FIRST, other)::contains));
+	}
+
+	@Test
+	void aLongWallIsPartedOnEachSide() {
+		Set<Pos> stretch = Stretch.around(FIRST, place -> place.z() == FIRST.z() && Math.abs(place.y() - FIRST.y()) <= 1);
+		assertEquals((2 * Stretch.FAR + 1) * 3, stretch.size());
+		assertTrue(stretch.contains(FIRST.offset(Stretch.FAR, 0, 0)));
+		assertFalse(stretch.contains(FIRST.offset(-Stretch.FAR - 1, 0, 0)));
+	}
+
+	@Test
+	void aTowerAndADeepWallArePartedToo() {
+		assertEquals(2 * Stretch.FAR + 1, Stretch.around(FIRST, place -> place.x() == FIRST.x() && place.z() == FIRST.z()).size());
+		assertEquals(2 * Stretch.FAR + 1, Stretch.around(FIRST, place -> place.x() == FIRST.x() && place.y() == FIRST.y()).size());
+	}
+
+	@Test
+	void itBeginsWithTheFirstBlockWhateverThatIs() {
+		assertEquals(Set.of(FIRST), Stretch.around(FIRST, _ -> false));
+	}
+}

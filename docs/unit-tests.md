@@ -1452,6 +1452,18 @@ Where to go next.
 | `theSearchEndsWhereNothingCanBeBetter` | Places too far away to be better are not looked at |
 | `withoutTimeItLooksAtOnePlaceEachTime` | The search can be made in parts, and finds the same |
 
+### StretchTest
+
+Which part of a building is finished before the next one.
+
+| Test | What it checks |
+|---|---|
+| `whatHangsTogetherIsOneStretchAlsoOverACorner` | Blocks that touch at a side, an edge or a corner belong together |
+| `whatStandsApartIsNot` | What has a gap in between does not |
+| `aLongWallIsPartedOnEachSide` | A long wall belongs to it only up to 16 blocks to each side |
+| `aTowerAndADeepWallArePartedToo` | The same upward, downward and along the other axis |
+| `itBeginsWithTheFirstBlockWhateverThatIs` | The first block belongs to it, also when nothing else does |
+
 ### VicinityTest
 
 Which places are near enough to some blocks to look at them more closely.

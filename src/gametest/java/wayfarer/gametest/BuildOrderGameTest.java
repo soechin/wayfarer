@@ -12,6 +12,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.Y;
@@ -60,6 +61,7 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 			server.runCommand("difficulty peaceful");
 			gabledRoof(ctx, server, mcp);
 			goesUpForTheRoofOnce(ctx, server, mcp);
+			finishesOneLampPostFirst(ctx, server, mcp);
 			ladderToTheUpperFloor(ctx, server, mcp);
 			ladderThroughClosedRooms(ctx, server, mcp);
 			staysOutsideOfARoomThatLacksSomething(ctx, server, mcp);
@@ -116,6 +118,23 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 		checkFinished(149, mcp.await(ctx, "build", building), "a house with a flat roof");
 		checkThere(server, "a house with a flat roof", house);
 		if (up != 1) throw new AssertionError("a house with a flat roof: expected that the player goes up once, but they did " + up + " times");
+		digAsUsual(ctx, server);
+	}
+
+	/** Its lamp and the slab on that take a pillar, so that the player would need two of them for each post if they went to the other one in between. */
+	private static void finishesOneLampPostFirst(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, 0);
+		digAtOnce(ctx, server);
+		carry(ctx, server, 0, List.of("oak_fence 6", "sea_lantern 2", "oak_slab 2", "dirt 8"));
+		String posts = "oak_fence at=-8,251..253,0;8,251..253,0\nsea_lantern at=-8,254,0;8,254,0\noak_slab at=-8,255,0;8,255,0";
+		var building = mcp.send("build", blocks(posts));
+		while (!building.isDone()) {
+			ctx.waitTick();
+			boolean both = ctx.computeOnClient(mc -> Stream.of(-8, 8).allMatch(x -> !mc.level.isEmptyBlock(new BlockPos(x, FEET, 0)) && mc.level.isEmptyBlock(new BlockPos(x, FEET + 4, 0))));
+			if (both) throw new AssertionError("two lamp posts: the second one has begun before the first one was finished");
+		}
+		checkFinished(10, mcp.await(ctx, "build", building), "two lamp posts");
+		checkThere(server, "two lamp posts", posts);
 		digAsUsual(ctx, server);
 	}
 
@@ -212,18 +231,24 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 		mcp.call(ctx, "build", flag("forget"));
 	}
 
-	/** The last gap in its wall is the only way in, and beside the pillar over which one gets up there. So one gets at the gap before one is up. */
+	/**
+	 * The last gap in its wall is the only way in, and beside the pillar over which one gets up there. So one gets at the gap before one is up. When the
+	 * design is only what is missing, nothing of it is between the gap and the slabs inside.
+	 */
 	private static void keepsTheWayIntoARoomUpThere(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		build(ctx, server, -6, 0);
-		digAtOnce(ctx, server);
-		fill(server, new BlockPos(-3, FEET, -4), new BlockPos(3, FEET + 9, 4), "stone");
-		fill(server, new BlockPos(-2, FEET + 6, -3), new BlockPos(2, FEET + 9, 3), "air");
-		for (int i = 0; i < 3; i++) fill(server, new BlockPos(-3, FEET + 7 + i, 1 - i), new BlockPos(-3, FEET + 9, 1 - i), "air");
-		carry(ctx, server, 0, List.of("stone 6", "oak_slab 3", "dirt 20"));
 		String room = "stone at=-3..3,257..260,-4..4\nopen at=-2..2,257..260,-3..3\noak_slab at=2,257,-1..1";
-		checkFinished(9, mcp.call(ctx, "build", blocks(room)), "the last gap in the wall of a room on a rock");
-		checkThere(server, "the last gap in the wall of a room on a rock", "stone at=-3..3,251..256,-4..4", room);
-		digAsUsual(ctx, server);
+		for (String design : List.of(room, "stone at=-3,258..260,1;-3,259..260,0;-3,260,-1\noak_slab at=2,257,-1..1")) {
+			String when = "the last gap in the wall of a room on a rock, with " + design;
+			build(ctx, server, -6, 0);
+			digAtOnce(ctx, server);
+			fill(server, new BlockPos(-3, FEET, -4), new BlockPos(3, FEET + 9, 4), "stone");
+			fill(server, new BlockPos(-2, FEET + 6, -3), new BlockPos(2, FEET + 9, 3), "air");
+			for (int i = 0; i < 3; i++) fill(server, new BlockPos(-3, FEET + 7 + i, 1 - i), new BlockPos(-3, FEET + 9, 1 - i), "air");
+			carry(ctx, server, 0, List.of("stone 6", "oak_slab 3", "dirt 20"));
+			checkFinished(9, mcp.call(ctx, "build", blocks(design)), when);
+			checkThere(server, when, "stone at=-3..3,251..256,-4..4", room);
+			digAsUsual(ctx, server);
+		}
 	}
 
 	/** It is too deep to jump into, so its floor and walls come from its rim, with helper blocks only where they are of use. */

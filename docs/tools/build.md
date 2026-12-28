@@ -142,6 +142,7 @@ Like [make_path](make_path.md), it does one small thing at a time and then looks
 1. It places a block that is in sight and reach, in the same way as [place_block](place_block.md#how-it-places), also into water. The lowest comes first, and of these the farthest, because what is near hides what is behind it. When it matters which way the block stands, it does so from where a click turns it that way.
 2. When there is none, it goes on where the player gets to on foot, also up on what is built, and leans out over an edge where that is needed, such as for the eaves below the edge of a roof. Of all these places it takes the one with the shortest way for each block that can be placed from there, whatever the layer.
 3. When nothing more can be done there, it goes to the lowest layer that is not finished: onto the building over a [pillar beside it](#helper-blocks) when that is of use, and only otherwise on a small pillar under it. Up there it does all that is to be done before it comes down.
+   - It finishes one stretch of the building before it goes on to the next one, beginning with the nearest: what hangs together, up to 16 blocks from where it has begun there, such as one tree of an avenue or a piece of a long wall. An ordinary house is one stretch. Only what is, or may be, in the way of others is left for later.
 4. A plant in a place, such as a flower, is dug first, and so are the leaves of a tree. Short grass and the like give way to the block.
 5. Where it turns out that it cannot do what it has walked to a place or gone up a pillar for, it does not do so for the same blocks again until a block near there has changed.
 
@@ -169,7 +170,7 @@ At the building the player walks further down at once than a jump goes up only t
 ### Helper blocks
 
 - Over a pillar beside the building, the player gets onto it, such as onto the roof. It gets as high as it has to be, when they carry enough blocks and half of the time of a call is enough to go up on it and to take it away on the way down: 40 blocks of dirt that they dig by hand, and more with a shovel or in creative mode. The pillar stays while they work up there, no block may cut the way back to it, and they take it away on the way down. It stands where the design leaves room; only when there is no such place, where something goes that can also be placed afterwards, such as the overhang of a roof. It never stands in the way of what the player goes up for. When nothing else can be done any more, the player looks once all around, also for the edge of a roof that is not part of the design and from which they walk to where something is missing.
-- For what they do not get at like that, they place up to 3 blocks under their own feet. A higher one is taken only when nothing else can be done any more, such as for the upper part of a column that stands alone, because they get at more from the building itself.
+- For what they do not get at like that, they place up to 3 blocks under their own feet. When they stand on one already and get at more from higher up, they go on up on it. Apart from that, a higher one is taken only when nothing else can be done any more, because they get at more from the building itself.
 - A place that has nothing beside it to place its block against gets a row of up to 3 helper blocks that leads there from what stands already. The sides of a portal frame without corners need that, and the first log of a beam: it only comes to lie when it is placed against something in its line. Such a helper block can also be where the design has a full block, which comes there afterwards. Where nothing else of the building ever holds a block, such as the next row of a roof whose rows touch only at their edges, they do so while they are up there. Before the first one, it is sure that the player can place all of them, then the block that they are for, and can take them away again, that they close no way, and that there are enough of them, also for the pillar to get up there. A row that has begun is finished before another one begins.
 - They are of what `make_path` places ([the same list](make_path.md#what-it-places)), and of these, what the player can take away the soonest.
 - What the building still takes is never used for them, because not every one comes back: without a pickaxe cobblestone drops nothing, and what drops can fall to where nobody picks it up. So the player needs some more than the design takes. As many as the building is high, and 3 more, are enough for all of this. With fewer they get onto the building over a lower pillar, or up over what is built, and otherwise the reason says that they are too few.
@@ -360,24 +361,25 @@ On the same floor: what comes first, so that the player still gets at the rest, 
 
 - A hut of 5 by 5 with a gabled roof of stairs and a door, 64 blocks: finished in one call.
 - A house of 5 by 7 with a floor, walls, a flat roof 6 high, two windows and a door: finished in one call, and the player has gone up from the ground once.
+- Two lamp posts 16 apart, each a fence 3 high with a lamp and a slab on it: finished in one call, and the second one begins only when the first one is finished.
 - A tower with a ladder to an upper floor, on which there is a torch: finished in one call, with the player outside.
 - A tower with a ladder through three closed rooms up to the roof, by hand in creative mode: finished, with every piece of the ladder.
 - A room without a door, for which a chest is lacking: the player begins inside, comes out, and leaves a gap open through which they get in, with the reason. With the chest it is finished.
 - A room without a door, with a lamp that hangs from its roof: finished in one call. The lamp comes after the roof and before the last gap is closed.
 - A door between two rooms without a way in, on top of a block 3 high: finished in one call. The door comes before the rooms are closed.
 - A gap in the roof of a hut for which a chest is lacking: a way over the roof stays open.
-- A room on a rock 6 high, whose last gap is beside the pillar over which the player gets up: finished in one call. The slabs inside come before the gap is closed.
+- A room on a rock 6 high, whose last gap is beside the pillar over which the player gets up: finished in one call, whether the design is all of the room or only what is missing of it. The slabs inside come before the gap is closed.
 - A cellar 5 deep with walls and a ceiling: finished, and no helper block is left in it. The player gets down to its floor over what is there of its walls, and the ceiling comes last.
 - A wall 4 high, and behind it a furnace with its front to it: finished. The furnace comes before the wall is too high to see over.
 - A hall of 1,403 blocks behind a door that stays closed, and 3,750 blocks beyond a gap: the reply says why, and no tick of the game takes longer than half a second.
-
-### BuildFurnishedGameTest
 
 ### BuildFarGameTest
 
 On open ground, where the player sees 8 chunks to each side.
 
 - A house of ten corridors, each of which leads back beside the one before it, with a crafting table that is missing at the end of the last one. The player stands right outside of that, and the way in is on the other side: they walk in and place it.
+
+### BuildFurnishedGameTest
 
 On the same floor.
 
