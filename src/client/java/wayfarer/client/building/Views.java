@@ -423,9 +423,12 @@ final class Views {
 				_ -> begins(row(place), first -> isLeft(first, block, after, When.FIRST_IN_TURN)));
 	}
 
-	/** The same as soon as the block is there that is to hold it, for a {@code block} that belongs below the layer of that one. */
-	boolean isLeftWhenHeld(Pos place, Pos block) {
-		return block.y() < layer(When.HELD, place) && of(place, When.HELD) != null;
+	/**
+	 * Whether a place in a higher layer still has its turn when {@code block} has come before it: when it is the turn of that layer, or as soon as the block is
+	 * there that is to hold it.
+	 */
+	boolean hasItsTurn(Pos place, Pos block) {
+		return site.turn(place) > block.y() && (isLeftInTurn(place, block) || block.y() < layer(When.HELD, place) && of(place, When.HELD) != null);
 	}
 
 	private boolean isLeft(Pos place, Pos block, Region after, When when) {
