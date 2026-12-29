@@ -272,8 +272,8 @@ final class Views {
 		Map<Pos, View> known = found.of(when);
 		if (known.containsKey(place)) return known.get(place);
 		// What is found of a helper block says nothing of the one that comes to its place after it.
-		Map<Pos, View> last = helpers.has(place) ? new HashMap<>() : before.of(when);
-		Set<Pos> places = when == When.NOW || helpers.has(place) ? null : told(when, place);
+		Map<Pos, View> last = isThere(place) ? new HashMap<>() : before.of(when);
+		Set<Pos> places = when == When.NOW || isThere(place) ? null : told(when, place);
 		if (places != null && before.none(when).get(place) == places) return null;
 		View view = isStillThere(place, last.get(place), when) ? last.get(place) : search(from(when, place), place, Come.NOTHING, when, 0, (_, _) -> true);
 		if (view == null && highest > 0) view = search(from(when, place), place, Come.NOTHING, when, highest, (_, _) -> true);
@@ -281,6 +281,11 @@ final class Views {
 		last.put(place, view);
 		if (view == null && places != null) before.none(when).put(place, places);
 		return view;
+	}
+
+	/** Whether the player does something to the block that is in that place: a helper block, or one of the design that is only to be set. */
+	private boolean isThere(Pos place) {
+		return helpers.has(place) || site.isWanted(place) && site.isUnset(place);
 	}
 
 	/** The set that tells from where the player looks then, the same one as long as these are the same places. */
@@ -478,12 +483,12 @@ final class Views {
 
 	/** Whether the player can place something there, whichever way it stands then. */
 	boolean isReached(Pos place) {
-		return search(grid, from, place, around(place, List.of(), When.NOW), null, Come.NOTHING, highest, When.NOW, (_, _) -> true) != null;
+		return search(grid, from, place, isThere(place) ? outside(place) : around(place, List.of(), When.NOW), null, Come.NOTHING, highest, When.NOW, (_, _) -> true) != null;
 	}
 
 	private View search(Collection<Pos> from, Pos place, Come there, When when, int highest, BiPredicate<Pos, Integer> may) {
 		Grid blocks = world(when, place);
-		if (helpers.has(place)) return search(blocks, from, place, outside(place), null, there, 0, when, may);
+		if (isThere(place)) return search(blocks, from, place, outside(place), null, there, 0, when, may);
 		Turning turn = turnings.computeIfAbsent(place, site::turning);
 		View view = search(blocks, from, place, around(place, there.places(), when).stream().filter(side -> turn == null || turn.canCome(side)).toList(), turn, there, highest, when, may);
 		return view != null || when == When.NOW ? view : search(blocks, from, place, site.holding(place), null, there, highest, when, may);

@@ -56,6 +56,8 @@ Every other block that a click turns, such as stairs, doors, beds, chests, furna
 | Hopper | The side to which it hands things on |
 | Repeater, comparator | The side from which the signal comes |
 
+What a click sets about a block that is there is set right after it is placed, when the brackets name it: the `delay` of a repeater, the `mode` of a comparator, `inverted` of a daylight detector, `powered` of a lever, and `open` of doors of wood and copper, trapdoors and gates. It clicks as [switch_block](switch_block.md) does. A block that is there already and only stands in another setting is set, too, and takes no item.
+
 `rotation` is the side from which one reads the sign: 0 south, 4 west, 8 north, 12 east. When a direction is missing, the [error](#what-it-refuses) says all this for the blocks of the design.
 
 ## Reply
@@ -336,6 +338,7 @@ On the same floor, in creative mode with permission for commands.
 - Nine blocks that float far above the floor: refused in creative mode without permission, and in survival mode with it, as by hand. With both they are there, the player has not moved, and the chat stays empty. Once more: `already_there=9`.
 - A house with furniture whose lines come before those of the walls: torches, a lantern, a ladder, a carpet, a column of sand, a door, a bed, a large chest, a double slab, a sunflower, leaves and a fence. All stand as they would when placed by hand.
 - Blocks of others in the place of a wall and in that of the upper half of a door stay, a flower gives way, and a torch in the air and sand with nothing below it are left, each with its reason.
+- A repeater with another delay and a closed door where the design has an open one: both are set.
 - An armor stand in a wall: the wall is built around it, and the next call without `blocks` fills the gap.
 - A golem: its pumpkin is left with the reason.
 - A block of stone around the player: they end on top of it.
@@ -414,6 +417,7 @@ On the same floor.
 - The same in the middle of hoppers all around: the two blocks at its top are left with the reason.
 - A room without a door, with three pistons in a wall that face into it: finished, and the player is outside. The same when all but one piston and a gap in the glass is there: the piston comes before the gap is closed.
 - A ring of 8 hoppers in the air beside a post, each of which hands on to the next one: finished, and all of them are empty.
+- Repeaters with delays of 1 to 4, a comparator that subtracts, a daylight detector for the night, a lever that is on, and an open trapdoor, gate and door: finished, and each is set. One repeater is there already with another delay, and one is out of sight in the end.
 
 ### Not checked in the game
 

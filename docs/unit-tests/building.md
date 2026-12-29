@@ -54,6 +54,7 @@ How many blocks a design takes.
 | `whatTheSameItemPlacesIsOneKind` | Torches on the floor and at walls are counted together |
 | `dirtAndGrassAreOneKind` | Both are counted as dirt, needed and carried |
 | `twoSlabsInOnePlaceAreTwo` | A double slab takes two, and one when the first is there |
+| `whatIsThereAndOnlyToBeSetIsLeftButTakesNoItem` | A repeater whose delay is still to be set counts as left, but the player needs no other one for it |
 | `onlyWhatIsNotCarriedIsMissing` | What is left less what is carried, and never less than nothing |
 | `whatTheDesignStillTakesIsNotToSpare` | Only what is carried besides it is, and all of a kind that it does not take |
 | `ofDirtAndGrassTogetherTheRestIsToSpare` | Both are carried for either, so what is over of the two together is to spare |

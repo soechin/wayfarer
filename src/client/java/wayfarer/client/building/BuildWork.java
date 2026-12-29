@@ -359,7 +359,7 @@ final class BuildWork implements Action {
 		List<Pos> places = site.left();
 		for (Pos place : places) {
 			Built was = built.get(place);
-			if (was == null || !site.isLoaded(place) || site.isBegun(place)) continue;
+			if (was == null || !site.isLoaded(place) || site.isBegun(place) || site.isUnset(place)) continue;
 			built.remove(place);
 			forgetViews();
 			attempts.failed(place, was.from(), BuildRules.gone(site.wanted(place), site.isWet(place)));
@@ -431,7 +431,7 @@ final class BuildWork implements Action {
 	private boolean may(Look look, Tasks tasks, Stage stage, Task task, Pos place, int higher) {
 		Pos pos = task.pos();
 		if (!attempts(task).mayTry(pos, place.up(higher))) return false;
-		if (task.digs()) return true;
+		if (task.isOnBlock()) return true;
 		if (site.places(pos).stream().anyMatch(taken -> taken.equals(place.up(higher)) || taken.equals(place.up(higher + 1)))) return false;
 		if (look.cutsPillar(place, pos)) return false;
 		boolean closes = look.closes(pos);
@@ -453,15 +453,15 @@ final class BuildWork implements Action {
 		looksAgain = true;
 		Pos pos = task.pos();
 		BlockPos at = BlockSurroundings.at(pos);
-		if (task.digs() && !moving.isUpright()) return true;
-		if (Stream.concat(Stream.of(pos), task.builds() ? site.places(pos).stream() : Stream.of()).anyMatch(this::isIn)) return false;
-		if (site.isOccupied(pos)) {
+		if (task.isOnBlock() && !moving.isUpright()) return true;
+		if (!task.sets() && Stream.concat(Stream.of(pos), task.builds() ? site.places(pos).stream() : Stream.of()).anyMatch(this::isIn)) return false;
+		if (!task.sets() && site.isOccupied(pos)) {
 			moving.isHeldUp();
 			leaveForLater(task);
 			return false;
 		}
 		Ready ready = task.digs() ? NaturalDigging.ready(player, at, NaturalDigging::isNatural)
-			: task.target() != null ? helpers.place(pos, task.target()) : site.placing(pos, task.item());
+			: task.sets() ? site.setting(pos) : task.target() != null ? helpers.place(pos, task.target()) : site.placing(pos, task.item());
 		if (ready.action() == null) {
 			// What cannot be seen from exactly here can be from the next place, and what is not allowed only from some.
 			if (ready.answer().code() != ErrorCode.CANNOT_REACH) attempts(task).failed(pos, look.place, ready.answer().reason());
@@ -478,12 +478,13 @@ final class BuildWork implements Action {
 			// A helper block that is just what goes there stays.
 			boolean stays = task.builds() || task.target() != null && site.isDone(pos);
 			if (stays) built.merge(pos, new Built(1, from), (before, one) -> new Built(before.blocks() + one.blocks(), from));
-			if (task.digs()) forgetViews();
+			if (task.sets()) built.putIfAbsent(pos, new Built(1, from));
+			if (task.isOnBlock()) forgetViews();
 			if (task.target() != null) {
 				views.helped(pos);
 				rooms.helped(pos);
 			}
-			worked(pos, stays || task.digs());
+			worked(pos, stays || task.isOnBlock());
 		});
 		return true;
 	}

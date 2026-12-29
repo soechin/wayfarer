@@ -11,6 +11,7 @@ Which state a click brings a door, a lever, a repeater or the like into, when th
 | `aRepeaterTakesUpToThreeClicks` | How many clicks it takes at most, which the time limit depends on |
 | `eachClickHasItsTimeAndWhatComesOffInTheEnd` | How long it can take to switch a door and a repeater |
 | `onlyWhatIsSetNeedsBuilding` | Adventure mode rules out repeaters, comparators and daylight detectors, and not doors, levers and buttons |
+| `allButAButtonStaysAsAClickLeavesIt` | A button comes out again by itself, and nothing else does |
 | `aRepeaterHasToBeTold` | A repeater without a delay, or with one that there is not, is refused |
 | `aDoorHasToBeTold` | A door without a state is refused, and the error says what it is now |
 | `aLeverAndAButtonNeedNotBeTold` | Levers and buttons work with a state and without |

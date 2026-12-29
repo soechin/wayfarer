@@ -31,6 +31,12 @@ public final class Switches {
 		return new Block(BlockSurroundings.id(state), BlockSurroundings.text(pos), kind, SwitchRules.state(kind, value), byHand(state));
 	}
 
+	/** What clicks set about the block for good, such as the delay of a repeater, or null when they do not, as with a button, an iron door and any other block. */
+	public static Property<?> set(BlockState state) {
+		Kind kind = kind(state);
+		return kind == null || !kind.stays() || !byHand(state) ? null : property(kind);
+	}
+
 	/** What a click makes of such a block. A gate can also turn around, which makes no difference to what is around it. */
 	public static BlockState clicked(BlockState state) {
 		return state.cycle(property(kind(state)));

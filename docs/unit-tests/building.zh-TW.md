@@ -54,6 +54,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `whatTheSameItemPlacesIsOneKind` | 地上和牆上的火把一起算 |
 | `dirtAndGrassAreOneKind` | 都算成泥土，要用的和身上的都是 |
 | `twoSlabsInOnePlaceAreTwo` | 疊在同一格的兩塊半磚算 2 塊，已經放了一塊時還缺 1 塊 |
+| `whatIsThereAndOnlyToBeSetIsLeftButTakesNoItem` | 只差延遲還沒設定的中繼器算是還沒完成，但不用再多準備一個 |
 | `onlyWhatIsNotCarriedIsMissing` | 還沒放的減掉身上的，不會少於零 |
 | `whatTheDesignStillTakesIsNotToSpare` | 多帶的才算有剩；設計用不到的種類，全部都算 |
 | `ofDirtAndGrassTogetherTheRestIsToSpare` | 泥土和草地可以互相代替，所以兩種加起來多的才算有剩 |

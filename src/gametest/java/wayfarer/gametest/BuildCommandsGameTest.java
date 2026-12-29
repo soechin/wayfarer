@@ -48,6 +48,7 @@ public class BuildCommandsGameTest implements FabricClientGameTest {
 			onlyInCreativeModeWithPermission(ctx, server, mcp);
 			furnishes(ctx, server, mcp);
 			leavesWhatIsThere(ctx, server, mcp);
+			setsWhatIsThere(ctx, server, mcp);
 			waitsForAMob(ctx, server, mcp);
 			wakesNoGolem(ctx, server, mcp);
 			bringsThePlayerOut(ctx, server, mcp);
@@ -121,6 +122,16 @@ public class BuildCommandsGameTest implements FabricClientGameTest {
 			if (!reply.contains("\n" + line)) throw new AssertionError("where somebody has built: expected <" + line + "> in <" + reply + ">");
 		}
 		checkThere(server, "where somebody has built", "stone at=-2..2,251..252,0..2 oak_planks at=0,251,0;3,252,3");
+	}
+
+	/** The two are the blocks of the design, but in another setting, which a player by hand would change with clicks. */
+	private static void setsWhatIsThere(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		begin(ctx, server, -6);
+		BlockScene.place(ctx, server, new BlockPos(0, 251, 0), "repeater[facing=east]");
+		BlockScene.placeDoor(ctx, server, new BlockPos(2, 251, 0), "oak_door", "facing=north");
+		String design = "repeater[facing=east,delay=4] at=0,251,0 oak_door[facing=north,open=true] at=2,251,0";
+		checkFinished(2, mcp.call(ctx, "build", blocks(design)), "blocks in another setting");
+		checkThere(server, "blocks in another setting", design);
 	}
 
 	private static void waitsForAMob(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

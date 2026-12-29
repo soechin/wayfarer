@@ -30,7 +30,7 @@ class NeedTest {
 	@Test
 	void twoSlabsInOnePlaceAreTwo() {
 		assertEquals(List.of(new Need("oak_slab", 5, 3, 1)), Need.of(Blueprint.read("oak_slab[type=double] at=0..1,64,0 oak_slab[type=top] at=2,64,0").design().blocks(),
-			place -> 2 - place.x(), id -> id, _ -> 1));
+			place -> 2 - place.x(), _ -> false, id -> id, _ -> 1));
 	}
 
 	@Test
@@ -55,7 +55,16 @@ class NeedTest {
 		assertEquals(1, Need.spare(needs, "dirt", 1), "the others are grass blocks");
 	}
 
+	@Test
+	void whatIsThereAndOnlyToBeSetIsLeftButTakesNoItem() {
+		List<Need> needs = Need.of(Blueprint.read("repeater[delay=4] at=0..2,64,0").design().blocks(), place -> place.x() > 0 ? 1 : 0, place -> place.x() == 1, id -> id, _ -> 1);
+		assertEquals(List.of(new Need("repeater", 3, 2, 1, 1)), needs);
+		assertEquals(0, needs.getFirst().missing());
+		assertEquals(0, Need.spare(needs, "repeater", 1));
+		assertEquals(1, Need.spare(List.of(new Need("repeater", 3, 1, 1, 1)), "repeater", 1));
+	}
+
 	private static List<Need> needs(String design, Set<Pos> left, Map<String, Integer> carried) {
-		return Need.of(Blueprint.read(design).design().blocks(), place -> left.contains(place) ? 1 : 0, id -> id.replace("wall_", ""), item -> carried.getOrDefault(item, 0));
+		return Need.of(Blueprint.read(design).design().blocks(), place -> left.contains(place) ? 1 : 0, _ -> false, id -> id.replace("wall_", ""), item -> carried.getOrDefault(item, 0));
 	}
 }

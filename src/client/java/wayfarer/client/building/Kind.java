@@ -9,8 +9,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.block.state.properties.SlabType;
+import wayfarer.client.switching.Switches;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
 import wayfarer.core.building.Alike;
@@ -47,6 +49,8 @@ final class Kind {
 	private final WantedBlock wanted;
 	/** Whether one uses it, or something else holds it, so that it is no part of a wall or a roof. */
 	final boolean furnishes;
+	/** What clicks on the block set once it is there, such as the delay of a repeater, or null when there is no such thing, or the design does not say it. */
+	private final Property<?> set;
 	/** Along which axis a rail is to lie, or null when that does not matter. */
 	private final Direction.Axis line;
 	/** Which blocks do for it, as far as that was asked before: to compare their names takes much longer than to read them. */
@@ -62,6 +66,8 @@ final class Kind {
 		line = block instanceof BaseRailBlock ? line(asked.state().get(LINE)) : null;
 		placed = Materials.placed(wanted, block);
 		this.asked = Materials.placed(asked, block);
+		Property<?> byClicks = Switches.set(placed);
+		set = byClicks != null && wanted.state().containsKey(byClicks.getName()) ? byClicks : null;
 		held = Materials.isHeld(player, placed);
 		// Vanilla: what opens a screen has a menu, and what keeps something has a block entity.
 		furnishes = held || block instanceof AbstractBedBlock || placed.hasBlockEntity() || placed.getMenuProvider(player.level(), player.blockPosition()) != null;
@@ -85,6 +91,20 @@ final class Kind {
 	/** Whether that is the first one of two slabs that the design wants in one place. */
 	boolean isBegun(BlockState state) {
 		return isDouble() && state.is(block) && !isThere(state);
+	}
+
+	/** Whether the block is there, and only the clicks are missing that set it. */
+	boolean isUnset(BlockState state) {
+		return !isThere(state) && isThere(set(state));
+	}
+
+	/** What clicks make of a block that has just been placed. */
+	private BlockState set(BlockState state) {
+		return set == null || !state.is(block) ? state : with(state, set);
+	}
+
+	private <T extends Comparable<T>> BlockState with(BlockState state, Property<T> property) {
+		return state.setValue(property, placed.getValue(property));
 	}
 
 	/**
@@ -120,11 +140,11 @@ final class Kind {
 		return held || !wanted.state().isEmpty();
 	}
 
-	/** Which blocks may come to where {@code before} is now: the wanted one, or the first one of two slabs. */
+	/** Which blocks may come to where {@code before} is now: the wanted one, also when it is still to be set, or the first one of two slabs. */
 	Predicate<BlockState> next(BlockState before) {
 		if (!isTurned()) return _ -> true;
 		boolean first = isDouble() && !isBegun(before);
-		return state -> isThere(state) && isAlong(state) || first && state.is(block);
+		return state -> isThere(set(state)) && isAlong(state) || first && state.is(block);
 	}
 
 	/** What is known already of clicks for a place where that block is, or null when each place is a matter of its own. */
@@ -137,8 +157,9 @@ final class Kind {
 		return new WantedBlock(item, wanted.state());
 	}
 
-	/** How a block stands, as far as the design has something to say about that. */
-	WantedBlock as(BlockState state) {
+	/** How a block stands once it is set, as far as the design has something to say about that. */
+	WantedBlock as(BlockState placed) {
+		BlockState state = set(placed);
 		Map<String, String> properties = BlockSurroundings.properties(state);
 		Map<String, String> chosen = new LinkedHashMap<>(wanted.state());
 		chosen.keySet().retainAll(properties.keySet());

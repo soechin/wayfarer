@@ -45,6 +45,7 @@ public class BuildMachineGameTest implements FabricClientGameTest {
 			leavesWhatOnlyAPillarBesideHoppersReaches(ctx, server, mcp);
 			placesPistonsFromInsideFirst(ctx, server, mcp);
 			closesARingOfHoppers(ctx, server, mcp);
+			setsWhatClicksSet(ctx, server, mcp);
 		}
 	}
 
@@ -122,6 +123,19 @@ public class BuildMachineGameTest implements FabricClientGameTest {
 		checkThere(server, "a ring of hoppers", post, RING);
 		checkEmpty(server, "a ring of hoppers", new BlockPos(1, FEET + 2, 0), new BlockPos(3, FEET + 2, 2));
 		digAsUsual(ctx, server);
+	}
+
+	/** One repeater is there already, for which the player carries none. Another one is out of sight once the stone around it is there. */
+	private static void setsWhatClicksSet(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		String set = "repeater[facing=north,delay=1] at=-4,251,0\nrepeater[facing=north,delay=2] at=-2,251,0\nrepeater[facing=east,delay=4] at=0,251,0\n"
+			+ "comparator[facing=south,mode=subtract] at=2,251,0\ndaylight_detector[inverted=true] at=4,251,0\nlever[face=floor,facing=north,powered=true] at=6,251,0\n"
+			+ "oak_trapdoor[facing=north,open=true] at=-4,251,3\noak_fence_gate[facing=north,open=true] at=-2,251,3\noak_door[facing=north,open=true] at=0,251,3";
+		String hidden = "stone at=3..5,251..252,3..5\nrepeater[facing=north,delay=3] at=4,251,4";
+		build(ctx, server, 0, -3);
+		BuildScene.fill(ctx, server, new BlockPos(0, FEET, 0), new BlockPos(0, FEET, 0), "repeater[facing=east]");
+		carry(ctx, server, 0, List.of("repeater 3", "comparator", "daylight_detector", "lever", "oak_trapdoor", "oak_fence_gate", "oak_door", "stone 17"));
+		checkFinished(27, mcp.call(ctx, "build", blocks(set + "\n" + hidden)), "what clicks set");
+		checkThere(server, "what clicks set", set, hidden);
 	}
 
 	private static void checkEmpty(TestServerContext server, String when, BlockPos from, BlockPos to) {

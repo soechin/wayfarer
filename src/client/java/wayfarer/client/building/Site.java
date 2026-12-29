@@ -24,6 +24,8 @@ import wayfarer.client.control.Ready;
 import wayfarer.client.placing.Placing;
 import wayfarer.client.road.NaturalDigging;
 import wayfarer.client.road.Trees;
+import wayfarer.client.switching.Switches;
+import wayfarer.client.switching.Switching;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.LevelGrid;
 import wayfarer.core.building.Alike;
@@ -62,6 +64,8 @@ final class Site extends Plot {
 		FREE,
 		/** What has to be dug first, and may be: wild plants, and leaves that have grown, which are in the way of nearly every house in a forest. */
 		PLANT,
+		/** The block itself, which is only to be set by clicks, such as the delay of a repeater. */
+		UNSET,
 		/** Anything else, which stays. */
 		TAKEN
 	}
@@ -152,10 +156,13 @@ final class Site extends Plot {
 		return Alike.counted(kind(place).item);
 	}
 
-	/** Tells for each place the id of what the player carries for it, or null. It looks for each kind of item once, so it is for one tick. */
+	/**
+	 * Tells for each place the id of what the player carries for it, or null; for a block that is there and only to be set, that of the block. It looks for each kind of item
+	 * once, so it is for one tick.
+	 */
 	Function<Pos, String> carried() {
 		Map<String, Optional<String>> known = new HashMap<>();
-		return place -> known.computeIfAbsent(kind(place).item, item -> Optional.ofNullable(Materials.carried(player, item))).orElse(null);
+		return place -> isUnset(place) ? kind(place).item : known.computeIfAbsent(kind(place).item, item -> Optional.ofNullable(Materials.carried(player, item))).orElse(null);
 	}
 
 	@Override
@@ -231,12 +238,18 @@ final class Site extends Plot {
 
 	/** What is in the places that the block at {@code place} takes: the worst of it. */
 	Space space(Pos place) {
+		if (isUnset(place)) return Space.UNSET;
 		return places(place).stream().map(each -> each.equals(place) && isBegun(place) ? Space.FREE : spaceAt(each)).max(Comparator.naturalOrder()).orElseThrow();
 	}
 
 	/** Whether the first one of two slabs is there. */
 	boolean isBegun(Pos place) {
 		return kind(place).isBegun(state(place));
+	}
+
+	/** Whether the block is there, and only the clicks are missing that set it as the design wants it, such as the delay of a repeater. */
+	boolean isUnset(Pos place) {
+		return kind(place).isUnset(state(place));
 	}
 
 	private Space spaceAt(Pos place) {
@@ -296,7 +309,7 @@ final class Site extends Plot {
 	@Override
 	Turning turning(Pos place) {
 		Kind kind = kind(place);
-		if (!kind.isTurned() || isOccupied(place)) return null;
+		if (!kind.isTurned() || isUnset(place) || isOccupied(place)) return null;
 		BlockState before = state(place);
 		// What is in the place, such as a helper block, changes what a click does.
 		Map<Turning.Click, Boolean> known = before.canBeReplaced() ? kind.clicks(before) : null;
@@ -378,6 +391,12 @@ final class Site extends Plot {
 		return Placing.ready(player, BlockSurroundings.at(place), kind.order(item), kind.next(state(place)));
 	}
 
+	/** Begins to click on the block at {@code place} until it is set as the design wants it. */
+	Ready setting(Pos place) {
+		BlockPos at = BlockSurroundings.at(place);
+		return Switching.ready(player, at, Switches.read(kind(place).placed, at).state());
+	}
+
 	/** Whether the block would not stay there, because nothing is below it. */
 	boolean falls(Pos place) {
 		return BlockSurroundings.comesDown(player.level(), BlockSurroundings.at(place), kind(place).placed);
@@ -430,6 +449,7 @@ final class Site extends Plot {
 
 	/** Whether a command that brings the block to {@code place} takes nothing away that has to stay. */
 	boolean isFree(Pos place) {
+		if (isUnset(place)) return true;
 		Pos way = toSecond(standing(place));
 		return space(place) != Space.TAKEN && (way == null || spaceAt(place.offset(way.x(), way.y(), way.z())) != Space.TAKEN);
 	}
@@ -484,7 +504,7 @@ final class Site extends Plot {
 
 	/** What the design takes now. */
 	List<Need> needs() {
-		return Need.of(design.blocks(), place -> kind(place).left(lastSeen(place)), Materials::item, item -> Materials.count(player, item));
+		return Need.of(design.blocks(), place -> kind(place).left(lastSeen(place)), place -> kind(place).isUnset(lastSeen(place)), Materials::item, item -> Materials.count(player, item));
 	}
 
 	/**

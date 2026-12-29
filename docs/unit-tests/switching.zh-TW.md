@@ -11,6 +11,7 @@
 | `aRepeaterTakesUpToThreeClicks` | 最多要點幾下，時間上限會用到 |
 | `eachClickHasItsTimeAndWhatComesOffInTheEnd` | 切換一扇門和一個中繼器最多要多久 |
 | `onlyWhatIsSetNeedsBuilding` | 冒險模式不能設定中繼器、比較器和日光感應器，但可以用門、控制桿和按鈕 |
+| `allButAButtonStaysAsAClickLeavesIt` | 只有按鈕會自己彈回來，其他的都停在點出來的狀態 |
 | `aRepeaterHasToBeTold` | 中繼器沒有寫延遲，或寫了不存在的延遲，會拒絕 |
 | `aDoorHasToBeTold` | 門沒有寫狀態會拒絕，錯誤會說它現在是什麼狀態 |
 | `aLeverAndAButtonNeedNotBeTold` | 控制桿和按鈕寫不寫狀態都可以 |

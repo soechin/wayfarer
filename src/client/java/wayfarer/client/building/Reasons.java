@@ -111,7 +111,7 @@ final class Reasons {
 		if (first != null && !first.equals(place)) return Objects.requireNonNullElse(of(first), BuildRules.waits());
 		if (reach == null) reach = reach();
 		int above = BuildRules.above(place, reach.places(), player.blockInteractionRange());
-		if (kind.isTurned()) {
+		if (kind.isTurned() && !site.isUnset(place)) {
 			List<WantedBlock> ways = site.ways(place);
 			if (ways.isEmpty()) return Hold.touches(place, left::contains) ? BuildRules.waits() : BuildRules.notHeld(site.wanted(place));
 			if (!site.canCome(place)) {

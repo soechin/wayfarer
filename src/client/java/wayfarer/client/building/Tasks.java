@@ -61,9 +61,13 @@ final class Tasks {
 			if (help != null && place.equals(help.pos())) continue;
 			String item = carried.apply(place);
 			if (item == null || !now.test(place) || !site.isLoaded(place) || site.falls(place) || site.wakes(place)) continue;
-			Task task = site.space(place) == Site.Space.PLANT ? Task.digging(site.plant(place)) : Task.placing(place, item);
+			Task task = switch (site.space(place)) {
+				case PLANT -> Task.digging(site.plant(place));
+				case UNSET -> Task.setting(place);
+				default -> Task.placing(place, item);
+			};
 			all.add(task);
-			if (missing.contains(site.needed(place))) scarce.computeIfAbsent(site.needed(place), _ -> new ArrayList<>()).add(task);
+			if (!task.sets() && missing.contains(site.needed(place))) scarce.computeIfAbsent(site.needed(place), _ -> new ArrayList<>()).add(task);
 		}
 		scarce.values().forEach(tasks -> {
 			int lowest = lowest(tasks);

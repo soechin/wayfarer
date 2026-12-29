@@ -70,6 +70,11 @@ class SwitchRulesTest {
 	}
 
 	@Test
+	void allButAButtonStaysAsAClickLeavesIt() {
+		assertEquals(List.of(Kind.BUTTON), Stream.of(Kind.values()).filter(kind -> !kind.stays()).toList());
+	}
+
+	@Test
 	void aRepeaterHasToBeTold() {
 		assertEquals("ERR INVALID_ARGUMENT | state is missing for repeater at 1,2,3, which is 1 now | hint=give the state 1 or 2 or 3 or 4",
 			SwitchRules.invalid(REPEATER, null).text());

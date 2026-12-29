@@ -60,7 +60,7 @@ final class Reachable {
 	/** The places where it matters how one clicks. */
 	private final Map<Pos, Turning> turned = new HashMap<>();
 	/** Whether nothing is to be placed. One stands to dig, and gets a little higher up than one who sneaks to place something. */
-	private final boolean onlyDigs;
+	private final boolean onlyOnBlocks;
 	private final Clicks clicks;
 	private final Heights heights;
 	/** Null as long as nobody has asked. */
@@ -78,12 +78,12 @@ final class Reachable {
 		this.plot = plot;
 		this.heights = heights;
 		this.tasks = tasks.stream().collect(Collectors.toMap(Task::pos, task -> task, (one, _) -> one, LinkedHashMap::new));
-		onlyDigs = tasks.stream().allMatch(Task::digs);
+		onlyOnBlocks = tasks.stream().allMatch(Task::isOnBlock);
 		clicks = clicks(this.tasks.values());
 	}
 
 	private Clicks clicks(Collection<Task> of) {
-		return new Clicks(of.stream().map(Task::pos).toList(), of.stream().filter(Task::digs).map(Task::pos).collect(Collectors.toSet()), plot::isSolid, this::turning);
+		return new Clicks(of.stream().map(Task::pos).toList(), of.stream().filter(Task::isOnBlock).map(Task::pos).collect(Collectors.toSet()), plot::isSolid, this::turning);
 	}
 
 	private Turning turning(Pos place) {
@@ -146,7 +146,7 @@ final class Reachable {
 		return Direction.Plane.HORIZONTAL.stream().filter(out -> grid.isEdge(place, new Pos(out.getStepX(), 0, out.getStepZ())))
 			.map(out -> BlockSurroundings.atEdge(player, feet, new Brink(BlockPos.containing(feet.add(0, -ON, 0)), out))).filter(Objects::nonNull)
 			.flatMap(body -> seenOver(clicks(place, 0), body, may))
-			.filter(task -> !task.digs()).distinct();
+			.filter(task -> !task.isOnBlock()).distinct();
 	}
 
 	/** Those with something to place them against, which can be out of sight. */
@@ -180,7 +180,7 @@ final class Reachable {
 
 	/** @param sneaking where the eyes of the player are when they sneak there */
 	private Clicks.Eye eye(Vec3 sneaking, double off) {
-		Vec3 eye = onlyDigs ? upright(sneaking) : sneaking;
+		Vec3 eye = onlyOnBlocks ? upright(sneaking) : sneaking;
 		return new Clicks.Eye(eye.x, eye.y, eye.z, off);
 	}
 
@@ -191,7 +191,7 @@ final class Reachable {
 
 	private boolean isSeen(Vec3 eye, double off, Task task, double range) {
 		BlockPos at = BlockSurroundings.at(task.pos());
-		if (task.digs()) return Sight.from(player, upright(eye), at).aim() != null;
+		if (task.isOnBlock()) return Sight.from(player, upright(eye), at).aim() != null;
 		Turning turning = turned.get(task.pos());
 		if (turning != null) return clicks.sides(task.pos(), eye(eye, off), range).stream().anyMatch(side -> isSeen(eye, turning, side, range));
 		return Stream.of(Direction.values()).anyMatch(way -> isSeen(eye, at, way, range)

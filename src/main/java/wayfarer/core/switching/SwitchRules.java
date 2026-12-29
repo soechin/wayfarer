@@ -45,6 +45,11 @@ public final class SwitchRules {
 			return this == REPEATER || this == COMPARATOR || this == DAYLIGHT_DETECTOR;
 		}
 
+		/** Whether it stays in the state into which a click has brought it. */
+		public boolean stays() {
+			return this != BUTTON;
+		}
+
 		/** Whether the AI need not say the state. For the others, a call that is made twice would change them once more. */
 		private boolean mayLeaveOut() {
 			return this == LEVER || this == BUTTON;
