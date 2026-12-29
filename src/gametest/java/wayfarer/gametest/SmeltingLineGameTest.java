@@ -41,6 +41,7 @@ public class SmeltingLineGameTest implements FabricClientGameTest {
 	private static final BlockPos INPUT_WEST = CORNER.offset(3, 12, 3);
 	private static final BlockPos BUTTON = CORNER.offset(33, 2, 7);
 	private static final BlockPos BRICKS = CORNER.offset(32, 1, 9);
+	private static final BlockPos STONE = CORNER.offset(22, 3, 9);
 	private static final BlockPos GLASS = CORNER.offset(32, 1, 16);
 	private static final BlockPos IRON = CORNER.offset(32, 1, 23);
 	private static final BlockPos REST = CORNER.offset(4, 1, 26);
@@ -55,14 +56,21 @@ public class SmeltingLineGameTest implements FabricClientGameTest {
 	 * in 20,000. Design choice: twice as long. Cost: a line that is stuck fails that late.
 	 */
 	private static final int DONE = 40_000;
-	/** Derived: 189 ticks until the last brick is made, and 64 of them pass the hopper below the water in 512. The rest is for the way there. */
+	/** Derived: 64 bricks pass the hopper below the water in 512 ticks. The rest is for the first ones to be made and to float there. */
 	private static final int ORDER = 900;
-	/** What one push of the button makes. */
+	/** Vanilla: {@code Blocks.STONE_BUTTON} comes out again after 20 ticks. */
+	private static final int PUSHED = 20;
+	/** What one push of the button makes, a stack. */
 	private static final int BATCH = 64;
+	/** Design choice: some of them float then, 100 ticks after the push. Cost: none. */
+	private static final int UNDER_WAY = 100;
+	/** Derived: an order takes 252 ticks. In a row they make more in 10 of them than there is room for, 320 bricks. */
+	private static final int HELD = 2600;
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
 		TestWorldSave save = SavedDesign.write(ctx, PROJECT);
+		SortedMap<Item, Integer> left;
 		try (TestSingleplayerContext world = save.open()) {
 			var server = world.getServer();
 			load(server);
@@ -71,16 +79,50 @@ public class SmeltingLineGameTest implements FabricClientGameTest {
 			SortedMap<Item, Integer> before = stock(server);
 			ctx.waitTicks(IDLE);
 			same(before, stock(server), "what is there while nobody uses it");
-			mixed(server, before);
+			tooLittleStone(ctx, server, before);
+			mixed(server, stock(server));
 			order(ctx, server);
+			push(server);
+			ctx.waitTicks(UNDER_WAY);
+			same(true, lying(server) > 0, "bricks float when the world is closed");
+			left = stock(server);
 		}
 		// The game has written the world itself now, with the machines in another order and at rest.
 		try (TestSingleplayerContext world = save.open()) {
 			var server = world.getServer();
 			load(server);
+			ctx.waitTicks(ORDER);
+			same(asStone(left), asStone(stock(server)), "what is there after the world was closed in the middle of an order");
 			order(ctx, server);
 			iron(server);
+			noRoom(ctx, server);
 		}
+	}
+
+	/** One stone alone would become a button, and two a pressure plate. */
+	private static void tooLittleStone(ClientGameTestContext ctx, TestServerContext server, SortedMap<Item, Integer> before) {
+		put(server, STONE, Items.STONE, 10);
+		ctx.waitTicks(IDLE);
+		push(server);
+		ctx.waitTicks(ORDER);
+		SortedMap<Item, Integer> wanted = new TreeMap<>(before);
+		wanted.put(Items.STONE, 2);
+		wanted.put(Items.STONE_BRICKS, 8);
+		same(wanted, stock(server), "what is there after a push of the button with 10 stone");
+	}
+
+	/** Bricks that lie around for five minutes disappear, so none may be made that the barrel and the hopper before it cannot take. */
+	private static void noRoom(ClientGameTestContext ctx, TestServerContext server) {
+		put(server, BRICKS, Items.STONE_BRICKS, CHEST * BATCH);
+		put(server, STONE, Items.STONE, CHEST * BATCH);
+		SortedMap<Item, Integer> before = stock(server);
+		for (int ticks = 0; ticks < HELD; ticks += PUSHED) {
+			push(server);
+			ctx.waitTicks(PUSHED);
+		}
+		ctx.waitTicks(IDLE);
+		same(0, lying(server), "bricks that lie around when the barrel is full");
+		same(asStone(before), asStone(stock(server)), "what is there after orders without room");
 	}
 
 	/** About as much as a player can carry, in stacks of any size and in any order. */
@@ -106,13 +148,37 @@ public class SmeltingLineGameTest implements FabricClientGameTest {
 	private static void order(ClientGameTestContext ctx, TestServerContext server) {
 		for (int i = 0; i < 2; i++) {
 			int before = server.computeOnServer(s -> count(s.overworld(), BRICKS));
-			server.runOnServer(s -> {
-				var state = s.overworld().getBlockState(BUTTON);
-				((ButtonBlock) state.getBlock()).press(state, s.overworld(), BUTTON, null);
-			});
+			push(server);
 			ctx.waitTicks(ORDER);
 			same(before + BATCH, server.computeOnServer(s -> count(s.overworld(), BRICKS)), "bricks after a push of the button");
 		}
+	}
+
+	private static void push(TestServerContext server) {
+		server.runOnServer(s -> {
+			var state = s.overworld().getBlockState(BUTTON);
+			((ButtonBlock) state.getBlock()).press(state, s.overworld(), BUTTON, null);
+		});
+	}
+
+	/** Fills a container with so many of an item, in place of what was in it. */
+	private static void put(TestServerContext server, BlockPos place, Item item, int count) {
+		server.runOnServer(s -> {
+			var container = (Container) s.overworld().getBlockEntity(place);
+			for (int slot = 0, more = count; slot < container.getContainerSize(); slot++) {
+				int size = Math.min(more, BATCH);
+				container.setItem(slot, new ItemStack(item, size));
+				more -= size;
+			}
+		});
+	}
+
+	/** The same with each brick as the stone that it was made of. */
+	private static SortedMap<Item, Integer> asStone(SortedMap<Item, Integer> stock) {
+		SortedMap<Item, Integer> result = new TreeMap<>(stock);
+		result.merge(Items.STONE, result.getOrDefault(Items.STONE_BRICKS, 0), Integer::sum);
+		result.remove(Items.STONE_BRICKS);
+		return result;
 	}
 
 	/** Waits until as much lies in these containers as should, and compares what there is altogether. */
@@ -187,9 +253,15 @@ public class SmeltingLineGameTest implements FabricClientGameTest {
 				for (ItemStack stack : container) if (!stack.isEmpty()) found.merge(stack.getItem(), stack.getCount(), Integer::sum);
 			}
 		});
-		for (ItemEntity entity : level.getEntitiesOfClass(ItemEntity.class, AABB.encapsulatingFullBlocks(CORNER, FAR).inflate(8))) {
-			found.merge(entity.getItem().getItem(), entity.getItem().getCount(), Integer::sum);
-		}
+		for (ItemStack stack : ground(level)) found.merge(stack.getItem(), stack.getCount(), Integer::sum);
 		return found;
+	}
+
+	private static int lying(TestServerContext server) {
+		return server.computeOnServer(s -> ground(s.overworld()).stream().mapToInt(ItemStack::getCount).sum());
+	}
+
+	private static List<ItemStack> ground(ServerLevel level) {
+		return level.getEntitiesOfClass(ItemEntity.class, AABB.encapsulatingFullBlocks(CORNER, FAR).inflate(8)).stream().map(ItemEntity::getItem).toList();
 	}
 }

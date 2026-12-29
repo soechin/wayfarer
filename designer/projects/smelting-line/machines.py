@@ -110,13 +110,44 @@ def bank(a, x, y, z):
     ring(a, x + 3, y + 3, z - 3, 4, 2)
 
 
+def ready(a, x, y, z):
+    """Stops the crafter at (x, y, z) while it could make the wrong thing or too much. A signal in the repeater west of the
+    comparator that switches it does that.
+
+    One stone alone becomes a button, and two a pressure plate. CrafterBlockEntity.getRedstoneSignal counts the slots
+    that are closed or hold something, so all 9 are only when stone lies in each of the four open ones. A full composter
+    gives 8, and what the comparator beside the crafter has more than that puts out the torch behind it. After the
+    crafter has fired, this takes 8 ticks, and it fires again after 16.
+
+    The other signal comes from the hopper at the end of the water. It gets through 10 pieces of wire when it is 10 or
+    more, which means 206 bricks. The 114 for which there is room then are more than float at the same time, so none lies
+    there until it disappears, even when the barrel is full.
+    """
+    a.box(x - 2, y - 1, z + 1, x, y - 1, z + 1, BODY)
+    a.put(x - 2, y, z + 1, "composter[level=8]")
+    a.put(x - 1, y, z + 1, comparator("west"))
+    a.put(x, y, z + 1, comparator("north", "subtract"))
+    a.put(x, y, z + 2, BODY)
+    a.put(x - 1, y, z + 2, facing("redstone_wall_torch", "west"))
+    a.put(x + 8, y - 1, z + 1, comparator("north"))
+    a.box(x - 1, y - 1, z + 2, x + 8, y - 1, z + 2, "redstone_wire")
+    a.put(x - 2, y - 1, z + 2, repeater("east"))
+    # Below the hoppers that bring the stone, and up to the comparator.
+    a.box(x - 3, y - 1, z - 1, x - 3, y - 1, z + 2, "redstone_wire")
+    for i in (0, 1):
+        a.put(x - 3 + i, y - 1 + i, z - 2, BODY)
+        a.put(x - 3 + i, y + i, z - 2, "redstone_wire")
+    a.put(x - 1, y, z - 2, BODY)
+    a.put(x - 1, y + 1, z - 2, repeater("west"))
+
+
 def order(a, x, y, z):
     """A crafter at (x, y, z) that makes 16 times stone bricks for each push of a button at (x + 10, y, z - 2).
 
-    An item waits in a ring of 28 hoppers. The button lets it go, and until it is back after 27 * 7 = 189 ticks, the
+    An item waits in a ring of 36 hoppers. The button lets it go, and until it is back after 35 * 7 = 245 ticks, the
     torch behind the comparator beside the crafter is lit. The comparator takes its own signal back over a repeater,
-    which switches it on and off again once in 12 ticks, for the first time after 2. So the crafter fires 16 times, the
-    last time after 2 + 15 * 12 = 182 ticks, for 4 bricks each.
+    which switches it on and off again once in 16 ticks, for the first time after 2. So the crafter fires 16 times, the
+    last time after 2 + 15 * 16 = 242 ticks, for 4 bricks each. It does not while ready() says no.
     """
     a.put(x, y, z, "crafter[orientation=east_up]")
     a.fill(x, y, z, *(Stack(n) for n in (2, 5, 6, 7, 8)))
@@ -127,6 +158,7 @@ def order(a, x, y, z):
     for k in (z - 1, z + 1):
         a.box(x + 1, y, k, x + 8, y, k, PANE)
     a.box(x + 1, y + 1, z, x + 8, y + 1, z, PANE)
+    ready(a, x, y, z)
     a.extras.append(("Fill with water", f"{x + 1},{y},{z}"))
     # The comparator that switches itself on and off.
     a.box(x, y, z - 2, x, y, z - 1, BODY)
@@ -134,14 +166,14 @@ def order(a, x, y, z):
     a.box(x, y + 1, z - 1, x, y + 1, z, "redstone_wire")
     a.box(x + 1, y + 1, z - 1, x + 2, y + 1, z - 1, "redstone_wire")
     a.put(x + 2, y + 1, z - 2, "redstone_wire")
-    a.put(x + 1, y + 1, z - 2, repeater("east", 2))
+    a.put(x + 1, y + 1, z - 2, repeater("east", 3))
     a.put(x, y + 1, z - 2, comparator("north", "subtract"))
     a.put(x, y + 1, z - 3, facing("redstone_wall_torch", "south"))
     # The ring with the item that waits.
     a.put(x, y + 1, z - 4, BODY)
     a.put(x + 1, y, z - 4, BODY)
     a.put(x + 1, y + 1, z - 4, comparator("east"))
-    ring(a, x + 2, y + 1, z - 4, 7, 4)
+    ring(a, x + 2, y + 1, z - 4, 6, 6)
     # The button puts out the torch below the waiting item.
     a.put(x + 2, y - 1, z - 4, BODY)
     a.put(x + 2, y, z - 4, "redstone_torch")
