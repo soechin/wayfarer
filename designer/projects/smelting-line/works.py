@@ -1,10 +1,12 @@
 """Where the machines stand. Everything falls from the deck on the west side to the counter in the east."""
 
 from components.blocks import LIGHT, Part, Stack, facing
+from components.labels import table
+from components.machines import BODY, PANE, conveyor, sorter
 
-from .labels import labels
-from .machines import BODY, FURNACES, PANE, bank, conveyor, order, sorter
+from .machines import FURNACES, bank, order
 
+labels = table(__file__)
 WIDTH, DEPTH = 38, 30
 ENTRY = (WIDTH - 1, 0, 14)
 GROUND, FLOOR = "smooth_stone", "polished_andesite"
