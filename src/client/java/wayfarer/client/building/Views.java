@@ -4,6 +4,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
@@ -50,7 +51,7 @@ import java.util.stream.Stream;
  */
 final class Views {
 	/**
-	 * One look at a side to click on.
+	 * One look at a side to click on, or at what is in the place itself.
 	 *
 	 * @param feet    where the player stands
 	 * @param higher  on how many helper blocks
@@ -536,6 +537,7 @@ final class Views {
 			sides = sides.stream().filter(side -> side.block().y() <= top || when == When.FIRST_IN_TURN && site.isSolid(side.block())).toList();
 		}
 		if (sides.isEmpty()) return null;
+		boolean isTaken = sides.stream().allMatch(side -> side.block().equals(place));
 		Map<Pos, Cell> filled = there.cells();
 		Grid world = blocks.with(filled);
 		if (!air.leadsFrom(place)) return null;
@@ -546,19 +548,20 @@ final class Views {
 			if (!filled.isEmpty() && !world.standable(feet)) continue;
 			double floor = world.floor(feet);
 			if (Double.isNaN(floor) || world.isDoorway(feet)) continue;
-			Vec3 low = eyes(feet, floor);
+			// To place something the player sneaks, but not to take something away or to set it.
+			Vec3 low = isTaken ? eyes(feet, floor).add(0, player.getEyeHeight(Pose.STANDING) - player.getEyeHeight(Pose.CROUCHING), 0) : eyes(feet, floor);
 			if (Clicks.isTooFar(place, low.x, low.y, low.z, highest, range)) continue;
 			for (int higher = 0; higher <= highest && !isIn(feet, higher, filled); higher++) {
 				Vec3 eye = low.add(0, higher, 0);
 				Clicks.Eye eyes = new Clicks.Eye(eye.x, eye.y, eye.z, Reachable.OFF_EACH);
 				// How high a pillar can be there takes longer to tell than all that is asked before.
 				if (eyes.isAbove(place) || higher > 0 && higher > height(when == When.HELD || when == When.LAST_IN_TURN ? turns.world(layer(when, place)) : blocks, at)) break;
-				View view = look(feet, higher, null, eye, eyes, place, sides, turn, there.boxes(), when);
+				View view = isTaken ? look(feet, eye, place, there.boxes(), when) : look(feet, higher, null, eye, eyes, place, sides, turn, there.boxes(), when);
 				if (view != null && may.test(feet, higher)) return view;
 			}
 		}
 		// Nobody leans out to take something away.
-		if (sides.stream().allMatch(side -> side.block().equals(place))) return null;
+		if (isTaken) return null;
 		for (Pos at : around) {
 			if (isFar(at, place, 0)) continue;
 			Pos feet = goneUp(at, filled);
@@ -610,6 +613,17 @@ final class Views {
 					return new View(feet, higher, eye, point, side.block(), over);
 				}
 			}
+		}
+		return null;
+	}
+
+	/** The first point of the block in that place itself that they can see with the eyes there, as {@link Sight} looks for it when it is their turn, or null. */
+	private View look(Pos feet, Vec3 eye, Pos place, List<AABB> between, When when) {
+		AABB box = Sight.box(player, BlockSurroundings.at(place));
+		for (Vec3 to : Sight.points(box)) {
+			Vec3 point = box.clip(eye, to).orElse(null);
+			if (point == null || !point.closerThan(eye, range) || between.stream().anyMatch(other -> other.clip(eye, point).isPresent()) || !isClear(eye, point, place, when)) continue;
+			return new View(feet, 0, eye, point, place, null);
 		}
 		return null;
 	}

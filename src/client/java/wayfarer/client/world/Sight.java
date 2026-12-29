@@ -95,13 +95,11 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 	private static Sight look(LocalPlayer player, Vec3 eye, BlockPos pos, ClipContext.Fluid fluids) {
 		BlockGetter level = player.level();
 		boolean source = fluids == ClipContext.Fluid.SOURCE_ONLY;
-		VoxelShape shape = source ? level.getFluidState(pos).getShape(level, pos) : level.getBlockState(pos).getShape(level, pos);
-		AABB box = shape.isEmpty() ? new AABB(pos) : shape.bounds().move(pos);
+		AABB box = source ? box(level.getFluidState(pos).getShape(level, pos), pos) : box(player, pos);
 		double across = new Vec3(box.getXsize(), box.getYsize(), box.getZsize()).length();
 		BlockPos blocker = null;
 		boolean seen = false;
-		for (Vec3 point : source ? SOURCE_POINTS : POINTS) {
-			Vec3 to = box.getCenter().add(point.multiply(box.getXsize(), box.getYsize(), box.getZsize()));
+		for (Vec3 to : points(source ? SOURCE_POINTS : POINTS, box)) {
 			BlockHitResult hit = look(player, eye, to, across, fluids);
 			boolean met = hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(pos);
 			if (met && hit.getLocation().closerThan(eye, player.blockInteractionRange())) return new Sight(hit.getLocation(), null);
@@ -112,6 +110,24 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 			}
 		}
 		return new Sight(null, seen ? null : blocker);
+	}
+
+	/** All that a block takes up in that place, or all of the place when nothing is there to look at. */
+	public static AABB box(LocalPlayer player, BlockPos pos) {
+		return box(player.level().getBlockState(pos).getShape(player.level(), pos), pos);
+	}
+
+	private static AABB box(VoxelShape shape, BlockPos pos) {
+		return shape.isEmpty() ? new AABB(pos) : shape.bounds().move(pos);
+	}
+
+	/** To which points one looks to see something of a block of that size. */
+	public static List<Vec3> points(AABB box) {
+		return points(POINTS, box);
+	}
+
+	private static List<Vec3> points(List<Vec3> points, AABB box) {
+		return points.stream().map(point -> box.getCenter().add(point.multiply(box.getXsize(), box.getYsize(), box.getZsize()))).toList();
 	}
 
 	/** The points on one side of a block that the player can click on with the eyes at {@code eye}, see {@link #untouchable}. */
