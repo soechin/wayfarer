@@ -45,8 +45,8 @@ public final class AttackTool {
 				+ "health= what you have left. After the fight you pick up what dropped, as far as you can walk there and back, and stay there: you= is "
 				+ "where you are now. got lists what you have picked up, or got none=true, and drops what is left, with pos= and others= where it lies "
 				+ "and why= the reason. The ender_dragon takes several calls: it is hit by hand where it lands, and each call ends after at "
-				+ "most " + WaitLimits.LONGEST_CALL / WaitLimits.SECOND + " seconds with NOT_KILLED and how much health it has left. An iron_sword, a full set of iron armor and food "
-				+ "are enough; without armor it often kills you. The end_crystals heal it: destroy all of them first with shoot, for which you need a bow and arrows.",
+				+ "most " + WaitLimits.LONGEST_CALL / WaitLimits.SECOND + " seconds with NOT_KILLED and how much health it has left. As long as there are end_crystals, "
+				+ "which heal it, the answer is NOT_ALLOWED.",
 			ToolRegistry.Hints.USE, Args.schema(props, "anyway"), (args, cancelled) -> {
 			String entity = Args.text(args, "entity");
 			boolean anyway = Args.flag(args, "anyway");
