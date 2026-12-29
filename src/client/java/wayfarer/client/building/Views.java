@@ -291,7 +291,7 @@ final class Views {
 	}
 
 	/** Whether the player does something to the block that is in that place: a helper block, or one of the design that is only to be set. */
-	private boolean isThere(Pos place) {
+	boolean isThere(Pos place) {
 		return helpers.has(place) || site.isWanted(place) && site.isUnset(place);
 	}
 

@@ -141,14 +141,16 @@ final class Others {
 	/**
 	 * Whether a place never gets its block any more when that one comes first: not as things are now, not when it is its turn, and not when the building is
 	 * finished. When that one has closed a way, what is no higher has had its turn, and nobody can say yet which other way will lead there; but none does for
-	 * who is closed in. The player goes up with the building only from the side of it where they are.
+	 * who is closed in. The player goes up with the building only from the side of it where they are. What is there already, such as a helper block, has no turn
+	 * to wait for: as long as the player gets at it now, nothing comes that would hide it.
 	 *
 	 * @param after where the player still gets to
 	 */
 	private boolean isLost(Pos place, Pos block, Region after, boolean closedIn) {
 		boolean closes = after != look.region();
 		if (closes && !closedIn && views.soon(place) == null ? views.comesLater(place) || !views.comesInTurn(place) : !views.comes(place)) return false;
-		if (closes ? site.turn(place) > block.y() && views.isLeftInTurn(place, block, after) : views.isLeftLater(place, block) || views.isLeftInTurn(place, block)) return false;
+		boolean hasTurn = !views.isThere(place) || views.of(place) == null;
+		if (closes ? hasTurn && site.turn(place) > block.y() && views.isLeftInTurn(place, block, after) : views.isLeftLater(place, block) || hasTurn && views.isLeftInTurn(place, block)) return false;
 		return !views.isLeft(after.ticks().keySet(), place, block);
 	}
 

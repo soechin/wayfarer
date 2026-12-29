@@ -23,6 +23,7 @@ import static wayfarer.gametest.BuildScene.digAsUsual;
 import static wayfarer.gametest.BuildScene.digAtOnce;
 import static wayfarer.gametest.BuildScene.flag;
 import static wayfarer.gametest.GotoDriver.checkStart;
+import static wayfarer.gametest.GotoDriver.teleport;
 import static wayfarer.gametest.RockScene.fill;
 
 /** Which blocks {@code build} stands on or places others against for a while, that it takes them away again, and what it says when there are too few. */
@@ -54,6 +55,7 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 			standsHigherForWhatIsLeft(ctx, server, mcp);
 			goesDownToWhereAHighPillarStands(ctx, server, mcp);
 			connectsWhatIsHighUp(ctx, server, mcp);
+			takesOneAwayBeforeItIsHidden(ctx, server, mcp);
 			laysLogsOnPosts(ctx, server, mcp);
 			leavesALogWithTooFew(ctx, server, mcp);
 			getsOverAnEaveOfSlabs(ctx, server, mcp);
@@ -187,6 +189,27 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("oak_planks 1", "dirt 8"));
 		checkFinished(1, mcp.call(ctx, "build", blocks("oak_planks at=0,256,0")), "a block above a gap");
 		checkThere(server, "a block above a gap", post, "oak_planks at=0,256,0");
+		digAsUsual(ctx, server);
+	}
+
+	/**
+	 * The row begins at a helper block behind it, below a roof. Once the row is there, that one could be reached only from a platform on the other side for which the
+	 * blocks are lacking.
+	 */
+	private static void takesOneAwayBeforeItIsHidden(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -4);
+		digAtOnce(ctx, server);
+		String there = "stone at=-1,251..259,0;5,251..259,0;0..4,259,0;-1..7,256,-3..-2";
+		for (int x = -1; x <= 5; x += 6) fill(server, new BlockPos(x, FEET, 0), new BlockPos(x, FEET + 8, 0), "stone");
+		fill(server, new BlockPos(0, FEET + 8, 0), new BlockPos(4, FEET + 8, 0), "stone");
+		fill(server, new BlockPos(-1, FEET + 5, -3), new BlockPos(7, FEET + 5, -2), "stone");
+		teleport(ctx, server, 2, FEET + 6, -3);
+		carry(ctx, server, 0, List.of("oak_planks 5", "dirt 4"));
+		String row = "oak_planks at=0..4,258,-1";
+		String reply = mcp.call(ctx, "build", blocks(row + "\ngold_block at=6..7,256,-1..3;0..5,256,2..3"));
+		checkStart("OK built=5 left=22 stopped=no_blocks pos=", reply, "a row that hides its helper block");
+		checkThere(server, "a row that hides its helper block", there, row);
+		mcp.call(ctx, "build", flag("forget"));
 		digAsUsual(ctx, server);
 	}
 
