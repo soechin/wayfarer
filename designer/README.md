@@ -14,6 +14,8 @@ python3 designer/designer.py world sakuragi-academy
 
 [The Folded City](projects/folded-city/README.md) covers 241 × 241 blocks and rises 223 blocks. Use `folded-city` with the same commands. The project guide includes the walking route, three automatic doors, switched signals and the water rows to place at the end.
 
+[The smelting line](projects/smelting-line/README.md) is a small works for a player in survival: `smelting-line` sorts what one pours in, smelts it and makes stone bricks at the push of a button.
+
 `generate`, `validate`, `draw` and `world` accept a project name or `--all`. After running `./gradlew build`, add `--wayfarer` to `validate` to check the client assets and call the Java blueprint parser at two origins.
 
 | Directory under `designer/` | Contents |
@@ -33,7 +35,7 @@ Generation validates a temporary copy before replacing changed files for the sel
 
 The project stands on flat grass at Y=63, with its entrance at X=0, Z=0. The player starts 16 blocks in front of the entrance in creative mode, with commands allowed and the difficulty at peaceful. A project with `survival=True` puts them into survival mode at normal difficulty instead. The water listed under `manual` is in place, containers hold what the project puts into them, and the signs have their texts. They are waxed, so that a click on one does not open it. The Nether and the End are ordinary.
 
-The save leaves the shapes of stairs, fences, walls, panes, bars and redstone wire to the game, which completes them when it loads a chunk for the first time. Redstone wakes a tick later, and hoppers wait a second for it. For the same reason a viewer that reads the files without the game shows them unconnected. `./gradlew gameTests -Ptests=FinishedDesign` runs Designer with `python3`, opens the save of the academy and compares every block and the text of every sign with the design files.
+The save leaves the shapes of stairs, fences, walls, panes, bars and redstone wire to the game, which completes them when it loads a chunk for the first time. Redstone wakes a tick later, and hoppers wait a second for it. For the same reason a viewer that reads the files without the game shows them unconnected. `./gradlew gameTests -Ptests=FinishedDesign` runs Designer with `python3`, opens the save of the academy and compares every block and the text of every sign with the design files. `-Ptests=SmeltingLine` lets the machines of the smelting line work and counts what comes out.
 
 ## Construction
 

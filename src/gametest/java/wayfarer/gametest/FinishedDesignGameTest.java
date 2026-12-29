@@ -27,7 +27,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,8 +34,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
 
 import static wayfarer.gametest.GotoDriver.check;
 
@@ -63,19 +60,11 @@ public class FinishedDesignGameTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
-		TestWorldSave save;
-		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
-			save = world.getWorldSave();
-		}
-		// build/run/<name of the run>
-		Path checkout = ctx.computeOnClient(mc -> mc.gameDirectory.toPath().toAbsolutePath().normalize()).getParent().getParent().getParent();
-		Path designer = checkout.resolve("designer");
+		TestWorldSave save = SavedDesign.write(ctx, PROJECT);
 		Map<Pos, WantedBlock> blocks = new HashMap<>();
 		Map<Pos, String> signs = new HashMap<>();
 		try {
-			for (String command : List.of("generate", "world")) run(checkout, "python3", "-B", designer.resolve("designer.py").toString(), command, PROJECT);
-			replace(save.getSaveDirectory(), designer.resolve("reports").resolve(PROJECT).resolve(PROJECT + ".zip"));
-			try (Stream<Path> files = Files.list(designer.resolve("designs").resolve(PROJECT))) {
+			try (Stream<Path> files = Files.list(SavedDesign.designer(ctx).resolve("designs").resolve(PROJECT))) {
 				for (Path file : files.toList()) {
 					String text = Files.readString(file);
 					for (DesignPart part : DesignFile.read(text).parts()) blocks.putAll(part.design().blocks());
@@ -84,8 +73,8 @@ public class FinishedDesignGameTest implements FabricClientGameTest {
 					}
 				}
 			}
-		} catch (IOException | InterruptedException | Unreadable e) {
-			throw new AssertionError("no save of " + PROJECT, e);
+		} catch (IOException | Unreadable e) {
+			throw new AssertionError("no design of " + PROJECT, e);
 		}
 		try (TestSingleplayerContext world = save.open()) {
 			var server = world.getServer();
@@ -146,25 +135,5 @@ public class FinishedDesignGameTest implements FabricClientGameTest {
 			if (!wanted.equals(text)) wrong.add(place + " says " + text + " instead of " + wanted);
 		});
 		return wrong;
-	}
-
-	private static void run(Path folder, String... command) throws IOException, InterruptedException {
-		int exit = new ProcessBuilder(command).directory(folder.toFile()).inheritIO().start().waitFor();
-		if (exit != 0) throw new AssertionError(String.join(" ", command) + " ended with " + exit);
-	}
-
-	/** Puts what the archive holds in place of the world that the test made. */
-	private static void replace(Path save, Path archive) throws IOException {
-		try (Stream<Path> old = Files.walk(save)) {
-			for (Path path : old.sorted(Comparator.reverseOrder()).toList()) Files.delete(path);
-		}
-		try (var in = new ZipInputStream(Files.newInputStream(archive))) {
-			for (ZipEntry entry = in.getNextEntry(); entry != null; entry = in.getNextEntry()) {
-				// Without the name of the folder, which is that of the project.
-				Path target = save.resolve(entry.getName().substring(PROJECT.length() + 1));
-				Files.createDirectories(target.getParent());
-				Files.copy(in, target);
-			}
-		}
 	}
 }

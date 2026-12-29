@@ -50,6 +50,7 @@
 			"wayfarer.gametest.BuildFarGameTest",
 			"wayfarer.gametest.BuildDesignGameTest",
 			"wayfarer.gametest.FinishedDesignGameTest",
+			"wayfarer.gametest.SmeltingLineGameTest",
 			"wayfarer.gametest.LevelGroundGameTest",
 			"wayfarer.gametest.TearDownGameTest",
 			"wayfarer.gametest.CraftGameTest",
