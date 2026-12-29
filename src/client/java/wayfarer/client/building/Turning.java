@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 /** How clicks turn the block for one place. Vanilla alone decides that, and is asked once for each way to click and to look. Client thread only. */
@@ -44,17 +45,20 @@ final class Turning implements Clicks.Turn {
 	private final Kind kind;
 	private final Pos place;
 	private final BlockState before;
+	private final Predicate<BlockState> next;
 	private final Map<Click, Boolean> known;
 
 	/**
 	 * @param before what is in the place now
+	 * @param next   which blocks may come there
 	 * @param known  what vanilla has answered before, for the same kind and the same blocks around the place
 	 */
-	Turning(LocalPlayer player, Kind kind, Pos place, BlockState before, Map<Click, Boolean> known) {
+	Turning(LocalPlayer player, Kind kind, Pos place, BlockState before, Predicate<BlockState> next, Map<Click, Boolean> known) {
 		this.player = player;
 		this.kind = kind;
 		this.place = place;
 		this.before = before;
+		this.next = next;
 		this.known = known;
 	}
 
@@ -72,12 +76,12 @@ final class Turning implements Clicks.Turn {
 
 	@Override
 	public boolean comes(Side side, boolean upper, double x, double y, double z) {
-		return known(new Click(isItself(side), side.way(), upper, Aim.of(x, y, z)), () -> placed(side, upper, new Vec3(x, y, z)).anyMatch(kind.next(before)));
+		return known(new Click(isItself(side), side.way(), upper, Aim.of(x, y, z)), () -> placed(side, upper, new Vec3(x, y, z)).anyMatch(next));
 	}
 
 	/** Whether a click on that point brings the block there as it is to stand, for a player who has the eyes at {@code eye}. */
 	boolean brings(Vec3 eye, BlockHitResult hit) {
-		return Placing.brings(player, eye, BlockSurroundings.at(place), kind.stack, hit, kind.next(before));
+		return Placing.brings(player, eye, BlockSurroundings.at(place), kind.stack, hit, next);
 	}
 
 	/** The ways in which the block can stand there after a click on that side. */

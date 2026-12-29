@@ -108,7 +108,7 @@ public class BuildFurnishedGameTest implements FabricClientGameTest {
 		// Whether they become one large chest is for the clicks to decide.
 		String chests = "\nchest[facing=south,type=right] at=-1,251,-5\nchest[facing=south,type=left] at=0,251,-5";
 		checkFinished(20, mcp.call(ctx, "build", blocks(design + chests)), "blocks that stand in different ways");
-		checkThere(server, "blocks that stand in different ways", wall, design, "chest[facing=south] at=-1..0,251,-5");
+		checkThere(server, "blocks that stand in different ways", wall, design, chests);
 		// The way up is where the high half is.
 		checkHigh(server, new Vec3(-2.25, 251.75, 0.5), new Vec3(-2.75, 251.75, 0.5), "stairs to the east");
 		digAsUsual(ctx, server);

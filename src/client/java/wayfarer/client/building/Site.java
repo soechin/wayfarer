@@ -8,6 +8,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CarvedPumpkinBlock;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.HopperBlock;
@@ -15,6 +16,7 @@ import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.material.Fluids;
@@ -313,7 +315,7 @@ final class Site extends Plot {
 		BlockState before = state(place);
 		// What is in the place, such as a helper block, changes what a click does.
 		Map<Turning.Click, Boolean> known = before.canBeReplaced() ? kind.clicks(before) : null;
-		return new Turning(player, kind, place, before, known == null ? around(place).clicks() : known);
+		return new Turning(player, kind, place, before, next(place), known == null ? around(place).clicks() : known);
 	}
 
 	/** What is known of clicks for that place, which is forgotten as soon as there are other blocks around it. */
@@ -388,7 +390,24 @@ final class Site extends Plot {
 	/** Begins to place the block at {@code place} with an item of that id. */
 	Ready placing(Pos place, String item) {
 		Kind kind = kind(place);
-		return Placing.ready(player, BlockSurroundings.at(place), kind.order(item), kind.next(state(place)));
+		return Placing.ready(player, BlockSurroundings.at(place), kind.order(item), next(place));
+	}
+
+	/** Which blocks may come to {@code place} now. */
+	private Predicate<BlockState> next(Pos place) {
+		Predicate<BlockState> next = kind(place).next(state(place));
+		return isSecondHalf(place) ? next.and(state -> state.getValue(ChestBlock.TYPE) != ChestType.SINGLE) : next;
+	}
+
+	/**
+	 * Whether the design has one half of a large chest there, and the other half is there already as a chest of its own. Vanilla: a player who sneaks joins the two only with a
+	 * click on the side of that one ({@code ChestBlock.getStateForPlacement}).
+	 */
+	private boolean isSecondHalf(Pos place) {
+		BlockState half = kind(place).asked;
+		if (!(half.getBlock() instanceof ChestBlock) || half.getValue(ChestBlock.TYPE) == ChestType.SINGLE) return false;
+		BlockState other = player.level().getBlockState(ChestBlock.getConnectedBlockPos(BlockSurroundings.at(place), half));
+		return other.is(half.getBlock()) && other.getValue(ChestBlock.TYPE) == ChestType.SINGLE && other.getValue(ChestBlock.FACING) == half.getValue(ChestBlock.FACING);
 	}
 
 	/** Begins to click on the block at {@code place} until it is set as the design wants it. */

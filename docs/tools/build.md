@@ -118,7 +118,7 @@ missing
 
 A block that is there already as the design wants it, with all that the brackets say. `dirt` and `grass_block` count as the same, because grass grows over dirt, and so do `kelp` and `kelp_plant`, into which it turns when more of it is placed on top; vines of the Nether and of caves likewise. `bamboo` counts from when it is planted, although it is a `bamboo_sapling` until it grows by itself. So the same call again goes on where the last one has stopped.
 
-What the blocks beside it decide does not count, even if the brackets have it: the corners of stairs, rails and walls (`shape`), to which sides fences, panes and walls reach, and whether two chests side by side are one large one (`type`). For a rail, `shape=east_west` or `north_south` says along which way it is placed, and what the rails beside it make of that later is fine.
+What the blocks beside it decide does not count, even if the brackets have it: the corners of stairs, rails and walls (`shape`), to which sides fences, panes and walls reach, and whether two chests side by side are one large one (`type`). It places the second one so that they become one large chest when the design says so, as in `chest[facing=south,type=right] at=0,64,0` and `chest[facing=south,type=left] at=1,64,0`, but does not take apart two that are there. For a rail, `shape=east_west` or `north_south` says along which way it is placed, and what the rails beside it make of that later is fine.
 
 The game knows only the blocks near the player, as far as its view distance goes, or that of the server when it is shorter. Farther away, what was there when it last knew the place counts. So a design that is wider than that is finished, too, although nobody sees all of it at once. This is remembered for the design that was built last, until the player leaves the world or the dimension. A place that was never seen counts as still to be placed.
 
@@ -246,7 +246,7 @@ How long it takes, measured with a player who digs away helper blocks at once:
 - It climbs no ladders, as `goto` does not either. What belongs into a room to which only a ladder leads is placed before the room is closed when it is in the same design. Afterwards it stays out, with the reason.
 - What is higher than the highest [pillar](#helper-blocks) needs something of the building to stand on, such as stairs.
 - A room in the ground that is too deep to jump into is built from its rim. What the player does not see from there is left with the reason, and the building above it is finished all the same: [make_path](make_path.md) leads down into it afterwards.
-- Two chests side by side can stay single ones: the player sneaks when they place a block, and then the second one joins the first only with a click on its side.
+- Two chests side by side without a `type` can stay single ones: the player sneaks when they place a block, and then the second one joins the first only with a click on its side.
 - It digs only where a block goes, and only the leaves of trees and wild plants that do no harm and that nobody has planted, such as flowers. Leaves that a player has placed, logs, berry bushes, saplings, crops and wither roses stay, with the reason. So a tree right beside the building can lose some of its leaves.
 - It does not pick up helper blocks that fall to a side when it takes them away. Those that come close to the player are picked up as always.
 - When time runs out, or something ends the call, one part of the building can stand up to its top while blocks are still missing far below it, or another part is not begun.
