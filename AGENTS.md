@@ -25,6 +25,12 @@ Choose the next feature in this order:
 
 **No tool that changes the world goes live without its own safety rules**, and the player can pause it at any time. The rules come with the tool they are for: keeping away from danger with walking, which blocks the AI may break with breaking, and so on for placing, interacting and attacking.
 
+### What Is Settled
+
+- **Tools may tell of blocks hidden in rock, at any distance.** What limits a search is its cost and the length of the reply, not what a human player could see.
+- **In lava the reflex (`escaping`) does everything**, because lava kills before an AI can answer. The AI's turn comes when the player is safe or dead, so no text asks it to act while the player is in lava.
+- **`goto` and `make_path` stay two tools**: `goto` uses the ways that are there, `make_path` makes one. Neither takes over the work of the other, and `make_path` does not refuse because `goto` would find a way. The AI tends to prefer `make_path` and then digs up the terrain, so every text names `goto` first, and `make_path` for where `goto` finds no way.
+
 ## Architecture
 
 - `wayfarer.core`: pure logic, knowledge tables, results and error codes. **Never imports `net.minecraft`**; covered by JUnit: every rule, and every reason to refuse or to stop, has a test. The build fails below 90% of the lines of a class or of the branches of a package. It fails below 100% of both in what the last rule in `build.gradle` lists, such as the rules for changing the world and what the player carries; a new package with rules of that kind is added there.
