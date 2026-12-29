@@ -30,6 +30,7 @@
 | [切換方塊](switching.zh-TW.md) | `core/switching` |
 | [釣魚](fishing.zh-TW.md) | `core/fishing` |
 | [攻擊](attacking.zh-TW.md) | `core/attacking` |
+| [射擊](shooting.zh-TW.md) | `core/shooting` |
 | [離開熔岩](escaping.zh-TW.md) | `core/escaping` |
 | [吃喝](eating.zh-TW.md) | `core/eating` |
 | [睡覺](sleeping.zh-TW.md) | `core/sleeping` |

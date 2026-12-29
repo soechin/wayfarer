@@ -1,0 +1,98 @@
+package wayfarer.core.shooting;
+
+import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.Kv;
+import wayfarer.core.result.ToolResult;
+
+import java.util.Set;
+
+/** When the player does not shoot at a block or an end crystal, and what to say then. */
+public final class ShotRules {
+	/** Vanilla: an end crystal explodes with a power of 6 ({@code EndCrystal.hurtServer}), which hurts up to twice as far ({@code ServerExplosion.hurtEntities}). */
+	public static final int BLAST = 2 * 6;
+	/** Vanilla: an arrow breaks the first ({@code DecoratedPotBlock.onProjectileHit}), and one that burns lights the other ({@code TntBlock.onProjectileHit}). */
+	private static final Set<String> NOT_TO_HIT = Set.of("decorated_pot", "tnt");
+
+	/**
+	 * An end crystal as the player sees it.
+	 *
+	 * @param pos    such as {@code 1,2,3}
+	 * @param far    how far away the player is from it, in blocks
+	 * @param placed whether a player has put it there
+	 * @param beside what its explosion would hurt that is not to be hurt, such as {@code villager at 1,2,3}, or null
+	 */
+	public record Crystal(String pos, double far, boolean placed, String beside) {
+		/** Why the player must not let it explode, or null. */
+		public ToolResult refusal() {
+			String crystal = "the end_crystal at " + pos;
+			if (placed) return ToolResult.error(ErrorCode.NOT_ALLOWED, crystal + " was put there by a player", "leave it, and go on with something else");
+			if (far <= BLAST) {
+				return ToolResult.error(ErrorCode.NOT_ALLOWED, crystal + " is " + (int) far + " blocks away, and its explosion hurts you up to " + BLAST
+					+ " blocks away", "go with goto to a place " + (BLAST + 1) + " blocks or more away from it, then call shoot again");
+			}
+			return beside == null ? null : ToolResult.error(ErrorCode.NOT_ALLOWED, "the explosion of " + crystal + " would hurt " + beside,
+				"call shoot again when that is more than " + BLAST + " blocks away from it");
+		}
+	}
+
+	private ShotRules() {
+	}
+
+	/** Why the player cannot shoot at all, or null. */
+	public static ToolResult unarmed(boolean bow, boolean arrows) {
+		if (!bow) {
+			return ToolResult.error(ErrorCode.NO_ITEM, "you carry no bow to shoot with; one that is about to break is spared when it is enchanted",
+				"get one: craft makes a bow of 3 stick and 3 string");
+		}
+		return arrows ? null : ToolResult.error(ErrorCode.NO_ITEM, "you carry no arrow", "get some: craft makes 4 arrow of flint, stick and feather");
+	}
+
+	/** Why the player must not shoot at a block, or null. */
+	public static ToolResult block(String id, String pos) {
+		if (!NOT_TO_HIT.contains(id)) return null;
+		return ToolResult.error(ErrorCode.NOT_ALLOWED, "an arrow can break or light the " + id + " at " + pos, "shoot at something else; to take that away, call break_block");
+	}
+
+	public static ToolResult noCrystal() {
+		return ToolResult.error(ErrorCode.CANNOT_REACH, "there is no end_crystal within " + (int) Aim.FARTHEST + " blocks of you",
+			"they are on top of the obsidian pillars around the middle of the end; when you are there, all of them may be gone");
+	}
+
+	/** When it is gone before the first arrow has been shot. */
+	public static ToolResult gone(String target) {
+		return ToolResult.error(ErrorCode.CANNOT_REACH, "the " + target + " is gone", "call get_surroundings to see what is there now");
+	}
+
+	/**
+	 * Why no arrow gets there from here.
+	 *
+	 * @param target   such as {@code end_crystal at 1,2,3}
+	 * @param obstacle what an arrow meets first, written the same way, or null when the target is too far away
+	 */
+	public static ToolResult outOfReach(String target, String obstacle) {
+		if (obstacle == null) {
+			return ToolResult.error(ErrorCode.CANNOT_REACH, "the " + target + " is too far away; an arrow gets " + (int) Aim.FARTHEST + " blocks far",
+				"go closer with goto, then call shoot again");
+		}
+		return ToolResult.error(ErrorCode.CANNOT_REACH, obstacle + " is in the way of an arrow to the " + target,
+			"go with goto to where nothing is between you and it, then call shoot again" + (obstacle.startsWith("iron_bars ")
+				? "; when iron_bars are all around it, go up beside it with make_path, break those in front of it with break_block, and go away from it again" : ""));
+	}
+
+	/** The reply when none of the arrows has hit. */
+	public static ToolResult missed(String target, int arrows) {
+		return ToolResult.error(ErrorCode.NOT_HIT, "none of " + arrows + " arrows has hit the " + target);
+	}
+
+	/**
+	 * The reply when one has hit.
+	 *
+	 * @param now    what the block is now, or null for an entity
+	 * @param left   how many others of its kind are still there, or null for a block
+	 * @param shots  how many arrows it took
+	 * @param arrows how many the player still has
+	 */
+	public static Kv hit(String target, String pos, String now, Integer left, int shots, int arrows) {
+		return Kv.of("OK").put("hit", target).put("pos", pos).put("now", now).put("left", left).put("shots", shots).put("arrows", arrows);
+	}
+}

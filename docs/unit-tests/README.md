@@ -30,6 +30,7 @@ The pages follow the packages of the tests. They say in one line what each test 
 | [Switching blocks](switching.md) | `core/switching` |
 | [Fishing](fishing.md) | `core/fishing` |
 | [Attacking](attacking.md) | `core/attacking` |
+| [Shooting](shooting.md) | `core/shooting` |
 | [Getting out of lava](escaping.md) | `core/escaping` |
 | [Eating](eating.md) | `core/eating` |
 | [Sleeping](sleeping.md) | `core/sleeping` |

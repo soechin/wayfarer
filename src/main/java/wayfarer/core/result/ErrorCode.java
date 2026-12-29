@@ -92,6 +92,8 @@ public enum ErrorCode {
 	IN_LAVA("call get_status until it says that you are out, then call get_surroundings and go on"),
 	/** attack stopped before a mob was dead. */
 	NOT_KILLED("call get_surroundings to see what is around you"),
+	/** shoot stopped before an arrow had hit. */
+	NOT_HIT("call shoot again; when that fails too, shoot from another place"),
 	/** eat stopped before the server confirmed that something was eaten or drunk. */
 	NOT_EATEN("call eat again"),
 	/** sleep stopped before the player had slept through the night, or before the server answered. */

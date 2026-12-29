@@ -108,6 +108,7 @@
 	"error.wayfarer.not_used": "nothing has changed",
 	"error.wayfarer.not_switched": "the block was not switched",
 	"error.wayfarer.not_killed": "the mob is not dead",
+	"error.wayfarer.not_hit": "nothing was hit",
 	"error.wayfarer.not_eaten": "nothing was eaten",
 	"error.wayfarer.not_slept": "woke up too early",
 	"error.wayfarer.not_caught": "not enough was caught",

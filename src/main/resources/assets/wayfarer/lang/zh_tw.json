@@ -108,6 +108,7 @@
 	"error.wayfarer.not_used": "沒有任何變化",
 	"error.wayfarer.not_switched": "方塊沒有切換",
 	"error.wayfarer.not_killed": "沒有打倒目標",
+	"error.wayfarer.not_hit": "沒有射中",
 	"error.wayfarer.not_eaten": "沒有吃下去",
 	"error.wayfarer.not_slept": "沒有睡到天亮",
 	"error.wayfarer.not_caught": "沒有釣到足夠的數量",
