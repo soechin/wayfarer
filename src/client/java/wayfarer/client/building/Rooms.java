@@ -84,11 +84,21 @@ final class Rooms {
 				reached = look.fromOutside(world, come.keySet());
 				before = views.in(world, reached, leaving);
 			}
+			List<Pos> atStake = places.stream().filter(place -> !place.equals(block) && isAtStake(place, block)).toList();
+			if (atStake.isEmpty()) return List.of();
 			Map<Pos, Cell> come = site.cells(block);
 			boolean closes = !places.contains(block) && WaysOut.parts(world, come, reached::contains);
 			Set<Pos> after = closes ? look.fromOutside(world.with(come), come.keySet()) : reached;
-			return places.stream().filter(place -> !place.equals(block) && (closes || !before.isAside(block, place, Set.of())) && (before.of(place) != null || before.soon(place) != null)
-				&& !before.isLeft(after, place, block) && !(site.turn(place) > block.y() && views.isLeftInTurn(place, block))).toList();
+			return atStake.stream().filter(place -> (closes || !before.isAside(block, place, Set.of())) && !before.isLeft(after, place, block)).toList();
+		}
+
+		/**
+		 * Whether that place can come now and gets nothing any more once the block is there, for all that can be told without looking for ways. In a higher layer it can
+		 * still have its turn, such as a lamp as soon as the ceiling above it is begun.
+		 */
+		private boolean isAtStake(Pos place, Pos block) {
+			if (before.of(place) == null && before.soon(place) == null) return false;
+			return site.turn(place) <= block.y() || !views.isLeftInTurn(place, block) && !views.isLeftWhenHeld(place, block);
 		}
 	}
 }

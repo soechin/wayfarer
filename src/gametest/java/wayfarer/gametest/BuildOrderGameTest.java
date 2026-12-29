@@ -69,6 +69,7 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 			ladderThroughClosedRooms(ctx, server, mcp);
 			staysOutsideOfARoomThatLacksSomething(ctx, server, mcp);
 			lampInAClosedRoom(ctx, server, mcp);
+			lampsInAClosedTower(ctx, server, mcp);
 			doorBetweenRoomsWithoutAWayIn(ctx, server, mcp);
 			keepsTheWayOverARoof(ctx, server, mcp);
 			keepsTheWayIntoARoomUpThere(ctx, server, mcp);
@@ -266,6 +267,20 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 		String room = "oak_planks at=-2..2,251..254,-2..2\nopen at=-1..1,251..253,-1..1\nlantern[hanging=true] at=0,253,0";
 		checkFinished(74, mcp.call(ctx, "build", blocks(room)), "a room without a door, and its lamp");
 		checkThere(server, "a room without a door, and its lamp", room);
+		digAsUsual(ctx, server);
+	}
+
+	/** Each of them waits for the ceiling from which it hangs, and is there before the last gap of its room is closed. */
+	private static void lampsInAClosedTower(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -5);
+		digAtOnce(ctx, server);
+		carry(ctx, server, 0, List.of("oak_planks 64", "oak_planks 64", "oak_planks 43", "lantern 3", "dirt 20"));
+		String tower = """
+			oak_planks at=-2..2,251..259,-2..2
+			open at=-1..1,251..252,-1..1;-1..1,254..255,-1..1;-1..1,257..258,-1..1
+			lantern[hanging=true] at=0,252,0;0,255,0;0,258,0""";
+		checkFinished(174, mcp.call(ctx, "build", blocks(tower)), "three closed rooms with lamps");
+		checkThere(server, "three closed rooms with lamps", tower);
 		digAsUsual(ctx, server);
 	}
 

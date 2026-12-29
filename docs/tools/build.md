@@ -380,6 +380,7 @@ On the same floor: what comes first, so that the player still gets at the rest, 
 - A tower with a ladder through three closed rooms up to the roof, by hand in creative mode: finished, with every piece of the ladder.
 - A room without a door, for which a chest is lacking: the player begins inside, comes out, and leaves a gap open through which they get in, with the reason. With the chest it is finished.
 - A room without a door, with a lamp that hangs from its roof: finished in one call. The lamp comes after the roof and before the last gap is closed.
+- Three rooms without a door, one on top of the other, with a lamp that hangs from each ceiling: finished in one call, with all three lamps.
 - A door between two rooms without a way in, on top of a block 3 high: finished in one call. The door comes before the rooms are closed.
 - A gap in the roof of a hut for which a chest is lacking: a way over the roof stays open.
 - A room on a rock 6 high, whose last gap is beside the pillar over which the player gets up: finished in one call, whether the design is all of the room or only what is missing of it. The slabs inside come before the gap is closed.

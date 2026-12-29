@@ -88,6 +88,11 @@ final class Views {
 		NOW,
 		/** On what is still to be placed as well, from where they get to now. */
 		SOON,
+		/**
+		 * On what is to hold it as soon as that is there, such as the first block of a ceiling for a lamp below it, when all is there that belongs below the layer of
+		 * that one: the room is still open then.
+		 */
+		HELD,
 		/** On what is there or belongs below its layer when all of that is there, from where they get to by then, see {@link Turns}. */
 		FIRST_IN_TURN,
 		/** The same also on others of its layer. */
@@ -170,7 +175,8 @@ final class Views {
 	private final Map<Grid, Map<Pos, Integer>> heights = new IdentityHashMap<>();
 	/** For all places from which something was looked for, those of them that are near a block. */
 	private final Map<Collection<Pos>, Nearby> near = new IdentityHashMap<>();
-	private final Map<Pos, Grid> lastWorlds = new HashMap<>();
+	/** The world when it is the turn of a layer, but without what belongs to a place below that. */
+	private final Map<Integer, Map<Pos, Grid>> without = new HashMap<>();
 	private final Map<Pos, Set<Pos>> rows = new HashMap<>();
 	/** Whether one of a row can still be placed in its turn when a block has come before it, and the player gets only to a region, or null for all. */
 	private final Map<Region, Map<Begun, Boolean>> begun = new IdentityHashMap<>();
@@ -292,7 +298,7 @@ final class Views {
 	private Set<Pos> told(When when, Pos place) {
 		return switch (when) {
 			case NOW, SOON -> before.from;
-			case FIRST_IN_TURN, IN_TURN, LAST_IN_TURN -> from(when, place);
+			case HELD, FIRST_IN_TURN, IN_TURN, LAST_IN_TURN -> from(when, place);
 			case LATER -> before.lasting;
 		};
 	}
@@ -302,7 +308,7 @@ final class Views {
 		return switch (when) {
 			case NOW, SOON -> grid;
 			case FIRST_IN_TURN, IN_TURN -> turns.world(site.turn(place));
-			case LAST_IN_TURN -> lastWorlds.computeIfAbsent(place, _ -> turns.world(site.turn(place) + 1).with(gone(place)));
+			case HELD, LAST_IN_TURN -> without.computeIfAbsent(layer(when, place), _ -> new HashMap<>()).computeIfAbsent(place, _ -> turns.world(layer(when, place)).with(gone(place)));
 			case LATER -> finished;
 		};
 	}
@@ -315,6 +321,7 @@ final class Views {
 	private int layer(When when, Pos place) {
 		return switch (when) {
 			case NOW, SOON -> Integer.MIN_VALUE;
+			case HELD -> Math.max(place.y(), site.turn(place) - 1);
 			case FIRST_IN_TURN, IN_TURN -> site.turn(place);
 			case LAST_IN_TURN -> site.turn(place) + 1;
 			case LATER -> Integer.MAX_VALUE;
@@ -325,7 +332,7 @@ final class Views {
 		return switch (when) {
 			case NOW, SOON -> from;
 			case FIRST_IN_TURN, IN_TURN -> turns.places(site.turn(place));
-			case LAST_IN_TURN -> turns.places(site.turn(place) + 1);
+			case HELD, LAST_IN_TURN -> turns.places(layer(when, place));
 			case LATER -> lasting;
 		};
 	}
@@ -413,6 +420,11 @@ final class Views {
 		return (isLeft(place, block, after, When.IN_TURN) || isLeft(place, block, after, When.LAST_IN_TURN))
 			&& begun.computeIfAbsent(after, _ -> new HashMap<>()).computeIfAbsent(new Begun(row(place).iterator().next(), block),
 				_ -> begins(row(place), first -> isLeft(first, block, after, When.FIRST_IN_TURN)));
+	}
+
+	/** The same as soon as the block is there that is to hold it, for a {@code block} that belongs below the layer of that one. */
+	boolean isLeftWhenHeld(Pos place, Pos block) {
+		return block.y() < layer(When.HELD, place) && of(place, When.HELD) != null;
 	}
 
 	private boolean isLeft(Pos place, Pos block, Region after, When when) {
@@ -540,7 +552,7 @@ final class Views {
 				Vec3 eye = low.add(0, higher, 0);
 				Clicks.Eye eyes = new Clicks.Eye(eye.x, eye.y, eye.z, Reachable.OFF_EACH);
 				// How high a pillar can be there takes longer to tell than all that is asked before.
-				if (eyes.isAbove(place) || higher > 0 && higher > height(when == When.LAST_IN_TURN ? turns.world(layer(when, place)) : blocks, at)) break;
+				if (eyes.isAbove(place) || higher > 0 && higher > height(when == When.HELD || when == When.LAST_IN_TURN ? turns.world(layer(when, place)) : blocks, at)) break;
 				View view = look(feet, higher, null, eye, eyes, place, sides, turn, there.boxes(), when);
 				if (view != null && may.test(feet, higher)) return view;
 			}
@@ -565,7 +577,7 @@ final class Views {
 	}
 
 	private static boolean isInTurn(When when) {
-		return when == When.FIRST_IN_TURN || when == When.IN_TURN || when == When.LAST_IN_TURN;
+		return when == When.HELD || when == When.FIRST_IN_TURN || when == When.IN_TURN || when == When.LAST_IN_TURN;
 	}
 
 	/** Whether the hand does not get there from those feet, on so many helper blocks at the most, as far as that can be told without looking at the world. */
