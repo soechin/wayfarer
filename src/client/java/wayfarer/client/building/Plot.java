@@ -15,6 +15,7 @@ import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 
 /** A piece of the world with work to do in it. It looks anew each time. Client thread only. */
@@ -45,6 +46,14 @@ abstract class Plot {
 
 	/** What the place means for walking once the work there is done, with the other place that this takes up as well, such as that of the second half of a door. */
 	abstract Map<Pos, Cell> cells(Pos place);
+
+	/**
+	 * The hoppers into which nothing may fall from a helper block, those that are still to come as well. Where the work itself is to dig, there are none: what it
+	 * digs over a hopper falls into it, too.
+	 */
+	Set<Pos> hoppers() {
+		return Set.of();
+	}
 
 	/** Whether a way that is to be left open for as long as there is something to do goes through there: a doorway whose door the player does not open. */
 	boolean bars(Pos place) {

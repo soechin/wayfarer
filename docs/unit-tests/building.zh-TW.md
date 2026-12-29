@@ -160,7 +160,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `whatCanBePlacedIsNotRefused` | 由不同名稱的物品放置的方塊也可以 |
 | `whatABlockCannotBeIsRefused` | 方塊沒有的屬性或值，並寫出有哪些 |
 | `moreThanTheLimitCannotBeLeft` | 還沒放的最多 4,000 塊，多一塊就拒絕 |
-| `eachReasonHasANextStep` | 擋住的、會掉下來的、搆不到的、四周沒有東西的，各有自己的說明；其他原因用一般的提示 |
+| `eachReasonHasANextStep` | 擋住的、會掉下來的、搆不到的（包括在漏斗旁邊的）、四周沒有東西的，各有自己的說明；其他原因用一般的提示 |
 | `whatCannotStandThereHasANextStep` | 沒有東西撐著的方塊，以及只能擺成別種樣子的方塊 |
 | `whatOnlyTimeOrAnotherItemMakesOfABlockIsToBeNamedAsItIsPlaced` | 同一格三根蠟燭，旁邊多放方塊也沒用 |
 | `aBlockThatWakesAGolemHasTwoNextSteps` | 想要雕像和想要傀儡的各一個 |
@@ -245,6 +245,21 @@ AI 寫下的內容裡，哪裡要放什麼。
 |---|---|
 | `wherePlayersReachABlockIsNeverLeftOut` | 不管方塊在哪裡，手搆得到它的地方全都算進去 |
 | `whatIsFarFromAllOfThemIsLeftOut` | 離所有方塊都遠的地方不算 |
+
+## SpillTest
+
+收回墊腳方塊時掉出來的東西，會不會掉到漏斗上。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `itFallsIntoAHopperBesideTheBlockBelow` | 四邊、轉角和很下面的漏斗都會 |
+| `whatIsUnderTheBlockTakesItAtOnce` | 正下方的漏斗會吸走 |
+| `theRimOfOneAsHighKeepsItOut` | 跟方塊一樣高或更高的漏斗不會 |
+| `aFullBlockOverTheHopperKeepsItOut` | 上面蓋著的漏斗吸不到 |
+| `whatDoesNotFillThePlaceOverTheHopperKeepsItOutOnlyWhereItGetsNoFartherByThen` | 漏斗上面是泥巴時，躺在泥巴上的還是會被吸走；但從旁邊過來時，要還沒掉到低於泥巴的頂面才到得了 |
+| `whatLiesOnSomethingFallsNoFarther` | 有地板或半磚地板擋著，就掉不進很下面的漏斗 |
+| `aWallAllAroundKeepsItOut` | 穿不過整塊方塊 |
+| `theDeeperItFallsTheFartherItGets` | 掉多深時能往旁邊飛幾格 |
 
 ## WaysDownTest
 

@@ -39,6 +39,7 @@ public final class BuildRules {
 	private static final String CLOSES = "it would close the way to other blocks that are still to be placed, so it comes last";
 	private static final String OUT_OF_SIGHT = "it is too far away for the game to know what is there";
 	private static final String NO_HELPERS = "; you carry too few helper blocks, which are blocks such as dirt that the building does not need";
+	private static final String BESIDE_HOPPER = "; beside a hopper, a pillar ends no higher than the hopper, because its blocks would fall into it when you take them away";
 	/** A line that is left out would give the place back to the box around it. */
 	private static final String LATER = ", in a line after the one with the box around it";
 	/** The next step when the player carries too few blocks. */
@@ -130,9 +131,11 @@ public final class BuildRules {
 	 * @param higher on how many helper blocks they can stand with what they carry
 	 * @param above  as {@link #above} tells it
 	 * @param many   how many blocks they have for helper blocks
+	 * @param hopper whether a hopper is there, beside which no pillar stands that is higher than that
 	 */
-	public static String outOfReach(int higher, int above, int many) {
-		return noWay(higher) + tooFewHelpers(above, many);
+	public static String outOfReach(int higher, int above, int many, boolean hopper) {
+		String few = tooFewHelpers(above, many);
+		return noWay(higher) + (hopper && few.isEmpty() ? BESIDE_HOPPER : few);
 	}
 
 	/** The same without a word about too few helper blocks. */

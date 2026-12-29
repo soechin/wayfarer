@@ -49,6 +49,7 @@
 			"wayfarer.gametest.BuildOrderGameTest",
 			"wayfarer.gametest.BuildFarGameTest",
 			"wayfarer.gametest.BuildDesignGameTest",
+			"wayfarer.gametest.BuildMachineGameTest",
 			"wayfarer.gametest.FinishedDesignGameTest",
 			"wayfarer.gametest.HopperWorksGameTest",
 			"wayfarer.gametest.SmeltingLineGameTest",

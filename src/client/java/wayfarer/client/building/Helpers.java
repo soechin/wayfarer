@@ -57,6 +57,7 @@ final class Helpers {
 	private final HelperBlocks blocks;
 	private final Pillar pillar;
 	private final Access access;
+	private final Spills spills;
 	/** The pillars from which the player has stepped onto the building, each with its blocks, the lowest first. They stay until the player comes down on them. */
 	private final Deque<List<Pos>> left = new ArrayDeque<>();
 	/** How many ticks it takes to walk back to the top of the last one of these. */
@@ -83,12 +84,14 @@ final class Helpers {
 		blocks = new HelperBlocks(FloorBlocks.ALL, id -> Need.spare(needs, id, Materials.count(player, id)));
 		pillar = new Pillar(player, blocks);
 		access = new Access(player, _ -> false);
+		spills = new Spills(player, plot.hoppers(), this::has);
 		inVain = new InVain(player.blockInteractionRange());
 	}
 
 	/** Takes note that a block of the work has come or gone there. */
 	void changed(Pos block) {
 		inVain.changed(block);
+		spills.changed();
 	}
 
 	/** Forgets to which of them there was no way, to try all of it once more. */
@@ -207,6 +210,16 @@ final class Helpers {
 		pillar.leave();
 	}
 
+	/** Whether one that is there would fall into a hopper when the player takes it away. In a machine it would do more harm than it was of use. */
+	boolean isLost(Pos block) {
+		return spills.isLost(block);
+	}
+
+	/** Whether that can be what keeps the player from a place. */
+	boolean isBesideHopper(Pos place) {
+		return spills.isBeside(place, player.blockInteractionRange());
+	}
+
 	/** Whether the player stands on the pillar. */
 	boolean hold(Pos place) {
 		return pillar.holds(place);
@@ -269,7 +282,7 @@ final class Helpers {
 
 	/** On how many more they can do so, up to {@code highest}, or -1 when they cannot even stand there. */
 	int most(Grid grid, Pos place, int highest) {
-		return pillar.most(grid, place, (int) Stream.iterate(place, block -> block.up(1)).limit(highest).takeWhile(block -> !plot.isWet(block)).count());
+		return pillar.most(grid, place, (int) Stream.iterate(place, block -> block.up(1)).limit(highest).takeWhile(block -> !plot.isWet(block) && !isLost(block)).count());
 	}
 
 	/**

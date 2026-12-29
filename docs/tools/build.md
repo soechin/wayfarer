@@ -175,6 +175,7 @@ At the building the player walks further down at once than a jump goes up only t
 - They are of what `make_path` places ([the same list](make_path.md#what-it-places)), and of these, what the player can take away the soonest.
 - What the building still takes is never used for them, because not every one comes back: without a pickaxe cobblestone drops nothing, and what drops can fall to where nobody picks it up. So the player needs some more than the design takes. As many as the building is high, and 3 more, are enough for all of this. With fewer they get onto the building over a lower pillar, or up over what is built, and otherwise the reason says that they are too few.
 - It places none in or beside water and lava, because it could not take them away again.
+- It places none that would drop into a hopper when the player takes it away, because in a machine it would stay for good in the place of what belongs there. That counts the hoppers up to 16 blocks around the building and those of the design that are still to come. So a pillar stands aside of them, or ends no higher than they are. In creative mode nothing drops, so a pillar stands there as anywhere else.
 - It takes them away as soon as they are no longer needed, and all of them before the call ends, unless [the time is up](#when-it-stops) with more to place: then the player stays up there with the pillar, because the next call would need the same one again. It stands until the building is finished or the player comes down for another reason, such as for more blocks. Before it leaves a place without a block, it waits a second for those that it has just taken away to come back to the player. Before the player comes down from the building, they take away those up there. Those that lead to a place go when the place has something else to hold on to. One that is just what the design wants in its place stays there. When everything else is done, the player need not get back up any more: for the last ones they also jump down where the fall does not hurt and they can walk away from there.
 
 ### With commands
@@ -208,6 +209,7 @@ What keeps a single block out, as `why` says it, and what the hint says then:
 | It would fall, such as sand with nothing below it | Name a block below it as well |
 | Nothing is next to it, nor to any other block that it hangs on | Name blocks that connect it to the ground or to the rest |
 | No open way leads to a place from which the player sees and reaches it | Make a path to a place beside it, or name stairs that lead up to it as well |
+| The same, and the player would reach it from a pillar beside a hopper, into which its blocks would drop | The same |
 | The player reaches it, but only from where it would face another way, such as a furnace with its front to a wall | Leave the side open from which it has to be placed, or write another `facing` |
 | One of the last three, or a block such as a log could only stand in another way, and the player has fewer than 3 [helper blocks](#helper-blocks) more than that place is above the ground | Get as many blocks such as dirt as the place is above the ground, and 3 more |
 | A door on the way to it did not open, or something on it would come off; the reason names a place behind it | Go to that place with `goto`, which says which door it is and what keeps it closed, and call it again there |
@@ -402,6 +404,13 @@ On the same floor.
 - Pressing B when the first piece of furniture of a house is there: the next call finishes it.
 - A house without its chest, because the player carries none: all the rest is placed, also the door, and what is missing is told. With the chest it is finished, through the door.
 - A house with two storeys, stairs, windows, a door, a bed, a chest, a furnace, a crafting table, torches on walls and on the floor and a lantern under each ceiling, 222 blocks: finished in one call. The door is on the outer side of its place, and `goto` walks up the stairs.
+
+### BuildMachineGameTest
+
+On the same floor.
+
+- A column of 5 blocks behind a row of hoppers: finished. No helper block has been where it would drop into one of them, and they are empty.
+- The same in the middle of hoppers all around: the two blocks at its top are left with the reason.
 
 ### Not checked in the game
 

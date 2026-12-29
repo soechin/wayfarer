@@ -115,8 +115,14 @@ public final class LevelGrid implements Grid {
 		return upright && cell.kind() == Cell.Kind.FLOOR ? stairs(state) : cell;
 	}
 
+	/** How much of its height the block there fills all over, so that nothing falls past it: 1 for a full block, and 0 for one with gaps, such as a fence. */
+	public static double top(Level level, BlockPos pos) {
+		return flatTop(level.getBlockState(pos).getCollisionShape(level, pos));
+	}
+
 	/** The height of a shape with one box that covers the whole top, otherwise 0: a bed or scaffolding has several there. */
 	private static double flatTop(VoxelShape shape) {
+		if (shape.isEmpty()) return 0;
 		double top = shape.max(Direction.Axis.Y);
 		for (AABB box : shape.toAabbs()) {
 			if (box.maxY == top && box.minX <= 0 && box.minZ <= 0 && box.maxX >= 1 && box.maxZ >= 1) return top;

@@ -337,7 +337,7 @@ final class BuildWork implements Action {
 
 	/** Whether one goes there now to connect the place {@code target}. */
 	private boolean takesHelper(Pos help, Pos target) {
-		if (!isOpen(help) || !site.takesHelper(help)) return false;
+		if (!isOpen(help) || !site.takesHelper(help) || helpers.isLost(help)) return false;
 		if (!site.isOccupied(help)) return true;
 		leaveForLater(Task.helping(help, target));
 		return false;

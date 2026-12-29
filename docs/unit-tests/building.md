@@ -160,7 +160,7 @@ What `build` refuses before the first block, and why it leaves some out.
 | `whatCanBePlacedIsNotRefused` | Ids of blocks that a differently named item places are fine |
 | `whatABlockCannotBeIsRefused` | A property that it does not have, or a value, with those that there are |
 | `moreThanTheLimitCannotBeLeft` | 4,000 blocks may be left to place, and one more is refused |
-| `eachReasonHasANextStep` | For what is in the way, what would fall, what is out of reach and what touches nothing, each with its text; other reasons have the usual one |
+| `eachReasonHasANextStep` | For what is in the way, what would fall, what is out of reach, also beside a hopper, and what touches nothing, each with its text; other reasons have the usual one |
 | `whatCannotStandThereHasANextStep` | A block that nothing holds, and one that could only stand in another way |
 | `whatOnlyTimeOrAnotherItemMakesOfABlockIsToBeNamedAsItIsPlaced` | Three candles in one place, for which no block beside them helps |
 | `aBlockThatWakesAGolemHasTwoNextSteps` | One for the statue and one for the golem |
@@ -245,6 +245,21 @@ Which places are near enough to some blocks to look at them more closely.
 |---|---|
 | `wherePlayersReachABlockIsNeverLeftOut` | Wherever a block is, all places from which the hand gets there belong to it |
 | `whatIsFarFromAllOfThemIsLeftOut` | Places far from all of the blocks do not |
+
+## SpillTest
+
+Whether what a helper block drops when it is taken away comes over a hopper.
+
+| Test | What it checks |
+|---|---|
+| `itFallsIntoAHopperBesideTheBlockBelow` | To each side, around a corner and far down |
+| `whatIsUnderTheBlockTakesItAtOnce` | A hopper right below it takes it |
+| `theRimOfOneAsHighKeepsItOut` | One as high as the block, or higher, does not |
+| `aFullBlockOverTheHopperKeepsItOut` | A hopper that is covered takes nothing |
+| `whatDoesNotFillThePlaceOverTheHopperKeepsItOutOnlyWhereItGetsNoFartherByThen` | On mud over a hopper it lies low enough to be taken, but only gets there from the side when it has not fallen below the top of the mud by then |
+| `whatLiesOnSomethingFallsNoFarther` | A floor or a floor of slabs keeps it out of a hopper far below |
+| `aWallAllAroundKeepsItOut` | It does not get through full blocks |
+| `theDeeperItFallsTheFartherItGets` | How many blocks to a side it gets for how deep it falls |
 
 ## WaysDownTest
 

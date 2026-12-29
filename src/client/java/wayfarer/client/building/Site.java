@@ -10,6 +10,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CarvedPumpkinBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.HopperBlock;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -70,6 +72,9 @@ final class Site extends Plot {
 	 */
 	private record Around(List<BlockState> blocks, Map<Turning.Click, Boolean> clicks) {
 	}
+
+	/** Design choice: so many blocks around the building to look for hoppers of others. Cost: into one that is farther away, where a pillar seldom stands, a helper block can fall. */
+	private static final int NEAR = 16;
 
 	private final Blueprint design;
 	private final Box box;
@@ -150,6 +155,19 @@ final class Site extends Plot {
 	Function<Pos, String> carried() {
 		Map<String, Optional<String>> known = new HashMap<>();
 		return place -> known.computeIfAbsent(kind(place).item, item -> Optional.ofNullable(Materials.carried(player, item))).orElse(null);
+	}
+
+	@Override
+	Set<Pos> hoppers() {
+		Set<Pos> hoppers = kinds.entrySet().stream().filter(block -> block.getValue().placed.getBlock() instanceof HopperBlock).map(Map.Entry::getKey).collect(Collectors.toSet());
+		for (int x = SectionPos.blockToSectionCoord(box.x1() - NEAR); x <= SectionPos.blockToSectionCoord(box.x2() + NEAR); x++) {
+			for (int z = SectionPos.blockToSectionCoord(box.z1() - NEAR); z <= SectionPos.blockToSectionCoord(box.z2() + NEAR); z++) {
+				if (player.level().getChunkSource().hasChunk(x, z)) player.level().getChunk(x, z).getBlockEntities().forEach((at, entity) -> {
+					if (entity instanceof HopperBlockEntity) hoppers.add(BlockSurroundings.pos(at));
+				});
+			}
+		}
+		return hoppers;
 	}
 
 	/** Whether the design has a block for that place, be it only the second half of a door or a bed. */

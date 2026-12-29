@@ -122,7 +122,7 @@ final class Reasons {
 		}
 		Views.View behind = reach.behind().of(place);
 		if (behind != null) return BuildRules.behindDoor(BlockSurroundings.text(BlockSurroundings.at(told(behind.feet()))));
-		return reach.here().isReached(place) ? BuildRules.onlyOtherwise(helpers.most(), above, helpers.own()) : BuildRules.outOfReach(helpers.most(), above, helpers.own());
+		return reach.here().isReached(place) ? BuildRules.onlyOtherwise(helpers.most(), above, helpers.own()) : BuildRules.outOfReach(helpers.most(), above, helpers.own(), helpers.isBesideHopper(place));
 	}
 
 	private Reach reach() {
