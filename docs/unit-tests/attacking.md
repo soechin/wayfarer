@@ -20,7 +20,6 @@ Which mob is hit, and what the AI is told when it is none.
 | `saysWhatIsInFrontOfIt` | Near enough but hidden, the reason names what is in front of it |
 | `saysWhenThereIsNoneOfTheKind` | Without any of the kind it says so, even if another mob attacks |
 | `countsWhyNoneMayBeHit` | When all are spared, the reason counts them by why |
-| `sendsNobodyToLookForAnotherOneThatNoToolCanHit` | For the ender dragon, the hint says to go on with something else |
 | `anAnimalOutOfReachIsPrey` | The player goes after the nearest grown animal that is out of reach |
 | `theOneThatWasHitIsFollowed` | One that was hit comes before a nearer one |
 | `aYoungOneInReachIsLeftForAGrownOne` | A young one in reach is not hit when there is a grown one to go after |
@@ -229,6 +228,8 @@ Where the player goes in a fight.
 | `theWayAwayDoesNotLeadPastThem` | The way there does not lead past them |
 | `awayIsRatherWhereThePlayerWasGoing` | It rather leads where the player was going |
 | `hiddenIsWhereNobodySeesThem` | Hidden is where no archer sees the player |
+| `aroundAPlaceThePlayerIsNeitherTooNearNorTooFar` | Around a place is between two distances from it, at any height, and the way there is never estimated too long |
+| `aroundAPlaceNothingHurtsWhereThePlayerStands` | They stand there only where it fits and nothing hurts them, and rather do not walk where something does |
 
 ## BlowTest
 
@@ -420,3 +421,34 @@ What the mobs of a fight have dropped and still lies there.
 | `doesNotWaitLongerForWhatNeverLies` | Nor longer than the most ticks, as for one that floats in water |
 | `itNamesKindsAndPlaces` | There are the kinds, then each place once |
 | `whatWasThereBeforeIsLeftOut` | When only something from before the fight lies there, the event has neither |
+
+## DragonProgressTest
+
+What the player does next in the fight with the ender dragon.
+
+| Test | What it checks |
+|---|---|
+| `theyWaitUntilItSitsAndHitItThen` | While it flies and lands they wait, and when it sits they hit it |
+| `withTooLittleHealthTheyGoAwayWhateverItDoesAndStopThere` | With too little health they go away, whatever it does, and the fight stops when they are there |
+| `whenTheyHaveHealedOnTheWayTheyGoOn` | When they have enough again on the way, they go on |
+| `afterAWhileTheyGoAwayOnceItFliesAndStopThere` | After a while the fight stops when it has flown up, not while it lands or sits |
+| `noCallTakesLongerThanTheAiWaits` | A fight ends in the time that a call may take, whatever it does |
+| `whenItIsDeadTheyWaitForTheWayBack` | When it dies, they wait until it is gone and a second longer, however little health they have. They go near only when it has no health left |
+| `theyDoNotWaitForTheWayBackLongerThanTheAiWaits` | But no longer than a call may take |
+| `oneThatIsGoneForAMomentComesBack` | When they do not know where it is, they wait 10 seconds for it |
+
+## DragonRulesTest
+
+What the ender dragon does to the player, and what the AI is told of the fight.
+
+| Test | What it checks |
+|---|---|
+| `aPassIsAllThatItDoesAtOnce` | A pass costs a blow of its head and a second in its breath |
+| `whomAPassCouldKillDoesNotBegin` | Whom that could kill does not begin; the error says how much it is and where to rest |
+| `whoCannotGetThereIsToldWhereItLands` | Without a way, the error says where it lands |
+| `whenItGoesOnTheReplySaysHowItIs` | When a call ends before the fight, the reply says how much health both have |
+| `endCrystalsComeFirst` | With end crystals it is not fought, and the hint says to shoot them |
+| `whoeverStopsWithLittleHealthIsToldHowMuchIsEnough` | Who stops with little health is told where to rest, and how much health is enough |
+| `whomEvenFullHealthDoesNotSaveIsToldToWearBetterArmor` | When even full health is too little, the hint says to put on better armor |
+| `oneThatIsOutOfSightIsLookedForInTheMiddle` | One that is out of sight is looked for in the middle of the end, and is dead when it is not there |
+| `afterItsDeathTheReplyNamesTheWayBack` | After its death the reply names the way back, or says how to find it when it is not open yet |

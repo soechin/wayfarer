@@ -26,17 +26,21 @@ import java.util.stream.Stream;
 public record MobSight(Vec3 aim, double distance, String blocker) {
 	/** Looks at the middle of its body first, then at points to the sides, and last at the nearest one, which is in reach the longest. */
 	public static MobSight of(LocalPlayer player, Entity mob) {
-		Vec3 eye = player.getEyePosition();
+		return of(player, player.getEyePosition(), player.entityInteractionRange(), mob);
+	}
+
+	/** The same for a player who has their eyes there and reaches so far. */
+	public static MobSight of(LocalPlayer player, Vec3 eye, double reach, Entity mob) {
 		AABB body = mob.getBoundingBox();
 		Vec3 size = new Vec3(body.getXsize(), body.getYsize(), body.getZsize());
 		AABB inside = inside(mob);
 		Vec3 nearest = new Vec3(Math.clamp(eye.x, inside.minX, inside.maxX), Math.clamp(eye.y, inside.minY, inside.maxY),
 			Math.clamp(eye.z, inside.minZ, inside.maxZ));
 		double distance = nearest.distanceTo(eye);
-		if (distance >= player.entityInteractionRange()) return new MobSight(null, distance, null);
+		if (distance >= reach) return new MobSight(null, distance, null);
 		String blocker = null;
 		for (Vec3 point : Stream.concat(Sight.POINTS.stream().map(part -> body.getCenter().add(part.multiply(size))), Stream.of(nearest)).toList()) {
-			Vec3 end = eye.add(point.subtract(eye).normalize().scale(player.entityInteractionRange()));
+			Vec3 end = eye.add(point.subtract(eye).normalize().scale(reach));
 			// As vanilla finds what is in the crosshair (LocalPlayer.pick): the nearest entity up to the first block.
 			BlockHitResult block = player.level().clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
 			Vec3 until = block.getLocation();

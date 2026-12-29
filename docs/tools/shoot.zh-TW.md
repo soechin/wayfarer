@@ -40,7 +40,7 @@ OK hit=oak_button pos=3,65,8 now=oak_button[face=wall,facing=north,powered=true]
 終界水晶被箭射中會爆炸，威力和閃電苦力怕一樣，12 格內都會受傷。所以只射符合這些條件的：
 
 - 離玩家超過 12 格。
-- 12 格內沒有別的玩家，也沒有 [attack 不打的生物](attack.zh-TW.md#不打哪些)，終界龍除外。
+- 12 格內沒有別的玩家，也沒有 [attack 不打的生物](attack.zh-TW.md#不打哪些)。
 - 是遊戲自己放在柱子上的。玩家放的外觀不一樣，不會去射。
 
 有些外面圍著鐵柵欄，箭射不進去。這時提示會說怎麼打開。

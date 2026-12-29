@@ -65,4 +65,24 @@ class RefugeTest {
 		assertEquals(0, hidden.distance(MOB));
 		assertEquals(0, hidden.estimate(MOB));
 	}
+
+	@Test
+	void aroundAPlaceThePlayerIsNeitherTooNearNorTooFar() {
+		Target around = Refuge.around(MOB, 5, 8, _ -> true, _ -> false);
+		assertTrue(around.reachedAt(new Pos(3, 70, 4)));
+		assertFalse(around.reachedAt(new Pos(4, 64, 0)));
+		assertFalse(around.reachedAt(new Pos(9, 64, 0)));
+		assertEquals(Moves.ticks(0), around.estimate(new Pos(9, 64, 0)));
+		assertEquals(2, around.distance(new Pos(3, 64, 0)));
+	}
+
+	@Test
+	void aroundAPlaceNothingHurtsWhereThePlayerStands() {
+		Target around = Refuge.around(MOB, 0, 20, new Pos(1, 64, 0)::equals, OTHER::equals);
+		assertTrue(around.reachedAt(new Pos(1, 64, 0)));
+		assertFalse(around.reachedAt(new Pos(2, 64, 0)), "it does not fit");
+		assertFalse(Refuge.around(MOB, 0, 20, _ -> true, OTHER::equals).reachedAt(OTHER));
+		assertEquals(5, around.factor(OTHER));
+		assertEquals(1, around.factor(MOB));
+	}
 }

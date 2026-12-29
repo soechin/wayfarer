@@ -12,6 +12,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.phys.AABB;
 import wayfarer.client.control.Hand;
 import wayfarer.client.world.Carried;
 import wayfarer.core.attacking.Weapon;
@@ -27,8 +28,13 @@ final class Weapons {
 
 	/** The inventory slot with the best weapon against the mob. It does not depend on the health that is left, so it stays the same in a fight. */
 	static int best(LocalPlayer player, Mob mob) {
+		return best(player, mob, mob.getBoundingBox());
+	}
+
+	/** The same for a hit on that part of its body. */
+	static int best(LocalPlayer player, Mob mob, AABB part) {
 		return Weapon.best(carried(player), player.getInventory().getSelectedSlot(), mob.getMaxHealth(), MobFacts.hitsBack(mob),
-			MobFacts.hasBystander(player, mob), damage -> afterArmor(mob, damage, player.damageSources().playerAttack(player)));
+			MobFacts.hasBystander(player, mob, part), damage -> afterArmor(mob, damage, player.damageSources().playerAttack(player)));
 	}
 
 	/** How many hits with that kill it. */

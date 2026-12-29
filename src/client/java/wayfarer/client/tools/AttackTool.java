@@ -2,10 +2,12 @@ package wayfarer.client.tools;
 
 import com.google.gson.JsonObject;
 import net.minecraft.world.entity.player.Player;
+import wayfarer.client.attacking.Attackers;
 import wayfarer.client.attacking.Attacking;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.road.PickingUp;
 import wayfarer.core.attacking.HuntProgress;
+import wayfarer.core.control.WaitLimits;
 import wayfarer.core.shooting.Aim;
 import wayfarer.mcp.Args;
 import wayfarer.mcp.ToolRegistry;
@@ -17,8 +19,8 @@ public final class AttackTool {
 	private AttackTool() {
 	}
 
-	public static void register(ToolRegistry registry, PlayerControl control) {
-		Attacking attacking = new Attacking(control, PickingUp::andStay);
+	public static void register(ToolRegistry registry, PlayerControl control, Attackers attackers) {
+		Attacking attacking = new Attacking(control, PickingUp::andStay, attackers);
 		JsonObject props = new JsonObject();
 		props.add("entity", Args.textSchema("kind of mob to fight, such as zombie, enderman or cow"));
 		props.add("anyway", Args.flagSchema("true to fight although that would likely kill you. Leave it out at first: such a fight is then refused, and the error says "
@@ -26,7 +28,7 @@ public final class AttackTool {
 		registry.register("attack",
 			"Fights mobs of any kind until one of the kind is dead and nothing else is after you. Use it for any purpose, for example defense, food, "
 				+ "or a drop that you need, such as ender_pearl from an enderman, string from a spider or feather from a chicken. It leaves out only "
-				+ "players, villagers, wandering traders, golems, allays, the ender_dragon, and mobs that are tame, have a name or are on a lead. One "
+				+ "players, villagers, wandering traders, golems, allays, and mobs that are tame, have a name or are on a lead. One "
 				+ "call does the whole fight: it takes the best weapon that you carry, moves you, and fights whatever else attacks you. It fights by "
 				+ "hand; a mob that hits back and to which there is no way, such as a ghast, it shoots from up to " + (int) Aim.FARTHEST + " blocks away when you carry a "
 				+ "bow and arrows. For one more of the kind, call it again. A mob that hits back, such as a zombie, skeleton or creeper: when it comes at you or shoots at you, "
@@ -42,7 +44,9 @@ public final class AttackTool {
 				+ "if more than one; pos= where the last one died; also= other kinds that you killed; with= your weapon, none for a bare hand; "
 				+ "health= what you have left. After the fight you pick up what dropped, as far as you can walk there and back, and stay there: you= is "
 				+ "where you are now. got lists what you have picked up, or got none=true, and drops what is left, with pos= and others= where it lies "
-				+ "and why= the reason.",
+				+ "and why= the reason. The ender_dragon takes several calls: it is hit by hand where it lands, and each call ends after at "
+				+ "most " + WaitLimits.LONGEST_CALL / WaitLimits.SECOND + " seconds with NOT_KILLED and how much health it has left. An iron_sword, a full set of iron armor and food "
+				+ "are enough; without armor it often kills you. The end_crystals heal it: destroy all of them first with shoot, for which you need a bow and arrows.",
 			ToolRegistry.Hints.USE, Args.schema(props, "anyway"), (args, cancelled) -> {
 			String entity = Args.text(args, "entity");
 			boolean anyway = Args.flag(args, "anyway");

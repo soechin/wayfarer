@@ -3,6 +3,7 @@ package wayfarer.client.attacking;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import wayfarer.client.attacking.Combat.Found;
 import wayfarer.client.control.Action;
@@ -58,6 +59,11 @@ final class Defense implements Action {
 	/** Those for which the player has waited in vain, such as a drowned that stays in the water. */
 	List<Mob> absent() {
 		return absent;
+	}
+
+	/** The kinds of those that the player has killed, one for each. */
+	List<EntityType<?>> killed() {
+		return combat.killed();
 	}
 
 	@Override

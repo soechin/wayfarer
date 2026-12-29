@@ -22,8 +22,8 @@ public final class AttackRules {
 		TAME("tame"),
 		NAMED("has a name"),
 		ON_A_LEAD("on a lead"),
-		/** Vanilla: the ender dragon has a box for each part of its body, and only these can be hit ({@code EnderDragon.getSubEntities}). */
-		IN_PARTS("cannot be aimed at as a whole");
+		/** The ender dragon. Vanilla: it has a box for each part of its body, and only these can be hit ({@code EnderDragon.getSubEntities}). */
+		IN_PARTS("has a fight of its own");
 
 		private final String text;
 
@@ -147,7 +147,7 @@ public final class AttackRules {
 		Map<Spared, Long> reasons = mobs.stream()
 			.collect(Collectors.groupingBy(Candidate::spared, () -> new EnumMap<>(Spared.class), Collectors.counting()));
 		String why = reasons.entrySet().stream().map(entry -> entry.getKey().text + ": " + entry.getValue()).collect(Collectors.joining(", "));
-		return ToolResult.error(ErrorCode.NOT_ALLOWED, "attack does not hit the " + kind + " near you (" + why + ")", reasons.containsKey(Spared.IN_PARTS)
-			? "go on with something else; none of your tools can hit it" : "go on with goto, and call get_surroundings to look for others");
+		return ToolResult.error(ErrorCode.NOT_ALLOWED, "attack does not hit the " + kind + " near you (" + why + ")",
+			"go on with goto, and call get_surroundings to look for others");
 	}
 }

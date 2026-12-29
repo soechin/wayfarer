@@ -28,7 +28,7 @@ The stages of a world that begins from nothing, and the first thing in each that
 | Nether | A portal, the way there and back | ✅ | |
 | Eyes of ender | Blaze rods and ender pearls | ✅ | |
 | Stronghold | The way there, the end portal | ✅ | |
-| Dragon | End crystals, the ender dragon | 🟡 | No tool can hit the dragon, and only its death opens the way back. The end crystals can be shot |
+| Dragon | End crystals, the ender dragon | ✅ | |
 | After the dragon | The outer islands, end cities, elytra | ⬜ | End gateways, and flying |
 
 ## Moving
@@ -139,7 +139,7 @@ The stages of a world that begins from nothing, and the first thing in each that
 | Sleep, and come back to life at the bed | ✅ | [sleep](tools/sleep.md), [respawn](tools/respawn.md) | |
 | Fight the wither, a warden, an elder guardian or a raid | 🟡 | [attack](tools/attack.md) | Only what holds for every mob: it hits what comes into reach, and refuses a fight that would likely kill the player |
 | Shoot end crystals | ✅ | [shoot](tools/shoot.md) | |
-| Fight the ender dragon | ⬜ | | |
+| Fight the ender dragon | ✅ | [attack](tools/attack.md#the-ender-dragon) | Its end crystals first need a bow |
 | Attack players, villagers, golems and tame animals | 🚫 | [attack](tools/attack.md#what-it-does-not-hit) | |
 
 ## Redstone

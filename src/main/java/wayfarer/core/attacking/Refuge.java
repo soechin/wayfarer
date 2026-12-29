@@ -19,6 +19,8 @@ public final class Refuge {
 	private static final double NEAR = 3;
 	/** Design choice: how many times as long another way may be. Cost: when it is longer still, they pass right beside the mob. */
 	private static final double DEARER_WHEN_NEAR = 5;
+	/** Design choice: how many times as long a way out may be that hurts less. Cost: when it is longer still, they take the one that hurts. */
+	private static final double DEARER_WHERE_IT_HURTS = 5;
 	/** Design choice: how much of the way to where the AI wants to go counts. Cost: with more, the player would run past the mobs. */
 	private static final double TOWARD = 0.5;
 	/** Derived: the player reaches 3 blocks from the eyes, so a mob two blocks away can be hit when it is up to two blocks higher or lower. */
@@ -44,6 +46,40 @@ public final class Refuge {
 	/** The next place at which nobody can shoot. */
 	public static Target hidden(Predicate<Pos> inSight) {
 		return new Hidden(inSight);
+	}
+
+	/**
+	 * The next place that fits and where nothing hurts. On the way, one that hurts counts more.
+	 *
+	 * @param middle around which it is
+	 * @param least  how far from there it is at least, in blocks
+	 * @param most   and at most
+	 */
+	public static Target around(Pos middle, double least, double most, Predicate<Pos> fits, Predicate<Pos> hurts) {
+		return new Around(middle, least, most, fits, hurts);
+	}
+
+	private record Around(Pos middle, double least, double most, Predicate<Pos> fits, Predicate<Pos> hurts) implements Target {
+		@Override
+		public boolean reachedAt(Pos p) {
+			return distance(p) == 0 && fits.test(p) && !hurts.test(p);
+		}
+
+		@Override
+		public double distance(Pos p) {
+			double far = Math.hypot(p.x() - middle.x(), p.z() - middle.z());
+			return Math.max(0, Math.max(least - far, far - most));
+		}
+
+		@Override
+		public double estimate(Pos p) {
+			return distance(p) * Moves.ticks(0);
+		}
+
+		@Override
+		public double factor(Pos p) {
+			return hurts.test(p) ? DEARER_WHERE_IT_HURTS : 1;
+		}
 	}
 
 	private record Beside(Pos mob) implements Target {

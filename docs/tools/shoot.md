@@ -40,7 +40,7 @@ OK hit=oak_button pos=3,65,8 now=oak_button[face=wall,facing=north,powered=true]
 An end crystal explodes when an arrow hits it, as strongly as a charged creeper, and hurts everything up to 12 blocks away. So the player shoots only at one that:
 
 - is more than 12 blocks away from them;
-- has no other player and nothing that [attack spares](attack.md#what-it-does-not-hit) within 12 blocks, except for the ender dragon;
+- has no other player and nothing that [attack spares](attack.md#what-it-does-not-hit) within 12 blocks;
 - stands on its pillar as the game has made it. One that a player has put somewhere looks different, and is left alone.
 
 Some have a cage of iron bars around them, through which no arrow gets. The hint then says how to open it.

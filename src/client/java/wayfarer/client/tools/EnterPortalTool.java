@@ -27,8 +27,8 @@ public final class EnterPortalTool {
 				+ "with flint_and_steel in an obsidian frame, or with an ender_eye on each end_portal_frame. Stand at most " + PathFinder.MAX_DISTANCE
 				+ " blocks away, with an open way to walk. When you are farther away, or a door or a gap is in between, come near with goto or "
 				+ "make_path first. After a nether_portal you stand in the portal of the other side: leave it with goto. The end_portal in the end, "
-				+ "which takes you back to your spawn, opens only when the ender_dragon is dead, and none of your tools can hit the ender_dragon. "
-				+ "Until somebody else has killed it, you get out only by dying, and what you carry then stays there. The reply says where you are "
+				+ "which takes you back to your spawn, opens only when the ender_dragon is dead. Until then you get out only by dying, and what you "
+				+ "carry then stays there. Kill it with attack, and take a bow and arrows along, because its end_crystals have to be shot first. The reply says where you are "
 				+ "now: dim= and pos=.",
 			ToolRegistry.Hints.MOVE, Args.schema(props), (args, cancelled) -> {
 				BlockPos pos = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));

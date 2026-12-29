@@ -115,6 +115,38 @@ Measured in the game, with mobs that flew as they liked, on open ground and with
 
 For what is no mob, there is [shoot](shoot.md).
 
+### The ender dragon
+
+It flies in circles, and lands now and then on the fountain in the middle of the end. There it sits for up to a minute, looks around, roars and breathes. A sword is enough to kill it, and a bow only helps:
+
+- They wait 17 to 19 blocks away from the middle. It does not come that far when it lands, and still looks for them there.
+- When it sits, they run to its head and hit that or its neck. In vanilla only these take the full damage, all other parts a quarter. When they get to neither, they hit what is in reach.
+- They stand where neither its breath nor its head or neck gets to them, as far as there is such a place. Its wings push them away now and then.
+- While it flies and is not more than 40 blocks away, they shoot at it if they carry a [bow](#the-bow) and arrows. In vanilla arrows do nothing to it while it sits.
+- What else attacks them meanwhile, they fight first, in the same way as always, and then go on with the dragon.
+- They keep out of clouds of its breath, and go away from where one of its fireballs is about to hit.
+
+As long as there are end crystals, the answer is `NOT_ALLOWED`, because these heal it. The AI first shoots them with [shoot](shoot.md#end-crystals), which takes a bow and about a dozen arrows. `anyway=true` fights all the same.
+
+It takes several calls. One ends when the dragon flies up again after 85 seconds or more, or when the player has so little health left that its next pass could kill them, which is a blow of its head and a second in its breath. They first go back to where they wait, until it no longer flies beside them, and the error `NOT_KILLED` says how much health the dragon has left. A call does not begin with too little health either, except with `anyway=true`. On hard, full health can be too little without good armor, and the hint says so. When the AI calls again soon, the dragon has got nothing back.
+
+When it is dead, they wait beside the fountain, out of what falls from it, until the way back opens:
+
+```
+OK killed=ender_dragon with=iron_sword health=20 end_portal=1,60,0 hint="the end_portal takes you back to your spawn: call enter_portal there when you are done here"
+```
+
+`end_portal` is left out when it has not opened yet, and the hint then says how to find it.
+
+Measured in the game, with a dragon that did as it liked, on normal difficulty, with an iron sword, 64 steaks and no end crystals. Between two calls the player ate until their health was full:
+
+| Worn | Won | Calls for each |
+|---|---|---|
+| Full iron armor | 30 of 31 fights | 1 to 4 |
+| No armor | 14 of 18 | 1 to 5 |
+
+Most who died were hit several times by its wings as it swooped down, and then fell from high up, against which armor does not help. With 2, 4 or all 10 end crystals left, none of 8 fights was won, with up to 14 calls each.
+
 ### The weapon
 
 It takes what kills the mob the soonest, from the whole inventory, as [break_block](break_block.md) does with tools. While a [screen with items](README.md#while-a-screen-is-open) is open, it takes only what is in the hotbar.
@@ -128,7 +160,6 @@ It takes what kills the mob the soonest, from the whole inventory, as [break_blo
 - Players.
 - Villagers, wandering traders, golems and allays.
 - Mobs that are tame, have a name or are on a lead.
-- The ender dragon, which cannot be aimed at as a whole. The hint says to go on with something else, and not to look for another one.
 
 Everything else can be attacked. An animal of the player in a fence looks like any other. When the fence is closed the player does not get to it, but next to the fence they hit it. So the description tells the AI to stand farther away from the fence, so that they go to one outside. When there is no way to any of them, the hint of `NO_PATH` tells it to look for others farther away, and only when there are none, to ask the user first. When the user agrees, it goes in through the gate, because from outside the player reaches only what is next to the fence.
 
@@ -179,10 +210,12 @@ During a fight the player works that out again every second, with the health tha
   - There is none of the kind near the player.
   - It is out of reach and not after the player, unless it is an [animal to go after](#hunting).
   - Something is in front of it.
+  - There is no way to where the [ender dragon](#the-ender-dragon) lands. The reason says where that is.
 - `NO_PATH`: there is no way to the animals, for the reasons of [goto](goto.md). It names the place of the nearest. When no way was found, the hint leads to others, as [in a fence](#what-it-does-not-hit).
 - `NOT_ALLOWED`
   - All of the kind near the player are spared; the reason counts why.
   - The fight would likely kill the player, and `anyway` is not `true`.
+  - End crystals heal the [ender dragon](#the-ender-dragon), and `anyway` is not `true`.
   - The player is in spectator mode.
 - `NOT_KILLED`
   - None came into reach for 10 seconds.
@@ -191,8 +224,9 @@ During a fight the player works that out again every second, with the health tha
   - The creeper blew up.
   - The animal got away.
   - 5 hits in a row did nothing.
+  - The [ender dragon](#the-ender-dragon) is still alive, but the player has fought for long enough or has too little health for more, or it is out of sight.
   - The player used an item for 3 seconds.
-  - It took more than a minute. If mobs are still after the player, they [fight on by themselves](README.md#fighting-back).
+  - It took more than a minute, or more than 140 seconds against the ender dragon. If mobs are still after the player, they [fight on by themselves](README.md#fighting-back).
   - The player respawned or changed dimension.
   - The AI cancelled the call. It does not see this reply.
 - `DEAD`: the player is dead, or died meanwhile.
@@ -258,7 +292,21 @@ With a stone sword, a bow and 20 arrows:
 - For a calm husk on a pillar to which a long way around leads over a bridge, the answer is `CANNOT_REACH`. No arrow is gone.
 - Clay pigeons: blazes without a will of their own, which the server moves the same way each time. They fly across at 3 and at 6 blocks a second, toward the player, and up and away. Each is killed with at most 4 arrows, which is as many as a blaze needs.
 
+### DragonGameTest
+
+With a dragon that hovers in one place, which in vanilla counts as sitting, and an iron sword:
+
+- They kill it without losing any health, also with a cloud of its breath in front of its head.
+- When a husk attacks meanwhile, they kill that, too, and the reply says `also=husk`.
+- One that is held in the air 24 blocks away is killed with the bow.
+- When the player loses health on the way to it and is thrown into the air, the answer is `NOT_KILLED`, and they are then 17 to 19 blocks away from the middle.
+- With too little health they do not stop as long as it flies right beside them.
+- `NOT_ALLOWED`: while there is an end crystal, and with too little health. With `anyway=true` they kill it all the same.
+- `CANNOT_REACH`: from a block with no way to the middle.
+
 ### Not checked in the game
+
+- The whole fight with a dragon that does as it likes, because that depends on chance.
 
 - How often an arrow hits a mob that moves as it likes. That depends on chance.
 - Animals that run away. In the scenarios they stand still.

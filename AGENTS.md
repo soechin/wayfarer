@@ -31,6 +31,7 @@ Choose the next feature in this order:
 - **In lava the reflex (`escaping`) does everything**, because lava kills before an AI can answer. The AI's turn comes when the player is safe or dead, so no text asks it to act while the player is in lava.
 - **`goto` and `make_path` stay two tools**: `goto` uses the ways that are there, `make_path` makes one. Neither takes over the work of the other, and `make_path` does not refuse because `goto` would find a way. The AI tends to prefer `make_path` and then digs up the terrain, so every text names `goto` first, and `make_path` for where `goto` finds no way.
 - **The bow is only for enemies that the player cannot get to.** Where there is a way, they fight by hand. `attack` and fighting back decide that by themselves, so `shoot` refuses mobs and names `attack`.
+- **The ender dragon is fought with a sword.** Endless arrows are rare, so that has to be enough. A bow is only a help while it flies, from at most 40 blocks away.
 
 ## Architecture
 

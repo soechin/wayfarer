@@ -2,6 +2,7 @@ package wayfarer.client;
 
 import wayfarer.Wayfarer;
 import wayfarer.client.attacking.Blocking;
+import wayfarer.client.attacking.Attackers;
 import wayfarer.client.attacking.Defending;
 import wayfarer.client.attacking.HittingBack;
 import wayfarer.client.building.Building;
@@ -135,7 +136,8 @@ public class WayfarerClient implements ClientModInitializer {
 		RoomWatch.register(room);
 		NotesNews notes = new NotesNews();
 		WorldNotes.register(notes);
-		Defending defending = new Defending(reflexes);
+		Attackers attackers = new Attackers();
+		Defending defending = new Defending(reflexes, attackers);
 		ToolRegistry registry = new ToolRegistry(control, reflexes, deaths, sky, freeze, furnaces, brews, wear, room, notes);
 		GetStatusTool.register(registry, control, reflexes);
 		GetSurroundingsTool.register(registry);
@@ -175,7 +177,7 @@ public class WayfarerClient implements ClientModInitializer {
 		SwitchBlockTool.register(registry, player);
 		FishTool.register(registry, player);
 		BarterTool.register(registry, player);
-		AttackTool.register(registry, player);
+		AttackTool.register(registry, player, attackers);
 		ShootTool.register(registry, player);
 		EnterPortalTool.register(registry, player);
 		EatTool.register(registry, player);

@@ -101,12 +101,6 @@ class AttackRulesTest {
 	}
 
 	@Test
-	void sendsNobodyToLookForAnotherOneThatNoToolCanHit() {
-		assertEquals("ERR NOT_ALLOWED | attack does not hit the zombie near you (cannot be aimed at as a whole: 1)"
-			+ " | hint=go on with something else; none of your tools can hit it", refused(spared(1, Spared.IN_PARTS)));
-	}
-
-	@Test
 	void anAnimalOutOfReachIsPrey() {
 		assertPrey(1, far(9, null, WANTED), far(5, null, WANTED), far(4, null, WANTED, YOUNG), far(3, null, HITS_BACK, ANGRY));
 	}

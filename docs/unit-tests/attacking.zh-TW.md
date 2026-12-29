@@ -20,7 +20,6 @@
 | `saysWhatIsInFrontOfIt` | 夠近但被擋住時，原因會寫是什麼擋住 |
 | `saysWhenThereIsNoneOfTheKind` | 沒有這種生物時會說明，即使有別的生物在攻擊 |
 | `countsWhyNoneMayBeHit` | 全都不能打時，依原因寫出各有幾隻 |
-| `sendsNobodyToLookForAnotherOneThatNoToolCanHit` | 遇到終界龍時，提示會說去做別的事 |
 | `anAnimalOutOfReachIsPrey` | 搆不到時，去追最近的成年動物 |
 | `theOneThatWasHitIsFollowed` | 打過的比更近的優先 |
 | `aYoungOneInReachIsLeftForAGrownOne` | 有成年的可以追時，不打範圍內的幼年動物 |
@@ -229,6 +228,8 @@
 | `theWayAwayDoesNotLeadPastThem` | 離開的路不經過牠們旁邊 |
 | `awayIsRatherWhereThePlayerWasGoing` | 盡量往原本要去的方向 |
 | `hiddenIsWhereNobodySeesThem` | 躲起來是弓手都看不到的地方 |
+| `aroundAPlaceThePlayerIsNeitherTooNearNorTooFar` | 在某處周圍是離它不太近也不太遠，高度不限，也不會把過去的路估得太長 |
+| `aroundAPlaceNothingHurtsWhereThePlayerStands` | 只停在適合、又不會受傷的地方，路上也盡量不經過會受傷的地方 |
 
 ## BlowTest
 
@@ -420,3 +421,34 @@
 | `doesNotWaitLongerForWhatNeverLies` | 也不會等超過上限，例如浮在水裡的物品 |
 | `itNamesKindsAndPlaces` | 先列種類，再列位置，每個位置一次 |
 | `whatWasThereBeforeIsLeftOut` | 只有開打前就在的東西時，事件兩樣都不寫 |
+
+## DragonProgressTest
+
+打終界龍時，玩家接下來做什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theyWaitUntilItSitsAndHitItThen` | 牠在飛和降落時等著，停下來時打牠 |
+| `withTooLittleHealthTheyGoAwayWhateverItDoesAndStopThere` | 血太少時，不管牠在做什麼都離開，到了就停 |
+| `whenTheyHaveHealedOnTheWayTheyGoOn` | 途中血又夠了，就繼續打 |
+| `afterAWhileTheyGoAwayOnceItFliesAndStopThere` | 打了一陣子之後，等牠飛起來才停，牠正在降落或停著時不停 |
+| `noCallTakesLongerThanTheAiWaits` | 不管牠在做什麼，都在一次呼叫的時間內結束 |
+| `whenItIsDeadTheyWaitForTheWayBack` | 牠死的時候，不管血剩多少，都等到牠消失後再一秒；牠完全沒血了才靠近 |
+| `theyDoNotWaitForTheWayBackLongerThanTheAiWaits` | 但不會超過一次呼叫的時間 |
+| `oneThatIsGoneForAMomentComesBack` | 不知道牠在哪裡時，等牠 10 秒 |
+
+## DragonRulesTest
+
+終界龍對玩家造成什麼傷害，以及怎麼向 AI 說明這場戰鬥。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aPassIsAllThatItDoesAtOnce` | 牠過來一次的傷害，是被頭撞一下加上在吐息裡待一秒 |
+| `whomAPassCouldKillDoesNotBegin` | 這樣就可能會死時不開打；錯誤會寫傷害多少、在哪裡休息 |
+| `whoCannotGetThereIsToldWhereItLands` | 沒有路時，錯誤會寫牠降落在哪裡 |
+| `whenItGoesOnTheReplySaysHowItIs` | 還沒打完就結束呼叫時，回傳會寫雙方各剩多少血 |
+| `endCrystalsComeFirst` | 有終界水晶時不打，提示會說先射掉水晶 |
+| `whoeverStopsWithLittleHealthIsToldHowMuchIsEnough` | 血太少而停下來時，會說在哪裡休息、血要回到多少 |
+| `whomEvenFullHealthDoesNotSaveIsToldToWearBetterArmor` | 滿血也不夠時，提示會說先換更好的盔甲 |
+| `oneThatIsOutOfSightIsLookedForInTheMiddle` | 看不到牠時，提示到終界中央找；那裡也看不到就是死了 |
+| `afterItsDeathTheReplyNamesTheWayBack` | 牠死後，回傳會寫回去的門在哪裡；還沒打開時會說怎麼找 |

@@ -3,6 +3,7 @@ package wayfarer.client.attacking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import wayfarer.client.control.Dropping;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
@@ -16,11 +17,16 @@ import java.util.concurrent.Future;
 public final class Attacking {
 	private final PlayerControl control;
 	private final Dropping.PickedUp then;
+	private final Attackers attackers;
 
-	/** @param then how the player gets what the mobs drop */
-	public Attacking(PlayerControl control, Dropping.PickedUp then) {
+	/**
+	 * @param then      how the player gets what the mobs drop
+	 * @param attackers which other mobs attack them meanwhile
+	 */
+	public Attacking(PlayerControl control, Dropping.PickedUp then, Attackers attackers) {
 		this.control = control;
 		this.then = then;
+		this.attackers = attackers;
 	}
 
 	/**
@@ -37,6 +43,9 @@ public final class Attacking {
 		if (kind == null) {
 			return Started.answered(ToolResult.error(ErrorCode.INVALID_ARGUMENT, "there is no mob " + name,
 				"write its id, such as zombie; get_surroundings lists the ids of what is around you"));
+		}
+		if (kind == EntityTypes.ENDER_DRAGON) {
+			return control.start(player, DragonFight.of(player, anyway, attackers), cancelled);
 		}
 		Fight fight = new Fight(player, kind, anyway);
 		ToolResult refused = fight.refusal();

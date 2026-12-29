@@ -51,6 +51,7 @@ import wayfarer.client.world.MobSight;
 import wayfarer.client.world.Nearby;
 import wayfarer.core.attacking.AttackRules.Spared;
 import wayfarer.core.attacking.Difficulty;
+import wayfarer.core.attacking.DragonRules;
 import wayfarer.core.attacking.FightOdds;
 import wayfarer.core.attacking.Footwork;
 import wayfarer.core.attacking.FightOdds.Attack;
@@ -256,6 +257,11 @@ final class MobFacts {
 		return Weapons.afterArmor(player, difficulty(player).scale(damage), player.damageSources().thrown(shot, shooter));
 	}
 
+	/** What a pass of the ender dragon costs the player at most with what they wear. */
+	static double pass(LocalPlayer player, Mob dragon) {
+		return DragonRules.pass(hurts(player, dragon, DragonRules.HEAD), difficulty(player).scale(DragonRules.BREATH));
+	}
+
 	static Difficulty difficulty(LocalPlayer player) {
 		return Difficulty.valueOf(player.level().getDifficulty().name());
 	}
@@ -281,9 +287,9 @@ final class MobFacts {
 		return Shapes.collide(Direction.Axis.Y, body, mob.level().getBlockCollisions(mob, body.expandTowards(0, Body.JUMP_HEIGHT, 0)), Body.JUMP_HEIGHT);
 	}
 
-	/** Whether a sword would also hit something beside the mob that is not to be hit. */
-	static boolean hasBystander(LocalPlayer player, Mob mob) {
-		AABB swept = mob.getBoundingBox();
+	/** Whether a sword that hits that part of the mob would also hit something beside it that is not to be hit. */
+	static boolean hasBystander(LocalPlayer player, Mob mob, AABB part) {
+		AABB swept = part;
 		swept = new AABB(swept.minX + SWEEP.minX, swept.minY + SWEEP.minY, swept.minZ + SWEEP.minZ, swept.maxX + SWEEP.maxX, swept.maxY + SWEEP.maxY,
 			swept.maxZ + SWEEP.maxZ);
 		return !player.level().getEntitiesOfClass(LivingEntity.class, swept, beside -> beside != player && beside != mob && beside.isAlive()
