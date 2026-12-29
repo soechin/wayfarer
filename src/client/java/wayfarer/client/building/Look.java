@@ -55,6 +55,8 @@ final class Look {
 	private final Pos top;
 	/** The blocks of the pillar on which the player stands, and of those that they have left. */
 	private final Set<Pos> pillars;
+	/** The other helper blocks. The player stands on them and walks over them, too, but they go as well before the work is done. */
+	private final Set<Pos> beside;
 	/** What the building takes up, and the places from which the player does something there. */
 	private final Box around;
 	/** The world without the pillar on which the player stands, but with those that they have left. */
@@ -81,6 +83,7 @@ final class Look {
 	private Set<Pos> floors;
 	private Region region;
 	private Region farAround;
+	private final Map<Region, Set<Pos>> firm = new IdentityHashMap<>();
 	private Map<Pos, Double> level;
 
 	/** @param blocks as {@link #blocks} */
@@ -102,6 +105,7 @@ final class Look {
 		standing = without(pillar);
 		pillars = Stream.concat(left.stream().flatMap(List::stream), pillar.stream()).collect(Collectors.toSet());
 		ground = without(pillars);
+		beside = helpers.beside();
 	}
 
 	private Grid without(Set<Pos> gone) {
@@ -281,13 +285,18 @@ final class Look {
 		return all;
 	}
 
+	/** The places of a region but for those on top of a helper block. Another helper block that can be reached only from there would stay when that one goes first. */
+	Set<Pos> firm(Region region) {
+		return firm.computeIfAbsent(region, _ -> region.ticks().keySet().stream().filter(place -> !beside.contains(place.down(1))).collect(Collectors.toCollection(LinkedHashSet::new)));
+	}
+
 	/**
 	 * The world without helper blocks when the work is done.
 	 *
 	 * @param finished what the work means for walking by then
 	 */
 	Grid finished(Map<Pos, Cell> finished) {
-		return ground.with(finished).remembered();
+		return without(Stream.concat(pillars.stream(), beside.stream()).collect(Collectors.toSet())).with(finished).remembered();
 	}
 
 	/**

@@ -244,6 +244,11 @@ final class Helpers {
 		return beside.containsKey(block) || pillar.has(block) || left.stream().anyMatch(blocks -> blocks.contains(block));
 	}
 
+	/** Those beside places, and what is left of a pillar over which the player does not get down any more. */
+	Set<Pos> beside() {
+		return Set.copyOf(beside.keySet());
+	}
+
 	/** Those that are still to be taken away, but for the pillar on which the player stands. */
 	List<Pos> toGo() {
 		return beside.keySet().stream().filter(block -> !stay.contains(block) && !away.contains(block)).toList();

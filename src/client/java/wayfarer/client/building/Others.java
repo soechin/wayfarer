@@ -151,7 +151,7 @@ final class Others {
 		if (closes && !closedIn && views.soon(place) == null ? views.comesLater(place) || !views.comesInTurn(place) : !views.comes(place)) return false;
 		boolean hasTurn = !views.isThere(place) || views.of(place) == null;
 		if (closes ? hasTurn && site.turn(place) > block.y() && views.isLeftInTurn(place, block, after) : views.isLeftLater(place, block) || hasTurn && views.isLeftInTurn(place, block)) return false;
-		return !views.isLeft(after.ticks().keySet(), place, block);
+		return !views.isLeft(views.isThere(place) ? look.firm(after) : after.ticks().keySet(), place, block);
 	}
 
 	/**
