@@ -301,14 +301,15 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 	/**
 	 * They get at the only block that something holds from the top of a pillar that ends right below the roof. There is too little for all of it, so the
 	 * lowest layer that is held comes first, and the pillar that touches a lower one does not make it that one.
+	 * Measured: under a roof of 3 by 3, or one that is only 3 thick, this also passes when the pillar does make it that one.
 	 */
 	private static void buildsWhatHangsFromAbove(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, 0, -3);
 		digAtOnce(ctx, server);
 		BuildScene.fill(ctx, server, new BlockPos(0, 264, 0), new BlockPos(0, 264, 0), "stone");
 		carry(ctx, server, 0, List.of("oak_planks 4", "dirt 12"));
-		String reply = mcp.call(ctx, "build", blocks("oak_planks at=-6..6,259..263,-6..6"));
-		checkStart("OK built=4 left=841 stopped=no_blocks ", reply, "a roof below a block");
+		String reply = mcp.call(ctx, "build", blocks("oak_planks at=-2..2,259..263,-2..2"));
+		checkStart("OK built=4 left=121 stopped=no_blocks ", reply, "a roof below a block");
 		checkThere(server, "a roof below a block", "stone at=0,264,0", "oak_planks at=0,260..263,0");
 		digAsUsual(ctx, server);
 		mcp.call(ctx, "build", flag("forget"));
