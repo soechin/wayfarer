@@ -19,11 +19,13 @@ import wayfarer.client.control.Hand;
 import wayfarer.client.nav.Walking;
 import wayfarer.client.attacking.Steps.Fighter;
 import wayfarer.client.world.ItemsAround;
+import wayfarer.client.world.Health;
 import wayfarer.client.world.MobSight;
 import wayfarer.client.world.Nearby;
 import wayfarer.core.attacking.AttackRules;
 import wayfarer.core.attacking.AttackRules.Candidate;
 import wayfarer.core.attacking.AttackRules.Trait;
+import wayfarer.core.attacking.FightOdds;
 import wayfarer.core.attacking.FightProgress;
 import wayfarer.core.attacking.FightProgress.Click;
 import wayfarer.core.attacking.Footwork.Choice;
@@ -37,6 +39,7 @@ import wayfarer.core.nav.Ground;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
+import wayfarer.core.shooting.Aim;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -87,10 +90,11 @@ final class Combat {
 	private final Course course;
 	private final Steps steps;
 	private final Shield shield;
+	private final Archery archery;
 	private boolean steppingBack;
 	/** Those that the player has hit, and when they did so last, in game time. */
 	private final Map<Mob, Long> struck = new HashMap<>();
-	/** Those that have been after somebody in this fight. Vanilla: a spider that leaps at the player does not look angry meanwhile. */
+	/** Those that have been after somebody in this fight, or that the player shoots at. Vanilla: a spider that leaps at the player does not look angry meanwhile. */
 	private final Set<Mob> angry;
 	/** The one to hit or to go after, or the last such one as long as it is alive, or null. */
 	private Mob foe;
@@ -98,6 +102,8 @@ final class Combat {
 	private Mob clicked;
 	/** Whether that was in the last tick. */
 	private boolean justClicked;
+	/** Whether the player has shot an arrow in the last tick. */
+	private boolean hasShot;
 	/** How many ticks ago that was. */
 	private int sinceClick;
 	private final Patience patience = new Patience();
@@ -134,10 +140,16 @@ final class Combat {
 		harm = new Harm(player);
 		shield = new Shield(player);
 		steps = new Steps(player, shield);
+		archery = new Archery(player);
 		this.course = course;
 		// Vanilla: the client knows of none that is farther away. Those come nearer when the player goes after an animal.
 		double known = SectionPos.sectionToBlockCoord(EntityTypes.ITEM.clientTrackingRange());
 		loot = new Loot(ItemsAround.read(player.level().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(known))));
+	}
+
+	/** Why the player had better not shoot at the one of the wanted kind that they could, or null. To be asked after {@link #canShoot}. */
+	ToolResult tooDangerous() {
+		return course.tooMuch() == 0 ? null : FightOdds.refusal("the " + MobSight.id(wanted), "bow", course.tooMuch(), Health.left(player));
 	}
 
 	ClientInput input() {
@@ -170,6 +182,7 @@ final class Combat {
 
 	/** The one that the player fights now, also while it is out of reach for a moment, or else the one to which they go, or null. */
 	Mob foe() {
+		if (course.target() != null) return course.target();
 		return foe != null && foe.isAlive() ? foe : course.mob();
 	}
 
@@ -201,6 +214,7 @@ final class Combat {
 		steppingBack = false;
 		steps.rest();
 		shield.lower();
+		archery.lower();
 	}
 
 	/** Adds what the mobs have dropped and still lies there, in short, at the end of a line. */
@@ -230,7 +244,8 @@ final class Combat {
 		if (source != null && source.getEntity() instanceof Mob mob && MobFacts.mayFight(mob)) angry.add(mob);
 		// Hunger and fire do not come from a mob, and go on wherever the player stands.
 		boolean shot = source != null && source.getEntity() != null && source.getDirectEntity() != source.getEntity();
-		FightProgress.State state = progress.tick(click, reacted, found.mob() != null || found.isHunt(), angry.stream().anyMatch(this::comes), shot);
+		FightProgress.State state = progress.tick(click, reacted, found.mob() != null || found.isHunt() || hasShot, angry.stream().anyMatch(this::comes), shot);
+		hasShot = false;
 		steppingBack = !found.isHunt() && footing.isSteppingBack(player);
 		steps.rest();
 		if (state != FightProgress.State.FIGHTING || steppingBack) return state;
@@ -238,8 +253,9 @@ final class Combat {
 		List<Mob> mobs = foes(found);
 		shield.watch(mobs);
 		steps.watch(around(found));
+		archery.watch(mobs);
 		if (mobs.isEmpty() && found.mob() != null) hitNow(found);
-		else if (!found.isHunt()) step(mobs, found);
+		else if (!found.isHunt() && step(mobs, found)) return state;
 		// Also in the tick of a hit, after which vanilla handles the use key.
 		if (!mobs.isEmpty() && steps.stands()) shield.raise();
 		else shield.lower();
@@ -270,11 +286,18 @@ final class Combat {
 	/**
 	 * Does what is best now. In water and on a ladder the player stays where they are. They look at the body of the mob that they can hit or that is
 	 * next, or else where they go. Vanilla: an enderman does not come as long as they look into its eyes ({@code EndermanFreezeWhenLookedAt}).
+	 *
+	 * @return whether they stand and shoot, with both hands on the bow
 	 */
-	private void step(List<Mob> threats, Found found) {
+	private boolean step(List<Mob> threats, Found found) {
 		Grid grid = Walking.around(player);
 		Pos place = Walking.place(player, grid);
-		course.tick(threats, grid, place);
+		course.tick(threats, grid, place, archery);
+		if (course.target() != null && found.mob() == null && !archery.isTooLate(threats)) {
+			shoot(course.target());
+			return true;
+		}
+		archery.lower();
 		boolean stays = player.isInWater() || player.onClimbable();
 		boolean leaves = course.isLeaving() && !stays;
 		Ground ground = stays ? null : new Ground(grid);
@@ -300,11 +323,33 @@ final class Combat {
 			boolean goes = !choice.step().stands() && before < far;
 			far = before;
 			patience.tick(goes || goal == null && !choice.could());
-			return;
+			return false;
 		}
 		Mob mob = mobs.get(choice.hit());
 		hit(mob, open.get(mob));
 		patience.hit();
+		return false;
+	}
+
+	/** Cost: while they draw the bow, the player neither steps out of the way of arrows nor stands behind the shield. */
+	private void shoot(Mob mob) {
+		shield.lower();
+		if (!archery.shoot(mob)) return;
+		hasShot = true;
+		struck.put(mob, player.level().getGameTime());
+	}
+
+	/**
+	 * Looks for one of the wanted kind that the player can shoot, because there is no way to it, and has them fight it although it is not after them. To be
+	 * asked before the fight begins. Design choice: it looks only at those in sight, because the others cannot be shot. Cost: the player shoots one although
+	 * there may be a way to another one behind a wall.
+	 */
+	boolean canShoot() {
+		Grid grid = Walking.around(player);
+		Pos place = Walking.place(player, grid);
+		course.tick(player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(Aim.FARTHEST), mob -> mob.isAlive() && mob.getType() == wanted
+			&& MobFacts.spared(mob) == null && MobFacts.hitsBack(mob) && player.hasLineOfSight(mob)), grid, place, archery);
+		return course.target() != null && !Course.hasLongWay(grid, place, course.target()) && angry.add(course.target());
 	}
 
 	/**
@@ -340,6 +385,7 @@ final class Combat {
 
 	private void hit(Mob mob, Vec3 aim) {
 		shield.lower();
+		archery.lower();
 		Hand.hold(player, Weapons.best(player, mob));
 		player.lookAt(EntityAnchorArgument.Anchor.EYES, aim);
 		clicked = mob;
@@ -357,7 +403,8 @@ final class Combat {
 		if (justClicked && ((AttackKey) Minecraft.getInstance()).wayfarer$attacked()) struck.put(clicked, player.level().getGameTime());
 		countOver();
 		Nearby.of(Mob.class, player).stream().filter(this::isAngry).forEach(angry::add);
-		List<Mob> mobs = Nearby.of(Mob.class, player).stream().filter(mob -> mob.getType() == wanted || angry.contains(mob)).toList();
+		List<Mob> mobs = Stream.concat(Nearby.of(Mob.class, player).stream().filter(mob -> mob.getType() == wanted || angry.contains(mob)),
+			angry.stream().filter(this::comes)).distinct().toList();
 		List<MobSight> sights = mobs.stream().map(mob -> MobSight.of(player, mob)).toList();
 		List<Candidate> candidates = mobs.stream().map(mob -> {
 			MobSight sight = sights.get(mobs.indexOf(mob));
@@ -391,12 +438,15 @@ final class Combat {
 	}
 
 	/**
-	 * Whether to reckon with one that is out of reach: it is near, or the player gets away from it, or it is an archer that they go to or hide
-	 * from. Vanilla: a skeleton shoots from up to 15 blocks away ({@code AbstractSkeleton.bowGoal}), which is a little less than they look.
+	 * Whether to reckon with one that is out of reach: it is near, or the player gets away from it, or it is an archer that they go to, hide from or shoot.
+	 * Vanilla: a skeleton shoots from up to 15 blocks away ({@code AbstractSkeleton.bowGoal}), which is a little less than they look. With a bow, the player
+	 * also shoots back at what shoots from farther away.
 	 */
 	private boolean comes(Mob mob) {
-		boolean far = course.isLeaving() || MobFacts.shoots(mob) && !course.leadsNowhere();
-		double most = far ? Nearby.RADIUS : player.entityInteractionRange() + SOON * MobFacts.foe(player, mob).step();
-		return mob.isAlive() && player.distanceTo(mob) <= Math.min(Nearby.RADIUS, most);
+		if (!mob.isAlive() || mob == course.target()) return mob.isAlive();
+		boolean archer = MobFacts.shoots(mob) && !course.leadsNowhere();
+		double most = archer && Bow.isReady(player) ? Aim.FARTHEST : archer || course.isLeaving() ? Nearby.RADIUS
+			: Math.min(Nearby.RADIUS, player.entityInteractionRange() + SOON * MobFacts.foe(player, mob).step());
+		return player.distanceTo(mob) <= most;
 	}
 }

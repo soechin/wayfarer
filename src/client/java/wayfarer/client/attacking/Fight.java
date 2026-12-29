@@ -25,6 +25,7 @@ import wayfarer.core.result.ToolResult;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /** Attacking a kind of mob until one is dead and no other mob is after the player. They go after it. */
@@ -32,6 +33,7 @@ final class Fight implements Dropping {
 	private final LocalPlayer player;
 	private final EntityType<?> kind;
 	private final boolean anyway;
+	private final Course course;
 	private final Combat combat;
 	private final Hunt hunt;
 	/** Where what the mobs have dropped can be, or null while the player fights. */
@@ -42,7 +44,8 @@ final class Fight implements Dropping {
 		this.player = player;
 		this.kind = kind;
 		this.anyway = anyway;
-		combat = new Combat(player, kind, List.of(), new Course(player, null, !anyway));
+		course = new Course(player, null, !anyway);
+		combat = new Combat(player, kind, List.of(), course);
 		hunt = new Hunt(player);
 	}
 
@@ -86,7 +89,12 @@ final class Fight implements Dropping {
 	ToolResult refusal() {
 		Found found = combat.look(hunt.cutOff());
 		if (found.prey() != null) return null;
-		if (found.refused() != null || anyway) return found.refused();
+		if (found.refused() != null) {
+			if (!combat.canShoot()) return Objects.requireNonNullElse(combat.tooDangerous(), found.refused());
+			// It may come down, and others of its kind with it.
+			return anyway ? null : tooDangerous(course.target());
+		}
+		if (anyway) return null;
 		return Nearby.of(Mob.class, player).stream().filter(mob -> mob.getType() == kind && MobFacts.spared(mob) == null)
 			.min(Comparator.comparing(player::distanceToSqr)).filter(MobFacts::hitsBack).map(this::tooDangerous).orElse(null);
 	}
@@ -139,7 +147,8 @@ final class Fight implements Dropping {
 			case NONE_CAME -> ToolResult.error(ErrorCode.NOT_KILLED, "no " + name + " has come into reach",
 				"go closer with goto, then call attack again; when that fails too, leave it and go on");
 			case HURT_FROM_AFAR -> ToolResult.error(ErrorCode.NOT_KILLED, "you were hurt while no " + name + " was in reach",
-				"go with goto to where blocks are between you and what shoots");
+				"go with goto to where blocks are between you and what shoots" + (Bow.isReady(player) ? "" : "; attack shoots back at what it finds no way to when you "
+					+ "carry a bow and arrows"));
 			case BLOCKED -> ToolResult.error(ErrorCode.NOT_KILLED, Hand.busy(player) != null ? Hand.busy(player) : "something is in the way of " + doing());
 			case NO_EFFECT -> ToolResult.error(ErrorCode.NOT_KILLED, "your hits do nothing to the " + name,
 				"go away from it with goto; the server may not allow it here");

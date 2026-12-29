@@ -39,9 +39,13 @@ public interface UseKey {
 	void wayfarer$hold();
 
 	/**
-	 * Lets go of the key at once, so that the food in use is not eaten. Without {@link #wayfarer$hold} that happens in the coming tick.
+	 * Lets go of the key at once, so that the food in use is not eaten. Without {@link #wayfarer$hold} that happens in the coming tick. A bow that the AI has
+	 * drawn does not shoot then, but is put down, so that no arrow flies when an action ends for whatever reason. For that there is {@link #wayfarer$loose}.
 	 */
 	void wayfarer$letGo();
+
+	/** Lets go of the key at once and shoots with that the bow in use. */
+	void wayfarer$loose();
 
 	/** Whether the AI has begun to use the item that the player uses now, and not the player themselves. */
 	boolean wayfarer$hasBegun();

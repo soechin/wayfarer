@@ -6,6 +6,7 @@ import wayfarer.client.attacking.Attacking;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.road.PickingUp;
 import wayfarer.core.attacking.HuntProgress;
+import wayfarer.core.shooting.Aim;
 import wayfarer.mcp.Args;
 import wayfarer.mcp.ToolRegistry;
 
@@ -26,11 +27,12 @@ public final class AttackTool {
 			"Fights mobs of any kind until one of the kind is dead and nothing else is after you. Use it for any purpose, for example defense, food, "
 				+ "or a drop that you need, such as ender_pearl from an enderman, string from a spider or feather from a chicken. It leaves out only "
 				+ "players, villagers, wandering traders, golems, allays, the ender_dragon, and mobs that are tame, have a name or are on a lead. One "
-				+ "call does the whole fight: it takes the best weapon that you carry, moves you, and fights whatever else attacks you. For one more "
-				+ "of the kind, call it again. A mob that hits back, such as a zombie, skeleton or creeper: when it comes at you or shoots at you, "
+				+ "call does the whole fight: it takes the best weapon that you carry, moves you, and fights whatever else attacks you. It fights by "
+				+ "hand; a mob that hits back and to which there is no way, such as a ghast, it shoots from up to " + (int) Aim.FARTHEST + " blocks away when you carry a "
+				+ "bow and arrows. For one more of the kind, call it again. A mob that hits back, such as a zombie, skeleton or creeper: when it comes at you or shoots at you, "
 				+ "call attack at once, even with a bare hand. It moves you up to an archer, and away from a creeper while it swells. When the mob is "
-				+ "calm or has not seen you, the answer is CANNOT_REACH: go within " + REACH + " blocks of it with goto, then call attack again. When "
-				+ "you attack one of a group, such as zombified_piglin, wolf or bee, the others near it attack you, too. A mob that does not hit "
+				+ "calm or has not seen you, and you cannot shoot it from where you are, the answer is CANNOT_REACH: go within " + REACH + " blocks of it with goto, then call "
+				+ "attack again. When you attack one of a group, such as zombified_piglin, wolf or bee, the others near it attack you, too. A mob that does not hit "
 				+ "back, such as a cow: it goes after one by itself where the way is open, up to " + HuntProgress.FARTHEST + " blocks from where you "
 				+ "are now. Go through a closed door with goto first. Young ones drop nothing, so it takes them last. Animals in a fence may belong "
 				+ "to the user. It stays outside of a closed fence, but hits an animal in it that is within " + REACH + " blocks of you: stand "

@@ -93,6 +93,7 @@
 | `ofTheAnimalsOnlySomeHurtPlayers` | 動物裡山羊會傷人，牛不會，只獵食其他生物的青蛙和狐狸也不會 |
 | `theYoungOfSomeDoLess` | 幼年的豬布獸、豬布屍獸和山羊，傷害比成年的低 |
 | `someAttackFromAfarWhateverTheyHold` | 烈焰使者和界伏蚌不管手上拿什麼都會遠遠攻擊；骷髏、`frostbite` 和殭屍不是 |
+| `endermenAndBreezesFeelNoArrows` | 箭傷不到終界使者和旋風使者，但傷得到地獄幽靈 |
 | `someDoNotShowThatTheyAreAfterThePlayer` | 史萊姆和女巫看不出是不是在追人；殭屍和伏守者看得出來 |
 | `whatIsNoArrowHasADamageOfItsOwn` | 火球和冰球各有自己的傷害，其他的都當成箭 |
 | `mostComeAsFastAsTheirSpeedSays` | 大多數生物衝過來的速度，就是移動速度寫的那樣 |

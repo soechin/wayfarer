@@ -56,7 +56,7 @@ The rest follows from how vanilla works:
 
 - **A mob that hits**: every hit that counts pushes it away, however little it hurts, and counts again after 10 game ticks. The player also reaches farther than most mobs. So they hit it as soon as it is in reach, step back while it recovers if it would get to them, and step up to it when it does not come.
 - **Several**: they hit them by turns, and step to where the others do not surround them.
-- **An archer**, which is whatever attacks from afar, such as a skeleton, a pillager or a blaze: they run to it and step out of the way of its arrows, also when a hit on it has to wait for that. [Fireballs](README.md#fireballs) they hit back, or stop with their shield. When there is no way to it, as to one on a tower, they go where it does not see them.
+- **An archer**, which is whatever attacks from afar, such as a skeleton, a pillager or a blaze: they run to it and step out of the way of its arrows, also when a hit on it has to wait for that. [Fireballs](README.md#fireballs) they hit back, or stop with their shield. When there is no way to it, as to one on a tower, they [shoot back](#the-bow), and without a bow or with too little health for that they go where it does not see them.
 - **A creeper**: they hit it, get more than 7 blocks away while it swells, and come back when it has stopped. If it explodes nevertheless, they are out of its range. With a shield, they stay behind it when other mobs would hurt them on the way, and then the creeper does explode.
 - **A calm neutral mob**, such as an enderman: it does not strike before it is hit, so they hit it as soon as it is in reach, without waiting for a good moment.
 - **What they cannot win**: they [get away](#when-the-fight-would-kill-the-player).
@@ -93,6 +93,25 @@ An animal that does not hit back runs away from the first hit, and does not come
 - When a mob attacks meanwhile, they fight it first. If it cannot come, they go on with an animal that is in reach.
 
 Measured in the game with 48 cows, sheep, pigs and chickens on open ground, 8 blocks away at first. One call killed 22 of 24 with a stone sword and 17 of 24 with a bare hand. The others got away.
+
+### The bow
+
+The player fights by hand wherever they can. They take a bow only for a mob that hits back and to which there is no way, such as a ghast, a blaze in the air or a skeleton on a tower. When there is a way to another one that is after them, they fight that one first.
+
+- They need a bow and any kind of arrow, and have to see the mob. It can be up to 64 blocks away.
+- They also shoot at one of the kind that was asked for when it is calm or has not seen them, if there is no way to any that they see. To such a one a long way around counts as well, and the answer is `CANNOT_REACH`. In a fight only a way counts that they find within about 20 blocks.
+- They stand still, draw the bow fully and aim where the mob will be when the arrow gets there, by how it has moved in the last ticks. That takes a little more than a second for each arrow. Meanwhile they neither step aside nor hold the shield.
+- When something comes nearer so fast that it would be in reach before the arrow flies, they put the bow down and fight that by hand.
+- After each arrow they look again. One that has come down to them, or to which there is a way now, they fight by hand.
+- In water and on a ladder they do not shoot, because nobody knows from there where there is a way.
+- They shoot only when the arrow meets nothing else on its way that must not be hit: a player, [what is spared](#what-it-does-not-hit), or a mob of another kind that is not after them. An arrow that would end in a decorated pot, a chorus flower or TNT is not shot either.
+- They shoot only when their health lasts until all archers that see them are dead: each hits with every shot, one in 2 seconds, and one shot is added. Otherwise they hide, or the answer to the call is `NOT_ALLOWED`. `anyway=true` shoots all the same.
+- After 5 arrows in a row that have not hurt it they leave it.
+- Not shot are those that an arrow does not hurt: endermen, breezes, a closed shulker, and a wither with half of its health or less.
+- A bow that is enchanted and about to break is spared.
+- The arrows stay where they are, but those near the player are picked up in vanilla when they walk over them.
+
+Measured in the game, with mobs that flew as they liked, on open ground and without a delay of the network. 6 of each kind were shot, and all were killed. Of the arrows hit: 12 of 12 at ghasts, 18 of 18 at blazes, 11 of 13 at vexes, and 16 of 27 at phantoms.
 
 ### The weapon
 
@@ -144,7 +163,8 @@ During a fight the player works that out again every second, with the health tha
 - **What a hit leaves behind**, such as fire, poison or levitation, is not in that number.
 - **A shield wears out** with each blow, and an [event](README.md#events) tells when it is about to break. How often it still holds is not in that number either.
 - **A creeper** breaks blocks when it explodes.
-- **Mobs that fly** are only hit when they come into reach.
+- **Mobs that fly** are only hit when they come into reach, or with the [bow](#the-bow).
+- **Arrows stray**, as in vanilla: of those at a target as wide as a player 64 blocks away, about 1 in 5 misses. One at a mob that turns while the arrow flies misses, too, and so do more of them over a slow connection.
 - **Knockback** can push the player off an edge or into lava.
 - **Enchantments** do not count, neither for the weapon nor for the armor.
 - **Paused right after a click**: that hit still counts.
@@ -164,7 +184,7 @@ During a fight the player works that out again every second, with the health tha
   - The player is in spectator mode.
 - `NOT_KILLED`
   - None came into reach for 10 seconds.
-  - An arrow or the like hurt the player, who gets neither to the archer nor behind something.
+  - An arrow or the like hurt the player, who gets neither to the archer nor behind something, and cannot shoot back.
   - The player got away, because the fight would have killed them.
   - The creeper blew up.
   - The animal got away.
@@ -219,8 +239,26 @@ Not attacked:
 - They go through an open door to such a husk, with the hinge on either side.
 - Behind a closed door they do not try to walk through it. The event says `stopped=out_of_reach`.
 
+### BowFightGameTest
+
+With a stone sword, a bow and 20 arrows:
+
+- A skeleton to which there is a way is killed with the sword. No arrow is gone.
+- For a calm husk 28 blocks away on the same floor the answer is `CANNOT_REACH`. No arrow is gone.
+- A skeleton on a pillar shoots, and the player kills it with the bow.
+- With 7 health they go behind a wall instead, and the event says `stopped=out_of_reach`.
+- A calm husk on a pillar and a ghast 23 blocks away are killed with the bow when they are asked for, without losing any health.
+- A blaze is not shot when it would kill the player first. The answer is `NOT_ALLOWED` and names how much health it could cost.
+- With a calm zombified piglin in between, no arrow flies.
+- When a husk comes while they shoot at a skeleton on a pillar, they kill it with the sword, and the skeleton with the bow.
+- When the bow breaks with an arrow, the fight goes on without it.
+- When a skeleton comes down from its pillar after the first arrow, they kill it with the sword.
+- For a calm husk on a pillar to which a long way around leads over a bridge, the answer is `CANNOT_REACH`. No arrow is gone.
+- Clay pigeons: blazes without a will of their own, which the server moves the same way each time. They fly across at 3 and at 6 blocks a second, toward the player, and up and away. Each is killed with at most 4 arrows, which is as many as a blaze needs.
+
 ### Not checked in the game
 
+- How often an arrow hits a mob that moves as it likes. That depends on chance.
 - Animals that run away. In the scenarios they stand still.
 - How much health a fight against an archer or several mobs costs. That depends on chance.
 - The other reasons for `NOT_KILLED`, which the unit tests check. Pausing and leaving the world work as for every action, and `PlayerControlGameTest` checks that.

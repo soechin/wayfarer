@@ -118,7 +118,26 @@ public abstract class UseKeyMixin implements UseKey {
 	@Override
 	public void wayfarer$letGo() {
 		wayfarer$held = false;
-		if (player != null && player.isUsingItem()) gameMode.releaseUsingItem(player);
+		if (player != null && player.isUsingItem() && !wayfarer$cancel()) gameMode.releaseUsingItem(player);
+	}
+
+	@Override
+	public void wayfarer$loose() {
+		wayfarer$held = false;
+		wayfarer$begun = false;
+		gameMode.releaseUsingItem(player);
+	}
+
+	/**
+	 * Stops using what the AI has begun to use, and answers whether there is such a thing. Vanilla: that shoots no arrow, unlike to let go of the key, and
+	 * the server is told so ({@code LocalPlayer.cancelUsingItem}).
+	 */
+	@Unique
+	private boolean wayfarer$cancel() {
+		if (!wayfarer$begun || !player.isUsingItem()) return false;
+		wayfarer$begun = false;
+		player.cancelUsingItem();
+		return true;
 	}
 
 	@Override
@@ -131,7 +150,7 @@ public abstract class UseKeyMixin implements UseKey {
 	@WrapWithCondition(method = "handleKeybinds", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;releaseUsingItem(Lnet/minecraft/world/entity/player/Player;)V"))
 	private boolean wayfarer$keyIsUp(MultiPlayerGameMode mode, Player user) {
-		return !wayfarer$held;
+		return !wayfarer$held && !wayfarer$cancel();
 	}
 
 	/**
@@ -143,7 +162,7 @@ public abstract class UseKeyMixin implements UseKey {
 		ordinal = 1, shift = At.Shift.AFTER))
 	private void wayfarer$pressBehindScreen(CallbackInfo ci) {
 		if (gui.screen() == null || player == null || isPaused()) return;
-		if (wayfarer$begun && !wayfarer$held && player.isUsingItem()) gameMode.releaseUsingItem(player);
+		if (!wayfarer$held) wayfarer$cancel();
 		wayfarer$pressUse(ci);
 	}
 

@@ -12,6 +12,13 @@ class MobKindTest {
 	private static final double MONSTER = 2;
 
 	@Test
+	void endermenAndBreezesFeelNoArrows() {
+		assertFalse(grown("enderman").feelsArrows());
+		assertFalse(grown("breeze").feelsArrows());
+		assertTrue(grown("ghast").feelsArrows());
+	}
+
+	@Test
 	void mostDoWhatAllOfTheirKindDo() {
 		assertEquals(3, grown("zombie").damage(3));
 		assertEquals(3, young("zombie").damage(3));

@@ -286,8 +286,18 @@ public final class FightOdds {
 	public static ToolResult refusal(String kind, String weapon, List<Foe> foes, double health) {
 		if (survives(foes, health)) return null;
 		String others = foes.size() > 1 ? " and the " + (foes.size() - 1) + " other mobs that are after you" : "";
-		return ToolResult.error(ErrorCode.NOT_ALLOWED, "fighting the " + kind + others + " with " + (weapon.equals("none") ? "your bare hand" : weapon)
-			+ " could cost you " + Math.round(risk(foes)) + " health, and you have " + (int) Math.ceil(health),
+		return refusal("the " + kind + others, weapon, risk(foes), health);
+	}
+
+	/**
+	 * The same when it is known already that they had better not.
+	 *
+	 * @param mobs such as {@code the blaze}
+	 * @param cost how much health it could cost them
+	 */
+	public static ToolResult refusal(String mobs, String weapon, double cost, double health) {
+		return ToolResult.error(ErrorCode.NOT_ALLOWED, "fighting " + mobs + " with " + (weapon.equals("none") ? "your bare hand" : weapon)
+			+ " could cost you " + Math.round(cost) + " health, and you have " + (int) Math.ceil(health),
 			"go away from it with goto; to fight although it may kill you, call attack again with anyway=true");
 	}
 }

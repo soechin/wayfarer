@@ -79,6 +79,7 @@
 			"wayfarer.gametest.AttackGameTest",
 			"wayfarer.gametest.DefenseGameTest",
 			"wayfarer.gametest.FightMovesGameTest",
+			"wayfarer.gametest.BowFightGameTest",
 			"wayfarer.gametest.EnterPortalGameTest",
 			"wayfarer.gametest.EatGameTest",
 			"wayfarer.gametest.SleepGameTest",

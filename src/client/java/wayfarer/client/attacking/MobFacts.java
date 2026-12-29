@@ -127,6 +127,15 @@ final class MobFacts {
 			|| mob instanceof RangedZombie zombie && held.is(zombie.getRangedWeaponType()));
 	}
 
+	/**
+	 * Whether an arrow hurts it now. Vanilla: not a closed shulker ({@code Shulker.hurtServer}), nor a wither with half of its health or less ({@code
+	 * WitherBoss.hurtServer}).
+	 */
+	static boolean feelsArrows(Mob mob) {
+		if (mob instanceof Shulker shulker && shulker.getClientPeekAmount(1) == 0 || mob instanceof WitherBoss wither && wither.isPowered()) return false;
+		return kind(mob).feelsArrows();
+	}
+
 	/** Whether it is a creeper that is about to explode. Vanilla: it does not look angry meanwhile, because it stops going after the player. */
 	static boolean swells(Mob mob) {
 		return mob instanceof Creeper creeper && creeper.getSwellDir() > 0;
@@ -281,8 +290,17 @@ final class MobFacts {
 			&& beside.distanceToSqr(player) < SWEEP_REACH * SWEEP_REACH && !mayBeHit(player, beside, mob.getType())).isEmpty();
 	}
 
-	private static boolean mayBeHit(LocalPlayer player, LivingEntity beside, EntityType<?> kind) {
-		if (!(beside instanceof Mob mob) || spared(mob) != null) return false;
-		return mob.getType() == kind || mob instanceof Enemy && !(mob instanceof NeutralMob) || attacks(player, mob);
+	private static boolean mayBeHit(LocalPlayer player, Entity beside, EntityType<?> kind) {
+		return mayBeShot(player, beside, kind) || beside instanceof Mob mob && spared(mob) == null && mob instanceof Enemy && !(mob instanceof NeutralMob);
+	}
+
+	/**
+	 * Whether it is no harm when an arrow that is meant for a mob of that kind meets this one. An arrow flies farther than a sword reaches, to where hostile
+	 * mobs have not noticed the player yet, such as piglins. So of these only those may be hit that are after them already.
+	 *
+	 * @param kind null when it is meant for no mob
+	 */
+	static boolean mayBeShot(LocalPlayer player, Entity beside, EntityType<?> kind) {
+		return beside instanceof Mob mob && spared(mob) == null && (mob.getType() == kind || attacks(player, mob));
 	}
 }

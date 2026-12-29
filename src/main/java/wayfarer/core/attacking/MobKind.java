@@ -59,6 +59,9 @@ public record MobKind(String id, boolean young, int size) {
 	/** Vanilla: which of them do so only with the right thing in hand ({@code DrownedTridentAttackGoal}, {@code RangedZombie.shouldDoRangedAttack}). */
 	private static final Set<String> SHOOT_WITH_A_WEAPON = Set.of("drowned", "frostbite");
 
+	/** Vanilla: an enderman gets away from arrows ({@code Enderman.hurtServer}), and a breeze sends them back ({@code Breeze.deflection}). */
+	private static final Set<String> WITHOUT_HARM_FROM_ARROWS = Set.of("breeze", "enderman");
+
 	/**
 	 * Whether it can hurt a player who fights it. Vanilla: the smallest slimes hurt nobody ({@code AbstractCubeMob.canDealDamage}), but the smallest magma
 	 * cubes do.
@@ -72,6 +75,11 @@ public record MobKind(String id, boolean young, int size) {
 	/** Whether a hostile mob of its kind never shows that it is after somebody. */
 	public boolean showsNothing() {
 		return SHOW_NOTHING.contains(id);
+	}
+
+	/** Whether an arrow hurts it, as long as nothing else keeps it from that. */
+	public boolean feelsArrows() {
+		return !WITHOUT_HARM_FROM_ARROWS.contains(id);
 	}
 
 	/** Whether every one of its kind attacks from afar, whatever it holds. */

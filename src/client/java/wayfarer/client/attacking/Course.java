@@ -27,7 +27,7 @@ import java.util.stream.Stream;
 
 /**
  * Where the player goes in a fight: to an archer or else to the nearest mob, behind something when they do not get to an archer, or away from all
- * of them when the fight would kill them. Client thread only.
+ * of them when the fight would kill them. When there is no way to any, it says at which one to shoot. Client thread only.
  */
 final class Course {
 	/** Design choice: to look for ways takes a part of a tick, and a mob walks about 2 blocks meanwhile. Cost: detours. */
@@ -49,6 +49,10 @@ final class Course {
 	private Guide guide;
 	/** The mob to go to, or null. */
 	private Mob mob;
+	/** The mob to shoot at, or null. */
+	private Mob target;
+	/** How much health it could cost to shoot at one from here, when that is too much, otherwise 0. */
+	private double tooMuch;
 	private boolean leaving;
 	private boolean nowhere;
 
@@ -72,7 +76,17 @@ final class Course {
 		return mob;
 	}
 
-	/** Whether an archer sees the player, who has found no way to it and nothing to hide behind. */
+	/** The mob to shoot at from here, or null. */
+	Mob target() {
+		return target != null && target.isAlive() ? target : null;
+	}
+
+	/** How much health it could cost to shoot at one from here, when that is too much, otherwise 0. */
+	double tooMuch() {
+		return tooMuch;
+	}
+
+	/** Whether an archer sees the player, who cannot shoot it either and has found no way to it and nothing to hide behind. */
 	boolean leadsNowhere() {
 		return nowhere;
 	}
@@ -80,22 +94,41 @@ final class Course {
 	/**
 	 * Goes on, and looks for a new way once a second.
 	 *
-	 * @param mobs those that are after the player
+	 * @param mobs    those that are after the player
+	 * @param archery how the player shoots from here
 	 */
-	void tick(List<Mob> mobs, Grid grid, Pos place) {
-		if (++sinceLook <= BETWEEN_LOOKS && (mob == null || mob.isAlive())) return;
-		sinceLook = 0;
+	void tick(List<Mob> mobs, Grid grid, Pos place, Archery archery) {
+		sinceLook++;
+		// Whoever changes their mind in the middle of a shot never gets to shoot.
+		if (target() != null && archery.isBusy() || sinceLook <= BETWEEN_LOOKS && (mob == null || mob.isAlive()) && (target == null || target.isAlive())) return;
+		// Whoever is in the air finds no way to anywhere, and looks again as soon as they stand.
+		boolean stands = grid.standable(place);
+		sinceLook = stands ? 0 : BETWEEN_LOOKS;
 		nowhere = false;
 		mob = null;
+		target = null;
+		tooMuch = 0;
 		guide = null;
 		List<Mob> byDistance = mobs.stream().sorted(Comparator.comparing(player::distanceToSqr)).toList();
 		leaving = mayLeave && !mobs.isEmpty() && isTooDangerous(byDistance) && find(grid, place, Refuge.awayFrom(mobs.stream().map(Course::pos).toList(), toward));
 		if (leaving) return;
 		List<Mob> archers = byDistance.stream().filter(MobFacts::shoots).toList();
 		if (goToOneOf(archers, grid, place)) return;
+		List<Mob> others = byDistance.stream().filter(one -> !MobFacts.shoots(one)).toList();
+		// The bow is only for those to which there is no way, so the player first fights the others by hand. In water and on a ladder that is not known.
+		Mob far = !stands ? null : byDistance.stream().filter(archery::canShoot).findFirst()
+			.filter(_ -> others.stream().noneMatch(one -> way(grid, place, beside(one)).found())).orElse(null);
 		List<Mob> seen = archers.stream().filter(player::hasLineOfSight).toList();
+		if (far != null) {
+			double cost = archery.cost(seen);
+			if (!mayLeave || cost < Health.left(player)) {
+				target = far;
+				return;
+			}
+			tooMuch = cost;
+		}
 		if (!seen.isEmpty() && find(grid, place, Refuge.hidden(p -> seen.stream().anyMatch(archer -> sees(archer, p))))) return;
-		nowhere = !goToOneOf(byDistance.stream().filter(one -> !MobFacts.shoots(one)).toList(), grid, place) && !seen.isEmpty();
+		nowhere = !goToOneOf(others, grid, place) && !seen.isEmpty();
 	}
 
 	private boolean isTooDangerous(List<Mob> mobs) {
@@ -104,12 +137,25 @@ final class Course {
 	}
 
 	private boolean goToOneOf(List<Mob> mobs, Grid grid, Pos place) {
-		mob = mobs.stream().filter(one -> find(grid, place, Refuge.beside(pos(one)))).findFirst().orElse(null);
+		mob = mobs.stream().filter(one -> find(grid, place, beside(one))).findFirst().orElse(null);
 		return mob != null;
 	}
 
-	private boolean find(Grid grid, Pos place, PathFinder.Target target) {
-		PathFinder.Result way = PathFinder.search(grid, place, target, MOST_PLACES);
+	/** Whether there is a way to it after all, although it takes the player longer than they would go in a fight. This takes about a tick. */
+	static boolean hasLongWay(Grid grid, Pos place, Mob mob) {
+		return PathFinder.search(grid, place, beside(mob), PathFinder.MAX_VISITED).found();
+	}
+
+	private static PathFinder.Target beside(Mob mob) {
+		return Refuge.beside(pos(mob));
+	}
+
+	private static PathFinder.Result way(Grid grid, Pos place, PathFinder.Target to) {
+		return PathFinder.search(grid, place, to, MOST_PLACES);
+	}
+
+	private boolean find(Grid grid, Pos place, PathFinder.Target to) {
+		PathFinder.Result way = way(grid, place, to);
 		if (!way.found()) return false;
 		guide = new Guide(way.steps().isEmpty() ? List.of(place) : way.steps(), Footwork.AHEAD);
 		return true;
