@@ -483,6 +483,13 @@ The player presses **Left Alt** to let go of the mouse and use other windows whi
 
 A click into the game takes the mouse back too. As in vanilla, a left click does not hit anything then, but a right click uses what the player holds.
 
+With the mouse in the game, the player can look around while the AI plays:
+
+- While an action or a fight is running, the mouse turns only the camera, also in the view from behind (F5). The player goes on facing what the action needs, so this disturbs nothing, and the server sees nothing of it.
+- The camera stays there for 3 seconds after the last movement of the mouse. Then it looks where the player does again.
+- When the action ends meanwhile, the player turns to where the camera looks.
+- While no action is running, the mouse turns the player as in vanilla.
+
 ## Cancelling
 
 When the AI cancels a call (MCP `notifications/cancelled`):
@@ -649,6 +656,12 @@ The see-through blocks are not checked, nor are the frames around blocks to use.
 
 - Pressing Left Alt lets go of the mouse without opening a screen or pausing the game.
 - Pressing it again takes the mouse back.
+
+### MouseLookGameTest
+
+- During a `goto`, the mouse turns the camera to the side, and the player goes on facing the way, on the server as well.
+- After 3 seconds without a movement, the camera looks along the way again.
+- With the mouse moving all the time, the walk ends where it should. Then the player looks where the camera does, and the mouse turns both.
 
 ### GotoGameTest
 

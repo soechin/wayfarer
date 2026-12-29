@@ -103,6 +103,19 @@ Which tools may run, which one ran last, and whether the AI plays.
 | `remembersTheLastToolThatRan` | The last tool is the latest one that ran, also while paused |
 | `refusedCallsAreNotTheLastTool` | A refused call does not become the last tool |
 
+## FreeLookTest
+
+Where the camera looks when the player turns it with the mouse during an action.
+
+| Test | What it checks |
+|---|---|
+| `withoutTheMouseTheCameraLooksWhereThePlayerDoes` | It does not leave the player by itself |
+| `duringAnActionItStaysAWhileAfterTheMouseHasMoved` | It looks there at once and for 3 seconds, and then where the player does; the player does not turn |
+| `everyMovementCountsFromItsOwnTick` | Another movement within the 3 seconds begins them anew |
+| `whenTheActionEndsThePlayerTurnsToWhereTheCameraLooks` | Once, when the action ends within the 3 seconds |
+| `anActionThatBeginsMeanwhileDoesNotTakeTheCameraAway` | An action that begins within 3 seconds after a movement leaves the camera where it is |
+| `oneThatBeginsLongAfterwardsDoes` | One that begins later takes it along |
+
 ## HandoffTest
 
 Handing work to the client thread and waiting for it.

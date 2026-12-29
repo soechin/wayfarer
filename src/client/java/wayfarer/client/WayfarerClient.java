@@ -7,6 +7,7 @@ import wayfarer.client.attacking.HittingBack;
 import wayfarer.client.building.Building;
 import wayfarer.client.control.LateScreens;
 import wayfarer.client.control.LostFocus;
+import wayfarer.client.control.MouseLook;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.Watchable;
 import wayfarer.client.escaping.Escaping;
@@ -144,6 +145,7 @@ public class WayfarerClient implements ClientModInitializer {
 		LateScreens.register();
 		player = new PlayerControl(control, List.of(new Falling(), new HittingBack(), new Blocking()), List.of(new Escaping(reflexes), defending));
 		ClientTickEvents.START_CLIENT_TICK.register(player::tick);
+		MouseLook.register(player);
 		Marks.register(player::watched, control::paused);
 		GotoTool.register(registry, player);
 		BreakBlockTool.register(registry, player);

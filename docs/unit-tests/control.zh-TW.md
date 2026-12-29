@@ -103,6 +103,19 @@
 | `remembersTheLastToolThatRan` | 「最近的工具」是最後執行的那個，暫停時執行的也算 |
 | `refusedCallsAreNotTheLastTool` | 被拒絕的呼叫不算 |
 
+## FreeLookTest
+
+執行動作時，玩家用滑鼠轉的鏡頭看向哪裡。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `withoutTheMouseTheCameraLooksWhereThePlayerDoes` | 鏡頭不會自己離開玩家的視線 |
+| `duringAnActionItStaysAWhileAfterTheMouseHasMoved` | 馬上看向那裡並停留 3 秒，然後回到玩家的視線；玩家不會跟著轉 |
+| `everyMovementCountsFromItsOwnTick` | 3 秒內滑鼠又動，就重新算 3 秒 |
+| `whenTheActionEndsThePlayerTurnsToWhereTheCameraLooks` | 動作在 3 秒內結束時，玩家轉過去一次 |
+| `anActionThatBeginsMeanwhileDoesNotTakeTheCameraAway` | 滑鼠動過之後 3 秒內開始的動作，不會把鏡頭帶走 |
+| `oneThatBeginsLongAfterwardsDoes` | 更晚開始的動作就會 |
+
 ## HandoffTest
 
 把工作交給 client thread 並等它做完。
