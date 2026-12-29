@@ -41,6 +41,7 @@ public class BuildMachineGameTest implements FabricClientGameTest {
 			server.runCommand("difficulty peaceful");
 			standsAsideOfHoppers(ctx, server, mcp);
 			leavesWhatOnlyAPillarBesideHoppersReaches(ctx, server, mcp);
+			placesPistonsFromInsideFirst(ctx, server, mcp);
 		}
 	}
 
@@ -80,5 +81,33 @@ public class BuildMachineGameTest implements FabricClientGameTest {
 			+ " a pillar ends no higher than the hopper, because its blocks would fall into it when you take them away\"", reply, "a column in the middle of hoppers");
 		mcp.call(ctx, "build", flag("forget"));
 		digAsUsual(ctx, server);
+	}
+
+	/** A piston faces whoever places it, so these three come from inside a room without a door. The last gap is one that is closed from outside, in the glass. */
+	private static void placesPistonsFromInsideFirst(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 7, 0);
+		digAtOnce(ctx, server);
+		carry(ctx, server, 0, List.of("glass 36", "stone 12", "piston 3", "dirt 8"));
+		String room = room("0..2,252,1");
+		checkFinished(51, mcp.call(ctx, "build", blocks(room)), "a room with pistons in a wall");
+		checkThere(server, "a room with pistons in a wall", room);
+		// Both gaps of this one are two blocks high, and the player is at the one in the glass.
+		build(ctx, server, 7, 0);
+		BuildScene.fill(ctx, server, new BlockPos(-1, FEET, -1), new BlockPos(3, FEET + 3, 1), "glass");
+		BuildScene.fill(ctx, server, new BlockPos(-1, FEET, 1), new BlockPos(3, FEET + 2, 1), "stone");
+		BuildScene.fill(ctx, server, new BlockPos(0, FEET, 0), new BlockPos(2, FEET + 2, 0), "air");
+		BuildScene.fill(ctx, server, new BlockPos(3, FEET, 0), new BlockPos(3, FEET + 1, 0), "air");
+		BuildScene.fill(ctx, server, new BlockPos(1, FEET, 1), new BlockPos(1, FEET + 1, 1), "air");
+		room = room("1,251,1");
+		String missing = "glass at=3,251..252,0\nstone at=1,252,1\npiston[facing=north] at=1,251,1";
+		carry(ctx, server, 0, List.of("glass 2", "stone", "piston", "dirt 8"));
+		checkFinished(4, mcp.call(ctx, "build", blocks(missing)), "two gaps of a room");
+		checkThere(server, "two gaps of a room", room);
+		digAsUsual(ctx, server);
+	}
+
+	/** @param pistons where they are, in the wall in the south */
+	private static String room(String pistons) {
+		return "glass at=-1..3,251..253,-1;-1,251..253,0;3,251..253,0;-1..3,254,-1..1\nstone at=-1..3,251..253,1\npiston[facing=north] at=" + pistons;
 	}
 }

@@ -305,6 +305,30 @@ final class Look {
 	}
 
 	/**
+	 * The places at the building to which the player gets in that world from outside and back, also over a pillar. Outside is the farthest place to which they get
+	 * now, because the nearest one can be in a room of which only a part belongs to the building.
+	 *
+	 * @param blocks what of the building is there other than now
+	 */
+	Set<Pos> fromOutside(Grid then, Collection<Pos> blocks) {
+		Grid world = near(then).andBack();
+		return region().ticks().keySet().stream().filter(place -> !plot.isWithin(place) && world.standable(place)).reduce((_, farther) -> farther)
+			.map(outside -> onward(world, blocks, List.of(outside), new Areas())).orElse(Set.of());
+	}
+
+	/**
+	 * The places in rooms into which nobody gets when the work is done, also when a part of such a room is there already. A place under the open sky is in none.
+	 *
+	 * @param finished what the work means for walking by then
+	 * @param lasting  where the player gets to by then
+	 */
+	Set<Pos> closedRooms(Map<Pos, Cell> finished, Set<Pos> lasting) {
+		Grid then = near(finished(finished)).andBack();
+		return Stream.of(region().ticks().keySet(), floors(), finished.keySet()).flatMap(Set::stream).flatMap(place -> Stream.of(place, place.up(1)))
+			.filter(place -> !lasting.contains(place) && then.standable(place) && (!isOutside(then, place) || plot.isCovered(place))).collect(Collectors.toSet());
+	}
+
+	/**
 	 * The places at the building to which the player gets from any of these when a part of the work is done, and from which they get away again: nobody stays
 	 * under a roof that closes, for something that they could have placed before. Whoever is closed in already gets to what is there.
 	 *

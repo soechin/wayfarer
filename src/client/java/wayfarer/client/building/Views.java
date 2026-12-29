@@ -187,7 +187,17 @@ final class Views {
 
 	/** The same for a player who gets to other places. */
 	Views from(Set<Pos> places) {
-		return new Views(player, site, helpers, grid, finished, places, lasting, turns, highest, new Found());
+		return in(grid, places, new Found());
+	}
+
+	/** The same in another world. */
+	Views in(Grid world, Set<Pos> places, Found before) {
+		return new Views(player, site, helpers, world, finished, places, lasting, turns, highest, before);
+	}
+
+	/** The same for a player who is in these places when the building is finished. */
+	Views within(Set<Pos> places, Found before) {
+		return new Views(player, site, helpers, grid, finished, from, places, turns, highest, before);
 	}
 
 	/** One of a place that needs a block, or that has a helper block, as things are now, or null: one without helper blocks where there is one. */

@@ -157,6 +157,7 @@ final class BuildWork implements Action {
 	/** The areas of the world by then, as far as they are known. Nothing that is placed of the building changes them, but a helper block does. */
 	private final Areas whenFinished = new Areas();
 	private final Views.Found views = new Views.Found();
+	private final Rooms rooms;
 	/** The places that get the same block next. */
 	private List<Pos> next = List.of();
 	/** Why no further block is begun, or null. */
@@ -206,6 +207,7 @@ final class BuildWork implements Action {
 		this.goesOn = goesOn;
 		this.remember = remember;
 		finished = site.finished();
+		rooms = new Rooms(site, finished);
 		helpers = new Helpers(player, site);
 		helpers.takeOver(before);
 		stands = new Stands(player, helpers, true, site.box());
@@ -288,7 +290,10 @@ final class BuildWork implements Action {
 		if (moving.comesDown()) return null;
 		widest = Math.max(widest, look.wide());
 		int higher = helpers.growth() + helpers.pillar().size();
-		if (lasting == null) lasting = look.lasting(finished, whenFinished);
+		if (lasting == null) {
+			lasting = look.lasting(finished, whenFinished);
+			rooms.look(look, lasting);
+		}
 		if (turns == null) turns = new Turns(finished, site::isSolid);
 		Set<Pos> heldUp = places.stream().filter(place -> !progress.isDue(place) || !attempts.isOpen(place)).flatMap(place -> site.places(place).stream()).collect(Collectors.toSet());
 		Views from = new Views(player, site, helpers, look.ground, look.finished(finished), look.region().ticks().keySet(), lasting,
@@ -297,7 +302,7 @@ final class BuildWork implements Action {
 		if (parts == null || !parts.keySet().containsAll(places)) {
 			parts = Part.of(places, place -> site.isDoor(place) && from.comesLater(place), place -> site.kind(place).furnishes && from.comesLater(place), site::isSolid);
 		}
-		Tasks tasks = new Tasks(player, site, look, from, player.blockInteractionRange() + Body.HEIGHT + higher, places, parts, part, needs,
+		Tasks tasks = new Tasks(player, site, look, from, rooms, player.blockInteractionRange() + Body.HEIGHT + higher, places, parts, part, needs,
 			place -> progress.isDue(place) && !helpers.has(place), attempts::isOpen, helpers.toGo(), nextHelp(places));
 		seen = new Seen(player.position(), player.tickCount, places, look, tasks, EnumSet.noneOf(Stage.class));
 		looksAgain = false;
@@ -350,10 +355,16 @@ final class BuildWork implements Action {
 			Built was = built.get(place);
 			if (was == null || !site.isLoaded(place) || site.isBegun(place)) continue;
 			built.remove(place);
-			views.forget();
+			forgetViews();
 			attempts.failed(place, was.from(), BuildRules.gone(site.wanted(place), site.isWet(place)));
 		}
 		return places;
+	}
+
+	/** Something has gone that may have been in the way. */
+	private void forgetViews() {
+		views.forget();
+		rooms.forget();
 	}
 
 	/** Begins to swim to the shore from which the building seems soonest reached; answers the reply when the player gets to none. */
@@ -461,8 +472,11 @@ final class BuildWork implements Action {
 			// A helper block that is just what goes there stays.
 			boolean stays = task.builds() || task.target() != null && site.isDone(pos);
 			if (stays) built.merge(pos, new Built(1, from), (before, one) -> new Built(before.blocks() + one.blocks(), from));
-			if (task.digs()) views.forget();
-			if (task.target() != null) views.helped(pos);
+			if (task.digs()) forgetViews();
+			if (task.target() != null) {
+				views.helped(pos);
+				rooms.helped(pos);
+			}
 			worked(pos, stays || task.digs());
 		});
 		return true;
@@ -631,7 +645,7 @@ final class BuildWork implements Action {
 	/** Goes through all of it once more, because more is possible than the last time, also with helper blocks. */
 	private boolean again() {
 		helpless.clear();
-		views.forget();
+		forgetViews();
 		part = Part.SHELL;
 		return true;
 	}

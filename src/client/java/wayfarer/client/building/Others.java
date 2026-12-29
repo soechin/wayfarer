@@ -14,6 +14,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /**
  * The places that still need a block, or have a helper block that is to be taken away, and whether the player still gets at them when another one is placed.
@@ -38,6 +39,7 @@ final class Others {
 	private final Site site;
 	private final Look look;
 	private final Views views;
+	private final Rooms.Inside inside;
 	/** Derived: what hides a place, or takes the room of a player who sees it, is no farther from it than the hand gets and the player is high. */
 	private final double near;
 	private final Set<Pos> places;
@@ -58,7 +60,7 @@ final class Others {
 	 * @param now     those of them that can be placed now
 	 * @param lacking those for which the player carries none
 	 */
-	Others(Site site, Look look, Views views, double near, Collection<Pos> places, Collection<Pos> every, Set<Pos> now, Set<Pos> lacking) {
+	Others(Site site, Look look, Views views, Rooms rooms, double near, Collection<Pos> places, Collection<Pos> every, Set<Pos> now, Set<Pos> lacking) {
 		this.site = site;
 		this.look = look;
 		this.views = views;
@@ -67,6 +69,7 @@ final class Others {
 		this.every = new LinkedHashSet<>(every);
 		this.now = now;
 		this.lacking = lacking;
+		inside = rooms.inside(look, views, this.places);
 	}
 
 	/** What the player can see now, but not when that block is there, such as the edge of a roof behind the rest of it. */
@@ -74,8 +77,13 @@ final class Others {
 		return hidden.computeIfAbsent(block, _ -> {
 			Cut cut = worst(block, look.region(), false);
 			if (cut.compareTo(Cut.SOME) < 0 && look.partsUp(block)) cut = Collections.max(List.of(cut, partedUp(block)));
+			if (cut.compareTo(Cut.SOME) < 0) cut = Stream.concat(Stream.of(cut), inside.lostBy(block).stream().map(this::lost)).max(Comparator.naturalOrder()).orElseThrow();
 			return cut == Cut.NOTHING && Part.waits(block, site.box().y1(), this::stands, this::isMissing, views::comes) ? Cut.EARLY : cut;
 		});
+	}
+
+	private Cut lost(Pos place) {
+		return lacking.contains(place) ? Cut.LACKING : Cut.SOME;
 	}
 
 	private boolean stands(Pos place) {
@@ -106,8 +114,7 @@ final class Others {
 		List<Pos> up = places.stream().filter(place -> !place.equals(block) && site.turn(place) <= block.y() && !views.comesLater(place) && alsoUp.of(place) != null).toList();
 		if (up.isEmpty()) return Cut.NOTHING;
 		Set<Pos> after = look.upAfter(block);
-		return up.stream().filter(place -> !alsoUp.isLeft(after, place, block)).map(place -> lacking.contains(place) ? Cut.LACKING : Cut.SOME)
-			.max(Comparator.naturalOrder()).orElse(Cut.NOTHING);
+		return up.stream().filter(place -> !alsoUp.isLeft(after, place, block)).map(this::lost).max(Comparator.naturalOrder()).orElse(Cut.NOTHING);
 	}
 
 	private Cut worst(Pos block, Region after, boolean closedIn) {

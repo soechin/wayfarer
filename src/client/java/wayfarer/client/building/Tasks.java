@@ -45,7 +45,7 @@ final class Tasks {
 	 * @param helpers those that are to be taken away again
 	 * @param help    the next one of the helper blocks that lead to a place, or null
 	 */
-	Tasks(LocalPlayer player, Site site, Look look, Views views, double near, List<Pos> left, Map<Pos, Part> parts, Part part, List<Need> needs, Predicate<Pos> now,
+	Tasks(LocalPlayer player, Site site, Look look, Views views, Rooms rooms, double near, List<Pos> left, Map<Pos, Part> parts, Part part, List<Need> needs, Predicate<Pos> now,
 			Predicate<Pos> ever, List<Pos> helpers, Task help) {
 		this.player = player;
 		this.site = site;
@@ -74,7 +74,7 @@ final class Tasks {
 		// Where a helper block is, that of the design is still to come.
 		Set<Pos> placed = Stream.concat(all.stream().filter(Task::builds).map(Task::pos), helpers.stream().filter(this.left::contains)).collect(Collectors.toSet());
 		this.views = views;
-		others = new Others(site, look, views, near, Stream.concat(helpers.stream(), open.stream()).toList(), Stream.concat(helpers.stream(), every.stream()).toList(), placed, lacking);
+		others = new Others(site, look, views, rooms, near, Stream.concat(helpers.stream(), open.stream()).toList(), Stream.concat(helpers.stream(), every.stream()).toList(), placed, lacking);
 		if (help != null) all.addFirst(help);
 	}
 

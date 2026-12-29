@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.core.building.WaysOut;
@@ -105,6 +106,11 @@ abstract class Plot {
 			if (fluid != null) return fluid;
 		}
 		return null;
+	}
+
+	/** Whether there is anything now above a player who stands there, however far up. */
+	boolean isCovered(Pos place) {
+		return player.level().getHeight(Heightmap.Types.MOTION_BLOCKING, place.x(), place.z()) > place.y() + 2;
 	}
 
 	/** Whether a block is there when the work is done that nobody can walk through. */
