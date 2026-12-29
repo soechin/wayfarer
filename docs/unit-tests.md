@@ -4246,6 +4246,10 @@ Run `python3 -B -m unittest discover -s designer/tests -t designer` from the che
 | `test_changed_text_of_a_sign_is_stale` | A design file whose text of a sign differs from the source is rejected |
 | `test_signs_fit_and_hang_on_a_wall` | Rejects a sign without a wall, in a block, without a text, with an empty or too wide line or with five lines |
 | `test_signs_are_in_nobodys_way` | A way that leads through signs counts as open |
+| `test_what_lies_in_containers_travels_in_comments` | What lies in containers is written in front of a section and read back, with names and closed slots, and an incomplete slot is rejected |
+| `test_changed_contents_of_a_container_are_stale` | A design file whose container holds something else than in the source is rejected |
+| `test_contents_fit_into_the_container` | Rejects contents without a container, without a slot, in a slot that the container does not have or twice in one, stacks of 0 or 65, and closed slots outside a crafter |
+| `test_redstone_needs_a_floor_or_a_wall` | Rejects wire, torches, repeaters and comparators on a slab, and torches and buttons without a wall behind them |
 | `test_bed_head` | Reserves the second half of a bed across sections |
 | `test_opening` | Protects reserved door openings from other blocks |
 | `test_bad_directions_and_ranges` | Rejects missing directions, air, inverted ranges and repeated cells |
@@ -4273,7 +4277,10 @@ Run `python3 -B -m unittest discover -s designer/tests -t designer` from the che
 | `test_ground_continues_below_the_design` | Grass, dirt, stone and bedrock lie below the floor of a design in the save, and air above it |
 | `test_states_of_furniture` | A bed gets its head, leaves stay without a trunk, and a chest is listed with its position |
 | `test_sign_has_its_text_in_the_middle` | A sign in the save is waxed and has its two lines between two empty ones |
-| `test_game_completes_shapes_and_water` | The save asks the game to complete fences, stairs and water, and nothing else |
+| `test_containers_hold_what_the_design_says` | A hopper in the save holds its items with their name and waits a second, and a crafter has its closed slots |
+| `test_redstone_wakes_with_the_chunk` | Torches are unlit in the save, and torches and comparators get a tick when the game loads them |
+| `test_project_chooses_survival` | A project gets creative mode and peaceful, or survival mode and normal difficulty |
+| `test_game_completes_shapes_and_water` | The save asks the game to complete fences, stairs, redstone wire and water, and nothing else |
 | `test_double_doors_open_from_the_middle` | Two doors side by side get their hinges on the outside in all four directions, on both halves |
 | `test_numbers_do_not_cross_words` | Packs block numbers of 5 bits so that none crosses a word of 64 bits |
 | `test_player_starts_outside_the_entrance` | The player starts in front of the entrance and looks at it, whichever side it is on |

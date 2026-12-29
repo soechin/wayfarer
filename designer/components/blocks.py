@@ -1,5 +1,8 @@
 """Drawing primitives. Floor coordinates denote the supporting block."""
 
+import re
+from typing import NamedTuple
+
 DIR = {"north": (0, -1), "south": (0, 1), "east": (1, 0), "west": (-1, 0)}
 LIGHT = "sea_lantern"
 # Design pitch allows a five-block interior and a six-step straight flight.
@@ -17,17 +20,32 @@ def facing(block, side):
     return f"{block}[facing={side}]"
 
 
+def side(block):
+    """The value of its facing."""
+    return re.search(r"facing=(\w+)", block)[1]
+
+
 def stairs(material, side):
     return facing(material + "_stairs", side)
 
 
 def item(block):
     """The item that places a block."""
-    return block.partition("[")[0].replace("_wall_sign", "_sign")
+    name = block.partition("[")[0].replace("_wall_sign", "_sign").replace("_wall_torch", "_torch")
+    return {"redstone_wire": "redstone"}.get(name, name)
 
 
 def between(lo, hi):
     return range(lo, hi + 1)
+
+
+class Stack(NamedTuple):
+    """What lies in one slot of a container. Without an item the slot is one that a click has closed in a crafter."""
+
+    slot: int
+    item: str | None = None
+    count: int = 1
+    name: str = ""
 
 
 class Part:
@@ -44,6 +62,7 @@ class Part:
         self.doors = {}
         self.beds = {}
         self.signs = {}
+        self.contents = {}
         self.destinations = []
         self.steps = {}
         self.roofs = []
@@ -110,6 +129,10 @@ class Part:
             raise ValueError((self.name, "sign in a block", x, y, z, lines))
         self.put(x, y, z, facing("cherry_wall_sign", side))
         self.signs[x, y, z] = lines
+
+    def fill(self, x, y, z, *stacks):
+        """What lies in the container there from the beginning."""
+        self.contents[x, y, z] = stacks
 
     def lights(self, x, z, X, Z, y, spacing=5):
         for i in range(x, X + 1, spacing):

@@ -2,12 +2,18 @@
 
 import re
 
+from components.blocks import Stack
+
 # DesignFolder.MAX_BYTES and DesignFile.HEADING in the Wayfarer reader.
 MAX_BYTES = 1 << 20
 HEADING = re.compile(r"#\s*build\s+(\d{1,8})\b(.*)")
 # A block has no text, so a comment tells what comes on a sign. A bar separates its lines.
 SIGN = re.compile(r"# sign (\d+),(\d+),(\d+): (.+)")
 BAR = " | "
+# Another comment tells what lies in a container. For each slot it says how many of what, and their name if they
+# have one, such as 0 18 cobblestone | 1 1 paper Filter | 5 closed.
+HOLDS = re.compile(r"# holds (\d+),(\d+),(\d+): (.+)")
+STACK = re.compile(r"(\d+) (?:closed|(\d+) ([a-z0-9_]+)(?: (.+))?)")
 
 
 def read(path):
@@ -34,15 +40,39 @@ def read(path):
     return ["\n".join(group) for group in groups]
 
 
+def comments(path, kind):
+    """What the comments of this kind in a file say, by position."""
+    found = map(kind.fullmatch, path.read_text(encoding="utf-8").splitlines())
+    return {tuple(map(int, line.groups()[:3])): tuple(line[4].split(BAR)) for line in found if line}
+
+
 def signs(path):
     """What the comments of a file write on its signs, by position."""
-    found = map(SIGN.fullmatch, path.read_text(encoding="utf-8").splitlines())
-    return {tuple(map(int, sign.groups()[:3])): tuple(sign[4].split(BAR)) for sign in found if sign}
+    return comments(path, SIGN)
 
 
-def inscribe(body, texts):
-    """The same section with the texts of its signs in front."""
-    return "".join(f"# sign {','.join(map(str, p))}: {BAR.join(lines)}\n" for p, lines in texts.items()) + body
+def stack(text):
+    found = STACK.fullmatch(text)
+    if not found:
+        raise ValueError(f"Expected a slot with what lies in it instead of {text!r}")
+    slot, count, item, name = found.groups()
+    return Stack(int(slot), item, int(count), name or "") if item else Stack(int(slot))
+
+
+def contents(path):
+    """What the comments of a file put into its containers, by position."""
+    return {p: tuple(map(stack, stacks)) for p, stacks in comments(path, HOLDS).items()}
+
+
+def described(stack):
+    return f"{stack.slot} {stack.count} {stack.item} {stack.name}".rstrip() if stack.item else f"{stack.slot} closed"
+
+
+def inscribe(body, texts, stored=None):
+    """The same section with the texts of its signs and what lies in its containers in front."""
+    lines = [("sign", p, texts[p]) for p in texts]
+    lines += [("holds", p, map(described, stacks)) for p, stacks in (stored or {}).items()]
+    return "".join(f"# {kind} {','.join(map(str, p))}: {BAR.join(said)}\n" for kind, p, said in lines) + body
 
 
 def render(description, bodies):

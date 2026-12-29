@@ -5,7 +5,7 @@ import subprocess
 from pathlib import Path
 from zipfile import ZipFile
 
-from components.blocks import item
+from components.blocks import item, side
 from export.text import read, translate
 
 
@@ -14,7 +14,7 @@ def assets(block, jar):
     jar.getinfo("assets/minecraft/items/" + item(block) + ".json")
     variants = json.loads(jar.read("assets/minecraft/blockstates/" + name + ".json")).get("variants", {})
     if any("facing=" in variant for variant in variants) and (
-        "[facing=" not in block or not any(block.split("[")[1][:-1] in v.split(",") for v in variants)
+        "facing=" not in block or not any("facing=" + side(block) in v.split(",") for v in variants)
     ):
         raise ValueError("Missing or unsupported direction for " + block)
 

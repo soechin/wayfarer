@@ -22,6 +22,8 @@ class Project:
     batch: int = MAX_BATCH
     descriptions: dict[str, str] = field(default_factory=dict)
     draw: Callable | None = None
+    # Whether the player of the saved world lives in it, with monsters, instead of only looking at it.
+    survival: bool = False
 
     def __post_init__(self):
         if min(self.width, self.depth, self.batch) < 1 or self.batch > MAX_BATCH:

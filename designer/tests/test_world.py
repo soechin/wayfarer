@@ -10,11 +10,11 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from zipfile import ZipFile
 
-from components.blocks import Part, facing
+from components.blocks import Part, Stack, facing
 from core.build import generate
 from core.project import Project, Workspace
 from export.anvil import LONG_ARRAY, NUMBERS, SECTOR, indices
-from export.world import finished, place, release, save
+from export.world import SETTLING, finished, place, release, save, settings
 
 GAME = {"id": "9.9", "name": "9.9", "world_version": 9999, "series_id": "main", "stable": True}
 WIDTH, DEPTH = 7, 21
@@ -37,6 +37,13 @@ def parts():
     for x in (2, 3):
         deck.door(x, 0, 10, "south")
     deck.sign(1, 2, 11, "south", "Hut", "櫻")
+    deck.put(5, 1, 6, facing("hopper", "down"))
+    deck.fill(5, 1, 6, Stack(0, "sand", 18), Stack(1, "paper", 1, "Filter"))
+    deck.put(5, 1, 8, "crafter[orientation=east_up]")
+    deck.fill(5, 1, 8, Stack(2), Stack(8))
+    deck.put(5, 1, 18, "redstone_torch")
+    deck.put(6, 1, 18, "redstone_wire")
+    deck.put(6, 1, 17, "comparator[facing=south,mode=subtract]")
     deck.extras.append(("Fill with water", "2,1,6"))
     yield deck
 
@@ -146,9 +153,32 @@ class WorldTest(TestCase):
         sign = {"id": "minecraft:sign", "x": -2, "y": 66, "z": -9, "is_waxed": 1}
         self.assertIn({**sign, "front_text": {"messages": ["", "Hut", "櫻", ""]}}, chunk["block_entities"])
 
+    def test_containers_hold_what_the_design_says(self):
+        chunk, _, _ = self.section(5, 1, 6)
+        hopper = {"id": "minecraft:hopper", "x": 2, "y": 65, "z": -14, "TransferCooldown": SETTLING}
+        sand = {"Slot": 0, "id": "minecraft:sand", "count": 18}
+        paper = {"Slot": 1, "id": "minecraft:paper", "count": 1, "components": {"minecraft:custom_name": "Filter"}}
+        self.assertIn({**hopper, "Items": [sand, paper]}, chunk["block_entities"])
+        crafter = {"id": "minecraft:crafter", "x": 2, "y": 65, "z": -12, "Items": [], "disabled_slots": [2, 8]}
+        self.assertIn(crafter, chunk["block_entities"])
+
+    def test_redstone_wakes_with_the_chunk(self):
+        self.assertEqual(self.block(5, 1, 18), ("redstone_torch", {"lit": "false"}))
+        self.assertEqual(self.block(6, 1, 17), ("comparator", {"facing": "south", "mode": "subtract"}))
+        chunk, _, _ = self.section(5, 1, 18)
+        waking = {(tick["i"], tick["x"], tick["y"], tick["z"], tick["t"]) for tick in chunk["block_ticks"]}
+        self.assertEqual(
+            waking, {("minecraft:redstone_torch", 2, 65, -2, 1), ("minecraft:comparator", 3, 65, -3, 1)}
+        )
+
+    def test_project_chooses_survival(self):
+        for survival, expected in ((False, (1, "peaceful")), (True, (0, "normal"))):
+            level = load(gzip.decompress(settings("Hut", GAME, (0, 64, 0), 0, survival)["level.dat"]))["Data"]
+            self.assertEqual((level["GameType"], level["difficulty_settings"]["difficulty"]), expected)
+
     def test_game_completes_shapes_and_water(self):
         self.assertEqual(self.block(2, 1, 6)[0], "water")
-        for p in ((1, 1, 1), (4, 1, 1), (2, 1, 6), (5, 1, 14)):
+        for p in ((1, 1, 1), (4, 1, 1), (2, 1, 6), (5, 1, 14), (6, 1, 18)):
             self.assertTrue(self.completed(*p), p)
         for p in ((2, 1, 1), (3, 1, 1), (5, 1, 2), (2, 1, 5)):
             self.assertFalse(self.completed(*p), p)

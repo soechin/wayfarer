@@ -23,7 +23,11 @@ def inspect(project, folder, existing=None):
         path = folder / name
         if existing is not None:
             bodies = [
-                text.inscribe(encode(batch, opens), {p: part.signs[p] for p in batch if p in part.signs})
+                text.inscribe(
+                    encode(batch, opens),
+                    {p: part.signs[p] for p in batch if p in part.signs},
+                    {p: part.contents[p] for p in batch if p in part.contents},
+                )
                 for batch, opens in batches(part, survey.world, project.batch)
             ]
             description = project.descriptions.get(part.name, "")
@@ -42,6 +46,7 @@ def inspect(project, folder, existing=None):
             )
         check(not expected, name, "Incomplete geometry", len(expected))
         check(text.signs(path) == part.signs, name, "Texts of the signs")
+        check(text.contents(path) == part.contents, name, "What lies in the containers")
         components.append(
             {
                 "name": part.name,

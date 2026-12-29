@@ -5,7 +5,7 @@ import unicodedata
 from collections import Counter, deque
 from itertools import product
 
-from components.blocks import DIR, HEADROOM, MAX_BATCH, MAX_PIER, MAX_PLACES, item
+from components.blocks import DIR, HEADROOM, MAX_BATCH, MAX_PIER, MAX_PLACES, item, side
 from export.delivery import adjacent, other
 
 # The block tag minecraft:supports_vegetation in the game's data. Elsewhere a plant drops.
@@ -39,6 +39,13 @@ GROUNDS = {
 # SignText.LINES and SignBlockEntity.MAX_TEXT_LINE_WIDTH in the game, the width in pixels.
 SIGN_LINES = 4
 SIGN_WIDTH = 90
+# How many slots a container has, from the classes of the block entities in the game.
+SLOTS = {"barrel": 27, "chest": 27, "crafter": 9, "dispenser": 9, "furnace": 3, "hopper": 5}
+STACK_LIMIT = 64
+# DiodeBlock, RedStoneWireBlock and RedstoneTorchBlock ask for a floor.
+ON_FLOOR = {"comparator", "redstone_torch", "redstone_wire", "repeater"}
+SIDES = {*DIR, "up", "down"}
+STATES = re.compile(r"[a-z0-9_]+(?:\[[a-z_]+=[a-z0-9_]+(?:,[a-z_]+=[a-z0-9_]+)*\])?")
 
 
 def check(ok, *detail):
@@ -63,7 +70,7 @@ def decode(body):
     total = 0
     for line in body.splitlines():
         b, places = line.split(" at=")
-        check(re.fullmatch(r"[a-z0-9_]+(?:\[facing=(north|east|south|west|up|down)\])?", b), b)
+        check(STATES.fullmatch(b) and ("facing=" not in b or side(b) in SIDES), b)
         name = b.split("[")[0]
         if name.endswith(
             (
@@ -78,9 +85,14 @@ def decode(body):
                 "smoker",
                 "lightning_rod",
                 "_wall_sign",
+                "_wall_torch",
+                "hopper",
+                "comparator",
+                "repeater",
             )
         ):
-            check("[facing=" in b, b)
+            check("facing=" in b, b)
+        check(name != "crafter" or "orientation=" in b, b)
         check(
             name not in {"water", "lava", "air", "painting", "armor_stand"} and not name.startswith("potted_"), b
         )
@@ -124,6 +136,15 @@ class Survey:
         for p, lines in part.signs.items():
             fits = 1 <= len(lines) <= SIGN_LINES and all(line and width(line) <= SIGN_WIDTH for line in lines)
             check(fits, part.name, "text of a sign", p, lines)
+        for p, stacks in part.contents.items():
+            kind = part.blocks.get(p, "").partition("[")[0]
+            check(kind in SLOTS, part.name, "no container", p, kind)
+            slots = [stack.slot for stack in stacks]
+            fits = slots and len(set(slots)) == len(slots) and max(slots) < SLOTS[kind]
+            check(fits, part.name, "slots", p, slots)
+            for stack in stacks:
+                fits = 1 <= stack.count <= STACK_LIMIT if stack.item else kind == "crafter"
+                check(fits, part.name, "stack", p, stack)
 
     def consume(self, body, part):
         batch, opened = decode(body)
@@ -134,8 +155,7 @@ class Survey:
             if "_door[" in b:
                 check(p in self.reserved and q in self.reserved, "doorway", p)
                 self.reserved.difference_update([p, q])
-                side = b.split("=")[1][:-1]
-                dx, dz = DIR[side]
+                dx, dz = DIR[side(b)]
                 for sign in (-1, 1):
                     self.targets.append((part, "door approach", (x + sign * dx, y - 1, z + sign * dz)))
                 self.targets.append((part, "door", (x, y - 1, z)))
@@ -176,7 +196,7 @@ class Survey:
             if "_door[" in b and (x, y - 1, z) in w and "_door[" not in w[x, y - 1, z]:
                 check(y >= 1 and not w[x, y - 1, z].endswith(("_slab", "_fence", "_wall")), "door sill", x, y, z)
             if b.startswith(("barrel[", "smoker[", "furnace[")):
-                dx, dz = DIR[b.split("=")[1][:-1]]
+                dx, dz = DIR[side(b)]
                 check((x + dx, y, z + dz) not in w, "blocked container", x, y, z, b)
             if y and not any((x + i, y, z + k) in w for i, k in DIR.values()):
                 isolated.add((x, y, z))
@@ -185,9 +205,11 @@ class Survey:
             if b in {"lantern", "stone_pressure_plate"} or b.endswith("candle"):
                 # LanternBlock, CandleBlock and BasePressurePlateBlock ask for a floor at full height.
                 check((x, y - 1, z) in w and not w[x, y - 1, z].endswith("_slab"), "support", b, x, y, z)
-            if "_wall_sign[" in b:
-                dx, dz = DIR[b.split("=")[1][:-1]]
-                check((x - dx, y, z - dz) in w, "wall of a sign", b, x, y, z)
+            if "_wall_sign[" in b or "_wall_torch[" in b or "_button[face=wall" in b:
+                dx, dz = DIR[side(b)]
+                check((x - dx, y, z - dz) in w, "wall of a sign, torch or button", b, x, y, z)
+            if b.partition("[")[0] in ON_FLOOR:
+                check((x, y - 1, z) in w and not w[x, y - 1, z].endswith("_slab"), "support", b, x, y, z)
             if PLANTS.fullmatch(b):
                 check(w.get((x, y - 1, z)) in SOIL or y == 0, "soil", b, x, y, z)
             if b in GROUNDS:

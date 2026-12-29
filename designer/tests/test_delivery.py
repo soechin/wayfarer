@@ -7,11 +7,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
-from components.blocks import DIR, Part
+from components.blocks import DIR, Part, Stack
 from core.build import generate, validate
 from core.project import ROOT, Project, Workspace, load
 from export.delivery import SPAN, batches, encode
-from export.text import inscribe, read, signs
+from export.text import contents, inscribe, read, signs
 from validation.geometry import Survey, decode
 
 
@@ -263,6 +263,75 @@ class DeliveryTest(TestCase):
         survey.consume("cherry_wall_sign[facing=south] at=1,1..2,1", "test")
         survey.targets.append(("test", "end", (2, 0, 1)))
         survey.inspect()
+
+    def test_what_lies_in_containers_travels_in_comments(self):
+        stored = {(1, 2, 3): (Stack(0, "sand", 18), Stack(4, "paper", 1, "Not for sale")), (0, 1, 0): (Stack(8),)}
+        body = inscribe("stone at=1,0,1", {(5, 1, 5): ("Gate",)}, stored)
+        lines = ["# holds 1,2,3: 0 18 sand | 4 1 paper Not for sale", "# holds 0,1,0: 8 closed", "stone at=1,0,1"]
+        self.assertEqual(body.splitlines(), ["# sign 5,1,5: Gate", *lines])
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "design.txt"
+            path.write_text("# build 1\n" + body, encoding="utf-8")
+            self.assertEqual(contents(path), stored)
+            self.assertEqual(signs(path), {(5, 1, 5): ("Gate",)})
+            self.assertEqual(read(path), ["stone at=1,0,1"])
+            path.write_text("# holds 1,2,3: 0 sand", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "0 sand"):
+                contents(path)
+
+    def test_changed_contents_of_a_container_are_stale(self):
+        def parts():
+            hut = Part("hut")
+            hut.put(0, 0, 0, "barrel[facing=south]")
+            hut.fill(0, 0, 0, Stack(0, "bread", 5))
+            yield hut
+
+        with TemporaryDirectory() as tmp:
+            paths = Workspace("hut", Path(tmp))
+            project = Project(parts, 1, 1)
+            generate(project, paths)
+            validate(project, paths)
+            file = paths.designs / "01-hut.txt"
+            file.write_text(file.read_text().replace("0 5 bread", "0 6 bread"))
+            with self.assertRaisesRegex(ValueError, "What lies in the containers"):
+                validate(project, paths)
+
+    def test_contents_fit_into_the_container(self):
+        def record(block, *stacks):
+            hut = Part("hut")
+            hut.put(0, 0, 0, block)
+            hut.fill(0, 0, 0, *stacks)
+            Survey(Project(list, 1, 1)).record(hut)
+
+        record("hopper[facing=down]", Stack(0, "sand", 64), Stack(4, "sand"))
+        record("crafter[orientation=east_up]", Stack(0, "sand"), Stack(8))
+        with self.assertRaisesRegex(ValueError, "no container"):
+            record("stone", Stack(0, "sand"))
+        for stacks in ((), (Stack(5, "sand"),), (Stack(1, "sand"), Stack(1, "sand"))):
+            with self.assertRaisesRegex(ValueError, "slots"):
+                record("hopper[facing=down]", *stacks)
+        for stack in (Stack(0, "sand", 0), Stack(0, "sand", 65), Stack(0)):
+            with self.assertRaisesRegex(ValueError, "stack"):
+                record("hopper[facing=down]", stack)
+
+    def test_redstone_needs_a_floor_or_a_wall(self):
+        project = Project(list, 3, 3)
+        for block in ("redstone_wire", "redstone_torch", "repeater[facing=west,delay=2]", "comparator[facing=west]"):
+            survey = Survey(project)
+            survey.consume(f"stone at=1,0,1\n{block} at=1,1,1", "test")
+            survey.inspect()
+            survey = Survey(project)
+            survey.consume(f"stone at=1,0,1;2,0..1,1\n{block} at=1,2,1\noak_slab at=1,1,1", "test")
+            with self.assertRaisesRegex(ValueError, "support"):
+                survey.inspect()
+        for block in ("redstone_wall_torch[facing=east]", "stone_button[face=wall,facing=east]"):
+            survey = Survey(project)
+            survey.consume(f"stone at=1,0..1,1\n{block} at=2,1,1", "test")
+            survey.inspect()
+            survey = Survey(project)
+            survey.consume(f"stone at=2,0,1\n{block} at=2,1,1", "test")
+            with self.assertRaisesRegex(ValueError, "torch or button"):
+                survey.inspect()
 
     def test_bed_head(self):
         survey = Survey(self.project)

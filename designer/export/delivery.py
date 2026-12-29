@@ -1,10 +1,9 @@
 """Schedule attached blocks before closing doorways. Encode disjoint cuboids."""
 
 import heapq
-import re
 from collections import defaultdict
 
-from components.blocks import DIR, MAX_BATCH
+from components.blocks import DIR, MAX_BATCH, side
 
 # Design choice. Finish nearby outdoor sections before walking to another
 # group of trees or fences. More sections keep long paths local.
@@ -21,7 +20,7 @@ def other(p, block):
     if "_door[" in block:
         return x, y + 1, z
     if "_bed[" in block:
-        dx, dz = DIR[re.search(r"facing=(\w+)", block)[1]]
+        dx, dz = DIR[side(block)]
         return x + dx, y, z + dz
 
 

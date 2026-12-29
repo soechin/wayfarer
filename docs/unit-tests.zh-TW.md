@@ -4246,6 +4246,10 @@ HTTP 和 JSON-RPC 的部分，用真的本機連線測試。
 | `test_changed_text_of_a_sign_is_stale` | 施工檔裡牌子的文字和原始碼不同時會被拒絕 |
 | `test_signs_fit_and_hang_on_a_wall` | 拒絕後面沒有牆的、放在方塊裡的、沒有文字的、有空行或太寬的行，以及有五行的牌子 |
 | `test_signs_are_in_nobodys_way` | 穿過牌子的路算是走得通 |
+| `test_what_lies_in_containers_travels_in_comments` | 容器裡的東西寫在每段前面後能讀回來，包括名字和關閉的格子，沒寫完整的會被拒絕 |
+| `test_changed_contents_of_a_container_are_stale` | 施工檔裡容器的內容和原始碼不同時會被拒絕 |
+| `test_contents_fit_into_the_container` | 拒絕沒有容器的、沒有寫任何格子的、容器沒有的格子、重複的格子、0 個或 65 個一疊的，以及合成器以外的關閉格子 |
+| `test_redstone_needs_a_floor_or_a_wall` | 拒絕放在半磚上的紅石粉、火把、中繼器和比較器，以及後面沒有牆的火把和按鈕 |
 | `test_bed_head` | 跨段保留床的另一半 |
 | `test_opening` | 其他方塊不會占用預留門洞 |
 | `test_bad_directions_and_ranges` | 拒絕漏填方向、空氣、顛倒範圍與重複格位 |
@@ -4273,7 +4277,10 @@ HTTP 和 JSON-RPC 的部分，用真的本機連線測試。
 | `test_ground_continues_below_the_design` | 存檔裡設計的地板下方是草、泥土、石頭和基岩，上方是空氣 |
 | `test_states_of_furniture` | 床有床頭，樹葉沒有樹幹也不會枯掉，箱子連同位置都有列出 |
 | `test_sign_has_its_text_in_the_middle` | 存檔裡的牌子上了蠟，兩行字在兩個空行中間 |
-| `test_game_completes_shapes_and_water` | 存檔請遊戲補完柵欄、樓梯和水，其他的不用 |
+| `test_containers_hold_what_the_design_says` | 存檔裡的漏斗裝著有名字的東西並先等一秒，合成器有關閉的格子 |
+| `test_redstone_wakes_with_the_chunk` | 存檔裡的火把是熄的，遊戲載入時火把和比較器會各動一次 |
+| `test_project_chooses_survival` | 主題可以是創造模式加和平，或生存模式加普通難度 |
+| `test_game_completes_shapes_and_water` | 存檔請遊戲補完柵欄、樓梯、紅石粉和水，其他的不用 |
 | `test_double_doors_open_from_the_middle` | 並排的兩扇門在四個方向都把鉸鏈放在外側，上下半都一樣 |
 | `test_numbers_do_not_cross_words` | 把 5 位元的方塊編號打包，沒有編號跨越 64 位元的字組 |
 | `test_player_starts_outside_the_entrance` | 不論入口在哪一側，玩家都從入口外面開始並面向入口 |
