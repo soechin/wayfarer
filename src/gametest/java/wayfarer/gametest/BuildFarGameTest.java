@@ -44,7 +44,10 @@ public class BuildFarGameTest implements FabricClientGameTest {
 		}
 	}
 
-	/** Each leads back beside the one before it. The player stands right outside of the last one, and the way in is on the other side. */
+	/**
+	 * Each leads back beside the one before it. The player stands right outside of the last one, and the way in is on the other side. Measured: with eight
+	 * of them a search all around the player still gets in, so this would also pass if {@code Look.way} did not go to the building first.
+	 */
 	private static void atTheEndOfTenCorridors(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		List<String> walls = new ArrayList<>(List.of("-12,-60..-58,-9..9", "12,-60..-58,-9..9"));
 		for (int i = 0; i <= 10; i++) {
