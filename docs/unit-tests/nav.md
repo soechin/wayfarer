@@ -11,6 +11,7 @@ Which blocks can be stood on, walked through, or have to be avoided.
 | `farmlandIsAFloorOfItsOwn` | Farmland is told apart from other floors |
 | `liquidsAndBlocksWithoutAFlatTopAreAvoided` | A chest and a waterlogged slab are avoided; water, also with a plant in it, and a bubble column are told apart from them |
 | `waterInABlockWithAFullTopStaysBelowTheFeet` | Mangrove roots with water in them are solid; an open shulker box, which is higher than its block, stays avoided |
+| `whatNobodyGetsThroughOrOntoAnyLowerClosesAsFull` | Full blocks and hoppers close a way as much as a full block; slabs, stairs, water, doors and air do not |
 | `aFloorIsNoDeeperThanAStep` | Full blocks, slabs, stairs and farmland are floors that one gets up from without a jump; thinner ones, air and what does harm are not |
 | `aWaterfallIsWaterToo` | Whoever is in a waterfall swims, and nobody walks through it |
 | `blocksHigherThanOneAreAvoided` | An open shulker box, higher than its block, is avoided |

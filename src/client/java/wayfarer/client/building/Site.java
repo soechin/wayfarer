@@ -39,6 +39,7 @@ import wayfarer.core.nav.Pos;
 import wayfarer.core.observe.Box;
 import wayfarer.core.placing.WantedBlock;
 
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
@@ -257,12 +258,29 @@ final class Site extends Plot {
 	}
 
 	/**
-	 * Whether a helper block can be there for a while, without anything else being done, once a mob that is there has gone. Design choice: where the design has something, only when that fills
-	 * the place just as a helper block does, so that whatever is known of what the one hides and closes holds for the other. Cost: beside a row of stairs or
-	 * chains, it takes another place.
+	 * Whether a helper block can be there for a while, without anything else being done, once a mob that is there has gone. Design choice: where the design has something, only when that
+	 * fills the place just as a helper block does, so that whatever is known of what the one hides and closes holds for the other. Cost: beside a row of stairs or chains, it takes
+	 * another place.
 	 */
 	boolean takesHelper(Pos place) {
-		return spaceAt(place) == Space.FREE && !isWet(place) && (!has(place) || cells(place).equals(Map.of(place, Cell.SOLID)) && Block.isShapeFullBlock(shape(place)));
+		return isFreeForHelper(place) && (!has(place) || cells(place).equals(Map.of(place, Cell.SOLID)) && Block.isShapeFullBlock(shape(place)));
+	}
+
+	/**
+	 * The same for one that comes to a place of the design because the blocks there wait for each other, such as a ring of hoppers. What the design has there has to close a way no less
+	 * than a helper block does.
+	 */
+	boolean takesHelperInRing(Pos place) {
+		return isFreeForHelper(place) && has(place) && cells(place).size() == 1 && cells(place).get(place).closesAsFull();
+	}
+
+	private boolean isFreeForHelper(Pos place) {
+		return spaceAt(place) == Space.FREE && !isWet(place);
+	}
+
+	/** Those of these places whose blocks wait for each other, so that nothing but a helper block ever holds the first one. */
+	Set<Pos> neverHeld(Collection<Pos> places) {
+		return Hold.neverHeld(places, place -> isHeldWithout(place, _ -> false), this::canCome);
 	}
 
 	/** What is in the way of the block at {@code place}. */

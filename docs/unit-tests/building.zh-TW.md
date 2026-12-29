@@ -82,6 +82,8 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `aRowBeginsWhereItIsHeld` | 一整排裡哪一塊要先放，不管順序 |
 | `eachBelongsToTheNearestBeginning` | 兩頭都有東西可靠的一排 |
 | `whatIsPartedFromThemFloats` | 中間隔著空格的沒有起點，連在它上面的也一樣 |
+| `whatIsPlacedInARingAgainstTheNextOneIsNeverHeld` | 四塊互相等、另一塊等著它們；四塊裡只要有一塊有東西可靠，全部就都有 |
+| `whatWaitsForARowThatIsHeldAtItsEndIsHeldInTheEnd` | 一排的最後一塊有東西可靠時不需要別的；只有錯的那一頭可靠時，其他的永遠等不到 |
 | `nobodyWaitsForALampThatNeedsThemFirst` | 整片天花板都在等燈時，燈不會比天花板先放；有別的方塊一路接到掛燈的那塊時就可以 |
 | `theRowDoesNotLeadOverTheBlockItself` | 方塊不能當作自己要靠的那塊的支撐 |
 | `aRowOfHelperBlocksLeadsAroundACorner` | 墊到柱子頂端那一格的旁邊；不能超過長度、每一格都要空著、起點要有東西可靠 |

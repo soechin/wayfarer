@@ -82,6 +82,8 @@ Which blocks of a building have something to be placed against.
 | `aRowBeginsWhereItIsHeld` | Which of a row has to come first, whatever their order |
 | `eachBelongsToTheNearestBeginning` | A row that is held at both ends |
 | `whatIsPartedFromThemFloats` | What a gap parts from them has no beginning, together with what hangs on it |
+| `whatIsPlacedInARingAgainstTheNextOneIsNeverHeld` | Four that wait for each other, and one that waits for them; as soon as one of the four is held, all are |
+| `whatWaitsForARowThatIsHeldAtItsEndIsHeldInTheEnd` | A row whose last block is held needs nothing else; held at the wrong end, the others are never held |
 | `nobodyWaitsForALampThatNeedsThemFirst` | A lamp does not come before the ceiling whose blocks all wait for it, and does when a row of others leads to what holds it |
 | `theRowDoesNotLeadOverTheBlockItself` | The block cannot hold what is to hold it |
 | `aRowOfHelperBlocksLeadsAroundACorner` | To the side of a place on top of a post, when the row may be that long, its places are free, and it has something to begin with |

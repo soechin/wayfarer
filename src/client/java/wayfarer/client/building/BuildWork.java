@@ -127,10 +127,16 @@ final class BuildWork implements Action {
 	 * @param lonely those of them in which no helper block is of use either
 	 * @param helps  the helper blocks that could be of use in each search
 	 * @param rows   those for each place, which are the same in every search
+	 * @param never  the places whose blocks wait for each other, as the only entry as soon as somebody has asked
 	 */
-	private record Idle(Pos place, List<Task> tasks, Set<Stage> bare, Set<Stage> lonely, Set<Stage> here, Map<Search, List<Help>> helps, Map<Task, List<Help>> rows) {
+	private record Idle(Pos place, List<Task> tasks, Set<Stage> bare, Set<Stage> lonely, Set<Stage> here, Map<Search, List<Help>> helps, Map<Task, List<Help>> rows, List<Set<Pos>> never) {
 		Idle(Pos place, List<Task> tasks) {
-			this(place, tasks, EnumSet.noneOf(Stage.class), EnumSet.noneOf(Stage.class), EnumSet.noneOf(Stage.class), new HashMap<>(), new HashMap<>());
+			this(place, tasks, EnumSet.noneOf(Stage.class), EnumSet.noneOf(Stage.class), EnumSet.noneOf(Stage.class), new HashMap<>(), new HashMap<>(), new ArrayList<>());
+		}
+
+		Set<Pos> neverHeld(Site site, List<Pos> places) {
+			if (never.isEmpty()) never.add(site.neverHeld(places));
+			return never.getFirst();
 		}
 	}
 
@@ -340,9 +346,9 @@ final class BuildWork implements Action {
 		return helping.isOpen(help) && progress.isDue(help);
 	}
 
-	/** Whether one goes there now to connect the place {@code target}. */
+	/** Whether one goes there now to connect the place {@code target}, if the design leaves room for it there. */
 	private boolean takesHelper(Pos help, Pos target) {
-		if (!isOpen(help) || !site.takesHelper(help) || helpers.isLost(help)) return false;
+		if (!isOpen(help) || helpers.isLost(help)) return false;
 		if (!site.isOccupied(help)) return true;
 		leaveForLater(Task.helping(help, target));
 		return false;
@@ -680,9 +686,14 @@ final class BuildWork implements Action {
 		// What something else holds would come down with the helper block.
 		return turn(tasks, search.stage()).touchingNothing().filter(task -> task.target() == null && !site.kind(task.pos()).held && !held.contains(task.pos()))
 			.flatMap(task -> idle.rows().computeIfAbsent(task, _ -> Hold.around(task.pos()).stream().filter(beside -> site.canCome(task.pos(), beside))
-				.map(beside -> new Help(task, Hold.row(task.pos(), beside, at -> free.computeIfAbsent(at, _ -> takesHelper(at, task.pos())), isHeld, most)))
+				.map(beside -> new Help(task, Hold.row(task.pos(), beside, at -> free.computeIfAbsent(at, _ -> site.takesHelper(at) && takesHelper(at, task.pos())) || isInRing(at, task.pos()), isHeld, most)))
 				.filter(help -> !help.row().isEmpty()).toList()).stream())
 			.sorted(Comparator.comparingInt(help -> help.row().size())).toList();
+	}
+
+	/** Whether one goes there because {@code target} never gets anything to be placed against otherwise. */
+	private boolean isInRing(Pos help, Pos target) {
+		return site.takesHelperInRing(help) && idle.neverHeld(site, seen.places()).contains(target) && takesHelper(help, target);
 	}
 
 	/** Whether the player can place these from somewhere, one after the other, right after them the block that they are for, and then take them away. */
@@ -698,7 +709,7 @@ final class BuildWork implements Action {
 		for (int i = 0; i < row.size(); i++) {
 			List<Pos> before = row.subList(0, i);
 			// They go in the other order.
-			if (i > 0 && !views.takesHelper(row.get(i), before) || !views.isRid(row.get(i), Stream.concat(Stream.of(place), before.stream()).toList())) return false;
+			if (i > 0 && !views.takesHelper(row.get(i), before) || !views.isRid(row.get(i), place, before)) return false;
 		}
 		Reachable first = new Reachable(player, site, List.of(Task.helping(row.getFirst(), place)));
 		Stands.May may = (it, feet, higher) -> helpers.haveMoreThan(higher + row.size() - 1) && may(look, tasks, stage, it, feet, higher);

@@ -27,6 +27,8 @@ import static wayfarer.gametest.GotoDriver.checkStart;
 /** What {@code build} heeds at machines, so that they run when they are finished. */
 public class BuildMachineGameTest implements FabricClientGameTest {
 	private static final String COLUMN = "oak_planks at=0,251..255,0";
+	/** In the air beside a post. Each one hands on to the next, so none of them has anything to be placed against. */
+	private static final String RING = "hopper[facing=east] at=1..2,253,0\nhopper[facing=south] at=3,253,0..1\nhopper[facing=west] at=2..3,253,2\nhopper[facing=north] at=1,253,1..2";
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
@@ -42,6 +44,7 @@ public class BuildMachineGameTest implements FabricClientGameTest {
 			standsAsideOfHoppers(ctx, server, mcp);
 			leavesWhatOnlyAPillarBesideHoppersReaches(ctx, server, mcp);
 			placesPistonsFromInsideFirst(ctx, server, mcp);
+			closesARingOfHoppers(ctx, server, mcp);
 		}
 	}
 
@@ -62,9 +65,7 @@ public class BuildMachineGameTest implements FabricClientGameTest {
 		checkFinished(5, mcp.await(ctx, "build", building), "a column beside hoppers");
 		checkThere(server, "a column beside hoppers", hoppers, COLUMN);
 		if (!beside.isEmpty()) throw new AssertionError("a column beside hoppers: helper blocks would fall into them from " + beside);
-		int inside = server.computeOnServer(s -> BlockPos.betweenClosedStream(-4, FEET, -2, 4, FEET, -2).mapToInt(pos -> s.overworld().getBlockEntity(pos) instanceof Container hopper
-			&& !hopper.isEmpty() ? 1 : 0).sum());
-		if (inside > 0) throw new AssertionError("a column beside hoppers: something is in " + inside + " of them");
+		checkEmpty(server, "a column beside hoppers", new BlockPos(-4, FEET, -2), new BlockPos(4, FEET, -2));
 		digAsUsual(ctx, server);
 	}
 
@@ -109,5 +110,23 @@ public class BuildMachineGameTest implements FabricClientGameTest {
 	/** @param pistons where they are, in the wall in the south */
 	private static String room(String pistons) {
 		return "glass at=-1..3,251..253,-1;-1,251..253,0;3,251..253,0;-1..3,254,-1..1\nstone at=-1..3,251..253,1\npiston[facing=north] at=" + pistons;
+	}
+
+	/** A hopper is turned to what it is placed against, so the first one needs a helper block where another one is to be. */
+	private static void closesARingOfHoppers(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		String post = "oak_planks at=0,251..253,0";
+		build(ctx, server, 1, -4);
+		digAtOnce(ctx, server);
+		carry(ctx, server, 0, List.of("hopper 8", "oak_planks 3", "dirt 8"));
+		checkFinished(11, mcp.call(ctx, "build", blocks(post + "\n" + RING)), "a ring of hoppers");
+		checkThere(server, "a ring of hoppers", post, RING);
+		checkEmpty(server, "a ring of hoppers", new BlockPos(1, FEET + 2, 0), new BlockPos(3, FEET + 2, 2));
+		digAsUsual(ctx, server);
+	}
+
+	private static void checkEmpty(TestServerContext server, String when, BlockPos from, BlockPos to) {
+		int inside = server.computeOnServer(s -> BlockPos.betweenClosedStream(from, to).mapToInt(pos -> s.overworld().getBlockEntity(pos) instanceof Container hopper
+			&& !hopper.isEmpty() ? 1 : 0).sum());
+		if (inside > 0) throw new AssertionError(when + ": something is in " + inside + " of them");
 	}
 }

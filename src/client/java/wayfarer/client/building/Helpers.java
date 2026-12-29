@@ -31,6 +31,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
@@ -330,10 +331,14 @@ final class Helpers {
 			.map(Map.Entry::getKey).toList();
 	}
 
-	/** The first of them that is no longer needed and that the player can take away from where they are, or null. */
-	Pos toClear(Pos place, Predicate<Pos> isLeft) {
+	/**
+	 * The first of them that is no longer needed and that the player can take away from where they are, or null.
+	 *
+	 * @param may whether they may do so from there, because it is not their only way back
+	 */
+	Pos toClear(Pos place, Predicate<Pos> isLeft, BiPredicate<Pos, Pos> may) {
 		Vec3 eye = player.position().add(0, player.getEyeHeight(Pose.STANDING), 0);
-		return done(isLeft).stream().filter(block -> isInSight(eye, block, place)).findFirst().orElse(null);
+		return done(isLeft).stream().filter(block -> isInSight(eye, block, place) && may.test(place, block)).findFirst().orElse(null);
 	}
 
 	/**
@@ -341,13 +346,14 @@ final class Helpers {
 	 * unless the player has yet to come down from the building: from there they get at others.
 	 *
 	 * @param here whether they stand in the middle of {@code place}, from where none of them can be taken away
+	 * @param may  as for {@link #toClear}
 	 */
-	List<Pos> wayToClear(Grid grid, Pos place, boolean here, Predicate<Pos> isLeft) {
+	List<Pos> wayToClear(Grid grid, Pos place, boolean here, Predicate<Pos> isLeft, BiPredicate<Pos, Pos> may) {
 		List<Pos> all = done(isLeft).stream().filter(block -> !away.contains(block)).toList();
 		// Of two places from which it only seems to be in sight, the one would lead to the other and back for ever.
 		if (here) all.forEach(block -> inVain.add(place, block));
 		for (Pos block : all) {
-			PathFinder.Result way = access.way(grid, place, block, from -> !inVain.has(from, block) && isInSight(access.eyes(grid, from, 0), block, from));
+			PathFinder.Result way = access.way(grid, place, block, from -> !inVain.has(from, block) && isInSight(access.eyes(grid, from, 0), block, from) && may.test(from, block));
 			if (way.found()) return way.steps();
 			if (left.isEmpty() && pillar.blocks().isEmpty()) away.add(block);
 		}

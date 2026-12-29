@@ -10,6 +10,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -43,6 +44,28 @@ public final class Hold {
 			}
 		}
 		return begins;
+	}
+
+	/**
+	 * Those of these places whose blocks never get another one to be placed against, whichever comes first, because each of them waits for the next one, such as a ring of hoppers.
+	 *
+	 * @param places those that need a block
+	 * @param held   whether there is something already to place the block against
+	 * @param holds  whether the block of the first place can be placed against that of the second one, which is beside it
+	 */
+	public static Set<Pos> neverHeld(Collection<Pos> places, Predicate<Pos> held, BiPredicate<Pos, Pos> holds) {
+		Deque<Pos> come = new ArrayDeque<>(places.stream().filter(held).toList());
+		Set<Pos> never = new HashSet<>(places);
+		come.forEach(never::remove);
+		while (!come.isEmpty()) {
+			Pos holder = come.remove();
+			for (Pos next : around(holder)) {
+				if (!never.contains(next) || !holds.test(next, holder)) continue;
+				never.remove(next);
+				come.add(next);
+			}
+		}
+		return never;
 	}
 
 	/**

@@ -6,8 +6,10 @@ import wayfarer.core.nav.Pos;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -47,6 +49,24 @@ class HoldTest {
 	void whatIsPartedFromThemFloats() {
 		Pos apart = PLACE.up(3);
 		assertEquals(Set.of(PLACE, PLACE.up(1)), Hold.begins(List.of(PLACE, PLACE.up(1), apart, apart.up(1)), PLACE.down(1)::equals).keySet());
+	}
+
+	/** Each hands on to the next one in the list, and can be placed against that one alone. */
+	@Test
+	void whatIsPlacedInARingAgainstTheNextOneIsNeverHeld() {
+		List<Pos> ring = List.of(new Pos(0, 5, 0), new Pos(1, 5, 0), new Pos(1, 5, 1), new Pos(0, 5, 1));
+		Pos intoIt = new Pos(-1, 5, 0);
+		List<Pos> all = Stream.concat(ring.stream(), Stream.of(intoIt)).toList();
+		BiPredicate<Pos, Pos> holds = (place, beside) -> beside.equals(place.equals(intoIt) ? ring.getFirst() : ring.get((ring.indexOf(place) + 1) % ring.size()));
+		assertEquals(Set.copyOf(all), Hold.neverHeld(all, _ -> false, holds));
+		assertEquals(Set.of(), Hold.neverHeld(all, ring.get(2)::equals, holds));
+	}
+
+	@Test
+	void whatWaitsForARowThatIsHeldAtItsEndIsHeldInTheEnd() {
+		List<Pos> row = List.of(new Pos(0, 5, 0), new Pos(1, 5, 0), new Pos(2, 5, 0));
+		assertEquals(Set.of(), Hold.neverHeld(row, row.getLast()::equals, (place, beside) -> beside.x() > place.x()));
+		assertEquals(Set.of(row.get(1), row.getLast()), Hold.neverHeld(row, row.getFirst()::equals, (place, beside) -> beside.x() > place.x()));
 	}
 
 	/** The lamp hangs from the middle of nine blocks that are still to come, and all of them wait for it. */

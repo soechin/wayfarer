@@ -501,14 +501,22 @@ final class Look {
 		return !isClosedIn(part(below, Map.of(), from)) || !isClosedIn(Region.around(ground, from, AROUND));
 	}
 
+	/** Whether a player at {@code from} still gets away once that block is gone, such as a helper block over which they have come, or does not get away now, either. */
+	boolean leavesWayWithout(Pos from, Pos block) {
+		return leavesWay(from, blocks.with(Map.of(block, Cell.OPEN)), from);
+	}
+
+	private boolean leavesWay(Pos from, Grid after, Pos then) {
+		Region now = Region.around(blocks, from, AROUND);
+		return WaysOut.isClosedIn(now, 0, plot::isWithin) || !WaysOut.isClosedIn(Region.around(after, then, AROUND), now.ticks().size(), plot::isWithin);
+	}
+
 	/**
 	 * Whether a player who comes down to {@code last}, because the blocks under their feet go one after the other, gets away from there, or does not get
 	 * away from where they are now, either.
 	 */
 	boolean leavesWayDown(Pos last) {
-		Grid after = blocks.with((x, y, z) -> x == last.x() && z == last.z() && y >= last.y() && y <= place.y() ? Cell.OPEN : blocks.cell(x, y, z));
-		Region now = Region.around(blocks, place, AROUND);
-		return WaysOut.isClosedIn(now, 0, plot::isWithin) || !WaysOut.isClosedIn(Region.around(after, last, AROUND), now.ticks().size(), plot::isWithin);
+		return leavesWay(place, blocks.with((x, y, z) -> x == last.x() && z == last.z() && y >= last.y() && y <= place.y() ? Cell.OPEN : blocks.cell(x, y, z)), last);
 	}
 
 	/**

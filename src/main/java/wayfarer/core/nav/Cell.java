@@ -119,6 +119,11 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 		return (kind == Kind.FLOOR || kind == Kind.STAIRS || kind == Kind.FARMLAND) && 1 - top <= Body.STEP_HEIGHT;
 	}
 
+	/** Whether it closes a way no less than a full block: nobody gets through it, nor onto it any lower. */
+	public boolean closesAsFull() {
+		return equals(SOLID) || kind == Kind.AVOID;
+	}
+
 	/** Whether a player who is in it swims. */
 	public boolean isWater() {
 		return kind == Kind.WATER || kind == Kind.WATERFALL;

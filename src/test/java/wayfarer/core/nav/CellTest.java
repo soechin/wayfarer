@@ -49,6 +49,17 @@ class CellTest {
 	}
 
 	@Test
+	void whatNobodyGetsThroughOrOntoAnyLowerClosesAsFull() {
+		assertTrue(Cell.SOLID.closesAsFull());
+		assertTrue(Cell.of("hopper", false, false, 0).closesAsFull());
+		assertFalse(Cell.of("stone_slab", false, false, 0.5).closesAsFull());
+		assertFalse(Cell.stairs(1, 0).closesAsFull());
+		assertFalse(Cell.OPEN.closesAsFull());
+		assertFalse(Cell.WATER.closesAsFull());
+		assertFalse(Cell.doorway(1, 0).closesAsFull());
+	}
+
+	@Test
 	void aWaterfallIsWaterToo() {
 		assertTrue(Cell.WATER.isWater());
 		assertTrue(Cell.WATERFALL.isWater());
