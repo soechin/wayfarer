@@ -16,6 +16,8 @@ python3 designer/designer.py world sakuragi-academy
 
 [小生產線](projects/smelting-line/README.zh-TW.md)是給生存模式玩家用的小工廠，主題名稱是 `smelting-line`。倒進去的東西會自己分類、燒製，按下按鈕就做石磚。
 
+[漏斗工廠](projects/hopper-works/README.zh-TW.md)把好幾條生產線串在一起，主題名稱是 `hopper-works`。它自己種竹子，做成燃料、竹板和箱子，再把玩家帶來的粗鐵燒成鐵錠，組成漏斗。兩座工廠共用的機器在 `components/machines.py`。
+
 `generate`、`validate`、`draw` 和 `world` 都可以指定主題或使用 `--all`。先執行 `./gradlew build`，再於 `validate` 加上 `--wayfarer`，就能核對遊戲方塊與物品，並由 Java 解析器驗證兩組原點。
 
 | `designer/` 下的目錄 | 用途 |
@@ -35,7 +37,7 @@ python3 designer/designer.py world sakuragi-academy
 
 主題蓋在 Y=63 的平坦草地上，入口在 X=0、Z=0。玩家從入口前方 16 格開始，創造模式、可用指令、難度為和平。設了 `survival=True` 的主題則是生存模式、普通難度。`manual` 列出的水已經放好，容器裡有主題指定的東西，牌子上也有字。牌子上了蠟，點到時不會打開編輯畫面。地獄和終界是一般的樣子。
 
-樓梯、柵欄、圍牆、玻璃片、欄杆和紅石粉的形狀留給遊戲決定，遊戲第一次載入區塊時會補好。紅石在下一刻開始運作，漏斗會等它一秒。所以不透過遊戲、直接讀檔案的檢視工具會看到它們沒有連在一起。`./gradlew gameTests -Ptests=FinishedDesign` 會用 `python3` 執行 Designer，再打開學園的存檔，把每一格和每塊牌子上的字與施工檔比對。`-Ptests=SmeltingLine` 會讓小生產線的機器運作，再清點做出來的東西。
+樓梯、柵欄、圍牆、玻璃片、欄杆和紅石粉的形狀留給遊戲決定，遊戲第一次載入區塊時會補好。紅石在下一刻開始運作，漏斗會等它一秒。所以不透過遊戲、直接讀檔案的檢視工具會看到它們沒有連在一起。`./gradlew gameTests -Ptests=FinishedDesign` 會用 `python3` 執行 Designer，再打開學園的存檔，把每一格和每塊牌子上的字與施工檔比對。`-Ptests=SmeltingLine` 會讓小生產線的機器運作，再清點做出來的東西；`-Ptests=HopperWorks` 對漏斗工廠做同樣的事。
 
 ## 施工
 

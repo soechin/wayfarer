@@ -40,7 +40,7 @@ GROUNDS = {
 SIGN_LINES = 4
 SIGN_WIDTH = 90
 # How many slots a container has, from the classes of the block entities in the game.
-SLOTS = {"barrel": 27, "chest": 27, "crafter": 9, "dispenser": 9, "furnace": 3, "hopper": 5}
+SLOTS = {"barrel": 27, "blast_furnace": 3, "chest": 27, "crafter": 9, "dispenser": 9, "furnace": 3, "hopper": 5}
 STACK_LIMIT = 64
 # DiodeBlock, RedStoneWireBlock and RedstoneTorchBlock ask for a floor.
 ON_FLOOR = {"comparator", "redstone_torch", "redstone_wire", "repeater"}
@@ -195,7 +195,7 @@ class Survey:
         for (x, y, z), b in w.items():
             if "_door[" in b and (x, y - 1, z) in w and "_door[" not in w[x, y - 1, z]:
                 check(y >= 1 and not w[x, y - 1, z].endswith(("_slab", "_fence", "_wall")), "door sill", x, y, z)
-            if b.startswith(("barrel[", "smoker[", "furnace[")):
+            if b.startswith(("barrel[", "blast_furnace[", "smoker[", "furnace[")):
                 dx, dz = DIR[side(b)]
                 check((x + dx, y, z + dz) not in w, "blocked container", x, y, z, b)
             if y and not any((x + i, y, z + k) in w for i, k in DIR.values()):
