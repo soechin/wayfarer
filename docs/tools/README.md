@@ -37,6 +37,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [fish](fish.md) | Fishes with a rod that the player carries, from the shore where they stand, for as many catches as wanted; answers what was caught when the server has confirmed it, or what stopped it |
 | [barter](barter.md) | Gives gold ingots to a piglin within reach, one after the other; answers what it threw for them and where that lies, or what stopped it |
 | [attack](attack.md) | Fights mobs of a kind, such as for defense, food or a drop; picks up what they drop; answers when one is dead and nothing else is after the player, or why not, also when the fight would likely kill the player |
+| [shoot](shoot.md) | Shoots with the bow at an end crystal or a block, such as a target or a button; answers when an arrow has hit it, or why none does |
 | [enter_portal](enter_portal.md) | Walks into an open nether or end portal; answers on the other side, or why the player did not get there |
 | [eat](eat.md) | Eats or drinks one thing that the player carries: food, milk or a potion; answers when the server has confirmed it, or why it cannot be eaten |
 | [sleep](sleep.md) | Sleeps in a bed until the morning and makes it the spawn, or by day only the latter; answers when the player is awake, or why they cannot sleep |
@@ -87,6 +88,7 @@ ERR CODE | reason | hint=next step
 | `ATTACKED` | A mob attacked the player during an action, so that they [fight back by themselves](#fighting-back), or did so since the AI looked last | call get_status until it no longer says fighting=true, then call get_surroundings and go on |
 | `IN_LAVA` | The player got into lava during an action, so that they [get out by themselves](#out-of-lava), or was in lava since the AI looked last | call get_status until it says that you are out, then call get_surroundings and go on |
 | `NOT_KILLED` | attack stopped before a mob was dead | call get_surroundings to see what is around you |
+| `NOT_HIT` | shoot stopped before an arrow had hit | call shoot again; when that fails too, shoot from another place |
 | `NOT_EATEN` | eat stopped before the server confirmed that something was eaten or drunk | call eat again |
 | `NOT_SLEPT` | sleep stopped before the player had slept through the night, or before the server answered | call sleep again; when that fails too, go on without sleeping |
 | `NOT_CAUGHT` | fish stopped before it had caught as many as wanted. The reason says what was caught so far | call fish again; when that fails too, fish from another place on the shore |

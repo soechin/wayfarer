@@ -113,6 +113,8 @@ The player fights by hand wherever they can. They take a bow only for a mob that
 
 Measured in the game, with mobs that flew as they liked, on open ground and without a delay of the network. 6 of each kind were shot, and all were killed. Of the arrows hit: 12 of 12 at ghasts, 18 of 18 at blazes, 11 of 13 at vexes, and 16 of 27 at phantoms.
 
+For what is no mob, there is [shoot](shoot.md).
+
 ### The weapon
 
 It takes what kills the mob the soonest, from the whole inventory, as [break_block](break_block.md) does with tools. While a [screen with items](README.md#while-a-screen-is-open) is open, it takes only what is in the hotbar.

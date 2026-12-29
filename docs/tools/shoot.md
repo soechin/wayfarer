@@ -1,0 +1,123 @@
+# shoot
+
+Shoots with the bow at an end crystal or at a block that the player sees from where they stand, and answers when an arrow has hit it. For mobs there is [attack](attack.md), which takes the [bow](attack.md#the-bow) by itself where there is no way to them.
+
+## Arguments
+
+| Name | Meaning |
+|---|---|
+| `entity` | `end_crystal`: the nearest one that an arrow gets to. `minecraft:` in front may be left out |
+| `x`, `y`, `z` | Whole numbers: the block to hit, in place of `entity` |
+
+## Reply
+
+```
+OK hit=end_crystal pos=12,103,40 left=9 shots=1 arrows=31
+OK hit=oak_button pos=3,65,8 now=oak_button[face=wall,facing=north,powered=true] shots=1 arrows=30
+```
+
+| Key | Meaning |
+|---|---|
+| `hit` | What was hit, by its id |
+| `pos` | Where it is, or was |
+| `now` | For a block: what is there now, with its states, such as the signal of a target. `air` when the arrow broke it |
+| `left` | For an end crystal: how many others the player still knows of on their pillars |
+| `shots` | How many arrows it took |
+| `arrows` | How many arrows the player still has, of all kinds |
+
+## How it shoots
+
+- The player stands still and takes the bow from the inventory. While a [screen with items](README.md#while-a-screen-is-open) is open, it has to be in the hotbar.
+- They draw it fully, which takes a second, and look so that the arrow flies in the lower one of the two curves that get there. Then they wait for what comes of it.
+- Arrows stray, as in vanilla. When one misses, they shoot again, with at most 5 arrows. At something one block wide, most hit up to about 30 blocks away.
+- They look anew in every tick what the arrow would meet, and shoot only when nothing is in the way. When something stays there for 3 seconds, the error says what.
+- When the call ends early, as when the user pauses the AI, they put the bow down. In vanilla, to let go of it would shoot.
+- Any kind of arrow is used, in the order in which vanilla takes them.
+- The arrows stay where they are.
+
+### End crystals
+
+An end crystal explodes when an arrow hits it, as strongly as a charged creeper, and hurts everything up to 12 blocks away. So the player shoots only at one that:
+
+- is more than 12 blocks away from them;
+- has no other player and nothing that [attack spares](attack.md#what-it-does-not-hit) within 12 blocks, except for the ender dragon;
+- stands on its pillar as the game has made it. One that a player has put somewhere looks different, and is left alone.
+
+Some have a cage of iron bars around them, through which no arrow gets. The hint then says how to open it.
+
+### Blocks
+
+- A target gives a signal, and `now` tells how strong it is. It goes out again after a second.
+- A wooden button stays pressed as long as the arrow sticks in it, which is a minute in vanilla. The arrow flies through it into the block behind, and counts as a hit when it sticks in the place of the button.
+- A chorus flower breaks and drops.
+- For any other block, the arrow just sticks in it.
+
+## What it does not do
+
+- **Mobs**: it refuses them and names [attack](attack.md), so that the bow is used only where there is no way to them.
+- **Decorated pots and TNT** are not shot, because an arrow breaks the one and can light the other. The same goes for those behind the block that was named, and there for a chorus flower, too.
+- **Hit somebody on the way**: a player, an animal or a mob that is not after the player ends it with `CANNOT_REACH`.
+- **Crossbows, tridents, snowballs** and other things to throw are not supported.
+
+## Limits
+
+- **It does not walk.** Use [goto](goto.md) first.
+- **At most 64 blocks far.**
+- **Only the lower curve** is tried, so that a wall is not shot over from close by.
+- **A block that looks the same after the hit** counts as hit when a new arrow sticks in it. When somebody else shoots at it at the same time, that counts, too.
+- **What a button or target sets off** is not checked before, such as a trap.
+- **Paused right after a shot**: the arrow still flies, and may hit.
+
+## Errors
+
+- `INVALID_ARGUMENT`
+  - Neither an entity nor a block is named, or both are, or the position is not complete.
+  - `entity` is anything but `end_crystal`.
+  - There is no block at that position.
+- `NOT_IN_WORLD`: the player is outside a world, or left the world meanwhile.
+- `NO_ITEM`: the player has no bow or no arrow. A bow that is enchanted and about to break counts as none.
+- `CANNOT_REACH`
+  - There is no end crystal within 64 blocks.
+  - It is too far away.
+  - It is gone before the first arrow has been shot.
+  - Something is in the way of the arrow. The error says what and where.
+- `NOT_ALLOWED`
+  - The end crystal is too near, was put there by a player, or would hurt somebody.
+  - The block is a decorated pot or TNT.
+  - The player is in spectator mode.
+- `NOT_HIT`
+  - None of 5 arrows has hit.
+  - The player used another item for 3 seconds.
+  - The player respawned or changed dimension.
+  - The AI cancelled the call. It does not see this reply.
+- `DEAD`: the player is dead, or died meanwhile.
+- `BUSY`: another action is already running.
+- `ATTACKED`: a mob [attacked](README.md#fighting-back).
+- `IN_LAVA`: the player [got into lava](README.md#out-of-lava).
+- `PAUSED`: the player paused the AI, before or meanwhile.
+- `TIMEOUT`: it did not end in the time it can take, for example because a singleplayer game stayed paused. It is cancelled.
+
+## Tests
+
+### ShootGameTest
+
+On a platform at y=250, with real arrows. Every reply is as expected.
+
+Hit:
+
+- A target 8 blocks away, with one arrow. The bow is not in hand at first.
+- A stone 42 blocks away and 12 blocks up, with at most 5 arrows.
+- A button, which is pressed then.
+- A chorus flower, which breaks.
+- The nearer one of two end crystals on their pillars, 26 blocks away. The explosion does not hurt the player.
+
+Not shot, with all arrows still there:
+
+- `CANNOT_REACH`: a target behind glass and one behind a villager, an end crystal in a cage of iron bars, and an end crystal where there is none.
+- `NOT_ALLOWED`: an end crystal 8 blocks away, one that a player has placed, and one with a villager beside it.
+- Pressing B while the bow is drawn. No arrow flies, and the bow is down on the server, too.
+
+### Not checked in the game
+
+- The pillars in the End itself. The end crystals of the test are the same, but stand in the air. Tried out once in the End, from two places near its middle: 7 end crystals about 30 to 60 blocks away exploded with one arrow each, and one in a cage was refused with the iron bars as the reason.
+- The other errors, which the unit tests check.

@@ -26,9 +26,9 @@ The stages of a world that begins from nothing, and the first thing in each that
 | Diamonds | A way down, diamonds, obsidian | ✅ | |
 | Enchanting | A table with bookshelves, an anvil | ✅ | |
 | Nether | A portal, the way there and back | ✅ | |
-| Eyes of ender | Blaze rods and ender pearls | 🟡 | Blazes that stay in the air: the player has [no ranged weapon](#fighting-and-staying-alive) |
+| Eyes of ender | Blaze rods and ender pearls | ✅ | |
 | Stronghold | The way there, the end portal | ✅ | |
-| Dragon | End crystals, the ender dragon | ⬜ | No tool can hit either of them, and only the death of the dragon opens the way back |
+| Dragon | End crystals, the ender dragon | 🟡 | No tool can hit the dragon, and only its death opens the way back. The end crystals can be shot |
 | After the dragon | The outer islands, end cities, elytra | ⬜ | End gateways, and flying |
 
 ## Moving
@@ -126,7 +126,8 @@ The stages of a world that begins from nothing, and the first thing in each that
 | What a player does | | With | Note |
 |---|---|---|---|
 | Fight with a sword or an axe and a shield | ✅ | [attack](tools/attack.md), and [by themselves](tools/README.md#fighting-back) when a mob attacks | |
-| Shoot with a bow or crossbow, throw a trident | ⬜ | | |
+| Shoot with a bow | ✅ | [attack](tools/attack.md#the-bow), [shoot](tools/shoot.md) | At mobs only where there is no way to them |
+| Shoot with a crossbow, throw a trident | ⬜ | | |
 | Throw splash potions, snowballs and eggs | ⬜ | | |
 | Get away from a fight that is lost | ✅ | [attack](tools/attack.md#when-the-fight-would-kill-the-player) | |
 | Hit fireballs back | ✅ | [By themselves](tools/README.md#fireballs) | |
@@ -137,7 +138,8 @@ The stages of a world that begins from nothing, and the first thing in each that
 | Eat what harms | 🚫 | [eat](tools/eat.md) | |
 | Sleep, and come back to life at the bed | ✅ | [sleep](tools/sleep.md), [respawn](tools/respawn.md) | |
 | Fight the wither, a warden, an elder guardian or a raid | 🟡 | [attack](tools/attack.md) | Only what holds for every mob: it hits what comes into reach, and refuses a fight that would likely kill the player |
-| Fight the ender dragon and shoot end crystals | ⬜ | | |
+| Shoot end crystals | ✅ | [shoot](tools/shoot.md) | |
+| Fight the ender dragon | ⬜ | | |
 | Attack players, villagers, golems and tame animals | 🚫 | [attack](tools/attack.md#what-it-does-not-hit) | |
 
 ## Redstone

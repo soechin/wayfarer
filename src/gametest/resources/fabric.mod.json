@@ -76,6 +76,7 @@
 			"wayfarer.gametest.FallingGameTest",
 			"wayfarer.gametest.FarmingGameTest",
 			"wayfarer.gametest.ThrowEyeGameTest",
+			"wayfarer.gametest.ShootGameTest",
 			"wayfarer.gametest.AttackGameTest",
 			"wayfarer.gametest.DefenseGameTest",
 			"wayfarer.gametest.FightMovesGameTest",

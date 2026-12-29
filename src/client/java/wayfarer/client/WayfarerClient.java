@@ -43,6 +43,7 @@ import wayfarer.client.tools.NotesTools;
 import wayfarer.client.tools.PlaceBlockTool;
 import wayfarer.client.tools.ReadTextTool;
 import wayfarer.client.tools.RespawnTool;
+import wayfarer.client.tools.ShootTool;
 import wayfarer.client.tools.SleepTool;
 import wayfarer.client.tools.SmeltTool;
 import wayfarer.client.tools.SmithTool;
@@ -173,6 +174,7 @@ public class WayfarerClient implements ClientModInitializer {
 		FishTool.register(registry, player);
 		BarterTool.register(registry, player);
 		AttackTool.register(registry, player);
+		ShootTool.register(registry, player);
 		EnterPortalTool.register(registry, player);
 		EatTool.register(registry, player);
 		SleepTool.register(registry, player);

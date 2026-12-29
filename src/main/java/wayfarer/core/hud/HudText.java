@@ -56,6 +56,8 @@ public enum HudText {
 	PUTTING_ON,
 	READING_BOOK,
 	RESPAWNING,
+	/** With the thing, such as a block. */
+	SHOOTING,
 	SLEEPING,
 	/** With the block. */
 	SWITCHING,
