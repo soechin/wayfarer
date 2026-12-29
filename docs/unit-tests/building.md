@@ -263,6 +263,7 @@ Whether what a helper block drops when it is taken away comes over a hopper.
 | `whatDoesNotFillThePlaceOverTheHopperKeepsItOutOnlyWhereItGetsNoFartherByThen` | On mud over a hopper it lies low enough to be taken, but only gets there from the side when it has not fallen below the top of the mud by then |
 | `whatLiesOnSomethingFallsNoFarther` | A floor or a floor of slabs keeps it out of a hopper far below |
 | `aWallAllAroundKeepsItOut` | It does not get through full blocks |
+| `itGetsUnderAWallThatHangsBesideIt` | It comes into a hopper behind a wall that ends in the air, and not when a floor lies over the hopper |
 | `theDeeperItFallsTheFartherItGets` | How many blocks to a side it gets for how deep it falls |
 
 ## WaysDownTest

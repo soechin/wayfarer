@@ -263,6 +263,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `whatDoesNotFillThePlaceOverTheHopperKeepsItOutOnlyWhereItGetsNoFartherByThen` | 漏斗上面是泥巴時，躺在泥巴上的還是會被吸走；但從旁邊過來時，要還沒掉到低於泥巴的頂面才到得了 |
 | `whatLiesOnSomethingFallsNoFarther` | 有地板或半磚地板擋著，就掉不進很下面的漏斗 |
 | `aWallAllAroundKeepsItOut` | 穿不過整塊方塊 |
+| `itGetsUnderAWallThatHangsBesideIt` | 旁邊的牆底下是空的時，會掉進牆後面的漏斗；漏斗上面隔著地板就不會 |
 | `theDeeperItFallsTheFartherItGets` | 掉多深時能往旁邊飛幾格 |
 
 ## WaysDownTest

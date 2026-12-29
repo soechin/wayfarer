@@ -6,6 +6,7 @@ import wayfarer.core.nav.Pos;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -74,6 +75,14 @@ class SpillTest {
 	@Test
 	void aWallAllAroundKeepsItOut() {
 		assertFalse(reaches(new Pos(1, 5, 0), full(BLOCK.beside().stream())));
+	}
+
+	@Test
+	void itGetsUnderAWallThatHangsBesideIt() {
+		Set<Pos> wall = Set.of(new Pos(1, 10, 0), new Pos(1, 9, 0), new Pos(1, 8, 0), new Pos(2, 9, 0));
+		Pos over = new Pos(2, 5, 0);
+		assertTrue(Spill.reaches(BLOCK, place -> wall.contains(place) ? 1 : 0, over::equals), "around it and below it");
+		assertFalse(Spill.reaches(BLOCK, place -> wall.contains(place) || place.y() == 6 ? 1 : 0, over::equals), "onto a floor");
 	}
 
 	@Test
