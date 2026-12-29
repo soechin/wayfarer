@@ -20,6 +20,8 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import static wayfarer.gametest.BlockScene.FEET;
@@ -86,6 +88,7 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 			comesDownWithTearDown(ctx, server, mcp);
 			staysUpWhenTheTimeIsUp(ctx, server, mcp);
 			getsDownOverAHighPillarInCreativeMode(ctx, server, mcp);
+			takesAHighPillarAwayFromItsTop(ctx, server, mcp);
 			goesOnUpAHighPillar(ctx, server, mcp);
 			takesAwayTheRestOfAHighPillarLater(ctx, server, mcp);
 			namesHelperBlocksWhenTheGameIsPaused(ctx, server, mcp);
@@ -394,6 +397,38 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 		checkStart("OK built=", mcp.call(ctx, "build", new JsonObject()), "down from a high rock");
 		checkThere(server, "down from a high rock", "stone at=-4..4,251..259,-4..4", layer);
 		gameMode(ctx, server, GameType.SURVIVAL);
+	}
+
+	/**
+	 * Meanwhile there are steps up to the rock, so that they get down without the pillar. From the floor the top of it is out of reach, and whoever took away its
+	 * lower blocks first would leave the others up in the air.
+	 */
+	private static void takesAHighPillarAwayFromItsTop(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -7);
+		digAtOnce(ctx, server);
+		BuildScene.fill(ctx, server, new BlockPos(-4, FEET, -4), new BlockPos(4, 259, 4), "stone");
+		String layer = "oak_planks at=-4..4,260,-4..4";
+		carry(ctx, server, 0, List.of("oak_planks 64", "oak_planks 17", "dirt 16"));
+		var building = mcp.send("build", blocks(layer));
+		ctx.waitFor(mc -> mc.player.onGround() && mc.player.getY() > 259 && !mc.level.getBlockState(mc.player.blockPosition().below()).is(Blocks.DIRT), 1200);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		String paused = mcp.await(ctx, "build", building);
+		Matcher pillar = Pattern.compile("dirt n=9 at=(-?\\d+),251\\.\\.259,(-?\\d+)").matcher(paused);
+		if (!pillar.find()) throw new AssertionError("pausing on a rock with steps: a pillar of 9 blocks should be there: " + paused);
+		BlockPos foot = new BlockPos(Integer.parseInt(pillar.group(1)), FEET, Integer.parseInt(pillar.group(2)));
+		String steps = String.join("\n", IntStream.rangeClosed(5, 12).mapToObj(x -> "stone at=" + -x + ",251.." + (263 - x) + ",0").toList());
+		for (int x = 5; x <= 12; x++) BuildScene.fill(ctx, server, new BlockPos(-x, FEET, 0), new BlockPos(-x, 263 - x, 0), "stone");
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.waitTick();
+		var goingOn = mcp.send("build", new JsonObject());
+		while (!goingOn.isDone()) {
+			ctx.waitTick();
+			String column = server.computeOnServer(s -> IntStream.range(0, 9).mapToObj(up -> s.overworld().getBlockState(foot.above(up)).is(Blocks.DIRT) ? "x" : "-").collect(Collectors.joining()));
+			if (column.contains("-x")) throw new AssertionError("down from a rock with steps: a part of the pillar is up in the air: " + column);
+		}
+		checkStart("OK built=", mcp.await(ctx, "build", goingOn), "down from a rock with steps");
+		checkThere(server, "down from a rock with steps", "stone at=-4..4,251..259,-4..4", steps, layer);
+		digAsUsual(ctx, server);
 	}
 
 	/** They are stopped on the way up a pillar. Whoever took it away first would put up the same one again. */

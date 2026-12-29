@@ -56,6 +56,25 @@ class WaysDownTest {
 	}
 
 	@Test
+	void whatIsTooHighToBeTakenAwayFromItsFootGoesFromItsTopAllTheSame() {
+		for (int roof : List.of(7, 8)) {
+			List<Pos> pillar = pillar(2, 1, roof);
+			TestGrid grid = TestGrid.flat(-10, 8, 0);
+			for (int x = -1; x <= 1; x++) grid.set(x, roof, 0, Cell.SOLID);
+			for (int up = 1; up < roof; up++) grid.set(-1 - roof + up, up, 0, Cell.SOLID);
+			pillar.forEach(block -> grid.set(block.x(), block.y(), block.z(), Cell.SOLID));
+			assertEquals(roof == 7 ? List.of() : List.of(pillar), WaysDown.pillars(grid, pillar, new Pos(-1, roof + 1, 0)));
+		}
+	}
+
+	@Test
+	void whatIsLeftOfAPillarInTheAirIsNoWayDown() {
+		List<Pos> rest = pillar(2, 4, ROOF);
+		assertEquals(List.of(), WaysDown.pillars(roof(rest), rest, new Pos(-1, ROOF + 1, 0)));
+		assertEquals(List.of(), WaysDown.pillars(roof(rest), rest, new Pos(2, ROOF + 1, 0)), "on top of it");
+	}
+
+	@Test
 	void aPillarThatNobodyGetsToIsNoWayDown() {
 		List<Pos> far = pillar(6, 1, ROOF);
 		assertEquals(List.of(), WaysDown.pillars(roof(far), far, new Pos(-1, ROOF + 1, 0)));
