@@ -47,6 +47,14 @@ class AlikeTest {
 	}
 
 	@Test
+	void bambooIsThereFromWhenItIsPlanted() {
+		for (String wanted : List.of("bamboo", "bamboo_sapling")) {
+			for (String there : List.of("bamboo", "bamboo_sapling")) assertTrue(isThere(wanted, Alike.placedAs(there), "bamboo", Map.of()), wanted + " as " + there);
+		}
+		assertFalse(isThere("bamboo", Alike.placedAs("bamboo_block"), "bamboo_block", Map.of()));
+	}
+
+	@Test
 	void whatIsAskedForOfHowItStandsHasToBeSo() {
 		assertTrue(isThere("oak_stairs[facing=east]", "oak_stairs", "oak_stairs", Map.of("facing", "east", "half", "top")));
 		assertFalse(isThere("oak_stairs[facing=west]", "oak_stairs", "oak_stairs", Map.of("facing", "east", "half", "top")));

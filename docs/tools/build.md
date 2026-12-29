@@ -114,7 +114,7 @@ missing
 
 ## What counts as done
 
-A block that is there already as the design wants it, with all that the brackets say. `dirt` and `grass_block` count as the same, because grass grows over dirt, and so do `kelp` and `kelp_plant`, into which it turns when more of it is placed on top; vines of the Nether and of caves likewise. So the same call again goes on where the last one has stopped.
+A block that is there already as the design wants it, with all that the brackets say. `dirt` and `grass_block` count as the same, because grass grows over dirt, and so do `kelp` and `kelp_plant`, into which it turns when more of it is placed on top; vines of the Nether and of caves likewise. `bamboo` counts from when it is planted, although it is a `bamboo_sapling` until it grows by itself. So the same call again goes on where the last one has stopped.
 
 What the blocks beside it decide does not count, even if the brackets have it: the corners of stairs, rails and walls (`shape`), to which sides fences, panes and walls reach, and whether two chests side by side are one large one (`type`). For a rail, `shape=east_west` or `north_south` says along which way it is placed, and what the rails beside it make of that later is fine.
 
@@ -399,6 +399,7 @@ On the same floor.
 - A door and a bed whose second place is taken, a ladder that could only stand in another way, and a torch in the air: each is left with its reason.
 - A furnace whose front would face a wall, and three candles in one place: the errors with the next step.
 - Vines of the Nether, 3 high: finished, and the same call again has nothing to do.
+- Three bamboo plants, one of them two high and one written as `bamboo_sapling`: finished, and those that have not grown are saplings. The same call again has nothing to do.
 - Rails that lie from east to west and from north to south, with the player on the same side each time.
 - A house whose door is closed, with a torch on the outside of the door: the error says that a door stays closed and names a place inside, and `goto` to that place says which door it is and why. Without the torch, the furniture is placed from outside in one call, and the door is closed again.
 - Pressing B when the first piece of furniture of a house is there: the next call finishes it.

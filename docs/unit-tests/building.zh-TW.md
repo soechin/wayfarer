@@ -42,6 +42,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `whatIsAskedForOfHowItStandsHasToBeSo` | 朝另一邊的階梯不算 |
 | `theOtherHalfOfADoorIsNotTheDoor` | 門的上半和床頭都不算是那個方塊 |
 | `aPlantThatHasGrownOnIsTheOneThatWasPlaced` | 藤蔓和海帶下面幾節，算是當初放的那一種 |
+| `bambooIsThereFromWhenItIsPlanted` | 竹筍可以當竹子，反過來也行；竹塊不行 |
 
 ## NeedTest
 

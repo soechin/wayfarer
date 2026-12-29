@@ -74,6 +74,7 @@ public class BuildFurnishedGameTest implements FabricClientGameTest {
 			saysWhatCannotStandThere(ctx, server, mcp);
 			saysWhatNoClickMakesOfIt(ctx, server, mcp);
 			growsVines(ctx, server, mcp);
+			plantsBamboo(ctx, server, mcp);
 			laysRails(ctx, server, mcp);
 			furnishesBehindADoor(ctx, server, mcp);
 			goesOnWithTheFurniture(ctx, server, mcp);
@@ -183,6 +184,19 @@ public class BuildFurnishedGameTest implements FabricClientGameTest {
 		checkFinished(3, mcp.call(ctx, "build", blocks(vines)), "vines");
 		checkThere(server, "vines", "twisting_vines_plant at=0,251..252,0\ntwisting_vines at=0,253,0");
 		checkStart("OK built=0 already_there=3 ", mcp.call(ctx, "build", blocks(vines)), "vines that are there");
+	}
+
+	/** Planted, it is a sapling until it grows, and another one on top makes it grow at once. */
+	private static void plantsBamboo(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		server.runCommand("gamerule random_tick_speed 0");
+		build(ctx, server, 0, -3);
+		String soil = "dirt at=0..2,251,0";
+		carry(ctx, server, 0, List.of("bamboo 4", "dirt 8"));
+		String bamboo = soil + "\nbamboo at=0,252,0;2,252..253,0\nbamboo_sapling at=1,252,0";
+		checkFinished(7, mcp.call(ctx, "build", blocks(bamboo)), "bamboo");
+		checkThere(server, "bamboo", soil, "bamboo_sapling at=0..1,252,0\nbamboo at=2,252..253,0");
+		checkStart("OK built=0 already_there=7 ", mcp.call(ctx, "build", blocks(bamboo)), "bamboo that is there");
+		server.runCommand("gamerule random_tick_speed 3");
 	}
 
 	/** A single one lies along the way in which the player looks. */

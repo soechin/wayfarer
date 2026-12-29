@@ -13,18 +13,19 @@ public final class Alike {
 	private static final List<String> SOIL = List.of("dirt", "grass_block");
 
 	/**
-	 * Vanilla ({@code GrowingPlantBlock}): what a plant becomes as soon as more of it is placed at its end, and what that was before. Nothing places the former, and
-	 * to a player they are the same plant.
+	 * Vanilla: the other block that a plant is while it grows, and the one that is named like the item that plants it. To a player they are the same plant. A vine and
+	 * kelp become the former as soon as more is placed at their end ({@code GrowingPlantBlock}). Bamboo is a sapling when it is planted, and becomes the latter when it
+	 * grows by itself ({@code BambooStalkBlock.getStateForPlacement}, {@code BambooSaplingBlock.updateShape}).
 	 */
-	private static final Map<String, String> GROWN = Map.of("weeping_vines_plant", "weeping_vines", "twisting_vines_plant", "twisting_vines", "cave_vines_plant", "cave_vines",
-		"kelp_plant", "kelp");
+	private static final Map<String, String> PLANTS = Map.of("weeping_vines_plant", "weeping_vines", "twisting_vines_plant", "twisting_vines", "cave_vines_plant", "cave_vines",
+		"kelp_plant", "kelp", "bamboo_sapling", "bamboo");
 
 	private Alike() {
 	}
 
-	/** The id of the block as which one of that id was placed. */
+	/** The id under which one places a block of that id: for a plant, the same however far it has grown. */
 	public static String placedAs(String id) {
-		return GROWN.getOrDefault(id, id);
+		return PLANTS.getOrDefault(id, id);
 	}
 
 	/** The items that can be placed for {@code item}: first itself. */

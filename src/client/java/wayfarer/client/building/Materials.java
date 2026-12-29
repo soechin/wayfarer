@@ -4,6 +4,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.StandingAndWallBlockItem;
+import net.minecraft.world.level.block.BambooStalkBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.DiodeBlock;
@@ -44,8 +45,11 @@ final class Materials {
 	/** The same for fences, panes and walls, but not for what hangs on these sides. */
 	private static final Set<String> SIDES = Set.of("north", "east", "south", "west", "up", "down");
 
-	/** Vanilla: how far a vine or kelp still grows is a matter of chance when it is placed ({@code GrowingPlantHeadBlock.getStateForPlacement}). */
-	private static final String AGE_OF_VINE = "age";
+	/**
+	 * Vanilla: how far a vine or kelp still grows is a matter of chance when it is placed ({@code GrowingPlantHeadBlock.getStateForPlacement}), and how thick bamboo is and
+	 * which leaves it has comes as it grows ({@code BambooStalkBlock.growBamboo}).
+	 */
+	private static final Set<String> BY_GROWING = Set.of("age", "leaves", "stage");
 
 	private Materials() {
 	}
@@ -134,7 +138,7 @@ final class Materials {
 		Map<String, String> state = new LinkedHashMap<>(wanted.state());
 		boolean hangs = block instanceof VineBlock || block instanceof MultifaceBlock;
 		state.keySet().removeIf(name -> BY_NEIGHBORS.contains(name) || !hangs && SIDES.contains(name) || block instanceof ChestBlock && name.equals(HALF_OF_CHEST)
-			|| block instanceof GrowingPlantHeadBlock && name.equals(AGE_OF_VINE));
+			|| (block instanceof GrowingPlantHeadBlock || block instanceof BambooStalkBlock) && BY_GROWING.contains(name));
 		Map<String, String> usual = BlockSurroundings.properties(block.defaultBlockState());
 		USUAL.stream().filter(block.defaultBlockState()::hasProperty).forEach(property -> state.putIfAbsent(property.getName(), usual.get(property.getName())));
 		return new WantedBlock(wanted.id(), state);
