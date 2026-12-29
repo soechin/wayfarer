@@ -80,6 +80,18 @@ class ReflexNewsTest {
 	}
 
 	@Test
+	void theWayOutOfDragonsBreathIsToldAsAnAttack() {
+		String out = "attacked by=ender_dragon with=dragon_breath out=true";
+		news.begin(Reaction.leaveBreath());
+		assertEquals("ERR ATTACKED | you are getting out of the breath of the ender_dragon | hint=call get_status until it no longer says fighting=true, then call get_surroundings"
+			+ " and go on", news.refusal().text());
+		assertEquals(List.of("attacked by=ender_dragon with=dragon_breath escaping=true"), news.take());
+		news.over(out);
+		assertEquals("ERR ATTACKED | you have been in the breath of the ender_dragon | hint=call get_status to see how it went, then go on", news.refusal().text());
+		assertEquals(List.of(out), news.take());
+	}
+
+	@Test
 	void whatIsNotFoughtDoesNotKeepTheAiFromGoingOn() {
 		news.tell("attacked by=hoglin fought=false cost=33");
 		assertNull(news.refusal());

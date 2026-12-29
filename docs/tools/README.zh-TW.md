@@ -85,7 +85,7 @@ ERR CODE | 原因 | hint=下一步
 | `NOT_DROPPED` | 伺服器還沒確認東西丟掉了，drop 就停了 | 呼叫 get_status 看看身上有什麼；還在就再呼叫一次 drop |
 | `NOT_USED` | 伺服器還沒確認有東西改變，use 就停了 | 再呼叫一次 use；又失敗就換個位置 |
 | `NOT_SWITCHED` | 伺服器還沒確認方塊變成想要的狀態，switch_block 就停了 | 再呼叫一次 switch_block，並給 state，這樣已經切換好的會保持不變 |
-| `ATTACKED` | 動作進行中有生物攻擊玩家，玩家正在[自己還手](#自己還手)；或上次查看之後發生過這種事 | 一直呼叫 get_status，到沒有 fighting=true 為止，再呼叫 get_surroundings，然後繼續 |
+| `ATTACKED` | 動作進行中有生物攻擊玩家，玩家正在[自己還手](#自己還手)或[離開龍之吐息](#龍之吐息)；或上次查看之後發生過這種事 | 一直呼叫 get_status，到沒有 fighting=true 為止，再呼叫 get_surroundings，然後繼續 |
 | `IN_LAVA` | 動作進行中玩家碰到熔岩，正在[自己離開](#離開熔岩)；或上次查看之後發生過這種事 | 一直呼叫 get_status，到它說已經離開熔岩為止，再呼叫 get_surroundings，然後繼續 |
 | `NOT_KILLED` | 還沒殺死生物，attack 就停了 | 呼叫 get_surroundings 看看附近有什麼 |
 | `NOT_HIT` | 還沒有箭射中，shoot 就停了 | 再呼叫一次 shoot；又失敗就換個地方射 |
@@ -123,7 +123,7 @@ events
 | `world_goes_on` | 沒有值。世界又動了 |
 | `smelt_done`、`smelt_stopped` | 用 [smelt](smelt.zh-TW.md#事件) 開過的熔爐 |
 | `brew_done`、`brew_stopped` | 用 [brew](brew.zh-TW.md#事件) 開過的釀造台 |
-| `attacked` | [攻擊玩家](#自己還手)的生物 |
+| `attacked` | [攻擊玩家](#自己還手)的生物，或[龍之吐息](#龍之吐息) |
 | `in_lava` | 玩家[碰到熔岩](#離開熔岩) |
 | `died` | [玩家的死因和死亡地點](respawn.zh-TW.md#沒有用這個工具就重生)；`respawn` 說過的就不再說 |
 | `wearing_out` | `item`、剩餘次數 `uses`，以及 `worn=true`、`in_hand=true`，盾牌則是 `offhand=true`，跟 [get_status](get_status.zh-TW.md#物品) 相同 |
@@ -221,7 +221,7 @@ drops
 | `fighting` | 還在打時是 `true` |
 | `killed`、`n` | 殺死的種類；總共超過一隻時寫幾隻 |
 | `died` | 不是玩家殺死的種類，例如被太陽燒死、摔死，或被其他生物打死。5 秒內被玩家打過的算玩家殺死的，和原版一樣 |
-| `stopped` | 沒有正常打完的原因：有生物離開了是 `gone`；還有但搆不到是 `out_of_reach`，例如正在躲弓手；會打死玩家所以離開了是 `got_away`；苦力怕爆炸是 `blew_up`，還有 `paused`、玩家死亡的 `died`、傳送門把玩家帶走的 `other_dimension`、[碰到熔岩](#離開熔岩)的 `in_lava`，以及 [attack](attack.zh-TW.md#錯誤) 會停下來的原因，例如 `no_effect` |
+| `stopped` | 沒有正常打完的原因：有生物離開了是 `gone`；還有但搆不到是 `out_of_reach`，例如正在躲弓手；會打死玩家所以離開了是 `got_away`；苦力怕爆炸是 `blew_up`，還有 `paused`、玩家死亡的 `died`、傳送門把玩家帶走的 `other_dimension`、[碰到熔岩](#離開熔岩)的 `in_lava`、碰到[龍之吐息](#龍之吐息)的 `in_breath`，以及 [attack](attack.zh-TW.md#錯誤) 會停下來的原因，例如 `no_effect` |
 | `with`、`health` | 和 attack 的回傳內容相同 |
 | `drops` | [生物掉的](attack.zh-TW.md#掉落物)、還在地上的物品種類；沒有，或玩家已經換了維度時省略。各有幾個，[get_surroundings](get_surroundings.zh-TW.md#掉落物) 會說 |
 | `pos`、`others` | 掉在哪些方塊，近的在前 |
@@ -235,7 +235,7 @@ drops
 什麼時候不會：
 
 - 火、摔落等等，因為沒有對象可以打。
-- [attack 不打的](attack.zh-TW.md#不打哪些)。原本的動作會繼續；事件會寫 `fought=false`，每隻只說一次。同時有別的生物來攻擊時，玩家會打那一隻。
+- [attack 不打的](attack.zh-TW.md#不打哪些)。原本的動作會繼續；事件會寫 `fought=false`，每隻只說一次。同時有別的生物來攻擊時，玩家會打那一隻。終界龍也一樣，AI 呼叫 [attack](attack.zh-TW.md#終界龍) 時才會打。
 - 剛才打不贏的生物，以及到不了的弓手，10 秒內不再還手，讓 AI 能用 `goto` 離開。
 - 一直沒有進入攻擊範圍的生物，例如待在水裡的溺屍，也是 10 秒，但只在牠搆不到、也沒打到玩家的時候。
 - 玩家在創造或旁觀模式時，因為原版的生物不會去追這樣的玩家。
@@ -377,6 +377,35 @@ AI 在想的時候，條件和[自己還手](#自己還手)相同。玩家自己
 
 沒穿盔甲、也沒有抗火藥水時，熔岩還是大約 3 秒就會讓玩家死亡，除非坑邊很快就能挖開。
 
+## 龍之吐息
+
+終界龍會留下吐息的雲：在牠停著的地方，以及火球打中的地方。在原版，不管穿什麼，每秒最多損失 6 點血，困難難度是 9 點，4 秒內就會死，AI 來不及回應。所以玩家在雲裡，或火球快要落在附近、會把雲留在玩家腳下時，玩家會自己走開：
+
+1. 在終界中央 26 格內時，走到離中央 17 到 19 格的地方，在那裡可以[等龍降落](attack.zh-TW.md#終界龍)。
+2. 離得更遠，或沒有路過去時，走到最近一個雲碰不到的地方，雲變大到 7 格時也碰不到。
+3. 也沒有這種地方時，走到最近一個現在碰不到的地方。
+
+對 AI 來說和[自己還手](#自己還手)一樣，錯誤同樣是 `ERR ATTACKED`，事件的名稱也相同。它比和其他生物的戰鬥優先，戰鬥會以 `stopped=in_breath` 結束；[熔岩](#離開熔岩)則比它優先。用 `attack` 打龍時，由 `attack` 自己避開吐息。
+
+```
+- attacked by=ender_dragon with=dragon_breath escaping=true
+- attacked by=ender_dragon with=dragon_breath out=true pos=3,61,17 health=20
+- attacked by=ender_dragon with=dragon_breath way_out=false hint="get out of the breath with make_path"
+```
+
+| 鍵 | 意思 |
+|---|---|
+| `escaping` | 還在離開的路上時是 `true` |
+| `out` | 已經離開時是 `true` |
+| `stopped` | 沒有離開的原因：走不到想去的地方是 `stuck`，還有 `paused`、`died`、`in_lava` 和 `other_dimension` |
+| `pos`、`health` | 當時的位置（`other_dimension` 時省略）和血量 |
+| `way_out` | 沒有能走的路時是 `false`，這時原本的動作會繼續。只說一次，每秒會再找一次路 |
+
+- 原版的雲在第一秒沒有作用，玩家就趁這時走開。
+- 滯留藥水的雲看起來不一樣，不算在內。
+- 條件和自己還手一樣：AI [還在](#ai-還在的時候)、沒有暫停，也沒有人在操作。玩家騎著東西、在飛，或在創造模式時不會做。
+- 由 [DragonGameTest](attack.zh-TW.md#dragongametest) 檢查。
+
 ## 創造模式的方塊
 
 在創造模式，會放方塊的工具都會自己拿需要的方塊，就像玩家從創造模式的物品欄拿一樣，所以 AI 背包空空的也能蓋東西。適用於 [place_block](place_block.zh-TW.md)、[build](build.zh-TW.md) 和 [build_design](build_design.zh-TW.md)（包括墊腳的方塊）、[make_path](make_path.zh-TW.md)、[level_ground](level_ground.zh-TW.md)，以及 [mine](mine.zh-TW.md) 和 [tear_down](tear_down.zh-TW.md) 用來墊腳或補地板的方塊。
@@ -401,11 +430,12 @@ AI 在想的時候，條件和[自己還手](#自己還手)相同。玩家自己
 | `AI：觀察四周` | AI 正在想下一步，這是它上一次呼叫做的事 |
 | `AI：正在反擊殭屍（按 B 停止）` | 玩家正在[自己還手](#自己還手) |
 | `AI：正在離開熔岩（按 B 停止）` | 玩家正在[離開熔岩](#離開熔岩) |
+| `AI：正在離開龍之吐息（按 B 停止）` | 玩家正在[離開龍之吐息](#龍之吐息) |
 | `AI：已暫停（按 B 恢復）` | 玩家[暫停](#暫停)了 AI |
 | `AI：未連線` | AI 無法連線：沒有設定放連線資訊的資料夾，或伺服器沒有啟動，原因寫在記錄檔 |
 | 不顯示 | AI [不在](#ai-還在的時候)，或還沒呼叫過工具 |
 
-失敗和警告只顯示最新的一則。AI 自己取消的呼叫不會顯示；暫停、戰鬥和離開熔岩有自己的文字，所以也不會。
+失敗和警告只顯示最新的一則。AI 自己取消的呼叫不會顯示；暫停、戰鬥、離開熔岩和離開龍之吐息有自己的文字，所以也不會。
 
 世界裡會出現這些標示，只有這位玩家看得到：
 

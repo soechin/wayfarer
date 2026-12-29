@@ -140,6 +140,7 @@
 | 打凋零怪、伏守者、遠古深海守衛或突襲 | 🟡 | [attack](tools/attack.zh-TW.md) | 只有對每種生物都一樣的打法：打靠近到搆得到的，很可能會被打死時就不打 |
 | 射終界水晶 | ✅ | [shoot](tools/shoot.zh-TW.md) | |
 | 打終界龍 | ✅ | [attack](tools/attack.zh-TW.md#終界龍) | 終界水晶要先用弓射掉 |
+| 離開龍之吐息 | ✅ | [自己做](tools/README.zh-TW.md#龍之吐息) | |
 | 攻擊玩家、村民、傀儡和已馴服的動物 | 🚫 | [attack](tools/attack.zh-TW.md#不打哪些) | |
 
 ## 紅石

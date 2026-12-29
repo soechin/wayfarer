@@ -192,7 +192,7 @@ public final class Sleeping {
 		@Override
 		public ToolResult interrupted(Interruption why) {
 			boolean stops = why == Interruption.PAUSED || why == Interruption.CANCELLED || why == Interruption.ATTACKED
-				|| why == Interruption.IN_LAVA;
+				|| why == Interruption.IN_LAVA || why == Interruption.IN_BREATH;
 			boolean lain = progress.hasLain() || player.isSleeping();
 			if (stops && click.clicked() && Minecraft.getInstance().player == player) getUp();
 			return why.reply(doing(), ErrorCode.NOT_SLEPT).adding(SleepRules.soFar(bed, click.clicked(), lain));

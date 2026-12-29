@@ -154,10 +154,10 @@ final class DragonFight implements Action {
 		return WaitLimits.LONGEST_CALL;
 	}
 
-	/** It fights whatever else attacks the player. */
+	/** It fights whatever else attacks the player, and keeps them out of the breath. */
 	@Override
 	public boolean outlasts(Interruption why) {
-		return why == Interruption.ATTACKED;
+		return why == Interruption.ATTACKED || why == Interruption.IN_BREATH;
 	}
 
 	@Override

@@ -18,6 +18,12 @@ public record Reaction(ErrorCode error, String now, String past, String event) {
 			Kv.of("attacked").put("by", by).put("fighting", true).toString());
 	}
 
+	/** Getting out of the breath of the ender dragon. */
+	public static Reaction leaveBreath() {
+		return new Reaction(ErrorCode.ATTACKED, "you are getting out of the breath of the ender_dragon", "you have been in the breath of the ender_dragon",
+			"attacked by=ender_dragon with=dragon_breath escaping=true");
+	}
+
 	/** Getting out of lava. */
 	public static Reaction escape() {
 		return new Reaction(ErrorCode.IN_LAVA, "you are getting out of lava", "you have been in lava", "in_lava escaping=true");

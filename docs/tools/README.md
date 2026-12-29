@@ -85,7 +85,7 @@ ERR CODE | reason | hint=next step
 | `NOT_DROPPED` | drop stopped before the server confirmed that the items are thrown away | call get_status to see what you carry; when it is still there, call drop again |
 | `NOT_USED` | use stopped before the server confirmed that something has changed | call use again; when that fails too, pick another place |
 | `NOT_SWITCHED` | switch_block stopped before the server confirmed the state that the block was to get | call switch_block again and give state, so that it stays when it has changed already |
-| `ATTACKED` | A mob attacked the player during an action, so that they [fight back by themselves](#fighting-back), or did so since the AI looked last | call get_status until it no longer says fighting=true, then call get_surroundings and go on |
+| `ATTACKED` | A mob attacked the player during an action, so that they [fight back by themselves](#fighting-back) or [get out of dragon's breath](#dragons-breath), or did so since the AI looked last | call get_status until it no longer says fighting=true, then call get_surroundings and go on |
 | `IN_LAVA` | The player got into lava during an action, so that they [get out by themselves](#out-of-lava), or was in lava since the AI looked last | call get_status until it says that you are out, then call get_surroundings and go on |
 | `NOT_KILLED` | attack stopped before a mob was dead | call get_surroundings to see what is around you |
 | `NOT_HIT` | shoot stopped before an arrow had hit | call shoot again; when that fails too, shoot from another place |
@@ -123,7 +123,7 @@ events
 | `world_goes_on` | None. The world is no longer frozen |
 | `smelt_done`, `smelt_stopped` | a furnace that was used with [smelt](smelt.md#events) |
 | `brew_done`, `brew_stopped` | a brewing stand that was used with [brew](brew.md#events) |
-| `attacked` | a mob that has [attacked the player](#fighting-back) |
+| `attacked` | a mob that has [attacked the player](#fighting-back), or [dragon's breath](#dragons-breath) |
 | `in_lava` | the player was [in lava](#out-of-lava) |
 | `died` | [what killed the player, and where](respawn.md#coming-back-without-this-tool), unless `respawn` has told it |
 | `wearing_out` | `item`, how many `uses` it has left, and `worn=true`, `in_hand=true` or, for a shield, `offhand=true`, as in [get_status](get_status.md#items) |
@@ -221,7 +221,7 @@ A mob kills the player within seconds, and the AI needs that long to answer. So 
 | `fighting` | `true` while the fight goes on |
 | `killed`, `n` | The kinds that were killed, and how many mobs altogether if more than one |
 | `died` | The kinds that died of something else, such as the sun, a fall or another mob. One that the player has hit in the last 5 seconds counts as killed, as in vanilla |
-| `stopped` | Why it ended otherwise: `gone` when one has gone away, `out_of_reach` when something still is, such as an archer from which the player hides, `got_away` when the fight would have killed them, `blew_up` for a creeper, `paused`, `died` when the player did, `other_dimension` when a portal took them away, `in_lava` when they [got into lava](#out-of-lava), or a reason from [attack](attack.md#errors) such as `no_effect` |
+| `stopped` | Why it ended otherwise: `gone` when one has gone away, `out_of_reach` when something still is, such as an archer from which the player hides, `got_away` when the fight would have killed them, `blew_up` for a creeper, `paused`, `died` when the player did, `other_dimension` when a portal took them away, `in_lava` when they [got into lava](#out-of-lava), `in_breath` when they got into [dragon's breath](#dragons-breath), or a reason from [attack](attack.md#errors) such as `no_effect` |
 | `with`, `health` | As in the reply of attack |
 | `drops` | The kinds of items that [the mobs dropped](attack.md#drops) and that still lie there; left out when there are none, or when the player is in another dimension by now. How many there are, [get_surroundings](get_surroundings.md#drops) tells |
 | `pos`, `others` | The blocks in which they lie, the nearest first |
@@ -235,7 +235,7 @@ What begins a fight:
 What does not:
 
 - Fire, a fall and the like. No mob is there to hit.
-- Mobs that [attack does not hit](attack.md#what-it-does-not-hit). The action goes on, and the event says `fought=false`, once for each mob. When another mob attacks at the same time, the player fights that one.
+- Mobs that [attack does not hit](attack.md#what-it-does-not-hit). The action goes on, and the event says `fought=false`, once for each mob. When another mob attacks at the same time, the player fights that one. The same holds for the ender dragon, with which the player fights only when the AI calls [attack](attack.md#the-ender-dragon).
 - Mobs that the player has just fought in vain, and archers that they have not got to, for 10 seconds. So the AI can get away with `goto`.
 - Mobs that have not come into reach, such as a drowned that stays in the water, for 10 seconds as well, but only as long as they stay out of reach and do not hurt the player.
 - Mobs near a player in creative or spectator mode, because in vanilla none goes after them.
@@ -377,6 +377,35 @@ When that is not possible, the player stays at the surface, and the AI can act: 
 
 Without armor and without a potion of fire resistance, the lava kills within the 3 seconds from above, unless the edge is quick to dig.
 
+## Dragon's breath
+
+The ender dragon leaves clouds of breath: where it sits, and where its fireballs hit. In vanilla one takes up to 6 health a second on normal difficulty and 9 on hard, whatever the player wears, so it kills them in 4 seconds or less. The AI needs longer than that to answer. So when the player is in one, or a fireball is about to hit so near that it would leave one right at them, they walk away by themselves:
+
+1. When they are within 26 blocks of the middle of the end, to 17 to 19 blocks away from it, where they can [wait for the dragon](attack.md#the-ender-dragon).
+2. When they are farther away or there is no way to that, to the nearest place that no cloud reaches, even when it has grown to 7 blocks.
+3. When there is none of these either, to the nearest one that none reaches now.
+
+For the AI it is like [fighting back](#fighting-back), with the same error `ERR ATTACKED` and an event of the same name. It comes before a fight with other mobs, which ends with `stopped=in_breath`, and after [lava](#out-of-lava). During an `attack` on the dragon, that keeps the player out of the breath itself.
+
+```
+- attacked by=ender_dragon with=dragon_breath escaping=true
+- attacked by=ender_dragon with=dragon_breath out=true pos=3,61,17 health=20
+- attacked by=ender_dragon with=dragon_breath way_out=false hint="get out of the breath with make_path"
+```
+
+| Key | Meaning |
+|---|---|
+| `escaping` | `true` while the player is still on the way |
+| `out` | `true` when they are out |
+| `stopped` | Why they are not: `stuck` when they have not got to where they wanted, or `paused`, `died`, `in_lava` or `other_dimension` |
+| `pos`, `health` | Where they are then, left out after `other_dimension`, and their health |
+| `way_out` | `false` when there is no way that they could walk. The action went on then. It is told once, and they look again every second |
+
+- A cloud does nothing in its first second in vanilla, and they walk away in that time.
+- A cloud from a lingering potion looks different, and does not count.
+- It needs the same as fighting back: the AI [is there](#when-the-ai-is-there), is not paused, and nobody plays by hand. It does nothing for a player who rides or flies, or in creative mode.
+- [DragonGameTest](attack.md#dragongametest) checks it.
+
 ## Blocks in creative mode
 
 In creative mode the tools that place blocks take every block that they need by themselves, as a player does from the inventory of that mode. So the AI can build with an empty inventory. That holds for [place_block](place_block.md), [build](build.md) and [build_design](build_design.md) with their helper blocks, [make_path](make_path.md), [level_ground](level_ground.md), and what [mine](mine.md) and [tear_down](tear_down.md) place to stand on or to mend a floor.
@@ -401,11 +430,12 @@ The HUD line in the top-left corner, in the [language of the game](#language):
 | `AI: look around` | The AI thinks about its next call; this is what the last one did |
 | `AI: fighting off Zombie (B to stop)` | The player [fights back](#fighting-back) |
 | `AI: getting out of lava (B to stop)` | The player gets [out of lava](#out-of-lava) |
+| `AI: getting out of dragon's breath (B to stop)` | The player gets [out of dragon's breath](#dragons-breath) |
 | `AI: paused (B to resume)` | The player [paused](#pause) the AI |
 | `AI: off` | The AI cannot connect: no folder for the connection info is set, or the server did not start. The log says why |
 | Nothing | The AI [is not there](#when-the-ai-is-there), or has not called a tool yet |
 
-Only the last failure or warning is shown. There is none for a call that the AI cancelled itself, nor for a pause, a fight or lava, which have lines of their own.
+Only the last failure or warning is shown. There is none for a call that the AI cancelled itself, nor for a pause, a fight, lava or dragon's breath, which have lines of their own.
 
 In the world there are marks that only this player sees:
 

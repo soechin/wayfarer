@@ -223,7 +223,7 @@ public final class Walking {
 			case PAUSED -> ToolResult.error(ErrorCode.PAUSED, "the user paused you; stopped at " + here(player));
 			case DIED -> ToolResult.error(ErrorCode.DEAD, "you died while walking at " + here(player));
 			case CANCELLED -> ToolResult.error(ErrorCode.STUCK, "the call was cancelled; stopped at " + here(player));
-			case ATTACKED, IN_LAVA -> why.reply("walking at " + here(player), ErrorCode.STUCK);
+			case ATTACKED, IN_LAVA, IN_BREATH -> why.reply("walking at " + here(player), ErrorCode.STUCK);
 		};
 	}
 

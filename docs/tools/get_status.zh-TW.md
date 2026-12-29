@@ -54,7 +54,7 @@ items free=36
 
 - 最多等 20 秒。到時還沒打完，就回傳 `fighting=true`，AI 再呼叫一次。
 - 玩家暫停 AI 或離開世界時，戰鬥就結束了，所以會馬上回傳。
-- 玩家[離開熔岩](README.zh-TW.md#離開熔岩)時也一樣會等，只是回傳的是 `escaping=true`。
+- 玩家[離開熔岩](README.zh-TW.md#離開熔岩)或[龍之吐息](README.zh-TW.md#龍之吐息)時也一樣會等，只是回傳的是 `escaping=true`。
 - [get_surroundings](get_surroundings.zh-TW.md) 不會等，AI 想知道現在的狀況時可以用。
 
 ## 第一行

@@ -124,7 +124,7 @@ It flies in circles, and lands now and then on the fountain in the middle of the
 - They stand where neither its breath nor its head or neck gets to them, as far as there is such a place. Its wings push them away now and then.
 - While it flies and is not more than 40 blocks away, they shoot at it if they carry a [bow](#the-bow) and arrows. In vanilla arrows do nothing to it while it sits.
 - What else attacks them meanwhile, they fight first, in the same way as always, and then go on with the dragon.
-- They keep out of clouds of its breath, and go away from where one of its fireballs is about to hit.
+- They keep out of clouds of its breath, and go away from where one of its fireballs is about to hit. Between two calls they [do so by themselves](README.md#dragons-breath).
 
 As long as there are end crystals, the answer is `NOT_ALLOWED`, because these heal it. The AI first shoots them with [shoot](shoot.md#end-crystals), which takes a bow and about a dozen arrows. `anyway=true` fights all the same.
 
@@ -303,6 +303,15 @@ With a dragon that hovers in one place, which in vanilla counts as sitting, and 
 - With too little health they do not stop as long as it flies right beside them.
 - `NOT_ALLOWED`: while there is an end crystal, and with too little health. With `anyway=true` they kill it all the same.
 - `CANNOT_REACH`: from a block with no way to the middle.
+
+Its breath, while no fight goes on:
+
+- When a cloud appears at the player while the AI thinks, they walk out of it before it hurts them, so far that it does not get to them when it grows. The next `goto` ends with `ERR ATTACKED`, and `get_status` says `with=dragon_breath out=true`.
+- When it appears while they eat, `eat` ends with `ERR ATTACKED`, and so does a `goto` meanwhile.
+- They get away from where a fireball is about to hit, and it leaves its cloud more than 4 blocks away from them.
+- From 45 blocks away from the middle they do not go there, but only as far as the cloud can grow.
+- From a block with no way out, `get_status` says `way_out=false`, once.
+- In creative mode they stay where they are.
 
 ### Not checked in the game
 

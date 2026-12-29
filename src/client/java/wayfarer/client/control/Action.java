@@ -22,7 +22,9 @@ public interface Action extends Watchable {
 		/** A mob attacks the player, who defends themselves now, see {@link Reflex}. */
 		ATTACKED,
 		/** The player is in lava, and gets out of it now. */
-		IN_LAVA;
+		IN_LAVA,
+		/** The player is in the breath of the ender dragon, or is about to be, and gets out of it now. */
+		IN_BREATH;
 
 		/** The {@link #word} for a player who is in another dimension now, where no place of the one that they have left is of any use. */
 		public static final String OTHER_DIMENSION = "other_dimension";
@@ -42,6 +44,7 @@ public interface Action extends Watchable {
 				case CANCELLED -> ToolResult.error(unfinished, "the call was cancelled while " + doing);
 				case ATTACKED -> ToolResult.error(ErrorCode.ATTACKED, "a mob attacked you while " + doing + "; you are fighting it off");
 				case IN_LAVA -> ToolResult.error(ErrorCode.IN_LAVA, "you got into lava while " + doing + "; you are getting out of it");
+				case IN_BREATH -> ToolResult.error(ErrorCode.ATTACKED, "the ender_dragon breathed at you while " + doing + "; you are getting out of its breath");
 			};
 		}
 
@@ -75,8 +78,8 @@ public interface Action extends Watchable {
 
 	/**
 	 * Whether it goes on although the player has {@link Interruption#DIED} or {@link Interruption#RESPAWNED}, after which there is a new
-	 * player object, or is {@link Interruption#ATTACKED} or {@link Interruption#IN_LAVA}. Only for an action that is there to bring this about or to end it. The other
-	 * reasons end every action.
+	 * player object, or is {@link Interruption#ATTACKED}, {@link Interruption#IN_LAVA} or {@link Interruption#IN_BREATH}. Only for an action that is there to bring
+	 * this about or to end it. The other reasons end every action.
 	 */
 	default boolean outlasts(Interruption why) {
 		return false;

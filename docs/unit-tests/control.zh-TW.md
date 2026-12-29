@@ -182,6 +182,7 @@ AI 是不是正在玩，思考時也算。
 | `afterAFightNoActionStartsUntilTheAiHasBeenTold` | 打完後，說明結果之前都拒絕動作；結果只說一次 |
 | `aSecondFightIsToldWithTheFirst` | 上一場的結果和正在打的這場一起說 |
 | `theWayOutOfLavaIsToldInTheSameWay` | 離開熔岩和戰鬥一樣會說明、會拒絕動作，但錯誤不同 |
+| `theWayOutOfDragonsBreathIsToldAsAnAttack` | 離開龍之吐息也一樣，錯誤和戰鬥相同 |
 | `whatIsNotFoughtDoesNotKeepTheAiFromGoingOn` | 沒有還手的生物也會說，但不拒絕動作 |
 | `withoutAFightNobodyWaits` | 沒有戰鬥時，不用等 |
 | `whoeverWaitsGoesOnWhenTheFightIsOver` | 戰鬥中會等到打完，這時已經有結果可以說 |

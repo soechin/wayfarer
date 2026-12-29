@@ -8,6 +8,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.projectile.hurtingprojectile.DragonFireball;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -18,13 +20,15 @@ import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.Y;
 import static wayfarer.gametest.BlockScene.build;
 import static wayfarer.gametest.BlockScene.carry;
+import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.player;
+import static wayfarer.gametest.BlockScene.target;
 import static wayfarer.gametest.MobScene.allowMonsters;
 import static wayfarer.gametest.MobScene.removeMobs;
 import static wayfarer.gametest.MobScene.summon;
 
 /**
- * The player fights the ender dragon. The dragon hovers in one place, which counts as sitting, or is held there while it
+ * The player fights the ender dragon, and keeps out of its breath whatever they do. The dragon hovers in one place, which counts as sitting, or is held there while it
  * flies. Vanilla: left alone, it does what chance wants ({@code DragonHoldingPatternPhase}).
  */
 public class DragonGameTest implements FabricClientGameTest {
@@ -36,6 +40,7 @@ public class DragonGameTest implements FabricClientGameTest {
 	private static final double HIGH = FEET + 2.6;
 	private static final String BREATH = "custom_particle:{type:\"dragon_breath\"},Duration:2000,WaitTime:20,potion_contents:{custom_effects:[{id:\"instant_damage\",amplifier:1}]}";
 	private static final String WON = " hint=\"the end_portal in the middle opens a few seconds after its death: look for it with get_surroundings\"";
+	private static final String GET_STATUS = " | hint=call get_status until it no longer says fighting=true, then call get_surroundings and go on";
 	private static final AABB ALL = new AABB(START).inflate(64);
 
 	@Override
@@ -64,6 +69,12 @@ public class DragonGameTest implements FabricClientGameTest {
 			doesNotStopBesideOneThatFlies(ctx, server, mcp);
 			refusesWhatIsOfNoUse(ctx, server, mcp);
 			saysWhereItLandsWithoutAWay(ctx, server, mcp);
+			walksOutOfBreathWhileTheAiThinks(ctx, server, mcp);
+			walksOutOfBreathDuringAnAction(ctx, server, mcp);
+			getsAwayBeforeAFireballLands(ctx, server, mcp);
+			takesTheShortWayOutFarFromTheDragon(ctx, server, mcp);
+			saysWhenThereIsNoWayOutOfBreath(ctx, server, mcp);
+			leavesThePlayerWhereBreathDoesNothing(ctx, server, mcp);
 		}
 	}
 
@@ -182,8 +193,96 @@ public class DragonGameTest implements FabricClientGameTest {
 		removeMobs(ctx, server);
 	}
 
+	/** Vanilla: a cloud does nothing in its first second. */
+	private static void walksOutOfBreathWhileTheAiThinks(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		begin(ctx, server, mcp, List.of());
+		breathe(ctx, server, 0.5, 18.5, 3);
+		ctx.waitTicks(100);
+		check("ERR ATTACKED | you have been in the breath of the ender_dragon | hint=call get_status to see how it went, then go on", mcp.call(ctx, "goto", target(START)),
+			"after getting out of breath");
+		expectOut(mcp.call(ctx, "get_status"), "while the AI thinks");
+		// Vanilla: it grows to 7 blocks when it comes from a fireball.
+		double away = ctx.computeOnClient(mc -> Math.hypot(mc.player.getX() - 0.5, mc.player.getZ() - 18.5));
+		if (away < 7) throw new AssertionError("the player is only " + away + " blocks away from the middle of the cloud, which grows");
+		removeMobs(ctx, server);
+	}
+
+	private static void walksOutOfBreathDuringAnAction(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		begin(ctx, server, mcp, List.of("golden_apple"));
+		JsonObject apple = new JsonObject();
+		apple.addProperty("item", "golden_apple");
+		var eating = mcp.send("eat", apple);
+		ctx.waitTicks(3);
+		breathe(ctx, server, 0.5, 18.5, 3);
+		check("ERR ATTACKED | the ender_dragon breathed at you while eating golden_apple; you are getting out of its breath" + GET_STATUS, mcp.await(ctx, "eat", eating), "while eating");
+		check("ERR ATTACKED | you are getting out of the breath of the ender_dragon" + GET_STATUS, mcp.call(ctx, "goto", target(START)), "on the way out");
+		expectOut(mcp.call(ctx, "get_status"), "during an action");
+		removeMobs(ctx, server);
+	}
+
+	/** Vanilla: it would leave its cloud right at whoever is within 4 blocks of where it hits. */
+	private static void getsAwayBeforeAFireballLands(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		begin(ctx, server, mcp, List.of());
+		server.runCommand("summon dragon_fireball 0.5 " + (FEET + 20) + " -11.5 {Motion:[0d,-0.55d,0.83d]}");
+		ctx.waitFor(mc -> !mc.level.getEntitiesOfClass(DragonFireball.class, ALL).isEmpty());
+		ctx.waitFor(mc -> !clouds(mc.level.getEntitiesOfClass(AreaEffectCloud.class, ALL)).isEmpty(), 200);
+		double away = ctx.computeOnClient(mc -> clouds(mc.level.getEntitiesOfClass(AreaEffectCloud.class, ALL)).getFirst().position().subtract(mc.player.position()).horizontalDistance());
+		if (away < 4) throw new AssertionError("the fireball has left its cloud " + away + " blocks away from the player");
+		expectOut(mcp.call(ctx, "get_status"), "before a fireball lands");
+		removeMobs(ctx, server);
+	}
+
+	/** Somebody who shoots at the end crystals is not to be led to the middle. */
+	private static void takesTheShortWayOutFarFromTheDragon(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		server.runCommand("fill -9 " + Y + " " + (HALF + 1) + " 9 " + Y + " 60 stone");
+		begin(ctx, server, mcp, List.of());
+		GotoDriver.teleport(ctx, server, 0, FEET, 45);
+		sits(ctx, server, 200);
+		breathe(ctx, server, 0.5, 45.5, 3);
+		ctx.waitTicks(100);
+		expectOut(mcp.call(ctx, "get_status"), "far from the dragon");
+		double walked = ctx.computeOnClient(mc -> Math.hypot(mc.player.getX() - 0.5, mc.player.getZ() - 45.5));
+		if (walked < 7 || walked > 10) throw new AssertionError("far from the dragon the player has walked " + walked + " blocks out of its breath");
+		removeMobs(ctx, server);
+	}
+
+	/** On a block of their own. */
+	private static void saysWhenThereIsNoWayOutOfBreath(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		begin(ctx, server, mcp, List.of());
+		server.runCommand("setblock 0 " + Y + " -45 stone");
+		GotoDriver.teleport(ctx, server, 0, FEET, -45);
+		// What hurts them would push them off the block.
+		server.runCommand("attribute @p knockback_resistance base set 1");
+		server.runCommand("effect give @a resistance 60 10 true");
+		breathe(ctx, server, 0.5, -44.5, 3);
+		// Long enough to look more than once.
+		ctx.waitTicks(50);
+		String told = mcp.call(ctx, "get_status");
+		if (!told.matches("(?s).*\n- attacked by=ender_dragon with=dragon_breath way_out=false hint=\"get out of the breath with make_path\"")
+			|| told.indexOf("dragon_breath") != told.lastIndexOf("dragon_breath")) throw new AssertionError("without a way out of breath: " + told);
+		if (!ctx.computeOnClient(mc -> mc.player.onGround())) throw new AssertionError("without a way out of breath the player should stay on the block");
+		server.runCommand("attribute @p knockback_resistance base reset");
+		removeMobs(ctx, server);
+		server.runCommand("effect clear @a");
+	}
+
+	private static void leavesThePlayerWhereBreathDoesNothing(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		begin(ctx, server, mcp, List.of());
+		gameMode(ctx, server, GameType.CREATIVE);
+		breathe(ctx, server, 0.5, 18.5, 3);
+		ctx.waitTicks(40);
+		String told = mcp.call(ctx, "get_status");
+		if (told.contains("attacked") || ctx.computeOnClient(mc -> mc.player.getZ()) != 18.5) throw new AssertionError("in creative mode the player gets out of breath: " + told);
+		gameMode(ctx, server, GameType.SURVIVAL);
+		removeMobs(ctx, server);
+	}
+
 	private static List<AreaEffectCloud> clouds(List<AreaEffectCloud> clouds) {
 		return clouds.stream().filter(cloud -> cloud.getRadius() > 0).toList();
+	}
+
+	private static void expectOut(String told, String when) {
+		if (!told.matches("(?s).*\n- attacked by=ender_dragon with=dragon_breath out=true pos=\\S+ health=20")) throw new AssertionError("out of breath " + when + ": " + told);
 	}
 
 	/** Puts the player at the distance where they wait. */

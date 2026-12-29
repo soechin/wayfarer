@@ -73,10 +73,10 @@ final class Escape implements Action {
 		return Integer.MAX_VALUE;
 	}
 
-	/** Lava hurts more than a mob. */
+	/** Lava hurts more than a mob or the breath of the ender dragon. */
 	@Override
 	public boolean outlasts(Interruption why) {
-		return why == Interruption.IN_LAVA || why == Interruption.ATTACKED;
+		return why == Interruption.IN_LAVA || why == Interruption.IN_BREATH || why == Interruption.ATTACKED;
 	}
 
 	@Override

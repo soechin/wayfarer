@@ -182,6 +182,7 @@ What the AI is told of what the player does by themselves, here of fights that i
 | `afterAFightNoActionStartsUntilTheAiHasBeenTold` | After it, actions are refused until the news has been told, once |
 | `aSecondFightIsToldWithTheFirst` | How the last fight went is told together with one that goes on |
 | `theWayOutOfLavaIsToldInTheSameWay` | Getting out of lava is told and refused like a fight, with its own error |
+| `theWayOutOfDragonsBreathIsToldAsAnAttack` | Getting out of dragon's breath is told and refused with the error of a fight |
 | `whatIsNotFoughtDoesNotKeepTheAiFromGoingOn` | A mob that the player does not fight is told, but nothing is refused |
 | `withoutAFightNobodyWaits` | Without a fight, waiting for its end is over at once |
 | `whoeverWaitsGoesOnWhenTheFightIsOver` | During one it lasts until the fight is over, and then the outcome is there to be told |

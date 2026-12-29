@@ -32,7 +32,7 @@ import java.util.List;
 /** {@code get_status}: whether the player is in a world, where and how they are, and what they carry. What is seldom there to tell is left out otherwise. */
 public final class GetStatusTool {
 	/**
-	 * Design choice, in milliseconds: while the player fights or gets out of lava by themselves, the AI can do nothing but look, and in real play it did so
+	 * Design choice, in milliseconds: while the player fights or gets out of lava or dragon's breath by themselves, the AI can do nothing but look, and in real play it did so
 	 * more than once a second. Shorter than the 30 seconds for which one that does not listen counts as playing after a call, and than the
 	 * 60 after which Claude Code gives up on a tool. Cost: somebody who asks the AI something meanwhile waits this long.
 	 */
@@ -45,14 +45,15 @@ public final class GetStatusTool {
 		registry.register("get_status",
 			"Tells where and how you are and what you carry. Works also while the user has paused you: paused=true means that only get_status works, "
 				+ "so call it until it no longer says paused=true. in_world=false means that no world is open: ask the user to open one. When a mob "
-				+ "attacks you, you fight back by yourself, and when you get into lava, you get out by yourself. Meanwhile other actions answer "
+				+ "attacks you, you fight back by yourself, and when you get into lava or dragon's breath, you get out by yourself. Meanwhile other actions answer "
 				+ "ATTACKED or IN_LAVA. Call get_status once then: it waits until that is over, for at most " + LONGEST_WAIT / 1000 + " seconds, and "
 				+ "ends with a line attacked or in_lava that says how it went.\n"
 				+ "- attacked: by= is the kinds of mobs that attacked, killed= what you killed, died= what died of something else, and drops= what "
 				+ "they dropped that still lies at pos= and others=: go there with goto to pick it up. fighting=true means that the fight goes on, so "
-				+ "call get_status again. fought=false means that this is a mob that you do not fight, and that what you were doing went on; when it "
-				+ "keeps hurting you, go away from it with goto. stopped= is why the fight ended otherwise, for example got_away when it would have "
-				+ "killed you, or out_of_reach when the mob is still there.\n"
+				+ "call get_status again. fought=false means that you do not fight this mob by yourself, and that what you were doing went on; when it "
+				+ "keeps hurting you, go away from it with goto, or fight the ender_dragon with attack. stopped= is why the fight ended otherwise, for example got_away when it would have "
+				+ "killed you, or out_of_reach when the mob is still there. with=dragon_breath means that you were in the breath of the ender_dragon: "
+				+ "out=, escaping= and stopped= mean the same as for in_lava.\n"
 				+ "- in_lava: out=true means that you are out, at pos=, and stopped= is why you are not. escaping=true means that you are still on "
 				+ "the way, so call get_status again. dug= is how many blocks you dug out of an edge that was too high. way_out=false and "
 				+ "stopped=no_shore mean that you cannot climb or dig a way out: do what hint= says. As long as you are in lava, you try again by yourself every " + Escaping.LEFT_ALONE / WaitLimits.SECOND + " seconds. "
