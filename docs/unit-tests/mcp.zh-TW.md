@@ -52,7 +52,10 @@ HTTP 和 JSON-RPC 的部分，用真的本機連線測試。
 | `requestsNeedTheCurrentSession` | 沒有 session 回傳 400；重新 `initialize` 會取代舊的 session，舊的之後回傳 404 |
 | `theProtocolVersionHeaderMustBeSupported` | `MCP-Protocol-Version` 標頭接受所有支援的版本，其他版本回傳 400 |
 | `deleteEndsTheSession` | DELETE 只會結束它指定的 session |
-| `getIsNotAllowed` | GET 回傳 405，並附上可用的方法 |
+| `otherMethodsAreNotAllowed` | PUT 回傳 405，並附上可用的方法 |
+| `theAiIsThereForAsLongAsItListens` | GET 會打開一條只有註解、沒有訊息的串流；用戶端關掉之前，AI 都算在玩 |
+| `aNewSessionEndsTheStreamOfTheOldOne` | 重新 `initialize` 之後，舊 session 的串流會結束 |
+| `listeningNeedsTheCurrentSession` | GET 沒有 session 時回傳 400，用舊的回傳 404 |
 | `notificationsAndClientResponsesAreAccepted` | 不需要回應的訊息回傳 202 |
 | `repliesAreJsonRpcWithTheIdOfTheRequest` | `ping` 的空結果和不認識的方法得到的錯誤 -32601，都帶有 JSON-RPC 版本、請求的 id 和 JSON 的 Content-Type |
 | `listsAndCallsTools` | 列出工具、帶參數呼叫工具；回傳的是文字，工具失敗時會標成錯誤 |

@@ -30,6 +30,16 @@ class HudLineTest {
 	}
 
 	@Test
+	void anAiThatListensIsShownFromItsFirstCallOn() {
+		control.playing().listens(true);
+		assertNull(text(true, false, null, "B"), "before the first call");
+		assertEquals("AI: walking to 1,2,3 (4/9)", text(true, false, new Phrase("walking to 1,2,3 (4/9)"), "B"));
+		call("goto");
+		for (int i = 0; i < Playing.LONGEST_THOUGHT; i++) control.playing().tick(false);
+		assertEquals("AI: walk there", text(true, false, null, "B"), "long after the last one");
+	}
+
+	@Test
 	void showsTheLastToolWhileTheAiThinks() {
 		call("get_surroundings");
 		assertEquals("AI: look around", text(true, false, null, "B"));

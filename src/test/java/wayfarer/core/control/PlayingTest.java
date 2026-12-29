@@ -31,6 +31,26 @@ class PlayingTest {
 	}
 
 	@Test
+	void anAiThatListensMayThinkForAsLongAsItLikes() {
+		playing.listens(true);
+		assertTrue(playing.goesOn(), "before its first call");
+		control.admit("get_status");
+		thinks(10 * Playing.LONGEST_THOUGHT);
+		assertTrue(playing.goesOn(), "long after its last one");
+		playing.listens(false);
+		assertFalse(playing.goesOn(), "once it has gone");
+	}
+
+	/** A new session can begin to listen before the server sees that the old one is over. */
+	@Test
+	void oneThatListensIsEnough() {
+		playing.listens(true);
+		playing.listens(true);
+		playing.listens(false);
+		assertTrue(playing.goesOn());
+	}
+
+	@Test
 	void theTimeBeginsWhenTheActionEnds() {
 		control.admit("goto");
 		for (int i = 0; i < 2 * Playing.LONGEST_THOUGHT; i++) playing.tick(true);

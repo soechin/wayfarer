@@ -122,6 +122,7 @@ The HUD text.
 |---|---|
 | `offWhenTheServerDidNotStart` | It says that the AI is off when the server is not running, even while paused |
 | `nothingWhileTheAiDoesNotPlay` | No text before the first call, nor 30 seconds after the last one |
+| `anAiThatListensIsShownFromItsFirstCallOn` | While the AI keeps a connection open, still no text before the first call, but the last tool long after it |
 | `showsTheLastToolWhileTheAiThinks` | What the last tool does, while no action runs |
 | `showsWhatThePlayerDoes` | What the running action does, instead of the tool |
 | `whatHasJustHappenedComesBeforeWhatThePlayerDoes` | A failure or warning replaces the action and the last tool, but not a fight, and is not shown while the AI does not play |
@@ -151,6 +152,8 @@ Whether the AI is playing, also while it thinks.
 | `theAiIsNotThereBeforeItsFirstCall` | It does not play before its first call |
 | `aCallCountsBeforeTheNextTick` | It is there from the call on, also before the next game tick |
 | `afterACallItMayThinkForAWhile` | It still plays for 30 seconds after a call |
+| `anAiThatListensMayThinkForAsLongAsItLikes` | While it keeps a connection open, it plays before its first call and long after the last one, and no longer once it has gone |
+| `oneThatListensIsEnough` | When one of two connections ends, it still plays |
 | `theTimeBeginsWhenTheActionEnds` | That time begins when the action of the call ends |
 | `aCallThatIsRefusedDoesNotCount` | A call that is refused because of the pause does not count |
 

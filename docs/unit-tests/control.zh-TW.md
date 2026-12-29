@@ -122,6 +122,7 @@ HUD 的文字。
 |---|---|
 | `offWhenTheServerDidNotStart` | 伺服器沒啟動時顯示 AI 未連線，暫停中也一樣 |
 | `nothingWhileTheAiDoesNotPlay` | 第一次呼叫之前，以及最後一次呼叫的 30 秒之後，都不顯示文字 |
+| `anAiThatListensIsShownFromItsFirstCallOn` | AI 開著連線時，第一次呼叫之前一樣不顯示，但最後一次呼叫很久之後仍然顯示最近的工具 |
 | `showsTheLastToolWhileTheAiThinks` | 沒有動作在執行時，顯示最近的工具做了什麼 |
 | `showsWhatThePlayerDoes` | 有動作在執行時，顯示動作的內容，而不是工具 |
 | `whatHasJustHappenedComesBeforeWhatThePlayerDoes` | 失敗或警告會取代動作和最近用的工具，但不會取代戰鬥；AI 沒在玩時不顯示 |
@@ -151,6 +152,8 @@ AI 是不是正在玩，思考時也算。
 | `theAiIsNotThereBeforeItsFirstCall` | 第一次呼叫之前不算在玩 |
 | `aCallCountsBeforeTheNextTick` | 一呼叫就算在玩，不必等下一個 tick |
 | `afterACallItMayThinkForAWhile` | 呼叫之後 30 秒內還算在玩 |
+| `anAiThatListensMayThinkForAsLongAsItLikes` | 開著連線時，第一次呼叫之前和最後一次呼叫很久之後都算在玩，離開後就不算 |
+| `oneThatListensIsEnough` | 兩條連線結束了一條，還是算在玩 |
 | `theTimeBeginsWhenTheActionEnds` | 從呼叫的動作結束時開始算 |
 | `aCallThatIsRefusedDoesNotCount` | 暫停時被拒絕的呼叫不算 |
 

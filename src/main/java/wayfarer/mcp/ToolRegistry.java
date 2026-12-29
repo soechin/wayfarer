@@ -141,6 +141,11 @@ public final class ToolRegistry {
 		news.forEach(News::connected);
 	}
 
+	/** An AI has begun to listen to the server, or has stopped to. */
+	public void listens(boolean begins) {
+		control.playing().listens(begins);
+	}
+
 	/**
 	 * Runs a tool, unless it does not know one of the arguments. Exceptions from the handler become INVALID_ARGUMENT, TIMEOUT or INTERNAL errors; they never
 	 * escape. A success ends with the news, if there is any; an error stays one line, and the news waits for the next success. So it does when

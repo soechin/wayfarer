@@ -84,7 +84,7 @@ While the AI plays, the player also [fights back by themselves](docs/tools/READM
    The first time, it asks you to choose the colors and to log in, although you may have done so in Claude Code already.
 4. Tell it what you want, for example "get some wood". If you only say "start", it chooses its own goals and plays on until you stop it.
 
-While you are in another window, the game opens its menu and a singleplayer world stands still, as always. It goes on by itself [as soon as the AI plays](docs/tools/README.md#while-another-window-is-in-front).
+While you are in another window, the game opens its menu and a singleplayer world stands still, as always. It goes on by itself [as soon as Claude Code has connected](docs/tools/README.md#while-another-window-is-in-front), and until Claude Code ends.
 
 The script gives Claude Code only the tools of the mod and [a short instruction](prompts/how-to-play.md). It cannot read your files or run commands, and your own Claude Code settings are not used.
 

@@ -35,7 +35,8 @@ import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * MCP Streamable HTTP server.
- * Binds only to 127.0.0.1; every request needs the Bearer token; one MCP session at a time; responses are plain JSON (no SSE).
+ * Binds only to 127.0.0.1; every request needs the Bearer token; one MCP session at a time; responses are plain JSON. The one SSE stream, for GET, carries no
+ * messages: it shows that the client is still there.
  */
 public final class McpServer implements AutoCloseable {
 	private static final Logger LOG = LoggerFactory.getLogger("wayfarer");
@@ -69,6 +70,13 @@ public final class McpServer implements AutoCloseable {
 	 * session id that is no longer current.
 	 */
 	private static final int SESSION_EXPIRED = -32001;
+	/**
+	 * Design choice, in milliseconds: how often a client that listens is sent {@link #NOTHING}, because only a write that fails shows that it has gone. Measured
+	 * with Claude Code 2.1.358: that is at most two of them later. Cost: until then the AI counts as playing.
+	 */
+	private static final long SIGN_EVERY = 2000;
+	/** SSE: a line that begins with a colon is a comment, which the client leaves out. */
+	private static final byte[] NOTHING = ":\n\n".getBytes(StandardCharsets.UTF_8);
 	private static final Gson GSON = new Gson();
 
 	/** A tool call that is running; a client may use the ids of an earlier session again. */
@@ -148,13 +156,13 @@ public final class McpServer implements AutoCloseable {
 						send(ex, 500, rpcError(JsonNull.INSTANCE, -32603, "Internal error: " + e.getClass().getSimpleName()));
 					}
 				}
+				case "GET" -> handleListen(ex);
 				case "DELETE" -> {
 					endSession(ex.getRequestHeaders().getFirst("Mcp-Session-Id"));
 					send(ex, 200, null);
 				}
 				default -> {
-					// No GET SSE stream.
-					ex.getResponseHeaders().add("Allow", "POST, DELETE");
+					ex.getResponseHeaders().add("Allow", "GET, POST, DELETE");
 					send(ex, 405, null);
 				}
 			}
@@ -196,6 +204,47 @@ public final class McpServer implements AutoCloseable {
 
 	private static boolean constantTimeEquals(String a, String b) {
 		return MessageDigest.isEqual(a.getBytes(StandardCharsets.UTF_8), b.getBytes(StandardCharsets.UTF_8));
+	}
+
+	/**
+	 * Holds the stream open on which a client listens for messages of the server, until the client has gone or its session is over. There are no messages. But
+	 * Claude Code listens from when it connects until it ends, and nothing else tells how long it is there: it does not end its session (both measured with
+	 * version 2.1.358).
+	 */
+	private void handleListen(HttpExchange ex) throws IOException {
+		String sid = ex.getRequestHeaders().getFirst("Mcp-Session-Id");
+		if (!isCurrent(ex, sid, JsonNull.INSTANCE)) return;
+		ex.getResponseHeaders().set("Content-Type", "text/event-stream");
+		ex.getResponseHeaders().set("Cache-Control", "no-cache");
+		ex.sendResponseHeaders(200, 0);
+		registry.listens(true);
+		try (OutputStream os = ex.getResponseBody()) {
+			while (sid.equals(session.get())) {
+				os.write(NOTHING);
+				os.flush();
+				Thread.sleep(SIGN_EVERY);
+			}
+		} catch (IOException e) {
+			LOG.debug("The client has stopped to listen", e);
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt(); // close
+		} finally {
+			registry.listens(false);
+		}
+	}
+
+	/** Whether this is the current session; answers the request otherwise. */
+	private boolean isCurrent(HttpExchange ex, String sid, JsonElement id) throws IOException {
+		String current = session.get();
+		if (current == null || sid == null) {
+			send(ex, 400, rpcError(id, -32600, "initialize first"));
+			return false;
+		}
+		if (!sid.equals(current)) {
+			send(ex, 404, rpcError(id, SESSION_EXPIRED, "session expired; reconnect"));
+			return false;
+		}
+		return true;
 	}
 
 	// ---- JSON-RPC ----
@@ -240,15 +289,7 @@ public final class McpServer implements AutoCloseable {
 			return;
 		}
 		String sid = ex.getRequestHeaders().getFirst("Mcp-Session-Id");
-		String current = session.get();
-		if (current == null || sid == null) {
-			send(ex, 400, rpcError(id, -32600, "initialize first"));
-			return;
-		}
-		if (!sid.equals(current)) {
-			send(ex, 404, rpcError(id, SESSION_EXPIRED, "session expired; reconnect"));
-			return;
-		}
+		if (!isCurrent(ex, sid, id)) return;
 		String version = ex.getRequestHeaders().getFirst("MCP-Protocol-Version");
 		if (version != null && !SUPPORTED_PROTOCOLS.contains(version)) {
 			// MCP: an unsupported version gets 400; without the header the version agreed on in initialize holds.

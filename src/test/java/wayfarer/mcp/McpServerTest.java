@@ -12,6 +12,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.BindException;
 import java.net.ConnectException;
 import java.net.Inet4Address;
@@ -46,6 +47,7 @@ class McpServerTest {
 	private final CountDownLatch blocked = new CountDownLatch(1);
 	private final CountDownLatch release = new CountDownLatch(1);
 	private final NotesNews notes = new NotesNews();
+	private final Control control = new Control();
 	private ToolRegistry registry;
 	private McpServer server;
 	private String token;
@@ -54,7 +56,7 @@ class McpServerTest {
 
 	@BeforeEach
 	void setUp() throws Exception {
-		registry = new ToolRegistry(new Control(), new SkyNews(), notes);
+		registry = new ToolRegistry(control, new SkyNews(), notes);
 		JsonObject text = new JsonObject();
 		text.add("text", Args.textSchema("What to return"));
 		registry.register("echo", "Return the arguments", ToolRegistry.Hints.READ, Args.schema(text, "text"), a -> ToolResult.ok("echo:" + a));
@@ -221,10 +223,53 @@ class McpServerTest {
 	}
 
 	@Test
-	void getIsNotAllowed() throws Exception {
-		var r = http.send(HttpRequest.newBuilder(uri).GET().header("Authorization", auth).build(), HttpResponse.BodyHandlers.ofString());
+	void otherMethodsAreNotAllowed() throws Exception {
+		var put = HttpRequest.newBuilder(uri).PUT(HttpRequest.BodyPublishers.noBody()).header("Authorization", auth).build();
+		var r = http.send(put, HttpResponse.BodyHandlers.ofString());
 		assertEquals(405, r.statusCode());
-		assertEquals("POST, DELETE", r.headers().firstValue("Allow").orElseThrow());
+		assertEquals("GET, POST, DELETE", r.headers().firstValue("Allow").orElseThrow());
+	}
+
+	@Test
+	void theAiIsThereForAsLongAsItListens() throws Exception {
+		var listening = listen(initialize());
+		assertEquals(200, listening.statusCode());
+		assertEquals("text/event-stream", listening.headers().firstValue("Content-Type").orElseThrow());
+		try (InputStream stream = listening.body()) {
+			assertEquals(':', stream.read(), "a comment and no message");
+			assertTrue(control.plays());
+		}
+		waitUntilNobodyPlays();
+	}
+
+	@Test
+	void aNewSessionEndsTheStreamOfTheOldOne() throws Exception {
+		try (InputStream stream = listen(initialize()).body()) {
+			initialize();
+			stream.readAllBytes();
+			waitUntilNobodyPlays();
+		}
+	}
+
+	@Test
+	void listeningNeedsTheCurrentSession() throws Exception {
+		assertEquals(400, listen(null).statusCode());
+		String old = initialize();
+		initialize();
+		assertEquals(404, listen(old).statusCode());
+		assertFalse(control.plays());
+	}
+
+	private HttpResponse<InputStream> listen(String sid) throws Exception {
+		var get = HttpRequest.newBuilder(uri).GET().header("Accept", "text/event-stream").header("Authorization", auth);
+		if (sid != null) get.header("Mcp-Session-Id", sid);
+		return http.send(get.build(), HttpResponse.BodyHandlers.ofInputStream());
+	}
+
+	/** The server sees it with one of the next comments that it sends, every 2 seconds. */
+	private void waitUntilNobodyPlays() throws InterruptedException {
+		for (int i = 0; i < 100 && control.plays(); i++) Thread.sleep(100);
+		assertFalse(control.plays());
 	}
 
 	@Test

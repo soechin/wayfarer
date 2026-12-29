@@ -9,6 +9,8 @@ import wayfarer.core.control.WaitLimits;
 import wayfarer.mcp.RuntimeFile;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -128,6 +130,19 @@ public final class McpTestClient {
 			post(notification);
 		} catch (Exception e) {
 			throw new AssertionError("cannot cancel", e);
+		}
+	}
+
+	/** Listens to the server until the stream is closed, as Claude Code does until it ends. */
+	public InputStream listen() {
+		HttpRequest request = HttpRequest.newBuilder(uri).GET().header("Accept", "text/event-stream").header("Authorization", "Bearer " + token)
+			.header("Mcp-Session-Id", session).build();
+		try {
+			HttpResponse<InputStream> r = http.send(request, HttpResponse.BodyHandlers.ofInputStream());
+			if (r.statusCode() != 200) throw new AssertionError("cannot listen: HTTP " + r.statusCode());
+			return r.body();
+		} catch (IOException | InterruptedException e) {
+			throw new AssertionError("cannot listen", e);
 		}
 	}
 

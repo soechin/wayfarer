@@ -52,7 +52,10 @@ The HTTP and JSON-RPC side, over real local connections.
 | `requestsNeedTheCurrentSession` | 400 without a session; a new `initialize` replaces the old session, which then gets 404 |
 | `theProtocolVersionHeaderMustBeSupported` | Every supported version in the `MCP-Protocol-Version` header is accepted; another one gets 400 |
 | `deleteEndsTheSession` | DELETE ends the session it names and no other |
-| `getIsNotAllowed` | GET gets 405 and the methods that are allowed |
+| `otherMethodsAreNotAllowed` | PUT gets 405 and the methods that are allowed |
+| `theAiIsThereForAsLongAsItListens` | GET opens a stream with comments and no messages; the AI counts as playing until the client closes it |
+| `aNewSessionEndsTheStreamOfTheOldOne` | After a new `initialize`, the stream of the old session ends |
+| `listeningNeedsTheCurrentSession` | GET gets 400 without a session and 404 with an old one |
 | `notificationsAndClientResponsesAreAccepted` | Messages that need no answer get 202 |
 | `repliesAreJsonRpcWithTheIdOfTheRequest` | The empty result of `ping` and the error -32601 for an unknown method both carry the JSON-RPC version, the id of the request and the JSON content type |
 | `listsAndCallsTools` | Tools are listed and called with their arguments; the reply is text, and a failed tool is marked as an error |

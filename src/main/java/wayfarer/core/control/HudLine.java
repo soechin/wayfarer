@@ -23,7 +23,7 @@ public final class HudLine {
 	}
 
 	/**
-	 * The text, or null while the AI does not play, so that nothing is in the way of a player who plays alone.
+	 * The text, or null while the AI does not play or has not called a tool yet, so that nothing is in the way of a player who plays alone.
 	 *
 	 * @param running  whether the MCP server started
 	 * @param reacting whether the player is doing something by themselves, such as fighting off mobs
@@ -37,6 +37,7 @@ public final class HudLine {
 		if (doing == null && !control.playing().goesOn()) return null;
 		Phrase notice = control.notice().text();
 		if (notice != null) return HudText.LINE.of(notice);
-		return HudText.LINE.of(doing == null ? HudText.tool(control.lastTool()) : doing);
+		if (doing != null) return HudText.LINE.of(doing);
+		return control.lastTool() == null ? null : HudText.LINE.of(HudText.tool(control.lastTool()));
 	}
 }

@@ -33,8 +33,8 @@ import java.util.List;
 public final class GetStatusTool {
 	/**
 	 * Design choice, in milliseconds: while the player fights or gets out of lava by themselves, the AI can do nothing but look, and in real play it did so
-	 * more than once a second. Shorter than the 30 seconds for which it counts as playing after a call, and than the 60 after which Claude Code gives up on
-	 * a tool. Cost: somebody who asks the AI something meanwhile waits this long.
+	 * more than once a second. Shorter than the 30 seconds for which one that does not listen counts as playing after a call, and than the
+	 * 60 after which Claude Code gives up on a tool. Cost: somebody who asks the AI something meanwhile waits this long.
 	 */
 	private static final long LONGEST_WAIT = 20_000;
 

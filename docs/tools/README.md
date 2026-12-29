@@ -244,7 +244,7 @@ What does not:
 
 While no action is running, because the AI thinks about its next call, they do so too, but only when all of this holds:
 
-- The last call or action of the AI was at most 30 seconds ago. In real play it never thought for more than 22.
+- The AI [is there](#when-the-ai-is-there), however long it thinks.
 - The AI is not paused.
 - Nobody plays by hand: no item is in use, no key is held to walk, jump or hit, and the player does not lie in bed. An [open screen](#while-a-screen-is-open) does not count.
 
@@ -304,7 +304,7 @@ Its limits:
 
 A player who presses nothing sinks 1 block in 2 seconds (measured), and does not come up again. So while the AI plays, the player holds jump by themselves in water that is too deep to stand in, and stays at the surface, where they can breathe:
 
-- While the AI thinks, for up to 30 seconds after its last call.
+- While the AI thinks, as long as it [is there](#when-the-ai-is-there).
 - During an action in which the player does not walk, such as eating or crafting, and in a fight.
 
 It is left to whoever sits at the keyboard as soon as they press a key to walk or sneak, so they can dive. While paused, nobody swims for the player. It does nothing for a player who rides or flies, and under a ceiling it does not help.
@@ -360,7 +360,7 @@ What is left of 20 health when the fire is out, without armor, for a player who 
 
 So a `water_bucket` is worth carrying wherever there is lava. In the nether water evaporates, and only the food helps.
 
-- While no action is running, it needs the same as fighting back: the AI has called something in the last 30 seconds, is not paused, and nobody plays by hand.
+- While no action is running, it needs the same as fighting back: the AI [is there](#when-the-ai-is-there), is not paused, and nobody plays by hand.
 - It does nothing for a player who rides or flies.
 - A player who does not burn, as with a potion of Fire Resistance or in creative mode, gets out as well: `goto` does not lead out of lava.
 
@@ -403,7 +403,7 @@ The HUD line in the top-left corner, in the [language of the game](#language):
 | `AI: getting out of lava (B to stop)` | The player gets [out of lava](#out-of-lava) |
 | `AI: paused (B to resume)` | The player [paused](#pause) the AI |
 | `AI: off` | The AI cannot connect: no folder for the connection info is set, or the server did not start. The log says why |
-| Nothing | The AI does not play: it has not called a tool yet, or not for 30 seconds |
+| Nothing | The AI [is not there](#when-the-ai-is-there), or has not called a tool yet |
 
 Only the last failure or warning is shown. There is none for a call that the AI cancelled itself, nor for a pause, a fight or lava, which have lines of their own.
 
@@ -461,13 +461,19 @@ Some things wait until it is closed, for at most 3 seconds. Then the error says 
 
 In a singleplayer world that is not open to LAN, the menu of Esc stops the whole game, as in vanilla. Then mobs do nothing either, and everything goes on when it is closed.
 
+## When the AI is there
+
+Claude Code keeps a connection to the game open from when it connects until it ends. As long as it does, the AI is there: before its first call, however long it thinks, and also when it has nothing to do and waits for the user. When Claude Code ends, the mod sees it within a few seconds.
+
+Another client may not keep one open. Then the AI is there for 30 seconds after its last call or action.
+
 ## While another window is in front
 
 Vanilla opens its menu when another window has been in front for half a second, unless that was turned off with F3 + P. In a singleplayer world that is not open to LAN, the whole game then stops. But whoever lets the AI play writes to it in another window, so:
 
-- While the AI plays, the menu does not open. It counts as playing for 30 seconds after its last call, too, because it may be thinking.
-- When the AI does not play, or is paused with B, the menu opens as in vanilla.
-- If the menu has opened in this way, it goes away as soon as the AI calls a tool, and the game goes on. That happens only while the other window is still in front. A menu that the player has opened with Esc stays.
+- As long as the AI [is there](#when-the-ai-is-there), the menu does not open, and the game goes on.
+- When it is not, or is paused with B, the menu opens as in vanilla.
+- If the menu has opened in this way, it goes away as soon as the AI connects or calls a tool, and the game goes on. That happens only while the other window is still in front. A menu that the player has opened with Esc stays.
 
 After the menu has gone away, a click into the game takes the mouse back.
 
@@ -570,7 +576,7 @@ The see-through blocks are not checked, nor are the frames around blocks to use.
 - On a ladder, the player turns to a husk behind them.
 - The player also kills a husk that attacks while the inventory is open, with the sword in the hotbar and not the better one outside it, and with the chat open, with the better one. The screen stays open.
 - When a fight with a shield ends behind the chat, the shield is down.
-- They do nothing while paused, while a key to walk is held, and 30 seconds after the last call.
+- They do nothing while paused, while a key to walk is held, and 30 seconds after the last call of an AI that keeps no connection open.
 - During a fight, every tool that is not an action succeeds and tells of it, and `read_text` at a lectern ends with `ERR ATTACKED`. After the fight, `inspect_area` tells how it went, and so does `respawn` when the player has died. After either, `goto` works.
 - When the player gets to the nether during a fight, the event says `stopped=other_dimension` and nothing of what lies where a mob has died.
 
@@ -637,6 +643,7 @@ The see-through blocks are not checked, nor are the frames around blocks to use.
 - When the AI calls `get_status`, the menu goes away, the world goes on, and the menu does not open again.
 - A menu that the player has opened stays when the AI calls a tool.
 - After pressing B the menu opens again, and stays when the AI calls `get_status`.
+- While the AI keeps a connection open, the menu does not open for 40 seconds without a call. Once the connection has ended, it opens.
 
 ### MouseKeyGameTest
 
