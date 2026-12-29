@@ -37,9 +37,8 @@ public final class MakePathTool {
 				+ "and beside a deep drop or lava, so each "
 				+ "step over a gap takes about 3 blocks. Underground it puts up a torch that you carry about every " + Torches.LIGHT + " blocks where "
 				+ "it is dark, so that no monsters appear there. It leaves a way that can be walked in both directions: call goto to come back. Each "
-				+ "torch that make_path or mine puts up stands in the middle of such a way, and its position can be the target. When you have got off "
-				+ "your way, for example into a cave or a pit, and goto finds no way back, call find_blocks with torch, make the path to a torch that "
-				+ "stands on your way, then go on with goto. The reply comes when you are there, or after a part of a long way, about "
+				+ "torch that make_path or mine puts up stands in the middle of such a way, and its position can be the target. "
+				+ "The reply comes when you are there, or after a part of a long way, about "
 				+ RoadProgress.WORK_TICKS / WaitLimits.SECOND / 60 + " minutes or " + RoadProgress.MAX_DISTANCE + " blocks. When it says left=, which is the least number of steps still to go, call it "
 				+ "again with the same target. dug=, placed= and torches= are how many blocks it has dug and placed and how many torches it has put "
 				+ "up.",

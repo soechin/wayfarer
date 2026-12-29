@@ -36,7 +36,7 @@ public final class ChestTool {
 				+ "items out of your inventory; to put in what you wear, or a shield in the off hand, take it off with equip first. Of several tools "
 				+ "or weapons of a kind, put moves the plainest and most worn one first, and take the best one. Every ender_chest has the same in it, "
 				+ "which only you see. A shulker_box keeps what is in it when you break it. Opening a trapped_chest gives a redstone signal, which "
-				+ "can set off a trap; when you break it instead, what is in it drops without a signal. The reply has chest_free= the empty slots in "
+				+ "can set off a trap. The reply has chest_free= the empty slots in "
 				+ "the chest, free= those in your inventory, and other_half= the position of the other half of a large chest, the same chest; then a "
 				+ "line for each item that is in the chest or was moved, with n= how many, uses= how often it can still be used, and carry= how many "
 				+ "you carry now.",

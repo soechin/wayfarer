@@ -23,7 +23,7 @@ public final class FishTool {
 		registry.register("fish",
 			"Fishes with a fishing_rod from your inventory: casts into the water, waits for a bite, reels in, and goes on until there are count "
 				+ "catches. A catch is a fish such as cod, to eat or to cook with smelt, or something else such as leather or string. Stand on the "
-				+ "shore, best right at the edge of still water. The tool casts only into water that is at most " + Bobber.REACH + " blocks away and "
+				+ "shore. The tool casts only into still water that is at most " + Bobber.REACH + " blocks away and "
 				+ "at most as high as your eyes, with nothing in between. A bite takes 6 to 34 seconds, and one call at most "
 				+ FishProgress.MAX_TICKS / WaitLimits.SECOND + " seconds. When the reply says stopped=time_up, call it again to go on. "
 				+ "stopped=inventory_full: no slot is empty; make room with chest or drop, then call fish again. stopped=no_rod: the rods that you "

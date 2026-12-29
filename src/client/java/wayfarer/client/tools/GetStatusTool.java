@@ -51,7 +51,7 @@ public final class GetStatusTool {
 				+ "- attacked: by= is the kinds of mobs that attacked, killed= what you killed, died= what died of something else, and drops= what "
 				+ "they dropped that still lies at pos= and others=: go there with goto to pick it up. fighting=true means that the fight goes on, so "
 				+ "call get_status again. fought=false means that you do not fight this mob by yourself, and that what you were doing went on; when it "
-				+ "keeps hurting you, go away from it with goto, or fight the ender_dragon with attack. stopped= is why the fight ended otherwise, for example got_away when it would have "
+				+ "keeps hurting you, go away from it with goto. stopped= is why the fight ended otherwise, for example got_away when it would have "
 				+ "killed you, or out_of_reach when the mob is still there. with=dragon_breath means that you were in the breath of the ender_dragon: "
 				+ "out=, escaping= and stopped= mean the same as for in_lava.\n"
 				+ "- in_lava: out=true means that you are out, at pos=, and stopped= is why you are not. escaping=true means that you are still on "

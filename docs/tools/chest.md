@@ -59,7 +59,7 @@ put
 - Both halves of a large chest are one, and either position will do.
 - Hoppers, dispensers, minecarts with a chest and everything else that is not in the list above are not opened.
 - An ender chest has the same in it everywhere, and only for this player.
-- Opening a trapped chest gives a redstone signal, which can set off a trap. The tool opens it all the same. The description says so, because afterwards it is too late, and that a chest that is broken with [break_block](break_block.md) gives no signal and drops its items. [inspect_area](inspect_area.md) shows whether TNT or dispensers are around it.
+- Opening a trapped chest gives a redstone signal, which can set off a trap. The tool opens it all the same. The description says so, because afterwards it is too late. A chest that is broken with [break_block](break_block.md) gives no signal and drops its items. [inspect_area](inspect_area.md) shows whether TNT or dispensers are around it.
 - The player looks at it and clicks on it. They do not sneak meanwhile, because then they would place what is in their hand.
 - Its screen is open until the server has had time to object, and closes then.
 

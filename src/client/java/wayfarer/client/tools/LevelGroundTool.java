@@ -29,7 +29,7 @@ public final class LevelGroundTool {
 			+ "for the highest ground, hill or tree in the area, at most " + LevelArea.MAX_HEIGHT));
 		registry.register("level_ground",
 			"Makes the ground of an area flat, or hollows out a room inside a hill or underground: digs away everything natural above the floor up to the "
-				+ "height that you name, and fills the holes in the floor, also those with water in them. Use it before you build on uneven ground. It walks "
+				+ "height that you name, and fills the holes in the floor, also those with water in them. It walks "
 				+ "around, picks the best tool and puts up torches that you carry where it is dark, and what it digs comes into your inventory, such as "
 				+ "cobblestone and dirt. It works only inside the area and walks there over open ways: for a room in a hill, make the way in with make_path "
 				+ "first. It digs only natural blocks, such as stone, dirt, sand, ores, trees and plants, also those that somebody has built with, such as a "
