@@ -18,7 +18,7 @@ Wayfarer 讓 AI（Claude Code）透過 MCP 以一般玩家身分玩 Minecraft Ja
 
 ### 下一步做什麼
 
-一般玩家會做的事，AI 都要能做，包括蓋東西。目前能做什麼，列在 [docs/tools/README.zh-TW.md](docs/tools/README.zh-TW.md)。
+一般玩家會做的事，AI 都要能做，包括蓋東西。有哪些事、目前做得到哪些，列在 [docs/gameplay.zh-TW.md](docs/gameplay.zh-TW.md)。
 
 依這個順序挑下一個功能：
 
@@ -80,6 +80,7 @@ Wayfarer 讓 AI（Claude Code）透過 MCP 以一般玩家身分玩 Minecraft Ja
 - 本檔是唯一的開發規範，保持精簡。新增規則前，先想能不能用測試或建置檢查守住。
 - 不另開計畫、已知問題、驗收紀錄等文件；待辦用 issue 或在對話中處理。
 - `docs/tools/` 每個工具一頁（用途、回傳範例、錯誤、測試檢查了什麼），共用規則寫在 README；改了工具就要更新它那一頁。
+- `docs/gameplay.md` 列出玩家會做的事，以及 AI 做得到哪些；工具做得到的事變了，就要更新那一行。怎麼做到的，寫在工具那一頁。
 - `docs/unit-tests.md` 用一行寫出每個單元測試檢查什麼；改了單元測試就要更新它那一行。
 - 進版控的內容一律用英文：程式碼、註解、commit 訊息與文件。
 - 有兩個例外，不一致時都以英文版為準：

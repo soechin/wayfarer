@@ -16,7 +16,7 @@ Wayfarer lets an AI (Claude Code) play Minecraft Java as an ordinary player thro
 
 ### What Comes Next
 
-The AI should be able to do what an ordinary player does, building included. [docs/tools/README.md](docs/tools/README.md) lists what it can do so far.
+The AI should be able to do what an ordinary player does, building included. [docs/gameplay.md](docs/gameplay.md) lists what that is, and which of it the AI can do so far.
 
 Choose the next feature in this order:
 
@@ -78,6 +78,7 @@ A slice is done only when all of these hold:
 - This file is the only development guide; keep it short. Before adding a rule, consider whether a test or build check can enforce it instead.
 - No separate plan, known-issues, or acceptance-log documents; track work in issues or in conversation.
 - `docs/tools/` has one page per tool (purpose, sample reply, errors, what the tests check) and a README for shared rules; a change to a tool updates its page.
+- `docs/gameplay.md` lists what players do and which of it the AI can do; a change to what the tools can do updates its line. How they do it stays on the page of the tool.
 - `docs/unit-tests.md` says in one line what each unit test checks; a change to a unit test updates its line.
 - Everything committed to the repository is in English: code, comments, commit messages, and documentation.
 - There are two exceptions, and in both the English one counts where they differ:
