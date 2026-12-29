@@ -21,6 +21,7 @@
 		"JoinedServer",
 		"LookWaits",
 		"NoSound",
+		"NoWaitForScreen",
 		"OneTickPerFrame",
 		"OtherWindow",
 		"OwnServer",
