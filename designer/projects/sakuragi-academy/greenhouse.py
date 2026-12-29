@@ -155,6 +155,11 @@ def mushrooms(a, x, z):
     for i, j in ((1, 1), (7, 2), (11, 5), (12, 9), (21, 7), (2, 8), (16, 1), (6, 7)):
         a.put(x + i, 1, z + j, ("red_mushroom", "brown_mushroom")[(i + j) % 2])
     name(a, "mushrooms", x + 11, z, "north")
+    # Under a block that lets no light through, mycelium turns into dirt sooner or later.
+    for i in between(x, x + 22):
+        for j in between(z, z + 10):
+            if a.blocks.get((i, 1, j), "red_mushroom") not in ("red_mushroom", "brown_mushroom"):
+                a.put(i, 0, j, "dirt")
 
 
 def pond(a):
