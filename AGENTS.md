@@ -79,7 +79,7 @@ A slice is done only when all of these hold:
 - No separate plan, known-issues, or acceptance-log documents; track work in issues or in conversation.
 - `docs/tools/` has one page per tool (purpose, sample reply, errors, what the tests check) and a README for shared rules; a change to a tool updates its page.
 - `docs/gameplay.md` lists what players do and which of it the AI can do; a change to what the tools can do updates its line. How they do it stays on the page of the tool.
-- `docs/unit-tests.md` says in one line what each unit test checks; a change to a unit test updates its line.
+- `docs/unit-tests/` has a page for the tests of each package, which says in one line what each unit test checks; a change to a unit test updates its line.
 - Everything committed to the repository is in English: code, comments, commit messages, and documentation.
 - There are two exceptions, and in both the English one counts where they differ:
   - The Traditional Chinese translation, `*.zh-TW.md`, of `README.md`, this file and every page in `docs/`. A change to one updates the other.

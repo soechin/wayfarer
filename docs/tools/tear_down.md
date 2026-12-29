@@ -190,4 +190,4 @@ On a stone floor at y=250. After each scene the whole place is compared: what wa
 - What only holds on to something else goes first. The order cannot be seen in the reply.
 - A mob that attacks. Every action ends in the same way then; [README](README.md#tests-of-shared-rules) says where that is checked.
 - `stopped=stuck`, a tool that is about to break, and what is not loaded. They are rules of `WorkProgressTest` and `TearRulesTest`.
-- The next step after each reason, see `TearRulesTest` in [unit-tests.md](../unit-tests.md).
+- The next step after each reason, see [TearRulesTest](../unit-tests/building.md#tearrulestest).

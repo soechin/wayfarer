@@ -1,0 +1,108 @@
+# Going through doors (`core/going`)
+
+## DoorTest
+
+A closed door on the way.
+
+| Test | What it checks |
+|---|---|
+| `itHasTwoHalves` | A door is in its block and the one above it, and in no other |
+| `theLeafIsInTheWayOnItsSideInBothDirections` | The leaf bars the way in and out on its side, and not past it; once the door is open, it does so on another side |
+| `whoSetsOutInTheDoorwayComesFromNoSide` | From inside the doorway only the way out counts |
+| `aPressurePlateOpensItOnlyForWhoStandsOnIt` | An iron door opens from the place with the plate, not from behind it or from the doorway; a wooden one opens from everywhere |
+| `theWalkBreaksNothingThatHoldsOnToADoor` | The refusal to open a door with a torch on it, and none without; only for a door that a click opens it names `switch_block` |
+| `aClosedDoorIsNoTarget` | The error for a target in a closed door |
+
+## DoorsTest
+
+The world as it is for a player who opens doors.
+
+| Test | What it checks |
+|---|---|
+| `theLeafOfAClosedDoorIsInNobodysWay` | Both halves of a door that a click or a pressure plate opens are room to every side; the wall beside it is a wall |
+| `otherDoorsAreAsTheyAre` | An iron door without a pressure plate and an open door keep their leaf |
+| `oneThatDidNotOpenCountsAsClosedFromThenOn` | A door that did not open bars the way until the call ends, also when it is open by then |
+| `noRouteEndsInAClosedDoor` | A route can end in an open door and in front of a closed one, but in no closed one |
+| `aDoorTakesTimeWhenItsLeafIsInTheWay` | To go through a closed door costs extra, but not past its leaf |
+| `aDoorIsNoWayWhenItsLeafIsInTheWayOpenAndClosed` | Where the leaf of the open door would bar the way as well, there is none |
+| `aPressurePlateIsAWayOnlyFromItsSide` | An iron door is a way from the side with the plate, and none from behind it or out of the doorway past its leaf |
+| `onlyWhatCanBeOpenedHasToBe` | Iron doors without a pressure plate and doors that did not open are not to be opened |
+| `onSoulSandTheFeetAreBelowTheDoor` | On a floor hardly lower than a block, the door is found above the feet |
+
+## RouteTest
+
+A route with the doors and the walls to climb on it.
+
+| Test | What it checks |
+|---|---|
+| `aDoorIsOpenedFromThePlaceBeforeIt` | The door is found on the route, and is opened from the place before its doorway |
+| `fromItsDoorwayWhenThePlayerSetsOutThere` | A player who sets out in the doorway opens it from there |
+| `aPressurePlateOpensADoorByItselfAndCanBeOnBothSides` | A door with a pressure plate in front needs no click, and it is told whether it opens from behind as well |
+| `aDoorWhoseLeafIsNotInTheWayStaysClosed` | A player who leaves the doorway past the leaf need not open the door |
+| `aDoorThatIsOpenIsOnlyADoorway` | An open door is not to be opened, but its doorway is no place to stop in |
+| `behindDoorwaysThatFollowOneAnother` | The first place behind two doorways in a row is the one after both |
+| `whereTheWayTurnsInADoorwayTheDoorsBeforeItAreClosedFromThere` | With a turn in the third of three doorways, the first two doors are closed from there, and the third from behind it |
+| `whoSetsOutInADoorwayLeavesItFirst` | A door from an earlier route is not closed from the doorway in which the new one begins |
+| `theLastDoorwayCanBeTheEnd` | When the route ends in an open doorway, the player stops there |
+| `findsTheWallsThatAreTooHighForAJump` | A wall is found on the route with its foot and the blocks it takes, and a step of one block is none |
+| `theWayOutOfWaterIsNoWall` | Out of the water onto the shore there is no climb |
+| `eachDoorAddsTwoClicksAndTwoWalksToThem` | How long a route can take at most, with a door and without |
+| `aDeepFallAddsItsTime` | The time for a route counts how long a deep fall on it takes |
+| `showsWhatIsAheadToTheEnd` | What is shown of it: all places that are left, where it ends and how much is done |
+
+## RouteSearchTest
+
+Which way is chosen when there are doors or walls to climb, and what an error says about them.
+
+| Test | What it checks |
+|---|---|
+| `aShortDetourIsTakenInsteadOfADoorAndALongOneIsNot` | A gap 2 steps farther is taken instead of the door, one 4 steps farther is not |
+| `whatWouldComeOffKeepsADoorShut` | A door with a torch on it is not opened, and the error names both |
+| `thenItGoesAroundOrThroughAnotherDoor` | With a gap or another door, that is the way |
+| `aDoorThatDidNotOpenIsAWallUntilTheCallEnds` | A door that did not open is on no route any more, and the error says why |
+| `whoWalksAroundForLongerOpensWhatAClickOpens` | For work with many walks a closed door is a way when a click opens it, but not with a pressure plate, with a torch on it, or when it did not open before |
+| `withoutAWayTheNextStepIsToMakeOne` | When there is no way, the hint is make_path with the same target; when no height was given, it asks for one |
+| `aDoorThatStaysClosedIsOpenedBeforeAWayIsMade` | With a door that stays closed, the hint names switch_block first, and make_path after it |
+| `anIronDoorThatStaysClosedTakesItsPlateOrALever` | For an iron door the hint is to break what it holds, or to use a lever when its plate did not open it; with one more door that opens by hand, it is that one |
+| `anIronDoorIsAWallThatNobodyNames` | An iron door without a pressure plate bars the way, and the error stays as it is |
+| `anIronDoorIsAWayOverItsPressurePlateAndNotBack` | With a plate on one side there is a route from there and none back, and the closed door is no target |
+| `whoIsShutInTheDoorwayOfAnIronDoorFindsNoWayPastItsLeaf` | From the doorway of a closed iron door there is a route only to the side without the leaf, also with a plate on both sides |
+| `tellsOfTheClosedDoorAtTheTarget` | A target in either half of a closed door is told apart from one in a wall |
+| `withoutAHeightItDoesNotEndInTheDoorEither` | Without a height there is no route into a closed door either; the door is named as with a height, and a wall or a place behind it is not taken for it |
+| `whoStandsNowhereIsNotToldOfTheDoor` | When the player is in no place to stand, that is the reason, and not the closed door at the target |
+| `climbsAWallWhereThatIsQuickerThanToGoAround` | A wall is climbed, but not with a step right beside it; with one far away it is |
+| `withoutEnoughBlocksAWallIsOne` | A wall of 3 takes two blocks, and one of 4 is not climbed with any number |
+| `theBlocksHaveToBeEnoughForAllWalls` | Two walls take a block each; with only one there is no climb at all |
+| `aWallThatThePlayerDidNotGetUpIsClimbedFromSomewhereElse` | After a climb that failed, the route leads up from another place, and the error says why |
+
+## JourneyTest
+
+What the player does next on the way, and which doors and blocks they have left.
+
+| Test | What it checks |
+|---|---|
+| `withoutADoorItIsOneWalk` | Without a door it is one walk to the end |
+| `opensADoorAndClosesItFromTheFirstPlaceBehindIt` | Walk up to the door, open it, walk through, close it, and go on |
+| `leavesADoorThatSomebodyElseHasOpened` | A door that was open when the player came is not closed, and no error tells of it |
+| `waitsForAPressurePlateAndLeavesTheDoorToIt` | The player waits on the plate until the door is open, and does not close it behind them |
+| `tellsOfADoorThatDoesNotOpenFromTheOtherSide` | An iron door without a plate behind it is in the reply and in errors, once the player is through |
+| `inTheDoorwayTheOtherSideIsStillToCome` | While the player is in its doorway, no error tells of it yet |
+| `looksForAnotherWayWhenAPressurePlateDoesNotOpenTheDoor` | After 3 seconds, counted anew for each door, the door counts as one that did not open, and the error says why |
+| `closesTheFirstDoorBeforeItOpensTheSecond` | With one place between two doors, the first is closed before the second is opened |
+| `withoutAPlaceBetweenTwoDoorsItClosesBothBehindTheSecond` | The second is opened from the doorway of the first, and both are closed behind it |
+| `looksForAnotherWayWhenADoorDoesNotOpen` | After a door that did not open comes another route, from where the player is |
+| `aDoorThatIsOpenAlthoughItWentWrongIsThePlayersToClose` | When the click went wrong but the door is open, the player closes it |
+| `onAnotherWayItClosesTheDoorOnceThePlayerIsOutOfItsDoorway` | A door that was opened before the route changed is closed from the first place out of a doorway |
+| `tellsOfADoorThatDidNotCloseAndGoesOn` | A door that did not close is in the reply and in errors, and the walk goes on |
+| `namesEachDoorThatIsLeftOpen` | Several doors are all named, also one that the player has yet to close, and none that is closed by now |
+| `aDoorThatIsClosedAllTheSameIsNotLeftOpen` | When the click went wrong but the door is closed, nothing is told |
+| `aDoorThatSomebodyElseHasClosedSinceIsNotLeftOpen` | Neither the reply nor an error names a door that the player sees closed by then; the others are still named |
+| `aDoorThatItClosesLaterIsNoLongerLeftOpen` | A door that is opened and closed once more is no longer told of |
+| `showsTheWholeWayAlsoInFrontOfADoor` | The way that is shown goes on behind the door, and tells how much of all is done |
+| `hasTimeForOtherWaysOnlyWhenThereIsADoor` | The most ticks it can take: what the steps need, and with a door as many as a call may take |
+| `takesNoLongerThanACallMayOnALongWay` | On a long way without a door it is no more than that either |
+| `whenTheTimeIsUpItSaysWhichDoorsDidNotOpenAndHowToGoOn` | The error when they are over says where the player is, which doors did not open, and how to go on |
+| `stopsAtTheFootOfAWallToClimbItAndGoesOnFromTheTop` | Walk to the foot, climb, and walk on from the top; such a way has the time of a whole call |
+| `looksForAnotherWayWhenThePlayerDoesNotGetUp` | After a climb that failed comes another route, from where the player is |
+| `tellsOfTheBlocksThatAreStillThere` | Blocks that could not be taken away again are in the reply and in errors |
+| `closesADoorBeforeItClimbs` | A door right before a wall is closed first |

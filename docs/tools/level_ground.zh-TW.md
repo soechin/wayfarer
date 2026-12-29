@@ -182,4 +182,4 @@ left
 - 在掉落物消失之前先去撿，因為也要等好幾分鐘。這條規則由 `DugItemsTest` 檢查。
 - 玩家面前不會出現超過一階深的洞。這條規則由 `DigOrderTest` 檢查。
 - 被畫或生物擋住的方塊。這跟 [tear_down](tear_down.zh-TW.md#teardowngametest) 的做法一樣，在那裡檢查。
-- 每種原因的下一步，見 [unit-tests.zh-TW.md](../unit-tests.zh-TW.md) 的 `LevelRulesTest`。
+- 每種原因的下一步，見 [LevelRulesTest](../unit-tests/building.zh-TW.md#levelrulestest)。

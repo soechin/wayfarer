@@ -1,0 +1,421 @@
+# Attacking (`core/attacking`)
+
+## AttackRulesTest
+
+Which mob is hit, and what the AI is told when it is none.
+
+| Test | What it checks |
+|---|---|
+| `theNearestIsHit` | The nearest one is hit |
+| `oneThatCannotBeClickedOnIsPassedOver` | One that the player cannot see or reach is passed over |
+| `oneThatIsSparedIsPassedOver` | So is one that is spared, such as a tame one |
+| `ofTwoThatHitBackTheOneThatIsNotHurtYetIsHit` | Of two that hit back, the one that a hit pushes away now is taken, even if it is farther away |
+| `oneThatHitsBackComesBeforeAnAnimal` | One that hits back comes before an animal that was hit already |
+| `anAnimalThatWasHitIsFinishedFirst` | An animal that was hit is killed before another one is begun |
+| `aGrownAnimalComesBeforeAYoungOne` | A grown animal is taken before a young one that is nearer |
+| `oneThatIsAngryIsWaitedFor` | One that is after the player is waited for when it is out of reach |
+| `oneThatWasPushedAwayIsWaitedFor` | So is one that a hit has pushed away |
+| `oneThatDoesNotComeIsOutOfReach` | One that is not after the player is out of reach; the reason says where and how far away the nearest is |
+| `anAnimalThatRunsAwayIsNotWaitedFor` | An animal that was hit and runs away is not waited for |
+| `saysWhatIsInFrontOfIt` | Near enough but hidden, the reason names what is in front of it |
+| `saysWhenThereIsNoneOfTheKind` | Without any of the kind it says so, even if another mob attacks |
+| `countsWhyNoneMayBeHit` | When all are spared, the reason counts them by why |
+| `sendsNobodyToLookForAnotherOneThatNoToolCanHit` | For the ender dragon, the hint says to go on with something else |
+| `anAnimalOutOfReachIsPrey` | The player goes after the nearest grown animal that is out of reach |
+| `theOneThatWasHitIsFollowed` | One that was hit comes before a nearer one |
+| `aYoungOneInReachIsLeftForAGrownOne` | A young one in reach is not hit when there is a grown one to go after |
+| `anotherOneInReachIsNot` | A grown one in reach is hit, and nobody goes after another |
+| `theFightWithOneThatHitsBackIsNot` | A mob that hits back is fought before the player goes after an animal |
+| `oneThatThePlayerHasFoundNoWayToIsPassedOver` | An animal without a way to it is neither followed nor hit in passing |
+| `whatHitsBackIsFarAwayOrSparedIsNoPrey` | The player does not go after mobs that hit back, that are too far away or that are spared |
+| `theFightGoesOnWhileOneIsAfterThePlayer` | After a kill the fight goes on while an angry one, or one that was hit, is around |
+| `theFightIsOverWhenNoneIsAfterThePlayer` | Animals, calm mobs and spared ones do not keep it going |
+
+## FightProgressTest
+
+When to hit again, and when to give a fight up.
+
+| Test | What it checks |
+|---|---|
+| `theNextHitWaitsForTheAnswerToTheLast` | After a click, the next one waits until the mob shows that it is hurt |
+| `theAnswerCanComeBeforeTheNextTick` | That can be in the very next tick |
+| `withoutAnAnswerItIsTriedAgain` | Without a reaction for a second, it is tried again |
+| `severalHitsWithoutAnEffectEndIt` | 5 hits in a row without a reaction end the fight |
+| `onlyHitsInARowCount` | A hit that works starts that count anew |
+| `somethingThatStaysInTheWayEndsIt` | When no click is possible for 3 seconds, it ends |
+| `aClickInBetweenStartsThatWaitAnew` | A click in between starts that wait anew |
+| `whenNoneComesItIsGivenUp` | When nothing is in reach for as long as the player waits, it ends |
+| `oneInReachStartsThatWaitAnew` | One in reach starts that wait anew |
+| `beingShotAtEndsTheWait` | An arrow or the like that hurts the player ends it at once when they get neither to the archer nor behind something |
+| `beingShotAtWhileOneComesDoesNot` | While a mob comes, or the player goes to it or hides from it, it does not |
+| `beingShotAtWhileOneIsInReachDoesNot` | While one is in reach it does not |
+| `itEndsWithinTheMostTicks` | A fight that the AI has asked for takes no longer than a minute |
+| `selfDefenseDoesNot` | One in which the player defends themselves goes on for as long as it takes |
+
+## WeaponTest
+
+What a weapon does, and which one is taken.
+
+| Test | What it checks |
+|---|---|
+| `aHitBeforeTheFullChargeDoesLess` | A hit before the full charge does less, as in vanilla |
+| `mobsThatHitBackAreHitAsSoonAsItCounts` | Mobs that hit back are hit every 10 ticks, others at full charge |
+| `countsTheHitsUntilTheMobIsDead` | The number of hits follows from health, damage and armor |
+| `theOneThatKillsTheSoonestIsTaken` | The weapon that kills the soonest is taken |
+| `aSwordIsNotTakenWhenSomethingStandsBesideTheMob` | No sword when something beside the mob must not be hit |
+| `whatIsToBeRepairedComesLast` | A precious weapon that is about to break comes last |
+| `whatHitsNothingIsNotTaken` | A spear, which does not hit what is clicked on, is not taken |
+| `ofEqualOnesWhatDoesNotWearOutIsTaken` | Of equal ones, what does not wear out is taken |
+| `ofEqualOnesTheOneInHandIsTakenThenTheFirst` | Then the one in hand, then the first one |
+| `theChargeOfAHitIsComparedToOneThatComesAsSoonAsItCounts` | How strong a hit is some ticks after the last one, as a part of one after 10 ticks |
+
+## DifficultyTest
+
+What a hit does on each difficulty.
+
+| Test | What it checks |
+|---|---|
+| `aHitDependsOnTheDifficulty` | A hit of 3 does 0, 2.5, 3 and 4.5 from peaceful to hard |
+| `aSmallHitIsNotRaisedWhenItIsEasy` | On easy a small hit does not do more than on normal |
+| `arrowsFlyStraighterWhenItIsHarder` | Arrows spread the less the harder it is |
+
+## MobKindTest
+
+What vanilla makes of a mob beyond what all of its kind have.
+
+| Test | What it checks |
+|---|---|
+| `mostDoWhatAllOfTheirKindDo` | Most do the damage of their kind, also the young |
+| `aWitherSkeletonDoesMoreThanOtherSkeletons` | A wither skeleton does 4 without its sword, and not 2 |
+| `theBiggerOnesDoMore` | Phantoms, slimes and magma cubes do more the bigger they are |
+| `theSmallestSlimesHurtNobody` | The smallest slimes hurt nobody, but bigger ones and the smallest magma cubes do |
+| `hostileAndNeutralMobsHurtPlayers` | Hostile and neutral mobs hurt players, also a shulker, which has no attack damage |
+| `ofTheAnimalsOnlySomeHurtPlayers` | Of the animals a goat does, but a cow does not, nor a frog and a fox, which only hunt others |
+| `theYoungOfSomeDoLess` | Young hoglins, zoglins and goats do less than the grown ones |
+| `someAttackFromAfarWhateverTheyHold` | A blaze and a shulker attack from afar whatever they hold; a skeleton, a frostbite and a zombie do not |
+| `someDoNotShowThatTheyAreAfterThePlayer` | A slime and a witch never show that they are after somebody; a zombie and a warden do |
+| `whatIsNoArrowHasADamageOfItsOwn` | A fireball and an ice ball have a damage of their own, anything else counts as an arrow |
+| `mostComeAsFastAsTheirSpeedSays` | Most come at the player as fast as their movement speed says |
+| `aSkeletonWithoutABowComesFaster` | A skeleton without a bow, such as a wither skeleton, comes faster, but not one that shoots |
+| `aPolarBearComesFasterAlsoBeforeItIsAngry` | So does a polar bear, whether it is angry already or not |
+| `someGetFasterWhenTheyGetAngry` | For an enderman and a grown zombified piglin that are not angry yet, it counts how fast they are then |
+| `aWardenComesFaster` | So does a warden, which is hardly slower than a player who sprints |
+
+## FightOddsTest
+
+How much health a fight will likely cost.
+
+| Test | What it checks |
+|---|---|
+| `whatIsPushedAwayCostsNothing` | A zombie and a vindicator, which are pushed away in time, cost nothing |
+| `aLittleResistanceDoesNotMatter` | Nor does a zombie with the little resistance that some have |
+| `whatIsFastOrHardlyPushedIsKeptOffAsWell` | Neither do an angry enderman, which is fast, and a hoglin, which is hardly pushed |
+| `whatIsBackBeforeTheNextHitHitsAllTheTime` | An enderman below a low ceiling is back before the next hit, so it hits every 20 ticks |
+| `withoutRoomItHitsAllTheTime` | A zombie hits every 20 ticks where there is no room, as on a stairway |
+| `whereThereIsRoomTheyAllHitAtOnce` | In the open, two that cannot be pushed hit at the same time |
+| `whereThereIsNoRoomTheyComeOneAfterTheOther` | Without room, two come one after the other |
+| `onlySoManyAreKeptOff` | 4 are kept off at once; each one more costs a hit |
+| `archersHitOnceEachAndOnceMore` | Archers hit once each, and once more altogether |
+| `aCreeperExplodesOnlyWhereThereIsNoRoomAndNotWhenTheFirstHitKillsIt` | A creeper costs its explosion only where there is no room, unless one hit kills it |
+| `aShieldStopsAnExplosionAndWhatOneMobDoesWhereThereIsNoRoom` | Behind a shield an explosion costs nothing there, and a single zombie only what it strikes too early |
+| `behindTheShieldAHitCostsOnlyWhatStrikesTooEarly` | A hit from behind a shield costs what strikes too early while it is down |
+| `archersDoNotMakeTheOthersCostMore` | Archers do not count among those that are kept off |
+| `theMoreMobsStrikeTheFewerGapsThereAreForAHit` | Up to three that strike leave a gap in which to hit from behind a shield, more leave one less often |
+| `howLikelyThereIsNoGap` | How likely there is none, for a few mobs written out |
+| `whatStrikesWithoutAPauseStrikesTheOneWhoHitsIt` | What strikes all the time, as a slime does, gets in a blow with each hit |
+| `whatStrikesSeldomCostsLess` | A mob that strikes every 40 ticks costs half as much as one that does so every 20 |
+| `aHitIsWorthWhatItSaves` | A hit is worth what the rest of the fight costs less after it, without the arrows |
+| `anExplosionIsWorseWithAWallBehindTheCreeper` | With a wall behind it, it is closer, and the explosion hurts more |
+| `beyondTwiceItsRadiusAnExplosionDoesNothing` | Beyond twice its radius an explosion does nothing, as in vanilla |
+| `thePlayerNeedsOneHitMoreThanTheFightCosts` | The player needs more health than the fight costs and one hit |
+| `thePlayerGetsAwayFromWhatIsSlower` | They get away from a hoglin, but not from an enderman, a warden or an archer |
+| `aHungryPlayerGetsAwayFromFewer` | Too hungry to sprint, only from a zombie |
+| `aFightThatThePlayerSurvivesIsNotRefused` | A fight for which the health is enough is not refused |
+| `aFightThatCouldKillThePlayerIsRefused` | Another one is refused, with both numbers |
+| `namesTheBareHandAndHowManyOthersThereAre` | The reason names the bare hand, and how many others attack |
+
+## PursuitTest
+
+How a mob walks, and flies when it is hit.
+
+| Test | What it checks |
+|---|---|
+| `walksAsFastAsInTheGame` | It walks as far in a tick as was measured in the game |
+| `theFirstTickAfterAHitMovesItAsInTheGame` | So does a zombie, an enderman and a hoglin that was hit |
+| `aHitThrowsItUpAndBackAndItComesAgain` | A hit throws it up and back, and it comes again when it has landed |
+| `belowACeilingItIsThrownLessFar` | Below a low ceiling it lands sooner, and so not as far away |
+| `aSecondHitInTheAirLiftsItNoFurther` | In the air a hit pushes it on, but not up |
+| `oneThatWasHitBeforeGoesOnFromWhereItIsShown` | One that was hit some ticks ago goes on as if that was seen |
+| `stopsAtThePlayer` | It does not run past the player |
+| `aSprintPushesItAwayOnlyWhenThePlayerLooksThere` | The push of a sprint goes where the player looks |
+| `aHitChangesNothingForWhatFeelsNoPush` | A hit does not slow down what feels nothing of a push, such as a warden, but halves the speed of what feels a little |
+
+## MeleeTest
+
+When a mob strikes while the player goes one way.
+
+| Test | What it checks |
+|---|---|
+| `onlyACreeperOrAnArcherDoesNotHurtByComingClose` | A creeper and an archer do not hurt by coming close, others do |
+| `theMiddleOfTheWindowIsHalfwayBetweenBothReaches` | Half of how much farther the player reaches than the mob |
+| `walksToWhereThePlayerWas` | It walks to where the player was a moment ago |
+| `fliesOnWhenItWasHit` | One that was just hit flies on first |
+| `isInReachWithTheNearestPartOfItsBody` | The nearest part of its body counts for whether the player reaches it |
+| `strikesAsSoonAsItIsNearEnough` | It strikes when it is near enough, which may be sooner than it is seen there |
+| `strikesAgainAfterItsOwnInterval` | It strikes again after as many ticks as its kind needs |
+| `strikesAllTheTimeWhenItNeedsNoPause` | One that needs no pause, as a slime, strikes in every tick in which it is near enough |
+| `whatDoesNotStrikeOnlyComesClose` | A creeper that comes close does not strike |
+| `tellsWhenThePlayerRunsIntoIt` | When the player runs into it, because they do not get through |
+| `whatIsKilledDoesNotStrikeAgain` | One that is killed does not strike again |
+| `whatIsCalmNeitherStrikesNorHasToBeKeptAway` | A calm one does not strike, and need not be kept away |
+| `onlyWhatStrikesOnceInARoundDoesSoTooEarly` | Only a kind that strikes every 20 ticks may do so too early |
+| `sometimesStrikesAgainBeforeItsTime` | It may do so sooner, in each tick from the 6th on, and in all as often as was measured |
+| `aHitPushesItAwayUnlessItDoesNotFeelIt` | A hit keeps it from the player, but not one that feels no push |
+| `whatIsKeptFromMovingNeitherComesNorIsPushed` | One that is stuck stays, and one without room is not pushed |
+| `whatTouchesThePlayerStillComesFromTheSameSide` | One that touches the player does not get past them to the other side |
+| `aShieldStopsWhatItCanStop` | Whether a shield can stop its blows |
+| `whatHurlsThePlayerOverADropDoesSoBehindAShieldToo` | A mob that hurls the player does so behind a shield, too, which costs all of their health at a deep drop |
+| `aRavagerThrowsThePlayerFarBehindAShieldEveryOtherTime` | A ravager throws the player much farther than a hoglin when a shield stops its blow, but only every other time |
+| `theRoomIsTheLeastUntilThen` | How far it stays out of its reach at least, as long as it can strike |
+
+## ShotTest
+
+Whether an arrow hits.
+
+| Test | What it checks |
+|---|---|
+| `oneInTheAirHitsWhoeverStandsInItsWay` | One in the air hits who stands in its way |
+| `oneInTheAirMissesWhoeverGetsOutOfItsWay` | But not who gets out of its way |
+| `oneThatIsPastThePlayerDoesNotMatter` | One that has flown past does not matter |
+| `oneThatWillBeShotMostlyHitsWhoeverStandsOrWalksInItsLine` | One about to be shot mostly hits who stands or walks along its line, but it strays |
+| `oneThatWillBeShotMissesWhoeverRunsAcross` | It misses who runs across, if there is time for it |
+| `oneThatMayBeShotAnyMomentIsAsLikelyInEach` | When it is not known when it is shot, each moment is as likely |
+| `mostStrayByLittle` | Arrows stray to both sides, and mostly by little, as in vanilla |
+| `oneThatWasJustShotIsNarrower` | One that was just shot hits less far beside it, as in vanilla |
+| `tellsWhenItIsAtThePlayer` | In how many ticks it is at the player |
+| `aCrossbowThatIsLoadedAtFirstSightCanShootAtOnce` | A crossbow that is loaded when the player first sees it can shoot at once; one that they have seen being loaded needs its time |
+
+## SeenBlowsTest
+
+When a mob has struck last, as far as the player sees that.
+
+| Test | What it checks |
+|---|---|
+| `aMobStrikesWhenItBeginsToSwingAnArm` | A mob strikes when it begins to swing an arm, not in each tick in which it does |
+| `aMobOnItsHindLegsStrikesWhenItComesDown` | A polar bear strikes when it comes down from its hind legs |
+| `whatHasRestedOrWasNotSeenMayStrikeAtAnyTime` | One that has rested long enough, or was not seen to strike, may do so at any time |
+
+## BlastTest
+
+What the blast of a creeper costs.
+
+| Test | What it checks |
+|---|---|
+| `costsWhatItDoesWhereThePlayerIsThen` | It costs what it does at the distance at which the player is then |
+| `doesNotComeToItWhenThePlayerHasGotAwayOrItIsDead` | None when the player has got away or the creeper is dead before |
+| `whatIsLaterThanThePathGoesDoesNotMatterYet` | What is later than they look ahead does not matter yet |
+| `itIsBetterToGetAwayAtOnceThanAtTheLastMoment` | It is better to get away at once than at the last moment |
+
+## RefugeTest
+
+Where the player goes in a fight.
+
+| Test | What it checks |
+|---|---|
+| `besideAMobThePlayerReachesIt` | Beside a mob is where the player reaches it |
+| `theWayToAMobIsAtLeastTheStepsUntilItIsInReach` | The way there is never estimated too long |
+| `awayIsFarFromAllOfThem` | Away is 20 blocks from all of them |
+| `theWayAwayDoesNotLeadPastThem` | The way there does not lead past them |
+| `awayIsRatherWhereThePlayerWasGoing` | It rather leads where the player was going |
+| `hiddenIsWhereNobodySeesThem` | Hidden is where no archer sees the player |
+
+## BlowTest
+
+What one blow costs, and several in a row.
+
+| Test | What it checks |
+|---|---|
+| `theDirectionIsWhereThePlayerWouldHaveToLook` | The direction of a blow is where the player has to look to face it |
+| `turnsTheShorterWayAround` | A turn goes the shorter way around |
+| `aShieldStopsWhatComesFromTheHalfInFront` | A shield stops what comes from the half in front |
+| `whatMayStrikeBesideItsDirectionIsStoppedInPart` | An arrow may enter the body beside its direction, so it is stopped in part unless the player faces it |
+| `ofTwoBlowsAtOnceOnlyTheWorseOneCounts` | Within 10 ticks only the worst blow counts, as in vanilla |
+| `theLastHitStillCovers` | So does the last hit that the player has taken |
+| `whatTheShieldStopsNeitherCostsNorCovers` | What the shield stops costs nothing, and the next blow counts |
+| `whatHardlyEverLandsCostsLittleAndDoesNotCover` | What hardly ever lands costs as little, and the next blow counts |
+| `onlyWhatHitsThemAnewThrowsThem` | A blow within 10 ticks after another one does not throw the player |
+| `theyDieAsLikelyAsWhatIsLeftIsLost` | The player dies as likely as all that is left is lost |
+
+## FacingTest
+
+Where to look behind a shield.
+
+| Test | What it checks |
+|---|---|
+| `looksWhereItDidWhenNothingComesThatAShieldStops` | Where it was, when nothing comes that a shield stops |
+| `looksBetweenThoseThatAreAllInFrontThen` | Between all of them, when all are in front then |
+| `looksAtWhatComesFirstAndThenAtTheNextOne` | Otherwise at what comes first, then at the next |
+| `ofTwoThatComeTogetherItStopsTheWorseOne` | At the worse one when two come at once from opposite sides |
+| `directionsThatAreAboutTheSameCountAsOne` | Directions that are about the same count as one |
+| `looksRightAtAnArrow` | Right at an arrow, which could get past the shield otherwise |
+
+## FallsTest
+
+What it costs to be thrown.
+
+| Test | What it checks |
+|---|---|
+| `aBlowFromTheOtherSideThrowsThemOverTheEdge` | A blow that throws the player over a deep drop costs all of their health |
+| `itDependsOnWhereTheyAreThen` | What counts is where they are when it lands |
+| `inAnyDirectionItCostsWhatItDoesOnAverage` | To be thrown in any direction costs the average of all of them |
+| `aRavagerThrowsThemFarther` | A blow of a ravager throws the player farther than others |
+| `behindAShieldItDependsOnTheMobToo` | A blow that a shield stops still throws the player: not at all, a little in any direction, or far away from the mob |
+| `waterAndFencesAreNoFall` | To be thrown into water or against a fence costs nothing, into lava all of their health |
+| `followsTheFeet` | Their feet are followed over steps on the way |
+
+## FireballTest
+
+How the fireball of a blaze flies.
+
+| Test | What it checks |
+|---|---|
+| `getsFasterWithEveryTick` | It gets faster with every tick, as in vanilla |
+| `isAsFastAsWhatGetsThereAtTheSameTime` | For the rules that reckon with an even speed, it is as fast as an arrow that gets there at the same time |
+| `oneThatIsNotPushedNeverGetsFar` | One that stands still has no speed, and to reckon that comes to an end |
+
+## HitBackTest
+
+When the player hits a fireball back that they reach from 3 blocks away.
+
+| Test | What it checks |
+|---|---|
+| `waitsForWhatIsTooFarAway` | They do nothing about one that is not in reach in the next tick either |
+| `aimsATickBeforeItIsInReach` | They look at who shot it a tick before it comes into reach |
+| `hitsAsSoonAsItIsInReach` | They hit it in the tick in which it is in reach |
+| `aimsFirstAtWhatIsInReachAllAtOnce` | One that is in reach before they have looked there is aimed at first |
+| `hitsAtOnceWhenItIsThereInTheNextTick` | When it is at them in the next tick, they hit it without that |
+| `leavesAloneWhatFliesAway` | One that flies away is left alone |
+
+## HitsTest
+
+Which mobs the player hits next, and when.
+
+| Test | What it checks |
+|---|---|
+| `hitsAtOnceWhatIsInReach` | What is in reach is hit at once, and the hit lands 2 ticks later |
+| `waitsUntilItComesOrTheNextHitCounts` | Anything else when it comes into reach or the hit counts |
+| `hitsTheNearestFirstAndTheNextOneInTheNextTick` | The nearest first, and the next one in the next tick |
+| `waitsForTheAnswerToTheLastHit` | Not before the last hit has been answered |
+| `whatWasSentAlreadyLandsWithoutAnotherHit` | A hit that was sent already lands by itself |
+| `whatIsBehindSomethingCannotBeHitNow` | What is behind something cannot be hit now, but maybe later |
+| `aHitSavesAsMuchAsItsChargeAllows` | A hit right after another one does little, and saves as little |
+| `oneHitAtSomeMomentOrNone` | A single hit at some moment, or none |
+| `tellsWhichHitKills` | Which hit kills the mob, which only a charged one is trusted to do |
+
+## ForecastTest
+
+What hurts the player on one way.
+
+| Test | What it checks |
+|---|---|
+| `theFartherAheadTheServerIsTheMoreBlowsLand` | The farther the server is ahead of what is shown, the sooner a blow lands |
+| `theBlowsOfAllAreInTheOrderInWhichTheyLand` | Blows, arrows and explosions are in the order in which they land |
+| `theLossIsWhatItIsOnAverage` | The loss is the average of what may happen, less what a shield stops |
+| `tellsHowLikelyItKillsThePlayer` | How likely it is that the player loses all of their health |
+| `toBeThrownOverADropCostsAllOfTheirHealth` | To be thrown over a deep drop costs all of it, by a blow or an arrow |
+| `whatIsNearEnoughToTheGoalIsAsGood` | Near enough to the goal is as good as there |
+| `whoLeavesDoesNotCareAboutHits` | Who gets away does not mind hitting nothing |
+| `whoHasWaitedLongEnoughHasToGetOn` | Who has waited long enough has to hit something or go on |
+| `aHitThatComesTooLateDoesNotGetThemOn` | A hit that comes too late does not count for that |
+| `noHitMakesUpForACreeperThatExplodes` | No hit makes up for a creeper that explodes |
+| `whatIsKilledNeitherExplodesNorStrikes` | What the hit kills neither explodes nor strikes |
+| `theFartherFromACreeperThatSwellsTheBetter` | The farther from a creeper that swells the better |
+| `theMobHadBetterStayInTheMiddleOfTheWindow` | A mob had better stay well out of its reach |
+
+## OutlookTest
+
+Which of two ways to go on is better.
+
+| Test | What it checks |
+|---|---|
+| `whatMattersMoreIsComparedFirst` | The order: danger, death, getting nowhere, health, the time of the next hit, room, the goal |
+| `whatAHitSavesMakesUpForWhatItCosts` | A hit is worth it when it saves more health later than it costs now |
+| `aSmallRiskIsAsGoodAsNone` | A small risk to die is as good as none |
+| `nothingIsBetterThanAtBest` | No way after a hit turns out better than the best that is reckoned for it |
+| `roundingDoesNotMatter` | Rounding makes no way better |
+
+## PatienceTest
+
+How long the player waits for a better moment.
+
+| Test | What it checks |
+|---|---|
+| `isOverWhenAWholeRoundHasBroughtNothing` | After 20 ticks without getting on, it is over |
+| `thenOneMoreRoundIsLeftAndGetsShorter` | Then one more round is left to choose a moment, and it runs out |
+| `aHitBeginsANewRound` | A hit begins anew |
+| `stepsMakeUpForWhatWasWaited` | Each step makes up for three ticks |
+| `whoGoesOnNowAndThenMayWaitInBetween` | Who goes on in a quarter of the time may wait in between |
+
+## FootworkTest
+
+Which way the player steps in a fight.
+
+| Test | What it checks |
+|---|---|
+| `standsWhenNothingIsToBeDone` | They stand when nothing is around |
+| `sprintsToWhereThePlayerWantsToBe` | They sprint to where they want to be, and stop near enough |
+| `sprintsAllAlongARoute` | On a route to somewhere farther away, straight or at an angle, they sprint in every tick |
+| `takesASmallStepToAPlaceNearby` | They also take a small step, when they could go past the place |
+| `walksWhenThePlayerMayNotSprint` | They walk when they may not sprint |
+| `turnsAroundToSprint` | They turn around to sprint |
+| `jumpsOntoAStep` | They jump onto a step |
+| `waitsForWhatIsPushedFarEnoughAway` | They stand while a zombie that they have hit is far enough away |
+| `goesBackFromWhatIsHardlyPushed` | They go back from a hoglin that they have hit |
+| `waitsForWhatIsHardlyPushedBecauseTheyCanStepBackAfterTheHit` | They do not go back from a hoglin before the hit, because they can do so after it |
+| `waitsBehindTheShieldForWhatIsTooFastToGetAwayFrom` | They stand behind a shield when going back does not help |
+| `doesNotStandBehindTheShieldWhereARavagerThrowsThemOverADrop` | They do not stand behind a shield where a ravager would throw them over a drop |
+| `hitsWhatIsInReachAtOnce` | They hit what is in reach at once |
+| `behindTheShieldHitsRightAfterABlow` | Behind a shield they hit right after a blow, and not when one is coming |
+| `doesNotTryToRunThroughAMob` | They do not lower the shield to run through a mob that is in their way |
+| `takesThatMomentAlsoWithLittleHealth` | They also do so with little health left |
+| `aWholeFightBehindTheShieldCostsNothing` | Tick by tick, a whole fight behind the shield: one hit after each blow, and none gets through |
+| `aShieldStopsNothingUntilItIsUp` | A shield that is not up yet stops nothing |
+| `whoHasWaitedLongEnoughHitsAnyway` | After waiting for long enough they hit all the same, at the best moment that is left |
+| `hitsRatherThanFleesWhatTheHitKills` | They hit what the hit kills, although its next blow would kill them |
+| `hitsACalmMobAtOnce` | They hit a calm mob at once, also from behind a shield |
+| `staysWhereThereIsNoGroundToGoOn` | Without ground around them, as in water, they stay and choose the moment for a hit |
+| `whoLeavesDoesNotStandBehindTheShieldToHit` | Who gets away does not stop to hit |
+| `looksAtTheArrowBehindTheShield` | Behind a shield they turn to an arrow |
+| `goesToAMobToHitItSooner` | They go to a mob when that costs nothing and the hit lands sooner |
+| `goesOutOfTheWayOfAnArrow` | They step aside from an arrow |
+| `anArcherMattersWhenItIsAboutToShoot` | An arrow counts only when they have to begin with something against it, which is earlier with a shield |
+| `getsAwayFromACreeperThatSwells` | They get away from a creeper that swells until it is far enough, also with a shield |
+| `ratherTakesABlowThanFallsIntoADrop` | They rather take a blow than fall down |
+| `aHitAfterASprintPushesAwayOnlyWhatThePlayerHasLookedAt` | After a sprint they hit only what they have looked at, because the push goes that way |
+
+## HuntProgressTest
+
+When the player looks for a new way to an animal, and when they let it go.
+
+| Test | What it checks |
+|---|---|
+| `aWayIsLookedForAtOnce` | The first tick looks for a way, the next goes on |
+| `whenTheAnimalHasMovedANewWayIsLookedForButNotTooOften` | When the animal has moved, a new way is looked for once a second |
+| `whenItHasHardlyMovedTheWayIsStillGood` | When it has moved at most 2 blocks, it is not |
+| `afterTheWalkANewWayIsLookedFor` | At the end of the way, a new one is looked for |
+| `anAnimalThatIsTooFarAwayIsLeftAlone` | More than 16 blocks from the start it is let go |
+| `itEndsWithinTheMostTicks` | So it is after 30 seconds |
+| `withoutAWaySeveralTimesInARowItIsLeftForAnother` | Without a way 3 times in a row it is left for another, which gets as many tries |
+
+## LootTest
+
+What the mobs of a fight have dropped and still lies there.
+
+| Test | What it checks |
+|---|---|
+| `waitsForWhatComesLate` | It waits a few ticks after the last death, also when nothing lies there |
+| `waitsUntilItLies` | And as long as something still flies |
+| `doesNotWaitForWhatWasThereBefore` | But not for an item from before the fight |
+| `doesNotWaitLongerForWhatNeverLies` | Nor longer than the most ticks, as for one that floats in water |
+| `itNamesKindsAndPlaces` | There are the kinds, then each place once |
+| `whatWasThereBeforeIsLeftOut` | When only something from before the fight lies there, the event has neither |

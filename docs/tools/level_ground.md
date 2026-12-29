@@ -182,4 +182,4 @@ On a floor or a rock at y=250. After each area that gets flat, every block on th
 - Items that are picked up early so that they do not vanish, because that takes minutes, too. The rule is in `DugItemsTest`.
 - That no hole deeper than one step comes to be in front of the player. The rule is in `DigOrderTest`.
 - What is behind a painting or a mob. That works the same in [tear_down](tear_down.md#teardowngametest), where it is checked.
-- The next step after each reason, see `LevelRulesTest` in [unit-tests.md](../unit-tests.md).
+- The next step after each reason, see [LevelRulesTest](../unit-tests/building.md#levelrulestest).

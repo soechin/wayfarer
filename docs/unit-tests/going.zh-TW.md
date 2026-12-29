@@ -1,0 +1,108 @@
+# 穿過門（`core/going`）
+
+## DoorTest
+
+路上關著的門。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `itHasTwoHalves` | 門占自己那一格和上面一格，沒有別的 |
+| `theLeafIsInTheWayOnItsSideInBothDirections` | 門板擋住它那一側的進出，從旁邊經過則不擋；門打開後，改成擋另一側 |
+| `whoSetsOutInTheDoorwayComesFromNoSide` | 從門口裡面出發時，只看往哪裡出去 |
+| `aPressurePlateOpensItOnlyForWhoStandsOnIt` | 鐵門從有壓力板的那一格打得開，從門後或門口裡面打不開；木門從哪裡都打得開 |
+| `theWalkBreaksNothingThatHoldsOnToADoor` | 門上有火把時拒絕開門的錯誤；沒有東西時不拒絕。只有點了會開的門才會提到 `switch_block` |
+| `aClosedDoorIsNoTarget` | 目標在關著的門裡時的錯誤 |
+
+## DoorsTest
+
+對會開門的玩家來說，世界是什麼樣子。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theLeafOfAClosedDoorIsInNobodysWay` | 點了會開或壓力板會打開的門，上下兩半每一側都過得去；旁邊的牆還是牆 |
+| `otherDoorsAreAsTheyAre` | 沒有壓力板的鐵門和打開的門，門板維持原樣 |
+| `oneThatDidNotOpenCountsAsClosedFromThenOn` | 沒打開的門，到呼叫結束前都算擋路，就算後來開了也一樣 |
+| `noRouteEndsInAClosedDoor` | 路線可以停在打開的門裡，或關著的門前面，但不能停在關著的門裡 |
+| `aDoorTakesTimeWhenItsLeafIsInTheWay` | 穿過關著的門要多花時間，從門板旁邊經過則不用 |
+| `aDoorIsNoWayWhenItsLeafIsInTheWayOpenAndClosed` | 門打開後門板還是會擋住去路時，就不算路 |
+| `aPressurePlateIsAWayOnlyFromItsSide` | 鐵門從有壓力板的那一側走得過去；從門後，或從門口往門板那一側，都走不過去 |
+| `onlyWhatCanBeOpenedHasToBe` | 沒有壓力板的鐵門和沒打開的門，不會再去開 |
+| `onSoulSandTheFeetAreBelowTheDoor` | 站在比整格稍低的地面上時，門在腳的上面一格也找得到 |
+
+## RouteTest
+
+一條路線、路上的門和要爬的牆。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aDoorIsOpenedFromThePlaceBeforeIt` | 找得出路上的門，並從門口前一格打開 |
+| `fromItsDoorwayWhenThePlayerSetsOutThere` | 從門口出發時，就在門口裡面開門 |
+| `aPressurePlateOpensADoorByItselfAndCanBeOnBothSides` | 門前有壓力板時不用點門，也會記下從門後打不打得開 |
+| `aDoorWhoseLeafIsNotInTheWayStaysClosed` | 從沒有門板的那一側離開門口時，不用開門 |
+| `aDoorThatIsOpenIsOnlyADoorway` | 打開的門不用再開，但那個門口還是不能拿來停下 |
+| `behindDoorwaysThatFollowOneAnother` | 兩個門口緊接著時，門後的第一格是兩個都過了之後那一格 |
+| `whereTheWayTurnsInADoorwayTheDoorsBeforeItAreClosedFromThere` | 三個門口緊接著、在第三個轉彎時，前兩扇門從那裡關，第三扇過去之後再關 |
+| `whoSetsOutInADoorwayLeavesItFirst` | 新路線從門口裡出發時，之前打開的門要先離開門口才關 |
+| `theLastDoorwayCanBeTheEnd` | 路線的終點在打開的門口時，就停在那裡 |
+| `findsTheWallsThatAreTooHighForAJump` | 找得到路上的牆、牆腳在哪裡、要墊幾塊；一格高的台階不算 |
+| `theWayOutOfWaterIsNoWall` | 從水裡上岸不算爬牆 |
+| `eachDoorAddsTwoClicksAndTwoWalksToThem` | 有門和沒有門時，一條路線最多要多久 |
+| `aDeepFallAddsItsTime` | 路線的時間會算進往下掉很深所花的時間 |
+| `showsWhatIsAheadToTheEnd` | 畫面上顯示的內容：剩下的每一格、終點，以及走了多少 |
+
+## RouteSearchTest
+
+有門或要爬的牆時選哪條路，以及錯誤怎麼說明。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aShortDetourIsTakenInsteadOfADoorAndALongOneIsNot` | 多走 2 步就有缺口時走缺口，要多走 4 步時就走門 |
+| `whatWouldComeOffKeepsADoorShut` | 上面有火把的門不會打開，錯誤會寫出門和火把 |
+| `thenItGoesAroundOrThroughAnotherDoor` | 有缺口或另一扇門時，就走那裡 |
+| `aDoorThatDidNotOpenIsAWallUntilTheCallEnds` | 沒打開的門不會再出現在路線上，錯誤會說明原因 |
+| `whoWalksAroundForLongerOpensWhatAClickOpens` | 要來回走很多趟的工作裡，點一下就開的門是通路；要靠壓力板的、上面有火把的，和之前沒打開的都不是 |
+| `withoutAWayTheNextStepIsToMakeOne` | 沒有路時，提示是用同一個目標呼叫 make_path；沒填高度時，會請 AI 補上 |
+| `aDoorThatStaysClosedIsOpenedBeforeAWayIsMade` | 有門打不開時，提示先說 switch_block，再說 make_path |
+| `anIronDoorThatStaysClosedTakesItsPlateOrALever` | 鐵門的提示是破壞門上的東西；壓力板沒把門打開時，則是用控制桿。如果還有一扇能用手開的門，提示就是開那一扇 |
+| `anIronDoorIsAWallThatNobodyNames` | 沒有壓力板的鐵門會擋路，錯誤維持原樣 |
+| `anIronDoorIsAWayOverItsPressurePlateAndNotBack` | 只有一側有壓力板時，從那一側有路、回來沒有路；關著的門不能當目標 |
+| `whoIsShutInTheDoorwayOfAnIronDoorFindsNoWayPastItsLeaf` | 在關著的鐵門門口時，只有往沒有門板的那一側有路，就算兩側都有壓力板也一樣 |
+| `tellsOfTheClosedDoorAtTheTarget` | 目標在關著的門的上半或下半時，跟目標在牆裡分得出來 |
+| `withoutAHeightItDoesNotEndInTheDoorEither` | 不填高度時也不會走進關著的門裡，並且跟有填時一樣會指出那扇門；牆或門後面的位置不會當成門 |
+| `whoStandsNowhereIsNotToldOfTheDoor` | 玩家所在的位置不能站時，原因就是這個，不會說是目標的門關著 |
+| `climbsAWallWhereThatIsQuickerThanToGoAround` | 會爬牆；旁邊就有台階時不爬，台階很遠時還是爬 |
+| `withoutEnoughBlocksAWallIsOne` | 3 格高的牆要兩塊方塊；4 格高的不管有幾塊都不爬 |
+| `theBlocksHaveToBeEnoughForAllWalls` | 兩道牆各要一塊；只有一塊時完全不爬 |
+| `aWallThatThePlayerDidNotGetUpIsClimbedFromSomewhereElse` | 沒爬上去之後，路線改從別的位置往上爬，錯誤會寫出原因 |
+
+## JourneyTest
+
+玩家下一步做什麼，以及哪些門還開著、哪些方塊還留著。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `withoutADoorItIsOneWalk` | 沒有門時，一次走到底 |
+| `opensADoorAndClosesItFromTheFirstPlaceBehindIt` | 走到門前、開門、穿過去、關門，再繼續走 |
+| `leavesADoorThatSomebodyElseHasOpened` | 走到時已經打開的門不會去關，錯誤也不會提到 |
+| `waitsForAPressurePlateAndLeavesTheDoorToIt` | 玩家在壓力板上等門打開，過了之後不去關 |
+| `tellsOfADoorThatDoesNotOpenFromTheOtherSide` | 門後沒有壓力板的鐵門，過了之後會寫在回傳內容和錯誤裡 |
+| `inTheDoorwayTheOtherSideIsStillToCome` | 玩家還在門口時，錯誤還不會提到它 |
+| `looksForAnotherWayWhenAPressurePlateDoesNotOpenTheDoor` | 等 3 秒（每扇門重新算）之後當成沒打開的門，錯誤會說明原因 |
+| `closesTheFirstDoorBeforeItOpensTheSecond` | 兩扇門中間有一格時，先關第一扇再開第二扇 |
+| `withoutAPlaceBetweenTwoDoorsItClosesBothBehindTheSecond` | 兩扇門緊接著時，在第一扇的門口開第二扇，過去之後兩扇都關 |
+| `looksForAnotherWayWhenADoorDoesNotOpen` | 門沒打開時，從玩家所在的位置換一條路 |
+| `aDoorThatIsOpenAlthoughItWentWrongIsThePlayersToClose` | 開門出了問題、但門是開的，玩家會把它關上 |
+| `onAnotherWayItClosesTheDoorOnceThePlayerIsOutOfItsDoorway` | 換路之前打開的門，離開門口後的第一格就會關 |
+| `tellsOfADoorThatDidNotCloseAndGoesOn` | 關不上的門會寫在回傳內容和錯誤裡，並繼續走 |
+| `namesEachDoorThatIsLeftOpen` | 有好幾扇時全都會寫出來，包括還沒去關的，但不包括現在已經關上的 |
+| `aDoorThatIsClosedAllTheSameIsNotLeftOpen` | 關門出了問題、但門是關的，就不提 |
+| `aDoorThatSomebodyElseHasClosedSinceIsNotLeftOpen` | 玩家看到已經關上的門，回傳內容和錯誤都不會提到；其他的照樣寫出來 |
+| `aDoorThatItClosesLaterIsNoLongerLeftOpen` | 之後又開過並關上的門，不再提到 |
+| `showsTheWholeWayAlsoInFrontOfADoor` | 顯示的路線會一直到門後面，也會說走了全部的多少 |
+| `hasTimeForOtherWaysOnlyWhenThereIsADoor` | 最多要多少 tick：每一步需要的時間；路上有門時，就是一次呼叫最多能用的時間 |
+| `takesNoLongerThanACallMayOnALongWay` | 沒有門但路很長時，也不會超過一次呼叫最多能用的時間 |
+| `whenTheTimeIsUpItSaysWhichDoorsDidNotOpenAndHowToGoOn` | 時間到時的錯誤會寫出玩家在哪裡、哪些門沒打開，以及怎麼繼續走 |
+| `stopsAtTheFootOfAWallToClimbItAndGoesOnFromTheTop` | 走到牆腳、爬上去、再從牆頂繼續走；有牆要爬時，時間上限就是一次呼叫的上限 |
+| `looksForAnotherWayWhenThePlayerDoesNotGetUp` | 沒爬上去時，從玩家的位置改走別的路 |
+| `tellsOfTheBlocksThatAreStillThere` | 拆不掉的方塊會寫在回傳內容和錯誤裡 |
+| `closesADoorBeforeItClimbs` | 牆前面有門時，先把門關上再爬 |

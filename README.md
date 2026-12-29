@@ -155,7 +155,7 @@ No more than three test games run on a computer at the same time. Those of anoth
 | [AGENTS.md](AGENTS.md) | Development guide: what comes next, architecture, rules for code and tests |
 | [Gameplay](docs/gameplay.md) | What players do in Minecraft, and which of it the AI can do so far |
 | [Tools](docs/tools/README.md) | Each tool with its replies and errors, and what the game tests check |
-| [Unit tests](docs/unit-tests.md) | What each unit test checks |
+| [Unit tests](docs/unit-tests/README.md) | What each unit test checks |
 
 ## License
 

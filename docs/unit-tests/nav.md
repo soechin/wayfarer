@@ -1,0 +1,545 @@
+# Walking (`core/nav`)
+
+## CellTest
+
+Which blocks can be stood on, walked through, or have to be avoided.
+
+| Test | What it checks |
+|---|---|
+| `fullBlocksAreSolidAndEmptyOnesOpen` | Stone is solid; air and short grass are open |
+| `partialBlocksWithAFlatTopAreFloors` | A slab is a floor half a block high |
+| `farmlandIsAFloorOfItsOwn` | Farmland is told apart from other floors |
+| `liquidsAndBlocksWithoutAFlatTopAreAvoided` | A chest and a waterlogged slab are avoided; water, also with a plant in it, and a bubble column are told apart from them |
+| `waterInABlockWithAFullTopStaysBelowTheFeet` | Mangrove roots with water in them are solid; an open shulker box, which is higher than its block, stays avoided |
+| `aFloorIsNoDeeperThanAStep` | Full blocks, slabs, stairs and farmland are floors that one gets up from without a jump; thinner ones, air and what does harm are not |
+| `aWaterfallIsWaterToo` | Whoever is in a waterfall swims, and nobody walks through it |
+| `blocksHigherThanOneAreAvoided` | An open shulker box, higher than its block, is avoided |
+| `hazardsAreAvoidedWhateverTheirShape` | End gateways, which have no shape, and brittle ice, which is a full block, are both avoided |
+| `whatAPlayerWalksOutOfIsToldApartFromWhatIsAlwaysAvoided` | A nether portal and a cobweb are told apart from other blocks to avoid |
+| `aNetherPortalIsRoomOnTheWayIntoOne` | For a player who is to get into a nether portal, its blocks are open |
+| `anEndPortalIsAFloorBetweenItsFramesOnTheWayIntoOne` | For a player who is to get into an end portal, it is a floor, and the frames around it are solid |
+| `everythingElseIsTheSameOnTheWayIntoAPortal` | The other kind of portal and lava stay what they are |
+| `whoeverIsInLavaSwimsInIt` | For a player in lava, lava is like water, and nothing else changes |
+| `whatHurtsIsHarmfulWhateverItsShape` | Lava, fire and magma blocks are told apart from blocks that are only avoided |
+
+## GridTest
+
+Where the feet are, and what room the body needs there.
+
+| Test | What it checks |
+|---|---|
+| `theFeetAreAboveAFullBlockButInsideAPartialOne` | On a full block the feet are in the block above it, on a slab in the slab itself |
+| `aPartialBlockNeedsRoomForTheWholeBodyAboveItsTop` | Under the same ceiling there is no room on a slab, but there is on a low block |
+| `whoLeansOutOverAnEdgeNeedsRoomThereAndNothingToStandOn` | An edge is where the body has room beside the block and nothing holds it up there |
+| `otherBlocksChangeNothingElse` | A world with some blocks exchanged keeps all else: where a way can end, delays, climbs and how deep the player can fall. Only who has to get back drops no farther than a player can climb |
+| `aPlayerInAPortalStandsThereButOthersDoNot` | Whoever is in a nether portal can stand there and so walk out; the rest of the portal stays avoided |
+| `aPlayerInAFireStandsThereButOthersDoNot` | So can whoever is in a fire; the fire beside it stays avoided |
+| `aPlayerInACobwebStandsThereButOthersDoNot` | So can whoever is in a cobweb; the one beside it and the one above the head stay avoided |
+| `whatHurtsBelowTheFeetOrAboveTheHeadStaysAvoided` | Below the feet, such as in a pit of lava, and above the head it stays avoided too |
+| `aPlayerOnAFullBlockThatHurtsStandsThereButOthersDoNot` | Whoever is on a magma block can stand there and so walk off; the one beside it stays avoided |
+| `aPlayerHeldUpByABlockWithAFireOnItStandsInTheFire` | Whoever is held up by a block is in the fire on it, wherever the middle of the body is, and can walk out |
+| `whatHurtsAndIsNoFullBlockIsNoFloor` | A lower block that hurts, or one that does not hold the player up, is no floor |
+| `aPlayerStandsInADoorway` | Beside the leaf of a door there is room to stand, if there is some for the head, too |
+| `aDoorwayIsNoPlaceForWhoLeadsAroundDoors` | For a road, which leads around doors, a doorway is avoided, and the place beside it is not |
+| `feetOnTheLowerHalfOfStairsBelongToThePlaceAboveThem` | Feet in the block of stairs belong to the place above |
+| `feetHeldUpBesideAPartialBlockBelongToIt` | Feet above a slab belong to the slab; above a low block they do not, because it is more than a step down |
+| `aFloorMoreThanAStepBelowTheFeetDoesNotHoldThem` | A floor more than 0.6 blocks below the feet is not what the player stands on |
+| `theWalkStartsOnTheBlockWhoseEdgeHoldsThePlayerUp` | Held up by a block beside a slab or a drop, the walk starts on that block; on the slab, in the air, or beside a dirt path that is hardly lower, it starts where the feet are |
+| `theWalkStartsWhereThePlayerIsWhenItCannotStandOnWhatHoldsItUp` | Held up by a block that is no place to stand, such as a bed, the walk starts on the floor beside it |
+| `inWaterTheWalkStartsWhereThePlayerSwims` | On the bottom and leaping out of the water it starts in the water, on the edge of the shore on that |
+| `aBlockHoldsUpAPlayerAboveItOrInsideAPartialOne` | A player held up by a full block or stairs belongs to the block above, on a slab to the slab |
+| `aGoalIsHalfABlockOffToo` | The block above a slab as a goal means the slab; a goal without a height stays as it is |
+| `onTheWayIntoWaterItsSurfaceIsRoomAndTheRestHoldsThePlayerUp` | For a player who is to get into water, there is room at its surface, and the water below holds them up |
+| `whoeverWantsToGetBackGoesNoFurtherDownThanUp` | For whoever has to get back, a step of one block down is possible, and of two is not |
+| `whoeverWantsToGetBackLeavesTheWaterWhereTheyCan` | Out of water they go anywhere |
+
+## GapTest
+
+What the leaf of a door leaves free of its block.
+
+| Test | What it checks |
+|---|---|
+| `withoutADoorAllOfABlockIsFree` | Without a door, all of a block is free |
+| `theLeafOfADoorTakesThreeSixteenthsOfItsSide` | The leaf takes 3/16 of the block on its side |
+| `onlyTheSideOfTheLeafIsNotOpen` | Every side but the one with the leaf is open |
+| `theLeavesOfTwoDoorsTakeBothTheirParts` | Of two leaves, both count, and the middle is that of what is left |
+| `aPlaceHasTheGapAtAnyHeightOfTheBody` | A door counts also where only the upper part of the body is beside it |
+
+## MovesTest
+
+Which moves to a neighboring block are possible, and what they cost.
+
+| Test | What it checks |
+|---|---|
+| `stepsUpOneBlock` | One block up is a single step |
+| `noStepUpWithoutHeadroomForTheJump` | No step up under a ceiling that leaves no room to jump |
+| `aPartialBlockCanBeSteppedOnto` | From a full block onto a slab |
+| `whatCanBeClimbedDependsOnTheHeightOfTheFeet` | The same block is too high from a slab, but not from a higher partial block |
+| `whetherAJumpGetsBackUpDependsOnTheHeightsOfBothFloors` | From a full floor down onto soul sand two positions lower, a jump gets back up, from soul sand onto a full floor one position lower it does not |
+| `steppingUpHalfABlockNeedsRoomForTheHeadToo` | No step onto a slab under a ceiling that the head would hit |
+| `doesNotFallOntoFarmland` | Farmland on the same level is walked onto; a block lower it is not |
+| `doesNotStepDownOntoFarmlandFromHalfABlock` | Not from a slab or the low side of stairs down onto farmland either |
+| `dropsLessThanFourBlocks` | A drop of 3 blocks is a single step, and so is one of 3.5 onto a slab; 4 blocks is too deep |
+| `doesNotStepOffALedgeWithoutHeadroom` | No stepping off a ledge with a block at head height in the way |
+| `doesNotFallIntoWhatItAvoids` | No drop through a block to avoid |
+| `theLeafOfADoorBarsOneSideOnly` | In and out of a doorway on every side but the one with the leaf, whichever that is |
+| `theLeafBarsAlsoAboveTheFeet` | The same on soul sand, where the feet are below the door |
+| `stepsUpIntoADoorwayButDoesNotDropIntoOne` | A jump up into a doorway is possible, a drop into one is not |
+| `stepsDownIntoADoorway` | Half a block down into a doorway, as from a slab, is possible |
+| `whoIsNotHurtByFallsDropsAsDeepAsTheyLike` | A drop of 40 blocks is possible for a player whom no fall hurts, but not through a fire on the way |
+| `stairsAreTwoHalfStepsFromTheirLowSideOnly` | Half a block up and down on the low side, a whole block from behind |
+| `walkingUpAStepCostsNoMoreThanFlatGround` | Half a block up costs the same as a flat step |
+| `deeperDropsCostMoreAndEveryMoveCostsAtLeastAFlatStep` | Drops of 1, 2 and 3 cost more and more, and a jump up costs more than a flat step |
+| `timesAddUpExactly` | The times of moves add up to the same in any order, without rounding |
+| `blocksUnderTheFeetHelpUpAWall` | With one block to place, up a wall of 2; with two, up one of 3; one of 4 is too high |
+| `whereAJumpIsEnoughItTakesNoBlock` | Up a single block it stays a jump, at its usual cost |
+| `howManyBlocksItTakesDependsOnTheHeightOfTheFeet` | A slab on top of a wall takes a block more only where the jump needs it, and each block costs its time |
+| `upAWallThereHasToBeRoomAboveBothPlaces` | No climb under a ceiling on either side, nor into a doorway |
+| `underARoofItGoesBothWays` | Beside a roof there is a move under it and one onto it |
+| `whereNoBlockCanBePlacedAWallIsOne` | Where no block can be placed, there is no climb |
+
+## FallTest
+
+Which falls straight down are safe when the floor goes away.
+
+| Test | What it checks |
+|---|---|
+| `lessThanFourBlocksDownIsSafe` | 3.75 blocks are safe, 4 are not |
+| `whoCanFallFartherIsHurtFromFartherUp` | A player who can fall 5 blocks unhurt is hurt from 6 on, and not from 4 |
+| `aFallOntoStairsIsAsDeepAsToTheirLowerHalf` | Onto stairs the lower half counts, 4 blocks down it is refused |
+| `withoutAnyFloorItIsTooDeep` | The same reason when there is no floor within that distance |
+| `whatIsNotToBeWalkedOnIsNotToBeFallenOnto` | Water, blocks without a flat top, doors, harmful blocks and unloaded ones are refused by name |
+| `aFallDestroysCropsButAStepDoesNot` | Farmland is refused, but not when it is at most half a block down |
+| `theHighestFloorUnderTheBodyStopsIt` | A body over two blocks stops at the higher floor, and only that one counts |
+| `somethingBadBesideTheFloorIsMetButNotWhatIsBelowIt` | Something bad at the height of the floor is refused, and deeper it does not matter |
+
+## BodyTest
+
+The numbers calculated from vanilla physics.
+
+| Test | What it checks |
+|---|---|
+| `aJumpRisesJustOverOneBlock` | A jump rises 1.2522 blocks, which climbs 1 |
+| `aJumpBoostRaisesTheJump` | With Jump Boost I a jump rises 1.836 blocks, with II 2.517 |
+| `movesTakeTheTimeVanillaPhysicsGives` | Ticks to walk a block (4.633), climb one (9) and fall 0 to 3 blocks (0, 5, 7, 9) |
+| `isLevelWhereAFallTakesOneTickAtMost` | A dirt path is level with grass, soul sand is not |
+| `keysPushLessOnIceAndLeastInTheAir` | How much speed the keys add and how much is kept each tick, on ordinary ground, on ice and in the air |
+
+## MotionTest
+
+Where the body is, and where the player comes to rest when no key is pressed.
+
+| Test | What it checks |
+|---|---|
+| `slidesOnUntilTheSpeedIsGone` | How many blocks it slides, straight and diagonally |
+| `restsInsideTheBlockUnlessItsBodySlidesOut` | A slow slide ends with the whole body in the block; a faster one to the east, west, south or north ends with a part of it outside |
+| `doesNotCountOnTheLastBitOfTheSlide` | The game drops speeds below 0.003, so a slide that only just ends inside the block does not count, unless the body is inside already |
+| `theBodyIsInsideTheBlockFromHalfItsWidthOffEachSide` | Less than 0.3 from any side of the block, a part of the body is outside |
+| `restDepthIsMeasuredFromTheSideItCameThrough` | How deep in the block it stops, for a player coming from the west, east, north and south |
+| `theBodyReachesOverASideWhenItIsCloserThanHalfItsWidth` | Closer than 0.3 to a side of the way, a body 0.6 wide reaches over it; the sides ahead and behind do not count |
+| `theBodyTouchesABlockUpToHalfItsWidthBesideIt` | Past a corner of the block the body still touches it; more than 0.3 past any of the four sides it does not |
+| `excessIsTheSpeedThatTakesTheBodyOverTheSide` | Zero while the whole body stays in the block; otherwise the speed toward the side it crosses, for all four sides |
+| `theLeafOfADoorTakesAPartOfTheBlock` | With a leaf on one side, the body reaches over that side and slides out sooner, and the middle is that of what is free |
+| `theFeetAreInTheBlockThatTheMiddleOfTheBodyIsOver` | The block of the feet is the one that the middle of the body is over |
+| `theDistanceToABlockIsMeasuredToItsMiddle` | The distance to a block is the one to its middle, seen from above |
+| `theSpeedAsideIsWhatDoesNotLeadToTheBlock` | Of the speed, the part to a side of the way to a block, or away from it |
+| `theSlideAsideIsTheOneOfThatSpeed` | How far the player slides to that side |
+
+## KeysTest
+
+Which way the keys to walk lead.
+
+| Test | What it checks |
+|---|---|
+| `leadWhereThePlayerLooksOrToASideOfIt` | Each key leads ahead, back or to a side of where the player looks |
+| `twoTogetherLeadInBetweenAndNoFarther` | Two keys lead in between, and not faster |
+| `noneLeadsNowhere` | Without a key there is no way |
+| `tellWhichOnesToPress` | Which keys belong to a way |
+
+## GroundTest
+
+What is around a player who walks freely, not from block to block.
+
+| Test | What it checks |
+|---|---|
+| `isFreeWhereTheyWalkOrFall` | A flat floor and a drop that does not hurt are free |
+| `isAClimbWhenTheyHaveToJump` | A block higher is a climb |
+| `isAWallWhenItIsTooHighOrThereIsNoRoom` | Two blocks higher, or without room for the body, is a wall |
+| `isDangerWhenItHurtsOrIsTooDeep` | Lava and a deep drop are danger |
+| `isAvoidedWhenItDoesNotHurt` | Water and the like are kept away from, although they do not hurt |
+| `findsThePlaceBelowOneInTheAir` | For a player in the air, the place below counts |
+| `followsTheFeetFromBlockToBlock` | Where the feet are after going on to the next block, unless a wall or a deep drop is there |
+| `whoIsThrownComesOverDangerUnlessAWallStopsThem` | Whether a body that is thrown comes over danger, unless a wall stops it |
+| `whoIsThrownOverAnEdgeRightBesideThemIsOverItAltogether` | Who is thrown over an edge right beside them is over it altogether |
+| `whoIsThrownDoesNotCareAboutWhatTheyOnlyAvoid` | Water does not matter to who is thrown, but lava and what is not loaded do |
+| `theBodyTouchesWhatIsWithinHalfItsWidth` | The body touches what is within 0.3 blocks |
+| `theBodyRunsIntoWhatIsHigherThanItsFeet` | It runs into a block unless its feet are high enough |
+| `theBodyLandsOnTheHighestFloorBelowIt` | It lands on the highest floor below it |
+| `dangerIsThePartOfTheBodyOverIt` | Danger is how much of the body is over it |
+| `aWayIsClearWithoutAWallOrDangerBesideIt` | A straight way is clear when neither a wall nor danger is in the way of the body |
+| `aWayIsClearOverStepsButNotToAnotherFloor` | It is clear over steps, but not to a floor above or below |
+| `aWayIsLevelWithoutAStepUpOrDown` | It is level without a step up or down, a wall or danger under the body; a dirt path is no step, soul sand is |
+| `aWayIsNotLevelOverWhatIsHardlyHigherAndHardlyLower` | A carpet alone is level with the ground, but not with a dirt path on the same way |
+| `aWayIsNotLevelThroughTheCornerOfABlock` | It is not level when only a corner of the body gets into a block |
+| `whatTheBodyIsOverNowBelongsToTheWay` | What the body is over at the start counts, also when it is there already |
+| `aWayIsOpenWithoutDangerBesideIt` | It is open when it is level and there is no danger beside it either |
+| `aWayIsOpenOnlyWithTheRoomThatItNeeds` | It is open only when there is as much room on each side as asked for; none is needed behind it or past its end |
+| `aWayAtAnAngleHasRoomOnBothSides` | The same on a way at 45 degrees |
+| `theLeafOfADoorIsAWallAndTheRestOfItsColumnIsFree` | The body runs into the leaf like into a wall, and into nothing beside it |
+| `theLeafIsAWallOnWhicheverSideItIs` | The same for a player in the doorway, with the leaf on each side |
+| `aStraightWayLeadsThroughNoDoorway` | A way through or out of a doorway is neither clear nor level nor open; one beside it is |
+| `aDoorwayKeepsNobodyOutOfWhatIsUnderIt` | A magma block under a door is danger beside the way |
+
+## StrideTest
+
+Where the player gets to when they hold keys for a while.
+
+| Test | What it checks |
+|---|---|
+| `walksAndSprintsAsFastAsVanilla` | 4.3 blocks a second, and 5.6 in a sprint |
+| `goesOnWithOtherKeys` | They go one way for some ticks and then another one |
+| `slidesOnWithoutKeys` | Without keys the player slides on |
+| `isStoppedByAWallButSlidesAlongIt` | A wall stops them, but not along it |
+| `getsOutOfADoorwayButNotThroughItsLeaf` | From a doorway they get out as fast as on open ground, but not through the leaf or the frame |
+| `getsOutOfAWall` | Who is pressed into a wall gets out of it |
+| `jumpsBeforeAStep` | They jump in front of a step |
+| `aJumpOntoAStepTakesTime` | That takes longer than to walk on flat ground |
+| `walksUpALowStepWithoutAJump` | They walk up a low step such as a slab |
+| `isSlowInTheAirUntilItLands` | In the air the keys do little until they land |
+| `fallsOffAStep` | They fall off a step |
+| `letsGoOfTheKeysBeforeADrop` | They let go of the keys before they would slide over a drop |
+| `tellsOfTheDangerItCannotAvoid` | When they slide into danger whatever they do, it says so |
+| `doesNotMindDangerThatIsThereAlready` | Who is in danger already may walk out of it |
+| `staysOverADeepDrop` | In the air over a deep drop the danger stays |
+| `tellsHowFarAwaySomethingIs` | The distance to a point |
+
+## GuideTest
+
+Where to walk next on a way, without keeping to the middle of the blocks.
+
+| Test | What it checks |
+|---|---|
+| `leadsAsFarAheadAsItIsClear` | Straight to the farthest of the next 6 places to which it is clear |
+| `doesNotCutACornerThatIsInTheWay` | Not across a corner that is in the way |
+| `leadsThroughADoorwayStepByStep` | To the block before a doorway, into it, out of it, and straight on from there |
+| `leadsToTheNextPlaceInAnyCase` | At least to the next place |
+| `doesNotLookAheadFromHighAboveTheGround` | From high above the ground, only to the next place |
+| `aWayOfOnePlaceLeadsThere` | A way of one place leads there |
+| `looksSoManyStepsAheadOfWhereThePlayerIs` | Of the next steps, as many as the player looks ahead, the farthest one that is straight ahead, or else the next one |
+
+## EdgeTest
+
+How the player gets over the edge of a block and back.
+
+| Test | What it checks |
+|---|---|
+| `walksOutUntilItComesToRestPastTheEdge` | It walks out, and lets go once the slide is enough to get the eyes past the edge |
+| `brakesBeforeItSlidesOffTheEdge` | When it would slide further than the block holds it up, it brakes |
+| `walksBackUntilTheWholeBodyIsOnTheBlock` | It walks back until the whole body is on the block, or slides there |
+| `isBackOnlyWhenTheWholeBodyIsOnTheBlock` | It is back only once the whole body is there |
+| `comesToRestAboutAsFarOutAsItSays` | From wherever it sets out, it comes to rest at most 0.035 blocks from where a body past the edge is taken to be |
+
+## CloserTest
+
+How the player gets as close to something as the block where they stand allows.
+
+| Test | What it checks |
+|---|---|
+| `theClosestIsWhereTheWholeBodyIsStillInThePlace` | The closest point is where the body still fits into the block, or right in front of the thing |
+| `looksTowardTheClosestPointAndNotTowardTheThingItself` | It looks toward that point, which can be another way than toward the thing |
+| `letsGoOnceItSlidesThere` | It lets go once the slide is enough to get there |
+| `isThereOnlyAtRest` | It is there only when it is close enough and no longer slides |
+| `comesToRestAsCloseAsItSaysAndInsideThePlace` | From wherever in the block it sets out, it comes to rest as close as the search for a way counts on, and never leaves the block |
+
+## PathFinderTest
+
+Which routes there are and which one is chosen.
+
+| Test | What it checks |
+|---|---|
+| `walksStraightOnFlatGround` | The route on flat ground is every block up to the target |
+| `ofRoutesThatTakeEquallyLongItGoesForTheOneNearestToTheStraightLine` | On open ground every step is at most 0.71 blocks beside the straight line, at five slopes in every direction, and the search tries no more places than the route has |
+| `standingOnTheGoalIsAnEmptyRoute` | Standing on the target already is a route without steps |
+| `ofSeveralFloorsItGoesToTheOneAtTheHeightOfTheGoal` | With floors above each other at the target, it goes up to the one at the given height |
+| `goesAroundAWallTooHighToClimb` | A wall 2 blocks high is walked around, not through |
+| `goesThroughADoorway` | A door in a wall whose leaf is at the side of the way is walked through |
+| `doesNotGoThroughTheLeafOfADoor` | With the leaf across the way there is no route, or one around through a gap |
+| `prefersFlatGroundOverABumpOfTheSameNumberOfSteps` | Of two routes with 3 steps, the flat one is chosen |
+| `walksAroundADipWhenThatIsFaster` | Four flat steps are chosen over a drop and a climb, which are fewer steps but take longer |
+| `avoidedBlocksAreNotWalkedThroughOrOn` | A row of blocks to avoid stops the route when it is underfoot, at the feet or at the head |
+| `keepsAwayFromWhatHurts` | The route goes around the places beside something that hurts, be it level with the floor, the feet or the head |
+| `keepsAwayFromADropThatHurts` | The same beside a pit 4 blocks deep |
+| `walksAlongADropThatDoesNotHurt` | Beside a pit 3 blocks deep the route stays straight |
+| `walksAlongAnyDropWhenNoFallHurts` | Beside a pit of 30 blocks the route goes straight on when no fall hurts the player |
+| `walksPastDangerWhenThereIsNoOtherWay` | On a path one block wide beside something that hurts, there still is a route |
+| `unloadedBlocksAreNotWalkedThroughOrOn` | Unloaded blocks stop the route like blocks to avoid |
+| `startAndGoalMustBePlacesToStand` | A start or target in the air, or a target without room for the head, gives its own error |
+| `saysWhenTheGoalIsNotLoaded` | A target in an unloaded area has a reason of its own |
+| `saysWhenThereIsNoWayOutOfWhereThePlayerIs` | On a single block with nothing around it, the reason is that there is no way out |
+| `withoutARouteItNamesTheNearestPlaceItCanReach` | With the way blocked, the last place before the obstacle is named |
+| `withoutAHeightItEndsOnTheGroundAtTheTarget` | Up a stairway to a target without a height, the route ends on top |
+| `withoutAHeightItEndsOnTheFloorReachedSoonest` | Of two floors at the target, the one that takes less time is chosen |
+| `withoutAHeightTheNearestPlaceIsMeasuredHorizontally` | The top of a stairway next to the target is nearer than its foot |
+| `givesUpAfterTheSearchLimit` | A search that reaches its limit says so instead of claiming there is no route |
+| `tooFarIsMeasuredHorizontally` | A target exactly at the distance limit is allowed however high it is; a little farther is not |
+| `whoeverIsInWaterSwimsToTheShoreFromWhichTheyGetToTheGoal` | From a river it leads to the farther shore when the target is on that side |
+| `whoeverIsInAWaterfallGetsUpOrDownItToTheGoal` | From the middle of a waterfall it leads down to a target at the foot, and up to one on top |
+| `whoeverStandsDoesNotGoIntoWater` | From a shore there is no route over the river |
+| `waterIsNoGoalAndNotTheNearestPlace` | A target in water has the reason that nobody can stand there; without a height, the shore is the nearest place |
+| `ashoreIsTheNearestPlaceToStand` | The nearest place to stand, whichever side it is on |
+| `ashoreIsThePlaceFromWhichTheyGoOnBestWhenThatIsKnown` | When it is told what is left to do from each place, it is the farther shore if that saves more than the longer swim takes |
+| `ashoreIsTheNearestPlaceWhereTheSeaGoesOnTowardTheTarget` | On a sea too wide to search, with the target beyond it, it is the shore behind the player |
+| `saysWhenThereIsNoShore` | On a sea without ground, or with none within the search limit, that is a reason of its own |
+| `whoeverSwimsTakesTheShortestWayPastWhatHurts` | On the way ashore, no detour is made around what hurts beside it |
+| `awayIsTheNearestPlaceWithNothingBesideItThatHurts` | From a bank beside lava it is one step away, and from there none |
+| `awayIsNoLongWalk` | On a long causeway over lava there is none near enough |
+| `toWaterIsTheNearestPlaceInIt` | From the bank into the river, and nowhere without water |
+| `aSearchForMoreThanOnePlaceSetsOutOnlyFromAPlaceToStand` | The search that a fight uses does not begin in water |
+| `searchesForAnyPlaceThatWillDo` | A search ends at any place that will do |
+| `triesNoMorePlacesThanAllowed` | It gives up after the number of places it was given |
+| `searchesOnlyFromAPlaceToStand` | It begins only where the player can stand |
+| `aSearchInPartsFindsTheSame` | A search that is made a part at a time ends like one made at once |
+| `goesAroundWhatTakesLongerThanTheDetour` | A place that holds the player up is gone through when that takes less time than the way around, and never when it is no way at all |
+| `endsOnlyWhereARouteCanEnd` | A place that only leads somewhere else is no target, and not the nearest place either |
+| `twoWaysMakeOneUnlessThereIsNone` | Two ways, one after the other, make one; when there is none for one of them, the reason is told |
+| `aRouteTellsHowLongItTakes` | The ticks of a route, of two that make one, and 0 without a route |
+
+## WalkerTest
+
+What to do in one tick, and when the walk ends.
+
+| Test | What it checks |
+|---|---|
+| `facesTheCenterOfTheNextStep` | The facing toward a step to the east, south, west and north |
+| `movesOnWhenStandingInTheStep` | Standing in a step turns to the next one; standing in the last one arrives |
+| `theWayLeadsFromTheStepReachedLastToTheGoal` | The way to show begins at the step reached last and has all that come after it, at the height of their floors |
+| `theWayStaysWhereAFloorHasGone` | A step whose floor has gone is shown where it was |
+| `aStepIsNotReachedInTheAir` | Being in the target block counts only on the ground |
+| `aRouteNeedsAStep` | An empty route is refused |
+| `jumpsOnlyWhenBlockedOnTheGroundBeforeAHigherStep` | No jump before touching the block, in the air, when what is left is only a step, or when blocked on flat ground |
+| `goesToTheMiddleFirstWhenItStartsAtTheSideOfItsBlock` | Starting with its body over the side of the block, it heads for the middle before going on |
+| `theStartIsAStepWhenItIsTheGoalOrThePlayerIsBesideItAndTheRoute` | The route begins with the start itself when that is the goal or the player is beside it, but not when the first step is right below the player |
+| `goesOntoTheStartFirstWhenItsEdgeHoldsThePlayerUp` | Beside the start, it heads for the middle of the start, then for the next step |
+| `theStartCanBeTheGoal` | From beside the start to the start itself; it arrives only when its whole body is in that block |
+| `endsWhenTheStartNoLongerHoldsThePlayerUp` | Too far beside the start to be held up by it, the walk ends |
+| `turnsOnlyWhenItsBodyIsInsideTheBlock` | Just inside the block where the route turns, it keeps going straight; in the middle it turns |
+| `keepsTheFacingRightAboveTheStep` | Right above the step there is no direction to face, so the facing stays |
+| `brakesBeforeFallingPastTheLanding` | In a drop it presses back, facing the way it moves, when it would land too far |
+| `slidesSlowlyOffALedgeBeforeADrop` | Before a drop it walks to the edge, lets go once the slide is enough, and walks on if it stops on the ledge or something else holds it up |
+| `brakesBeforeSlidingOffTheSideOfTheRoute` | It brakes when sliding south on the way east, and when sliding east on the way south |
+| `brakesInTheGoalBeforeItsBodySlidesOut` | In the target it presses back when a part of the body would slide out, but not below half a push of speed, nor when it comes to rest inside by itself; it has not arrived while it still slides |
+| `brakesOnTheWayToWhereItMustNotSlidePast` | On blue ice it brakes in the block before the target, a turn or a landing, but not when the route goes straight on or it is slow enough |
+| `brakesInAJumpOnlyOnceItIsOverTheBlock` | Jumping up to the target it presses forward until it is over the block, and brakes then |
+| `brakesInTheAirOnTheWayDown` | On the way down to the target it brakes in the air as well |
+| `arrivesOnlyIfItsBodyStaysInTheGoal` | With a part of the body outside the target, even if it is about to slide in, or about to slide out, it has not arrived |
+| `isStuckWhenAStepTakesTooLong` | After 50 ticks on one step the walk ends as stuck |
+| `whoFallsDeepIsNotStuck` | A fall of 99 blocks takes longer than a step may, and the player is not stuck; `maxTicks` counts the fall |
+| `eachStepGetsItsOwnTimeAndTheWalkEndsWithinMaxTicks` | The time starts again at each step, and a walk that never comes to rest ends exactly at `maxTicks` |
+| `endsWhenMovedOffTheRoute` | Standing beside, past, below or above the route ends the walk of a player who has to keep to the steps |
+| `goesOnWhileItBouncesAboveTheRoute` | In the air above the route the walk goes on, and so it does after landing |
+| `goesOnWhenABounceCarriesItOntoTheStepAfterTheNext` | On the edge of the higher step after the next one it heads for that step; at that height but not touching it, the walk ends |
+| `brakesBeforeAnsweringThatItWasMovedOffTheRoute` | While still sliding it brakes first; getting back on the route by then does not save the walk |
+| `landsBeforeAnsweringThatItWasMovedOffTheRoute` | In the air it waits for the ground first |
+| `stepsUpWithoutAJump` | No jump before stairs, even when something blocks the player |
+| `walksDownAStepWithoutLandingFirstWhenTheRouteGoesStraightOn` | Half a block down it walks on when the route goes straight on, and lets go of the keys before a turn or the target |
+| `arrivesOnlyWithItsFeetOnTheFloorOfTheGoal` | Over a dirt path but still held up by the block before is not an arrival |
+| `endsWhenTheNextStepCanNoLongerBeMade` | Removing the block under the next step ends the walk |
+| `endsWhenThereIsNoLongerRoomToJumpOntoTheNextStep` | The same when a block comes above the head of a player who has to jump up |
+| `endsWhenTheStepIsGoneAlthoughTheBlockBehindHoldsThePlayerUp` | The same when the player is in that step already, but still held up by the block behind |
+| `theBlockBehindMayGoOnceThePlayerIsInTheStep` | Removing the block behind does not matter any more then |
+| `walksOnOutOfAFireThatComesToWhereItIs` | A fire that comes to where the player is does not end the walk, at the start or on the way |
+| `endsWhenAFireComesToTheNextStep` | A fire in the step ahead does |
+
+## WalkerStraightTest
+
+When the player leaves the steps to walk straight over open ground, and when not.
+
+| Test | What it checks |
+|---|---|
+| `goesStraightAcrossOpenGround` | Over open ground it heads straight for the end of the route |
+| `looksSixStepsAheadAtMost` | It heads for the sixth step at most |
+| `setsOutFromTheSideOfItsBlock` | At the side of its block, it does not go to the middle first |
+| `facesTheSameWayUpToTheTarget` | At a slope of 2:1, it faces the same way at every place up to the target |
+| `goesOnStraightFromWhereverItIs` | Beside the route it goes on straight |
+| `keepsToTheStepsWhenItHasTo` | A walk that has to keep to the steps, as on a road, never goes straight |
+| `goesFromStepToStepWhereTheGroundIsNotOpen` | With a wall, a step up or down, a slab, soul sand, a deep drop, fire or water in between, it goes from step to step |
+| `theGroundIsOpenWhereItIsHardlyLower` | It goes straight across a dirt path |
+| `keepsABlockAwayFromDangerBesideTheStraightWay` | With a deep drop or fire beside the straight way, it heads only for a step whose way stays a block away from it |
+| `setsOutOnlyWhereItsSlideHasRoom` | Sliding toward a wall, it sets out on a way farther from it |
+| `setsOutOnlyWithSomeRoomToSpare` | At rest, too, it does not set out where the body would pass less than 0.1 blocks beside a wall |
+| `brakesASlideTowardWhatIsBesideTheStraightWay` | On a straight way it brakes a slide to a side only when there is something |
+| `doesNotGoStraightWhileItBounces` | On slime that throws it up again, it goes from step to step |
+| `goesPastWhatAppearsOnTheStraightWay` | When a wall appears on the straight way, it heads for the last step that it still gets straight to |
+| `goesOnFromStepToStepWhenTheStraightWayEndsOverOne` | When fires appear beside the way and it is over a step, it stops its slide to a side once, and goes on from step to step |
+| `doesNotJumpOnAStraightWayWhereTheRouteBesideItClimbs` | A step up that it passes on a straight way is no reason to jump |
+| `getsBackOntoTheRouteWhenTheStraightWayEndsBesideIt` | When a fire appears next to it beside the route, it goes to the nearest step |
+| `endsWhenTheRouteIsGoneWhereTheStraightWayEnds` | When the floor of the whole route goes, the walk ends because the blocks changed |
+| `endsWhenAWallComesBetweenItAndTheRoute` | The same when a wall shuts it off from the route |
+| `walksOnOutOfAFireThatComesToWhereItIsBesideTheRoute` | Beside the route, too, it walks on out of a fire that comes to where it is |
+| `goesOnWhenItIsPushedAsideOnOpenGround` | After a push on open ground it goes straight on from there |
+| `goesOnWhenItIsPushedIntoTheAirAboveOpenGround` | The same while it is still in the air |
+| `goesBackWhereItsSlideHasRoom` | Back to the route, it skips steps that it does not get to, and one where it would slide into a fire beside the way |
+| `brakesFirstWhenNoWayBackHasRoomForItsSlide` | When there is no other, it stops its slide first and then goes back |
+| `endsRatherThanGoBackThroughTheCornerOfAFire` | The walk ends when each way back would take a corner of the body through a fire |
+| `endsWhenItIsPushedToWhereNoStraightWayLeadsBack` | The walk ends after a push onto something higher, down a step, over a deep drop, too far away or behind a wall, also in the middle of a straight way |
+| `endsWhereOnlyAStepFartherAheadThanItLooksIsInReach` | It does not go back to the seventh step |
+| `isStuckWhenItDoesNotGetOnOnAStraightWay` | A player who does not move is stuck after 50 ticks on a straight way, too |
+| `eachStepThatItPassesGetsItsOwnTimeOnAStraightWay` | The time starts anew with each step that it passes |
+| `theWayLeadsFromTheStepPassedLastToTheGoal` | The way to show begins at the step passed last, also when the player is beside it |
+| `turnsTowardTheNextStepsAsSoonAsTheyAreOpen` | One step on, it heads for the step that comes into reach |
+| `brakesAtTheEndOfAStraightWay` | At the target it brakes when it would slide out, and arrives with the whole body inside |
+| `brakesEarlyOnIceBeforeTheEndOfAStraightWay` | On blue ice it brakes blocks before the target when it would slide past it |
+| `doesNotBrakeOnIceWhereTheRouteGoesStraightOn` | It does not when only the straight way ends, and the route goes on in the same direction |
+
+## WalkerSprintTest
+
+Where the player sprints on the way.
+
+| Test | What it checks |
+|---|---|
+| `sprintsStraightOverOpenGround` | On a straight way over open ground there is room to sprint |
+| `walksFromStepToStep` | Not from step to step: past fire, or when it has to keep to the steps |
+| `beginsNoShortSprint` | It begins only with room for two blocks of it |
+| `walksTheEndOfAStraightWay` | It stops sprinting where it would come to rest within a block of the end of the straight way |
+| `slowsDownEarlierOnIce` | On blue ice, where it slides 2.5 blocks, it stops sprinting that much earlier |
+| `walksBackToTheRouteAfterAPush` | Beside a fire after a push, it walks back to the route |
+| `walksOnWhereTheStraightWayEnds` | It stops sprinting when fire appears beside the way |
+| `touchesNothingAtASprint` | Moved as in vanilla, over random ground with walls, fires and deep holes, of stone and of blue ice, it arrives and its body never gets into any of them |
+
+## WalkerDoorwayTest
+
+How the player gets through a doorway.
+
+| Test | What it checks |
+|---|---|
+| `goesPastTheLeafInTheMiddleOfWhatIsFree` | Into the doorway and out of it, it faces the middle of what the leaf leaves free |
+| `linesUpBeforeItGoesIn` | Where the body would touch the leaf, it goes to the side first |
+| `brakesASlideTowardTheLeaf` | It brakes a slide that would end at the leaf, and no slower one |
+| `runsIntoNeitherLeafNorFrame` | Moved as in vanilla, from 21 places on one side to 3 on the other, in every direction and with either leaf, it arrives and nothing ever stops it |
+| `setsOutInADoorway` | The same from inside the doorway |
+| `endsWhenTheDoorIsClosedInItsWay` | When the leaf turns across the way, the walk ends because the blocks changed |
+
+## BubblesTest
+
+The way out of a bubble column, in a shaft in stone.
+
+| Test | What it checks |
+|---|---|
+| `holdsWhoeverHasAPartOfTheBodyInIt` | It carries a player who is in it with a side, the head or the feet, and none right beside, below or above it |
+| `theWayOutLeadsIntoTheWaterBesideIt` | Out into plain water |
+| `theWayOutLeadsToAFloorBesideIt` | Out through an opening at the bottom |
+| `theWayOutLeadsOntoTheShoreAtTheSurface` | At the surface onto the ground beside it, and not from farther down |
+| `theWayOutOfSeveralColumnsIsTheShortestOne` | Several columns side by side are left on the nearest side |
+| `whoeverIsHeldAtASideGoesToTheMiddleOfTheirBlock` | A player in plain water whom the column beside it touches goes to the middle of their block |
+| `whoeverStandsOnSoulSandIsInTheColumnAboveIt` | On soul sand, which is lower than a block, the way out begins in the column above it |
+| `thereIsNoWayOutBetweenWalls` | Between walls there is none |
+
+## RegionTest
+
+Where a player can walk to.
+
+| Test | What it checks |
+|---|---|
+| `itHasEveryPlaceThatOneCanWalkTo` | Every place on a floor, but none in a wall or on top of it |
+| `theNearestComeFirst` | They come in the order of how long the way takes, the place of the player first |
+| `itEndsAfterSoMany` | It says when there are more than were looked at |
+| `nobodyGetsAnywhereFromWhereNobodyCanStand` | From the middle of the air there are none |
+
+## AreaTest
+
+Places between which the player gets to and fro, and what becomes of them when a block comes or goes.
+
+| Test | What it checks |
+|---|---|
+| `aBlockOnTheGroundTakesOnePlaceAndBringsAnother` | The place with the block is gone, and the one on top of it is new |
+| `whatIsFarAwayChangesNothing` | A block high above them |
+| `theLastGapInAWallPartsIt` | When it is closed, they are to be looked for anew |
+| `whereNothingIsLeftAroundItItIsLookedForAnew` | So they are when nobody can stand any more where the block has come |
+| `besideWaterItIsLookedForAnew` | So they are when there is water around the block, or when it held the water back |
+| `nobodyStandsInTheAir` | From there, there are none |
+| `itIsWhatALookAllAroundFinds` | In 300 random worlds in which up to 60 times some blocks come or go, they are the same as when all of them are looked for anew |
+
+## StepsTest
+
+What is remembered of a world for many searches in it.
+
+| Test | What it checks |
+|---|---|
+| `aroundOtherBlocksTheyAreFoundAnewAndElsewhereTheyAreKnown` | In 60 random worlds, after some blocks have changed, the moves from every place are those that one finds who looks at the whole world again, also where only ways that lead back count |
+| `whereTheWorldEndsNobodyGoesOnAndElsewhereAllIsTheSame` | In 30 random worlds that end at some distance, the moves from every place are those that one finds in a world with nothing to stand on beyond that |
+| `aWorldThatRemembersLooksAtEachBlockOnce` | Two searches around a player look at no block twice |
+| `withoutAnyOtherBlocksItIsTheSameWorld` | Nothing is made anew when no block has changed |
+
+## SwimTest
+
+Where a player in water can get to, in a channel one block wide.
+
+| Test | What it checks |
+|---|---|
+| `swimsAlongTheSurfaceAndOntoTheShore` | Along the channel in both directions, and onto the ground on both sides |
+| `toRiseTakesLessTimeThanToSwimToASide` | A block up takes 5.7 ticks and one to a side 10.2 |
+| `underWaterItOnlyRises` | With water above it, the only way is up |
+| `theFootOfAWaterfallHasAWayToASide` | With water above and air above the water beside it, there is a way to that side, too |
+| `aWaterfallHasAWayDown` | From the stream above it into the waterfall, and from there into the water below, but not to the bottom of that |
+| `toDiveTakesLessTimeThanToRise` | A block down takes 4.4 ticks |
+| `underACeilingThereIsNoWay` | With a block above the water there is no way at all |
+| `doesNotSwimUnderACeiling` | Water with a block above it is not swum into |
+| `aShoreHigherThanTheWaterIsAWall` | Ground one or half a block higher than the water is no shore |
+| `aShoreCanBeLowerThanTheWater` | Ground a little lower than the water, or a whole block, is one |
+| `theShoreNeedsRoomForTheBody` | A shore needs room for the head, and nothing on it that hurts |
+| `toGetOutItNeedsRoomAboveTheWater` | With a block two above the water, nobody gets out there, but they can swim on |
+| `inAFloodedTunnelThePlayerWalksOutOnTheBottom` | Under a low ceiling, water one block deep has a way out onto a floor as low as its own, but deeper water has none |
+| `aDoorwayIsNoShore` | A shore with a door on it is none |
+| `whoeverStandsAshoreDoesNotGoIntoTheWater` | From the shore no step leads into the water |
+
+## SwimmerTest
+
+What to press while swimming, and when it ends.
+
+| Test | What it checks |
+|---|---|
+| `risesFirst` | Only jump until the feet are in the water at the surface, then forward as well |
+| `swimsToTheSideWhileRisingWhereNothingIsInTheWay` | Forward as well while rising where there is water beside them, but not against the shore |
+| `whoeverIsCarriedAsideWhileRisingSwimsBack` | One who drifts off while rising swims back to the way |
+| `holdsJumpAlongTheSurface` | Along the surface jump is held, but not while the feet are above the water |
+| `climbsOntoTheShoreAndWalksOn` | Forward and jump until the feet are on the edge, then without jump, and as an ordinary walk to the target |
+| `walksOntoAShoreThatIsLowerThanTheWater` | Onto a lower shore the player jumps only while the feet are below it |
+| `theFloorOfThePoolIsNoShore` | A player on the floor of the pool still jumps at the shore |
+| `whoeverIsCarriedOnGoesOnFromThere` | Whoever a current has carried past a place goes on to the next |
+| `endsWhenTheShoreIsGone` | A block on the shore ends it |
+| `eachPartOfTheWayGetsItsOwnTime` | Every part may take 50 ticks, then the player is stuck; `maxTicks` counts all parts |
+| `theWayLeadsThroughTheWaterToTheGoal` | The line and the progress on the HUD count the water and the walk as one way |
+| `whoeverSetsOutAshoreOnlyWalks` | From a shore the walk is an ordinary one |
+
+## SwimmerWaterfallTest
+
+The same on the way down a waterfall that ends right below the stream it comes from.
+
+| Test | What it checks |
+|---|---|
+| `thePoolBelowDoesNotCountBeforeThePlayerIsThere` | A place that is right below the stream does not count as reached from above |
+| `divesInTheMiddleOfTheWaterfall` | Forward over the edge, and only sneak once the whole body is in the column of the waterfall |
+| `fromTheFootItGoesOnToTheSide` | In the lowest block they swim on to the side |
+| `whoeverSlipsOutHighUpGetsBackIn` | Beside the waterfall and above its foot, they go back toward it, without sneak |
+| `whoeverHasFallenBesideItGoesOnFromThere` | Down in the pool they go on to the shore, and not back to the foot |
+| `eachBlockDownGetsItsOwnTime` | Every block down may take 50 ticks, then the player is stuck |
+
+## GazeTest
+
+How far up or down the player looks on a walk.
+
+| Test | What it checks |
+|---|---|
+| `onLevelGroundThePlayerLooksStraightAhead` | Neither up nor down |
+| `upStairsTheyLookUpAndDownStairsDown` | 45 degrees on stairs that go up or down one block with each step |
+| `whatIsFartherAwayDoesNotCountYet` | A step up after 7 steps does not change it |
+| `nearTheEndTheLookLevelsOut` | With two steps up left, less than on stairs that go on; at the end, straight ahead |
+| `theLookTurnsSlowly` | By 5 degrees a tick, and not past where it belongs |
+
+## WayTest
+
+How far a walk has come.
+
+| Test | What it checks |
+|---|---|
+| `progressIsWhatIsDoneOfAll` | Such as `14/25` |

@@ -190,4 +190,4 @@ drops
 - 附著在別的東西上的最先拆。從回傳內容看不出先後。
 - 有生物攻擊。那時每個動作都以同樣的方式結束，在哪裡檢查見 [README](README.zh-TW.md#共用規則的測試)。
 - `stopped=stuck`、快壞的工具，以及沒有載入的地方。這些是 `WorkProgressTest` 和 `TearRulesTest` 裡的規則。
-- 每種原因的下一步，見 [unit-tests.zh-TW.md](../unit-tests.zh-TW.md) 的 `TearRulesTest`。
+- 每種原因的下一步，見 [TearRulesTest](../unit-tests/building.zh-TW.md#tearrulestest)。
