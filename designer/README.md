@@ -37,7 +37,7 @@ Generation validates a temporary copy before replacing changed files for the sel
 
 The project stands on flat grass at Y=63, with its entrance at X=0, Z=0. The player starts 16 blocks in front of the entrance in creative mode, with commands allowed and the difficulty at peaceful. A project with `survival=True` puts them into survival mode at normal difficulty instead. The water listed under `manual` is in place, containers hold what the project puts into them, and the signs have their texts. They are waxed, so that a click on one does not open it. The Nether and the End are ordinary.
 
-The save leaves the shapes of stairs, fences, walls, panes, bars and redstone wire to the game, which completes them when it loads a chunk for the first time. Redstone wakes a tick later, and hoppers wait a second for it. For the same reason a viewer that reads the files without the game shows them unconnected. `./gradlew gameTests -Ptests=FinishedDesign` runs Designer with `python3`, opens the save of the academy and compares every block and the text of every sign with the design files. `-Ptests=SmeltingLine` lets the machines of the smelting line work and counts what comes out, and `-Ptests=HopperWorks` does so with the hopper works.
+The save leaves the shapes of stairs, fences, walls, panes, bars and redstone wire to the game, which completes them when it loads a chunk for the first time. Redstone wakes a tick later, and hoppers wait a second for it. For the same reason a viewer that reads the files without the game shows them unconnected.
 
 ## Construction
 
@@ -78,4 +78,21 @@ Run `generate pier` then `draw pier` with the same command prefix. The default s
 
 For a linear structure, assign every block or bed column a sequence number with `part.runs[x, z] = n`. Give a flight, its landing and its supports the same number to keep them together. Designer packs consecutive runs into each section in ascending order up to the span and placement limits. A single run must fit. Set `part.batch` to lower the project's placement limit for that structure. Doors still come last.
 
+## Tests
+
 Run the Python tests with `python3 -B -m unittest discover -s designer/tests -t designer`.
+
+What only the game can tell is checked by the tests in `gametest`. They run Designer with `python3` and open the saves that it writes. They are apart from the game tests of the mod, so run them after a change to Designer or to a project:
+
+```sh
+./gradlew runDesignerTests
+./gradlew runDesignerTests -Pdesigns=HopperWorks,SmeltingLine
+```
+
+| Test | What it checks |
+|---|---|
+| `FinishedDesign` | Every block of the academy and the text of every sign are as in the design files |
+| `SmeltingLine` | The machines of the smelting line work, and what comes out is counted |
+| `HopperWorks` | The same for the hopper works |
+
+A new test goes into the list in `gametest/resources/fabric.mod.json`.

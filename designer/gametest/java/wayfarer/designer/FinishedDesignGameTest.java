@@ -1,4 +1,4 @@
-package wayfarer.gametest;
+package wayfarer.designer;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -34,8 +34,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
-import static wayfarer.gametest.GotoDriver.check;
 
 /**
  * The save that {@code designer.py world} writes: the game opens it, and the whole academy stands in it. Python knows nothing about the shapes
@@ -78,7 +76,7 @@ public class FinishedDesignGameTest implements FabricClientGameTest {
 		}
 		try (TestSingleplayerContext world = save.open()) {
 			var server = world.getServer();
-			check("0 64 16 creative", server.computeOnServer(s -> {
+			Works.same("0 64 16 creative", server.computeOnServer(s -> {
 				var player = s.getPlayerList().getPlayers().getFirst();
 				BlockPos feet = player.blockPosition();
 				return feet.getX() + " " + feet.getY() + " " + feet.getZ() + " " + player.gameMode.getGameModeForPlayer().getName();

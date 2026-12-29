@@ -1,0 +1,17 @@
+{
+	"schemaVersion": 1,
+	"id": "wayfarer-designer-tests",
+	"version": "${version}",
+	"name": "Wayfarer Designer Tests",
+	"environment": "client",
+	"entrypoints": {
+		"fabric-client-gametest": [
+			"wayfarer.designer.FinishedDesignGameTest",
+			"wayfarer.designer.HopperWorksGameTest",
+			"wayfarer.designer.SmeltingLineGameTest"
+		]
+	},
+	"depends": {
+		"wayfarer-gametest": "*"
+	}
+}

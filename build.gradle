@@ -32,14 +32,25 @@ loom {
 	}
 }
 
-// The game tests to run: all, or with -Ptests=Lava,GotoMaze only LavaGameTest and GotoMazeGameTest.
+// The tests of a folder to run: all, or with a property such as -Ptests=Lava,GotoMaze only LavaGameTest and GotoMazeGameTest.
 // Read through a provider, so that the configuration cache notices a change in the list.
-def gameTestMod = new JsonSlurper().parseText(providers.fileContents(layout.projectDirectory.file('src/gametest/resources/fabric.mod.json')).asText.get())
-def allGameTests = gameTestMod.entrypoints['fabric-client-gametest'].collect { it.tokenize('.').last() }
-def chosenGameTests = findProperty('tests')?.tokenize(',')?.collect { it.trim() - ~/GameTest$/ + 'GameTest' } ?: allGameTests
-def unknownGameTests = chosenGameTests - allGameTests
-if (unknownGameTests) throw new GradleException("no such game test in src/gametest/resources/fabric.mod.json: ${unknownGameTests.join(', ')}")
+def chosenTests = { String folder, String property ->
+	def list = "$folder/resources/fabric.mod.json"
+	def testMod = new JsonSlurper().parseText(providers.fileContents(layout.projectDirectory.file(list)).asText.get())
+	def all = testMod.entrypoints['fabric-client-gametest'].collect { it.tokenize('.').last() }
+	def chosen = findProperty(property)?.tokenize(',')?.collect { it.trim() - ~/GameTest$/ + 'GameTest' } ?: all
+	def unknown = chosen - all
+	if (unknown) throw new GradleException("no such test in $list: ${unknown.join(', ')}")
+	return chosen
+}
+def chosenGameTests = chosenTests('src/gametest', 'tests')
 def takenGameTests = layout.buildDirectory.dir('gametest-taken')
+
+// What Designer makes is tested apart from the mod, in a single game: ./gradlew runDesignerTests, or with -Pdesigns=HopperWorks only
+// HopperWorksGameTest.
+def designerRun = 'designerTests'
+def chosenDesignerTests = chosenTests('designer/gametest', 'designs')
+def takenDesignerTests = layout.buildDirectory.dir('designer-tests-taken')
 
 // The games that share the tests, see SharedTests. Design choice: three. Measured on an Apple M6 with 56 tests, while one more game ran: 102 to
 // 130 s, and 245 to 295 s with a single game. No more than these run on one computer, see TestGames: those of another checkout wait. Cost:
@@ -49,15 +60,16 @@ def gameTestRuns = ['clientGameTest', 'clientGameTest2', 'clientGameTest3']
 // Game tests use their own homes, so they never replace the runtime.json of an open runClient or of each other.
 // Loom creates the test run late, copying the client run's arguments; a -D added after them wins.
 afterEvaluate {
-	loom.runs.matching { it.name in gameTestRuns }.configureEach { run ->
+	loom.runs.matching { it.name in gameTestRuns + designerRun }.configureEach { run ->
+		def ofDesigner = run.name == designerRun
 		// Prefer OpenGL to avoid the GPU resets seen with MoltenVK during client tests.
 		run.programArgs '--graphicsBackend', 'opengl'
 		run.vmArg "-Dwayfarer.home=${layout.buildDirectory.dir("wayfarer-home-test/${run.name}").get().asFile.absolutePath}"
 		// Ticks per second, see TickRate; -PtestTickRate=20 is the normal speed. Design choice: 1000, which no computer has to reach. Measured with
 		// MakePathGameTest on an Apple M6: 480 to 560 ticks per second, and no more of them with 10000. Cost: 50 ms of real time are up to 50 ticks.
 		run.vmArg "-Dwayfarer.test.tickRate=${findProperty('testTickRate') ?: 1000}"
-		run.vmArg "-Dwayfarer.test.chosen=${chosenGameTests.join(',')}"
-		run.vmArg "-Dwayfarer.test.taken=${takenGameTests.get().asFile.absolutePath}"
+		run.vmArg "-Dwayfarer.test.chosen=${(ofDesigner ? chosenDesignerTests : chosenGameTests).join(',')}"
+		run.vmArg "-Dwayfarer.test.taken=${(ofDesigner ? takenDesignerTests : takenGameTests).get().asFile.absolutePath}"
 		run.vmArg "-Dwayfarer.test.games=${gameTestRuns.size()}"
 		// Outside of the checkout, because all checkouts share the places.
 		run.vmArg "-Dwayfarer.test.places=${new File(gradle.gradleUserHomeDir, 'wayfarer-test-games').absolutePath}"
@@ -95,6 +107,38 @@ tasks.register('gameTests') {
 	dependsOn gameTestRuns.take(chosenGameTests.size()).collect { "run${it.capitalize()}" }
 }
 
+// Beside the game tests, because it takes from them how a game runs fast and waits for its turn.
+sourceSets {
+	designer {
+		java.srcDirs = ['designer/gametest/java']
+		resources.srcDirs = ['designer/gametest/resources']
+		compileClasspath += gametest.output + gametest.compileClasspath
+		runtimeClasspath += gametest.output + gametest.runtimeClasspath
+	}
+}
+
+loom {
+	mods {
+		"wayfarer-designer-tests" {
+			sourceSet sourceSets.designer
+		}
+	}
+
+	runs.create(designerRun) {
+		inherit loom.runs.clientGameTest
+		source sourceSets.designer
+		runDir "build/run/$designerRun"
+	}
+}
+
+tasks.register('deleteDesignerTestsRunDir', Delete) {
+	delete takenDesignerTests, layout.buildDirectory.dir("run/$designerRun")
+}
+
+tasks.named("run${designerRun.capitalize()}") {
+	dependsOn 'deleteDesignerTestsRunDir'
+}
+
 dependencies {
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
@@ -117,12 +161,14 @@ processResources {
 	}
 }
 
-tasks.named('processGametestResources') {
-	def version = project.version
-	inputs.property "version", version
+['processGametestResources', 'processDesignerResources'].each { name ->
+	tasks.named(name) {
+		def version = project.version
+		inputs.property "version", version
 
-	filesMatching("fabric.mod.json") {
-		expand "version": version
+		filesMatching("fabric.mod.json") {
+			expand "version": version
+		}
 	}
 }
 
@@ -136,7 +182,7 @@ tasks.withType(JavaCompile).configureEach {
 // Unused imports: ./gradlew spotlessApply removes them; build fails through spotlessCheck.
 spotless {
 	java {
-		target 'src/**/*.java'
+		target 'src/**/*.java', 'designer/gametest/**/*.java'
 		removeUnusedImports()
 	}
 }

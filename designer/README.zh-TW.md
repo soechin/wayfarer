@@ -37,7 +37,7 @@ python3 designer/designer.py world sakuragi-academy
 
 主題蓋在 Y=63 的平坦草地上，入口在 X=0、Z=0。玩家從入口前方 16 格開始，創造模式、可用指令、難度為和平。設了 `survival=True` 的主題則是生存模式、普通難度。`manual` 列出的水已經放好，容器裡有主題指定的東西，牌子上也有字。牌子上了蠟，點到時不會打開編輯畫面。地獄和終界是一般的樣子。
 
-樓梯、柵欄、圍牆、玻璃片、欄杆和紅石粉的形狀留給遊戲決定，遊戲第一次載入區塊時會補好。紅石在下一刻開始運作，漏斗會等它一秒。所以不透過遊戲、直接讀檔案的檢視工具會看到它們沒有連在一起。`./gradlew gameTests -Ptests=FinishedDesign` 會用 `python3` 執行 Designer，再打開學園的存檔，把每一格和每塊牌子上的字與施工檔比對。`-Ptests=SmeltingLine` 會讓小生產線的機器運作，再清點做出來的東西；`-Ptests=HopperWorks` 對漏斗工廠做同樣的事。
+樓梯、柵欄、圍牆、玻璃片、欄杆和紅石粉的形狀留給遊戲決定，遊戲第一次載入區塊時會補好。紅石在下一刻開始運作，漏斗會等它一秒。所以不透過遊戲、直接讀檔案的檢視工具會看到它們沒有連在一起。
 
 ## 施工
 
@@ -78,4 +78,21 @@ project = Project(parts, width=7, depth=3, entrance=(0, 0, 1),
 
 沿著路線施工時，用 `part.runs[x, z] = n` 給每個放方塊或床尾的直行編號。例如一段樓梯、休息平台和下方支柱都用同一個編號，就會一起施工。Designer 按編號由小到大把相鄰的幾組合成一段，每組都須符合單段的跨度和放置次數上限。可用 `part.batch` 單獨調低這棟建築每段的放置次數上限。門仍在最後安裝。
 
-執行 `python3 -B -m unittest discover -s designer/tests -t designer` 可測試 Designer。
+## 測試
+
+執行 `python3 -B -m unittest discover -s designer/tests -t designer` 可測試 Python 的部分。
+
+只有遊戲才知道的事，由 `gametest` 裡的測試檢查。它們會用 `python3` 執行 Designer，再打開寫出來的存檔。這些測試和模組的遊戲測試分開，改了 Designer 或主題之後再執行：
+
+```sh
+./gradlew runDesignerTests
+./gradlew runDesignerTests -Pdesigns=HopperWorks,SmeltingLine
+```
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `FinishedDesign` | 學園的每一格和每塊牌子上的字都和施工檔相同 |
+| `SmeltingLine` | 小生產線的機器會運作，並清點做出來的東西 |
+| `HopperWorks` | 對漏斗工廠做同樣的檢查 |
+
+新的測試要加進 `gametest/resources/fabric.mod.json` 的清單。

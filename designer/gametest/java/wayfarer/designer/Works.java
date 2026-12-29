@@ -1,4 +1,4 @@
-package wayfarer.gametest;
+package wayfarer.designer;
 
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.minecraft.core.BlockPos;
