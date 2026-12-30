@@ -203,7 +203,7 @@ public final class Walking {
 
 	/** Where the player belongs in the grid. At the edge of a block the feet are beside it or above a lower floor. */
 	public static Pos place(LocalPlayer player, Grid grid) {
-		return grid.start(BlockSurroundings.pos(player.blockPosition()), player.getY(), ground(player));
+		return grid.startBeside(grid.start(BlockSurroundings.pos(player.blockPosition()), player.getY(), ground(player)), player.getX(), player.getZ());
 	}
 
 	/** The block that holds the player up, or null in the air. */

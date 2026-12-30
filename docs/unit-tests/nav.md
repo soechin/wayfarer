@@ -48,6 +48,10 @@ Where the feet are, and what room the body needs there.
 | `aFloorMoreThanAStepBelowTheFeetDoesNotHoldThem` | A floor more than 0.6 blocks below the feet is not what the player stands on |
 | `theWalkStartsOnTheBlockWhoseEdgeHoldsThePlayerUp` | Held up by a block beside a slab or a drop, the walk starts on that block; on the slab, in the air, or beside a dirt path that is hardly lower, it starts where the feet are |
 | `theWalkStartsWhereThePlayerIsWhenItCannotStandOnWhatHoldsItUp` | Held up by a block that is no place to stand, such as a bed, the walk starts on the floor beside it |
+| `pushedAgainstAFenceTheWalkStartsBesideIt` | With the middle of the body in the block of a fence, the walk starts on the nearest block beside it that the body is in and that one can stand on; without one it starts where the feet are |
+| `inACornerOfTheFenceTheWalkStartsInTheBlockAcross` | In the inner corner of a fence, that block is the one across |
+| `besideAFenceTheWalkCanStartOnALowerFloor` | It can be a dirt path, which is a little lower |
+| `besideAFloorTheWalkStartsWhereThePlayerSwimsOrHangs` | Beside a block that one can stand on, a player in water or on a ladder starts where they are |
 | `inWaterTheWalkStartsWhereThePlayerSwims` | On the bottom and leaping out of the water it starts in the water, on the edge of the shore on that |
 | `aBlockHoldsUpAPlayerAboveItOrInsideAPartialOne` | A player held up by a full block or stairs belongs to the block above, on a slab to the slab |
 | `aGoalIsHalfABlockOffToo` | The block above a slab as a goal means the slab; a goal without a height stays as it is |

@@ -89,6 +89,7 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 			startsAtTheEdgeOfAPath(ctx, server, mcp);
 			comesDownFromTheEdgeShortOfTheFire(ctx, server, mcp);
 			startsAtTheSideOfStairs(ctx, server, mcp);
+			startsRightAtAFence(ctx, server, mcp);
 			goesInsideTheBlockItIsIn(ctx, server, mcp);
 			waitsWhileTheGameIsPaused(ctx, server, mcp);
 			sprintsWithFoodToSpare(ctx, server, mcp);
@@ -318,6 +319,16 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.player.getBlockX() == LENGTH - 1 && mc.player.getY() == FEET + 0.5 && mc.player.onGround()
 			&& mc.player.mainSupportingBlockPos.equals(Optional.of(stairs)));
 		arrivesAndStays(ctx, mcp, 0, FEET, STONE_ROW, "from the side of stairs");
+		server.runCommand("setblock " + LENGTH + " " + FEET + " " + STONE_ROW + " air");
+	}
+
+	/** The post is thinner than its block, so that the middle of the body is in that, where nobody can stand. They fall there, see {@link #startsAtTheEdgeOfABlock}. */
+	private static void startsRightAtAFence(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		server.runCommand("setblock " + LENGTH + " " + FEET + " " + STONE_ROW + " oak_fence");
+		server.runCommand("tp @a " + (LENGTH + 0.07) + " " + (FEET + 0.5) + " " + (STONE_ROW + 0.5));
+		ctx.waitFor(mc -> mc.player.getBlockX() == LENGTH && mc.player.getY() == FEET && mc.player.onGround()
+			&& mc.player.mainSupportingBlockPos.equals(Optional.of(new BlockPos(LENGTH, Y, STONE_ROW))));
+		arrivesAndStays(ctx, mcp, 0, FEET, STONE_ROW, "from right at a fence");
 		server.runCommand("setblock " + LENGTH + " " + FEET + " " + STONE_ROW + " air");
 	}
 

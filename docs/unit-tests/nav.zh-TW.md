@@ -48,6 +48,10 @@
 | `aFloorMoreThanAStepBelowTheFeetDoesNotHoldThem` | 比腳低超過 0.6 格的地面，不是玩家站的地方 |
 | `theWalkStartsOnTheBlockWhoseEdgeHoldsThePlayerUp` | 在半磚旁或懸空處被旁邊的方塊撐著時，從那個方塊開始走；站在半磚上、在空中，或旁邊是幾乎一樣高的土徑時，從腳所在的地方開始 |
 | `theWalkStartsWhereThePlayerIsWhenItCannotStandOnWhatHoldsItUp` | 撐著玩家的方塊不能站（例如床）時，從旁邊的地面開始走 |
+| `pushedAgainstAFenceTheWalkStartsBesideIt` | 身體中心在柵欄那一格裡時，從旁邊最近、身體有碰到又能站的那一格開始走；沒有這樣的格子時，從腳所在的地方開始 |
+| `inACornerOfTheFenceTheWalkStartsInTheBlockAcross` | 在柵欄轉角的內側時，從斜對面那一格開始 |
+| `besideAFenceTheWalkCanStartOnALowerFloor` | 也可以是稍微低一點的土徑 |
+| `besideAFloorTheWalkStartsWhereThePlayerSwimsOrHangs` | 旁邊有可以站的方塊時，在水裡或梯子上的玩家還是從原地開始走 |
 | `inWaterTheWalkStartsWhereThePlayerSwims` | 在水底或剛跳出水面時從水裡開始，踩在岸邊時從岸上開始 |
 | `aBlockHoldsUpAPlayerAboveItOrInsideAPartialOne` | 被完整方塊或階梯撐著的玩家，算是在它上面那一格；被半磚撐著的，算是在半磚那一格 |
 | `aGoalIsHalfABlockOffToo` | 目標是半磚上面那一格時，指的就是半磚；沒有填高度的目標維持不變 |

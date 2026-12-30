@@ -203,6 +203,39 @@ class GridTest {
 	}
 
 	@Test
+	void pushedAgainstAFenceTheWalkStartsBesideIt() {
+		TestGrid level = TestGrid.flat(-2, 2, 0);
+		assertEquals(ABOVE, level.startBeside(ABOVE, 0.9, 0.5), "in a place to stand, also at its edge");
+		level.set(0, 1, 0, Cell.AVOID);
+		assertEquals(ABOVE.offset(1, 0, 0), level.startBeside(ABOVE, 0.925, 0.5), "the middle of the body is in the block of the fence");
+		assertEquals(ABOVE.offset(0, 0, -1), level.startBeside(ABOVE, 0.5, 0.05));
+		assertEquals(ABOVE.offset(0, 0, -1), level.startBeside(ABOVE, 0.75, 0.1), "nearer to that block than to the one in the east");
+		assertEquals(ABOVE.offset(1, 0, 0), level.set(0, 1, -1, Cell.AVOID).startBeside(ABOVE, 0.75, 0.1), "where one can stand");
+		assertEquals(ABOVE, level.startBeside(ABOVE, 0.5, 0.5), "on top of it, beside no place that the body is in");
+	}
+
+	@Test
+	void inACornerOfTheFenceTheWalkStartsInTheBlockAcross() {
+		TestGrid level = TestGrid.flat(-2, 2, 0);
+		for (int i = -2; i <= 0; i++) level.set(i, 1, 0, Cell.AVOID).set(0, 1, i, Cell.AVOID);
+		assertEquals(ABOVE.offset(-1, 0, -1), level.startBeside(ABOVE, 0.075, 0.075));
+		assertEquals(ABOVE, level.startBeside(ABOVE, 0.4, 0.075), "the body is not in that one");
+	}
+
+	@Test
+	void besideAFenceTheWalkCanStartOnALowerFloor() {
+		TestGrid level = TestGrid.flat(-2, 2, 0).set(0, 1, 0, Cell.AVOID).set(1, 0, 0, Cell.floor(0.9375));
+		assertEquals(new Pos(1, 0, 0), level.startBeside(ABOVE, 0.925, 0.5), "on a dirt path");
+	}
+
+	@Test
+	void besideAFloorTheWalkStartsWhereThePlayerSwimsOrHangs() {
+		TestGrid level = TestGrid.flat(-2, 2, 0).set(0, 0, 0, Cell.OPEN);
+		assertEquals(ABOVE, level.set(0, 1, 0, Cell.WATER).startBeside(ABOVE, 0.75, 0.5), "in water");
+		assertEquals(ABOVE, level.set(0, 1, 0, Cell.climbable(0, 1)).startBeside(ABOVE, 0.75, 0.5), "on a ladder");
+	}
+
+	@Test
 	void inWaterTheWalkStartsWhereThePlayerSwims() {
 		grid.set(0, 0, 0, Cell.WATER).set(0, -1, 0, Cell.floor(0.875)).set(1, 0, 0, Cell.SOLID);
 		assertEquals(IN, grid.start(IN, 0, new Pos(0, -1, 0)), "on the bottom");

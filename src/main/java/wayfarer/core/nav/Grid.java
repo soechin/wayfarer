@@ -239,6 +239,31 @@ public interface Grid {
 		return !standable(here) && hangs(ground) ? ground : here;
 	}
 
+	/**
+	 * The same for a player who stands so close to a fence that the middle of the body is in its block, which is no place to stand: of the blocks around it that
+	 * the body is in as well, the nearest in which one can stand, or on, when it is a little lower, such as a dirt path. In a corner of the fence that is the one
+	 * across. {@code start} when there is none, or when that is one, or where they swim or hang.
+	 *
+	 * @param x where the middle of the body is
+	 */
+	default Pos startBeside(Pos start, double x, double z) {
+		if (standable(start) || swims(start) || hangs(start)) return start;
+		Pos nearest = start;
+		double least = Double.POSITIVE_INFINITY;
+		for (int dx = -1; dx <= 1; dx++) {
+			for (int dz = -1; dz <= 1; dz++) {
+				Pos place = nearestPlace(start.offset(dx, 0, dz));
+				double alongX = Math.abs(place.x() + 0.5 - x);
+				double alongZ = Math.abs(place.z() + 0.5 - z);
+				double far = Math.hypot(alongX, alongZ);
+				if (Math.max(alongX, alongZ) >= 0.5 + Body.HALF_WIDTH || far >= least || !standable(place)) continue;
+				nearest = place;
+				least = far;
+			}
+		}
+		return nearest;
+	}
+
 	/** The place of a player held up by the block {@code ground}, wherever the feet are: in a partial block itself, otherwise above. */
 	default Pos placeOn(Pos ground) {
 		return place(ground) == null ? ground.up(1) : ground;
