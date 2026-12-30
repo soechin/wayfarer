@@ -9,6 +9,8 @@ It gets the block out of the way; what kind of block it is, who put it there and
 | Name | Meaning |
 |---|---|
 | `x`, `y`, `z` | Whole numbers: the block to break. The block the player stands on is one below `pos` in `get_status`, or at `pos` if it is a partial one such as a slab |
+| `tool` | The id of the tool to use, such as `diamond_pickaxe`. Left out, the player takes [the best one](#tool) |
+| `enchantment` | What the tool must have, such as `silk_touch`, `fortune:3` with the level, or `efficiency:4,unbreaking:3` for several, as [get_status](get_status.md) lists it. Alone or together with `tool` |
 
 ## Reply
 
@@ -57,6 +59,16 @@ So a stone pickaxe is used before a faster diamond one, and dirt is dug by hand 
 - What would take longer than 30 seconds comes after everything else.
 - Of equal items it takes the one already in hand.
 - Spears are not used, as they cannot break blocks.
+
+### A tool that the AI chooses
+
+With `tool`, `enchantment` or both, only the tools that fit count. This also tells apart two pickaxes of the same kind of which one has Fortune.
+
+- Of several that fit, it takes one by the same order. Of those of the same kind in that order, the one with the fewest enchantments goes first, and then the fastest. So `tool=diamond_pickaxe` takes a plain diamond pickaxe before one with Fortune.
+- A tool with 10 uses or fewer left is taken as well when it is the only one that fits.
+- Before the player goes anywhere, it is refused when they carry no such tool. The error lists the tools that they carry, with uses and enchantments.
+- So is one that is not good enough, such as a stone pickaxe for diamond ore. Without `tool` and `enchantment`, the block would be broken and drop nothing.
+- Both are checked again in every tick. When the last tool that fits breaks, it stops, and takes no other one.
 
 ### Taking it in hand
 
@@ -163,7 +175,8 @@ It only looks at what is within 6 blocks of the block, which covers everything a
 
 - It breaks blocks even when nothing drops.
   - Stone broken by hand is gone, and so is diamond ore broken with a stone pickaxe.
-  - What drops only with shears or silk touch, such as vines and packed ice, is broken with an ordinary tool or by hand even when the player carries the right one.
+  - What drops only with shears or silk touch, such as vines and packed ice, is broken with an ordinary tool or by hand even when the player carries the right one. With `tool=shears` or `enchantment=silk_touch` they get it.
+  - The client does not know what a block drops, only whether it needs a certain tool for that. So glass is broken with a plain pickaxe when the AI chooses one, and drops nothing.
 - A painting or an item frame on the block comes down up to 5 seconds later, and is not listed.
 - It does not say what else the break does:
   - Silverfish come out of infested stone.
@@ -175,11 +188,12 @@ It only looks at what is within 6 blocks of the block, which covers everything a
 - When the player pauses the AI right after the last hit, before the server has answered, the block still breaks. The error then tells of that hit.
 - Turtle eggs break one at a time. While some are left, the reply is `NOT_BROKEN`, as if the server had put them back.
 - A dragon egg jumps to another place when it is hit; the reply says that it is broken.
-- The AI cannot ask for a certain tool, such as one with silk touch or fortune. With an ordinary iron pickaxe and a diamond one with fortune, diamond ore is broken with the iron one.
+- By themselves, players do not think of Fortune. With an ordinary iron pickaxe and a diamond one with Fortune, diamond ore is broken with the iron one, unless the AI chooses the other.
 
 ## Errors
 
-- `INVALID_ARGUMENT`: an argument is missing or not a whole number.
+- `INVALID_ARGUMENT`: an argument is missing or not a whole number, or `tool` is no id of an item or nothing to break blocks with, such as a stick.
+- `NO_ITEM`: the player carries no such tool as `tool` and `enchantment` ask for, or none any more, or none that gets anything out of the block.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world while breaking.
 - `CANNOT_REACH`
   - The player does not [get within reach](README.md#getting-within-reach) of the block.
@@ -190,6 +204,7 @@ It only looks at what is within 6 blocks of the block, which covers everything a
   - One of the rules above.
   - The block is beyond the border of the world, where vanilla lets nobody break one.
   - The player is in adventure or spectator mode.
+  - The tool that the AI has chosen cannot break the block, such as a sword in creative mode.
 - `NOT_BROKEN`
   - For 3 seconds something stayed in front of the block, the player had a [screen with items](README.md#while-a-screen-is-open) open and the tool was outside the hotbar, or the player was using an item.
   - It was not broken after 30 seconds. When the player had to [dodge](README.md#dodging) meanwhile, the reply says so: the block is whole again after each time.
@@ -310,6 +325,20 @@ The server and game modes:
 - In adventure mode it refuses, and in creative mode it breaks stone without a pickaxe.
 - When the player dies while breaking, the reply is the exact `DEAD` error.
 
+### ChosenToolGameTest
+
+What `break_block` and [mine](mine.md) dig with when the AI chooses it.
+
+- With a book with Fortune, an iron pickaxe and three diamond pickaxes, one with Fortune, one plain and one with silk touch, diamond ore is broken with:
+  - the iron one when nothing is asked for
+  - the plain diamond one for `tool=diamond_pickaxe`
+  - the one with Fortune for `tool=minecraft:diamond_pickaxe enchantment=fortune`, and for `enchantment=fortune:3` alone
+  - the one with silk touch for `enchantment=silk_touch`, and the ore itself drops
+- Glass and ice with `enchantment=silk_touch`: the player gets them, and no water is left.
+- Refused with the exact error, and the ore stays: a tool that is not carried, one that is not good enough, a stick, and an id that does not exist.
+- What it checks for `mine` is on [its page](mine.md#chosentoolgametest).
+
 ### Not checked in the game
 
+- That the tool breaks in the middle of a block, or that the player loses it there. It is checked in every tick by the same rule as at the start.
 - A server that breaks the block later. That is a rule of its own in `BreakProgressTest`.

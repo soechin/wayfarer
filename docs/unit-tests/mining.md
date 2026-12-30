@@ -32,7 +32,7 @@ What is refused before the first block or left where it is, and what the errors 
 | `onlyOresAndLogsAreMined` | A stone at a position is refused, and the hint names the call with `block` and `count`, and `break_block` |
 | `logsWithoutLeavesAreLeftAlone` | Logs without leaves are refused as a possible building |
 | `oreIsNotWastedAndTheToolItNeedsIsNamed` | When nothing carried makes the ore drop, it is refused, and the error names the pickaxe if one is known |
-| `aGoodToolThatIsAboutToBreakIsKept` | When the only tool that does is worth a repair, it is refused |
+| `aGoodToolThatIsAboutToBreakIsKept` | When the only tool that does is worth a repair, it is refused; the error says when that is the only one of those that the AI has chosen |
 | `thereMustBeRoomForWhatDrops` | Without room in the inventory it is refused |
 | `nobodyMinesInWater` | In water it is refused |
 | `whatWouldFallIntoLavaStays` | Ore above lava has to stay, and other ore does not |
@@ -133,7 +133,9 @@ Which kinds of ground and rock a tunnel is dug for when the AI names no place.
 |---|---|
 | `groundAndRockAreGathered` | Stone, deepslate, dirt, sand, gravel, clay and the like are gathered |
 | `oreAndTreesTakeThePlaceOfABlock` | For ore and logs the hint is to find one and to name its place |
-| `otherBlocksAndThoseThatDropNothingAreNotGathered` | Other blocks, and those that drop nothing without silk touch, are refused, and the hint names `break_block` |
+| `otherBlocksAndThoseThatDropNothingAreNotGathered` | Other blocks, and those that never drop anything, are refused, and the hint names `break_block` |
+| `whatDropsOnlyWithSilkTouchTakesSuchATool` | Packed ice, blue ice, brittle ice and sculk are gathered with silk touch; without it, the hint names the call with `enchantment` |
+| `whatNeverDropsAnythingIsNotGatheredWithSilkTouchEither` | Powder snow and the like are refused with silk touch, too, and so are other blocks |
 | `whatDropsTheSameIsTakenTogether` | Dirt, grass blocks, podzol and mycelium are taken together, stone alone |
 | `forWhatRockDropsTheRockIsNamed` | For cobblestone the hint names stone, and for cobbled deepslate deepslate |
 

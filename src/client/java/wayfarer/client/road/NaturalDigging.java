@@ -8,6 +8,7 @@ import wayfarer.client.breaking.Tools;
 import wayfarer.client.control.Ready;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.core.breaking.ToolChoice;
+import wayfarer.core.breaking.ToolWish;
 import wayfarer.core.mining.Lode;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
@@ -47,7 +48,12 @@ public final class NaturalDigging {
 
 	/** Checks whether a natural block may and can be dug, see {@link #carries}. */
 	public static Ready ready(LocalPlayer player, BlockPos pos, Predicate<BlockState> natural) {
+		return ready(player, pos, natural, ToolWish.ANY);
+	}
+
+	/** The same with a tool as the AI wants it. */
+	public static Ready ready(LocalPlayer player, BlockPos pos, Predicate<BlockState> natural, ToolWish wish) {
 		String carries = carries(player, pos, natural);
-		return carries == null ? Breaking.ready(player, pos) : Ready.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, carries));
+		return carries == null ? Breaking.ready(player, pos, wish) : Ready.answered(ToolResult.error(ErrorCode.NOT_ALLOWED, carries));
 	}
 }

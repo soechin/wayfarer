@@ -1,10 +1,12 @@
 package wayfarer.client.road;
 
 import net.minecraft.world.level.block.state.BlockState;
+import wayfarer.core.breaking.ToolWish;
 import wayfarer.core.nav.Pos;
 
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 /**
@@ -18,12 +20,13 @@ import java.util.function.Predicate;
  * @param enough  whether the player has got far enough already, so that the road ends there and not at its target. Asked between two of the
  *                small things that make a road
  * @param dug     is told each block that is gone
+ * @param with    with what the AI wants such a block to be broken
  */
 public record RoadAim(String tool, boolean places, Predicate<BlockState> natural, Predicate<Pos> kept, Torches torches, BooleanSupplier enough,
-		Consumer<BlockState> dug) {
-	/** One for which it does not matter what is dug. */
+		Consumer<BlockState> dug, Function<BlockState, ToolWish> with) {
+	/** One for which it does not matter what is dug, and with what. */
 	public RoadAim(String tool, boolean places, Predicate<BlockState> natural, Predicate<Pos> kept, Torches torches, BooleanSupplier enough) {
 		this(tool, places, natural, kept, torches, enough, _ -> {
-		});
+		}, _ -> ToolWish.ANY);
 	}
 }

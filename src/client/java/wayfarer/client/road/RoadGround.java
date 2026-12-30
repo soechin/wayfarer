@@ -77,6 +77,6 @@ final class RoadGround implements Ground {
 		// Without a collision, so not several layers of snow, which vanilla replaces only with more snow.
 		boolean free = state.canBeReplaced() && state.getCollisionShape(player.level(), at).isEmpty() && (fluid.isEmpty() || fluid.isSource());
 		return new Material(aim.natural().test(state), BlockSurroundings.falls(state), !fluid.isEmpty(), free,
-			Tools.ticks(player, state, at).orElse(Material.UNBREAKABLE));
+			Tools.ticks(player, state, at, aim.with().apply(state)).orElse(Material.UNBREAKABLE));
 	}
 }

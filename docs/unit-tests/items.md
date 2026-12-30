@@ -13,6 +13,17 @@ Out of which of several stacks an item is taken, for `drop` and others.
 | `whatDoesNotWearOutLastsLongest` | One that does not wear out counts as having the most uses |
 | `withTooFewAllOfThemGo` | When there are fewer than asked for, all are taken |
 
+## EnchantmentWishTest
+
+Whether an item has the enchantments that the AI asks for, for `break_block`, `mine` and `anvil`.
+
+| Test | What it checks |
+|---|---|
+| `withoutAWishEveryItemFits` | When nothing is asked for, any item fits |
+| `anEnchantmentFitsWithAndWithoutItsLevel` | `fortune` and `fortune:3` fit an item with Fortune III, also with `minecraft:` in front, and `fortune:2` does not |
+| `whatTheItemLacksDoesNotFit` | Another enchantment, a part of a name or an empty text fits none |
+| `ofSeveralItHasToHaveAll` | Of several with commas between them, the item has to have each one |
+
 ## ArrivalProgressTest
 
 How long to follow an item that comes to the player, such as a catch of `fish`.

@@ -13,6 +13,7 @@ It also gets what the ground and the rock are made of, such as stone or dirt: fo
 | `x`, `y`, `z` | Whole numbers: any block of the vein or log of the tree, at most 64 blocks away, seen from above. [find_blocks](find_blocks.md) tells where they are, also those hidden in the rock |
 | `block` | Instead of these three: the id of a kind of ground or rock to dig for, such as `stone` |
 | `count` | Always: how many blocks the AI wants, 1 to 64 |
+| `tool`, `enchantment` | Which tool to use, such as `diamond_pickaxe` and `fortune`; both can be left out, see [below](#the-tool) |
 
 ### How many it takes
 
@@ -20,6 +21,14 @@ It also gets what the ground and the rock are made of, such as stone or dirt: fo
 - **Without it, exactly `count`**, whatever it is: logs without an axe, or dirt, sand and gravel without a shovel. Of a tree it takes the lowest logs first then, so that what is left still has its leaves, and is a tree for the next call as well.
 - The right tool is one that is made for the block, of any material. It is looked up before each block, so when the only axe breaks, the rest counts as without one. In creative mode everything counts as with the right tool.
 - Ore and rock that would drop nothing are [refused](#what-it-refuses) in any case.
+
+### The tool
+
+Left out, the player takes what [break_block](break_block.md#tool) would take. With `tool`, `enchantment` or both, they use [only a tool that fits](break_block.md#a-tool-that-the-ai-chooses):
+
+- **It holds for the blocks that count**: the vein, the logs, or the blocks of the kind, on the stairs down to the tunnel as well. What is in the way is dug with the best tool as ever, so that a pickaxe with Fortune is not worn out on stone.
+- **It is checked before the first block, and again before each one.** When the last tool that fits is gone, it ends with `stopped=no_tool`, although the player carries another one. One that is [about to break and worth a repair](#what-it-refuses) is kept here as well, unlike with `break_block`.
+- With silk touch the blocks themselves are what drops, such as `stone` instead of cobblestone, and there has to be room for them.
 
 ## Reply
 
@@ -61,7 +70,7 @@ got
 - cobblestone n=23
 ```
 
-- **Kinds**: the [natural blocks](make_path.md#what-it-digs) that the ground and the rock are made of, such as stone, deepslate, dirt, sand, gravel, clay and netherrack. Kinds that drop the same count as one: `dirt` takes grass blocks, podzol and mycelium, too. The ones that drop nothing without silk touch, such as packed ice, are refused.
+- **Kinds**: the [natural blocks](make_path.md#what-it-digs) that the ground and the rock are made of, such as stone, deepslate, dirt, sand, gravel, clay and netherrack. Kinds that drop the same count as one: `dirt` takes grass blocks, podzol and mycelium, too. Packed ice, blue ice, brittle ice and sculk drop nothing without silk touch: they take `enchantment=silk_touch`, and are refused without it. What never drops anything, such as powder snow, is refused in any case.
 - **Where it begins**: at the end of the tunnel that the last call for that kind has dug, when a way of at most 64 blocks leads there. Otherwise where a whole row is of the kind, right in front of a place within 16 blocks, as at a hillside or in a cave, or at the foot of up to 16 stairs that lead straight down from there, whichever the player gets to sooner. Where no whole row is, as in a thin layer, it begins with the one that brings the most.
 - **Which way it goes**: straight on, always at the same height, as long as more than half of what is to dig in the next row is of the kind. Where it ends, the next one begins in the same way, mostly in a wall of the first, so that it all stays one mine.
 - **What else is in a row**: other natural blocks are dug as well and picked up, but do not count. Blocks of the kind on the stairs do count.
@@ -87,6 +96,7 @@ Before the first block:
 
 - **Ore that would drop nothing**, because no pickaxe that the player carries is good enough. The error names the simplest one that is.
 - **Ore for which there is only a tool that is about to break and worth a repair**: one of diamond or netherite, or with an enchantment, with 10 uses or fewer left.
+- **A tool that the AI has chosen** and that the player does not carry, or with which the block would drop nothing. The error lists the tools that they carry.
 - **Logs on which no leaves have grown**, because they may be a part of a house. Leaves that a player has placed do not count. This is wrong for a tree that lies on the ground; `break_block` takes those.
 - Anything that is no ore and no log. With `block`: anything that is no [ground or rock](#ground-and-rock); for cobblestone, the hint names stone.
 - When there is no room in the inventory for what it drops, or the player is in water.
@@ -95,7 +105,7 @@ Before the first block:
 
 Like [make_path](make_path.md), it does one small thing at a time and then looks at the world as it is by then:
 
-1. It digs the nearest block that is in sight and reach, with the tool that [break_block](break_block.md#tool) would take. When there is none, it digs a natural block in front of one, such as stone or leaves.
+1. It digs the nearest block that is in sight and reach, with the tool that [break_block](break_block.md#tool) would take, or [the one that the AI has chosen](#the-tool). When there is none, it digs a natural block in front of one, such as stone or leaves.
 2. It waits for what dropped, and goes to where it lies. An item that lies on leaves or the like up in the tree falls when it digs these.
 3. It walks to the nearest place from which it gets at one of the other blocks, right beside it if possible, so that the drops come to the player.
 4. When it cannot walk there, it digs a way to ore, 1 wide and 2 high, like `make_path`, but without placing blocks. It begins where the player gets to the ore the soonest: a cave or a tunnel that is there already, when a walk to it saves digging, or else the place above the ore. To a tree it digs no way.
@@ -142,7 +152,7 @@ What is in the way is dug only when it is [natural](make_path.md#what-it-digs), 
 | `no_more` | There are fewer than `count`, and nothing more of the vein or the tree can be mined |
 | `none_near` | There are fewer than `count`, and [no place to dig more](#ground-and-rock) is near |
 | `inventory_full` | There is no room for one more of what drops. In creative mode it needs no room, because blocks drop nothing there |
-| `no_tool` | The last pickaxe that is good enough has broken |
+| `no_tool` | The last pickaxe that is good enough has broken, or the last tool of those that the AI has chosen |
 | `tool_wears_out` | Only a tool is left that is about to break and worth a repair |
 | `stuck` | Three things in a row went wrong, such as blocks that the server puts back |
 
@@ -173,13 +183,13 @@ A mob that attacks the player, lava that they get into, and the player who pause
 
 ## Errors
 
-- `INVALID_ARGUMENT`: an argument is missing or not a whole number, `count` is not from 1 to 64, or the block is more than 64 blocks away; or `block` is no id of a block, or is there together with `x`, `y` or `z`.
+- `INVALID_ARGUMENT`: an argument is missing or not a whole number, `count` is not from 1 to 64, or the block is more than 64 blocks away; or `block` is no id of a block, or is there together with `x`, `y` or `z`; or `tool` is no id of an item or nothing to break blocks with.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world meanwhile.
 - `NOT_ALLOWED`
   - The block is no ore and no log, or no leaves grow on it.
   - `block` is no kind of ground or rock that drops something.
   - The player is in adventure or spectator mode, or rides something.
-- `NO_ITEM`: no tool is good enough, or the only one is about to break.
+- `NO_ITEM`: no tool is good enough, or the only one is about to break, or the player does not carry the one that the AI has chosen.
 - `CANNOT_REACH`: the block is not loaded, or the player is in water.
 - `NO_PATH`
   - The block is beyond the border of the world.
@@ -245,6 +255,18 @@ On the same rock, with `block`.
 - Two layers of gravel in the floor of stone: at least 40 of 50 are mined, no stone is gone, and `goto` leads out.
 - Clay too far away: the exact error with the nearest place. After `goto` to that place, the same call mines it.
 - Iron ore, cobblestone, an unknown id, stone without a pickaxe, `block` together with `x`, `y`, `z`, a call without `count`, and one for 65 are refused.
+
+### ChosenToolGameTest
+
+On the same rock, with `tool` or `enchantment`. What it checks for `break_block` is on [its page](break_block.md#chosentoolgametest).
+
+- Two blocks of iron ore behind stone, with a plain pickaxe and one with silk touch, which is chosen: the player gets the ore itself, and the pickaxe with silk touch has lost exactly two uses, so that the stone was dug with the other one.
+- A vein of three with a chosen stone pickaxe that lasts for two: it stops after two with `stopped=no_tool`, although the player carries an iron pickaxe, too.
+- A chosen diamond pickaxe that is about to break: refused with the exact error, also with an iron pickaxe in the inventory.
+- An iron axe for diamond ore: refused with the exact error and the tools that are carried.
+- Stone with silk touch: the player gets as many blocks of stone as are gone, from the stairs and from the tunnel.
+- With room for four blocks of stone and none for cobblestone, it stops after four.
+- Packed ice: refused without silk touch, and with it a row of nine is mined.
 
 ### Not checked in the game
 

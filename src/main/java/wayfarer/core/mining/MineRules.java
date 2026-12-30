@@ -40,11 +40,15 @@ public final class MineRules {
 			+ (tool == null ? "" : "; you need a " + tool + " or a better one"), "craft one first, then call mine again");
 	}
 
-	/** The answer when the only tool with which the block drops something is to be repaired. */
-	public static ToolResult wornOut(String block) {
-		return ToolResult.error(ErrorCode.NO_ITEM, "the only tool you carry with which " + block + " drops anything is about to break, and one"
-			+ " that is enchanted or made of diamond or netherite keeps its last " + Durability.LAST_USES + " uses for a repair",
-			"repair it with anvil, or craft another one, then call mine again");
+	/**
+	 * The answer when the only tool with which the block drops something is to be repaired.
+	 *
+	 * @param chosen whether the AI has chosen it, so that the player may carry others
+	 */
+	public static ToolResult wornOut(String block, boolean chosen) {
+		return ToolResult.error(ErrorCode.NO_ITEM, "the only tool " + (chosen ? "of those you have chosen" : "you carry") + " with which " + block
+			+ " drops anything is about to break, and one that is enchanted or made of diamond or netherite keeps its last " + Durability.LAST_USES
+			+ " uses for a repair", "repair it with anvil, or " + (chosen ? "choose" : "craft") + " another one, then call mine again");
 	}
 
 	/** The answer to a player who swims. Design choice: they would dig five times slower there and be carried away. Cost: a vein in water takes break_block. */

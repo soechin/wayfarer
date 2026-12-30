@@ -4,6 +4,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.breaking.Breaking;
@@ -12,7 +13,6 @@ import wayfarer.client.control.Ready;
 import wayfarer.client.nav.Walking;
 import wayfarer.client.road.Access;
 import wayfarer.client.road.Gathering;
-import wayfarer.client.road.NaturalDigging;
 import wayfarer.client.road.Pillar;
 import wayfarer.client.road.RoadAim;
 import wayfarer.client.road.RoadBlocks;
@@ -25,6 +25,7 @@ import wayfarer.client.world.ItemsAround;
 import wayfarer.client.world.Names;
 import wayfarer.client.world.PlayerMotion;
 import wayfarer.core.breaking.BreakRules;
+import wayfarer.core.breaking.ToolWish;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
 import wayfarer.core.mining.Amount;
@@ -63,6 +64,8 @@ final class MineWork extends MiningSteps {
 	/** All blocks that there were at first, the named one first. */
 	private final List<Pos> vein;
 	private final int count;
+	/** With what the AI wants the blocks to be dug. What is only in the way, and a pillar, the player digs with what they choose. */
+	private final ToolWish wish;
 	/** Whether the player has the right tool for the next block. */
 	private boolean tool = true;
 	/** What comes of another call for the blocks that were given up, where that is known. */
@@ -92,16 +95,17 @@ final class MineWork extends MiningSteps {
 	 * @param count how many blocks the AI wants
 	 * @param ended is told at the end which blocks are still there
 	 */
-	MineWork(LocalPlayer player, Lode lode, List<Pos> vein, int count, Consumer<List<Pos>> ended) {
+	MineWork(LocalPlayer player, Lode lode, List<Pos> vein, int count, ToolWish wish, Consumer<List<Pos>> ended) {
 		super(player);
 		this.lode = lode;
 		this.vein = vein;
 		this.count = count;
+		this.wish = wish;
 		this.ended = ended;
 		name = Names.of(player.level().getBlockState(BlockSurroundings.at(vein.getFirst())));
 		Grid grid = around(player);
 		floors = lode.tree() ? Set.of() : vein.stream().filter(pos -> grid.standable(pos.up(1))).collect(Collectors.toSet());
-		inTheWay = new InTheWay(player, lode);
+		inTheWay = new InTheWay(player, lode, wish);
 		access = new Access(player, this::mayDig);
 		holes = new Holes(player, access);
 		pillar = Pillar.of(player);
@@ -116,9 +120,16 @@ final class MineWork extends MiningSteps {
 		return lode.gives(id) || pillar.isMadeOf(id);
 	}
 
-	/** Whether the inventory has room for what one block drops. */
-	boolean hasRoom() {
-		return gathering.hasRoom(lode.drop());
+	/** Id of the item that the block drops with the tool for it: with silk touch the block itself. */
+	String drop(Pos block) {
+		BlockPos pos = BlockSurroundings.at(block);
+		BlockState state = player.level().getBlockState(pos);
+		return Tools.hasSilkTouch(player, state, pos, wish) ? BlockSurroundings.id(state) : lode.drop();
+	}
+
+	/** Whether the inventory has room for what the block drops. */
+	boolean hasRoom(Pos block) {
+		return gathering.hasRoom(drop(block));
 	}
 
 	@Override
@@ -163,7 +174,7 @@ final class MineWork extends MiningSteps {
 		List<Pos> open = left().stream().filter(attempts::isOpen).toList();
 		if (open.isEmpty()) return open;
 		BlockPos any = BlockSurroundings.at(open.getFirst());
-		tool = Tools.isMadeFor(player, player.level().getBlockState(any), any);
+		tool = Tools.isMadeFor(player, player.level().getBlockState(any), any, wish);
 		if (!Amount.goesOn(mined(), count, tool, true)) return List.of();
 		Comparator<Pos> nearest = Comparator.comparingDouble(pos -> BlockSurroundings.at(pos).distToCenterSqr(player.getEyePosition()));
 		// Of a tree that the player does not fell as a whole, the upper part stays below its leaves, so that it is a tree for the next call as well.
@@ -205,7 +216,7 @@ final class MineWork extends MiningSteps {
 
 	private Stop stop(Pos next) {
 		BlockPos pos = BlockSurroundings.at(next);
-		return progress.stop(Tools.outcome(player, player.level().getBlockState(pos), pos), hasRoom());
+		return progress.stop(Tools.outcome(player, player.level().getBlockState(pos), pos, wish), hasRoom(next));
 	}
 
 	/** Begins to dig the nearest block that is in sight and reach, or what is in front of one; answers whether there is one. */
@@ -221,11 +232,12 @@ final class MineWork extends MiningSteps {
 		}
 		BlockPos dig = target.dig();
 		boolean itself = dig.equals(BlockSurroundings.at(block));
-		if (!progress.hasTimeFor(Tools.ticks(player, player.level().getBlockState(dig), dig).orElse(0))) return true;
+		BlockState state = player.level().getBlockState(dig);
+		if (!progress.hasTimeFor(Tools.ticks(player, state, dig, inTheWay.with(state)).orElse(0))) return true;
 		String inFront = itself ? "" : BlockSurroundings.name(player.level(), dig) + " is in front of it, and cannot be dug: ";
 		boolean floor = isFloor(grid, BlockSurroundings.pos(dig));
 		wanted = null;
-		begin(itself ? Breaking.ready(player, dig) : NaturalDigging.ready(player, dig, inTheWay::isNatural), result -> {
+		begin(itself ? Breaking.ready(player, dig, wish) : inTheWay.ready(dig), result -> {
 			if (result.ok()) {
 				progress.worked();
 				failedRoads = 0;
@@ -370,7 +382,7 @@ final class MineWork extends MiningSteps {
 	private boolean shakeFromHere(Pos place, ItemEntity item) {
 		BlockPos dig = toShake(player.getEyePosition(), place, BlockSurroundings.pos(item.getOnPos()));
 		if (dig == null) return false;
-		begin(NaturalDigging.ready(player, dig, inTheWay::isNatural), result -> {
+		begin(inTheWay.ready(dig), result -> {
 			if (result.ok()) gathering.isFreer(item);
 			else gathering.giveUp(item);
 		});
@@ -483,7 +495,8 @@ final class MineWork extends MiningSteps {
 
 	private Ready road(Pos target, BooleanSupplier enough) {
 		Set<Pos> kept = Stream.concat(trail.stream(), vein.stream().filter(pos -> !attempts.isOpen(pos))).collect(Collectors.toSet());
-		return RoadMaking.toward(player, target, new RoadAim("mine", false, inTheWay::isNatural, kept::contains, torches, enough));
+		return RoadMaking.toward(player, target, new RoadAim("mine", false, inTheWay::isNatural, kept::contains, torches, enough, _ -> {
+		}, inTheWay::with));
 	}
 
 	@Override

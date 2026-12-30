@@ -31,12 +31,38 @@
 | `aBetterToolIsTakenWhenTheOthersWouldTakeTooLong` | 會超過時間上限的工具排在所有工具後面 |
 | `ofEqualSlotsTheOneInHandIsKept` | 都一樣時，選已經在手上的 |
 | `ofEqualSlotsNotInHandTheFirstIsTaken` | 否則選第一個；破壞不了這個方塊的不算 |
+| `ofThoseThatTheAiHasChosenThePlainestIsTaken` | AI 指定時，附魔少的比快的優先；破壞不了方塊的還是不選 |
+| `ofThoseThatTheAiHasChosenAPlainOneIsSparedAsWell` | 但快壞的好工具還是先省著，這點更優先 |
 | `noSlotWillDo` | 沒有一格可用時回傳 -1 |
 | `aToolIsSparedForItsMaterialAndForSilkTouch` | 絲綢之觸比珍貴的材質優先算；其他附魔不算 |
 | `whatLosesMoreThanOneUseForABlockIsAWeapon` | 破壞一個方塊扣 2 點耐久的就算武器，不管材質珍不珍貴；絲綢之觸優先算 |
 | `aToolIsSparedMostOfAllWhenItIsToBeRepaired` | 好工具快壞時，這點比絲綢之觸和材質優先算 |
 | `theBlockDropsSomethingOnlyWithTheRightTool` | 方塊會不會掉東西，看有沒有帶夠好的工具 |
 | `aGoodToolThatIsAboutToBreakIsToldOnlyWhenNothingElseWillDo` | 沒有別的夠好的工具時，才說只剩值得修的那一把 |
+
+## ToolWishTest
+
+AI 用種類、附魔或兩者指定的是哪一把工具。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `leftOutItIsAnyTool` | 種類和附魔都沒給時，什麼物品都符合 |
+| `theKindHasToBeTheSame` | 給了種類時，只有那一種符合，id 前面有沒有 `minecraft:` 都一樣 |
+| `theEnchantmentAloneWillDo` | 只給附魔時，有這個附魔的任何工具都符合 |
+| `bothHaveToFit` | 兩個都給時，工具要兩項都符合 |
+| `itIsToldAsItWasAskedFor` | 錯誤裡怎麼稱呼它，例如 `tool with silk_touch` |
+
+## ToolRulesTest
+
+AI 指定的工具不能用時，錯誤怎麼寫。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatIsNoToolIsRefused` | 木棒不是工具 |
+| `forAToolThatIsNotCarriedThoseAreNamedThatAre` | 身上沒有那種工具時，列出身上有的，寫出還能用幾次和附魔 |
+| `whoCarriesNoToolAtAllIsToldSo` | 一把工具都沒有時，就這樣寫 |
+| `aToolThatGetsNothingOutOfTheBlockIsRefusedWithTheOneItTakes` | 工具不夠好時，知道的話就寫出最簡單的夠好的工具 |
+| `aToolThatBreaksNothingIsRefused` | 破壞不了方塊的工具會拒絕 |
 
 ## BreakProgressTest
 

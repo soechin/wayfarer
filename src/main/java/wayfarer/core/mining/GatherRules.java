@@ -21,17 +21,25 @@ public final class GatherRules {
 	 * what is farther away the AI goes first.
 	 */
 	public static final int NEAR = 16;
-	/** Vanilla (loot tables of the blocks): these drop nothing without silk touch, and powder snow never does. */
-	private static final Set<String> DROP_NOTHING = Set.of("packed_ice", "blue_ice", "brittle_ice", "powder_snow", "sculk", "sculk_vein",
-		"small_amethyst_bud", "medium_amethyst_bud", "large_amethyst_bud");
+	/** Vanilla (loot tables of the blocks): these drop nothing without silk touch, and with it themselves. */
+	private static final Set<String> WITH_SILK_TOUCH = Set.of("packed_ice", "blue_ice", "brittle_ice", "sculk");
+	/** The same for what lies or grows on others. No tunnel is dug for it. Powder snow never drops anything. */
+	private static final Set<String> DROP_NOTHING = Set.of("powder_snow", "sculk_vein", "small_amethyst_bud", "medium_amethyst_bud", "large_amethyst_bud");
 	private static final Set<String> KINDS = Stream.of(NaturalBlocks.GROUND, NaturalBlocks.STONE).flatMap(Set::stream)
 		.filter(id -> !DROP_NOTHING.contains(id)).collect(Collectors.toUnmodifiableSet());
 
 	private GatherRules() {
 	}
 
-	/** Why the kind of block with this id is not gathered, or null if it is. */
-	public static ToolResult refusal(String id) {
+	/**
+	 * Why the kind of block with this id is not gathered, or null if it is.
+	 *
+	 * @param silkTouch whether the player digs it with a tool that has silk touch
+	 */
+	public static ToolResult refusal(String id, boolean silkTouch) {
+		if (WITH_SILK_TOUCH.contains(id) && !silkTouch) {
+			return refused(id + " drops nothing without silk touch", "when you carry a tool with silk_touch, call mine with block=" + id + " and enchantment=silk_touch");
+		}
 		if (KINDS.contains(id)) return null;
 		if (Lode.of(id) != null) {
 			return refused("mine takes " + id + " as a whole vein or tree, and needs the place of one block of it",

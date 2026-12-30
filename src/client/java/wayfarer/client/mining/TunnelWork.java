@@ -20,6 +20,7 @@ import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.ItemsAround;
 import wayfarer.client.world.Names;
 import wayfarer.client.world.PlayerMotion;
+import wayfarer.core.breaking.ToolWish;
 import wayfarer.core.building.DugItems;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
@@ -56,6 +57,8 @@ final class TunnelWork extends MiningSteps {
 	private final Block kind;
 	private final String id;
 	private final int count;
+	/** With what the AI wants the blocks that count to be dug. Everything else the player digs with what they choose. */
+	private final ToolWish wish;
 	/** The blocks that count. */
 	private final Set<Block> kinds;
 	private final Access access;
@@ -74,10 +77,11 @@ final class TunnelWork extends MiningSteps {
 	 * @param last  the tunnel to go on with if they get to its end, or null
 	 * @param ended is told at the end which one the next call goes on with, or null
 	 */
-	TunnelWork(LocalPlayer player, Block kind, int count, Tunnel last, Consumer<Tunnel> ended) {
+	TunnelWork(LocalPlayer player, Block kind, int count, ToolWish wish, Tunnel last, Consumer<Tunnel> ended) {
 		super(player);
 		this.kind = kind;
 		this.count = count;
+		this.wish = wish;
 		this.ended = ended;
 		id = BlockSurroundings.id(kind.defaultBlockState());
 		kinds = GatherRules.alike(id).stream().map(BlockSurroundings::block).collect(Collectors.toSet());
@@ -96,9 +100,10 @@ final class TunnelWork extends MiningSteps {
 		return place.distance(end) <= PathFinder.MAX_DISTANCE && wayTo(grid, place, end).found();
 	}
 
-	/** Whether the inventory has room for what one block drops. */
+	/** Whether the inventory has room for what one block drops, which with silk touch is the block itself. */
 	boolean hasRoom() {
-		Optional<String> drop = DugItems.of(id);
+		boolean itself = Tools.hasSilkTouch(player, kind.defaultBlockState(), player.blockPosition(), wish);
+		Optional<String> drop = itself ? Optional.of(id) : DugItems.of(id);
 		return drop.isPresent() ? gathering.hasRoom(drop.get()) : gathering.hasRoomForAny();
 	}
 
@@ -128,14 +133,14 @@ final class TunnelWork extends MiningSteps {
 		if (tunnel != null && tunnel.begun() && tunnel.isThrough(rock)) tunnel = tunnel.next();
 		if (tunnel != null && !tunnel.goesOn(rock)) tunnel = null;
 		boolean more = stop == null && !isEnough(tunnel != null && tunnel.begun());
-		if (more) stop = progress.stop(Tools.outcome(player, kind.defaultBlockState(), player.blockPosition()), hasRoom());
+		if (more) stop = progress.stop(Tools.outcome(player, kind.defaultBlockState(), player.blockPosition(), wish), hasRoom());
 		more &= stop == null;
 		return more && (light(place) || dig(rock, place)) || fetch(grid, place, access, gathering) || more && approach(rock, grid, place);
 	}
 
 	/** @param begun whether something is left of what the player has begun with */
 	private boolean isEnough(boolean begun) {
-		return !Amount.goesOn(mined, count, Tools.isMadeFor(player, kind.defaultBlockState(), player.blockPosition()), begun);
+		return !Amount.goesOn(mined, count, Tools.isMadeFor(player, kind.defaultBlockState(), player.blockPosition(), wish), begun);
 	}
 
 	/** Begins to put up a torch if the place needs one; answers whether it does. */
@@ -154,8 +159,8 @@ final class TunnelWork extends MiningSteps {
 		for (Pos block : inReach(rock, eye, place).toList()) {
 			BlockPos pos = BlockSurroundings.at(block);
 			BlockState state = player.level().getBlockState(pos);
-			if (!progress.hasTimeFor(Tools.ticks(player, state, pos).orElse(0))) return true;
-			Ready ready = NaturalDigging.ready(player, pos, NaturalDigging::isNatural);
+			if (!progress.hasTimeFor(Tools.ticks(player, state, pos, with(state)).orElse(0))) return true;
+			Ready ready = NaturalDigging.ready(player, pos, NaturalDigging::isNatural, with(state));
 			if (ready.action() == null) {
 				attempts.failed(block, place, ready.answer().reason());
 				continue;
@@ -176,6 +181,10 @@ final class TunnelWork extends MiningSteps {
 		attempts.failed(block, place, result.reason());
 		// Whatever is not allowed is known before anything is tried.
 		if (result.code() == ErrorCode.NOT_BROKEN) progress.failed();
+	}
+
+	private ToolWish with(BlockState state) {
+		return kinds.contains(state.getBlock()) ? wish : ToolWish.ANY;
 	}
 
 	/** Takes note of a block that is gone. */
@@ -256,7 +265,7 @@ final class TunnelWork extends MiningSteps {
 		covers(Stream.of(place, next.end()));
 		Set<Pos> kept = Set.copyOf(trail);
 		RoadAim aim = new RoadAim("mine", false, state -> NaturalRock.mayDig(player, state), kept::contains, torches,
-			() -> isEnough(true) || !progress.hasTimeFor(0), this::counts);
+			() -> isEnough(true) || !progress.hasTimeFor(0), this::counts, this::with);
 		begin(RoadMaking.toward(player, next.end(), aim), result -> {
 			if (!result.ok()) {
 				progress.failed();

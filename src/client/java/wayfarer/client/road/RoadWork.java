@@ -271,7 +271,7 @@ final class RoadWork implements Action {
 		BlockPos pos = front != null && ground.isPlant(BlockSurroundings.pos(front)) ? front : BlockSurroundings.at(dig);
 		toDig = player.level().getBlockState(pos);
 		// Only here it shows whether something is on the block. In the search it would take too long to look around each one.
-		begin(NaturalDigging.ready(player, pos, aim.natural()), dig, false);
+		begin(NaturalDigging.ready(player, pos, aim.natural(), aim.with().apply(toDig)), dig, false);
 	}
 
 	/** Begins to place the block that {@link RoadBlocks#at} answers, which there is by then. */

@@ -15,6 +15,7 @@ import wayfarer.client.nav.Walking;
 import wayfarer.client.road.Trees;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Names;
+import wayfarer.core.breaking.ToolWish;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.mining.Amount;
 import wayfarer.core.mining.GatherRules;
@@ -56,15 +57,17 @@ public final class Mining {
 	 * air it starts a {@link Landing} instead, because what they reach depends on where they come down.
 	 *
 	 * @param count how many blocks the AI wants, see {@link Amount}
+	 * @param wish  with what
 	 */
-	public Started start(BlockPos pos, int count, Future<?> cancelled) {
+	public Started start(BlockPos pos, int count, ToolWish wish, Future<?> cancelled) {
 		ToolResult unavailable = control.unavailableToSneakAnd("break");
 		if (unavailable != null) return Started.answered(unavailable);
 		LocalPlayer player = Minecraft.getInstance().player;
-		return control.start(player, ready(player, pos, count), cancelled);
+		ToolResult unfit = Tools.refusal(player, wish);
+		return control.start(player, unfit != null ? Ready.answered(unfit) : ready(player, pos, count, wish), cancelled);
 	}
 
-	private Ready ready(LocalPlayer player, BlockPos pos, int count) {
+	private Ready ready(LocalPlayer player, BlockPos pos, int count, ToolWish wish) {
 		Pos start = BlockSurroundings.pos(pos);
 		Grid grid = MiningSteps.around(player);
 		Pos place = Walking.place(player, grid);
@@ -85,29 +88,30 @@ public final class Mining {
 		boolean goesOn = last.contains(start);
 		List<Pos> vein = Vein.around(start, goesOn ? last : List.of(), at -> lode.has(BlockSurroundings.id(player.level().getBlockState(BlockSurroundings.at(at)))));
 		if (lode.tree() && !goesOn && vein.stream().noneMatch(at -> Trees.hasLeaves(player.level(), BlockSurroundings.at(at)))) return Ready.answered(MineRules.noTree(lode.name()));
-		MineWork work = new MineWork(player, lode, vein, count, left -> last = left);
-		return switch (Tools.outcome(player, state, pos)) {
-			case NO_DROP -> Ready.answered(MineRules.noTool(lode.name(), Tools.needed(state)));
-			case WEARS_OUT -> Ready.answered(MineRules.wornOut(lode.name()));
-			case DROPS -> work.hasRoom() ? begin(work) : Ready.answered(MineRules.noRoom(lode.drop()));
-		};
+		MineWork work = new MineWork(player, lode, vein, count, wish, left -> last = left);
+		ToolResult refused = refusal(player, state, pos, lode.name(), wish);
+		if (refused != null) return Ready.answered(refused);
+		if (!work.hasRoom(start)) return Ready.answered(MineRules.noRoom(work.drop(start)));
+		last = List.of();
+		return Ready.to(work);
 	}
 
 	/** The same for the kind of ground or rock with this id, see {@link TunnelWork}. */
-	public Started gather(String id, int count, Future<?> cancelled) {
+	public Started gather(String id, int count, ToolWish wish, Future<?> cancelled) {
 		ToolResult unavailable = control.unavailableTo("break");
 		if (unavailable != null) return Started.answered(unavailable);
 		LocalPlayer player = Minecraft.getInstance().player;
-		return control.start(player, readyToGather(player, id, count), cancelled);
+		ToolResult unfit = Tools.refusal(player, wish);
+		return control.start(player, unfit != null ? Ready.answered(unfit) : readyToGather(player, id, count, wish), cancelled);
 	}
 
-	private Ready readyToGather(LocalPlayer player, String id, int count) {
+	private Ready readyToGather(LocalPlayer player, String id, int count, ToolWish wish) {
 		Block kind = BlockSurroundings.block(id);
 		ToolResult unknown = BlockIds.refusal(List.of(new BlockIds.Asked(id, kind != null, false)));
 		if (unknown != null) return Ready.answered(unknown);
 		BlockState state = kind.defaultBlockState();
 		String name = BlockSurroundings.id(state);
-		ToolResult refused = GatherRules.refusal(name);
+		ToolResult refused = GatherRules.refusal(name, Tools.hasSilkTouch(player, state, player.blockPosition(), wish));
 		if (refused != null) return Ready.answered(refused);
 		if (Landing.isNeeded(player)) return Landing.ready(player, "mining " + name, HudText.MINING.of(Names.of(kind)));
 		Grid grid = MiningSteps.around(player);
@@ -116,12 +120,10 @@ public final class Mining {
 		if (!grid.standable(place)) return Ready.answered(Walking.noStart(player, "mine", ""));
 		forgetOtherWorlds(player.level());
 		String drop = FloorBlocks.like(name);
-		TunnelWork work = new TunnelWork(player, kind, count, tunnels.get(drop), end -> tunnels.put(drop, end));
-		return switch (Tools.outcome(player, state, player.blockPosition())) {
-			case NO_DROP -> Ready.answered(MineRules.noTool(name, Tools.needed(state)));
-			case WEARS_OUT -> Ready.answered(MineRules.wornOut(name));
-			case DROPS -> work.hasRoom() ? Ready.to(work) : Ready.answered(MineRules.noRoom("what " + name + " drops"));
-		};
+		TunnelWork work = new TunnelWork(player, kind, count, wish, tunnels.get(drop), end -> tunnels.put(drop, end));
+		ToolResult unable = refusal(player, state, player.blockPosition(), name, wish);
+		if (unable != null) return Ready.answered(unable);
+		return work.hasRoom() ? Ready.to(work) : Ready.answered(MineRules.noRoom("what " + name + " drops"));
 	}
 
 	private void forgetOtherWorlds(Level level) {
@@ -131,8 +133,12 @@ public final class Mining {
 		tunnels.clear();
 	}
 
-	private Ready begin(MineWork work) {
-		last = List.of();
-		return Ready.to(work);
+	/** Why such a tool gets nothing out of the block, or is to be repaired before it does, or null. */
+	private static ToolResult refusal(LocalPlayer player, BlockState state, BlockPos pos, String name, ToolWish wish) {
+		return switch (Tools.outcome(player, state, pos, wish)) {
+			case NO_DROP -> wish.isAny() ? MineRules.noTool(name, Tools.needed(state)) : Tools.noDrop(player, state, wish);
+			case WEARS_OUT -> MineRules.wornOut(name, !wish.isAny());
+			case DROPS -> null;
+		};
 	}
 }

@@ -24,6 +24,7 @@ import wayfarer.core.breaking.Aftermath;
 import wayfarer.core.breaking.BreakProgress;
 import wayfarer.core.breaking.BreakRules;
 import wayfarer.core.breaking.Drops;
+import wayfarer.core.breaking.ToolWish;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
 import wayfarer.core.result.ErrorCode;
@@ -43,14 +44,17 @@ public final class Breaking {
 		this.then = then;
 	}
 
-	/** Checks whether the block may and can be broken, and starts breaking it until {@code cancelled} is done. */
-	public Started start(BlockPos pos, Future<?> cancelled) {
+	/** Checks whether the block may and can be broken with such a tool, and starts breaking it until {@code cancelled} is done. */
+	public Started start(BlockPos pos, ToolWish wish, Future<?> cancelled) {
 		ToolResult unavailable = control.unavailableTo("break");
 		if (unavailable != null) return Started.answered(unavailable);
 		LocalPlayer player = Minecraft.getInstance().player;
+		// First, so that the player does not walk to the block without the tool.
+		ToolResult unfit = Tools.refusal(player, wish);
+		if (unfit != null) return Started.answered(unfit);
 		// The AI has named this very block, and hears what becomes of what it drops.
-		Started refused = Started.refused(() -> Hindrance.of(player, pos, !BlockSurroundings.nothing(player.level(), pos), impossible(player, pos, false)));
-		return refused != null ? refused : control.start(player, then.after(player, Break.of(player, pos, false)), cancelled);
+		Started refused = Started.refused(() -> Hindrance.of(player, pos, !BlockSurroundings.nothing(player.level(), pos), impossible(player, pos, false, wish)));
+		return refused != null ? refused : control.start(player, then.after(player, Break.of(player, pos, false, wish)), cancelled);
 	}
 
 	/**
@@ -58,15 +62,21 @@ public final class Breaking {
 	 * to the caller, so a block stays from which that would fall into water or lava right below.
 	 */
 	public static Ready ready(LocalPlayer player, BlockPos pos) {
-		ToolResult impossible = impossible(player, pos, true);
-		return impossible != null ? Ready.answered(impossible) : Ready.to(Break.of(player, pos, true));
+		return ready(player, pos, ToolWish.ANY);
+	}
+
+	/** The same with a tool as the AI wants it. */
+	public static Ready ready(LocalPlayer player, BlockPos pos, ToolWish wish) {
+		ToolResult impossible = impossible(player, pos, true, wish);
+		return impossible != null ? Ready.answered(impossible) : Ready.to(Break.of(player, pos, true, wish));
 	}
 
 	/** Why the block may not or cannot be broken now, or null. */
-	private static ToolResult impossible(LocalPlayer player, BlockPos pos, boolean careful) {
-		ToolResult refused = refusal(player, pos, careful);
-		if (refused != null || Tools.ticks(player, player.level().getBlockState(pos), pos).isPresent()) return refused;
-		return ToolResult.error(ErrorCode.NOT_ALLOWED, "it would take longer than " + BreakProgress.MAX_SECONDS + " seconds with the best tool you carry",
+	private static ToolResult impossible(LocalPlayer player, BlockPos pos, boolean careful, ToolWish wish) {
+		ToolResult refused = refusal(player, pos, careful, wish);
+		if (refused != null || Tools.ticks(player, player.level().getBlockState(pos), pos, wish).isPresent()) return refused;
+		return ToolResult.error(ErrorCode.NOT_ALLOWED, "it would take longer than " + BreakProgress.MAX_SECONDS + " seconds with the best "
+				+ (wish.isAny() ? "tool you carry" : "tool of those you have chosen"),
 			"when you are in water or in the air, stand on a floor with your head above water and call it again; otherwise get a better tool first");
 	}
 
@@ -75,16 +85,17 @@ public final class Breaking {
 	 *
 	 * @param stood   whether the player stood on a block at the start, or what they ride did
 	 * @param careful as for {@link BlockSurroundings#of}
+	 * @param wish    with what, which holds until the block is gone
 	 */
 	private record Break(LocalPlayer player, BlockPos pos, BlockState state, BreakProgress progress, ItemsAround around, boolean stood, boolean careful,
-			Aftermath aftermath, ClientInput input) implements Dropping {
+			ToolWish wish, Aftermath aftermath, ClientInput input) implements Dropping {
 		/** For a block of which nothing says that it is {@link #impossible}. */
-		static Break of(LocalPlayer player, BlockPos pos, boolean careful) {
+		static Break of(LocalPlayer player, BlockPos pos, boolean careful, ToolWish wish) {
 			((AttackKey) Minecraft.getInstance()).wayfarer$forget();
 			BlockState state = player.level().getBlockState(pos);
-			return new Break(player, pos, state, new BreakProgress(Tools.ticks(player, state, pos).orElseThrow()),
+			return new Break(player, pos, state, new BreakProgress(Tools.ticks(player, state, pos, wish).orElseThrow()),
 				new ItemsAround(player.level(), pos, BlockSurroundings.goesWith(player.level(), pos)), BlockSurroundings.stands(player), careful,
-				new Aftermath(), new RestInput());
+				wish, new Aftermath(), new RestInput());
 		}
 
 		@Override
@@ -117,13 +128,13 @@ public final class Breaking {
 			if (aftermath.begun()) return watch();
 			if (replaced()) return notBroken("the block turned into " + BlockSurroundings.id(player.level().getBlockState(pos)));
 			if (progress.hitting() && !gone()) {
-				ToolResult refused = refusal(player, pos, careful);
+				ToolResult refused = refusal(player, pos, careful, wish);
 				if (refused != null) return refused;
 			}
 			return switch (goOn()) {
 				case HITTING -> {
 					AttackKey key = (AttackKey) Minecraft.getInstance();
-					boolean inHand = Hand.hold(player, Tools.best(player, state, pos).slot());
+					boolean inHand = Hand.hold(player, Tools.best(player, state, pos, wish).slot());
 					player.lookAt(EntityAnchorArgument.Anchor.EYES, Sight.of(player, pos).aim());
 					// With something else, the block could drop nothing.
 					if (inHand) key.wayfarer$attack(pos);
@@ -202,7 +213,7 @@ public final class Breaking {
 	 *
 	 * @param careful as for {@link BlockSurroundings#of}
 	 */
-	private static ToolResult refusal(LocalPlayer player, BlockPos pos, boolean careful) {
+	private static ToolResult refusal(LocalPlayer player, BlockPos pos, boolean careful, ToolWish wish) {
 		Sight sight = Sight.of(player, pos);
 		boolean nothing = BlockSurroundings.nothing(player.level(), pos);
 		ToolResult obstacle = sight.obstacle(player, pos, !nothing);
@@ -218,12 +229,12 @@ public final class Breaking {
 		BreakRules.Block surroundings = BlockSurroundings.of(player, pos, careful);
 		String rule = BreakRules.refusal(surroundings);
 		if (rule != null) return ToolResult.error(ErrorCode.NOT_ALLOWED, rule, BreakRules.hint(surroundings));
-		if (Tools.best(player, state, pos) == null) {
+		if (Tools.best(player, state, pos, ToolWish.ANY) == null) {
 			// Vanilla: what has a negative destroy speed, such as bedrock, never breaks (BlockBehaviour.getDestroyProgress).
 			boolean never = state.getDestroySpeed(player.level(), pos) < 0;
 			return ToolResult.error(ErrorCode.NOT_ALLOWED, "nothing you carry can break " + BlockSurroundings.id(state),
 				never ? null : "call drop with one kind of item that you can spare, so that an inventory slot is empty, then call it again");
 		}
-		return null;
+		return Tools.refusal(player, state, pos, wish);
 	}
 }

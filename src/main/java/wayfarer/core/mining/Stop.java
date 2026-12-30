@@ -7,10 +7,10 @@ public enum Stop {
 	/** The AI calls again. */
 	TIME_UP("the time for one call is over"),
 	INVENTORY_FULL("there is no room in the inventory for what it drops"),
-	/** The last tool with which the block drops anything has broken, or is gone. */
-	NO_TOOL("you carry no tool any more with which it drops anything"),
+	/** The last tool with which the block drops anything, or which the AI has chosen, has broken or is gone. */
+	NO_TOOL("you carry no tool any more to mine it with"),
 	/** A tool that is too good for that would break. */
-	TOOL_WEARS_OUT("the only tool with which it drops anything is about to break"),
+	TOOL_WEARS_OUT("the only tool to mine it with is about to break"),
 	/** One thing after another went wrong, as on a server that allows no digging. */
 	STUCK("one thing after another went wrong"),
 	/** Of the vein or the tree. */

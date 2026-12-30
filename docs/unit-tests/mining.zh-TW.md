@@ -32,7 +32,7 @@
 | `onlyOresAndLogsAreMined` | 用位置指定石頭會被拒絕，提示寫出給 `block` 和 `count` 的呼叫方式，以及 `break_block` |
 | `logsWithoutLeavesAreLeftAlone` | 沒有樹葉的原木會被拒絕，因為可能是建築 |
 | `oreIsNotWastedAndTheToolItNeedsIsNamed` | 帶的東西都挖不出礦石的掉落物時拒絕；知道要用哪種鎬子時會寫出來 |
-| `aGoodToolThatIsAboutToBreakIsKept` | 只剩值得修的工具挖得出來時拒絕 |
+| `aGoodToolThatIsAboutToBreakIsKept` | 只剩值得修的工具挖得出來時拒絕；那是 AI 指定的工具裡唯一的一把時，錯誤會這樣寫 |
 | `thereMustBeRoomForWhatDrops` | 物品欄放不下時拒絕 |
 | `nobodyMinesInWater` | 在水裡時拒絕 |
 | `whatWouldFallIntoLavaStays` | 熔岩上方的礦石要留著，其他的不用 |
@@ -133,7 +133,9 @@ AI 沒有指定位置時，會為哪些地面和岩石挖隧道。
 |---|---|
 | `groundAndRockAreGathered` | 石頭、深板岩、泥土、沙子、礫石、黏土之類的會採集 |
 | `oreAndTreesTakeThePlaceOfABlock` | 礦石和原木的提示是先找到一塊，再指定它的位置 |
-| `otherBlocksAndThoseThatDropNothingAreNotGathered` | 其他方塊，以及沒有絲綢之觸就什麼都不掉的，會拒絕，提示寫出 `break_block` |
+| `otherBlocksAndThoseThatDropNothingAreNotGathered` | 其他方塊，以及無論如何都不掉東西的，會拒絕，提示寫出 `break_block` |
+| `whatDropsOnlyWithSilkTouchTakesSuchATool` | 冰磚、藍冰、脆冰和伏聆塊有絲綢之觸時會採集；沒有時，提示寫出帶 `enchantment` 的呼叫 |
+| `whatNeverDropsAnythingIsNotGatheredWithSilkTouchEither` | 粉雪之類的，有絲綢之觸也拒絕；其他方塊也一樣 |
 | `whatDropsTheSameIsTakenTogether` | 泥土、草方塊、灰壤和菌絲土一起採，石頭只有自己 |
 | `forWhatRockDropsTheRockIsNamed` | 寫鵝卵石時提示寫出石頭，寫深板岩鵝卵石時寫出深板岩 |
 

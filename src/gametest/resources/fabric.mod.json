@@ -45,6 +45,7 @@
 			"wayfarer.gametest.BreakBlockGameTest",
 			"wayfarer.gametest.MineGameTest",
 			"wayfarer.gametest.GatherGameTest",
+			"wayfarer.gametest.ChosenToolGameTest",
 			"wayfarer.gametest.MakePathGameTest",
 			"wayfarer.gametest.PlaceBlockGameTest",
 			"wayfarer.gametest.BuildGameTest",

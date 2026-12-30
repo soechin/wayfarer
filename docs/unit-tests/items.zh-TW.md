@@ -13,6 +13,17 @@
 | `whatDoesNotWearOutLastsLongest` | 不會磨損的，當作剩餘次數最多 |
 | `withTooFewAllOfThemGo` | 比要的少時，全部拿走 |
 
+## EnchantmentWishTest
+
+物品有沒有 AI 要的附魔，`break_block`、`mine` 和 `anvil` 會用到。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `withoutAWishEveryItemFits` | 沒有指定時，什麼物品都符合 |
+| `anEnchantmentFitsWithAndWithoutItsLevel` | 有幸運 III 的物品，符合 `fortune` 和 `fortune:3`，前面有 `minecraft:` 也可以，但不符合 `fortune:2` |
+| `whatTheItemLacksDoesNotFit` | 別的附魔、只寫一部分的名稱或空的文字，都不符合 |
+| `ofSeveralItHasToHaveAll` | 用逗號隔開好幾種時，物品每一種都要有 |
+
 ## ArrivalProgressTest
 
 飛向玩家的東西（例如 `fish` 釣到的）要追蹤多久。

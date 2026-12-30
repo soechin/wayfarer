@@ -56,7 +56,7 @@ The stages of a world that begins from nothing, and the first thing in each that
 |---|---|---|---|
 | Break a block | ✅ | [break_block](tools/break_block.md) | |
 | Mine a vein, fell a tree, gather stone, sand or dirt | ✅ | [mine](tools/mine.md) | |
-| Choose the tool, such as one with Fortune or Silk Touch | 🟡 | [break_block](tools/break_block.md), [mine](tools/mine.md) | They choose by themselves, and the AI cannot ask for one |
+| Choose the tool, such as one with Fortune or Silk Touch | ✅ | [break_block](tools/break_block.md#a-tool-that-the-ai-chooses), [mine](tools/mine.md#the-tool) | |
 | Make the ground flat, hollow out a room | ✅ | [level_ground](tools/level_ground.md) | |
 | Place a block, and choose how it stands | ✅ | [place_block](tools/place_block.md) | |
 | Take and pour water, make obsidian | ✅ | [use](tools/use.md) | |

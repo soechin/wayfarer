@@ -82,6 +82,20 @@ class ToolChoiceTest {
 	}
 
 	@Test
+	void ofThoseThatTheAiHasChosenThePlainestIsTaken() {
+		Slot fast = new Slot(0.9f, true, Wear.PRECIOUS, 2);
+		Slot plain = new Slot(0.5f, true, Wear.PRECIOUS, 1);
+		assertEquals(1, ToolChoice.best(List.of(fast, plain, CANNOT_BREAK), 0));
+		assertEquals(0, ToolChoice.best(List.of(fast, CANNOT_BREAK), 1));
+	}
+
+	@Test
+	void ofThoseThatTheAiHasChosenAPlainOneIsSparedAsWell() {
+		Slot nearlyBroken = new Slot(0.5f, true, Wear.NEARLY_BROKEN, 0);
+		assertEquals(1, ToolChoice.best(List.of(nearlyBroken, new Slot(0.5f, true, Wear.SILK_TOUCH, 3)), 0));
+	}
+
+	@Test
 	void noSlotWillDo() {
 		assertEquals(-1, ToolChoice.best(List.of(CANNOT_BREAK), 0));
 	}

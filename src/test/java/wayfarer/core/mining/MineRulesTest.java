@@ -33,7 +33,9 @@ class MineRulesTest {
 	@Test
 	void aGoodToolThatIsAboutToBreakIsKept() {
 		assertEquals("ERR NO_ITEM | the only tool you carry with which iron_ore drops anything is about to break, and one that is enchanted or made of"
-			+ " diamond or netherite keeps its last 10 uses for a repair | hint=repair it with anvil, or craft another one, then call mine again", MineRules.wornOut("iron_ore").text());
+			+ " diamond or netherite keeps its last 10 uses for a repair | hint=repair it with anvil, or craft another one, then call mine again", MineRules.wornOut("iron_ore", false).text());
+		assertEquals("ERR NO_ITEM | the only tool of those you have chosen with which iron_ore drops anything is about to break, and one that is enchanted or made of"
+			+ " diamond or netherite keeps its last 10 uses for a repair | hint=repair it with anvil, or choose another one, then call mine again", MineRules.wornOut("iron_ore", true).text());
 	}
 
 	@Test

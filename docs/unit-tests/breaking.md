@@ -31,12 +31,38 @@ Which of the items the player carries to break a block with.
 | `aBetterToolIsTakenWhenTheOthersWouldTakeTooLong` | A tool that would be over the time limit comes after all others |
 | `ofEqualSlotsTheOneInHandIsKept` | Of equal slots, the one in hand |
 | `ofEqualSlotsNotInHandTheFirstIsTaken` | Otherwise the first; one that cannot break the block does not count |
+| `ofThoseThatTheAiHasChosenThePlainestIsTaken` | When the AI has chosen, fewer enchantments go before a faster tool, and one that cannot break the block is still not taken |
+| `ofThoseThatTheAiHasChosenAPlainOneIsSparedAsWell` | But a good tool that is about to break is spared before that |
 | `noSlotWillDo` | -1 when no slot will do |
 | `aToolIsSparedForItsMaterialAndForSilkTouch` | Silk touch counts more than a precious material; other enchantments do not count |
 | `whatLosesMoreThanOneUseForABlockIsAWeapon` | Two uses for a block make it a weapon, precious or not; silk touch counts more |
 | `aToolIsSparedMostOfAllWhenItIsToBeRepaired` | Few uses left of a good tool count more than silk touch and its material |
 | `theBlockDropsSomethingOnlyWithTheRightTool` | Whether the block drops anything depends on whether a tool that is good enough is carried |
 | `aGoodToolThatIsAboutToBreakIsToldOnlyWhenNothingElseWillDo` | That only a tool is left that is worth a repair is told when there is no other that is good enough |
+
+## ToolWishTest
+
+Which tool the AI has chosen, by its kind, its enchantments or both.
+
+| Test | What it checks |
+|---|---|
+| `leftOutItIsAnyTool` | Without a kind and an enchantment, every item fits |
+| `theKindHasToBeTheSame` | With a kind, only that one fits, whether the id has `minecraft:` in front or not |
+| `theEnchantmentAloneWillDo` | With an enchantment alone, a tool of any kind that has it fits |
+| `bothHaveToFit` | With both, a tool has to have both |
+| `itIsToldAsItWasAskedFor` | How the errors name it, such as `tool with silk_touch` |
+
+## ToolRulesTest
+
+What the errors say when the tool that the AI has chosen will not do.
+
+| Test | What it checks |
+|---|---|
+| `whatIsNoToolIsRefused` | A stick is no tool |
+| `forAToolThatIsNotCarriedThoseAreNamedThatAre` | For a tool that is not carried, the tools that are carried are listed with uses and enchantments |
+| `whoCarriesNoToolAtAllIsToldSo` | Without any tool, that is what it says |
+| `aToolThatGetsNothingOutOfTheBlockIsRefusedWithTheOneItTakes` | For a tool that is not good enough, the simplest one that is is named, if one is known |
+| `aToolThatBreaksNothingIsRefused` | A tool that cannot break the block is refused |
 
 ## BreakProgressTest
 
