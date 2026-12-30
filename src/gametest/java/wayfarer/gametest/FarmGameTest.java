@@ -1,0 +1,363 @@
+package wayfarer.gametest;
+
+import com.google.gson.JsonObject;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+import wayfarer.client.PauseControls;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+import static wayfarer.gametest.BlockScene.FEET;
+import static wayfarer.gametest.BlockScene.Y;
+import static wayfarer.gametest.BlockScene.carry;
+import static wayfarer.gametest.BlockScene.count;
+import static wayfarer.gametest.BlockScene.expectCarried;
+import static wayfarer.gametest.BlockScene.placeAsGenerated;
+import static wayfarer.gametest.BlockScene.target;
+import static wayfarer.gametest.BuildScene.build;
+import static wayfarer.gametest.BuildScene.checkEnd;
+import static wayfarer.gametest.BuildScene.checkThere;
+import static wayfarer.gametest.BuildScene.fill;
+import static wayfarer.gametest.GotoDriver.check;
+import static wayfarer.gametest.GotoDriver.checkKeyboard;
+import static wayfarer.gametest.GotoDriver.checkStart;
+
+/** What {@code farm} harvests, tills and plants, what it leaves and why, and that the field stays whole meanwhile. */
+public class FarmGameTest implements FabricClientGameTest {
+	private static final String AGAIN = ", then call farm again with the same arguments";
+	private static final String WET = "farmland[moisture=7]";
+	private static final String RIPE = "wheat[age=7]";
+
+	@Override
+	public void runTest(ClientGameTestContext ctx) {
+		McpTestClient mcp;
+		try {
+			mcp = McpTestClient.connect();
+		} catch (Exception e) {
+			throw new AssertionError("cannot connect to the MCP server", e);
+		}
+		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+			TestServerContext server = world.getServer();
+			server.runCommand("difficulty peaceful");
+			harvestsOnlyWhatIsRipe(ctx, server, mcp);
+			plantsTheSameAgain(ctx, server, mcp);
+			makesAFieldAroundWater(ctx, server, mcp);
+			tillsNoMoreThanThereAreSeedsFor(ctx, server, mcp);
+			plantsWithoutHarvesting(ctx, server, mcp);
+			harvestsWithoutPlanting(ctx, server, mcp);
+			goesOnAfterAPause(ctx, server, mcp);
+			goesOnWithWhatBrokeRightAfterAPause(ctx, server, mcp);
+			plantsWhatIsNamedWhenTheSeedsAreGone(ctx, server, mcp);
+			leavesWhatItHasNoRoomFor(ctx, server, mcp);
+			leavesWhatWasThrownAwayToMakeRoom(ctx, server, mcp);
+			leavesTheDark(ctx, server, mcp);
+			tellsOfAClosedGate(ctx, server, mcp);
+			leavesThePartBehindAFence(ctx, server, mcp);
+			leavesAFieldThatIsABlockDeeper(ctx, server, mcp);
+			tellsWhereTheGroundIs(ctx, server, mcp);
+		}
+	}
+
+	private static JsonObject area(int x1, int z1, int x2, int z2, int y) {
+		JsonObject o = new JsonObject();
+		o.addProperty("x1", x1);
+		o.addProperty("z1", z1);
+		o.addProperty("x2", x2);
+		o.addProperty("z2", z2);
+		o.addProperty("y", y);
+		return o;
+	}
+
+	private static JsonObject planting(String item, int x1, int z1, int x2, int z2) {
+		JsonObject o = area(x1, z1, x2, z2, Y);
+		o.addProperty("plant", item);
+		return o;
+	}
+
+	private static JsonObject switching(BlockPos pos, String state) {
+		JsonObject o = target(pos);
+		o.addProperty("state", state);
+		return o;
+	}
+
+	/** Every other row is ripe. */
+	private static void harvestsOnlyWhatIsRipe(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -4, 0);
+		fill(ctx, server, new BlockPos(-2, Y, -2), new BlockPos(3, Y, 2), WET);
+		fill(ctx, server, new BlockPos(-2, FEET, -2), new BlockPos(3, FEET, 2), "wheat[age=5]");
+		for (int x = -2; x <= 3; x += 2) {
+			for (int z = -2; z <= 2; z++) placeAsGenerated(ctx, server, new BlockPos(x, FEET, z), RIPE);
+		}
+		carry(ctx, server, 0, List.of("wheat_seeds 15"));
+		String reply = mcp.call(ctx, "farm", area(-2, -2, 3, 2, Y));
+		checkStart("OK harvested=15 planted=15 tilled=0 growing=30 dry=30 pos=", reply, "every other row");
+		checkCarries(ctx, "wheat", 15, "after every other row");
+		checkThere(server, "after every other row", "farmland at=-2..3,250,-2..2\nwheat[age=0] at=-2,251,-2..2;0,251,-2..2;2,251,-2..2\n"
+			+ "wheat[age=5] at=-1,251,-2..2;1,251,-2..2;3,251,-2..2");
+	}
+
+	/** One row of each crop, and beside them what grows on a field as well and is not looked after. */
+	private static void plantsTheSameAgain(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -4);
+		fill(ctx, server, new BlockPos(-3, Y, -2), new BlockPos(3, Y, 1), WET);
+		fill(ctx, server, new BlockPos(-3, Y, 2), new BlockPos(3, Y, 2), "soul_sand");
+		fill(ctx, server, new BlockPos(-3, Y, 3), new BlockPos(3, Y, 3), WET);
+		fill(ctx, server, new BlockPos(-3, FEET, -2), new BlockPos(3, FEET, -2), RIPE);
+		fill(ctx, server, new BlockPos(-3, FEET, -1), new BlockPos(3, FEET, -1), "carrots[age=7]");
+		fill(ctx, server, new BlockPos(-3, FEET, 0), new BlockPos(3, FEET, 0), "potatoes[age=7]");
+		fill(ctx, server, new BlockPos(-3, FEET, 1), new BlockPos(3, FEET, 1), "beetroots[age=3]");
+		fill(ctx, server, new BlockPos(-3, FEET, 2), new BlockPos(3, FEET, 2), "nether_wart[age=3]");
+		fill(ctx, server, new BlockPos(-3, FEET, 3), new BlockPos(3, FEET, 3), "melon_stem[age=7]");
+		carry(ctx, server, 0, List.of("wheat_seeds 7", "beetroot_seeds 7"));
+		String reply = mcp.call(ctx, "farm", area(-3, -2, 3, 3, Y));
+		checkStart("OK harvested=35 planted=35 tilled=0 growing=35 dry=35 pos=", reply, "one row of each");
+		if (!reply.contains("\ncrops\n- wheat harvested=7 planted=7 growing=7\n- carrots harvested=7 planted=7 growing=7\n- potatoes harvested=7 planted=7 growing=7\n"
+			+ "- beetroots harvested=7 planted=7 growing=7\n- nether_wart harvested=7 planted=7 growing=7\n")) {
+			throw new AssertionError("one row of each: each crop should have a line, but was <" + reply + ">");
+		}
+		checkThere(server, "after one row of each", "farmland at=-3..3,250,-2..1;-3..3,250,3\nsoul_sand at=-3..3,250,2\nwheat[age=0] at=-3..3,251,-2\n"
+			+ "carrots[age=0] at=-3..3,251,-1\npotatoes[age=0] at=-3..3,251,0\nbeetroots[age=0] at=-3..3,251,1\nnether_wart[age=0] at=-3..3,251,2\n"
+			+ "melon_stem[age=7] at=-3..3,251,3");
+	}
+
+	/** With grass and a torch on two of the blocks, and a path on a third. */
+	private static void makesAFieldAroundWater(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -5, 0);
+		fill(ctx, server, new BlockPos(-3, Y, -3), new BlockPos(3, Y, 3), "grass_block");
+		placeAsGenerated(ctx, server, new BlockPos(0, Y, 0), "water");
+		placeAsGenerated(ctx, server, new BlockPos(1, Y, 0), "dirt");
+		placeAsGenerated(ctx, server, new BlockPos(-1, Y, 0), "dirt_path");
+		placeAsGenerated(ctx, server, new BlockPos(3, FEET, 3), "short_grass");
+		placeAsGenerated(ctx, server, new BlockPos(3, FEET, -3), "torch");
+		carry(ctx, server, 0, List.of("carrot 64", "stone_hoe"));
+		String reply = mcp.call(ctx, "farm", planting("carrot", -3, -3, 3, 3));
+		checkStart("OK harvested=0 planted=45 tilled=45 growing=45 not_empty=2 pos=", reply, "around water");
+		checkEnd("\nnot_empty\n- torch at=3,251,-3\n- short_grass at=3,251,3", reply, "around water");
+		expectCarried(ctx, server, "carrot 19, stone_hoe 1", "around water");
+		checkThere(server, "after a field around water", "grass_block at=3,250,-3;3,250,3\nshort_grass at=3,251,3\ntorch at=3,251,-3\nwater at=0,250,0\ndirt_path at=-1,250,0\n"
+			+ "farmland at=-3..2,250,-3..-1;-3..2,250,1..3;3,250,-2..2;-3..-2,250,0;1..2,250,0\n"
+			+ "carrots[age=0] at=-3..2,251,-3..-1;-3..2,251,1..3;3,251,-2..2;-3..-2,251,0;1..2,251,0");
+	}
+
+	/** Farmland that is there already gets them first. */
+	private static void tillsNoMoreThanThereAreSeedsFor(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -4, 0);
+		fill(ctx, server, new BlockPos(-2, Y, -1), new BlockPos(3, Y, 1), "dirt");
+		fill(ctx, server, new BlockPos(3, Y, -1), new BlockPos(3, Y, 1), WET);
+		carry(ctx, server, 0, List.of("wheat_seeds 5", "wooden_hoe"));
+		String reply = mcp.call(ctx, "farm", planting("wheat_seeds", -2, -1, 3, 1));
+		checkStart("OK harvested=0 planted=5 tilled=2 growing=5 dry=5 left=13 pos=", reply, "with too few seeds");
+		if (!reply.contains(" hint=\"get more wheat_seeds" + AGAIN + "\"") || !reply.contains("- dirt n=13 at=") || !reply.contains(" why=\"you carry no more wheat_seeds\"")) {
+			throw new AssertionError("with too few seeds: it should say so, but was <" + reply + ">");
+		}
+		expectCarried(ctx, server, "wooden_hoe 1", "with too few seeds");
+	}
+
+	private static void plantsWithoutHarvesting(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -3, 0);
+		fill(ctx, server, new BlockPos(-1, Y, 0), new BlockPos(1, Y, 0), WET);
+		placeAsGenerated(ctx, server, new BlockPos(0, FEET, 0), RIPE);
+		carry(ctx, server, 0, List.of("potato 8"));
+		JsonObject args = planting("potato", -1, 0, 1, 0);
+		args.addProperty("leave_ripe", true);
+		checkStart("OK harvested=0 planted=2 tilled=0 growing=2 ripe=1 dry=3 pos=", mcp.call(ctx, "farm", args), "around ripe wheat");
+		checkThere(server, "after planting around ripe wheat", "farmland at=-1..1,250,0\npotatoes[age=0] at=-1,251,0;1,251,0\nwheat[age=7] at=0,251,0");
+	}
+
+	private static void harvestsWithoutPlanting(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -3, 0);
+		fill(ctx, server, new BlockPos(-1, Y, -1), new BlockPos(1, Y, 1), WET);
+		fill(ctx, server, new BlockPos(-1, FEET, -1), new BlockPos(1, FEET, 1), "carrots[age=7]");
+		carry(ctx, server, 0, List.of());
+		checkStart("OK harvested=9 planted=0 tilled=0 empty=9 dry=9 pos=", mcp.call(ctx, "farm", planting("none", -1, -1, 1, 1)), "without planting");
+		checkThere(server, "after a harvest without planting", "farmland at=-1..1,250,-1..1");
+	}
+
+	/** The second call plants what the first one has harvested, although the arguments do not name it. */
+	private static void goesOnAfterAPause(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		pauseInTheMiddle(ctx, server, mcp);
+		checkStart("OK harvested=", mcp.call(ctx, "farm", area(-2, -2, 2, 2, Y)), "after a pause");
+		checkThere(server, "after a pause", "farmland at=-2..2,250,-2..2\nwheat[age=0] at=-2..2,251,-2..2");
+		checkCarries(ctx, "wheat", 25, "after a pause");
+	}
+
+	/**
+	 * The server hears only after the end of the first call that the player has harvested something, so that call can neither count it nor see what it drops.
+	 * That lies at the end of the area then, where the player has nothing else to do.
+	 */
+	private static void goesOnWithWhatBrokeRightAfterAPause(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -3, 0);
+		fill(ctx, server, new BlockPos(-1, Y, 0), new BlockPos(1, Y, 0), WET);
+		fill(ctx, server, new BlockPos(-1, FEET, 0), new BlockPos(1, FEET, 0), RIPE);
+		carry(ctx, server, 0, List.of("wheat_seeds 3"));
+		server.runOnServer(_ -> SlowServer.holdHits());
+		var farming = mcp.send("farm", area(-1, 0, 6, 0, Y));
+		while (!server.computeOnServer(_ -> SlowServer.holds())) ctx.waitTick();
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		check("ERR PAUSED | the user paused you while farming at -1..6,250,0; so far harvested=0 planted=0 tilled=0 left=3 | hint=call get_status until it no longer says "
+			+ "paused=true, then go on", mcp.await(ctx, "farm", farming), "pausing right after a hit");
+		server.runOnServer(_ -> SlowServer.goOn());
+		ctx.waitFor(mc -> !mc.level.getEntitiesOfClass(ItemEntity.class, new AABB(BlockPos.ZERO.atY(FEET)).inflate(2)).isEmpty());
+		server.runCommand("tp @e[type=item] 6.5 " + FEET + " 0.5");
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.waitTick();
+		checkStart("OK harvested=2 planted=3 tilled=0 growing=3 dry=3 pos=", mcp.call(ctx, "farm", area(-1, 0, 6, 0, Y)), "after a pause right after a hit");
+		checkThere(server, "after a pause right after a hit", "farmland at=-1..1,250,0\nwheat[age=0] at=-1..1,251,0");
+		checkCarries(ctx, "wheat", 3, "after a pause right after a hit");
+	}
+
+	/** Without anything to plant the same again with, the places that were harvested before the pause do not stay empty. */
+	private static void plantsWhatIsNamedWhenTheSeedsAreGone(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		pauseInTheMiddle(ctx, server, mcp);
+		fill(ctx, server, new BlockPos(-2, FEET, -2), new BlockPos(2, FEET, 2), "air");
+		server.runCommand("kill @e[type=item]");
+		carry(ctx, server, 0, List.of("carrot 25"));
+		checkStart("OK harvested=0 planted=25 tilled=0 growing=25 dry=25 pos=", mcp.call(ctx, "farm", planting("carrot", -2, -2, 2, 2)), "without seeds after a pause");
+		checkThere(server, "without seeds after a pause", "farmland at=-2..2,250,-2..2\ncarrots[age=0] at=-2..2,251,-2..2");
+	}
+
+	/** A field of 25 ripe wheat, of which a part is harvested and not all of that planted again. */
+	private static void pauseInTheMiddle(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -4, 0);
+		fill(ctx, server, new BlockPos(-2, Y, -2), new BlockPos(2, Y, 2), WET);
+		fill(ctx, server, new BlockPos(-2, FEET, -2), new BlockPos(2, FEET, 2), RIPE);
+		carry(ctx, server, 0, List.of("wheat_seeds 25"));
+		var farming = mcp.send("farm", area(-2, -2, 2, 2, Y));
+		ctx.waitFor(mc -> BlockPos.betweenClosedStream(-2, FEET, -2, 2, FEET, 2).filter(mc.level::isEmptyBlock).count() >= 4);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		String paused = mcp.await(ctx, "farm", farming);
+		checkStart("ERR PAUSED | the user paused you while farming at -2..2,250,-2..2; so far harvested=", paused, "pausing in the middle");
+		checkKeyboard(ctx, "after pausing");
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.waitTick();
+	}
+
+	/** It plants all the same. */
+	private static void leavesWhatItHasNoRoomFor(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -3, 0);
+		fill(ctx, server, new BlockPos(-1, Y, 0), new BlockPos(2, Y, 0), WET);
+		fill(ctx, server, new BlockPos(0, FEET, 0), new BlockPos(2, FEET, 0), RIPE);
+		List<String> items = new ArrayList<>(Collections.nCopies(36, "stick 64"));
+		items.set(0, "carrot");
+		carry(ctx, server, 0, items);
+		String reply = mcp.call(ctx, "farm", planting("carrot", -1, 0, 2, 0));
+		checkStart("OK harvested=0 planted=1 tilled=0 growing=1 dry=4 left=3 pos=", reply, "with a full inventory");
+		checkEnd("\nleft\n- wheat n=3 at=0..2,251,0 why=\"the inventory has no room for what it drops\"", reply, "with a full inventory");
+		checkThere(server, "with a full inventory", "farmland at=-1..2,250,0\ncarrots[age=0] at=-1,251,0\nwheat[age=7] at=0..2,251,0");
+	}
+
+	/** What the hint says makes room, although what was thrown away lies as near as what a crop can drop, and is of the same kind. */
+	private static void leavesWhatWasThrownAwayToMakeRoom(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -1, 0);
+		fill(ctx, server, new BlockPos(0, Y, 0), new BlockPos(2, Y, 0), WET);
+		fill(ctx, server, new BlockPos(0, FEET, 0), new BlockPos(2, FEET, 0), RIPE);
+		List<String> items = new ArrayList<>(Collections.nCopies(36, "stick 64"));
+		items.set(0, "wheat_seeds 64");
+		items.set(1, "wheat_seeds 64");
+		carry(ctx, server, 0, items);
+		String hint = "put things into a chest, or drop some toward a place outside the field" + AGAIN;
+		check("ERR NOT_FARMED | nothing was harvested, tilled or planted, and 3 blocks are left: wheat n=3 at=0..2,251,0 why=\"the inventory has no room for what it drops\"; you are "
+			+ "at -1,251,0 | hint=" + hint, mcp.call(ctx, "farm", area(0, 0, 2, 0, Y)), "with an inventory full of seeds");
+		JsonObject drop = target(new BlockPos(-1, FEET, 3));
+		drop.addProperty("item", "wheat_seeds");
+		checkStart("OK dropped=wheat_seeds n=128 ", mcp.call(ctx, "drop", drop), "to make room");
+		String reply = mcp.call(ctx, "farm", area(0, 0, 2, 0, Y));
+		checkStart("OK harvested=3 planted=3 tilled=0 growing=3 dry=3 pos=", reply, "with room for wheat");
+		if (reply.contains("\ndrops\n")) throw new AssertionError("what was thrown away is no matter of the field, but was told: <" + reply + ">");
+		int seeds = ctx.computeOnClient(mc -> count((Player) mc.player, "wheat_seeds"));
+		if (seeds >= 64) throw new AssertionError("the seeds that were thrown away should still lie there, but the player carries " + seeds);
+	}
+
+	private static void leavesTheDark(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 8, 8);
+		fill(ctx, server, new BlockPos(-3, FEET, -3), new BlockPos(3, FEET + 3, 3), "stone");
+		fill(ctx, server, new BlockPos(-2, FEET, -2), new BlockPos(2, FEET + 2, 2), "air");
+		fill(ctx, server, new BlockPos(-1, Y, -1), new BlockPos(1, Y, -1), "dirt");
+		GotoDriver.teleport(ctx, server, 0, FEET, 2);
+		carry(ctx, server, 0, List.of("wheat_seeds 3", "wooden_hoe"));
+		JsonObject args = planting("wheat_seeds", -1, -1, 1, -1);
+		check("ERR NOT_FARMED | nothing was harvested, tilled or planted, and 3 blocks are left: dirt n=3 at=-1..1,250,-1 why=\"it is too dark there for crops, which hold only "
+			+ "with a light level of 8 or more\"; you are at 0,251,2 | hint=place torches beside it with place_block" + AGAIN, mcp.call(ctx, "farm", args), "in the dark");
+		placeAsGenerated(ctx, server, new BlockPos(0, FEET, 0), "torch");
+		ctx.waitFor(mc -> mc.level.getRawBrightness(new BlockPos(1, FEET, -1), 0) >= 8);
+		checkStart("OK harvested=0 planted=3 tilled=3 growing=3 dry=3 pos=", mcp.call(ctx, "farm", args), "beside a torch");
+	}
+
+	/** What the hint says gets the player to the field. */
+	private static void tellsOfAClosedGate(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -6, 0);
+		fill(ctx, server, new BlockPos(-3, FEET, -3), new BlockPos(3, FEET, 3), "oak_fence");
+		fill(ctx, server, new BlockPos(-2, FEET, -2), new BlockPos(2, FEET, 2), "air");
+		BlockPos gate = new BlockPos(-3, FEET, 0);
+		placeAsGenerated(ctx, server, gate, "oak_fence_gate[facing=east]");
+		fill(ctx, server, new BlockPos(-1, Y, -1), new BlockPos(1, Y, 1), WET);
+		fill(ctx, server, new BlockPos(-1, FEET, -1), new BlockPos(1, FEET, 1), "carrots[age=7]");
+		carry(ctx, server, 0, List.of());
+		check("ERR NOT_FARMED | nothing was harvested, tilled or planted, and 9 blocks are left: carrots n=9 at=-1..1,251,-1..1 why=\"no way leads to it from where you are, and "
+			+ "closed fence gates stay closed, such as the one at -3,251,0\"; you are at -6,251,0 | hint=open the fence gate at -3,251,0 with switch_block, call goto to a place behind "
+			+ "it, close it with switch_block" + AGAIN, mcp.call(ctx, "farm", area(-1, -1, 1, 1, Y)), "behind a gate");
+		checkStart("OK ", mcp.call(ctx, "switch_block", switching(gate, "open")), "to open the gate");
+		checkStart("OK ", mcp.call(ctx, "goto", target(new BlockPos(-2, FEET, 0))), "through the gate");
+		checkStart("OK ", mcp.call(ctx, "switch_block", switching(gate, "closed")), "to close the gate");
+		checkStart("OK harvested=9 planted=9 tilled=0 growing=9 dry=9 pos=", mcp.call(ctx, "farm", area(-1, -1, 1, 1, Y)), "behind the gate");
+		if (!ctx.computeOnClient(mc -> mc.level.getBlockState(gate).is(Blocks.OAK_FENCE_GATE))) throw new AssertionError("the gate should still be there");
+	}
+
+	private static void leavesThePartBehindAFence(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -5, 0);
+		for (BlockPos ground : List.of(new BlockPos(-3, Y, -1), new BlockPos(2, Y, -1))) {
+			BlockPos opposite = ground.offset(ground.getX() < 0 ? 3 : 1, 0, 2);
+			fill(ctx, server, ground, opposite, WET);
+			fill(ctx, server, ground.above(), opposite.above(), RIPE);
+		}
+		for (int x : new int[] {1, 4}) fill(ctx, server, new BlockPos(x, FEET, -2), new BlockPos(x, FEET, 2), "oak_fence");
+		for (int z : new int[] {-2, 2}) fill(ctx, server, new BlockPos(1, FEET, z), new BlockPos(4, FEET, z), "oak_fence");
+		carry(ctx, server, 0, List.of("wheat_seeds 12"));
+		String reply = mcp.call(ctx, "farm", area(-3, -1, 3, 1, Y));
+		checkStart("OK harvested=12 planted=12 tilled=0 growing=12 dry=18 left=6 pos=", reply, "with a part behind a fence");
+		if (!reply.contains("\nleft\n- wheat n=6 at=2..3,251,-1..1 why=\"no way leads to it from where you are\"")) {
+			throw new AssertionError("with a part behind a fence: it should name that part, but was <" + reply + ">");
+		}
+	}
+
+	/** From the edge the player would reach the first row, but what it drops would stay down there, where they do not jump. */
+	private static void leavesAFieldThatIsABlockDeeper(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -2, 0);
+		fill(ctx, server, new BlockPos(-1, Y, -1), new BlockPos(1, Y, 1), "air");
+		fill(ctx, server, new BlockPos(-1, Y - 1, -1), new BlockPos(1, Y - 1, 1), WET);
+		fill(ctx, server, new BlockPos(-1, Y, -1), new BlockPos(1, Y, 1), RIPE);
+		carry(ctx, server, 0, List.of());
+		check("ERR NOT_FARMED | nothing was harvested, tilled or planted, and 9 blocks are left: wheat n=9 at=-1..1,250,-1..1 why=\"no way leads to it from where you are\"; you are at "
+			+ "-2,251,0 | hint=call goto to one of these places, which opens doors or says what is in the way" + AGAIN, mcp.call(ctx, "farm", area(-1, -1, 1, 1, Y - 1)),
+			"a block deeper");
+	}
+
+	private static void tellsWhereTheGroundIs(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -3, 0);
+		check("ERR NOT_FARMED | in that area there is no crop at y=251 and no farmland at y=250 | hint=call inspect_area to see which blocks are there: y is that of the ground, one "
+			+ "below the crops; to make a field of dirt or grass_block, name in plant what to plant", mcp.call(ctx, "farm", area(-1, 0, 1, 0, Y)), "on stone");
+		// Vanilla: the overworld ends above y=319 (data/minecraft/dimension_type/overworld.json), so there is no ground at y=320 that the hint could name.
+		check("ERR NOT_FARMED | in that area there is no crop at y=320 and no farmland at y=319 | hint=call inspect_area to see which blocks are there: y is that of the ground, one "
+			+ "below the crops; to make a field of dirt or grass_block, name in plant what to plant", mcp.call(ctx, "farm", area(-1, 0, 1, 0, 319)), "at the top of the world");
+		fill(ctx, server, new BlockPos(-1, Y, 0), new BlockPos(1, Y, 0), WET);
+		fill(ctx, server, new BlockPos(-1, FEET, 0), new BlockPos(1, FEET, 0), "wheat[age=2]");
+		check("ERR NOT_FARMED | in that area there is no crop at y=252 and no farmland at y=251 | hint=call farm again with y=250, where the ground of the field is",
+			mcp.call(ctx, "farm", area(-1, 0, 1, 0, FEET)), "with the y of the crops");
+		check("OK harvested=0 planted=0 tilled=0 growing=3 dry=3 pos=-3,251,0\ncrops\n- wheat growing=3", mcp.call(ctx, "farm", area(-1, 0, 1, 0, Y)), "with nothing to do");
+	}
+
+	/** Who harvests gets one of this for each, and a number of seeds that is up to chance. */
+	private static void checkCarries(ClientGameTestContext ctx, String item, int count, String when) {
+		int carried = ctx.computeOnClient(mc -> count((Player) mc.player, item));
+		if (carried != count) throw new AssertionError(when + ": expected " + count + " " + item + " but was " + carried);
+	}
+}

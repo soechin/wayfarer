@@ -130,7 +130,7 @@ What the player plants is a block as well. `block` is the id of the item, and `p
 | saplings, `sweet_berries` | on top of dirt, a `grass_block` or the like | the sapling, `sweet_berry_bush` |
 | `cocoa_beans` | beside a jungle log | `cocoa` |
 
-[get_surroundings](get_surroundings.md#ripe-crops) lists them when they are ripe.
+[get_surroundings](get_surroundings.md#ripe-crops) lists them when they are ripe. For a whole field there is [farm](farm.md).
 
 ### Clicking
 

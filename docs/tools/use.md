@@ -152,7 +152,7 @@ OK used=honeycomb pos=12,64,-5 now=waxed_exposed_copper left=4
 - Which block a tool makes of which, the server tells the client. So it is right as well where a data pack changes that. Only the hints name what vanilla does.
 - The ground changes only with nothing but air above it, so grass and snow have to go first. Only `rooted_dirt` becomes `dirt` in any case, and the player gets `hanging_roots`.
 - A hoe and a shovel do nothing to the bottom of the ground. Only a hoe on `rooted_dirt` works from any side.
-- To plant, place the seeds on top of the `farmland` with [place_block](place_block.md#planting). Farmland dries out and turns back into dirt after a while without a plant, unless there is water at most 4 blocks away to each side, at its height or one above. Whoever jumps or falls on it can turn it into dirt, too.
+- To plant, place the seeds on top of the `farmland` with [place_block](place_block.md#planting); a whole field is tilled and planted with [farm](farm.md). Farmland dries out and turns back into dirt after a while without a plant, unless there is water at most 4 blocks away to each side, at its height or one above. Whoever jumps or falls on it can turn it into dirt, too.
 - The player sneaks, and stands up only for a pumpkin, a composter, a beehive or bee nest, and a campfire that is put out or cooked on, which do nothing for a player who sneaks.
 - Doors, chests and other things of copper change, too. They are not opened.
 - A tool wears out by one use each time.

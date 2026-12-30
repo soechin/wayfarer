@@ -35,6 +35,7 @@ import wayfarer.client.tools.EatTool;
 import wayfarer.client.tools.EnchantTool;
 import wayfarer.client.tools.EnterPortalTool;
 import wayfarer.client.tools.EquipTool;
+import wayfarer.client.tools.FarmTool;
 import wayfarer.client.tools.FindBlocksTool;
 import wayfarer.client.tools.FindMobsTool;
 import wayfarer.client.tools.FishTool;
@@ -173,6 +174,7 @@ public class WayfarerClient implements ClientModInitializer {
 		LeftHelpers left = new LeftHelpers();
 		LevelGroundTool.register(registry, player, left);
 		TearDownTool.register(registry, player, left);
+		FarmTool.register(registry, player);
 		CraftTool.register(registry, player);
 		SmeltTool.register(registry, player, furnaces);
 		BrewTool.register(registry, player, brews);

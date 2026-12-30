@@ -28,6 +28,7 @@
 | [build_design](docs/tools/build_design.zh-TW.md) | 把這種設計的其中一段，蓋在你要的位置 |
 | [level_ground](docs/tools/level_ground.zh-TW.md) | 把一塊地整平，或在山裡挖出一個房間 |
 | [tear_down](docs/tools/tear_down.zh-TW.md) | 拆掉有人放的東西，例如房子、牆或橋，並撿起掉落物 |
+| [farm](docs/tools/farm.zh-TW.md) | 照顧一整塊田：收成熟的作物、補種同一種，也能犁新的地來種 |
 | [craft](docs/tools/craft.zh-TW.md) | 用玩家帶著的材料合成物品，也能用搆得到的工作台 |
 | [smelt](docs/tools/smelt.zh-TW.md) | 用搆得到的熔爐、高爐或煙燻爐燒東西，燒好時會收到通知 |
 | [brew](docs/tools/brew.zh-TW.md) | 用搆得到的釀造台，把玩家帶著的瓶子和材料釀成藥水，釀好時會收到通知 |
@@ -66,6 +67,7 @@ AI 要想幾秒才能回應，所以在它玩的時候，玩家被怪物攻擊�
 - `mine` 只砍長著樹葉的原木，所以不會動到原木小屋。去挖礦的路上，它跟 `make_path` 一樣會挖穿天然的方塊。要石頭、泥土之類的天然方塊時，它會在玩家附近挖一條寬 3 格、高 3 格的隧道，但不挖緊貼著其他建材的；你只用天然方塊蓋的東西會被當成天然的。
 - `level_ground` 會挖掉一塊範圍裡所有天然的方塊，最大 32 乘 32 格，範圍以外不動。有人蓋的東西和它底下的地面會留著，但你用天然方塊蓋的東西，例如泥土牆，也會被挖掉。
 - `tear_down` 會拆掉 AI 寫出的種類和範圍裡的每一塊，不管是誰放的。可能裝著東西的，例如儲物箱，會留著；天然的方塊也會留著，除非 AI 另外寫明要拆。
+- `farm` 會收成一塊範圍裡所有成熟的作物，不管是誰種的，再補種同一種，範圍最大 32 乘 32 格。AI 寫出要種什麼時，它也會把那裡的泥土和草地犁成耕地。
 - `attack` 會殺掉打得到的動物，包括你養的，除非已馴服、有命名或用拴繩牽著。它分不出哪些是野生的。
 - `chest` 分不出儲物箱是誰的。請告訴 AI 哪些可以用。
 - 需要 JDK，版本寫在 [AGENTS.zh-TW.md](AGENTS.zh-TW.md#環境)。
@@ -134,7 +136,7 @@ AI 要想幾秒才能回應，所以在它玩的時候，玩家被怪物攻擊�
 
 - 只有同一台電腦能連上伺服器。
 - 一次只能有一個 AI 連線，新的會取代舊的。
-- `mine` 最多要 55 秒，`goto`、`sail`、`make_path`、`build`、`build_design`、`level_ground`、`tear_down`、`enter_portal`、`fish`、`barter` 和 `pen_animal` 最多要 140 秒。工具呼叫的時間上限要設得夠長，啟動腳本用的是 155 秒。Claude Code 還會在 120 秒後把呼叫移到背景，除非 `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS` 另外設定；啟動腳本把它也設成 155 秒。
+- `mine` 最多要 55 秒，`goto`、`sail`、`make_path`、`build`、`build_design`、`level_ground`、`tear_down`、`farm`、`enter_portal`、`fish`、`barter` 和 `pen_animal` 最多要 140 秒。工具呼叫的時間上限要設得夠長，啟動腳本用的是 155 秒。Claude Code 還會在 120 秒後把呼叫移到背景，除非 `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS` 另外設定；啟動腳本把它也設成 155 秒。
 
 ## 開發
 

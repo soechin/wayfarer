@@ -40,6 +40,7 @@ public enum HudText {
 	/** With the item. */
 	EATING,
 	ENTERING_PORTAL,
+	FARMING,
 	/** With the kinds of mobs. */
 	FIGHTING_OFF,
 	FISHING,

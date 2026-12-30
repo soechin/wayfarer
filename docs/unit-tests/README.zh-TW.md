@@ -14,6 +14,7 @@
 | [挖礦和砍樹](mining.zh-TW.md) | `core/mining` |
 | [放置方塊](placing.zh-TW.md) | `core/placing` |
 | [蓋建築](building.zh-TW.md) | `core/building` |
+| [照顧農田](farming.zh-TW.md) | `core/farming` |
 | [檔案裡的設計](designs.zh-TW.md) | `core/designs`、`notes` |
 | [合成](crafting.zh-TW.md) | `core/crafting` |
 | [熔煉](smelting.zh-TW.md) | `core/smelting` |

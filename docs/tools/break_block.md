@@ -2,7 +2,7 @@
 
 Breaks one block that the player can see and reach, picks up what it drops, and goes back to where the player stood. When it is too far away or behind something, they first [walk to where they reach it](README.md#getting-within-reach).
 
-It gets the block out of the way; what kind of block it is, who put it there and whether anything drops do not matter to it. For a whole vein of ore or a whole tree there is [mine](mine.md), which never wastes ore, and for many blocks that somebody has placed there is [tear_down](tear_down.md).
+It gets the block out of the way; what kind of block it is, who put it there and whether anything drops do not matter to it. For a whole vein of ore or a whole tree there is [mine](mine.md), which never wastes ore, for many blocks that somebody has placed there is [tear_down](tear_down.md), and for a field of crops there is [farm](farm.md).
 
 ## Arguments
 

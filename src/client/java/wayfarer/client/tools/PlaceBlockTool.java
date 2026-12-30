@@ -37,7 +37,7 @@ public final class PlaceBlockTool {
 				+ "east, south or west: you lean out in the same way and end up on the new block, ready for the next one. To get higher on the spot, "
 				+ "for example to a high log, place one at the y of your feet where you stand: you jump and get it below you, 1 block higher each "
 				+ "time. wheat_seeds, beetroot_seeds, carrot, potato, melon_seeds and pumpkin_seeds go above farmland, which use makes with a hoe, "
-				+ "nether_wart above soul_sand, a sapling or sweet_berries above dirt or a grass_block, and cocoa_beans beside a jungle log. Which way a block faces depends on where you stand and what it is placed "
+				+ "nether_wart above soul_sand (for a whole field of crops, call farm), a sapling or sweet_berries above dirt or a grass_block, and cocoa_beans beside a jungle log. Which way a block faces depends on where you stand and what it is placed "
 				+ "against: stairs go up away from you, a furnace or chest faces you. When it cannot stand as you ask from where you are, you "
 				+ "walk to where it can; when no such place is near, the error lists the ways it can stand from where you are. "
 				+ "The reply comes when the block is there: left= is how many of it you still carry, or unlimited in creative mode, "

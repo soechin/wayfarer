@@ -57,6 +57,7 @@
 			"wayfarer.gametest.BuildMachineGameTest",
 			"wayfarer.gametest.LevelGroundGameTest",
 			"wayfarer.gametest.TearDownGameTest",
+			"wayfarer.gametest.FarmGameTest",
 			"wayfarer.gametest.CraftGameTest",
 			"wayfarer.gametest.SmeltGameTest",
 			"wayfarer.gametest.BrewGameTest",

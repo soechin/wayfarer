@@ -14,6 +14,7 @@ The pages follow the packages of the tests. They say in one line what each test 
 | [Mining](mining.md) | `core/mining` |
 | [Placing](placing.md) | `core/placing` |
 | [Building](building.md) | `core/building` |
+| [Looking after a field](farming.md) | `core/farming` |
 | [Designs in files](designs.md) | `core/designs`, `notes` |
 | [Crafting](crafting.md) | `core/crafting` |
 | [Smelting](smelting.md) | `core/smelting` |

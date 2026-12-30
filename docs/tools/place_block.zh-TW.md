@@ -130,7 +130,7 @@ ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south,ha
 | 樹苗、`sweet_berries` | 泥土、`grass_block` 之類的上面 | 那種樹苗、`sweet_berry_bush` |
 | `cocoa_beans` | 叢林原木旁邊 | `cocoa` |
 
-成熟時，[get_surroundings](get_surroundings.zh-TW.md#成熟的作物) 會列出來。
+成熟時，[get_surroundings](get_surroundings.zh-TW.md#成熟的作物) 會列出來。整塊田用 [farm](farm.zh-TW.md)。
 
 ### 點擊
 

@@ -8,14 +8,15 @@ import java.util.List;
 import java.util.function.IntPredicate;
 
 /**
- * What the server does with clicks into a menu and with meals while a test makes it slow or strict, when it tells of blocks that change, and what the
- * player finds while a screen closes. Server thread only.
+ * What the server does with clicks into a menu, with hits on blocks and with meals while a test makes it slow or strict, when it tells of blocks that change,
+ * and what the player finds while a screen closes. Server thread only.
  */
 public final class SlowServer {
 	/** With which click it begins, by the number of its slot, or null for a server as usual. */
 	private static IntPredicate first;
 	/** Whether it answers those clicks at once with everything as it was, and does nothing with them. */
 	private static boolean refuses;
+	private static boolean holdsHits;
 	private static final List<Runnable> HELD = new ArrayList<>();
 	private static Runnable before = () -> {
 	};
@@ -30,6 +31,17 @@ public final class SlowServer {
 	static void holdFrom(IntPredicate slot) {
 		first = slot;
 		refuses = false;
+	}
+
+	/** It hears of no hit on a block until {@link #goOn}, as over a slow connection. */
+	static void holdHits() {
+		holdsHits = true;
+	}
+
+	/** Called in place of a hit that has arrived, or of the end of one; answers whether it hears of that only later. */
+	public static boolean takesHit(Runnable hit) {
+		if (holdsHits) HELD.add(hit);
+		return holdsHits;
 	}
 
 	/** It takes back every click, as a server that protects a place does. */
@@ -66,7 +78,7 @@ public final class SlowServer {
 		return keepsBlocks;
 	}
 
-	/** Whether there are clicks that it has not heard of yet. */
+	/** Whether there are clicks or hits that it has not heard of yet. */
 	static boolean holds() {
 		return !HELD.isEmpty();
 	}
@@ -74,6 +86,7 @@ public final class SlowServer {
 	/** Hears of them now, all in this tick, and is as usual after that. */
 	static void goOn() {
 		first = null;
+		holdsHits = false;
 		List<Runnable> clicks = List.copyOf(HELD);
 		HELD.clear();
 		clicks.forEach(Runnable::run);

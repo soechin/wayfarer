@@ -10,6 +10,7 @@
 		"CameraMixin",
 		"CauseOfDeathMixin",
 		"DeathMessageMixin",
+		"FarmlandInvoker",
 		"FinishedItemMixin",
 		"FireBlockInvoker",
 		"FishingHookAccessor",

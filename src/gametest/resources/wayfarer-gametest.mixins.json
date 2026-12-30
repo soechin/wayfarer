@@ -22,6 +22,7 @@
 		"HeldNumbers",
 		"JoinedServer",
 		"LateBlocks",
+		"LateHits",
 		"LookWaits",
 		"NoSound",
 		"NoWaitForScreen",

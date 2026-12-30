@@ -22,6 +22,7 @@ AI 透過這些 MCP 工具玩遊戲。每一頁寫工具的用途、回傳範例
 | [build_design](build_design.zh-TW.md) | 把這種設計的其中一段，蓋在 AI 指定的位置；回傳內容跟 `build` 一樣，並會說接下來是哪一段 |
 | [level_ground](level_ground.zh-TW.md) | 把一塊地整平，或挖出一個房間：挖掉地板以上的天然方塊，填平地板上的洞，會自己繞著走，也會在暗的地方插火把；做完，或只做了一部分時回傳結果，寫出還剩哪些、為什麼 |
 | [tear_down](tear_down.zh-TW.md) | 拆掉有人放的方塊，例如房子、牆或橋，AI 寫出是哪幾種、在哪裡：從上往下拆，會自己繞著走，並撿起掉落物；天然的方塊和可能裝著東西的會留著；拆完，或只拆了一部分時回傳結果，寫出還剩哪些、為什麼 |
+| [farm](farm.zh-TW.md) | 照顧一整塊田：收成熟的作物、補種同一種、撿起掉落物，AI 寫出要種什麼時還會犁地來種；做完，或只做了一部分時回傳結果，寫出還剩哪些、為什麼 |
 | [craft](craft.zh-TW.md) | 用玩家帶著的材料和配方手冊裡的配方合成物品；做好後回傳結果，材料不夠時列出缺什麼 |
 | [smelt](smelt.zh-TW.md) | 拿出熔爐、高爐或煙燻爐裡燒好的東西，再放進物品和剛好夠用的燃料；馬上回傳結果，燒完時有事件通知 |
 | [brew](brew.zh-TW.md) | 拿出釀造台裡釀好的東西，再放進最多三個瓶子和材料，沒有燃料時加烈焰粉；馬上回傳結果，釀好時有事件通知 |
@@ -75,6 +76,7 @@ ERR CODE | 原因 | hint=下一步
 | `NOT_BUILT` | build 一塊都沒放成，或做到一半被中斷；原因會寫出放了幾塊 | 用同樣的參數再呼叫一次 build；又失敗就用 place_block 放下一塊 |
 | `NOT_LEVELED` | level_ground 一塊都沒挖也沒填，或做到一半被中斷；原因會寫出挖了幾塊、填了幾塊 | 用同樣的參數再呼叫一次 level_ground；又失敗就用 break_block 挖下一塊，或用 place_block 填下一個洞 |
 | `NOT_TORN_DOWN` | tear_down 一塊都沒拆，或做到一半被中斷；原因會寫出拆了幾塊 | 用同樣的參數再呼叫一次 tear_down；又失敗就用 break_block 拆下一塊 |
+| `NOT_FARMED` | farm 一格都沒收成、犁地或種下，或做到一半被中斷，或範圍裡沒有田；原因會寫出收成、種下和犁了幾格 | 用同樣的參數再呼叫一次 farm；又失敗就用 break_block 收成下一株，或用 place_block 種下一格 |
 | `NO_RECIPE` | 配方手冊裡沒有這種物品的配方、這種熔爐不能燒這種物品、切石機不能用那種方塊做出它，或材料改變不了那種瓶子 | 先拿到它的材料，大部分的配方就會解鎖；有些要用別的東西解鎖，例如火把要石鎬、船要人在水裡、鍋釜要水桶、鐵軌要礦車、儲物箱要物品欄有 10 格放了東西 |
 | `NOT_CRAFTED` | craft 沒有全部做完就停了；原因會寫出做了幾個 | 再呼叫一次 craft，把剩下的做完 |
 | `NOT_SMELTED` | 伺服器還沒確認對熔爐做的事，smelt 就停了 | 再呼叫一次 smelt，不寫物品，看看熔爐裡有什麼 |
@@ -237,7 +239,7 @@ drops
 - 撿到一半玩家暫停 AI，或有生物攻擊時，仍然回傳 `OK`，寫出目前撿到什麼、地上還有什麼。
 - 玩家站在門口或水裡時，只會撿到自己過來的東西。
 
-[mine](mine.zh-TW.md)、[level_ground](level_ground.zh-TW.md) 和 [tear_down](tear_down.zh-TW.md) 會邊做邊撿，撿法和上面第 1、2 步相同；沒有路可以到的東西，等又挖掉一個方塊後會再找一次路。[make_path](make_path.zh-TW.md) 只會撿到路上經過的。
+[mine](mine.zh-TW.md)、[level_ground](level_ground.zh-TW.md)、[tear_down](tear_down.zh-TW.md) 和 [farm](farm.zh-TW.md) 會邊做邊撿，撿法和上面第 1、2 步相同；沒有路可以到的東西，等又挖掉一個方塊後會再找一次路。[make_path](make_path.zh-TW.md) 只會撿到路上經過的。
 
 ## 自己還手
 
@@ -499,7 +501,7 @@ AI 在想的時候，條件和[自己還手](#自己還手)相同。玩家自己
 
 ## 創造模式的方塊
 
-在創造模式，會放方塊的工具都會自己拿需要的方塊，就像玩家從創造模式的物品欄拿一樣，所以 AI 背包空空的也能蓋東西。適用於 [place_block](place_block.zh-TW.md)、[build](build.zh-TW.md) 和 [build_design](build_design.zh-TW.md)（包括墊腳的方塊）、[make_path](make_path.zh-TW.md)、[level_ground](level_ground.zh-TW.md)，以及 [mine](mine.zh-TW.md) 和 [tear_down](tear_down.zh-TW.md) 用來墊腳或補地板的方塊。
+在創造模式，會放方塊的工具都會自己拿需要的方塊，就像玩家從創造模式的物品欄拿一樣，所以 AI 背包空空的也能蓋東西。適用於 [place_block](place_block.zh-TW.md)、[build](build.zh-TW.md) 和 [build_design](build_design.zh-TW.md)（包括墊腳的方塊）、[make_path](make_path.zh-TW.md)、[level_ground](level_ground.zh-TW.md)，[mine](mine.zh-TW.md) 和 [tear_down](tear_down.zh-TW.md) 用來墊腳或補地板的方塊，以及 [farm](farm.zh-TW.md) 種下的東西。
 
 - 玩家還可以用指令時，`build` 和 `build_design` 不用拿方塊，會[用指令蓋](build.zh-TW.md#用指令蓋)。
 - 身上有的會先用。原版在這個模式放方塊不會減少，所以有一個就夠，回傳內容會寫 `left=unlimited` 和 `carried=unlimited`。
@@ -515,7 +517,7 @@ AI 在想的時候，條件和[自己還手](#自己還手)相同。玩家自己
 
 | 文字 | 什麼時候 |
 |---|---|
-| `AI：正在前往 120,64,-35（14/37）` | 正在執行動作。走路時還會顯示走了幾步、總共幾步；`make_path` 顯示的是以直線來算近了幾步，`mine` 顯示的是挖掉了幾塊，`build` 顯示的是放好了幾塊，`level_ground` 顯示的是挖掉和填好了幾塊，`tear_down` 顯示的是拆掉了幾塊 |
+| `AI：正在前往 120,64,-35（14/37）` | 正在執行動作。走路時還會顯示走了幾步、總共幾步；`make_path` 顯示的是以直線來算近了幾步，`mine` 顯示的是挖掉了幾塊，`build` 顯示的是放好了幾塊，`level_ground` 顯示的是挖掉和填好了幾塊，`tear_down` 顯示的是拆掉了幾塊，`farm` 顯示的是有幾格全部做好了 |
 | `AI：前往目標失敗：找不到路` | 剛才的呼叫失敗了。顯示 4 秒，只寫是哪一種錯誤，細節會告訴 AI。戰鬥和暫停的時間不算 |
 | `AI：鐵鎬快壞了（還能用 10 次）` | 穿戴或拿著的東西只剩 10 次可用。只顯示一次，4 秒；正在戰鬥或暫停時，等結束才顯示 |
 | `AI：觀察四周` | AI 正在想下一步，這是它上一次呼叫做的事 |
@@ -532,10 +534,10 @@ AI 在想的時候，條件和[自己還手](#自己還手)相同。玩家自己
 
 | 標示 | 什麼時候 |
 |---|---|
-| 地面或水面上一條薄荷綠的細線，沿著整條路線畫到目標 | `goto`、`sail` 和 `enter_portal`，以及 `mine`、`build`、`level_ground`、`tear_down` 和會[走近](#走到搆得到的地方)的工具每次走路時；`make_path` 只畫不必挖也不必放就走得到的那一段 |
+| 地面或水面上一條薄荷綠的細線，沿著整條路線畫到目標 | `goto`、`sail` 和 `enter_portal`，以及 `mine`、`build`、`level_ground`、`tear_down`、`farm` 和會[走近](#走到搆得到的地方)的工具每次走路時；`make_path` 只畫不必挖也不必放就走得到的那一段 |
 | 目標那一格有薄荷綠外框 | 這些工具走路時一直都有 |
-| 要挖的方塊有橘色外框，方塊上也有很淡的橘色 | `make_path`、`mine`、`build`、`level_ground`、`tear_down` 和 `break_block` |
-| 要放方塊的地方有半透明的方塊，外圍有淡紫色外框 | `make_path`、`mine`、`build`、`level_ground`、`tear_down` 和 `place_block` |
+| 要挖的方塊有橘色外框，方塊上也有很淡的橘色 | `make_path`、`mine`、`build`、`level_ground`、`tear_down`、`farm` 和 `break_block` |
+| 要放方塊的地方有半透明的方塊，外圍有淡紫色外框 | `make_path`、`mine`、`build`、`level_ground`、`tear_down`、`farm` 和 `place_block` |
 | 正在使用的方塊有淡紫色外框，例如箱子、拉桿、床或告示牌 | 會使用方塊的工具 |
 | 一隻生物的紅色外框，和原版發光的生物一樣 | 戰鬥時正在打的、或玩家正要過去打的生物（例如弓手），或打獵時正在追的動物 |
 
