@@ -8,6 +8,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import wayfarer.client.control.Action;
 import wayfarer.client.control.Aside;
 import wayfarer.client.control.AttackKey;
 import wayfarer.client.control.UseKey;
@@ -33,7 +34,7 @@ public final class HittingBack implements Aside {
 	private Projectile aimed;
 
 	@Override
-	public Taken takes(LocalPlayer player) {
+	public Taken takes(LocalPlayer player, Action during) {
 		if (player.isSpectator()) return Taken.NO;
 		AttackKey attack = (AttackKey) Minecraft.getInstance();
 		// Once is enough. Over a slow connection it goes on flying at the player for a while, and another hit would send it where they look by then.

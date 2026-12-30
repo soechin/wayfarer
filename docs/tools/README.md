@@ -270,8 +270,8 @@ What does not:
 
 - Fire, a fall and the like. No mob is there to hit.
 - Mobs that [attack does not hit](attack.md#what-it-does-not-hit). The action goes on, and the event says `fought=false`, once for each mob. When another mob attacks at the same time, the player fights that one. The same holds for the ender dragon, with which the player fights only when the AI calls [attack](attack.md#the-ender-dragon).
-- Mobs that the player has just fought in vain, and archers that they have not got to, for 10 seconds. So the AI can get away with `goto`.
-- Mobs that have not come into reach, such as a drowned that stays in the water, for 10 seconds as well, but only as long as they stay out of reach and do not hurt the player.
+- Mobs that a fight has left alive because they were out of reach, such as an archer on a pillar or a drowned that stays in the water. The next fight with them begins as soon as they are in reach. When 10 seconds have passed, so that the AI has had the time to go on or to get away, it also begins when there is a way to them by now, or when the player can shoot them with a bow.
+- Mobs that hits do nothing to, until something hurts them.
 - Mobs near a player in creative or spectator mode, because in vanilla none goes after them.
 - Mobs while the game is frozen with `/tick freeze`, because they do nothing then. A fight ends with `stopped=gone`, and begins again when the game goes on.
 - `attack`, which fights whatever attacks, and `respawn`.
@@ -289,6 +289,23 @@ In the fight:
 - One in the air lands first.
 - When it would [kill the player](attack.md#when-the-fight-would-kill-the-player), they get away, rather toward where a `goto` was leading.
 - It is over when nothing has come into reach for 10 seconds. It has no other limit of time, unlike `attack`: a player who stops among mobs that are still after them dies before the AI can answer. The player can always stop it with B.
+
+## Dodging
+
+A mob that the player does not fight, see [above](#fighting-back), can still hurt them. So they dodge what it does, whatever they are doing: during an action, and while the AI thinks. That is no fight: what they are doing waits for a moment and goes on, and nobody is told.
+
+1. When an arrow is about to hit them, or an archer is about to shoot at them, they step aside, but only where the floor is safe and they get back from.
+2. Where to step aside does not help, they raise the [shield in their off hand](equip.md).
+3. When nothing comes any more, they go back to where they were, or to the path on which they were walking, and go on. Who has not got back after a second goes on from where they are.
+
+- When neither helps, they go on, because to stop would be no better.
+- Against the blow of a mob beside them they raise the shield during an action, but do not step aside, because it would follow them.
+- In water, on a ladder and while they sneak, they only raise the shield.
+- In the air, as over a gap, in lava, in bed and while they ride, they go on.
+- To put blocks in the way is up to the AI.
+- Vanilla makes a block whole again when the player stops hitting it. So what takes long to break does not break under steady fire, and `break_block` [says why](break_block.md#errors).
+
+It holds under the same conditions as to [fight back](#fighting-back) while the AI thinks.
 
 ## Fireballs
 
@@ -665,6 +682,16 @@ The see-through blocks are not checked, nor are the frames around blocks to use.
 - They do nothing while paused, while a key to walk is held, and 30 seconds after the last call of an AI that keeps no connection open.
 - During a fight, every tool that is not an action succeeds and tells of it, and `read_text` at a lectern ends with `ERR ATTACKED`. After the fight, `inspect_area` tells how it went, and so does `respawn` when the player has died. After either, `goto` works.
 - When the player gets to the nether during a fight, the event says `stopped=other_dimension` and nothing of what lies where a mob has died.
+
+### DodgeGameTest
+
+A skeleton on a pillar shoots every 2 seconds, always right at the player, and there is no way to it. The first arrow begins a fight that ends with `stopped=out_of_reach`. After that no arrow hits the player:
+
+- While the AI thinks, they step aside from each, and are back at the end.
+- [break_block](break_block.md) with a stone pickaxe succeeds. With a bare hand, the reply says why the block does not break.
+- [goto](goto.md) across the way of the arrows and right into them gets to its target.
+- In a hole of one block, they raise the shield, and `break_block` succeeds.
+- When the skeleton stands on the floor, they go there and kill it.
 
 ### FireballsGameTest
 

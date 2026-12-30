@@ -7,6 +7,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import wayfarer.client.nav.Walking;
 import wayfarer.client.world.Health;
 import wayfarer.core.attacking.FightOdds;
 import wayfarer.core.attacking.FightOdds.Foe;
@@ -20,6 +21,7 @@ import wayfarer.core.nav.Ground;
 import wayfarer.core.nav.Guide;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
+import wayfarer.core.nav.Way;
 
 import java.util.Comparator;
 import java.util.List;
@@ -64,6 +66,17 @@ final class Course {
 		this.player = player;
 		this.toward = toward;
 		this.mayLeave = mayLeave;
+	}
+
+	/**
+	 * Whether the player could fight it from here without dying of it: there is a way to it that they would go in a fight, or they can shoot it. This takes a part of
+	 * a tick.
+	 */
+	static boolean canFight(LocalPlayer player, Mob mob) {
+		if (new Course(player, null, true).isTooDangerous(List.of(mob))) return false;
+		Grid grid = Walking.around(player);
+		Archery archery = new Archery(player);
+		return way(grid, Walking.place(player, grid), beside(mob)).found() || archery.canShoot(mob) && archery.cost(List.of(mob)) < Health.left(player);
 	}
 
 	/** Whether the player is getting away from the mobs. */
@@ -137,7 +150,7 @@ final class Course {
 
 	/** Whether there is a place where none of these archers sees the player, who then goes there. */
 	private boolean hides(List<Mob> archers, Grid grid, Pos place) {
-		return !archers.isEmpty() && find(grid, place, Refuge.hidden(p -> archers.stream().anyMatch(archer -> sees(archer, p))));
+		return !archers.isEmpty() && find(grid, place, Refuge.hidden(p -> archers.stream().anyMatch(archer -> sees(archer, grid, p))));
 	}
 
 	private boolean isTooDangerous(List<Mob> mobs) {
@@ -178,10 +191,14 @@ final class Course {
 		return new Footwork.Goal(mob.getX(), mob.getZ(), player.entityInteractionRange() + WIDTH * mob.getBbWidth() - CLOSER);
 	}
 
-	/** Whether the archer could shoot at a player who stands there, also when they do not stand right in the middle. */
-	private boolean sees(Mob archer, Pos place) {
+	/**
+	 * Whether the archer could shoot at a player who stands there, also when they do not stand right in the middle. On a block that is not quite full, such as soul
+	 * sand, they stand higher than its bottom.
+	 */
+	private boolean sees(Mob archer, Grid grid, Pos place) {
+		double feet = Way.Spot.of(grid, place).y();
 		return Stream.of(-HALF_WIDTH, HALF_WIDTH).anyMatch(x -> Stream.of(-HALF_WIDTH, HALF_WIDTH).anyMatch(z -> {
-			Vec3 eyes = new Vec3(place.x() + 0.5 + x, place.y() + player.getEyeHeight(Pose.STANDING), place.z() + 0.5 + z);
+			Vec3 eyes = new Vec3(place.x() + 0.5 + x, feet + player.getEyeHeight(Pose.STANDING), place.z() + 0.5 + z);
 			return player.level().clip(new ClipContext(archer.getEyePosition(), eyes, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, archer))
 				.getType() == HitResult.Type.MISS;
 		}));

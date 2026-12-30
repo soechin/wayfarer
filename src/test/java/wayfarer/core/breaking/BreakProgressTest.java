@@ -56,6 +56,20 @@ class BreakProgressTest {
 	}
 
 	@Test
+	void remembersThatThePlayerHadToLeaveOff() {
+		assertFalse(progress.hasLeftOff());
+		progress.leaveOff();
+		assertTrue(progress.hasLeftOff());
+	}
+
+	@Test
+	void toLeaveOffAfterTheLastHitChangesNothing() {
+		progress.tick(true, true, true, SENT, SENT - 1);
+		progress.leaveOff();
+		assertFalse(progress.hasLeftOff());
+	}
+
+	@Test
 	void hittingForTooLongEndsIt() {
 		for (int i = 0; i < BreakProgress.MAX_HITTING; i++) assertEquals(State.HITTING, progress.tick(true, false, false, 0, 0));
 		assertEquals(State.TOO_LONG, progress.tick(true, false, false, 0, 0));

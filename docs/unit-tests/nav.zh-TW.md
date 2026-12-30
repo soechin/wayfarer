@@ -133,6 +133,7 @@
 | 測試 | 檢查什麼 |
 |---|---|
 | `slidesOnUntilTheSpeedIsGone` | 直向和斜向各會滑幾格 |
+| `comesToRestAsFarAsItSlides` | 會停在離某個位置多遠的地方 |
 | `restsInsideTheBlockUnlessItsBodySlidesOut` | 慢慢滑，整個身體會停在格子裡；往東、西、南、北滑快一點，就會有一部分停在外面 |
 | `doesNotCountOnTheLastBitOfTheSlide` | 遊戲會把低於 0.003 的速度歸零，所以剛好滑進格子一點點的不算停在裡面，除非身體已經在裡面 |
 | `theBodyIsInsideTheBlockFromHalfItsWidthOffEachSide` | 離格子任何一側不到 0.3 格，身體就有一部分在外面 |
@@ -167,6 +168,7 @@
 | `isAClimbWhenTheyHaveToJump` | 高一格的要跳上去 |
 | `isAWallWhenItIsTooHighOrThereIsNoRoom` | 高兩格，或沒有身體的空間，就是牆 |
 | `isDangerWhenItHurtsOrIsTooDeep` | 熔岩和太深的落差是危險 |
+| `isDangerWhereThereIsNoWayBackUp` | 還要回來的人，跳不回來的落差算危險 |
 | `isDangerWhereSomethingElseHurts` | 會傷人的不是方塊時，那裡也是危險；已經在裡面的玩家除外，這樣才走得出來 |
 | `isAvoidedWhenItDoesNotHurt` | 水之類的雖然不會受傷，也不走進去 |
 | `findsThePlaceBelowOneInTheAir` | 在空中時看下方落腳的地方 |

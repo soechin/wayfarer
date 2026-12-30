@@ -131,6 +131,7 @@
 | 用弩射擊、丟三叉戟 | ⬜ | | |
 | 丟飛濺藥水、雪球和雞蛋 | ⬜ | | |
 | 打不過時逃走 | ✅ | [attack](tools/attack.zh-TW.md#會打死玩家的戰鬥) | |
+| 閃開箭，或用盾擋下 | ✅ | [自動](tools/README.zh-TW.md#閃躲) | |
 | 把火球打回去 | ✅ | [自動](tools/README.zh-TW.md#火球) | |
 | 從高處掉下來時用水接住 | ✅ | [自動](tools/README.zh-TW.md#墜落) | |
 | 離開熔岩，並把火滅掉 | ✅ | [自動](tools/README.zh-TW.md#離開熔岩) | |

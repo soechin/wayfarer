@@ -117,6 +117,14 @@ class MeleeTest {
 		assertEquals(calm.halfWindow(), calm.room(calm.walk(STANDING), STANDING, 20));
 	}
 
+	@Test
+	void whatIsNotToHitStillStrikes() {
+		Melee mob = zombie(0, 1, 0, 5, ZOMBIE);
+		Melee not = mob.notToHit();
+		assertEquals(blows(mob, STANDING, noFalls(STANDING), 0, Hits.NEVER), blows(not, STANDING, noFalls(STANDING), 0, Hits.NEVER));
+		assertEquals(0, not.worth());
+	}
+
 	/** Those that strike in another rhythm do it in another way. */
 	@Test
 	void onlyWhatStrikesOnceInARoundDoesSoTooEarly() {

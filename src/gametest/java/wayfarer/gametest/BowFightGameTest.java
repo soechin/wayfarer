@@ -7,14 +7,10 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Blaze;
 import net.minecraft.world.entity.monster.skeleton.Skeleton;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.arrow.Arrow;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -27,7 +23,9 @@ import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.count;
 import static wayfarer.gametest.BlockScene.player;
 import static wayfarer.gametest.MobScene.allowMonsters;
+import static wayfarer.gametest.MobScene.archers;
 import static wayfarer.gametest.MobScene.dropLoot;
+import static wayfarer.gametest.MobScene.loose;
 import static wayfarer.gametest.MobScene.removeMobs;
 import static wayfarer.gametest.MobScene.summon;
 import static wayfarer.gametest.MobScene.widen;
@@ -299,11 +297,11 @@ public class BowFightGameTest implements FabricClientGameTest {
 		while (!fight.isDone()) {
 			int bow = ctx.computeOnClient(mc -> mc.player.getUseItem().is(Items.BOW) ? mc.player.getTicksUsingItem() : 0);
 			if (drawn > 0 && ++drawn > DRAW) {
-				server.runOnServer(s -> archers(s).forEach(archer -> loose(archer, player(s))));
+				server.runOnServer(s -> archers(s, TOP).forEach(archer -> loose(archer, player(s))));
 				drawn = 0;
 				shot++;
 			} else if (drawn == 0 && bow == 4 + shot) {
-				server.runOnServer(s -> archers(s).forEach(archer -> archer.startUsingItem(InteractionHand.MAIN_HAND)));
+				server.runOnServer(s -> archers(s, TOP).forEach(archer -> archer.startUsingItem(InteractionHand.MAIN_HAND)));
 				drawn = 1;
 			}
 			blocked = ctx.computeOnClient(mc -> mc.player.isBlocking()) ? blocked + 1 : 0;
@@ -357,27 +355,13 @@ public class BowFightGameTest implements FabricClientGameTest {
 	/** Has the skeletons, which have no will of their own, draw their bows and shoot one after the other, each as soon as it has shot. */
 	private static void shootInTurn(TestServerContext server, int tick) {
 		server.runOnServer(s -> {
-			List<Skeleton> archers = archers(s);
+			List<Skeleton> archers = archers(s, TOP);
 			for (int i = 0; i < archers.size(); i++) {
 				if ((tick + i * DRAW / archers.size()) % DRAW != 0) continue;
 				if (archers.get(i).isUsingItem()) loose(archers.get(i), player(s));
 				archers.get(i).startUsingItem(InteractionHand.MAIN_HAND);
 			}
 		});
-	}
-
-	private static List<Skeleton> archers(MinecraftServer server) {
-		return server.overworld().getEntitiesOfClass(Skeleton.class, new AABB(TOP).inflate(3), Mob::isAlive);
-	}
-
-	/** Shoots at where the player stands. Vanilla: {@code AbstractSkeleton.performRangedAttack}, but without straying. */
-	private static void loose(Skeleton archer, Player player) {
-		archer.stopUsingItem();
-		Arrow arrow = new Arrow(archer.level(), archer, new ItemStack(Items.ARROW), null);
-		double x = player.getX() - archer.getX();
-		double z = player.getZ() - archer.getZ();
-		arrow.shoot(x, player.getY(1 / 3.0) - arrow.getY() + 0.2 * Math.hypot(x, z), z, 1.6F, 0);
-		archer.level().addFreshEntity(arrow);
 	}
 
 	private static void begin(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, List<String> items) {

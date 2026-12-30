@@ -134,10 +134,22 @@ public final class Breaking {
 				case BROKEN -> watch();
 				case BLOCKED -> notBroken(Hand.busyWithIt(player) != null ? Hand.busyWithIt(player)
 					: "something is in front of " + name() + ", such as a mob");
-				case TOO_LONG -> notBroken(name() + " was not broken after " + BreakProgress.MAX_SECONDS + " seconds");
+				case TOO_LONG -> tooLong();
 				case PUT_BACK -> notBroken("the server put " + name() + " back; it may not allow breaking blocks here");
 				case UNCONFIRMED -> notBroken("the server did not answer whether " + name() + " is broken");
 			};
+		}
+
+		private ToolResult tooLong() {
+			String reason = name() + " was not broken after " + BreakProgress.MAX_SECONDS + " seconds";
+			if (!progress.hasLeftOff()) return notBroken(reason);
+			return ToolResult.error(ErrorCode.NOT_BROKEN, reason + ", because you had to dodge what attacks you, and each time the block was whole again",
+				"kill what attacks you, or put blocks between it and you, then call break_block again");
+		}
+
+		@Override
+		public void afterAnAside() {
+			progress.leaveOff();
 		}
 
 		private boolean gone() {

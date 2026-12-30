@@ -239,6 +239,11 @@ final class Combat {
 		return alive().stream().filter(MobFacts::shoots).toList();
 	}
 
+	/** The one that the player has hit last, or tried to, or null. */
+	Mob clicked() {
+		return clicked;
+	}
+
 	/** Goes on with what {@link #look} has found. */
 	FightProgress.State tick(Found found) {
 		Click click = !justClicked ? Click.NONE : ((AttackKey) Minecraft.getInstance()).wayfarer$attacked() ? Click.SENT : Click.MISSED;

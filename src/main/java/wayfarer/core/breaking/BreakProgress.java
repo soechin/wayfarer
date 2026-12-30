@@ -38,6 +38,7 @@ public final class BreakProgress {
 	private int blocked;
 	private int waited;
 	private int back;
+	private boolean leftOff;
 	/** The number of the last change sent to the server when the block went away, or -1 while it is still being hit. */
 	private int sent = -1;
 
@@ -54,6 +55,16 @@ public final class BreakProgress {
 	/** Whether a block that takes this many game ticks is worth starting on. */
 	public static boolean tooSlow(int estimate) {
 		return estimate > MAX_HITTING;
+	}
+
+	/** To be called when the player had to stop hitting the block for a moment. Vanilla: it is whole again then ({@code MultiPlayerGameMode.stopDestroyBlock}). */
+	public void leaveOff() {
+		leftOff |= hitting();
+	}
+
+	/** Whether that has happened, so that breaking it has taken longer than it should. */
+	public boolean hasLeftOff() {
+		return leftOff;
 	}
 
 	/** Whether the block has to be hit still, rather than the server waited for. */

@@ -5,8 +5,16 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.skeleton.Skeleton;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
+
+import java.util.List;
 
 /** What the scenarios with mobs that fight share, on the floor of {@link BlockScene}. */
 final class MobScene {
@@ -67,5 +75,20 @@ final class MobScene {
 		server.runCommand("tp @e[type=!player] 0.5 -200 0.5");
 		server.runCommand("kill @e[type=!player]");
 		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(Mob.class, new AABB(new BlockPos(0, BlockScene.FEET, 0)).inflate(8)).isEmpty());
+	}
+
+	/** The skeletons at that place. */
+	static List<Skeleton> archers(MinecraftServer server, BlockPos at) {
+		return server.overworld().getEntitiesOfClass(Skeleton.class, new AABB(at).inflate(3), Mob::isAlive);
+	}
+
+	/** Shoots at where the player stands. Vanilla: {@code AbstractSkeleton.performRangedAttack}, but without straying. */
+	static void loose(Skeleton archer, Player player) {
+		archer.stopUsingItem();
+		Arrow arrow = new Arrow(archer.level(), archer, new ItemStack(Items.ARROW), null);
+		double x = player.getX() - archer.getX();
+		double z = player.getZ() - archer.getZ();
+		arrow.shoot(x, player.getY(1 / 3.0) - arrow.getY() + 0.2 * Math.hypot(x, z), z, 1.6F, 0);
+		archer.level().addFreshEntity(arrow);
 	}
 }

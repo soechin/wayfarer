@@ -10,6 +10,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
 import wayfarer.client.world.MobSight;
 import wayfarer.client.world.Nearby;
+import wayfarer.core.attacking.Unbeaten;
 import wayfarer.core.control.WaitLimits;
 
 import java.util.Collections;
@@ -25,12 +26,6 @@ public final class Attackers {
 	 * has hurt them and is gone by then is not fought.
 	 */
 	private static final int RECENT = WaitLimits.SECOND;
-	/**
-	 * Design choice: how long mobs that the player could not beat, or that did not come, start no other fight, so that the AI can go on, or get away: a walk is 43
-	 * blocks long by then (vanilla: 4.3 blocks a second). Cost: they hit the player meanwhile.
-	 */
-	private static final int LEFT_ALONE = 10 * WaitLimits.SECOND;
-
 	private Harm harm;
 	/** The player that this is about; there is a new object after respawning. */
 	private LocalPlayer watched;
@@ -40,10 +35,7 @@ public final class Attackers {
 	private int attackedAt;
 	/** Those that have hurt the player, or that the player has hit: a neutral mob of these that looks angry is after them, not after somebody else. */
 	private final Set<Mob> known = Collections.newSetFromMap(new WeakHashMap<>());
-	/** Those that the last fight did not beat, those that did not come into reach, and until when they are left alone. After that both lists are empty. */
-	private List<Mob> undefeated = List.of();
-	private List<Mob> absent = List.of();
-	private int leftAloneUntil;
+	private final Unbeaten<Mob> unbeaten = new Unbeaten<>();
 
 	/** To be made before the {@code PlayerControl}, so that it has seen what happened in a tick when it is asked. */
 	public Attackers() {
@@ -57,10 +49,6 @@ public final class Attackers {
 
 	private void watch(Minecraft mc) {
 		ticks++;
-		if (ticks > leftAloneUntil) {
-			undefeated = List.of();
-			absent = List.of();
-		}
 		if (mc.player != watched) {
 			watched = mc.player;
 			attacker = null;
@@ -75,28 +63,39 @@ public final class Attackers {
 		}
 	}
 
-	/** The one that has just hurt the player, and those that are about to. One that did not come begins no other fight before it is in reach. */
+	/** Those to fight now: the one that has just hurt the player, and those that are about to. */
 	List<Mob> of(LocalPlayer player) {
 		boolean recent = attacker != null && attacker.isAlive() && ticks - attackedAt <= RECENT;
 		Stream<Mob> near = Nearby.of(Mob.class, player).stream().filter(mob -> (!(mob instanceof NeutralMob) || known.contains(mob)) && MobFacts.attacks(player, mob)
-			&& MobFacts.isAboutToHurt(player, mob) && !(absent.contains(mob) && MobSight.of(player, mob).aim() == null));
+			&& MobFacts.isAboutToHurt(player, mob));
 		return Stream.concat(recent ? Stream.of(attacker) : Stream.empty(), near).distinct()
-			.filter(mob -> !undefeated.contains(mob)).toList();
+			.filter(mob -> !isLeftAlone(player, mob, recent && mob == attacker)).toList();
+	}
+
+	/** @param hasHurt whether it has just hurt the player, for which it has to be beside them unless it shoots */
+	private boolean isLeftAlone(LocalPlayer player, Mob mob, boolean hasHurt) {
+		boolean inReach = MobSight.of(player, mob).aim() != null || hasHurt && !MobFacts.shoots(mob);
+		return unbeaten.isLeftAlone(mob, mob.hurtTime > 0, inReach, () -> Course.canFight(player, mob), ticks);
+	}
+
+	/**
+	 * Those near the player that are after them and can hurt them although the player does not fight them: archers that they do not get to, and what they do not hit,
+	 * such as an iron golem. Any other one is fought before it can.
+	 */
+	List<Mob> notFought(LocalPlayer player) {
+		return Nearby.of(Mob.class, player).stream()
+			.filter(mob -> MobFacts.attacks(player, mob) || known.contains(mob) && mob.isAggressive() && MobFacts.hitsBack(mob))
+			.filter(mob -> MobFacts.shoots(mob) || !MobFacts.mayFight(mob) || unbeaten.isInVain(mob)).toList();
 	}
 
 	/** Takes note of how a fight with them went. */
 	void fought(Defense defense) {
-		leaveAlone(defense.undefeated(), defense.absent());
+		unbeaten.outOfReach(defense.outOfReach(), ticks);
+		unbeaten.inVain(defense.inVain());
 	}
 
-	/** The same when it ended with a bug: then nobody near is fought for a while. */
-	void foughtInVain(Defense defense) {
-		leaveAlone(Nearby.of(Mob.class, watched), defense.absent());
-	}
-
-	private void leaveAlone(List<Mob> undefeated, List<Mob> absent) {
-		this.undefeated = undefeated;
-		this.absent = absent;
-		leftAloneUntil = ticks + LEFT_ALONE;
+	/** The same when it ended with a bug: then the player fights none of those near them again, so that the AI can go on. */
+	void foughtInVain() {
+		unbeaten.inVain(Nearby.of(Mob.class, watched));
 	}
 }

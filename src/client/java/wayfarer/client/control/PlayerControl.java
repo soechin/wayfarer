@@ -82,6 +82,7 @@ public final class PlayerControl {
 	private final Control control;
 	private final List<Aside> asides;
 	private final List<Reflex> reflexes;
+	private final List<Aside> lastAsides;
 	private Active active;
 	/** What stands in for the keyboard now. */
 	private ClientInput given;
@@ -99,11 +100,13 @@ public final class PlayerControl {
 	 * @param asides   asked every tick before the reflexes, in this order
 	 * @param reflexes asked every tick, so that the player does at once what cannot wait for the AI. The first one that has something to do goes
 	 *                 first
+	 * @param lastAsides like the others, but asked after the reflexes, for what the player does only when they do not react in another way
 	 */
-	public PlayerControl(Control control, List<Aside> asides, List<Reflex> reflexes) {
+	public PlayerControl(Control control, List<Aside> asides, List<Reflex> reflexes, List<Aside> lastAsides) {
 		this.control = control;
 		this.asides = asides;
 		this.reflexes = reflexes;
+		this.lastAsides = lastAsides;
 	}
 
 	/** What the player is doing for the AI or by themselves, to show it, or null while no action runs. */
@@ -250,7 +253,10 @@ public final class PlayerControl {
 		goOnAfterAnAside();
 		endIfCancelled();
 		if (!mc.isPaused()) control.playing().tick(active != null && !active.reacts());
-		if (active == null && mc.player != null && !mc.isPaused() && isLeftToTheAi(mc) && !isTaken(mc.player)) react(mc.player);
+		if (active == null && mc.player != null && !mc.isPaused() && isLeftToTheAi(mc) && !isTaken(mc.player, asides)) {
+			react(mc.player);
+			if (active == null) isTaken(mc.player, lastAsides);
+		}
 		if (active == null) return;
 		if (mc.player == null) {
 			interrupt(Action.Interruption.LEFT_WORLD);
@@ -261,8 +267,9 @@ public final class PlayerControl {
 		} else if (mc.player.isDeadOrDying() && !active.action().outlasts(Action.Interruption.DIED)) {
 			interrupt(Action.Interruption.DIED);
 		} else if (!mc.isPaused()) { // in a paused singleplayer game the client still ticks, but the player cannot move
-			if (isTaken(mc.player)) return;
+			if (isTaken(mc.player, asides)) return;
 			react(mc.player);
+			if (isTaken(mc.player, lastAsides)) return;
 			ToolResult result;
 			try {
 				result = active.action().tick();
@@ -280,18 +287,21 @@ public final class PlayerControl {
 		}
 	}
 
-	/** Whether an {@link Aside} takes the player in this tick, in which the action gets none. */
-	private boolean isTaken(LocalPlayer player) {
+	/** Whether one of these takes the player in this tick, in which the action gets none. */
+	private boolean isTaken(LocalPlayer player, List<Aside> asides) {
 		if (player.isDeadOrDying()) return false;
-		Aside.Taken taken = asides.stream().map(aside -> aside.takes(player)).filter(how -> how != Aside.Taken.NO).findFirst().orElse(Aside.Taken.NO);
-		if (taken == Aside.Taken.NO) return false;
-		boolean sneaks = taken == Aside.Taken.SNEAKING;
-		// While the AI thinks nobody presses anything, or it would not come to this.
-		if (active == null ? sneaks : player.input == given) {
-			rest = new Rest(player, player.input, new RestInput(sneaks || player.input.keyPresses.shift()));
-			player.input = rest.input();
+		for (Aside aside : asides) {
+			Aside.Taken taken = aside.takes(player, active == null ? null : active.action());
+			if (taken == Aside.Taken.NO) continue;
+			// While the AI thinks nobody presses anything, or it would not come to this.
+			if (active == null ? taken != Aside.Taken.STANDING : player.input == given) {
+				rest = new Rest(player, player.input, taken == Aside.Taken.MOVING ? aside.input()
+					: new RestInput(taken == Aside.Taken.SNEAKING || player.input.keyPresses.shift()));
+				player.input = rest.input();
+			}
+			return true;
 		}
-		return true;
+		return false;
 	}
 
 	private void goOnAfterAnAside() {

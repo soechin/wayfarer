@@ -1,0 +1,217 @@
+package wayfarer.gametest;
+
+import com.google.gson.JsonObject;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.player.KeyboardInput;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.skeleton.Skeleton;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+import java.util.stream.Stream;
+
+import static wayfarer.gametest.BlockScene.FEET;
+import static wayfarer.gametest.BlockScene.build;
+import static wayfarer.gametest.BlockScene.carry;
+import static wayfarer.gametest.BlockScene.place;
+import static wayfarer.gametest.BlockScene.player;
+import static wayfarer.gametest.BlockScene.standAt;
+import static wayfarer.gametest.BlockScene.target;
+import static wayfarer.gametest.BlockScene.text;
+import static wayfarer.gametest.MobScene.allowMonsters;
+import static wayfarer.gametest.MobScene.archers;
+import static wayfarer.gametest.MobScene.dropLoot;
+import static wayfarer.gametest.MobScene.loose;
+import static wayfarer.gametest.MobScene.removeMobs;
+import static wayfarer.gametest.MobScene.summon;
+import static wayfarer.gametest.MobScene.widen;
+
+/**
+ * The player dodges the arrows of an archer that they do not get to, whatever they are doing, and goes on with it. It has no will of its own: the server says
+ * when it shoots, always right at the player.
+ */
+public class DodgeGameTest implements FabricClientGameTest {
+	/** On a pillar, too high to get to. */
+	private static final BlockPos TOP = new BlockPos(0, FEET + 5, -9);
+	private static final BlockPos STONE = new BlockPos(2, FEET + 1, 0);
+	/** Across the way of the arrows and along it, so that the player walks into them. */
+	private static final List<BlockPos> TARGETS = List.of(new BlockPos(-7, FEET, -2), new BlockPos(0, FEET, -7));
+	/** Vanilla: a skeleton shoots every 2 seconds on normal difficulty, and draws its bow in the second half of that ({@code RangedBowAttackGoal}). */
+	private static final int EVERY = 40;
+	private static final int DRAW = 20;
+	/** Longer than any of this takes. */
+	private static final int LONG = 1200;
+
+	@Override
+	public void runTest(ClientGameTestContext ctx) {
+		McpTestClient mcp;
+		try {
+			mcp = McpTestClient.connect();
+		} catch (Exception e) {
+			throw new AssertionError("cannot connect to the MCP server", e);
+		}
+		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+			var server = world.getServer();
+			build(ctx, server);
+			allowMonsters(server);
+			dropLoot(server, false);
+			server.runCommand("gamerule natural_health_regeneration false");
+			widen(ctx, server);
+			server.runCommand("fill 0 " + FEET + " -9 0 " + (FEET + 4) + " -9 stone");
+			ctx.waitFor(mc -> !mc.level.isEmptyBlock(TOP.below()));
+			summon(ctx, server, "skeleton", TOP, "NoAI:1b,equipment:{mainhand:{id:bow}}");
+			tellTheAi(ctx, server, mcp);
+			whileTheAiThinks(ctx, server);
+			whileTheyBreakABlock(ctx, server, mcp);
+			tellsWhyABlockDoesNotBreak(ctx, server, mcp);
+			for (BlockPos target : TARGETS) whileTheyWalk(ctx, server, mcp, target);
+			behindTheShieldWhereThereIsNoRoom(ctx, server, mcp);
+			fightsItWhenItComesDown(ctx, server, mcp);
+		}
+	}
+
+	/** The first arrow begins a fight, in which the player finds no way to the archer and hides from it until they give up. */
+	private static void tellTheAi(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		mcp.call(ctx, "get_status");
+		server.runCommand("summon arrow 0.5 " + (FEET + 9) + " -5.5 {pickup:0b}");
+		server.runCommand("damage @p 1 arrow by @e[type=arrow,limit=1] from @e[type=skeleton,limit=1]");
+		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
+		ctx.waitFor(mc -> mc.player.input instanceof KeyboardInput, LONG);
+		String told = mcp.call(ctx, "get_status");
+		if (!told.endsWith("\n- attacked by=skeleton stopped=out_of_reach with=none health=19")) throw new AssertionError("a look after the fight: " + told);
+	}
+
+	/** They step aside from every arrow, and are back in the end. */
+	private static void whileTheAiThinks(ClientGameTestContext ctx, TestServerContext server) {
+		begin(ctx, server);
+		double farthest = 0;
+		for (int t = 0; t <= 3 * EVERY; t++) {
+			shoot(server, t);
+			ctx.waitTick();
+			farthest = Math.max(farthest, fromTheStart(ctx));
+		}
+		expectNotHurt(ctx, "while the AI thinks");
+		if (farthest < 0.5) throw new AssertionError("the player should have stepped aside, but went only " + farthest + " blocks");
+		ctx.waitTicks(EVERY);
+		if (fromTheStart(ctx) > 0.5) throw new AssertionError("the player should be back, but is " + fromTheStart(ctx) + " blocks away");
+	}
+
+	/** They leave off for the arrow, and break it before the next one comes. */
+	private static void whileTheyBreakABlock(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		place(ctx, server, STONE, "stone");
+		carry(ctx, server, 0, List.of("stone_pickaxe"));
+		begin(ctx, server);
+		String reply = breakUnderFire(ctx, server, mcp);
+		if (!reply.startsWith("OK broke=stone ")) throw new AssertionError("break_block under fire: " + reply);
+	}
+
+	/** It takes a bare hand more than 7 seconds to break stone, and an arrow comes every 2 seconds. */
+	private static void tellsWhyABlockDoesNotBreak(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		place(ctx, server, STONE, "stone");
+		carry(ctx, server, 0, List.of());
+		begin(ctx, server);
+		String reply = breakUnderFire(ctx, server, mcp);
+		if (!reply.equals("ERR NOT_BROKEN | stone at " + text(STONE) + " was not broken after 30 seconds, because you had to dodge what attacks you, and each time the block was whole again"
+			+ " | hint=kill what attacks you, or put blocks between it and you, then call break_block again")) throw new AssertionError("break_block with a bare hand under fire: " + reply);
+	}
+
+	private static void whileTheyWalk(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, BlockPos target) {
+		begin(ctx, server);
+		String reply = underFire(ctx, server, mcp, "goto", target(target), EVERY - DRAW);
+		if (!reply.equals("OK pos=" + text(target))) throw new AssertionError("goto under fire: " + reply);
+	}
+
+	/** They stand in a hole of one block. */
+	private static void behindTheShieldWhereThereIsNoRoom(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		server.runCommand("fill -1 " + FEET + " -1 1 " + FEET + " 1 stone");
+		server.runCommand("setblock 0 " + FEET + " 0 air");
+		server.runCommand("item replace entity @p weapon.offhand with shield");
+		place(ctx, server, STONE, "stone");
+		server.runCommand("item replace entity @p hotbar.0 with stone_pickaxe");
+		ctx.waitFor(mc -> mc.player.getOffhandItem().is(Items.SHIELD) && mc.player.getInventory().getItem(0).is(Items.STONE_PICKAXE) && !mc.level.isEmptyBlock(new BlockPos(1, FEET, 1)) && mc.level.isEmptyBlock(new BlockPos(0, FEET, 0)));
+		begin(ctx, server);
+		String reply = breakUnderFire(ctx, server, mcp);
+		if (!reply.startsWith("OK broke=stone ")) throw new AssertionError("break_block in a hole under fire: " + reply);
+		if (ctx.computeOnClient(mc -> mc.player.getOffhandItem().getDamageValue()) == 0) throw new AssertionError("the shield should have stopped an arrow");
+		server.runCommand("item replace entity @p weapon.offhand with air");
+		server.runCommand("fill -1 " + FEET + " -1 1 " + FEET + " 1 air");
+		ctx.waitFor(mc -> mc.player.getOffhandItem().isEmpty() && mc.level.isEmptyBlock(new BlockPos(1, FEET, 1)));
+	}
+
+	private static void fightsItWhenItComesDown(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("stone_sword"));
+		begin(ctx, server);
+		mcp.call(ctx, "get_status");
+		server.runCommand("tp @e[type=skeleton] 3.5 " + FEET + " -8.5");
+		for (int t = 0; !server.computeOnServer(s -> near(s).isEmpty()); t++) {
+			if (t > LONG) throw new AssertionError("the player should kill the skeleton when there is a way to it");
+			shoot(server, t);
+			ctx.waitTick();
+		}
+		ctx.waitFor(mc -> mc.player.input instanceof KeyboardInput, LONG);
+		String told = mcp.call(ctx, "get_status");
+		if (!told.contains("\n- attacked by=skeleton killed=skeleton with=stone_sword ")) throw new AssertionError("a look after it has come down: " + told);
+		removeMobs(ctx, server);
+	}
+
+	/** The skeleton, on its pillar or beside it. */
+	private static List<Skeleton> near(MinecraftServer server) {
+		return Stream.of(TOP, TOP.below(5)).flatMap(at -> archers(server, at).stream()).distinct().toList();
+	}
+
+	/** The first arrow comes when they have just begun. */
+	private static String breakUnderFire(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		for (int t = EVERY - DRAW; t < EVERY - 5; t++) {
+			shoot(server, t);
+			ctx.waitTick();
+		}
+		return underFire(ctx, server, mcp, "break_block", target(STONE), EVERY - 5);
+	}
+
+	/** @param from how much of the time from one arrow to the next has passed */
+	private static String underFire(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String tool, JsonObject args, int from) {
+		var call = mcp.send(tool, args);
+		int t = from;
+		for (; !call.isDone(); t++) {
+			if (t > LONG) throw new AssertionError(tool + " under fire should end");
+			shoot(server, t);
+			ctx.waitTick();
+		}
+		String reply = mcp.await(ctx, tool, call);
+		if (t < EVERY + 5) throw new AssertionError(tool + " should have taken longer than until the first arrow, but took " + (t - from) + " ticks: " + reply);
+		expectNotHurt(ctx, "during " + tool);
+		return reply;
+	}
+
+	private static void begin(ClientGameTestContext ctx, TestServerContext server) {
+		server.runOnServer(s -> near(s).forEach(LivingEntity::stopUsingItem));
+		server.runCommand("kill @e[type=arrow]");
+		standAt(ctx, server, 0.5, FEET, 0.5);
+		server.runCommand("effect give @a instant_health 1 5 true");
+		ctx.waitFor(mc -> mc.player.getHealth() == mc.player.getMaxHealth());
+	}
+
+	private static double fromTheStart(ClientGameTestContext ctx) {
+		return ctx.computeOnClient(mc -> mc.player.position().distanceTo(new Vec3(0.5, FEET, 0.5)));
+	}
+
+	private static void expectNotHurt(ClientGameTestContext ctx, String when) {
+		float health = ctx.computeOnClient(mc -> mc.player.getHealth());
+		if (health < 20) throw new AssertionError("no arrow should hit the player " + when + ", but their health is " + health);
+	}
+
+	/** Has the archer draw its bow, or shoot, when it is time for that. */
+	private static void shoot(TestServerContext server, int tick) {
+		server.runOnServer(s -> near(s).forEach(archer -> {
+			if (tick % EVERY == EVERY - DRAW) archer.startUsingItem(InteractionHand.MAIN_HAND);
+			if (tick % EVERY == 0 && archer.isUsingItem()) loose(archer, player(s));
+		}));
+	}
+}

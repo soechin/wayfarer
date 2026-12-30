@@ -41,7 +41,12 @@ public final class Evasion {
 	 */
 	public Step next(Choice later, Choice open, Choice guarded) {
 		if (++waited > LONG || later != null && later.outlook().loss() == 0) return null;
-		if (open.outlook().loss() > 0 && guarded != null && guarded.step().stands() && guarded.outlook().compareTo(open.outlook()) < 0) return guarded.step();
+		if (isShieldBetter(open, guarded)) return guarded.step();
 		return open.step().stands() ? null : open.step();
+	}
+
+	/** Whether to stand behind the shield rather than to step aside. The arguments are as above. */
+	static boolean isShieldBetter(Choice open, Choice guarded) {
+		return open.outlook().loss() > 0 && guarded != null && guarded.step().stands() && guarded.outlook().compareTo(open.outlook()) < 0;
 	}
 }

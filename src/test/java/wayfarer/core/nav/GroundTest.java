@@ -42,6 +42,14 @@ class GroundTest {
 	}
 
 	@Test
+	void isDangerWhereThereIsNoWayBackUp() {
+		TestGrid two = new TestGrid(-5, 5).set(0, 0, 0, Cell.SOLID).set(1, -2, 0, Cell.SOLID);
+		assertEquals(Side.FREE, new Ground(two).column(FEET, 1, 0).side());
+		assertEquals(Side.DANGER, Ground.andBack(two).column(FEET, 1, 0).side());
+		assertEquals(Side.FREE, Ground.andBack(new TestGrid(-5, 5).set(0, 0, 0, Cell.SOLID).set(1, -1, 0, Cell.SOLID)).column(FEET, 1, 0).side());
+	}
+
+	@Test
 	void isDangerWhereSomethingElseHurts() {
 		Pos east = new Pos(1, 1, 0);
 		assertColumn(Side.DANGER, null, Double.NEGATIVE_INFINITY, flat().hurting(east));

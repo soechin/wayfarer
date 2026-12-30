@@ -192,7 +192,7 @@ It only looks at what is within 6 blocks of the block, which covers everything a
   - The player is in adventure or spectator mode.
 - `NOT_BROKEN`
   - For 3 seconds something stayed in front of the block, the player had a [screen with items](README.md#while-a-screen-is-open) open and the tool was outside the hotbar, or the player was using an item.
-  - It was not broken after 30 seconds.
+  - It was not broken after 30 seconds. When the player had to [dodge](README.md#dodging) meanwhile, the reply says so: the block is whole again after each time.
   - It turned into another block.
   - The server put it back, or did not answer within 5 seconds. When it is the block underfoot, the server also puts the player back on it.
   - The player respawned or changed dimension.

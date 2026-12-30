@@ -17,6 +17,12 @@ class MotionTest {
 	}
 
 	@Test
+	void comesToRestAsFarAsItSlides() {
+		assertEquals(0, sliding(0.2, 0).restsFrom(3.9, -1.5), 1e-9);
+		assertEquals(0.5, sliding(0.15, -0.2).restsFrom(3.5, -1.5), 1e-9);
+	}
+
+	@Test
 	void restsInsideTheBlockUnlessItsBodySlidesOut() {
 		assertTrue(sliding(0.09, -0.09).restsInside(BLOCK), "0.68 and 0.32 into it");
 		assertFalse(sliding(0.11, 0).restsInside(BLOCK), "east");

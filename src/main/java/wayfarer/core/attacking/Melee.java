@@ -38,6 +38,11 @@ public record Melee(At at, double half, double reach, double mine, int recoverin
 	/** Derived: a mob is seen in reach, the click is sent in that tick, and the server handles it in the next one. */
 	public static final int UNTIL_HIT = 2;
 
+	/** The same for a player who does not hit it, whatever it does. */
+	public Melee notToHit() {
+		return new Melee(at, half, reach, 0, recovering, quiet, sent, false, 0, foe);
+	}
+
 	/** What it costs the player when it gets to them. A creeper only begins to swell then, and an archer still shoots. */
 	double damage() {
 		return foe.attack() == Attack.HITS ? foe.damage() : 0;

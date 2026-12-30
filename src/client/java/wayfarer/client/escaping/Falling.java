@@ -19,6 +19,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import wayfarer.client.control.Action;
 import wayfarer.client.control.Aside;
 import wayfarer.client.control.Hand;
 import wayfarer.client.control.SneakInput;
@@ -59,7 +60,7 @@ public final class Falling implements Aside {
 	private int clicked;
 
 	@Override
-	public Taken takes(LocalPlayer player) {
+	public Taken takes(LocalPlayer player, Action during) {
 		boolean poured = water != null && player.level().getFluidState(water).isSourceOfType(Fluids.WATER);
 		AABB end = poured || !falls(player) ? null : end(player);
 		boolean hurts = end != null && Fall.hurts(player.fallDistance + player.getY() - end.minY, player.getAttributeValue(Attributes.SAFE_FALL_DISTANCE));

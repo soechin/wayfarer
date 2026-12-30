@@ -4,6 +4,7 @@ import wayfarer.Wayfarer;
 import wayfarer.client.attacking.Blocking;
 import wayfarer.client.attacking.Attackers;
 import wayfarer.client.attacking.Defending;
+import wayfarer.client.attacking.Dodging;
 import wayfarer.client.attacking.HittingBack;
 import wayfarer.client.building.Building;
 import wayfarer.client.building.LeftHelpers;
@@ -149,7 +150,8 @@ public class WayfarerClient implements ClientModInitializer {
 		FindMobsTool.register(registry);
 		InspectAreaTool.register(registry);
 		LateScreens.register();
-		player = new PlayerControl(control, List.of(new Falling(), new HittingBack(), new Blocking()), List.of(new Escaping(reflexes), new LeavingBreath(reflexes), defending));
+		player = new PlayerControl(control, List.of(new Falling(), new HittingBack(), new Blocking()), List.of(new Escaping(reflexes), new LeavingBreath(reflexes), defending),
+			List.of(new Dodging(attackers)));
 		ClientTickEvents.START_CLIENT_TICK.register(player::tick);
 		MouseLook.register(player);
 		SentLook.register(player);

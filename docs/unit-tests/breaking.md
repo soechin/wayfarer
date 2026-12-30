@@ -50,6 +50,8 @@ What to do in each tick while breaking a block, from what the last tick brought.
 | `laterChangesDoNotDelayTheConfirmation` | Only the change that broke the block has to be answered, not later ones |
 | `hitsThatKeepMissingEndIt` | Hits that miss the block for too long end it |
 | `oneHitStartsTheWaitForMissesAgain` | One hit starts that wait from the beginning |
+| `remembersThatThePlayerHadToLeaveOff` | It remembers that the player had to stop hitting for a moment |
+| `toLeaveOffAfterTheLastHitChangesNothing` | After the last hit that does not matter any more |
 | `hittingForTooLongEndsIt` | It ends when the block is not broken within the time limit |
 | `aServerThatDoesNotAnswerEndsIt` | It ends when the server does not answer |
 | `aBlockTheServerBreaksLaterIsBroken` | A block that comes back and then goes away is broken |

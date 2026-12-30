@@ -49,6 +49,11 @@ public record Motion(double x, double y, double z, double vx, double vy, double 
 		return coast(speed());
 	}
 
+	/** How far from there the player comes to rest when they let go of the keys now, seen from above. */
+	public double restsFrom(double toX, double toZ) {
+		return Math.hypot(x + coast(vx) - toX, z + coast(vz) - toZ);
+	}
+
 	/** How far it is along x from the middle of the body to the middle of what is free in the block. */
 	double toMiddleX(Pos block, Gap gap) {
 		return block.x() + gap.middleX() - x;

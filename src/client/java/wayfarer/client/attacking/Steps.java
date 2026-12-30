@@ -89,7 +89,7 @@ final class Steps {
 	}
 
 	/** For a player who swims or climbs: there the rules for steps do not hold, and as if there was no ground around them, they stay where they are. */
-	private static final Ground NO_GROUND = new Ground((_, _, _) -> Cell.AVOID);
+	static final Ground NO_GROUND = new Ground((_, _, _) -> Cell.AVOID);
 
 	private final LocalPlayer player;
 	private final Shield shield;
@@ -156,13 +156,29 @@ final class Steps {
 	 */
 	Choice aside(List<Mob> archers, Ground ground, Pos place, Hurt hurt, boolean shield, int after) {
 		At here = new At(player.getX(), player.getZ());
-		boolean blocks = Shield.isReady(player);
-		List<Optional<Shot>> shots = shots(archers, one -> !one.isPickable() && !(blocks && one instanceof AbstractHurtingProjectile)).stream()
-			.map(shot -> shot.after(here, after)).toList();
+		List<Optional<Shot>> shots = shots(archers, this::isToDodge).stream().map(shot -> shot.after(here, after)).toList();
 		if (after > 0 && shots.stream().anyMatch(Optional::isEmpty)) return null;
 		Me now = new Me(shield ? this.shield.untilUp() : Footwork.UNGUARDED, 0, NO_WEAPON, Health.left(player), hurt);
 		return Footwork.best(ground, place, PlayerMotion.of(player), player.getYRot(), player.getFoodData().hasEnoughFood(),
 			new Around(List.of(), List.of(), shots.stream().flatMap(Optional::stream).toList(), null, false, now, Patience.ANY_TIME));
+	}
+
+	/**
+	 * What threatens a player who does something else than fight: what is shot at them, except for what {@link #aside} leaves out as well, and blows.
+	 *
+	 * @param mobs   those that are after them and that they do not hit
+	 * @param goal   where to be, or null
+	 * @param shield whether with their shield
+	 */
+	Around threats(List<Mob> mobs, Goal goal, Hurt hurt, boolean shield) {
+		Fighter me = new Fighter(null, 0, Set.of(), Set.of(), hurt, Patience.ANY_TIME);
+		List<Melee> near = mobs.stream().filter(mob -> !MobFacts.shoots(mob)).map(mob -> melee(mob, MobFacts.foe(player, mob), 0, me).notToHit()).toList();
+		return new Around(near, List.of(), shots(mobs, this::isToDodge), goal, false,
+			new Me(shield ? this.shield.untilUp() : Footwork.UNGUARDED, 0, NO_WEAPON, Health.left(player), hurt), Patience.ANY_TIME);
+	}
+
+	private boolean isToDodge(Projectile one) {
+		return !one.isPickable() && !(Shield.isReady(player) && one instanceof AbstractHurtingProjectile);
 	}
 
 	/** Takes that step. */

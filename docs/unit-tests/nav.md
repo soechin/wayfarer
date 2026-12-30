@@ -133,6 +133,7 @@ Where the body is, and where the player comes to rest when no key is pressed.
 | Test | What it checks |
 |---|---|
 | `slidesOnUntilTheSpeedIsGone` | How many blocks it slides, straight and diagonally |
+| `comesToRestAsFarAsItSlides` | How far from a place it comes to rest |
 | `restsInsideTheBlockUnlessItsBodySlidesOut` | A slow slide ends with the whole body in the block; a faster one to the east, west, south or north ends with a part of it outside |
 | `doesNotCountOnTheLastBitOfTheSlide` | The game drops speeds below 0.003, so a slide that only just ends inside the block does not count, unless the body is inside already |
 | `theBodyIsInsideTheBlockFromHalfItsWidthOffEachSide` | Less than 0.3 from any side of the block, a part of the body is outside |
@@ -167,6 +168,7 @@ What is around a player who walks freely, not from block to block.
 | `isAClimbWhenTheyHaveToJump` | A block higher is a climb |
 | `isAWallWhenItIsTooHighOrThereIsNoRoom` | Two blocks higher, or without room for the body, is a wall |
 | `isDangerWhenItHurtsOrIsTooDeep` | Lava and a deep drop are danger |
+| `isDangerWhereThereIsNoWayBackUp` | For whoever has to get back, a drop that a jump does not get them up again is danger |
 | `isDangerWhereSomethingElseHurts` | Where something hurts that is no block is danger, except for a player who is in it already |
 | `isAvoidedWhenItDoesNotHurt` | Water and the like are kept away from, although they do not hurt |
 | `findsThePlaceBelowOneInTheAir` | For a player in the air, the place below counts |

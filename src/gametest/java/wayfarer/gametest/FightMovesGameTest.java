@@ -159,8 +159,8 @@ public class FightMovesGameTest implements FabricClientGameTest {
 		server.runCommand("summon husk 0.5 " + FEET + " 10.65 {NoAI:1b,IsBaby:0b}");
 		anger(ctx, server, beyond);
 		checkFight(ctx, mcp, "- attacked by=husk stopped=out_of_reach with=stone_sword health=20");
-		// Less than the 10 seconds for which it is left alone.
-		for (int i = 0; i < 100; i++) {
+		// Longer than until the player looks for a way to it again.
+		for (int i = 0; i < 300; i++) {
 			ctx.waitTick();
 			GotoDriver.checkKeyboard(ctx, "after waiting for a husk that does not come");
 		}

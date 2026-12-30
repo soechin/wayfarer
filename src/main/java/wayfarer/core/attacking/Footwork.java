@@ -155,6 +155,12 @@ public final class Footwork {
 		return new Choice(best.step(), best.hits().first(), soonest <= Weapon.RECOVERY, best.outlook());
 	}
 
+	/** What comes of it when the player goes on with that step, without a shield and without a hit. */
+	public static Outlook outlook(Ground ground, Pos place, Motion m, Step step, Around around) {
+		Stride.Result way = Stride.of(ground, place, m, step.keys(), step.yaw(), step.sprints(), TICKS);
+		return forecast(ground, place, m, way, around).outlook(way.danger(), Hits.none(around.mobs()), _ -> 0);
+	}
+
 	private static Forecast forecast(Ground ground, Pos place, Motion m, Stride.Result way, Around around) {
 		Path free = new Path(new At(m.x(), m.z()), way.path());
 		Path path = free.heldFrom(around.mobs().stream().mapToInt(mob -> mob.meets(free)).min().orElse(Hits.NEVER));

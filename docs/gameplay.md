@@ -131,6 +131,7 @@ The stages of a world that begins from nothing, and the first thing in each that
 | Shoot with a crossbow, throw a trident | ⬜ | | |
 | Throw splash potions, snowballs and eggs | ⬜ | | |
 | Get away from a fight that is lost | ✅ | [attack](tools/attack.md#when-the-fight-would-kill-the-player) | |
+| Dodge arrows, or stop them with a shield | ✅ | [By themselves](tools/README.md#dodging) | |
 | Hit fireballs back | ✅ | [By themselves](tools/README.md#fireballs) | |
 | Land in water after a deep fall | ✅ | [By themselves](tools/README.md#falls) | |
 | Get out of lava, and put out the fire | ✅ | [By themselves](tools/README.md#out-of-lava) | |

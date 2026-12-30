@@ -170,6 +170,7 @@
 | `tellsWhenThePlayerRunsIntoIt` | 玩家什麼時候會撞上牠，因為穿不過去 |
 | `whatIsKilledDoesNotStrikeAgain` | 被打死的不會再打人 |
 | `whatIsCalmNeitherStrikesNorHasToBeKeptAway` | 沒有生氣的不會打人，也不用跟牠保持距離 |
+| `whatIsNotToHitStillStrikes` | 玩家不去打的生物照樣會打人 |
 | `onlyWhatStrikesOnceInARoundDoesSoTooEarly` | 只有每 20 刻打一次的種類才可能提早打 |
 | `sometimesStrikesAgainBeforeItsTime` | 從第 6 刻起每刻都可能提早打，加起來的機會和實測的一樣 |
 | `aHitPushesItAwayUnlessItDoesNotFeelIt` | 打中就能不讓牠靠近，推不動的除外 |
@@ -364,6 +365,33 @@
 | `takesTheShieldWhereThereIsNoRoom` | 閃了也沒用時舉盾，前提是有盾，而且來得及舉起來 |
 | `shootsWhateverComesAfterTheyHaveWaitedForLong` | 5 秒都沒射箭就算一直沒機會，下一支箭不管有什麼飛過來都射 |
 
+## DodgeTest
+
+玩家在做別的事時，怎麼應付沒有在打的生物。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `goesOnWhenNothingComes` | 沒有東西射來時繼續做事，被別的東西推開時也一樣 |
+| `stepsAsideFromAnArrowAndGoesBack` | 閃開箭，之後走回去 |
+| `goesOnFromWhereTheyAreWhenTheyDoNotGetBack` | 一秒內回不去時，從現在的位置繼續 |
+| `theTimeToGetBackBeginsAfterTheLastArrow` | 又有箭射來時，那一秒重新算 |
+| `takesTheShieldWhereToStepAsideDoesNotHelp` | 閃了沒用時才舉盾，而且留在原地 |
+| `goesOnWhenNothingHelps` | 閃和擋都沒有比較好時，照常繼續 |
+| `whoOnlyStopsIsNotAway` | 只是停一下的，不用走回去 |
+
+## UnbeatenTest
+
+上一場沒打死的生物，什麼時候再打。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatNoFightHasLeftAliveIsFought` | 不是上一場留下來的，會打 |
+| `whatIsOutOfReachIsLeftAloneUntilThereIsAWayToIt` | 搆不到的先不打，直到有路過去 |
+| `theAiHasTimeToGetAwayBeforeTheNextFight` | 10 秒內就算有路也不開打 |
+| `whatComesIntoReachIsFoughtAtOnce` | 一搆得到就馬上打 |
+| `looksForAWayOnlyNowAndThen` | 一秒才找一次路 |
+| `whatHitsDoNothingToIsLeftAloneUntilSomethingHurtsIt` | 怎麼打都不會受傷的先不打，直到有東西傷了牠 |
+
 ## PatienceTest
 
 等更好的時機要等多久。
@@ -408,6 +436,7 @@
 | `looksAtTheArrowBehindTheShield` | 舉盾時會轉向箭來的方向 |
 | `goesToAMobToHitItSooner` | 不會損血又能早點打中時，靠上去 |
 | `goesOutOfTheWayOfAnArrow` | 往旁邊閃開箭 |
+| `foreseesWhatComesOfGoingOn` | 站在箭前面會損血，閃開就不會 |
 | `anArcherMattersWhenItIsAboutToShoot` | 必須開始應付時才算進箭；有盾牌時要早一點 |
 | `getsAwayFromACreeperThatSwells` | 離開正在膨脹的苦力怕，夠遠就停；有盾牌也一樣 |
 | `ratherTakesABlowThanFallsIntoADrop` | 寧可挨打也不掉下去 |

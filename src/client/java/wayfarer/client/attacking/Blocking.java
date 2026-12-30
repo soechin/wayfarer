@@ -6,6 +6,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import wayfarer.client.control.Action;
 import wayfarer.client.control.Aside;
 import wayfarer.client.world.PlayerMotion;
 import wayfarer.core.attacking.Fireball;
@@ -32,7 +33,7 @@ public final class Blocking implements Aside {
 	private AbstractHurtingProjectile blocked;
 
 	@Override
-	public Taken takes(LocalPlayer player) {
+	public Taken takes(LocalPlayer player, Action during) {
 		// One who jumps over a gap has to get to the other side, and one in lava out of it.
 		boolean goesOn = player.isSpectator() || PlayerMotion.inTheAir(player) || player.isInLava();
 		blocked = goesOn || !Shield.isReady(player) ? null : next(player);

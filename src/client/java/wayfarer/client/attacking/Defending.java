@@ -64,7 +64,7 @@ public final class Defending implements Reflex {
 		if (bug != null) Wayfarer.LOGGER.error("The player stopped defending themselves", bug);
 		news.over(bug == null ? reply.text() : Kv.of("attacked").put("by", defense.by()).put("stopped", "error").toString());
 		if (bug == null) attackers.fought(defense);
-		else attackers.foughtInVain(defense);
+		else attackers.foughtInVain();
 		defense = null;
 	}
 

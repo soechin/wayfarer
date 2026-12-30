@@ -27,10 +27,10 @@ final class Defense implements Action {
 	private final String by;
 	private final Phrase title;
 	private final Combat combat;
-	/** Whether the player had to stop although a mob was still there. */
-	private boolean gaveUp;
-	/** Those that were after the player until the end, but never came into reach. */
-	private List<Mob> absent = List.of();
+	/** Those that were still after the player at the end, but out of reach. */
+	private List<Mob> outOfReach = List.of();
+	/** The one that hits did nothing to, or none. */
+	private List<Mob> inVain = List.of();
 	private boolean over;
 	/** Why it is over although nothing was killed or something is left, or null. */
 	private String stopped;
@@ -51,14 +51,14 @@ final class Defense implements Action {
 		return by;
 	}
 
-	/** Those that the player has fought in vain, or that shoot and that they have not got to. */
-	List<Mob> undefeated() {
-		return gaveUp ? combat.alive() : combat.archers();
+	/** Those that the player has not got to, such as an archer on a pillar, or that have not come, such as a drowned that stays in the water. */
+	List<Mob> outOfReach() {
+		return outOfReach;
 	}
 
-	/** Those for which the player has waited in vain, such as a drowned that stays in the water. */
-	List<Mob> absent() {
-		return absent;
+	/** The one that hits did nothing to, or none. */
+	List<Mob> inVain() {
+		return inVain;
 	}
 
 	/** The kinds of those that the player has killed, one for each. */
@@ -113,8 +113,9 @@ final class Defense implements Action {
 		State state = found.more() ? combat.tick(found) : State.NONE_CAME;
 		if (state == State.FIGHTING) return;
 		over = true;
-		gaveUp = state != State.NONE_CAME;
-		if (!gaveUp && found.more()) absent = combat.alive();
+		boolean gaveUp = state != State.NONE_CAME;
+		if (state == State.NO_EFFECT || state == State.BLOCKED) inVain = List.of(combat.clicked());
+		else outOfReach = found.more() ? combat.alive() : combat.archers();
 		boolean stillThere = found.more() || !combat.archers().isEmpty();
 		stopped = gaveUp ? state.name().toLowerCase(Locale.ROOT) : combat.gotAway() ? "got_away" : combat.blewUp() ? "blew_up"
 			: stillThere ? "out_of_reach" : combat.isGone() ? "gone" : null;

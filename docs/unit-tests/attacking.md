@@ -170,6 +170,7 @@ When a mob strikes while the player goes one way.
 | `tellsWhenThePlayerRunsIntoIt` | When the player runs into it, because they do not get through |
 | `whatIsKilledDoesNotStrikeAgain` | One that is killed does not strike again |
 | `whatIsCalmNeitherStrikesNorHasToBeKeptAway` | A calm one does not strike, and need not be kept away |
+| `whatIsNotToHitStillStrikes` | One that the player does not hit strikes all the same |
 | `onlyWhatStrikesOnceInARoundDoesSoTooEarly` | Only a kind that strikes every 20 ticks may do so too early |
 | `sometimesStrikesAgainBeforeItsTime` | It may do so sooner, in each tick from the 6th on, and in all as often as was measured |
 | `aHitPushesItAwayUnlessItDoesNotFeelIt` | A hit keeps it from the player, but not one that feels no push |
@@ -364,6 +365,33 @@ What the player does when they are shot at while they shoot with the bow.
 | `takesTheShieldWhereThereIsNoRoom` | They take the shield where to step aside does not help, if they have one, and it is up in time |
 | `shootsWhateverComesAfterTheyHaveWaitedForLong` | After 5 seconds without a shot they are held up, and shoot the next arrow whatever comes |
 
+## DodgeTest
+
+What the player does against mobs that they do not fight, while they do something else.
+
+| Test | What it checks |
+|---|---|
+| `goesOnWhenNothingComes` | They go on when nothing comes, also when something else has moved them |
+| `stepsAsideFromAnArrowAndGoesBack` | They step aside from an arrow and go back after it |
+| `goesOnFromWhereTheyAreWhenTheyDoNotGetBack` | Who does not get back within a second goes on from where they are |
+| `theTimeToGetBackBeginsAfterTheLastArrow` | Another arrow gives them that second again |
+| `takesTheShieldWhereToStepAsideDoesNotHelp` | They take the shield only where to step aside does not help, and stay where they are |
+| `goesOnWhenNothingHelps` | They go on when neither is any better |
+| `whoOnlyStopsIsNotAway` | Who only stops for a moment has nothing to go back to |
+
+## UnbeatenTest
+
+When the player fights those again that a fight has left alive.
+
+| Test | What it checks |
+|---|---|
+| `whatNoFightHasLeftAliveIsFought` | A mob that no fight has left alive is fought |
+| `whatIsOutOfReachIsLeftAloneUntilThereIsAWayToIt` | One out of reach is left alone until there is a way to it |
+| `theAiHasTimeToGetAwayBeforeTheNextFight` | For 10 seconds not even a way to it begins a fight |
+| `whatComesIntoReachIsFoughtAtOnce` | One that comes into reach is fought at once |
+| `looksForAWayOnlyNowAndThen` | A way to it is looked for once a second |
+| `whatHitsDoNothingToIsLeftAloneUntilSomethingHurtsIt` | One that hits do nothing to is left alone until something hurts it |
+
 ## PatienceTest
 
 How long the player waits for a better moment.
@@ -408,6 +436,7 @@ Which way the player steps in a fight.
 | `looksAtTheArrowBehindTheShield` | Behind a shield they turn to an arrow |
 | `goesToAMobToHitItSooner` | They go to a mob when that costs nothing and the hit lands sooner |
 | `goesOutOfTheWayOfAnArrow` | They step aside from an arrow |
+| `foreseesWhatComesOfGoingOn` | To stand before an arrow costs health, and to step aside does not |
 | `anArcherMattersWhenItIsAboutToShoot` | An arrow counts only when they have to begin with something against it, which is earlier with a shield |
 | `getsAwayFromACreeperThatSwells` | They get away from a creeper that swells until it is far enough, also with a shield |
 | `ratherTakesABlowThanFallsIntoADrop` | They rather take a blow than fall down |

@@ -56,10 +56,21 @@ public final class Ground {
 	private static final Column DANGER = new Column(Side.DANGER, null, Double.NEGATIVE_INFINITY, Gap.WHOLE);
 
 	private final Grid grid;
+	private final boolean andBack;
 	private final Map<Way, Column> known = new HashMap<>();
 
 	public Ground(Grid grid) {
+		this(grid, false);
+	}
+
+	private Ground(Grid grid, boolean andBack) {
 		this.grid = grid;
+		this.andBack = andBack;
+	}
+
+	/** The same for whoever has to get back to where they are: a step down that a jump does not get them up again is danger. */
+	public static Ground andBack(Grid grid) {
+		return new Ground(grid, true);
 	}
 
 	/** The place below feet that are in the air, or null when it is too far down. */
@@ -85,7 +96,7 @@ public final class Ground {
 				double step = Moves.step(from, to, grid.mostDrop());
 				if (!Double.isNaN(step) && grid.open(Moves.room(from, to))) {
 					// Whoever is hurt already gets out of there, too.
-					if (grid.hurts(pos) && !grid.hurts(feet)) return DANGER;
+					if (grid.hurts(pos) && !grid.hurts(feet) || andBack && !Moves.canClimb(to, from)) return DANGER;
 					Gap gap = Gap.of(grid, to.room(Math.max(from.floor(), to.floor())));
 					return new Column(step > Body.STEP_HEIGHT ? Side.CLIMB : Side.FREE, pos, to.floor(), gap);
 				}

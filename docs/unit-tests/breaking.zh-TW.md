@@ -50,6 +50,8 @@
 | `laterChangesDoNotDelayTheConfirmation` | 只等破壞方塊的那一次變更，不等後來的 |
 | `hitsThatKeepMissingEndIt` | 一直打不到方塊，太久就結束 |
 | `oneHitStartsTheWaitForMissesAgain` | 打到一次就重新計時 |
+| `remembersThatThePlayerHadToLeaveOff` | 記得玩家曾經被迫停手 |
+| `toLeaveOffAfterTheLastHitChangesNothing` | 最後一下之後才停手就沒關係 |
 | `hittingForTooLongEndsIt` | 時間上限內沒破壞就結束 |
 | `aServerThatDoesNotAnswerEndsIt` | 伺服器沒有回應就結束 |
 | `aBlockTheServerBreaksLaterIsBroken` | 方塊回來後又不見，算破壞 |

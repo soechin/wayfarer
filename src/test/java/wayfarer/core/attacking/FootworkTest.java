@@ -280,6 +280,13 @@ class FootworkTest {
 		assertNotEquals(0, leads(best(around(List.of(), List.of(), List.of(Shot.flying(0.5, 10.5, 0, -1.6, 9, 4))))).x(), 0.1);
 	}
 
+	@Test
+	void foreseesWhatComesOfGoingOn() {
+		Around arrow = around(List.of(), List.of(), List.of(Shot.flying(0.5, 10.5, 0, -1.6, 9, 4)));
+		assertTrue(Footwork.outlook(FLAT, FEET, standing(), Step.NONE, arrow).loss() > 0);
+		assertEquals(0, Footwork.outlook(FLAT, FEET, standing(), best(arrow), arrow).loss(), 0.01);
+	}
+
 	/** To begin with it earlier only takes the player out of their way, but a shield needs its time. */
 	@Test
 	void anArcherMattersWhenItIsAboutToShoot() {
