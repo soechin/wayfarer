@@ -11,7 +11,7 @@ import java.util.function.ToDoubleFunction;
  * @param toward the direction in which it comes from there, as {@link #toward} says
  * @param wide   how many degrees beside that direction it can strike the player at most
  * @param damage the health that it costs by itself when nothing stops it
- * @param fall   what it costs besides to be thrown by it, see {@link Falls}
+ * @param fall   what it costs besides on average to be thrown by it, see {@link Falls}
  * @param likely how likely it lands when nothing stops it, up to 1
  * @param stops  whether a shield stops it
  */
@@ -65,7 +65,8 @@ record Blow(int tick, double toward, double wide, double damage, double fall, do
 
 	/**
 	 * What all of them do. Vanilla: within 10 ticks after a hit, another one costs only what it does more than that one, and does not throw the player
-	 * ({@code LivingEntity.hurtServer}). What a shield stops altogether does not count for that.
+	 * ({@code LivingEntity.hurtServer}). What a shield stops altogether does not count for that. A fall costs all that they have or nothing: one that costs a third
+	 * of it on average is the end of them one time in three.
 	 *
 	 * @param blows   in the order in which they land
 	 * @param stopped which part of each the shield stops
@@ -82,9 +83,10 @@ record Blow(int tick, double toward, double wide, double damage, double fall, do
 		for (Blow blow : blows) {
 			double likely = blow.likely() * (1 - stopped.applyAsDouble(blow));
 			boolean covered = blow.tick() <= until;
-			double cost = covered ? Math.max(0, blow.damage() - last) : blow.damage() + blow.fall();
-			loss += likely * cost;
-			take(left, (int) Math.min(PARTS, Math.ceil(cost / health * PARTS - EPSILON)), likely);
+			double cost = covered ? Math.max(0, blow.damage() - last) : blow.damage();
+			double fall = covered ? 0 : blow.fall();
+			loss += likely * (cost + fall);
+			take(left, (int) Math.min(PARTS, Math.ceil(cost / health * PARTS - EPSILON)), likely, Math.min(1, fall / health));
 			if (likely < EVEN) continue;
 			last = covered ? Math.max(last, blow.damage()) : blow.damage();
 			if (!covered) until = blow.tick() + Weapon.RECOVERY - 1;
@@ -92,12 +94,17 @@ record Blow(int tick, double toward, double wide, double damage, double fall, do
 		return new Toll(loss, left[0]);
 	}
 
-	/** Takes so many parts with that likelihood. */
-	private static void take(double[] left, int parts, double likely) {
-		for (int i = 1; parts > 0 && i < left.length; i++) {
+	/**
+	 * Takes so many parts with that likelihood.
+	 *
+	 * @param falls how likely it takes all of them when it lands
+	 */
+	private static void take(double[] left, int parts, double likely, double falls) {
+		for (int i = 1; i < left.length; i++) {
 			double lands = left[i] * likely;
 			left[i] -= lands;
-			left[Math.max(0, i - parts)] += lands;
+			left[Math.max(0, i - parts)] += lands * (1 - falls);
+			left[0] += lands * falls;
 		}
 	}
 }

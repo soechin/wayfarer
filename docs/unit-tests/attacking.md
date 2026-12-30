@@ -254,6 +254,7 @@ What one blow costs, and several in a row.
 | `whatHardlyEverLandsCostsLittleAndDoesNotCover` | What hardly ever lands costs as little, and the next blow counts |
 | `onlyWhatHitsThemAnewThrowsThem` | A blow within 10 ticks after another one does not throw the player |
 | `theyDieAsLikelyAsWhatIsLeftIsLost` | The player dies as likely as all that is left is lost |
+| `aFallCostsAllOrNothing` | A blow that throws the player over an edge one time in three is the end of them one time in three, not a third of their health |
 
 ## FacingTest
 

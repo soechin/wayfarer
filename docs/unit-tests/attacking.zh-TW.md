@@ -254,6 +254,7 @@
 | `whatHardlyEverLandsCostsLittleAndDoesNotCover` | 很少打中的只算一點點，之後那一下照算 |
 | `onlyWhatHitsThemAnewThrowsThem` | 10 刻內接著挨的那一下不會把人打飛 |
 | `theyDieAsLikelyAsWhatIsLeftIsLost` | 失去剩下全部血量的機會有多大，就是死掉的機會 |
+| `aFallCostsAllOrNothing` | 被打飛有三成機會掉下去，就是三成機會會死，而不是少三成的血 |
 
 ## FacingTest
 

@@ -81,6 +81,16 @@ class BlowTest {
 		assertEquals(1, dies(9, maybe(1, 3, 1), maybe(20, 3, 1), maybe(40, 3, 1)), 1e-9);
 	}
 
+	/** It throws them over an edge in three of ten directions. */
+	@Test
+	void aFallCostsAllOrNothing() {
+		Blow hurls = new Blow(1, 0, 0, 3, 0.3 * 20, 1, true);
+		assertEquals(3 + 0.3 * 20, loss(Hurt.NOT, hurls), 1e-9);
+		assertEquals(0.3, dies(20, hurls), 1e-9);
+		assertEquals(0.5 * 0.3, dies(20, new Blow(1, 0, 0, 3, 0.3 * 20, 0.5, true)), 1e-9);
+		assertEquals(0, dies(20, blow(1, 0, 3), new Blow(5, 0, 0, 3, 0.3 * 20, 1, true)), "it does not throw them so soon after another hit");
+	}
+
 	private static double dies(double health, Blow... blows) {
 		return Blow.toll(List.of(blows), _ -> 0, Hurt.NOT, health).dies();
 	}
