@@ -73,7 +73,7 @@
 | 照配方手冊合成 | ✅ | [craft](tools/craft.zh-TW.md) | |
 | 合成配方手冊裡沒有的東西 | ⬜ | | 火藥球、加了火藥球的煙火、複製旗幟和書、皮革盔甲染色 |
 | 用各種熔爐燒東西、煮食物 | ✅ | [smelt](tools/smelt.zh-TW.md) | |
-| 用營火煮食物 | ⬜ | | |
+| 用營火煮食物 | ✅ | [use](tools/use.zh-TW.md#用營火煮食物) | |
 | 切石頭 | ✅ | [cut_stone](tools/cut_stone.zh-TW.md) | |
 | 做獄髓裝備、在盔甲上加紋飾 | ✅ | [smith](tools/smith.zh-TW.md) | |
 | 附魔、修理、合併、取名字、去掉附魔 | ✅ | [enchant](tools/enchant.zh-TW.md)、[anvil](tools/anvil.zh-TW.md)、[grindstone](tools/grindstone.zh-TW.md) | |

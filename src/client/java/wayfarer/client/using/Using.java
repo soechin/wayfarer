@@ -66,13 +66,14 @@ public final class Using {
 		Item item = Carried.item(name);
 		if (item == null) return Started.answered(Carried.noItem(name));
 		BlockPos pos = target.isPlace() ? new BlockPos(target.x(), target.y(), target.z()) : null;
-		// What it takes depends on what is in it, not only on the item.
-		boolean onComposter = pos != null && Composting.isAt(player.level().getBlockState(pos));
-		ToolResult refused = refusal(player, item, onComposter);
+		BlockState there = pos == null ? null : player.level().getBlockState(pos);
+		// What a composter or a campfire takes depends on what it is, not only on the item.
+		boolean fits = there != null && Composting.isAt(there) || Cooking.isFor(player, item, there);
+		ToolResult refused = refusal(player, item, fits);
 		if (refused != null) return Started.answered(uses.after(refused));
 		List<EntityType<?>> kinds = OnAnimal.of(item).stream().flatMap(use -> use.kinds().stream()).toList();
 		String id = Carried.id(item);
-		ToolResult wrong = target.refusal(id, onComposter || UseRules.isOnPlaces(id) || Transforming.can(item),
+		ToolResult wrong = target.refusal(id, fits || UseRules.isOnPlaces(id) || Transforming.can(item),
 			kinds.stream().map(MobSight::id).sorted().toList(), tool(player, item));
 		if (wrong == null) wrong = UseRules.count(count, onPlace);
 		if (wrong != null) return Started.answered(wrong);
@@ -88,22 +89,23 @@ public final class Using {
 			Started outOfReach = impossible != null ? Started.answered(uses.after(impossible)) : action.refusal();
 			return outOfReach != null ? outOfReach : control.start(player, then.after(player, action), cancelled);
 		}
-		Use use = use(item, player.level().getBlockState(pos));
+		Use use = use(player, item, there);
 		Started outOfReach = Started.refused(() -> Hindrance.of(player, pos, true, use.aim(player, pos).refused()));
 		return outOfReach != null ? outOfReach : control.start(player, then.after(player, new UsingOnPlace(player, pos, item, use, count == null ? 1 : count)), cancelled);
 	}
 
 	/** Uses an item that the player carries on a place; or why that is not possible. */
 	public static Ready onPlace(LocalPlayer player, Item item, BlockPos pos) {
-		Use use = use(item, player.level().getBlockState(pos));
+		Use use = use(player, item, player.level().getBlockState(pos));
 		ToolResult impossible = use.aim(player, pos).refused();
 		return impossible != null ? Ready.answered(impossible) : Ready.to(new UsingOnPlace(player, pos, item, use, 1));
 	}
 
 	/** What the player does with an item that is for a place, where {@code there} is now. */
-	private static Use use(Item item, BlockState there) {
+	private static Use use(LocalPlayer player, Item item, BlockState there) {
 		if (Composting.isAt(there)) return new Composting(item);
 		if (Lighting.isFor(item, there)) return new Lighting();
+		if (Cooking.isFor(player, item, there)) return new Cooking(item);
 		if (item == Items.SHEARS || Reacting.reacts(item, there)) return new Reacting(item);
 		return item instanceof BucketItem bucket ? new Bucket(bucket) : item == Items.GLASS_BOTTLE ? new Bottle() : item == Items.BONE_MEAL ? new BoneMeal()
 			: item == Items.ENDER_EYE ? new EnderEye() : Transforming.can(item) ? new Transforming(item) : new FlintAndSteel();

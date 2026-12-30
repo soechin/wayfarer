@@ -30,6 +30,7 @@ Give either all of `x`, `y` and `z`, or `entity`, or none of them [to throw an `
 | a shovel | `grass_block`, `dirt`, `coarse_dirt`, `rooted_dirt`, `podzol` or `mycelium`; a campfire that burns | Makes a `dirt_path` of it; puts it out |
 | `shears` | a `pumpkin` | Carves it into a `carved_pumpkin`, which has the face on the side toward the player, and gives 4 `pumpkin_seeds` |
 | a plant, such as `wheat_seeds` | a `composter` | [Fills it](#making-bone-meal) |
+| raw food, such as `beef` | a `campfire` or `soul_campfire` that burns | [Cooks it](#cooking-on-a-campfire) |
 | any item | a `composter` that is full | Takes the `bone_meal` out; the item itself is not used |
 | `honeycomb` | copper without wax | Waxes it, so that it does not rust any further |
 
@@ -68,11 +69,12 @@ OK used=ender_eye dir=n toward=-173,64,-984 eye=-3,71,-11 left=11
 | `used` | The item that was used |
 | `n` | Only with `count` and for [taming](#taming): how often it was used; left out when that is once |
 | `on` | The kind of animal. `pos` is where it stood when the server confirmed it |
-| `now` | Only for a place: what was at `pos` when the server confirmed it: `air`, `water`, `obsidian`, `fire`, `nether_portal`. Except for buckets and fire with its properties: `wheat[age=5]`. Between other sources, water that was taken is back soon after |
+| `now` | Only for a place: what was at `pos` when the server confirmed it: `air`, `water`, `obsidian`, `fire`, `nether_portal`. Except for buckets, bottles, fire and food on a campfire with its properties: `wheat[age=5]`. Between other sources, water that was taken is back soon after |
 | `carry` | What a bucket or a bottle has become; left out when the player does not carry it, as in creative mode, where a full bucket stays full |
 | `changed` | Only for `bone_meal` and a composter, and only as `changed=false`: the block is as it was, though the [bone meal](#growing-with-bone-meal) or the [plant](#making-bone-meal) is used up |
 | `opened` | Only for `ender_eye`, and only as `opened=end_portal`: the portal is open |
 | `dir`, `toward`, `near`, `stronghold`, `eye` | Only for an `ender_eye` that was thrown: [the way to the stronghold, and where the eye is](#finding-a-stronghold) |
+| `cooking`, `done_in` | Only for [food on a campfire](#cooking-on-a-campfire): how many pieces lie on it now, and after how long all of them are done |
 | `left` | For `bone_meal`, `ender_eye`, `glass_bottle`, `honeycomb`, food and what goes into a composter: how many the player still carries |
 | `baby` | Only for food, and only as `baby=true`: a young animal ate it. It grows faster, and has no young |
 | `tamed` | Only for [taming](#taming): whether the animal is tame. With `tamed=false`, the item is used up |
@@ -149,7 +151,7 @@ OK used=honeycomb pos=12,64,-5 now=waxed_exposed_copper left=4
 - The ground changes only with nothing but air above it, so grass and snow have to go first. Only `rooted_dirt` becomes `dirt` in any case, and the player gets `hanging_roots`.
 - A hoe and a shovel do nothing to the bottom of the ground. Only a hoe on `rooted_dirt` works from any side.
 - To plant, place the seeds on top of the `farmland` with [place_block](place_block.md#planting). Farmland dries out and turns back into dirt after a while without a plant, unless there is water at most 4 blocks away to each side, at its height or one above. Whoever jumps or falls on it can turn it into dirt, too.
-- The player sneaks, and stands up only for a pumpkin, a campfire and a composter, which do nothing for a player who sneaks.
+- The player sneaks, and stands up only for a pumpkin, a composter, and a campfire that is put out or cooked on, which do nothing for a player who sneaks.
 - Doors, chests and other things of copper change, too. They are not opened.
 - A tool wears out by one use each time.
 
@@ -166,6 +168,20 @@ got
 - Each plant fills the composter by one level, but only by chance: seeds, saplings and leaves in 30% of the cases, wheat in 65%, and a pumpkin pie always. The first one in an empty composter always counts. The plant is used up either way, so give a [`count`](#using-it-several-times) to fill it in one call.
 - With `level=7` it is full. A second later it is `level=8`, and a click with any item takes out one bone meal. A call in that second waits for it.
 - In creative mode nothing is used up, so there `changed=false` can also mean that the server did not allow it.
+
+## Cooking on a campfire
+
+```
+OK used=beef n=3 pos=12,64,-3 now=campfire cooking=3 done_in=30s left=5
+```
+
+- It takes what vanilla has recipes for: raw meat and fish, potatoes and kelp. The server tells the client which those are, so a data pack that adds more counts as well.
+- One click puts one piece on it, and there is room for 4. With a `count`, the call goes on until it is full or none is left. `cooking` counts what lay there before, too.
+- Each piece takes 30 seconds for itself, whatever else lies there. So after `done_in` all of them are done. That is the time of vanilla: the server does not tell it, and a data pack can change it.
+- The call does not wait for it, and no event tells when it is done. What is done drops in the place of the campfire and often flies a block or two away, where [get_surroundings](get_surroundings.md) lists it under `drops`.
+- To pick up what lies in the campfire, go to the place beside it with [goto](goto.md). It never walks into the campfire itself, because that would burn the player.
+- Without fire nothing cooks, so on a campfire that does not burn it is refused. [Light it](#campfires-and-candles) first.
+- Unlike in a furnace, it takes no fuel. When the campfire is broken, what lies on it drops.
 
 ## Finding a stronghold
 
@@ -318,7 +334,7 @@ Until the click, everything is checked again in each tick. When it is no longer 
 
 ### Confirmation
 
-The client changes the place by itself first, and the server may undo it. So the reply comes only when the server has answered. Bone meal and plants for a composter count as used when the block has changed or the server has used one up, and a bottle only when that is so.
+The client changes the place by itself first, and the server may undo it. So the reply comes only when the server has answered. Bone meal and plants for a composter count as used when the block has changed or the server has used one up, and a bottle or food on a campfire only when that is so.
 
 On an animal it is confirmed when the server has shown that the sheep has no wool, that the animal is tame, or that a bucket or some food was used up.
 
@@ -412,6 +428,7 @@ They are lit with their own position, and may stand beside something that burns,
   - One of the rules above for pouring, for fire, or for bone meal and ender eyes.
   - The tool or the honeycomb does nothing to the block now. The hint says what it is for, or the reason names what lies on the ground.
   - The composter does not take the item.
+  - The place to cook on is no campfire, does not burn, or is full.
   - An ender eye is to be thrown in the nether or in the end.
   - The item does nothing to any animal of the kind now; the reason counts them.
   - The player is in spectator mode, or, for a place, riding or in adventure mode.
@@ -479,6 +496,8 @@ On the same platform.
 - Flint and steel lights a campfire, a soul campfire, three candles in one place and a cake with a candle. They burn on the server.
 - `NOT_ALLOWED`: a candle that burns already, a campfire full of water, tnt, and the campfire that the player stands on.
 - `NOT_USED`: a campfire in which a villager stands. It does not burn afterwards.
+- Three pieces of beef and, with `count=3`, the one potato for which there is still room. They cook until they are done, and `get_surroundings` lists them at the campfire.
+- `NOT_ALLOWED`: another potato on the full campfire, and beef on a campfire that does not burn and on stone. Nothing is used up.
 
 ### UseOnBlockGameTest
 

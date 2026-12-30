@@ -73,7 +73,7 @@ The stages of a world that begins from nothing, and the first thing in each that
 | Craft from the recipe book | ✅ | [craft](tools/craft.md) | |
 | Craft what the recipe book does not have | ⬜ | | Firework stars, rockets with a star, copies of banners and books, dyed leather armor |
 | Smelt and cook in all kinds of furnaces | ✅ | [smelt](tools/smelt.md) | |
-| Cook on a campfire | ⬜ | | |
+| Cook on a campfire | ✅ | [use](tools/use.md#cooking-on-a-campfire) | |
 | Cut stone | ✅ | [cut_stone](tools/cut_stone.md) | |
 | Make netherite gear, put trims on armor | ✅ | [smith](tools/smith.md) | |
 | Enchant, repair, join, give a name, take enchantments off | ✅ | [enchant](tools/enchant.md), [anvil](tools/anvil.md), [grindstone](tools/grindstone.md) | |

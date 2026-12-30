@@ -173,6 +173,17 @@ Where flint and steel may be used.
 | `nothingIsLitInWater` | Nor a campfire that is full of water; the hint says to place one elsewhere |
 | `nothingIsLitThatWouldHurtThePlayer` | Nor one that the player stands in; the hint sends them beside it |
 
+## CampfireRulesTest
+
+When food can be cooked on a campfire.
+
+| Test | What it checks |
+|---|---|
+| `foodCooksOnACampfireThatBurns` | On a campfire that burns and has room it can |
+| `foodCooksOnNothingElse` | On another block it cannot; the hint says to name a campfire |
+| `nothingCooksWithoutAFire` | Nor on one that does not burn; the hint says to light it |
+| `aFullOneTakesNoMore` | Nor on a full one; the hint says after how long there is room again |
+
 ## TargetRulesTest
 
 Which blocks an item does something to.

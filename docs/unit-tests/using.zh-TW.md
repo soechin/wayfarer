@@ -173,6 +173,17 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `nothingIsLitInWater` | 泡在水裡的營火也不行，提示會說要放在沒有水的地方 |
 | `nothingIsLitThatWouldHurtThePlayer` | 玩家站在裡面的也不行，提示會叫玩家走到旁邊 |
 
+## CampfireRulesTest
+
+什麼時候能用營火煮食物。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `foodCooksOnACampfireThatBurns` | 營火燒著而且還有位置時可以 |
+| `foodCooksOnNothingElse` | 其他方塊不行，提示會說要給營火的位置 |
+| `nothingCooksWithoutAFire` | 沒有燒著的也不行，提示會說要先點燃 |
+| `aFullOneTakesNoMore` | 放滿的也不行，提示會說多久以後有位置 |
+
 ## TargetRulesTest
 
 物品對哪些方塊有用。
