@@ -247,7 +247,7 @@ Drops:
 - In each of the cases above the player has picked up what dropped, or the reply says that there was nothing. For blocks that do not always drop the same, only the first line is checked.
 - A chest with coal and sticks in it, three blocks away: the player gets all of it and the chest itself, but not the coal that lay behind it, and stands where they stood.
 - Dirt on water one block wide, between four other blocks: it sinks and comes up again, and the player gets it from a corner of the water.
-- Dirt above a shaft: it falls three blocks deep, and is listed with its place and that there is no safe way there and back.
+- Dirt in the middle of a shaft three blocks deep: it falls to the bottom, and is listed with its place and that there is no safe way there and back.
 - With a full inventory it stays, and the reply says that there is no room.
 - Sugar cane three blocks high: all three.
 - Dripstone below glass: they get it, although it drops only when it has landed.

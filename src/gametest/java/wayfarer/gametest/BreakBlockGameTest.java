@@ -215,16 +215,22 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 	}
 
 	private static void leavesWhatItCannotPickUp(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		// A shaft three blocks deep, out of which nobody gets by jumping.
+		// A shaft three blocks deep, out of which nobody gets by jumping. The dirt is in the middle of it, because what drops can hop 0.01 blocks higher than
+		// the top of its block (vanilla Block.popResource and ItemEntity): from the top of the shaft, 14 of 2600 landed on the floor beside it.
 		BlockPos top = FLOOR.below();
-		BlockPos bottom = top.below(2);
-		for (BlockPos deep : List.of(top.below(), bottom)) {
+		BlockPos dirt = top.below();
+		BlockPos bottom = dirt.below();
+		for (BlockPos deep : List.of(dirt, bottom)) {
 			for (BlockPos wall : List.of(deep.north(), deep.south(), deep.east(), deep.west())) place(ctx, server, wall, "stone");
 		}
 		place(ctx, server, bottom.below(), "stone");
-		place(ctx, server, top, "dirt");
-		checkLeft("dirt", top, breakBlock(ctx, mcp, top), "above a shaft", "dirt pos=" + text(bottom) + " why=\"there is no safe way there and back\"");
-		for (BlockPos deep : List.of(top.below(), bottom)) {
+		place(ctx, server, top, "air");
+		place(ctx, server, dirt, "dirt");
+		// So near that they see the dirt over the edge.
+		teleport(ctx, server, 0, FEET, 1);
+		checkLeft("dirt", dirt, breakBlock(ctx, mcp, dirt), "in a shaft", "dirt pos=" + text(bottom) + " why=\"there is no safe way there and back\"");
+		teleport(ctx, server, 0, FEET, 0);
+		for (BlockPos deep : List.of(dirt, bottom)) {
 			for (BlockPos wall : List.of(deep.north(), deep.south(), deep.east(), deep.west())) place(ctx, server, wall, "air");
 		}
 		place(ctx, server, bottom.below(), "air");
