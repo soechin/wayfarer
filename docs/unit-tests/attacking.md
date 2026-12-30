@@ -230,6 +230,7 @@ Where the player goes in a fight.
 | `hiddenIsWhereNobodySeesThem` | Hidden is where no archer sees the player |
 | `aroundAPlaceThePlayerIsNeitherTooNearNorTooFar` | Around a place is between two distances from it, at any height, and the way there is never estimated too long |
 | `aroundAPlaceNothingHurtsWhereThePlayerStands` | They stand there only where it fits and nothing hurts them, and rather do not walk where something does |
+| `anyOfSeveralPlacesWillDo` | Of several places, the nearest counts, and the way there is never estimated too long |
 
 ## BlowTest
 
@@ -447,8 +448,40 @@ What the ender dragon does to the player, and what the AI is told of the fight.
 | `whomAPassCouldKillDoesNotBegin` | Whom that could kill does not begin; the error says how much it is and where to rest |
 | `whoCannotGetThereIsToldWhereItLands` | Without a way, the error says where it lands |
 | `whenItGoesOnTheReplySaysHowItIs` | When a call ends before the fight, the reply says how much health both have |
-| `endCrystalsComeFirst` | With end crystals it is not fought, and the hint says to shoot them |
+| `endCrystalsComeFirst` | With end crystals it is not fought, and the hint says to shoot them, or without a bow to let them explode by hand |
 | `whoeverStopsWithLittleHealthIsToldHowMuchIsEnough` | Who stops with little health is told where to rest, and how much health is enough |
 | `whomEvenFullHealthDoesNotSaveIsToldToWearBetterArmor` | When even full health is too little, the hint says to put on better armor |
 | `oneThatIsOutOfSightIsLookedForInTheMiddle` | One that is out of sight is looked for in the middle of the end, and is dead when it is not there |
 | `afterItsDeathTheReplyNamesTheWayBack` | After its death the reply names the way back, or says how to find it when it is not open yet |
+
+## CrystalSpotTest
+
+From where the player hits an end crystal by hand, and the way up to there, on pillars like those of vanilla.
+
+| Test | What it checks |
+|---|---|
+| `besideASmallPillarThePlayerGetsStraightUpToWhereTheyHitIt` | Beside a narrow pillar they get straight up to where they hit it |
+| `besideALargerOneTheyStepOntoIt` | Beside a wide one they get up at its rim and step onto it |
+| `thereIsOneToEachSide` | There is a way up on each of the four sides |
+| `whoeverIsOnThePillarNeedsOneBlockUnderTheirFeet` | On the pillar already, they need one block under their feet |
+| `theFootIsOnWhateverIsBelow` | The way up begins on whatever is below, such as blocks from before |
+| `sidesWithoutRoomOrAFloorAreLeftOut` | A side without room or without a floor to stand on is left out |
+| `aCrystalOnSomethingElseHasNone` | On open ground there is no such way |
+| `whatHidesThePlayerIsPlacedOnAnotherBlock` | The block that hides them lies on another one, which is placed first when it is missing |
+| `theCageIsOpenedWhereThePlayerLooksThrough` | Of a cage they break the two iron bars in the way |
+| `theWayUpIsAboveItsFoot` | Only places above its foot are on the way up |
+
+## CrystalRulesTest
+
+When not to climb up to an end crystal, and the texts for the AI.
+
+| Test | What it checks |
+|---|---|
+| `saysThatThereIsNone` | The text when there is no end crystal |
+| `whoeverIsAlmostDeadDoesNotTryIt` | With 2 health or less it is refused |
+| `saysWhatIsMissingForTheWayUp` | The texts without room, with too few blocks, with none left, and when it would take too long |
+| `aFallThatWouldKillThemIsNotRisked` | With the dragon around, a height from which a fall would cost all of the health is refused, and one block less is not |
+| `saysWhereTheWayUpBegins` | Without a way, or too far away, the error says where the way up begins |
+| `saysWhyItDidNotExplode` | The texts when nothing hides the player, when it did not explode, when something else did it, and when they were moved off |
+| `anErrorSaysWhatIsStillThere` | An error says whether it has exploded and which blocks are left |
+| `tellsOfTheExplosion` | The reply on the ground, after they were pushed off, and when they are still up there |

@@ -6,7 +6,9 @@ import wayfarer.core.nav.PathFinder.Target;
 import wayfarer.core.nav.Pos;
 
 import java.util.List;
+import java.util.Set;
 import java.util.function.Predicate;
+import java.util.function.ToDoubleFunction;
 
 /** Where the player goes in a fight: to a mob, behind something, or away from all of them. */
 public final class Refuge {
@@ -57,6 +59,33 @@ public final class Refuge {
 	 */
 	public static Target around(Pos middle, double least, double most, Predicate<Pos> fits, Predicate<Pos> hurts) {
 		return new Around(middle, least, most, fits, hurts);
+	}
+
+	/** The nearest to walk to of these places. */
+	public static Target oneOf(Set<Pos> places) {
+		return new OneOf(places.stream().map(Goal::at).toList());
+	}
+
+	private record OneOf(List<Goal> places) implements Target {
+		@Override
+		public boolean reachedAt(Pos p) {
+			return places.stream().anyMatch(place -> place.reachedAt(p));
+		}
+
+		@Override
+		public double distance(Pos p) {
+			return least(place -> place.distance(p));
+		}
+
+		@Override
+		public double estimate(Pos p) {
+			return least(place -> place.estimate(p));
+		}
+
+		/** Without any place, none is near. */
+		private double least(ToDoubleFunction<Goal> of) {
+			return places.stream().mapToDouble(of).min().orElse(Double.MAX_VALUE);
+		}
 	}
 
 	private record Around(Pos middle, double least, double most, Predicate<Pos> fits, Predicate<Pos> hurts) implements Target {

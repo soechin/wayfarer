@@ -22,16 +22,26 @@ public final class ShotRules {
 	 * @param beside what its explosion would hurt that is not to be hurt, such as {@code villager at 1,2,3}, or null
 	 */
 	public record Crystal(String pos, double far, boolean placed, String beside) {
-		/** Why the player must not let it explode, or null. */
+		/** Why the player must not let it explode with an arrow, or null. */
 		public ToolResult refusal() {
-			String crystal = "the end_crystal at " + pos;
-			if (placed) return ToolResult.error(ErrorCode.NOT_ALLOWED, crystal + " was put there by a player", "leave it, and go on with something else");
-			if (far <= BLAST) {
-				return ToolResult.error(ErrorCode.NOT_ALLOWED, crystal + " is " + (int) far + " blocks away, and its explosion hurts you up to " + BLAST
-					+ " blocks away", "go with goto to a place " + (BLAST + 1) + " blocks or more away from it, then call shoot again");
-			}
-			return beside == null ? null : ToolResult.error(ErrorCode.NOT_ALLOWED, "the explosion of " + crystal + " would hurt " + beside,
-				"call shoot again when that is more than " + BLAST + " blocks away from it");
+			if (placed || far > BLAST) return spared("shoot");
+			return ToolResult.error(ErrorCode.NOT_ALLOWED, name() + " is " + (int) far + " blocks away, and its explosion hurts you up to " + BLAST
+				+ " blocks away", "go with goto to a place " + (BLAST + 1) + " blocks or more away from it, then call shoot again");
+		}
+
+		/**
+		 * The same for one who does it from wherever they are.
+		 *
+		 * @param tool with which they do it
+		 */
+		public ToolResult spared(String tool) {
+			if (placed) return ToolResult.error(ErrorCode.NOT_ALLOWED, name() + " was put there by a player", "leave it, and go on with something else");
+			return beside == null ? null : ToolResult.error(ErrorCode.NOT_ALLOWED, "the explosion of " + name() + " would hurt " + beside,
+				"call " + tool + " again when that is more than " + BLAST + " blocks away from it");
+		}
+
+		private String name() {
+			return "the end_crystal at " + pos;
 		}
 	}
 
@@ -76,7 +86,7 @@ public final class ShotRules {
 		}
 		return ToolResult.error(ErrorCode.CANNOT_REACH, obstacle + " is in the way of an arrow to the " + target,
 			"go with goto to where nothing is between you and it, then call shoot again" + (obstacle.startsWith("iron_bars ")
-				? "; when iron_bars are all around it, go up beside it with make_path, break those in front of it with break_block, and go away from it again" : ""));
+				? "; when iron_bars are all around it, call attack with entity=end_crystal, which breaks those in its way" : ""));
 	}
 
 	/** The reply when none of the arrows has hit. */

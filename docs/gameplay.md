@@ -139,7 +139,8 @@ The stages of a world that begins from nothing, and the first thing in each that
 | Sleep, and come back to life at the bed | ✅ | [sleep](tools/sleep.md), [respawn](tools/respawn.md) | |
 | Fight the wither, a warden, an elder guardian or a raid | 🟡 | [attack](tools/attack.md) | Only what holds for every mob: it hits what comes into reach, and refuses a fight that would likely kill the player |
 | Shoot end crystals | ✅ | [shoot](tools/shoot.md) | |
-| Fight the ender dragon | ✅ | [attack](tools/attack.md#the-ender-dragon) | Its end crystals first need a bow |
+| Climb up to end crystals and let them explode by hand | ✅ | [attack](tools/attack.md#end-crystals) | |
+| Fight the ender dragon | ✅ | [attack](tools/attack.md#the-ender-dragon) | Its end crystals come first |
 | Get out of dragon's breath | ✅ | [By themselves](tools/README.md#dragons-breath) | |
 | Attack players, villagers, golems and tame animals | 🚫 | [attack](tools/attack.md#what-it-does-not-hit) | |
 

@@ -75,8 +75,16 @@ public record Breath(List<Cloud> clouds) {
 	 */
 	public boolean reaches(LocalPlayer player, Grid grid, Pos place, boolean stays) {
 		double floor = grid.floor(place);
-		if (Double.isNaN(floor)) return false;
+		return !Double.isNaN(floor) && reaches(player, place, floor, stays ? GROWN : 0);
+	}
+
+	/** Whether it would hurt a player with the feet right at the bottom of that block, whatever is there now. */
+	public boolean reaches(LocalPlayer player, Pos feet) {
+		return reaches(player, feet, feet.y(), 0);
+	}
+
+	private boolean reaches(LocalPlayer player, Pos place, double floor, double least) {
 		AABB body = player.getDimensions(Pose.STANDING).makeBoundingBox(place.x() + 0.5, floor, place.z() + 0.5);
-		return clouds.stream().anyMatch(cloud -> cloud.reaches(body, stays ? GROWN : 0, ASIDE));
+		return clouds.stream().anyMatch(cloud -> cloud.reaches(body, least, ASIDE));
 	}
 }

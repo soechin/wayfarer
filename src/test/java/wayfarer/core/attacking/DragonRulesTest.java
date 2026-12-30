@@ -38,8 +38,8 @@ class DragonRulesTest {
 	void endCrystalsComeFirst() {
 		assertNull(DragonRules.healed(0));
 		assertEquals("ERR NOT_ALLOWED | 3 end_crystal on the pillars heal the ender_dragon, so that it gets back what you take from it | hint=with a bow, go to where you see one"
-			+ " and call shoot with entity=end_crystal, until none is left; then call attack again. To fight it all the same, although it may kill you, call attack again with"
-			+ " anyway=true", DragonRules.healed(3).text());
+			+ " and call shoot with entity=end_crystal; without a bow, or where no arrow gets to it, call attack with entity=end_crystal; when none is left, call attack again. To"
+			+ " fight it all the same, although it may kill you, call attack again with anyway=true", DragonRules.healed(3).text());
 	}
 
 	@Test

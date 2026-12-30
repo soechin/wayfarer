@@ -41,11 +41,19 @@ record TargetCrystal(LocalPlayer player, EndCrystal crystal) implements Target {
 		return Names.of(crystal.getType());
 	}
 
-	/** Vanilla: one that a player has put somewhere stands on nothing, unlike those on the pillars in the end ({@code EndCrystalItem.useOn}). */
 	@Override
 	public ToolResult refusal() {
-		if (!crystal.isAlive()) return ShotRules.gone(name());
-		return new Crystal(BlockSurroundings.text(crystal.blockPosition()), crystal.distanceTo(player), !crystal.showsBottom(), beside()).refusal();
+		return crystal.isAlive() ? seen().refusal() : ShotRules.gone(name());
+	}
+
+	/** Why the player must not let it explode by hand either, or null. */
+	ToolResult spared() {
+		return crystal.isAlive() ? seen().spared("attack") : ShotRules.gone(name());
+	}
+
+	/** Vanilla: one that a player has put somewhere stands on nothing, unlike those on the pillars in the end ({@code EndCrystalItem.useOn}). */
+	private Crystal seen() {
+		return new Crystal(BlockSurroundings.text(crystal.blockPosition()), crystal.distanceTo(player), !crystal.showsBottom(), beside());
 	}
 
 	/** Another player, or a mob that attack spares, too, so near that the explosion would hurt it, or null. */
@@ -71,9 +79,13 @@ record TargetCrystal(LocalPlayer player, EndCrystal crystal) implements Target {
 		return !crystal.isAlive();
 	}
 
+	/** How many the client knows of that heal the dragon. */
+	static int left(LocalPlayer player) {
+		return (int) around(player).stream().filter(EndCrystal::showsBottom).count();
+	}
+
 	@Override
 	public Kv hit(int shots) {
-		int left = (int) around(player).stream().filter(EndCrystal::showsBottom).count();
-		return ShotRules.hit(MobSight.id(crystal.getType()), BlockSurroundings.text(crystal.blockPosition()), null, left, shots, Bow.arrows(player));
+		return ShotRules.hit(MobSight.id(crystal.getType()), BlockSurroundings.text(crystal.blockPosition()), null, left(player), shots, Bow.arrows(player));
 	}
 }

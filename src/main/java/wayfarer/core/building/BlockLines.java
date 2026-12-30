@@ -30,7 +30,7 @@ public final class BlockLines {
 	}
 
 	/** Of a line with many places only the first boxes are told, from the bottom up, as many as other tools tell of a kind. */
-	static List<String> of(List<Block> blocks) {
+	public static List<String> of(List<Block> blocks) {
 		Map<Line, List<Pos>> lines = new LinkedHashMap<>();
 		for (Block block : blocks) lines.computeIfAbsent(new Line(block.kind(), block.why()), _ -> new ArrayList<>()).add(block.pos());
 		return lines.entrySet().stream().map(line -> text(line.getKey(), line.getValue())).toList();
@@ -44,12 +44,12 @@ public final class BlockLines {
 	}
 
 	/** Lines of a reply after those before, below a line with a name; nothing when there are none. */
-	static String section(String name, List<String> lines) {
+	public static String section(String name, List<String> lines) {
 		return lines.isEmpty() ? "" : "\n" + Section.of(Kv.of(name), lines);
 	}
 
 	/** What an error has to say of helper blocks that are still there; nothing when there are none. */
-	static String helpers(List<Block> helpers) {
+	public static String helpers(List<Block> helpers) {
 		return helpers.isEmpty() ? "" : "; helper_blocks that are still there: " + String.join(", ", of(helpers));
 	}
 }

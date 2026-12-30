@@ -8,7 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Pose;
-import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -125,7 +124,7 @@ final class DragonFight implements Action {
 
 	/** Why it is of no use as long as end crystals heal it, or null. They come into sight only when the player is near enough. */
 	private ToolResult healed() {
-		return anyway ? null : DragonRules.healed((int) TargetCrystal.around(player).stream().filter(EndCrystal::showsBottom).count());
+		return anyway ? null : DragonRules.healed(TargetCrystal.left(player));
 	}
 
 	@Override

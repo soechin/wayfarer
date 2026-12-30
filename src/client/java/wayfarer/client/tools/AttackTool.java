@@ -22,7 +22,7 @@ public final class AttackTool {
 	public static void register(ToolRegistry registry, PlayerControl control, Attackers attackers) {
 		Attacking attacking = new Attacking(control, PickingUp::andStay, attackers);
 		JsonObject props = new JsonObject();
-		props.add("entity", Args.textSchema("kind of mob to fight, such as zombie, enderman or cow"));
+		props.add("entity", Args.textSchema("kind of mob to fight, such as zombie, enderman or cow; or end_crystal"));
 		props.add("anyway", Args.flagSchema("true to fight although that would likely kill you. Leave it out at first: such a fight is then refused, and the error says "
 			+ "about how much health it could cost"));
 		registry.register("attack",
@@ -46,7 +46,9 @@ public final class AttackTool {
 				+ "where you are now. got lists what you have picked up, or got none=true, and drops what is left, with pos= and others= where it lies "
 				+ "and why= the reason. The ender_dragon takes several calls: it is hit by hand where it lands, and each call ends after at "
 				+ "most " + WaitLimits.LONGEST_CALL / WaitLimits.SECOND + " seconds with NOT_KILLED and how much health it has left. As long as there are end_crystals, "
-				+ "which heal it, the answer is NOT_ALLOWED.",
+				+ "which heal it, the answer is NOT_ALLOWED. An end_crystal on its pillar it lets explode by hand: it gets you up beside it on blocks that you carry, such as "
+				+ "end_stone or dirt, hides you behind one of them, hits the crystal, and brings you down again over the blocks, which it takes away. In that reply, left= is "
+				+ "how many others you know of, and helper_blocks are those of the way up that are still there.",
 			ToolRegistry.Hints.USE, Args.schema(props, "anyway"), (args, cancelled) -> {
 			String entity = Args.text(args, "entity");
 			boolean anyway = Args.flag(args, "anyway");

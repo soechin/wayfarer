@@ -38,7 +38,7 @@ public class DragonGameTest implements FabricClientGameTest {
 	private static final BlockPos START = new BlockPos(0, FEET, 18);
 	/** Measured: the dragon sits so high above the ground where a player stands who hits its head. */
 	private static final double HIGH = FEET + 2.6;
-	private static final String BREATH = "custom_particle:{type:\"dragon_breath\"},Duration:2000,WaitTime:20,potion_contents:{custom_effects:[{id:\"instant_damage\",amplifier:1}]}";
+	static final String BREATH = "custom_particle:{type:\"dragon_breath\"},Duration:2000,WaitTime:20,potion_contents:{custom_effects:[{id:\"instant_damage\",amplifier:1}]}";
 	private static final String WON = " hint=\"the end_portal in the middle opens a few seconds after its death: look for it with get_surroundings\"";
 	private static final String GET_STATUS = " | hint=call get_status until it no longer says fighting=true, then call get_surroundings and go on";
 	private static final AABB ALL = new AABB(START).inflate(64);
@@ -167,7 +167,8 @@ public class DragonGameTest implements FabricClientGameTest {
 		server.runCommand("summon end_crystal 20 " + FEET + " 20 {ShowBottom:1b}");
 		ctx.waitFor(mc -> !mc.level.getEntities(mc.player, ALL, one -> one.getType().toString().contains("end_crystal")).isEmpty());
 		check("ERR NOT_ALLOWED | 1 end_crystal on the pillars heal the ender_dragon, so that it gets back what you take from it | hint=with a bow, go to where you see one and call"
-			+ " shoot with entity=end_crystal, until none is left; then call attack again. To fight it all the same, although it may kill you, call attack again with anyway=true",
+			+ " shoot with entity=end_crystal; without a bow, or where no arrow gets to it, call attack with entity=end_crystal; when none is left, call attack again. To fight it all"
+			+ " the same, although it may kill you, call attack again with anyway=true",
 			attack(ctx, mcp), "that is healed");
 		server.runCommand("kill @e[type=end_crystal]");
 		ctx.waitFor(mc -> mc.level.getEntities(mc.player, ALL, one -> one.getType().toString().contains("end_crystal")).isEmpty());

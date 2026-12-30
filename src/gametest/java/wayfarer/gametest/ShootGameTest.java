@@ -155,7 +155,7 @@ public class ShootGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> !mc.level.isEmptyBlock(corner));
 		carry(ctx, server, 0, ARMED);
 		String reply = mcp.call(ctx, "shoot", crystal());
-		if (!reply.matches("ERR CANNOT_REACH \\| iron_bars at \\S+ is in the way of an arrow to the end_crystal at " + text(CRYSTAL) + " \\| .* break those in front .*")) {
+		if (!reply.matches("ERR CANNOT_REACH \\| iron_bars at \\S+ is in the way of an arrow to the end_crystal at " + text(CRYSTAL) + " \\| .* call attack with entity=end_crystal, .*")) {
 			throw new AssertionError("shoot at an end_crystal in a cage: " + reply);
 		}
 		expectArrows(ctx, server, 9, "at an end_crystal in a cage");

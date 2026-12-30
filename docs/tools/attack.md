@@ -1,12 +1,12 @@
 # attack
 
-Fights mobs of a kind for any purpose, such as defense, food or a drop, and picks up what they drop. It answers when one of them is dead and nothing else is after the player.
+Fights mobs of a kind for any purpose, such as defense, food or a drop, and picks up what they drop. It answers when one of them is dead and nothing else is after the player. It also lets [end crystals](#end-crystals) on their pillars explode by hand.
 
 ## Arguments
 
 | Name | Meaning |
 |---|---|
-| `entity` | Kind of mob: `zombie`, `cow`. `minecraft:` in front may be left out |
+| `entity` | Kind of mob: `zombie`, `cow`; or `end_crystal`. `minecraft:` in front may be left out |
 | `anyway` | `true` to fight even if that would likely kill the player; `false` when left out |
 
 ## Reply
@@ -27,6 +27,8 @@ got
 | `with` | What is in hand now, `none` for the bare hand |
 | `health` | The health that is left |
 | `you` | The block in which the player's feet are now; left out when that is where they were before the call |
+
+The reply for an [end crystal](#end-crystals) has its own keys, which are told there.
 
 ### Drops
 
@@ -113,7 +115,7 @@ The player fights by hand wherever they can. They take a bow only for a mob that
 
 Measured in the game, with mobs that flew as they liked, on open ground and without a delay of the network. 6 of each kind were shot, and all were killed. Of the arrows hit: 12 of 12 at ghasts, 18 of 18 at blazes, 11 of 13 at vexes, and 16 of 27 at phantoms.
 
-For what is no mob, there is [shoot](shoot.md).
+For blocks and for end crystals from afar, there is [shoot](shoot.md).
 
 ### The ender dragon
 
@@ -126,7 +128,7 @@ It flies in circles, and lands now and then on the fountain in the middle of the
 - What else attacks them meanwhile, they fight first, in the same way as always, and then go on with the dragon.
 - They keep out of clouds of its breath, and go away from where one of its fireballs is about to hit. Between two calls they [do so by themselves](README.md#dragons-breath).
 
-As long as there are end crystals, the answer is `NOT_ALLOWED`, because these heal it. The AI first shoots them with [shoot](shoot.md#end-crystals), which takes a bow and about a dozen arrows. `anyway=true` fights all the same.
+As long as there are end crystals, the answer is `NOT_ALLOWED`, because these heal it. The AI first shoots them with [shoot](shoot.md#end-crystals), which takes a bow and about a dozen arrows, or lets them explode [by hand](#end-crystals). `anyway=true` fights all the same.
 
 It takes several calls. One ends when the dragon flies up again after 85 seconds or more, or when the player has so little health left that its next pass could kill them, which is a blow of its head and a second in its breath. They first go back to where they wait, until it no longer flies beside them, and the error `NOT_KILLED` says how much health the dragon has left. A call does not begin with too little health either, except with `anyway=true`. On hard, full health can be too little without good armor, and the hint says so. When the AI calls again soon, the dragon has got nothing back.
 
@@ -146,6 +148,45 @@ Measured in the game, with a dragon that did as it liked, on normal difficulty, 
 | No armor | 14 of 18 | 1 to 5 |
 
 Most who died were hit several times by its wings as it swooped down, and then fell from high up, against which armor does not help. With 2, 4 or all 10 end crystals left, none of 8 fights was won, with up to 14 calls each.
+
+### End crystals
+
+An explosion of an end crystal right beside the player is deadly, but not when a block hides them. With `entity=end_crystal` one call does all of it, for the crystal whose pillar is the nearest to walk to:
+
+1. They go to the foot of the pillar and place blocks under their own feet, by the same rules as [make_path](make_path.md), until they are up beside the crystal, 3 blocks from its middle. Beside a wide pillar they step onto it at the top. When they are on the pillar already, they begin there.
+2. They break the iron bars of a cage that are in their way, and place a block between themselves and the crystal.
+3. They hit the crystal over that block, but only when nothing of their body shows to where it explodes. That costs 1 health without armor.
+4. They come down over their blocks and take them away again.
+
+```
+OK killed=end_crystal pos=33,95,24 left=9 health=19 you=33,61,19
+```
+
+| Key | Meaning |
+|---|---|
+| `killed` | Always `end_crystal` |
+| `pos` | Where it was |
+| `left` | How many others the player still knows of on their pillars |
+| `health` | The health that is left |
+| `you` | The block in which the player's feet are now |
+| `helper_blocks` | Blocks of the way up that are still there, as when something pushed the player off them; left out when there are none. An error names them in its reason |
+
+- It takes one block for each block of height, and up to two more to hide behind. Any that [make_path](make_path.md) stands on will do.
+- Left alone are those that [shoot](shoot.md#end-crystals) leaves alone, too: one that a player has put there, and one with somebody within 12 blocks who must not be hurt.
+- When it ends early while the player is up there, such as by a pause or by the breath of the dragon, the next call goes on from there, or comes down first when that crystal is gone.
+- They do not step into [dragon's breath](README.md#dragons-breath), but wait until it is gone.
+- When something moves them off, they wait until they have landed, for at most 10 seconds, and then the answer is `NOT_KILLED`.
+
+**With the ender dragon around** it pushes the player off now and then. So the answer is `NOT_ALLOWED` when a fall from up there would cost them all of their health and they carry no `water_bucket`, which they [pour out by themselves](README.md#falls), and also when they have too little health for a pass of the [dragon](#the-ender-dragon). `anyway=true` climbs all the same.
+
+Measured in the End on normal difficulty, with a dragon that did as it liked, and up to 30 calls in a row. The player ate between them:
+
+| Carried | What happened |
+|---|---|
+| Blocks, no `water_bucket` | In 6 climbs the dragon pushed the player off 5 times, and each time the fall killed them |
+| Blocks and a `water_bucket` | In 6 rows of climbs, 23 crystals exploded, and in one row none was left in the end. No fall hurt anybody. In 4 rows the player died before that: 3 from blows of the dragon, and 1 whom it threw off the island |
+
+The dragon breaks the blocks that it touches, but not end stone, obsidian or iron bars, as in vanilla. So a way up of dirt can have a gap when the player comes back to it. Then [make_path](make_path.md) brings them down.
 
 ### The weapon
 
@@ -208,14 +249,17 @@ During a fight the player works that out again every second, with the health tha
 - `NOT_IN_WORLD`: the player is outside a world, or left the world meanwhile.
 - `CANNOT_REACH`
   - There is none of the kind near the player.
+  - There is no [end crystal](#end-crystals), no room beside it, or it is too far away for one call.
   - It is out of reach and not after the player, unless it is an [animal to go after](#hunting).
   - Something is in front of it.
   - There is no way to where the [ender dragon](#the-ender-dragon) lands. The reason says where that is.
-- `NO_PATH`: there is no way to the animals, for the reasons of [goto](goto.md). It names the place of the nearest. When no way was found, the hint leads to others, as [in a fence](#what-it-does-not-hit).
+- `NO_PATH`: there is no way to the animals, for the reasons of [goto](goto.md). It names the place of the nearest. When no way was found, the hint leads to others, as [in a fence](#what-it-does-not-hit). For an end crystal, it names where the way up begins.
+- `NO_ITEM`: there are too few blocks to get up to an [end crystal](#end-crystals). It says how many it takes.
 - `NOT_ALLOWED`
   - All of the kind near the player are spared; the reason counts why.
   - The fight would likely kill the player, and `anyway` is not `true`.
   - End crystals heal the [ender dragon](#the-ender-dragon), and `anyway` is not `true`.
+  - An [end crystal](#end-crystals) was put there by a player, or would hurt somebody. Or the player has 2 health or less, the way up and down would take longer than a call, or a fall would kill them while the dragon is around.
   - The player is in spectator mode.
 - `NOT_KILLED`
   - None came into reach for 10 seconds.
@@ -225,8 +269,9 @@ During a fight the player works that out again every second, with the health tha
   - The animal got away.
   - 5 hits in a row did nothing.
   - The [ender dragon](#the-ender-dragon) is still alive, but the player has fought for long enough or has too little health for more, or it is out of sight.
+  - The player was moved off the way up to an [end crystal](#end-crystals), it exploded before they hit it, or it did not explode.
   - The player used an item for 3 seconds.
-  - It took more than a minute, or more than 140 seconds against the ender dragon. If mobs are still after the player, they [fight on by themselves](README.md#fighting-back).
+  - It took more than a minute, or more than 140 seconds against the ender dragon or for an end crystal. If mobs are still after the player, they [fight on by themselves](README.md#fighting-back).
   - The player respawned or changed dimension.
   - The AI cancelled the call. It does not see this reply.
 - `DEAD`: the player is dead, or died meanwhile.
@@ -313,10 +358,25 @@ Its breath, while no fight goes on:
 - From a block with no way out, `get_status` says `way_out=false`, once.
 - In creative mode they stay where they are.
 
+### CrystalGameTest
+
+On pillars 8 blocks high, built as vanilla does, without a dragon that moves. Exploded, with the reply as expected, no block left over, and at most 1 health lost:
+
+- One on a narrow pillar with dirt, one on the widest with cobblestone and a pickaxe, and one in a cage with netherrack and a pickaxe.
+- After a pause on the way up, with the next call.
+- From the top of the pillar, after a pause up there. The player comes down over the blocks from before.
+- Behind a cloud of dragon's breath. They wait in front of it until it is gone.
+
+Not exploded:
+
+- `NOT_KILLED`: when the player is moved off the way up. The error names the blocks that are left.
+- `CANNOT_REACH`: when there is none.
+- `NO_ITEM`: with one block too few.
+- `NOT_ALLOWED`: one beside a pillar that is too high to dig the cobblestone away by hand in time, one that a player has placed, one with a villager beside it, and one so high that a fall would kill the player, with a dragon around and without a `water_bucket`.
+
 ### Not checked in the game
 
-- The whole fight with a dragon that does as it likes, because that depends on chance.
-
+- The whole fight with a dragon that does as it likes, and the end crystals while it flies around, because that depends on chance.
 - How often an arrow hits a mob that moves as it likes. That depends on chance.
 - Animals that run away. In the scenarios they stand still.
 - How much health a fight against an archer or several mobs costs. That depends on chance.

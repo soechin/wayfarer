@@ -230,6 +230,7 @@
 | `hiddenIsWhereNobodySeesThem` | 躲起來是弓手都看不到的地方 |
 | `aroundAPlaceThePlayerIsNeitherTooNearNorTooFar` | 在某處周圍是離它不太近也不太遠，高度不限，也不會把過去的路估得太長 |
 | `aroundAPlaceNothingHurtsWhereThePlayerStands` | 只停在適合、又不會受傷的地方，路上也盡量不經過會受傷的地方 |
+| `anyOfSeveralPlacesWillDo` | 有好幾個地方可去時，以最近的為準，也不會把過去的路估得太長 |
 
 ## BlowTest
 
@@ -447,8 +448,40 @@
 | `whomAPassCouldKillDoesNotBegin` | 這樣就可能會死時不開打；錯誤會寫傷害多少、在哪裡休息 |
 | `whoCannotGetThereIsToldWhereItLands` | 沒有路時，錯誤會寫牠降落在哪裡 |
 | `whenItGoesOnTheReplySaysHowItIs` | 還沒打完就結束呼叫時，回傳會寫雙方各剩多少血 |
-| `endCrystalsComeFirst` | 有終界水晶時不打，提示會說先射掉水晶 |
+| `endCrystalsComeFirst` | 有終界水晶時不打，提示會說先射掉水晶，沒有弓就徒手炸 |
 | `whoeverStopsWithLittleHealthIsToldHowMuchIsEnough` | 血太少而停下來時，會說在哪裡休息、血要回到多少 |
 | `whomEvenFullHealthDoesNotSaveIsToldToWearBetterArmor` | 滿血也不夠時，提示會說先換更好的盔甲 |
 | `oneThatIsOutOfSightIsLookedForInTheMiddle` | 看不到牠時，提示到終界中央找；那裡也看不到就是死了 |
 | `afterItsDeathTheReplyNamesTheWayBack` | 牠死後，回傳會寫回去的門在哪裡；還沒打開時會說怎麼找 |
+
+## CrystalSpotTest
+
+從哪裡徒手打終界水晶，以及怎麼上去，柱子和原版一樣。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `besideASmallPillarThePlayerGetsStraightUpToWhereTheyHitIt` | 在窄柱子旁邊，直接疊到打水晶的位置 |
+| `besideALargerOneTheyStepOntoIt` | 在寬柱子旁邊，沿著邊緣疊上去，再走上柱子 |
+| `thereIsOneToEachSide` | 四面都可以上去 |
+| `whoeverIsOnThePillarNeedsOneBlockUnderTheirFeet` | 已經在柱子上時，腳下只要再墊一塊 |
+| `theFootIsOnWhateverIsBelow` | 從下面現有的東西上開始疊，例如之前留下的方塊 |
+| `sidesWithoutRoomOrAFloorAreLeftOut` | 沒有空間，或沒有地方可以站的那一面不算 |
+| `aCrystalOnSomethingElseHasNone` | 平地上的水晶沒有這種上去的路 |
+| `whatHidesThePlayerIsPlacedOnAnotherBlock` | 擋爆炸的方塊要放在另一塊上面，沒有時先放那一塊 |
+| `theCageIsOpenedWhereThePlayerLooksThrough` | 有鐵柵欄時，只拆擋路的兩塊 |
+| `theWayUpIsAboveItsFoot` | 只有起點正上方的位置才算在上去的路上 |
+
+## CrystalRulesTest
+
+什麼時候不爬上去打終界水晶，以及給 AI 看的文字。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `saysThatThereIsNone` | 沒有終界水晶時的文字 |
+| `whoeverIsAlmostDeadDoesNotTryIt` | 只剩 2 點血以下時拒絕 |
+| `saysWhatIsMissingForTheWayUp` | 沒有空間、方塊不夠、方塊用完，以及會花太久時的文字 |
+| `aFallThatWouldKillThemIsNotRisked` | 龍在的時候，摔下來會失去全部血量的高度就拒絕，低一格則可以 |
+| `saysWhereTheWayUpBegins` | 沒有路或太遠時，錯誤會寫從哪裡開始往上疊 |
+| `saysWhyItDidNotExplode` | 沒有東西擋住玩家、沒有爆炸、被別的東西引爆，以及被移走時的文字 |
+| `anErrorSaysWhatIsStillThere` | 錯誤會寫有沒有爆炸、還留著哪些方塊 |
+| `tellsOfTheExplosion` | 回到地面、被推下來，以及還在上面時的回傳內容 |

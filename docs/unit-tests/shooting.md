@@ -72,10 +72,11 @@ When not to shoot at an end crystal or a block, and the texts for the AI.
 | `letsACrystalExplodeOnlyFarAway` | An end crystal within 12 blocks of the player is refused |
 | `letsNoneExplodeBesideWhatIsNotToBeHurt` | So is one whose explosion would hurt what must not be hurt |
 | `leavesTheCrystalsOfPlayersAlone` | So is one that a player has placed |
+| `byHandTheDistanceDoesNotMatter` | By hand, one right beside the player is allowed, but not one that would hurt somebody else |
 | `sparesBlocksThatAnArrowBreaksOrLights` | So is TNT, but not a target |
 | `saysThatThereIsNoCrystal` | The text when there is no end crystal |
 | `saysThatTheTargetIsGone` | The text when the target is gone before the first arrow |
-| `saysWhyNoArrowGetsThere` | The text for what is too far away and for what is in the way, with a way to open a cage of iron bars |
+| `saysWhyNoArrowGetsThere` | The text for what is too far away and for what is in the way, and that `attack` breaks a cage of iron bars |
 | `tellsWhatCameOfIt` | The replies for a hit on an end crystal and on a block, and for 5 arrows that missed |
 
 ## ShotTargetTest

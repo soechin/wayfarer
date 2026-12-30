@@ -42,6 +42,13 @@ class ShotRulesTest {
 	}
 
 	@Test
+	void byHandTheDistanceDoesNotMatter() {
+		assertNull(new Crystal("1,2,3", 3, false, null).spared("attack"));
+		assertEquals("ERR NOT_ALLOWED | the explosion of the end_crystal at 1,2,3 would hurt wolf at 1,2,5 | hint=call attack again when that is more than 12 blocks "
+			+ "away from it", new Crystal("1,2,3", 3, false, "wolf at 1,2,5").spared("attack").text());
+	}
+
+	@Test
 	void saysThatThereIsNoCrystal() {
 		assertEquals("ERR CANNOT_REACH | there is no end_crystal within 64 blocks of you | hint=they are on top of the obsidian pillars around the middle of the end; "
 			+ "when you are there, all of them may be gone", ShotRules.noCrystal().text());
@@ -60,8 +67,8 @@ class ShotRulesTest {
 		assertEquals("ERR CANNOT_REACH | stone at 1,2,2 is in the way of an arrow to the target at 1,2,3 | hint=go with goto to where nothing is between you and it, "
 			+ "then call shoot again", ShotRules.outOfReach("target at 1,2,3", "stone at 1,2,2").text());
 		assertEquals("ERR CANNOT_REACH | iron_bars at 1,2,2 is in the way of an arrow to the end_crystal at 1,2,3 | hint=go with goto to where nothing is between you "
-			+ "and it, then call shoot again; when iron_bars are all around it, go up beside it with make_path, break those in front of it with break_block, and go "
-			+ "away from it again", ShotRules.outOfReach("end_crystal at 1,2,3", "iron_bars at 1,2,2").text());
+			+ "and it, then call shoot again; when iron_bars are all around it, call attack with entity=end_crystal, which breaks "
+			+ "those in its way", ShotRules.outOfReach("end_crystal at 1,2,3", "iron_bars at 1,2,2").text());
 	}
 
 	@Test

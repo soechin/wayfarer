@@ -1,6 +1,6 @@
 # shoot
 
-站在原地，用弓射看得到的終界水晶或方塊，箭射中時回傳結果。要打生物請用 [attack](attack.zh-TW.md)，走不過去時它會自己用[弓](attack.zh-TW.md#弓)。
+站在原地，用弓射看得到的終界水晶或方塊，箭射中時回傳結果。要打生物請用 [attack](attack.zh-TW.md)，走不過去時它會自己用[弓](attack.zh-TW.md#弓)，也可以徒手炸掉[終界水晶](attack.zh-TW.md#終界水晶)。
 
 ## 參數
 
@@ -43,7 +43,7 @@ OK hit=oak_button pos=3,65,8 now=oak_button[face=wall,facing=north,powered=true]
 - 12 格內沒有別的玩家，也沒有 [attack 不打的生物](attack.zh-TW.md#不打哪些)。
 - 是遊戲自己放在柱子上的。玩家放的外觀不一樣，不會去射。
 
-有些外面圍著鐵柵欄，箭射不進去。這時提示會說怎麼打開。
+有些外面圍著鐵柵欄，箭射不進去。這時提示會請 AI 改用 [attack](attack.zh-TW.md#終界水晶)，它會拆掉擋路的。
 
 ### 方塊
 

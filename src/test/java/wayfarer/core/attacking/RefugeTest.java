@@ -7,6 +7,7 @@ import wayfarer.core.nav.PathFinder.Target;
 import wayfarer.core.nav.Pos;
 
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -84,5 +85,17 @@ class RefugeTest {
 		assertFalse(Refuge.around(MOB, 0, 20, _ -> true, OTHER::equals).reachedAt(OTHER));
 		assertEquals(5, around.factor(OTHER));
 		assertEquals(1, around.factor(MOB));
+	}
+
+	@Test
+	void anyOfSeveralPlacesWillDo() {
+		Target oneOf = Refuge.oneOf(Set.of(MOB, OTHER));
+		assertTrue(oneOf.reachedAt(OTHER));
+		assertFalse(oneOf.reachedAt(new Pos(1, 64, 0)));
+		assertEquals(0, oneOf.distance(MOB));
+		assertFalse(Refuge.oneOf(Set.of()).reachedAt(MOB));
+		Pos nearer = OTHER.offset(1, 0, 0);
+		assertEquals(1, oneOf.distance(nearer), "to the nearer one");
+		assertEquals(Moves.ticks(0), oneOf.estimate(nearer));
 	}
 }

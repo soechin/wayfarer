@@ -1,6 +1,6 @@
 # shoot
 
-Shoots with the bow at an end crystal or at a block that the player sees from where they stand, and answers when an arrow has hit it. For mobs there is [attack](attack.md), which takes the [bow](attack.md#the-bow) by itself where there is no way to them.
+Shoots with the bow at an end crystal or at a block that the player sees from where they stand, and answers when an arrow has hit it. For mobs there is [attack](attack.md), which takes the [bow](attack.md#the-bow) by itself where there is no way to them, and which lets [end crystals](attack.md#end-crystals) explode by hand.
 
 ## Arguments
 
@@ -43,7 +43,7 @@ An end crystal explodes when an arrow hits it, as strongly as a charged creeper,
 - has no other player and nothing that [attack spares](attack.md#what-it-does-not-hit) within 12 blocks;
 - stands on its pillar as the game has made it. One that a player has put somewhere looks different, and is left alone.
 
-Some have a cage of iron bars around them, through which no arrow gets. The hint then says how to open it.
+Some have a cage of iron bars around them, through which no arrow gets. The hint then names [attack](attack.md#end-crystals), which breaks those in its way.
 
 ### Blocks
 

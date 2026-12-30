@@ -80,8 +80,8 @@ public final class DragonRules {
 	public static ToolResult healed(int crystals) {
 		if (crystals == 0) return null;
 		return ToolResult.error(ErrorCode.NOT_ALLOWED, crystals + " end_crystal on the pillars heal the ender_dragon, so that it gets back what you take from it",
-			"with a bow, go to where you see one and call shoot with entity=end_crystal, until none is left; then call attack again. To fight it all the same, although it"
-				+ " may kill you, call attack again with anyway=true");
+			"with a bow, go to where you see one and call shoot with entity=end_crystal; without a bow, or where no arrow gets to it, call attack with entity=end_crystal; when"
+				+ " none is left, call attack again. To fight it all the same, although it may kill you, call attack again with anyway=true");
 	}
 
 	/**

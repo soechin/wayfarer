@@ -72,10 +72,11 @@
 | `letsACrystalExplodeOnlyFarAway` | 離玩家 12 格以內的終界水晶會拒絕 |
 | `letsNoneExplodeBesideWhatIsNotToBeHurt` | 爆炸會傷到不該傷的對象時也拒絕 |
 | `leavesTheCrystalsOfPlayersAlone` | 玩家放的也拒絕 |
+| `byHandTheDistanceDoesNotMatter` | 徒手打時，就在玩家旁邊也可以；會傷到別人的還是拒絕 |
 | `sparesBlocksThatAnArrowBreaksOrLights` | TNT 也拒絕，標靶則可以 |
 | `saysThatThereIsNoCrystal` | 附近沒有終界水晶時的文字 |
 | `saysThatTheTargetIsGone` | 第一支箭射出去之前目標就不見時的文字 |
-| `saysWhyNoArrowGetsThere` | 太遠和被擋住時的文字；被鐵柵欄圍住時會說怎麼打開 |
+| `saysWhyNoArrowGetsThere` | 太遠和被擋住時的文字；被鐵柵欄圍住時會說 `attack` 能拆開 |
 | `tellsWhatCameOfIt` | 射中終界水晶、射中方塊，以及 5 支都沒中時的回傳內容 |
 
 ## ShotTargetTest
