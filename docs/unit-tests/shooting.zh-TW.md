@@ -56,8 +56,12 @@
 | 測試 | 檢查什麼 |
 |---|---|
 | `waitsForEachArrowAndThenShootsAnother` | 每射一支就先等結果，沒中再射下一支 |
-| `isOverWhenOneHasHit` | 射中一支就結束 |
-| `whatChangesBeforeTheFirstShotIsNoHit` | 還沒射之前就變了，不算射中 |
+| `isOverWhenOneHasHit` | 箭讓目標改變了就馬上結束 |
+| `waitsForWhatTheArrowThatSticksChanges` | 箭插住了但目標看起來沒變時會先等，一改變就結束 |
+| `anArrowThatChangesNothingHasHitToo` | 過了一秒都沒變，插著的箭也算射中 |
+| `anArrowThatIsGoneAgainHasHitToo` | 途中箭不見了（例如被撿走），一樣算射中 |
+| `anArrowThatHitsLateCountsWhileTheNextShotIsDue` | 輪到射下一支時箭才插住，就不再射 |
+| `whatChangesBeforeTheFirstShotIsNoHit` | 還沒射之前就變了或插著箭，不算射中 |
 | `givesUpAfterSeveralArrows` | 5 支都沒中就結束，而且不超過宣稱的最多 tick 數 |
 | `givesUpWhenSomethingStaysInTheWay` | 拉滿弓之後又過了 3 秒還不能射，就結束 |
 | `waitsLongEnoughForTheFarthestArrow` | 等的時間夠箭飛到 64 格外，不管目標多高 |

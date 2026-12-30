@@ -16,6 +16,7 @@ import wayfarer.client.world.Obstacle;
 import wayfarer.core.hud.Phrase;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
+import wayfarer.core.shooting.ShotProgress.Sign;
 import wayfarer.core.shooting.ShotRules;
 import wayfarer.core.shooting.ShotRules.Crystal;
 
@@ -75,8 +76,8 @@ record TargetCrystal(LocalPlayer player, EndCrystal crystal) implements Target {
 	}
 
 	@Override
-	public boolean isHit() {
-		return !crystal.isAlive();
+	public Sign sign() {
+		return crystal.isAlive() ? Sign.NONE : Sign.CHANGE;
 	}
 
 	/** How many the client knows of that heal the dragon. */

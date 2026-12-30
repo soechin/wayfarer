@@ -48,7 +48,7 @@ final class ShootingAt implements Action {
 
 	@Override
 	public ToolResult tick() {
-		return switch (progress.tick(target.isHit())) {
+		return switch (progress.tick(target.sign())) {
 			case HIT -> ToolResult.ok(target.hit(progress.shots()));
 			case MISSED -> ShotRules.missed(target.name(), progress.shots());
 			case BLOCKED -> blocked();

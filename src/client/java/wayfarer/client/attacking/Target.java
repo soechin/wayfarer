@@ -4,6 +4,7 @@ import wayfarer.client.attacking.Bow.Mark;
 import wayfarer.core.hud.Phrase;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
+import wayfarer.core.shooting.ShotProgress.Sign;
 
 /** What is no mob, and the AI wants to be shot at. */
 interface Target {
@@ -21,8 +22,8 @@ interface Target {
 	/** To be called when an arrow has been shot at it. */
 	void shot();
 
-	/** Whether an arrow has hit it since then. */
-	boolean isHit();
+	/** What shows by now that an arrow has hit it since then. */
+	Sign sign();
 
 	/** The reply for that. */
 	Kv hit(int shots);

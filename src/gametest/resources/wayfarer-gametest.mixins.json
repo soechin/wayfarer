@@ -19,6 +19,7 @@
 		"FilteredClicks",
 		"HeldNumbers",
 		"JoinedServer",
+		"LateBlocks",
 		"LookWaits",
 		"NoSound",
 		"NoWaitForScreen",

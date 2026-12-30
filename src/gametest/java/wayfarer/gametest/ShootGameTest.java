@@ -8,8 +8,10 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.PauseControls;
+import wayfarer.core.control.WaitLimits;
 
 import java.util.List;
 
@@ -30,6 +32,13 @@ import static wayfarer.gametest.GotoDriver.checkKeyboard;
 public class ShootGameTest implements FabricClientGameTest {
 	/** Beyond the end of the floor, so near that an arrow does not miss a block. */
 	private static final BlockPos NEAR = new BlockPos(0, FEET + 1, 8);
+	/**
+	 * In front of a stone, so near that an arrow does not miss a button either. Derived: from a player who stands at z=0.5, an arrow strays by up to 0.06 blocks
+	 * on the 3.5 to the stone (vanilla: 0.0172275 for each, {@code Projectile.getMovementToShoot}), and it presses the button up to 0.075 above where it is
+	 * meant to stick.
+	 */
+	private static final BlockPos BUTTON = new BlockPos(0, FEET + 1, 3);
+	private static final String PRESSED = "oak_button[face=wall,facing=north,powered=true]";
 	private static final BlockPos FAR = new BlockPos(6, FEET + 12, 40);
 	/** On a pillar, far enough for its explosion. */
 	private static final BlockPos CRYSTAL = new BlockPos(0, FEET + 8, 25);
@@ -52,6 +61,8 @@ public class ShootGameTest implements FabricClientGameTest {
 			hitsATarget(ctx, server, mcp);
 			hitsFarAway(ctx, server, mcp);
 			pressesAButton(ctx, server, mcp);
+			waitsForTheServer(ctx, server, mcp);
+			shootsAgainAfterAMiss(ctx, server, mcp);
 			breaksAChorusFlower(ctx, server, mcp);
 			saysWhatIsInTheWay(ctx, server, mcp);
 			shootsNoneWhenPaused(ctx, server, mcp);
@@ -84,13 +95,59 @@ public class ShootGameTest implements FabricClientGameTest {
 
 	/** An arrow flies through it and sticks in the block behind, but in the place of the button. */
 	private static void pressesAButton(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		place(ctx, server, NEAR.south(), "stone");
-		place(ctx, server, NEAR, "oak_button[face=wall,facing=north]");
+		placeButton(ctx, server);
+		check("OK hit=oak_button pos=" + text(BUTTON) + " now=" + PRESSED + " shots=1 arrows=8", mcp.call(ctx, "shoot", target(BUTTON)), "at a button");
+		clearButton(ctx, server);
+	}
+
+	/** The client moves arrows by itself, and sees one stick before it hears what that did. */
+	private static void waitsForTheServer(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		placeButton(ctx, server);
+		server.runOnServer(_ -> SlowServer.keepBlocks(true));
+		var shooting = mcp.send("shoot", target(BUTTON));
+		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(AbstractArrow.class, new AABB(BUTTON)).stream().anyMatch(one -> one.position().equals(one.oldPosition())));
+		ctx.waitTicks(WaitLimits.REACTION / 2);
+		if (!server.computeOnServer(s -> s.overworld().getBlockState(BUTTON).getValue(ButtonBlock.POWERED))) throw new AssertionError("the server should know by now");
+		server.runOnServer(_ -> SlowServer.keepBlocks(false));
+		check("OK hit=oak_button pos=" + text(BUTTON) + " now=" + PRESSED + " shots=1 arrows=8", mcp.await(ctx, "shoot", shooting), "over a slow connection");
+		clearButton(ctx, server);
+	}
+
+	/** Arrows stray. One that sticks beside a button does not press it, though it is nearer than a tenth of a block, and one in the next block is no hit. */
+	private static void shootsAgainAfterAMiss(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		placeButton(ctx, server);
+		check("OK hit=oak_button pos=" + text(BUTTON) + " now=" + PRESSED + " shots=2 arrows=7", missesOnce(ctx, server, mcp, BUTTON, 0.5, 0.68, 0.95),
+			"beside a button");
+		clearButton(ctx, server);
+		place(ctx, server, NEAR, "target");
+		place(ctx, server, NEAR.east(), "stone");
 		carry(ctx, server, 0, ARMED);
-		check("OK hit=oak_button pos=" + text(NEAR) + " now=oak_button[face=wall,facing=north,powered=true] shots=1 arrows=8",
-			mcp.call(ctx, "shoot", target(NEAR)), "at a button");
+		String reply = missesOnce(ctx, server, mcp, NEAR, 1.15, 0.5, -0.05);
+		if (!reply.matches("OK hit=target pos=" + text(NEAR) + " now=target\\[power=[1-9]\\d*] shots=2 arrows=7")) {
+			throw new AssertionError("shoot into the stone beside a target: " + reply);
+		}
+		clear(ctx, server, NEAR.east());
 		clear(ctx, server, NEAR);
-		clear(ctx, server, NEAR.south());
+	}
+
+	/** Shoots at a block, and puts the first arrow somewhere else while it flies: so far from the corner of that block. */
+	private static String missesOnce(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, BlockPos at, double x, double y, double z) {
+		var shooting = mcp.send("shoot", target(at));
+		ctx.waitFor(mc -> !mc.level.getEntitiesOfClass(AbstractArrow.class, mc.player.getBoundingBox().inflate(5)).isEmpty());
+		server.runCommand("kill @e[type=arrow]");
+		server.runCommand("summon arrow " + (at.getX() + x) + " " + (at.getY() + y) + " " + (at.getZ() + z) + " {inGround:1b}");
+		return mcp.await(ctx, "shoot", shooting);
+	}
+
+	private static void placeButton(ClientGameTestContext ctx, TestServerContext server) {
+		place(ctx, server, BUTTON.south(), "stone");
+		place(ctx, server, BUTTON, "oak_button[face=wall,facing=north]");
+		carry(ctx, server, 0, ARMED);
+	}
+
+	private static void clearButton(ClientGameTestContext ctx, TestServerContext server) {
+		clear(ctx, server, BUTTON);
+		clear(ctx, server, BUTTON.south());
 	}
 
 	private static void breaksAChorusFlower(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

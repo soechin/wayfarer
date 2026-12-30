@@ -4,11 +4,20 @@ import wayfarer.core.control.WaitLimits;
 
 /** Follows arrows that are shot one after the other at the same thing, one game tick at a time, until one has hit it. */
 public final class ShotProgress {
+	/** What shows that an arrow has hit. */
+	public enum Sign {
+		NONE,
+		/** One sticks in it, and it looks as before. The server may still have to tell what the arrow did to it. */
+		ARROW,
+		/** It is something else now, or gone. */
+		CHANGE
+	}
+
 	/** What to do now. */
 	public enum State {
 		/** Draw the bow and shoot. */
 		SHOOTING,
-		/** Wait for the arrow. */
+		/** Wait for the arrow, or for what it did to what it has hit. */
 		FLYING,
 		HIT,
 		/** None of {@link Misses#MOST} arrows has hit. */
@@ -25,6 +34,8 @@ public final class ShotProgress {
 	private int shots;
 	private int waited;
 	private boolean flying;
+	/** Since how many ticks an arrow is known to stick in it. */
+	private int stuck;
 
 	/** @param draw how many ticks it takes to draw the bow */
 	public ShotProgress(int draw) {
@@ -33,7 +44,7 @@ public final class ShotProgress {
 
 	/** The most game ticks that it takes. */
 	public static int maxTicks(int draw) {
-		return Misses.MOST * (draw + WaitLimits.BLOCKED + FLIGHT) + 1;
+		return Misses.MOST * (draw + WaitLimits.BLOCKED + FLIGHT) + WaitLimits.REACTION + 1;
 	}
 
 	/** To be called when an arrow has been shot. */
@@ -48,9 +59,18 @@ public final class ShotProgress {
 		return shots;
 	}
 
-	/** @param hit whether an arrow has hit by now */
-	public State tick(boolean hit) {
-		if (hit && shots > 0) return State.HIT;
+	/**
+	 * An arrow that sticks has hit, also when it is gone after that, as when somebody picks it up. Cost: the answer about what no arrow changes, such as a
+	 * stone, comes {@link WaitLimits#REACTION} later.
+	 */
+	public State tick(Sign sign) {
+		if (shots > 0) {
+			if (sign == Sign.CHANGE || stuck == WaitLimits.REACTION) return State.HIT;
+			if (sign == Sign.ARROW || stuck > 0) {
+				stuck++;
+				return State.FLYING;
+			}
+		}
 		waited++;
 		if (flying && waited <= FLIGHT) return State.FLYING;
 		if (flying) waited = 1;

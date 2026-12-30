@@ -48,9 +48,10 @@ Some have a cage of iron bars around them, through which no arrow gets. The hint
 ### Blocks
 
 - A target gives a signal, and `now` tells how strong it is. It goes out again after a second.
-- A wooden button stays pressed as long as the arrow sticks in it, which is a minute in vanilla. The arrow flies through it into the block behind, and counts as a hit when it sticks in the place of the button.
+- A wooden button stays pressed as long as the arrow sticks in it, which is a minute in vanilla. The arrow flies through it into the block behind, and counts as a hit when it touches the button there, as in vanilla. One that sticks beside it has missed.
 - A chorus flower breaks and drops.
 - For any other block, the arrow just sticks in it.
+- `now` comes from the server, which can tell of it later than the arrow is seen to stick. So the player waits until the block changes, and for a second at most. For a block that no arrow changes, such as a stone, the reply comes that second later.
 
 ## What it does not do
 
@@ -64,7 +65,8 @@ Some have a cage of iron bars around them, through which no arrow gets. The hint
 - **It does not walk.** Use [goto](goto.md) first.
 - **At most 64 blocks far.**
 - **Only the lower curve** is tried, so that a wall is not shot over from close by.
-- **A block that looks the same after the hit** counts as hit when a new arrow sticks in it. When somebody else shoots at it at the same time, that counts, too.
+- **A block that looks the same after the hit** counts as hit when a new arrow sticks in it. When somebody else shoots at it at the same time, that counts, too. So does an arrow in the block beside it, when it sticks right at the edge between the two.
+- **When the server takes longer than a second** to tell that the block has changed, `now` is what it was before.
 - **What a button or target sets off** is not checked before, such as a trap.
 - **Paused right after a shot**: the arrow still flies, and may hit.
 
@@ -107,7 +109,8 @@ Hit:
 
 - A target 8 blocks away, with one arrow. The bow is not in hand at first.
 - A stone 42 blocks away and 12 blocks up, with at most 5 arrows.
-- A button, which is pressed then.
+- A button, which is pressed then. The same when the server tells of it 10 ticks after the arrow is seen to stick.
+- With the second arrow, because the first one sticks 0.06 blocks above a button, or in the stone beside a target.
 - A chorus flower, which breaks.
 - The nearer one of two end crystals on their pillars, 26 blocks away. The explosion does not hurt the player.
 

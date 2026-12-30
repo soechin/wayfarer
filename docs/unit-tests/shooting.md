@@ -56,8 +56,12 @@ What `shoot` does from tick to tick.
 | Test | What it checks |
 |---|---|
 | `waitsForEachArrowAndThenShootsAnother` | After each arrow it waits for what comes of it, and then shoots another |
-| `isOverWhenOneHasHit` | It ends when one has hit |
-| `whatChangesBeforeTheFirstShotIsNoHit` | What changes before the first shot is no hit |
+| `isOverWhenOneHasHit` | It ends as soon as one has changed what it hit |
+| `waitsForWhatTheArrowThatSticksChanges` | While an arrow sticks in something that looks as before, it waits, and ends when that changes |
+| `anArrowThatChangesNothingHasHitToo` | When nothing has changed after a second, the arrow that sticks counts as a hit |
+| `anArrowThatIsGoneAgainHasHitToo` | The same when the arrow is gone meanwhile, as when somebody has picked it up |
+| `anArrowThatHitsLateCountsWhileTheNextShotIsDue` | An arrow that sticks only when the next shot is due stops that shot |
+| `whatChangesBeforeTheFirstShotIsNoHit` | What changes or sticks before the first shot is no hit |
 | `givesUpAfterSeveralArrows` | It ends when 5 arrows have not hit, within the most ticks it says it can take |
 | `givesUpWhenSomethingStaysInTheWay` | It ends when no shot was possible for 3 seconds longer than it takes to draw the bow |
 | `waitsLongEnoughForTheFarthestArrow` | It waits as long as an arrow takes to anything 64 blocks away, however high up |

@@ -8,8 +8,8 @@ import java.util.List;
 import java.util.function.IntPredicate;
 
 /**
- * What the server does with clicks into a menu and with meals while a test makes it slow or strict, and what the player finds while one closes. Server
- * thread only.
+ * What the server does with clicks into a menu and with meals while a test makes it slow or strict, when it tells of blocks that change, and what the
+ * player finds while a screen closes. Server thread only.
  */
 public final class SlowServer {
 	/** With which click it begins, by the number of its slot, or null for a server as usual. */
@@ -20,6 +20,7 @@ public final class SlowServer {
 	private static Runnable before = () -> {
 	};
 	private static boolean refusesMeals;
+	private static boolean keepsBlocks;
 	private static ItemStack found = ItemStack.EMPTY;
 
 	private SlowServer() {
@@ -54,6 +55,15 @@ public final class SlowServer {
 
 	public static boolean refusesMeals() {
 		return refusesMeals;
+	}
+
+	/** Whether it keeps to itself which blocks change, as over a slow connection. It tells of all of them in the next tick after that. */
+	static void keepBlocks(boolean keeps) {
+		keepsBlocks = keeps;
+	}
+
+	public static boolean keepsBlocks() {
+		return keepsBlocks;
 	}
 
 	/** Whether there are clicks that it has not heard of yet. */
