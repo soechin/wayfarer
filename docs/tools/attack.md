@@ -334,6 +334,7 @@ Not attacked:
 - A creeper costs no health, whether it is killed or explodes.
 - Neither does a hoglin with 20 health, which a hit hardly pushes, with a stone sword. The fight begins when it comes.
 - When a skeleton aims with its bow from 9 blocks away, the player goes there and kills it.
+- On the tip of a stalagmite, they step down first, and then kill the husk that attacks them.
 - When a skeleton on a pillar shoots, the player goes behind a wall. The event says `stopped=out_of_reach`.
 - For a husk that cannot come over a drop, they wait 10 seconds. The event says `stopped=out_of_reach`, and no other fight begins right after it. When it stands before them, they kill it at once.
 - They get more than 16 blocks away from an angry zombified piglin whose blow would kill them, although it does not look angry for a moment. The event says `stopped=got_away`.

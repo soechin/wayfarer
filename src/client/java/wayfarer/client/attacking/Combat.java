@@ -16,6 +16,7 @@ import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.control.AttackKey;
 import wayfarer.client.control.Hand;
+import wayfarer.client.nav.SteppingDown;
 import wayfarer.client.nav.Walking;
 import wayfarer.client.attacking.Steps.Fighter;
 import wayfarer.client.world.ItemsAround;
@@ -90,12 +91,15 @@ final class Combat {
 	private final FightProgress progress;
 	private final Harm harm;
 	private final Footing footing = new Footing();
+	private final SteppingDown down = new SteppingDown();
 	private final Course course;
 	private final Steps steps;
 	private final Shield shield;
 	private final Archery archery;
 	private final Evasion evasion = new Evasion();
 	private boolean steppingBack;
+	/** Whether they get down from something that is no floor, such as a stalagmite, because no way begins there and they could not step aside. */
+	private boolean steppingDown;
 	/** Those that the player has hit, and when they did so last, in game time. */
 	private final Map<Mob, Long> struck = new HashMap<>();
 	/** Those that have been after somebody in this fight, or that the player shoots at. Vanilla: a spider that leaps at the player does not look angry meanwhile. */
@@ -157,6 +161,7 @@ final class Combat {
 	}
 
 	ClientInput input() {
+		if (steppingDown) return down.input();
 		return steppingBack ? footing.input() : steps.input();
 	}
 
@@ -216,6 +221,7 @@ final class Combat {
 	void rest() {
 		justClicked = false;
 		steppingBack = false;
+		steppingDown = false;
 		steps.rest();
 		shield.lower();
 		archery.lower();
@@ -256,8 +262,9 @@ final class Combat {
 		FightProgress.State state = progress.tick(click, reacted, found.mob() != null || found.isHunt() || hasShot, angry.stream().anyMatch(this::comes), shot);
 		hasShot = false;
 		steppingBack = !found.isHunt() && footing.isSteppingBack(player);
+		steppingDown = !steppingBack && down.goesOn(player);
 		steps.rest();
-		if (state != FightProgress.State.FIGHTING || steppingBack) return state;
+		if (state != FightProgress.State.FIGHTING || steppingBack || steppingDown) return state;
 		sinceClick++;
 		List<Mob> mobs = foes(found);
 		shield.watch(mobs);

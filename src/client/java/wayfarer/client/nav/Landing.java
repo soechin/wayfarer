@@ -20,8 +20,8 @@ import wayfarer.core.nav.Walker;
 import wayfarer.core.result.ToolResult;
 
 /**
- * Lets a player in the air come down, also one who flies, and gets one out of a bubble column, because nobody can tell yet where their way begins. The
- * reply then says no more than that, so what they are to do needs another start from there, see {@link #isDown}.
+ * Lets a player in the air come down, also one who flies or who stands on something that is no floor, and gets one out of a bubble column, because nobody
+ * can tell yet where their way begins. The reply then says no more than that, so what they are to do needs another start from there, see {@link #isDown}.
  */
 public final class Landing implements Action {
 	/** The reply when they are down. It is not for the AI. */
@@ -37,6 +37,8 @@ public final class Landing implements Action {
 	private final String doing;
 	private final Phrase title;
 	private final WalkInput input = new WalkInput();
+	private final SteppingDown stepping = new SteppingDown();
+	private boolean steps;
 	private int ticks;
 
 	/**
@@ -53,10 +55,11 @@ public final class Landing implements Action {
 
 	/**
 	 * Whether the player is in the air, too high above the floor to walk and beside or above the water rather than in it, or a bubble column holds
-	 * them, unless they stand where they can walk off. Who flies is in the air wherever they are, because they step on nothing.
+	 * them, unless they stand where they can walk off; or on something that is no floor, from which they get down. Who flies is in the air wherever they
+	 * are, because they step on nothing.
 	 */
 	public static boolean isNeeded(LocalPlayer player) {
-		if (canStopFlying(player)) return true;
+		if (canStopFlying(player) || SteppingDown.isNeeded(player)) return true;
 		Grid grid = Walking.around(player);
 		Pos place = Walking.place(player, grid);
 		boolean stands = grid.standable(place);
@@ -112,7 +115,7 @@ public final class Landing implements Action {
 
 	@Override
 	public ClientInput input() {
-		return input;
+		return steps ? stepping.input() : input;
 	}
 
 	@Override
@@ -123,8 +126,10 @@ public final class Landing implements Action {
 	@Override
 	public ToolResult tick() {
 		stopFlying(player);
-		if (!isNeeded(player)) return DOWN;
+		steps = stepping.goesOn(player);
+		if (!steps && !isNeeded(player)) return DOWN;
 		if (++ticks >= MAX_TICKS) return Walking.notStanding(player, "");
+		if (steps) return null;
 		Grid grid = Walking.around(player);
 		Motion motion = PlayerMotion.of(player);
 		if (Bubbles.hold(grid, motion)) getOut(Bubbles.out(grid, motion));

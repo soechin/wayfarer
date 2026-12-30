@@ -123,8 +123,11 @@ public class GotoGameTest implements FabricClientGameTest {
 			server.runCommand("setblock " + ROW_START + " " + FEET + " " + Z + " oak_fence");
 			server.runCommand("tp @a " + (ROW_START + 0.5) + " " + (FEET + 2) + " " + (Z + 0.5));
 			ctx.waitFor(mc -> mc.player.onGround() && mc.player.getY() == FEET + 1.5);
-			check(NO_FLOOR + "oak_fence" + MAKE_A_FLOOR, mcp.call(ctx, "goto", target(ROW_END, FEET, FREE_ROW)), "on a fence");
-			checkStart("OK broke=oak_fence", mcp.call(ctx, "break_block", target(ROW_START, FEET, Z)), "the fence under the player");
+			walls(ctx, server, "stone");
+			check(NO_FLOOR + "oak_fence" + MAKE_A_FLOOR, mcp.call(ctx, "goto", target(ROW_END, FEET, FREE_ROW)), "on a fence between walls");
+			walls(ctx, server, "air");
+			check("OK pos=" + ROW_START + "," + FEET + "," + (Z + 1), mcp.call(ctx, "goto", target(ROW_START, FEET, Z + 1)), "down from the fence");
+			checkStart("OK broke=oak_fence", mcp.call(ctx, "break_block", target(ROW_START, FEET, Z)), "the fence");
 			check("OK pos=" + ROW_END + "," + FEET + "," + FREE_ROW, mcp.call(ctx, "goto", target(ROW_END, FEET, FREE_ROW)), "after what the hint says");
 			getsDownFromAChest(ctx, server, mcp);
 
@@ -282,17 +285,26 @@ public class GotoGameTest implements FabricClientGameTest {
 		for (int i = 0; i < blocks.size(); i++) BlockScene.placeAsGenerated(ctx, server, new BlockPos(ROW_START + i, FEET, z), "air");
 	}
 
-	/** With dirt on top of it, so that the chest stays. */
+	/** Beside where the player stands on something that is no floor, so that they do not get down from it. */
+	private static void walls(ClientGameTestContext ctx, TestServerContext server, String block) {
+		for (int[] side : new int[][] {{0, -1}, {1, 0}, {0, 1}, {-1, 0}}) {
+			for (int up = 0; up < 4; up++) BlockScene.place(ctx, server, new BlockPos(ROW_START + side[0], FEET + up, Z + side[1]), block);
+		}
+	}
+
+	/** By themselves, and between walls with dirt on top of it, so that the chest stays. */
 	private static void getsDownFromAChest(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		BlockPos chest = new BlockPos(ROW_START, FEET, Z);
 		BlockScene.place(ctx, server, chest, "chest");
 		BlockScene.carry(ctx, server, 0, List.of("dirt 1"));
 		server.runCommand("tp @a " + (chest.getX() + 0.5) + " " + (chest.getY() + 2) + " " + (chest.getZ() + 0.5));
 		ctx.waitFor(mc -> mc.player.onGround() && mc.player.blockPosition().equals(chest));
-		check(NO_FLOOR + "chest" + MAKE_A_FLOOR, mcp.call(ctx, "goto", target(ROW_END, FEET, FREE_ROW)), "on a chest");
+		walls(ctx, server, "stone");
+		check(NO_FLOOR + "chest" + MAKE_A_FLOOR, mcp.call(ctx, "goto", target(ROW_END, FEET, FREE_ROW)), "on a chest between walls");
 		JsonObject dirt = BlockScene.target(chest.above());
 		dirt.addProperty("block", "dirt");
 		checkStart("OK placed=dirt", mcp.call(ctx, "place_block", dirt), "the dirt on the chest");
+		walls(ctx, server, "air");
 		check("OK pos=" + ROW_END + "," + FEET + "," + FREE_ROW, mcp.call(ctx, "goto", target(ROW_END, FEET, FREE_ROW)), "down from the dirt on the chest");
 		BlockScene.expectOnServer(server, chest, "chest", "after the player got down");
 		for (BlockPos pos : List.of(chest.above(), chest)) BlockScene.placeAsGenerated(ctx, server, pos, "air");

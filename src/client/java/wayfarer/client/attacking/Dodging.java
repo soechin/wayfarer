@@ -10,6 +10,7 @@ import net.minecraft.world.entity.player.Input;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Aside;
 import wayfarer.client.control.UseKey;
+import wayfarer.client.nav.SteppingDown;
 import wayfarer.client.nav.Walking;
 import wayfarer.client.world.PlayerMotion;
 import wayfarer.core.attacking.Dodge;
@@ -67,7 +68,7 @@ public final class Dodging implements Aside {
 
 	@Override
 	public ClientInput input() {
-		return moves.steps.input();
+		return moves.input();
 	}
 
 	/** From when something begins to threaten the player until nothing does any more and they are back. */
@@ -76,16 +77,22 @@ public final class Dodging implements Aside {
 		private final Harm harm;
 		private final Shield shield;
 		private final Steps steps;
+		private final SteppingDown down = new SteppingDown();
 		private final Dodge dodge = new Dodge();
 		/** Where they can go on with what they are doing: where they stand, or on a walk the step that they have reached last and the next one. */
 		private List<Goal> back = List.of();
 		private boolean over;
+		private boolean steppingDown;
 
 		Moves(LocalPlayer player) {
 			this.player = player;
 			harm = new Harm(player);
 			shield = new Shield(player);
 			steps = new Steps(player, shield);
+		}
+
+		ClientInput input() {
+			return steppingDown ? down.input() : steps.input();
 		}
 
 		boolean isOver() {
@@ -111,7 +118,11 @@ public final class Dodging implements Aside {
 			Ground ground = stays ? Steps.NO_GROUND : Ground.andBack(grid);
 			Pos place = Walking.place(player, grid);
 			Outlook goesOn = Footwork.outlook(stays ? Steps.NO_GROUND : new Ground(grid), place, motion, during == null ? Step.NONE : pressed(), now);
-			if (!dodge.isNeeded(goesOn, isBack(motion))) return Taken.NO;
+			boolean needed = dodge.isNeeded(goesOn, isBack(motion));
+			// On something that is no floor, such as a stalagmite, there is no way to step aside.
+			steppingDown = (needed || steppingDown) && !stays && down.goesOn(player);
+			if (steppingDown) return Taken.MOVING;
+			if (!needed) return Taken.NO;
 			boolean sprints = player.getFoodData().hasEnoughFood();
 			// Whoever already wants to be back while it still comes steps now to one side and now to the other.
 			Goal goal = goesOn.loss() > 0 ? null : back.getLast();

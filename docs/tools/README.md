@@ -289,6 +289,7 @@ In the fight:
 - The HUD line shows `AI: fighting off Zombie (B to stop)`.
 - A player who leans out over a drop, as to place a block there, first steps back.
 - One in the air lands first.
+- One on something that is no floor, such as a stalagmite, first [steps down](goto.md#from-something-that-is-no-floor).
 - When it would [kill the player](attack.md#when-the-fight-would-kill-the-player), they get away, rather toward where a `goto` was leading.
 - It is over when nothing has come into reach for 10 seconds. It has no other limit of time, unlike `attack`: a player who stops among mobs that are still after them dies before the AI can answer. The player can always stop it with B.
 
@@ -303,6 +304,7 @@ A mob that the player does not fight, see [above](#fighting-back), can still hur
 - When neither helps, they go on, because to stop would be no better.
 - Against the blow of a mob beside them they raise the shield during an action, but do not step aside, because it would follow them.
 - In water, on a ladder and while they sneak, they only raise the shield.
+- On something that is no floor, such as a fence, they [step down](goto.md#from-something-that-is-no-floor), and stay down.
 - In the air, as over a gap, in lava, in bed and while they ride, they go on.
 - To put blocks in the way is up to the AI.
 - Vanilla makes a block whole again when the player stops hitting it. So what takes long to break does not break under steady fire, and `break_block` [says why](break_block.md#errors).
@@ -690,6 +692,7 @@ The see-through blocks are not checked, nor are the frames around blocks to use.
 A skeleton on a pillar shoots every 2 seconds, always right at the player, and there is no way to it. The first arrow begins a fight that ends with `stopped=out_of_reach`. After that no arrow hits the player:
 
 - While the AI thinks, they step aside from each, and are back at the end.
+- On a fence, they step down from it.
 - [break_block](break_block.md) with a stone pickaxe succeeds. With a bare hand, the reply says why the block does not break.
 - [goto](goto.md) across the way of the arrows and right into them gets to its target.
 - In a hole of one block, they raise the shield, and `break_block` succeeds.

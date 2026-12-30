@@ -427,6 +427,19 @@ How the player gets through a doorway.
 | `setsOutInADoorway` | The same from inside the doorway |
 | `endsWhenTheDoorIsClosedInItsWay` | When the leaf turns across the way, the walk ends because the blocks changed |
 
+## StepDownTest
+
+Where a player goes first who stands on something that is no floor, such as a fence.
+
+| Test | What it checks |
+|---|---|
+| `goesToTheNearestPlaceBesideThem` | To the nearest place right beside them |
+| `ratherGoesWhereItIsHigher` | Rather to a higher one, up to a step above the feet |
+| `keepsAwayFromDanger` | Rather to one that is not beside what hurts, and never to one that hurts itself |
+| `doesNotGoWhereThereIsNoRoomOrItIsTooDeep` | Not into a wall and not more than 3 blocks down |
+| `isDownWhenTheyStandThere` | They are down once they stand there on the ground |
+| `looksThere` | Which way they look for it |
+
 ## BubblesTest
 
 The way out of a bubble column, in a shaft in stone.

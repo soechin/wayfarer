@@ -69,6 +69,7 @@ public class DodgeGameTest implements FabricClientGameTest {
 			summon(ctx, server, "skeleton", TOP, "NoAI:1b,equipment:{mainhand:{id:bow}}");
 			tellTheAi(ctx, server, mcp);
 			whileTheAiThinks(ctx, server);
+			downFromAFence(ctx, server);
 			whileTheyBreakABlock(ctx, server, mcp);
 			tellsWhyABlockDoesNotBreak(ctx, server, mcp);
 			for (BlockPos target : TARGETS) whileTheyWalk(ctx, server, mcp, target);
@@ -101,6 +102,24 @@ public class DodgeGameTest implements FabricClientGameTest {
 		if (farthest < 0.5) throw new AssertionError("the player should have stepped aside, but went only " + farthest + " blocks");
 		ctx.waitTicks(EVERY);
 		if (fromTheStart(ctx) > 0.5) throw new AssertionError("the player should be back, but is " + fromTheStart(ctx) + " blocks away");
+	}
+
+	/** They cannot step aside up there. */
+	private static void downFromAFence(ClientGameTestContext ctx, TestServerContext server) {
+		BlockPos fence = new BlockPos(0, FEET, 0);
+		begin(ctx, server);
+		place(ctx, server, fence, "oak_fence");
+		server.runCommand("tp @a 0.5 " + (FEET + 2) + " 0.5");
+		ctx.waitFor(mc -> mc.player.onGround() && mc.player.getY() == FEET + 1.5);
+		for (int t = EVERY - DRAW; t <= 3 * EVERY; t++) {
+			shoot(server, t);
+			ctx.waitTick();
+		}
+		ctx.waitTicks(EVERY);
+		expectNotHurt(ctx, "on a fence");
+		double height = ctx.computeOnClient(mc -> mc.player.getY());
+		if (height != FEET) throw new AssertionError("the player should have got down from the fence, but is at " + height);
+		place(ctx, server, fence, "air");
 	}
 
 	/** They leave off for the arrow, and break it before the next one comes. */

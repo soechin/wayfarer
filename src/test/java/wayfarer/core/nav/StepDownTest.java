@@ -1,0 +1,70 @@
+package wayfarer.core.nav;
+
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** The player stands on a fence, which is on a floor at height 0, unless it says otherwise. */
+class StepDownTest {
+	private static final Pos SOUTH = new Pos(0, 1, 1);
+
+	@Test
+	void goesToTheNearestPlaceBesideThem() {
+		assertEquals(SOUTH, StepDown.from(flat(), on(2.5, 0.6)));
+		assertEquals(new Pos(0, 1, -1), StepDown.from(flat(), on(2.5, 0.4)));
+	}
+
+	@Test
+	void ratherGoesWhereItIsHigher() {
+		assertEquals(new Pos(0, 2, -1), StepDown.from(flat().set(0, 1, -1, Cell.SOLID), on(2.5, 0.6)));
+		assertEquals(new Pos(0, 3, -1), StepDown.from(flat().column(0, 1, -1, 2), on(2.5, 0.6)), "a step up is no jump");
+	}
+
+	@Test
+	void keepsAwayFromDanger() {
+		assertEquals(new Pos(1, 1, 0), StepDown.from(flat().set(0, 1, 2, Cell.HARMFUL), on(2.5, 0.6)), "the south would be nearer");
+		TestGrid hurting = flat();
+		for (Pos pos : new Pos(0, 1, 0).beside()) hurting.hurting(pos);
+		assertNull(StepDown.from(hurting, on(2.5, 0.6)));
+	}
+
+	@Test
+	void doesNotGoWhereThereIsNoRoomOrItIsTooDeep() {
+		TestGrid walls = flat();
+		for (Pos pos : new Pos(0, 1, 0).beside()) walls.column(pos.x(), 1, pos.z(), 3);
+		assertNull(StepDown.from(walls, on(2.5, 0.6)), "two blocks higher than the fence");
+		assertNull(StepDown.from(new TestGrid(-5, 5).set(0, 1, 0, Cell.AVOID), on(2.5, 0.6)), "nothing below");
+		TestGrid deep = TestGrid.flat(-5, 5, -2).set(0, 1, 0, Cell.AVOID);
+		assertNull(StepDown.from(deep, on(2.5, 0.6)), "3.5 blocks");
+		assertEquals(new Pos(0, -1, 1), StepDown.from(deep, on(2, 0.6)), "3 blocks");
+	}
+
+	@Test
+	void isDownWhenTheyStandThere() {
+		assertTrue(StepDown.isDown(flat(), at(1, 1.2, true), SOUTH));
+		assertFalse(StepDown.isDown(flat(), at(1, 1.2, false), SOUTH), "in the air");
+		assertFalse(StepDown.isDown(flat(), at(1, 0.9, true), SOUTH), "beside it");
+		assertFalse(StepDown.isDown(flat(), at(2.5, 1.2, true), SOUTH), "a part of the body is still on the fence");
+	}
+
+	@Test
+	void looksThere() {
+		assertEquals(0, StepDown.yaw(on(2.5, 0.5), SOUTH), 1e-6);
+		assertEquals(-90, StepDown.yaw(on(2.5, 0.5), new Pos(1, 1, 0)), 1e-6);
+	}
+
+	private static TestGrid flat() {
+		return TestGrid.flat(-5, 5, 0).set(0, 1, 0, Cell.AVOID);
+	}
+
+	private static Motion on(double y, double z) {
+		return at(y, z, true);
+	}
+
+	private static Motion at(double y, double z, boolean onGround) {
+		return new Motion(0.5, y, z, 0, 0, 0, onGround, false, 0.1, 0.5);
+	}
+}
