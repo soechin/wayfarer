@@ -201,7 +201,18 @@ public class BuildCommandsGameTest implements FabricClientGameTest {
 		checkThere(server, "two places far apart", near);
 		check("true", server.computeOnServer(s -> String.valueOf(BlockPos.betweenClosedStream(600, FEET, 0, 602, FEET, 2).allMatch(pos -> s.overworld().getBlockState(pos).is(Blocks.STONE)))),
 			"the far place");
-		server.runCommand("forceload remove all");
 		check("0,251,-6", ctx.computeOnClient(mc -> BlockScene.text(mc.player.blockPosition())), "back from the far place");
+		comesDownWhenPaused(ctx, mcp);
+		server.runCommand("forceload remove all");
+	}
+
+	/** The player flies above the far place only for the building. */
+	private static void comesDownWhenPaused(ClientGameTestContext ctx, McpTestClient mcp) {
+		var building = mcp.send("build", blocks("oak_planks at=-1..1,252,0..2;600..602,252,0..2"));
+		ctx.waitFor(mc -> mc.player.getAbilities().flying && mc.level.getBlockState(new BlockPos(601, FEET, 1)).is(Blocks.STONE));
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		checkStart("ERR PAUSED | ", mcp.await(ctx, "build", building), "pausing above the far place");
+		ctx.waitFor(mc -> !mc.player.getAbilities().flying && mc.player.onGround());
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 	}
 }

@@ -190,7 +190,7 @@ A player in creative mode who may use commands builds with `/fill` and `/setbloc
 - What needs others, such as torches, doors and sand, comes when they are there, in whatever order the lines are. Doors, beds and tall plants get both halves.
 - What the design does not say is as if a player had placed it: a torch takes the block that holds it, leaves do not wither, and a block in water has water in it. Of two doors side by side, the hinges are on the outer sides. That of a single door is on the left, whatever is beside it.
 - After 500 boxes at most, it waits until the server has placed them, and looks at what is there. What is missing after 5 seconds is sent once more, and then left with the reason. When everything is sent it waits half a second and looks again.
-- Where the design is so far away that the game does not know the blocks there, the player is taken there with `/tp`, flies above it, and is taken back at the end. When the building fills the place where they were, they end on top of it.
+- Where the design is so far away that the game does not know the blocks there, the player is taken there with `/tp`, flies above it, and is taken back at the end. When something ends the call before that, such as pressing B, they come down there, unless there is lava, the void or nothing loaded below them. When the building fills the place where they were, they end on top of it.
 - The answers of the server to these commands do not show in the chat. Other operators see them, as with every command, unless the game rule `send_command_feedback` is off.
 
 Measured in a singleplayer world: 44,865 blocks in 45 parts of a school, with one call for each part, took 34 seconds. 17,946 blocks in a single call took 1.4 seconds.
@@ -343,6 +343,7 @@ On the same floor, in creative mode with permission for commands.
 - A golem: its pumpkin is left with the reason.
 - A block of stone around the player: they end on top of it.
 - Two places 600 blocks apart: both are built, and the player is back where they were.
+- Pressing B while the player flies above the far place: they come down there.
 - Helper blocks of a call that has built by hand and was paused are gone afterwards. Where the design has a block in the place of one, that block is there instead.
 
 ### BuildHelpersGameTest

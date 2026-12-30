@@ -8,6 +8,7 @@ import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.RestInput;
+import wayfarer.client.nav.Landing;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.core.building.BlockLines;
 import wayfarer.core.building.BuildReport;
@@ -150,6 +151,8 @@ final class CommandWork implements Action {
 	public ToolResult tick() {
 		if (progress.tick()) return report();
 		if (goal != null) {
+			// Once is not enough: vanilla ends it for whoever stands on the ground (LocalPlayer.aiStep), as they still do until the server has moved them.
+			if (!player.getAbilities().flying) fly(true);
 			boolean there = player.position().distanceTo(goal) < ARRIVED && isKnown(BlockSurroundings.pos(player.blockPosition()));
 			if (!there && player.tickCount < until) return null;
 			if (!there) stop = Stop.STUCK;
@@ -162,6 +165,8 @@ final class CommandWork implements Action {
 
 	@Override
 	public ToolResult interrupted(Interruption why) {
+		// Who has left the world or respawned is another player now, whom this has not made fly.
+		if (!flew && player == Minecraft.getInstance().player) Landing.stopFlying(player);
 		return left(unfinished()).addTo(why.reply(doing(), ErrorCode.NOT_BUILT));
 	}
 
@@ -266,7 +271,6 @@ final class CommandWork implements Action {
 	}
 
 	private void go(Vec3 there) {
-		if (!player.getAbilities().flying) fly(true);
 		goal = there;
 		until = player.tickCount + LOAD_TICKS;
 		run(String.format(Locale.ROOT, "tp %.3f %.3f %.3f", there.x(), there.y(), there.z()));
