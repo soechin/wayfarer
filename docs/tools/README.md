@@ -287,7 +287,7 @@ While no action is running, because the AI thinks about its next call, they do s
 In the fight:
 
 - The HUD line shows `AI: fighting off Zombie (B to stop)`.
-- A player who leans out over a drop, as to place a block there, first steps back.
+- A player who leans out over a drop that would hurt them, or that has no floor to land on, as to place a block there, first steps back.
 - One in the air lands first.
 - One on something that is no floor, such as a stalagmite, first [steps down](goto.md#from-something-that-is-no-floor).
 - When it would [kill the player](attack.md#when-the-fight-would-kill-the-player), they get away, rather toward where a `goto` was leading.

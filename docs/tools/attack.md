@@ -69,7 +69,7 @@ For all of that:
 - They sprint only when they are not too hungry for it, as in vanilla.
 - In water and on a ladder they stay where they are, turn to the nearest mob or archer, and hit and block as on the ground.
 - A mob that is after them is waited for, for at most 10 seconds. Archers count within 16 blocks, others when they can be there within 3 seconds: a zombie from about 10 blocks away.
-- A player who leans out over a drop, as to place a block there, first steps back.
+- A player who leans out over a drop that would hurt them, or that has no floor to land on, as to place a block there, first steps back.
 - While the player uses an item, it waits, for at most 3 seconds. An [open screen](README.md#while-a-screen-is-open) does not matter.
 - The mob that is hit has a red outline, see [On the screen](README.md#on-the-screen).
 
@@ -334,7 +334,7 @@ Not attacked:
 - A creeper costs no health, whether it is killed or explodes.
 - Neither does a hoglin with 20 health, which a hit hardly pushes, with a stone sword. The fight begins when it comes.
 - When a skeleton aims with its bow from 9 blocks away, the player goes there and kills it.
-- On the tip of a stalagmite, they step down first, and then kill the husk that attacks them.
+- On the tip of a stalagmite, they step down first, and then go to the husk that has hurt them and kill it.
 - When a skeleton on a pillar shoots, the player goes behind a wall. The event says `stopped=out_of_reach`.
 - For a husk that cannot come over a drop, they wait 10 seconds. The event says `stopped=out_of_reach`, and no other fight begins right after it. When it stands before them, they kill it at once.
 - They get more than 16 blocks away from an angry zombified piglin whose blow would kill them, although it does not look angry for a moment. The event says `stopped=got_away`.

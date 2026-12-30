@@ -128,16 +128,18 @@ public class FightMovesGameTest implements FabricClientGameTest {
 		removeMobs(ctx, server);
 	}
 
-	/** Its tip is no floor from which a way begins. */
+	/** Its tip is no floor from which a way begins. The husk waits, and nothing pushes the player off. */
 	private static void getsDownFromAStalagmite(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		begin(ctx, server, mcp, List.of("stone_sword"));
 		BlockPos tip = new BlockPos(0, FEET, 0);
 		place(ctx, server, tip, "pointed_dripstone");
 		server.runCommand("tp @a 0.5 " + (FEET + 1) + " 0.5");
 		ctx.waitFor(mc -> mc.player.onGround() && mc.player.getY() > FEET + 0.5);
-		summon(ctx, server, "husk", FAR, "PersistenceRequired:1b,IsBaby:0b");
+		server.runCommand("attribute @p knockback_resistance base set 1");
+		summon(ctx, server, "husk", FAR, "NoAI:1b,IsBaby:0b");
 		server.runCommand("damage @p 1 mob_attack by @e[type=husk,limit=1]");
-		checkFight(ctx, mcp, "- attacked by=husk killed=husk with=stone_sword health=\\S+");
+		checkFight(ctx, mcp, "- attacked by=husk killed=husk with=stone_sword health=19");
+		server.runCommand("attribute @p knockback_resistance base reset");
 		removeMobs(ctx, server);
 		place(ctx, server, tip, "air");
 	}

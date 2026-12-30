@@ -3,13 +3,15 @@ package wayfarer.client.attacking;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.material.LavaFluid;
 import wayfarer.client.control.SneakInput;
+import wayfarer.client.nav.Walking;
 import wayfarer.client.world.PlayerMotion;
-import wayfarer.core.nav.Body;
 import wayfarer.core.nav.Edge;
+import wayfarer.core.nav.Fall;
 import wayfarer.core.nav.Motion;
 import wayfarer.core.nav.Pos;
+
+import java.util.List;
 
 /**
  * Brings a player whose middle is out over a drop back onto the block that holds them up, because the next push would throw them down. They
@@ -44,23 +46,16 @@ final class Footing {
 		return true;
 	}
 
-	/** Sees whether the player leans out over a drop, and over which edge; over a corner, one after the other. */
+	/** Sees whether the player leans out over a drop that they must not take, and over which edge; over a corner, one after the other. */
 	private void lookDown(LocalPlayer player) {
 		BlockPos held = player.mainSupportingBlockPos.orElse(null);
 		BlockPos feet = player.blockPosition();
-		if (held == null || !isDrop(player, feet)) return;
+		// Whoever has their feet over what holds them does not lean out, also when that is no floor, such as the tip of a stalagmite.
+		if (held == null || held.getX() == feet.getX() && held.getZ() == feet.getZ()) return;
+		if (Fall.danger(Walking.around(player), List.of(new Pos(feet.getX(), held.getY(), feet.getZ())), player.getY(), Pos::toString) == null) return;
 		int x = feet.getX() - held.getX();
 		int z = feet.getZ() - held.getZ();
 		out = x > 0 ? Direction.EAST : x < 0 ? Direction.WEST : z > 0 ? Direction.SOUTH : Direction.NORTH;
 		block = new Pos(held.getX(), feet.getY(), held.getZ());
-	}
-
-	private static boolean isDrop(LocalPlayer player, BlockPos feet) {
-		for (int down = 1; down <= Body.MAX_DROP; down++) {
-			BlockPos below = feet.below(down);
-			if (player.level().getFluidState(below).getType() instanceof LavaFluid) return true;
-			if (!player.level().getBlockState(below).getCollisionShape(player.level(), below).isEmpty()) return false;
-		}
-		return true;
 	}
 }
