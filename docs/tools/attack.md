@@ -110,7 +110,7 @@ The player fights by hand wherever they can. They take a bow only for a mob that
 - In water and on a ladder they do not shoot, because nobody knows from there where there is a way.
 - They shoot only when the arrow meets nothing else on its way that must not be hit: a player, [what is spared](#what-it-does-not-hit), or a mob of another kind that is not after them. An arrow that would end in a decorated pot, a chorus flower or TNT is not shot either.
 - They shoot only when their health lasts until all archers that see them are dead: as if each hit with every shot, one in 2 seconds, and with one shot more. Most of these miss a player who steps aside, so that is rather too careful. Otherwise they hide, or the answer to the call is `NOT_ALLOWED`. `anyway=true` shoots all the same.
-- After 5 arrows in a row that have not hurt it they leave it.
+- They go on however many arrows miss, until it is dead, gone or near enough to fight by hand, or they have no arrow left. A call ends after a minute all the same.
 - Not shot are those that an arrow does not hurt: endermen, breezes, a closed shulker, and a wither with half of its health or less.
 - A bow that is enchanted and about to break is spared.
 - The arrows stay where they are, but those near the player are picked up in vanilla when they walk over them.
@@ -352,6 +352,7 @@ With a stone sword, a bow and 20 arrows:
 - With a calm zombified piglin in between, no arrow flies.
 - When a husk comes while they shoot at a skeleton on a pillar, they kill it with the sword, and the skeleton with the bow.
 - When the bow breaks with an arrow, the fight goes on without it.
+- At a husk on a pillar that nothing hurts they shoot all their 8 arrows, and then the answer is `NOT_KILLED`.
 - When a skeleton comes down from its pillar after the first arrow, they kill it with the sword.
 - For a calm husk on a pillar to which a long way around leads over a bridge, the answer is `CANNOT_REACH`. No arrow is gone.
 - A skeleton on a pillar shoots straight at where the player stands, each time at a later moment of their own draw. They kill it with the bow and lose no health: on open ground they step aside, and in a hole of one block they raise the shield. When they see it raised, the server does as well, also right after a shot.

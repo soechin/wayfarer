@@ -7,7 +7,6 @@ import net.minecraft.world.phys.Vec3;
 import wayfarer.client.attacking.Bow.Mark;
 import wayfarer.core.shooting.Duel;
 import wayfarer.core.shooting.Duel.Archer;
-import wayfarer.core.shooting.Misses;
 import wayfarer.core.shooting.Motion;
 import wayfarer.core.shooting.Motion.Point;
 
@@ -20,7 +19,6 @@ import java.util.Map;
 final class Archery {
 	private final LocalPlayer player;
 	private final Bow bow;
-	private final Misses<Mob> misses = new Misses<>();
 	/** How those that are watched move. */
 	private final Map<Mob, Motion> motions = new HashMap<>();
 
@@ -29,11 +27,10 @@ final class Archery {
 		bow = new Bow(player);
 	}
 
-	/** Takes note of how they move and which of them are hurt; to be called in every tick. */
+	/** Takes note of how they move; to be called in every tick. */
 	void watch(Collection<Mob> mobs) {
 		motions.keySet().retainAll(mobs);
 		for (Mob mob : mobs) motions.computeIfAbsent(mob, _ -> new Motion()).add(mob.getX(), mob.getY(), mob.getZ());
-		mobs.stream().filter(mob -> mob.hurtTime > 0).forEach(misses::hurt);
 	}
 
 	/**
@@ -41,14 +38,12 @@ final class Archery {
 	 * its eyes have to be in sight, which is found out much faster than the way of an arrow. Cost: one that only shows its feet is not shot.
 	 */
 	boolean canShoot(Mob mob) {
-		return Bow.isReady(player) && player.hasLineOfSight(mob) && !misses.isInVain(mob) && MobFacts.feelsArrows(mob) && Bow.aim(player, mark(mob)) != null;
+		return Bow.isReady(player) && player.hasLineOfSight(mob) && MobFacts.feelsArrows(mob) && Bow.aim(player, mark(mob)) != null;
 	}
 
 	/** Goes on with a shot at it in this tick, and answers whether an arrow flies now. */
 	boolean shoot(Mob mob) {
-		if (!bow.draw(mark(mob))) return false;
-		misses.shot(mob);
-		return true;
+		return bow.draw(mark(mob));
 	}
 
 	/** Whether the player is about to shoot. */
