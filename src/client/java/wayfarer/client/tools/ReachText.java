@@ -10,6 +10,9 @@ final class ReachText {
 	/** The same for mobs, which vanilla lets a player reach from 3 blocks away. */
 	static final int TO_MOBS = (int) Player.DEFAULT_ENTITY_INTERACTION_RANGE;
 
+	/** What holds for every such walk. */
+	static final String WALK = "Nothing is dug or placed for that, and you= is where you are then. ";
+
 	private ReachText() {
 	}
 
@@ -20,12 +23,11 @@ final class ReachText {
 
 	/** @param reach from how many blocks away the player reaches it */
 	static String of(String thing, int reach) {
-		return when("the " + thing + " is more than " + reach + " blocks away", "the " + thing);
+		return when("the " + thing + " is more than " + reach + " blocks away");
 	}
 
 	/** @param far says when it is out of reach */
-	static String when(String far, String thing) {
-		return "When " + far + ", you first walk up to " + Approach.MOST_BLOCKS + " blocks to get closer, where nothing has to be dug or placed, and you= is where you "
-			+ "are then. When something is in front of " + thing + ", the error names it. ";
+	static String when(String far) {
+		return "When " + far + ", or something is in front of it, you first walk up to " + Approach.MOST_BLOCKS + " blocks to a place from which you reach it. " + WALK;
 	}
 }

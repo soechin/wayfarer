@@ -15,6 +15,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.PauseControls;
+import wayfarer.core.result.NextStep;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -24,6 +25,7 @@ import java.util.function.Predicate;
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.FLOOR;
 import static wayfarer.gametest.BlockScene.FRONT;
+import static wayfarer.gametest.BlockScene.NOWHERE;
 import static wayfarer.gametest.BlockScene.build;
 import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.clear;
@@ -276,14 +278,17 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 		summon(ctx, server, "cow", NEAR, "Age:0");
 		BlockPos between = NEAR.north();
 		summonVillager(ctx, server, between);
-		check("ERR CANNOT_REACH | villager at " + text(between) + " is in front of the cow at " + NEAR_TEXT
-			+ " | hint=go with goto to where nothing is between you and it, then call it again", use(ctx, mcp, "wheat", "cow"), "behind a villager");
+		expectWalked(ctx, server, "OK used=wheat on=cow pos=" + NEAR_TEXT + " left=0 ", use(ctx, mcp, "wheat", "cow"), "use on a cow behind a villager");
 		removeVillager(ctx, server, between);
-		server.runCommand("fill -1 " + FEET + " 1 1 " + (FEET + 2) + " 1 stone");
+		removeAnimals(ctx, server);
+
+		carry(ctx, server, 0, List.of("stick", "wheat"));
+		summon(ctx, server, "cow", NEAR, "Age:0");
+		server.runCommand("fill -3 " + FEET + " 1 3 " + (FEET + 2) + " 1 stone");
 		BlockPos wall = FRONT.north();
 		ctx.waitFor(mc -> !mc.level.getBlockState(wall.above().east()).isAir());
 		check("ERR CANNOT_REACH | stone at " + text(wall) + " is in front of the cow at " + NEAR_TEXT
-			+ " | hint=go with goto to where nothing is between you and it, then call it again", use(ctx, mcp, "wheat", "cow"), "behind a wall");
+			+ NOWHERE + " | hint=" + NextStep.from("a place from which nothing is between you and it"), use(ctx, mcp, "wheat", "cow"), "behind a wall");
 		expectCarried(ctx, server, "stick 1, wheat 1", "after no cow was in reach");
 		removeAnimals(ctx, server);
 		clear(ctx, server);

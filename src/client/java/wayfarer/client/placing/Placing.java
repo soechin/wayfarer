@@ -82,7 +82,7 @@ public final class Placing {
 		LocalPlayer player = Minecraft.getInstance().player;
 		Ready ready = ready(player, pos, block);
 		if (ready.action() != null) return control.start(player, ready.action(), cancelled);
-		return Started.refused(() -> Hindrance.of(player, pos, ready(player, pos, block).answer()));
+		return Started.refused(() -> Hindrance.of(player, pos, true, ready(player, pos, block).answer()));
 	}
 
 	/** Checks whether the player can place the block from where they are. They sneak for it. */
@@ -383,6 +383,6 @@ public final class Placing {
 			.flatMap(entry -> entry.getKey().getStateDefinition().getProperties().stream()).map(Property::getName).distinct().sorted().toList());
 		if (unknown != null) return ToolResult.error(ErrorCode.INVALID_ARGUMENT, unknown);
 		return ToolResult.error(ErrorCode.CANNOT_REACH, block.instead(ways),
-			"call goto to another side of the place, or place a block beside, below or above it to put this one against, then call it again");
+			"place a block beside, below or above the place to put this one against, then call it again");
 	}
 }

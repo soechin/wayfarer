@@ -45,7 +45,7 @@ OK made=stone_slab n=10 carry=10 cut=stone used=5 left=59
 
 ### Which stonecutter
 
-- The one at the position. When the player does not reach it from where they stand, which they do up to 4.5 blocks from the eyes in survival mode, they [walk closer](README.md#getting-within-reach) first. That also holds for the list, because a player only sees it there.
+- The one at the position. The player reaches it up to 4.5 blocks from the eyes in survival mode, with nothing in front. When they do not from where they stand, they first [walk to where they do](README.md#getting-within-reach). That also holds for the list, because a player only sees it there.
 - It does not place one.
 - The player looks at it and clicks on it. They do not sneak meanwhile, because then they would place what is in their hand. For the list they do not have to.
 - Its screen is usually open for less than a second, and closes then.
@@ -107,7 +107,7 @@ When it ends for any reason:
   - There is no such item.
   - `count` is not from 1 to 64, or is given without `result`.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world while using the stonecutter.
-- `CANNOT_REACH`: the player does not [get within reach](README.md#getting-within-reach), something is in front of it, or there is no stonecutter.
+- `CANNOT_REACH`: the player does not [get within reach](README.md#getting-within-reach), something is in front of it from everywhere near, or there is no stonecutter.
 - `NO_RECIPE`: a stonecutter does not cut this block, or does not make the result out of it.
 - `NO_ITEM`: the player carries too few of the block that may be cut. The reason says how many.
 - `NOT_ALLOWED`

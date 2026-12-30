@@ -10,6 +10,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
+import wayfarer.core.result.NextStep;
 
 import java.util.List;
 
@@ -216,7 +217,7 @@ public class AttackGameTest implements FabricClientGameTest {
 		place(ctx, server, FLOOR.north(), "glass");
 		summon(ctx, server, "husk", FLOOR, "NoAI:1b");
 		check("ERR CANNOT_REACH | glass at " + text(FRONT.north()) + " is in front of the husk at " + FLOOR_TEXT
-			+ " | hint=go with goto to where nothing is between you and it, then call it again", attack(ctx, mcp, "husk", false), "on a husk behind glass");
+			+ " | hint=" + NextStep.from("a place from which nothing is between you and it"), attack(ctx, mcp, "husk", false), "on a husk behind glass");
 		reset(ctx, server);
 		clear(ctx, server);
 	}

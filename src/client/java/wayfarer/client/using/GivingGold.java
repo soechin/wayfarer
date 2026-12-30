@@ -209,7 +209,7 @@ final class GivingGold implements Action {
 
 	/** The best one of these. */
 	Picked<AbstractPiglin> find(List<AbstractPiglin> piglins) {
-		return piglins.isEmpty() ? new Picked<>(null, null, BarterRules.nobody(), List.of())
+		return piglins.isEmpty() ? Picked.none(BarterRules.nobody())
 			: Picked.of(player, GOLD, EntityTypes.PIGLIN, piglins, GivingGold::unfit);
 	}
 

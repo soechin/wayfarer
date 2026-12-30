@@ -6,7 +6,7 @@ import net.minecraft.world.phys.Vec3;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Hindrance;
 import wayfarer.client.control.PlayerControl;
-import wayfarer.client.control.PlayerControl.Far;
+import wayfarer.client.control.PlayerControl.Elsewhere;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.nav.Landing;
 import wayfarer.client.nav.Walking;
@@ -14,7 +14,7 @@ import wayfarer.client.road.Access;
 import wayfarer.client.road.DoorWalk;
 import wayfarer.client.road.WayAhead;
 import wayfarer.client.world.BlockSurroundings;
-import wayfarer.client.world.Elsewhere;
+import wayfarer.client.world.Imagined;
 import wayfarer.client.world.LevelGrid;
 import wayfarer.core.going.Approach;
 import wayfarer.core.going.Journey;
@@ -30,20 +30,26 @@ import wayfarer.core.road.Around;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.Future;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 /**
- * Starts what a tool does, and when the player does not reach it, only because it is too far away, a walk to where they do. They go the ways that goto goes, but
- * climb no walls with blocks, so nothing is dug or placed for it. One for each call; client thread only, unless it says otherwise.
+ * Starts what a tool does, and when the player cannot do it from where they stand, because it is too far away or something is in front of it, for example, a walk to
+ * where they can. They go the ways that goto goes, but climb no walls with blocks, so nothing is dug or placed for it. One for each call; client thread only,
+ * unless it says otherwise.
  */
 public final class Approaching {
 	/** The reply to a walk after which the tool is to be started again. It is not for the AI. */
-	private static final ToolResult CLOSER = ToolResult.ok("closer");
+	private static final ToolResult THERE = ToolResult.ok("there");
 	/** Derived: from the middle of a block its corners are 0.87 blocks away, so it is out of reach for sure when the middle is so much farther away than the hand gets. */
 	private static final double HALF = 1;
+	/** Derived: how far off the middle of a place the player is at most when the walk ends there. What works from all of these works wherever that is. */
+	private static final List<Vec3> ENDS = Stream.of(-Access.OFF_MIDDLE, Access.OFF_MIDDLE)
+		.flatMap(x -> Stream.of(new Vec3(x, 0, -Access.OFF_MIDDLE), new Vec3(x, 0, Access.OFF_MIDDLE))).toList();
 
 	private final PlayerControl control;
 	private final Function<Future<?>, Started> tool;
@@ -57,13 +63,13 @@ public final class Approaching {
 
 	/** Whether that is the reply after which to {@link #start} again. On any thread. */
 	public static boolean goesOn(ToolResult reply) {
-		return reply.equals(CLOSER);
+		return reply.equals(THERE);
 	}
 
-	/** Starts what the tool does until {@code cancelled} is done, or a walk closer to it. */
+	/** Starts what the tool does until {@code cancelled} is done, or a walk to where the player can do it. */
 	public Started start(Future<?> cancelled) {
 		Started started = tool.apply(cancelled);
-		if (started.far() != null && !approach.isOver()) started = closer(started.answer(), started.far(), cancelled);
+		if (started.elsewhere() != null && !approach.isOver()) started = go(started.elsewhere(), cancelled);
 		return started.answer() != null ? Started.answered(told(started.answer()))
 			: new Started(null, started.done().thenApply(reply -> goesOn(reply) ? reply : told(reply)), started.maxTicks(), null);
 	}
@@ -74,11 +80,12 @@ public final class Approaching {
 		return approach.ended(reply, player == null || player.isDeadOrDying() ? null : BlockSurroundings.text(player.blockPosition()));
 	}
 
-	private Started closer(ToolResult refused, Far far, Future<?> cancelled) {
+	private Started go(Elsewhere elsewhere, Future<?> cancelled) {
 		LocalPlayer player = Minecraft.getInstance().player;
 		ToolResult unable = Walking.unable(player);
+		ToolResult refused = elsewhere.here().reply();
 		if (unable != null) return Started.answered(Approach.unable(refused, unable));
-		Look look = new Look(player, refused, far);
+		Look look = new Look(player, elsewhere);
 		int away = look.away();
 		if (!approach.allows(away)) return Started.answered(Approach.tooFar(refused, away));
 		if (Landing.isNeeded(player)) return walk(player, Going.landing(player, Goal.at(look.at.getFirst())), cancelled, reply -> approach.walked(0, reply));
@@ -99,7 +106,7 @@ public final class Approaching {
 		return new Started(null, started.done().thenApply(reply -> {
 			if (!reply.ok()) return Approach.stopped(reply);
 			then.accept(reply);
-			return CLOSER;
+			return THERE;
 		}), started.maxTicks(), null);
 	}
 
@@ -107,6 +114,7 @@ public final class Approaching {
 	private final class Look {
 		private final LocalPlayer player;
 		private final ToolResult refused;
+		private final boolean tooFar;
 		private final Supplier<Hindrance> hindrance;
 		private final List<Pos> at;
 		/** How far away from the eyes something is at most that they may reach. */
@@ -118,11 +126,12 @@ public final class Approaching {
 		/** How long the ways are that were found. */
 		private int blocks;
 
-		Look(LocalPlayer player, ToolResult refused, Far far) {
+		Look(LocalPlayer player, Elsewhere elsewhere) {
 			this.player = player;
-			this.refused = refused;
-			hindrance = far.look();
-			at = far.at().stream().map(BlockSurroundings::pos).toList();
+			refused = elsewhere.here().reply();
+			tooFar = elsewhere.here().tooFar();
+			hindrance = elsewhere.look();
+			at = elsewhere.here().at().stream().map(BlockSurroundings::pos).toList();
 			near = player.blockInteractionRange() + HALF;
 		}
 
@@ -132,7 +141,10 @@ public final class Approaching {
 			return (int) Math.ceil(Math.max(0, aside - near));
 		}
 
-		/** The way there, or why there is none that the player goes in this call. Measured in 16 searches: it takes at most 22 ms, with 69 places from which it is out of reach. */
+		/**
+		 * The way there, or why there is none that the player goes in this call. Measured in 59 searches on small floors: it takes at most 30 ms, with 66 places from
+		 * which it does not work.
+		 */
 		WayAhead find(RouteSearch search) {
 			inTheWay = null;
 			answer = null;
@@ -142,16 +154,17 @@ public final class Approaching {
 				new Around(at, near, place -> fits(grid, place)));
 			if (found.route() == null) return new WayAhead(null, none(found.result().failure(), search));
 			blocks += found.route().last();
-			return approach.allows(blocks) ? new WayAhead(found.route(), null) : new WayAhead(null, Approach.tooFar(refused, found.route().last()));
+			return approach.allows(blocks) ? new WayAhead(found.route(), null)
+				: new WayAhead(null, Approach.tooFar(refused, found.route().last(), Walking.text(Goal.at(found.route().places().getLast()))));
 		}
 
 		private ToolResult none(PathFinder.Failure failure, RouteSearch search) {
 			if (answer != null) return answer;
-			if (inTheWay != null) return search.withReasons(Approach.noUse(refused, inTheWay));
+			if (tooFar && inTheWay != null) return search.withReasons(Approach.noUse(refused, inTheWay));
 			return switch (failure) {
 				case START_NOT_STANDABLE -> Approach.unable(refused, Walking.notStanding(player, ""));
 				case NO_SHORE -> Approach.unable(refused, Walking.noShore(""));
-				default -> search.withReasons(Approach.noWay(refused));
+				default -> search.withReasons(tooFar ? Approach.noWay(refused) : Approach.nowhere(refused));
 			};
 		}
 
@@ -164,12 +177,9 @@ public final class Approaching {
 			Vec3 eyes = feet.add(0, player.getEyeHeight(), 0);
 			Vec3 next = at.stream().map(pos -> Vec3.atCenterOf(BlockSurroundings.at(pos))).min(Comparator.comparing(eyes::distanceToSqr)).orElseThrow();
 			if (!next.closerThan(eyes, near) || grid.isDoorway(place) || Danger.isBesideHarm(grid, place)) return false;
-			// Where the player is the farthest away from it when the walk ends there.
-			Vec3 end = feet.add(Math.copySign(Access.OFF_MIDDLE, feet.x - next.x), 0, Math.copySign(Access.OFF_MIDDLE, feet.z - next.z));
-			Hindrance there = Elsewhere.ask(player, end, hindrance);
-			if (there == null) return true;
-			if (there.tooFar().isEmpty()) note(there.reply());
-			return false;
+			Hindrance there = ENDS.stream().map(end -> Imagined.ask(player, feet.add(end), hindrance)).filter(Objects::nonNull).findFirst().orElse(null);
+			if (there != null && !there.tooFar()) note(there.reply());
+			return there == null;
 		}
 
 		private void note(ToolResult reply) {

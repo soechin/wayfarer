@@ -111,7 +111,7 @@ What the player does next on the way, and which doors and blocks they have left.
 
 ## ApproachTest
 
-How one call brings the player closer to what they do not reach, and what the reply says of it.
+How one call brings the player to where they reach something, and what the reply says of it.
 
 | Test | What it checks |
 |---|---|
@@ -124,6 +124,8 @@ How one call brings the player closer to what they do not reach, and what the re
 | `whereTheDeadAreIsOfNoUse` | Nothing is added for a player who is dead |
 | `theDoorsThatStayOpenAreTold` | The doors that the walks left open, or that do not open from behind, are in the reply and in an error |
 | `saysHowFarItIsWhenThatIsTooMuch` | The reason when the way is too long, with its length and the limit |
+| `namesThePlaceWhereItWorksWhenTheWayThereIsTooLong` | The reason and the hint name the place when only the way around something is too long |
+| `whereNothingElseHelpsTheNextStepIsThatOfTheTool` | When it works from nowhere near, the hint stays the one of the tool |
 | `withoutAWayTheNextStepIsGotoAndThenMakePath` | The reason when there is no way, and a hint that names `goto` first |
 | `saysWhatElseIsInTheWayThere` | The reason and the hint when something is in front of it from everywhere near it |
 | `saysWhyThePlayerCannotWalk` | The reason when the player rides something |

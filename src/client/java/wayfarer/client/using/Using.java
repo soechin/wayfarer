@@ -82,7 +82,7 @@ public final class Using {
 			return outOfReach != null ? outOfReach : control.start(player, then.after(player, action), cancelled);
 		}
 		Use use = use(item, player.level().getBlockState(pos));
-		Started outOfReach = Started.refused(() -> Hindrance.of(player, pos, use.aim(player, pos).refused()));
+		Started outOfReach = Started.refused(() -> Hindrance.of(player, pos, true, use.aim(player, pos).refused()));
 		return outOfReach != null ? outOfReach : control.start(player, then.after(player, new UsingOnPlace(player, pos, item, use, count == null ? 1 : count)), cancelled);
 	}
 

@@ -2,6 +2,7 @@ package wayfarer.core.writing;
 
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
+import wayfarer.core.result.NextStep;
 import wayfarer.core.result.ToolResult;
 
 import java.util.List;
@@ -33,7 +34,7 @@ public final class SignRules {
 		if (sign.waxed()) return notAllowed("the " + sign.kind() + " at " + sign.pos() + " is waxed, so nobody can write on it", ANOTHER);
 		if (!name.equals(sign.facing())) {
 			return ToolResult.error(ErrorCode.CANNOT_REACH, its + " faces " + side.faces() + ", and you do not stand before it",
-				"go to the " + side.faces() + " of it with goto, then call it again");
+				NextStep.from("a place to the " + side.faces() + " of it"));
 		}
 		if (!side.plain()) return notAllowed(its + " has a text that only commands can change", ANOTHER);
 		if (side.isEmpty() || order.replace()) return null;

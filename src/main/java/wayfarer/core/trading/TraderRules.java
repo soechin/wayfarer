@@ -69,9 +69,13 @@ public final class TraderRules {
 	 *
 	 * @param refused the reply when it is nobody, otherwise null
 	 * @param trader  its index among the candidates; -1 when refused
-	 * @param tooFar  the indexes of those to go closer to, when that is all that keeps the player from it; otherwise empty
+	 * @param others  the indexes of those that the player could click on from another place, when they can click on nobody from here; otherwise empty
+	 * @param tooFar  whether that is because the nearest of these is too far away
 	 */
-	public record Choice(ToolResult refused, int trader, List<Integer> tooFar) {
+	public record Choice(ToolResult refused, int trader, List<Integer> others, boolean tooFar) {
+		private static Choice nobody(ToolResult refused) {
+			return new Choice(refused, -1, List.of(), false);
+		}
 	}
 
 	private TraderRules() {
@@ -86,9 +90,11 @@ public final class TraderRules {
 	public static Choice choose(List<Candidate> traders, double reach) {
 		List<Integer> near = IntStream.range(0, traders.size()).boxed().sorted(Comparator.comparing(i -> traders.get(i).distance())).toList();
 		List<Integer> fit = near.stream().filter(i -> traders.get(i).unfit() == null).toList();
-		return fit.stream().filter(i -> traders.get(i).mob().inSight()).findFirst().map(i -> new Choice(null, i, List.of()))
-			.orElseGet(() -> new Choice(near.isEmpty() ? SeenMob.none("villager") : fit.isEmpty() ? none(traders, traders.get(near.getFirst()))
-				: traders.get(fit.getFirst()).outOfReach(reach), -1, fit.stream().filter(_ -> traders.get(fit.getFirst()).mob().isTooFar()).toList()));
+		if (near.isEmpty()) return Choice.nobody(SeenMob.none("villager"));
+		if (fit.isEmpty()) return Choice.nobody(none(traders, traders.get(near.getFirst())));
+		Candidate next = traders.get(fit.getFirst());
+		return fit.stream().filter(i -> traders.get(i).mob().inSight()).findFirst().map(i -> new Choice(null, i, List.of(), false))
+			.orElseGet(() -> new Choice(next.outOfReach(reach), -1, fit, next.mob().isTooFar()));
 	}
 
 	private static ToolResult none(List<Candidate> traders, Candidate nearest) {

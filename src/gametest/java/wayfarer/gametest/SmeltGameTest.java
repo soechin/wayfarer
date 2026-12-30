@@ -383,8 +383,7 @@ public class SmeltGameTest implements FabricClientGameTest {
 		place(ctx, server, FLOOR, "furnace");
 		server.runCommand("fill -1 " + FEET + " 1 1 " + (FEET + 2) + " 1 glass");
 		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(1, FEET + 2, 1)).is(Blocks.GLASS));
-		check("ERR CANNOT_REACH | glass at " + text(FLOOR.north().above()) + " is in front of " + text(FLOOR)
-			+ " | hint=break that first with break_block, or go with goto to where you can see the block", smelt(ctx, mcp, null, null, null), "behind a wall");
+		expectWalked(ctx, server, "OK ", smelt(ctx, mcp, null, null, null), "behind a wall");
 		clear(ctx, server);
 	}
 

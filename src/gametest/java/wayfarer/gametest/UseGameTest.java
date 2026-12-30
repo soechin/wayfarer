@@ -19,10 +19,12 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import static wayfarer.gametest.BlockScene.BREAK_IT;
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.FLOOR;
 import static wayfarer.gametest.BlockScene.FRONT;
 import static wayfarer.gametest.BlockScene.FRONT_TEXT;
+import static wayfarer.gametest.BlockScene.NOWHERE;
 import static wayfarer.gametest.BlockScene.Y;
 import static wayfarer.gametest.BlockScene.awaitWhileUndone;
 import static wayfarer.gametest.BlockScene.build;
@@ -31,6 +33,7 @@ import static wayfarer.gametest.BlockScene.checkNoScreen;
 import static wayfarer.gametest.BlockScene.clear;
 import static wayfarer.gametest.BlockScene.expectCarried;
 import static wayfarer.gametest.BlockScene.expectOnServer;
+import static wayfarer.gametest.BlockScene.expectWalked;
 import static wayfarer.gametest.BlockScene.holdMouse;
 import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.placeAsGenerated;
@@ -159,13 +162,14 @@ public class UseGameTest implements FabricClientGameTest {
 		place(ctx, server, HOLE, "water");
 		BlockPos wall = FLOOR.north();
 		place(ctx, server, wall, "stone");
-		check("ERR CANNOT_REACH | stone at " + text(wall) + " is in front of " + HOLE_TEXT
-			+ " | hint=break that first with break_block, or go with goto to where you can see the block", use(ctx, mcp, "bucket", HOLE), "behind a stone");
+		expectWalked(ctx, server, "OK used=bucket pos=" + HOLE_TEXT + " ", use(ctx, mcp, "bucket", HOLE), "use behind a stone");
 		clear(ctx, server);
+		carry(ctx, server, 0, List.of("bucket", "water_bucket"));
+		place(ctx, server, HOLE, "water");
 		// The water below does not flow up, so this one may be broken, too.
 		place(ctx, server, FLOOR, "stone");
 		check("ERR CANNOT_REACH | stone at " + text(FLOOR) + " is in front of " + HOLE_TEXT
-			+ " | hint=break that first with break_block, or go with goto to where you can see the block", use(ctx, mcp, "bucket", HOLE), "below a stone");
+			+ NOWHERE + BREAK_IT, use(ctx, mcp, "bucket", HOLE), "below a stone");
 		check("ERR NOT_ALLOWED | stone is already there | hint=name the empty place beside it instead, or break it first",
 			use(ctx, mcp, "water_bucket", FLOOR), "on a stone above water");
 		// To break one with water beside it is refused, because that would flow out.
@@ -175,8 +179,7 @@ public class UseGameTest implements FabricClientGameTest {
 		clear(ctx, server);
 		placeAsGenerated(ctx, server, FRONT, "water");
 		placeAsGenerated(ctx, server, FRONT.north(), "water");
-		check("ERR CANNOT_REACH | water at " + text(FRONT.north()) + " is in front of " + FRONT_TEXT
-			+ " | hint=take that one instead, or go with goto to where you can see the one you want", use(ctx, mcp, "bucket", FRONT), "behind other water");
+		expectWalked(ctx, server, "OK used=bucket pos=" + FRONT_TEXT + " ", use(ctx, mcp, "bucket", FRONT), "use behind other water");
 		clear(ctx, server);
 	}
 
@@ -287,7 +290,7 @@ public class UseGameTest implements FabricClientGameTest {
 		check("ERR NOT_ALLOWED | the lava would not turn into obsidian there, but flow on and burn things"
 			+ " | hint=pour it where water is right above the place or on one of its four sides", use(ctx, mcp, "lava_bucket", FLOOR), "without water");
 		place(ctx, server, FLOOR, "snow");
-		check("ERR CANNOT_REACH | snow at " + text(FLOOR) + " covers what the water would be poured against | hint=break it first, or pick another place",
+		check("ERR CANNOT_REACH | snow at " + text(FLOOR) + " covers what the water would be poured against" + NOWHERE + " | hint=break it first, or pick another place",
 			use(ctx, mcp, "water_bucket", FLOOR), "on snow");
 		place(ctx, server, FLOOR, "torch");
 		check("ERR NOT_ALLOWED | torch is already there | hint=name the empty place beside it instead, or break it first",

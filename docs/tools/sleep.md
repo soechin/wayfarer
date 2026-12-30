@@ -79,7 +79,7 @@ In the **nether and the end** a bed explodes when somebody uses it, and a straw 
 - `INVALID_ARGUMENT`: `x`, `y` or `z` is missing or not a whole number.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world meanwhile.
 - `CANNOT_REACH`
-  - The player does not [get within reach](README.md#getting-within-reach) of the bed, or something is in front of it.
+  - The player does not [get within reach](README.md#getting-within-reach) of the bed, or something is in front of it from everywhere near.
   - There is no bed at that position. The error says what is there.
 - `NOT_ALLOWED`
   - Monsters are near. The spawn is set all the same, and the error says so.

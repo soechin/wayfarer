@@ -52,7 +52,7 @@ public final class Texts {
 		if (!target.isPlace()) return control.start(player, WritingBook.ready(player, order), cancelled);
 		BlockPos pos = new BlockPos(target.x(), target.y(), target.z());
 		WritingSign writing = new WritingSign(player, pos, order);
-		Started answered = Started.refused(() -> Hindrance.of(player, pos, writing.answer()));
+		Started answered = Started.refused(() -> Hindrance.of(player, pos, Signs.at(player.level(), pos) != null, writing.answer()));
 		return answered != null ? answered : control.start(player, writing, cancelled);
 	}
 

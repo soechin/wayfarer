@@ -1,6 +1,6 @@
 # use
 
-Uses an item that the player carries on a place or an animal they can see and reach, or throws an ender eye, and answers when the server has confirmed what it did. When the place or the animal is too far away, they [walk closer](README.md#getting-within-reach) first.
+Uses an item that the player carries on a place or an animal they can see and reach, or throws an ender eye, and answers when the server has confirmed what it did. When the place or the animal is too far away or behind something, they first [walk to where they reach it](README.md#getting-within-reach).
 
 ## Arguments
 
@@ -215,7 +215,7 @@ OK used=ender_eye pos=1023,30,-514 now=end_portal_frame[eye=true,facing=south] o
 
 With several of a kind around, the tool takes the nearest one:
 
-- that the player can see and reach, which is up to 3 blocks from their eyes. When there is none, they [walk closer](README.md#getting-within-reach) to one that is only too far away;
+- that the player can see and reach, which is up to 3 blocks from their eyes. When there is none, they [walk to where they reach one](README.md#getting-within-reach);
 - to which the item does something. Sheep without wool, young ones for shears and buckets, and armadillos that are rolled up are passed over;
 - that is grown, when it is fed. A young one is fed only when no grown one eats.
 
@@ -278,7 +278,7 @@ It waits for at most 3 seconds:
 - While a mob is where lava is to become obsidian, or where the fire is to be.
 - While a mob is in front of the block that the item is used on.
 
-What is in front of an animal is not waited for. The error names it.
+What is in front of an animal is not waited for: the player [walks around it](README.md#getting-within-reach), and the error names it when they cannot.
 
 ### On the way
 
@@ -365,9 +365,9 @@ Campfires, candles and tnt are not lit.
 - `NO_ITEM`: the player does not carry it, or no longer does; the reason lists what they carry to use.
 - `CANNOT_REACH`
   - The player does not [get within reach](README.md#getting-within-reach) of the place or the next animal, or there is no such animal around.
-  - A block, a mob or another source is in front of it; the reason names it. The hint says to break a block only when `break_block` would not refuse that, as it does beside water or lava.
-  - To pour or to light something, no side of a block beside the place is in sight. To pour, something covers it.
-  - Too little but the bottom of the ground is in sight for a hoe or a shovel.
+  - A block, a mob or another source is in front of it from everywhere near; the reason names it. The hint says to break a block only when `break_block` would not refuse that, as it does beside water or lava.
+  - To pour or to light something, no side of a block beside the place is in sight from anywhere near. To pour, something covers it.
+  - Too little but the bottom of the ground is in sight from everywhere near, for a hoe or a shovel.
 - `NOT_ALLOWED`
   - What is there is no source, or for a bottle no water.
   - One of the rules above for pouring, for fire, or for bone meal and ender eyes.
@@ -416,7 +416,8 @@ Poured:
 Refused:
 
 - `NOT_ALLOWED`: water that flows, and stone. The error names the source beside it.
-- `CANNOT_REACH`: water behind a stone, and water behind other water. The error names what is in front. When the stone holds back the water, the hint does not say to break it.
+- Water behind a stone, and water behind other water. The player walks around and takes it.
+- `CANNOT_REACH`: water below a stone, which the error names.
 - `CANNOT_REACH`: water onto snow.
 - `NOT_USED`: one of two buckets or bottles, with a full inventory.
 - `NOT_ALLOWED`: lava and water that flows, with a bottle.
@@ -501,7 +502,7 @@ Refused:
 - `NOT_USED`: one of two buckets with a full inventory, and five chickens that had young, with a sixth farther away.
 - `PAUSED` right after the click on a cow that had young: the error says that the use is not confirmed.
 - A server that does not allow it: `NOT_ALLOWED` for shears, and `NOT_USED` for the only bucket, which the client shows as full.
-- `CANNOT_REACH`: no cow, one behind a villager and one behind a wall. To a cow out of reach the player walks, and feeds it.
+- `CANNOT_REACH`: no cow, and one behind a wall without a way around. To a cow that is out of reach or behind a villager the player walks, and feeds it.
 - `INVALID_ARGUMENT`: no target, two targets, a part of a position, and items on what they are not for. The hints list what each takes.
 - `INVALID_ARGUMENT`: a wither rose and an open eyeblossom on a bee.
 - `NOT_ALLOWED`: in spectator mode.

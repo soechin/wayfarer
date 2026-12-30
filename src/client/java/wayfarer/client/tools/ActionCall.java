@@ -79,7 +79,8 @@ final class ActionCall {
 	}
 
 	/**
-	 * Like {@link #run}, for something that the player has to reach: when it is only too far away, they walk closer, and it is started again from there.
+	 * Like {@link #run}, for something that the player has to reach: when they do not from where they stand, but do from another place near, they walk there, and it
+	 * is started again.
 	 */
 	static ToolResult runInReach(PlayerControl control, String doing, CompletionStage<Void> cancelled, Function<Future<?>, PlayerControl.Started> start)
 			throws Exception {

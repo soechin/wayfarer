@@ -33,8 +33,8 @@ public final class WriteTextTool {
 		registry.register("write_text",
 			"Writes on a sign, or in a writable_book that you carry, and signs such a book. All players can read what you write, so write only what "
 				+ "the user would want them to know. For what you want to remember yourself, call write_note instead. For a sign, give its x, y and "
-				+ "z. " + ReachText.of("sign") + "You write on the side that you stand before; to write on the "
-				+ "other one, go to that side first. A sign that is flat on a wall has only a front. A side has " + Lines.ON_SIGN + " lines, each "
+				+ "z. " + ReachText.of("sign") + "Without side you write on the one that you stand before, "
+				+ "and with side you walk before that one. A sign that is flat on a wall has only a front. A side has " + Lines.ON_SIGN + " lines, each "
 				+ "with room for about 15 letters, or 10 on a hanging sign, and fewer of a script with wide letters. For a book, leave x, y and z "
 				+ "out. The text fills one page after the other, with 14 lines of about 19 letters each and at most " + Pages.MOST + " pages. A blank "
 				+ "writable_book is taken first; give book to choose another one. When there is a text already, call read_text first. When you have "

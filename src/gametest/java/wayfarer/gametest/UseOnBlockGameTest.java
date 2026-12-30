@@ -20,6 +20,7 @@ import java.util.function.BooleanSupplier;
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.FLOOR;
 import static wayfarer.gametest.BlockScene.FRONT;
+import static wayfarer.gametest.BlockScene.NOWHERE;
 import static wayfarer.gametest.BlockScene.build;
 import static wayfarer.gametest.BlockScene.buildFrame;
 import static wayfarer.gametest.BlockScene.buildRing;
@@ -274,8 +275,8 @@ public class UseOnBlockGameTest implements FabricClientGameTest {
 		BlockPos campfire = below.above();
 		place(ctx, server, FRONT, "stone");
 		place(ctx, server, campfire, "campfire[lit=false]");
-		check("ERR CANNOT_REACH | you see no side of a block beside " + text(below) + " to place it against"
-			+ " | hint=go beside it, where there is room above it, or place a block beside it first",
+		check("ERR CANNOT_REACH | you see no side of a block beside " + text(below) + " to place it against" + NOWHERE
+			+ " | hint=place a block beside it first, then call it again",
 			use(ctx, mcp, "flint_and_steel", below), "below a campfire");
 		if (server.computeOnServer(s -> s.overworld().getBlockState(campfire).getValue(BlockStateProperties.LIT))) {
 			throw new AssertionError("the campfire should not be lit");

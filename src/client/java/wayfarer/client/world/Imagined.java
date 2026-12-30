@@ -7,8 +7,8 @@ import net.minecraft.world.phys.Vec3;
 import java.util.function.Supplier;
 
 /** What would be if the player stood somewhere else. Client thread only. */
-public final class Elsewhere {
-	private Elsewhere() {
+public final class Imagined {
+	private Imagined() {
 	}
 
 	/**

@@ -67,8 +67,8 @@ In a book:
 
 ## Which sign
 
-- On a sign that the player sees within reach. When it is too far away, they [walk closer](README.md#getting-within-reach) first, before the side that `side` names. This tool does not place a sign: that is [place_block](place_block.md).
-- On the side that the player stands before, as in vanilla. For the other one, the error says in which direction to go. A sign that is flat on a wall has only a front.
+- On a sign that the player sees within reach. When it is too far away, behind something, or they stand before the other side than `side` names, they first [walk to where they reach it](README.md#getting-within-reach). This tool does not place a sign: that is [place_block](place_block.md).
+- On the side that the player stands before, as in vanilla. So for the other one they walk around the sign. When they cannot, the error says on which side of the sign that is. A sign that is flat on a wall has only a front.
 - Not on a waxed one, nor over a text that only commands can make, such as the name of a block in the language of each player.
 - Over another text only with `replace=true`. It can be of another player, and it is gone then.
 
@@ -81,8 +81,8 @@ In a book:
 ## Errors
 
 - `CANNOT_REACH`:
-  - There is no sign at that position, the player does not [get within reach](README.md#getting-within-reach) of it, or something is in front of it.
-  - The player stands before the other side.
+  - There is no sign at that position, the player does not [get within reach](README.md#getting-within-reach) of it, or something is in front of it from everywhere near.
+  - The player stands before the other side, and cannot walk around the sign.
 - `NO_ITEM`: the player carries no `writable_book`.
 - `NOT_ALLOWED`:
   - There is a text already, and `replace` is not given.
@@ -115,7 +115,7 @@ When it stops after the text was sent, the reason of `PAUSED` and the like says 
 
 - On the title screen the reply is exactly the `NOT_IN_WORLD` error.
 - A sign that stands, with the mouse in the game and free, one flat on a wall, and one that hangs. The reply, and the lines that the server has, are exactly as expected. The screen closes, and the mouse stays as it was.
-- On the back of a sign, `front` is refused with the direction to go in, and without `side` the back is written on.
+- Behind a sign, without `side` the back is written on. With `front` the player walks around the sign and writes there.
 - Five lines are refused. A line of Chinese characters without spaces is broken where it is full.
 - A text that is there stays without `replace`, goes with it, and is not written again when it is the same.
 - With dye, honeycomb, a block or glow ink in hand, the text is written, the item stays, and the sign is not dyed, waxed or glowing. With nothing but blocks in all slots it is refused.

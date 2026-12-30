@@ -319,15 +319,11 @@ public class TradeGameTest implements FabricClientGameTest {
 		farmer(ctx, server, SELL_WHEAT);
 		server.runCommand("fill -1 " + FEET + " 1 1 " + (FEET + 2) + " 1 glass");
 		ctx.waitFor(mc -> !mc.level.isEmptyBlock(new BlockPos(1, FEET + 2, 1)));
-		String behind = trade(ctx, mcp, null, null, null);
-		if (!behind.startsWith("ERR CANNOT_REACH | glass at ") || !behind.contains(" is in front of the farmer" + AT)) {
-			throw new AssertionError("trade with one behind glass: was <" + behind + ">");
-		}
+		expectWalked(ctx, server, "OK trader=farmer ", trade(ctx, mcp, null, null, null), "trade with one behind glass");
 		clean(ctx, server);
 		MobScene.summon(ctx, server, "villager", FLOOR.south(), librarian);
 		MobScene.summon(ctx, server, "iron_golem", FLOOR, "NoAI:1b");
-		check("ERR CANNOT_REACH | iron_golem at " + text(FLOOR) + " is in front of the librarian at " + text(FLOOR.south())
-			+ " | hint=go with goto to where nothing is between you and it, then call it again", trade(ctx, mcp, null, null, null), "with one behind a mob");
+		expectWalked(ctx, server, "OK trader=librarian ", trade(ctx, mcp, null, null, null), "trade with one behind a mob");
 		clean(ctx, server);
 	}
 

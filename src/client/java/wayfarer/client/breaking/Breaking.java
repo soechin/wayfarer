@@ -49,7 +49,7 @@ public final class Breaking {
 		if (unavailable != null) return Started.answered(unavailable);
 		LocalPlayer player = Minecraft.getInstance().player;
 		// The AI has named this very block, and hears what becomes of what it drops.
-		Started refused = Started.refused(() -> Hindrance.of(player, pos, impossible(player, pos, false)));
+		Started refused = Started.refused(() -> Hindrance.of(player, pos, !BlockSurroundings.nothing(player.level(), pos), impossible(player, pos, false)));
 		return refused != null ? refused : control.start(player, then.after(player, Break.of(player, pos, false)), cancelled);
 	}
 
@@ -186,8 +186,7 @@ public final class Breaking {
 	}
 
 	/**
-	 * Why the block cannot be hit now, or null. What the player cannot see comes first, so that no answer tells what is
-	 * hidden behind other blocks.
+	 * Why the block cannot be hit now, or null.
 	 *
 	 * @param careful as for {@link BlockSurroundings#of}
 	 */

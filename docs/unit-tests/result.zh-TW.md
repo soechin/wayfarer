@@ -53,6 +53,14 @@
 | `theNextStepOfAnErrorCanBeSaidInOtherWords` | 可以單獨讀出提示，預設的提示也一樣；沒有提示或成功時就沒有 |
 | `errorNeedsAReason` | 不接受沒有原因的錯誤 |
 
+## NextStepTest
+
+換個位置才做得了時，提示怎麼寫。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `namesGotoFirstAndMakePathForWhereThereIsNoWay` | 先寫 `goto`，找不到路時才寫 `make_path` |
+
 ## CountTest
 
 AI 給 `count` 這類數字時，可以給多少。

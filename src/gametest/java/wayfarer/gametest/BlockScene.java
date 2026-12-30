@@ -46,6 +46,11 @@ final class BlockScene {
 	/** What every tool says when there is no item with an id. */
 	static final String NO_SUCH_ITEM = " | hint=write its id, such as oak_planks; get_status lists the ids of what you carry";
 
+	/** What a tool adds to an error when it is the same from everywhere near. */
+	static final String NOWHERE = "; no way was found to a safe place from which it works";
+	/** The hint when a block is in front that the player may break. */
+	static final String BREAK_IT = " | hint=break that first with break_block, then call it again";
+
 	private BlockScene() {
 	}
 
@@ -113,13 +118,13 @@ final class BlockScene {
 	}
 
 	/**
-	 * That a call for something out of reach has walked closer and done it, and says where the player is now. Puts them back to where they came from.
+	 * That a call for something out of reach has walked to where the player reaches it and done it, and says where the player is now. Puts them back to where they came from.
 	 *
 	 * @param begin how the reply begins
 	 */
 	static void expectWalked(ClientGameTestContext ctx, TestServerContext server, String begin, String reply, String when) {
 		String you = ctx.computeOnClient(mc -> text(mc.player.blockPosition()));
-		if (you.equals(text(START))) throw new AssertionError(when + ": the player should have walked closer, but was: " + reply);
+		if (you.equals(text(START))) throw new AssertionError(when + ": the player should have walked there, but was: " + reply);
 		String first = reply.lines().findFirst().orElseThrow();
 		if (!reply.startsWith(begin) || !(first + " ").contains(" you=" + you + " ")) {
 			throw new AssertionError(when + ": expected <" + begin + "... you=" + you + "...> but was <" + reply + ">");

@@ -53,7 +53,7 @@ You watch in the same game, and can stop the AI at any time.
 | [write_note](docs/tools/write_note.md) | Writes down what it has to know after a restart, such as where the bed and the mine are; each world has its own |
 | [read_notes](docs/tools/read_notes.md) | Reads these notes again |
 
-Where something has to be within reach, the player [walks closer](docs/tools/README.md#getting-within-reach) first when it is up to 32 blocks away, except to a lectern and a crafting table.
+Where something has to be within reach, the player first [walks to where they reach it](docs/tools/README.md#getting-within-reach) when it is too far away or behind something, up to 32 blocks, except to a lectern and a crafting table.
 
 While the AI plays, the player also [fights back by themselves](docs/tools/README.md#fighting-back) when a monster attacks, hits [fireballs](docs/tools/README.md#fireballs) back or stops them with a shield, lands in a bucket of water after a [deep fall](docs/tools/README.md#falls), and gets [out of lava](docs/tools/README.md#out-of-lava), because the AI needs seconds to answer. The key that pauses the AI stops that, too.
 

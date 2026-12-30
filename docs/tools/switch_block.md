@@ -1,6 +1,6 @@
 # switch_block
 
-Opens and closes doors, trapdoors and fence gates, switches levers, presses buttons, and sets repeaters, comparators and daylight detectors that the player can see and reach, and answers when the server has confirmed it. When the block is too far away, they [walk closer](README.md#getting-within-reach) first.
+Opens and closes doors, trapdoors and fence gates, switches levers, presses buttons, and sets repeaters, comparators and daylight detectors that the player can see and reach, and answers when the server has confirmed it. When the block is too far away or behind something, they first [walk to where they reach it](README.md#getting-within-reach).
 
 ## Arguments
 
@@ -94,7 +94,7 @@ The reply tells only of the block itself. What a lever or button does to other b
   - The block does not take that `state`. The hint says which it takes.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world meanwhile.
 - `CANNOT_REACH`
-  - The player does not [get within reach](README.md#getting-within-reach) of the block, or something is in front of it.
+  - The player does not [get within reach](README.md#getting-within-reach) of the block, or something is in front of it from everywhere near.
   - There is nothing to switch at that position. The error says what is there.
 - `NOT_ALLOWED`
   - The door or trapdoor does not open by hand.
@@ -145,7 +145,7 @@ Refused:
 - `NOT_ALLOWED`: a trapdoor beside gravel that floats above the player, to open and to close.
 - `NOT_ALLOWED`: a door in spectator mode, and a repeater in adventure mode.
 - `INVALID_ARGUMENT`: a door without a state.
-- `CANNOT_REACH`: stone, and a trapdoor behind a stone. To a lever that is too far away the player walks.
+- `CANNOT_REACH`: stone. To a lever that is too far away and to a trapdoor behind a stone the player walks.
 
 Waiting and stopping:
 

@@ -65,7 +65,7 @@ ERR CODE | reason | hint=next step
 | `NO_PATH` | goto or enter_portal found no walking route, or make_path no way by walking, digging and placing | call get_surroundings to look around, then pick another target |
 | `STUCK` | goto, make_path or enter_portal stopped before the target: a step or the whole walk took too long, or something disturbed the walk, the digging or the placing | call it again with the same target; when that fails too, pick another target |
 | `NOT_ALLOWED` | The player must not or cannot do that, or the block is beyond the border of the world; the reason names the rule | pick another block |
-| `CANNOT_REACH` | The player cannot see or reach the block, the place or the animal, also not after [walking closer](#getting-within-reach), or what the tool needs is not there | go closer with goto, then call it again |
+| `CANNOT_REACH` | The player cannot see or reach the block, the place or the animal, also not from another place [to which they can walk](#getting-within-reach), or what the tool needs is not there | go closer with goto, then call it again |
 | `NOT_BROKEN` | break_block stopped before the block was gone for good | call break_block again; when that fails too, pick another block |
 | `NOT_MINED` | mine stopped before a single block of the vein or tree was mined, or was cut short | call mine again; when that fails too, pick another block |
 | `NO_ITEM` | The player does not carry or wear what the tool was asked for, or a chest or a trader does not have it, or not enough of it; the reason says what there is | use one of the blocks you carry; when none of them fits, get some first |
@@ -157,7 +157,7 @@ Time of day and weather, which are those of the overworld:
 
 ## Getting within reach
 
-Many tools need something within reach of the player: 4.5 blocks from the eyes for a block, 3 for a mob, and for a bed at most 3 blocks to the side and 2 up or down. When it is farther away, the player walks closer first, and the tool then does its work from there:
+Many tools need something within reach of the player: 4.5 blocks from the eyes for a block, 3 for a mob, and for a bed at most 3 blocks to the side and 2 up or down. When it is farther away, or something is in front of it, the player first walks to a place from which they reach it, and the tool then does its work from there:
 
 ```
 OK chest_free=26 free=30 you=12,64,-9
@@ -165,25 +165,28 @@ OK chest_free=26 free=30 you=12,64,-9
 
 This holds for [break_block](break_block.md), [place_block](place_block.md), [use](use.md) on a place or an animal, [switch_block](switch_block.md), [chest](chest.md), [smelt](smelt.md), [brew](brew.md), [cut_stone](cut_stone.md), [enchant](enchant.md), [anvil](anvil.md), [grindstone](grindstone.md), [smith](smith.md), [sleep](sleep.md), [trade](trade.md), [barter](barter.md) and [write_text](write_text.md) on a sign.
 
-- **What is in reach already** is done as if there were no such rule: the player does not move, and the reply says nothing about it.
-- **Where to**: to the nearest place, by the way there, from which the tool does its work. It is none beside something that hurts, and no doorway.
-- **On which ways**: those of [goto](goto.md), also through doors, at a walk. Nothing is dug and no block is placed for it, so the player climbs no walls either. Whoever is in the air comes down first.
+- **What works from where the player stands** is done as if there were no such rule: the player does not move, and the reply says nothing about it.
+- **What does not, but would from another place near** is what the player walks for, whatever the reason: it is too far away, a block or a mob is in front of it, they see no side to place a block against or to use an item on, a block would stand another way than `block` says, or they stand before the other side of a sign.
+- **Where to**: to the nearest place, by the way there, from which the tool does its work. It works from anywhere on that block. It is none beside something that hurts, and no doorway.
+- **On which ways**: those of [goto](goto.md), also through doors, at a walk. Nothing is dug and no block is placed for it, so the player climbs no walls either, and what is in front stays where it is. Whoever is in the air comes down first.
 - **How far**: at most 32 blocks in one call, twice as far as [get_surroundings](get_surroundings.md) looks around. That takes 7 seconds. A mob can go on meanwhile, so the player sets out up to 3 times.
-- **What the reply says**: `you` is the block in which the player's feet are now. `left_open` and `one_way` are doors on the way, as with [goto](goto.md#reply). An error says it in its reason: `you walked closer for this call and are at 12,64,-9 now`.
+- **What the reply says**: `you` is the block in which the player's feet are now. `left_open` and `one_way` are doors on the way, as with [goto](goto.md#reply). An error says it in its reason: `you walked for this call and are at 12,64,-9 now`.
 
-When something is in front of what is in reach, the player does not go around it: the error names it, as `CANNOT_REACH`. When it is too far away, `CANNOT_REACH` stands for one of these, and the player has not set out:
+When there is no such place, the player does not set out, and the error is `CANNOT_REACH`. Its reason begins with what is wrong from where the player stands, such as `stone at 1,65,3 is in front of 1,64,4`, and ends with one of these:
 
 | Reason | When |
 |---|---|
-| `no way was found to a safe place from which you reach it` | The ways that are there do not lead near it. The hint names `goto` first, and `make_path` for when `goto` finds no way |
+| `no way was found to a safe place from which you reach it` | It is too far away, and the ways that are there do not lead near it. The hint names `goto` first, and `make_path` for when `goto` finds no way |
+| `no way was found to a safe place from which it works` | It is near, but the tool works from no place to which the player can walk. The hint is what else helps, such as to break what is in front |
 | `the way there is at least 40 blocks long, and one call walks at most 32 to get closer` | It is too far for one call. The hint is to call `goto` |
+| `it works from 4,64,6, but the way there is 40 blocks long, and one call walks at most 32 for this` | It is near, but the way around what is in front is long. The hint is to call `goto` to that place |
 | `from the nearest place that you can walk to, stone at 1,65,3 is in front of 1,64,4` | The player gets near it, but reaches it from nowhere there |
-| `you cannot walk closer: ` and why | They ride something, for example |
+| `you cannot walk to another place: ` and why | They ride something, for example |
 
-- What ends the walk is told as with `goto`, such as `PAUSED`, `ATTACKED` or `IN_LAVA`. The reason then adds `you were on the way closer to it, and this call has done nothing else yet`.
+- What ends the walk is told as with `goto`, such as `PAUSED`, `ATTACKED` or `IN_LAVA`. The reason then adds `you were on the way to it, and this call has done nothing else yet`.
 - When the thing is not there, such as when there is no chest at the position, or the tool would refuse it anyway, such as bedrock, the player does not walk for it.
 
-[read_text](read_text.md) at a lectern and [craft](craft.md) at a crafting table do not walk. The first only reads, so a client may call it at any time, also beside other tools. The second names no table.
+[read_text](read_text.md) at a lectern and [craft](craft.md) at a crafting table do not walk. The first only reads, so a client may call it at any time, also beside other tools.
 
 ## Picking up what drops
 
@@ -683,10 +686,11 @@ The see-through blocks are not checked, nor are the frames around blocks to use.
 
 ### ApproachGameTest
 
-For what is too far away, on a long floor at y=250, mostly with a chest 14 blocks away. That each tool walks closer is checked by its own test.
+For what is too far away or behind something, on a long floor at y=250, mostly with a chest 14 blocks away. That each tool walks there is checked by its own test.
 
 - The player walks to the first place from which they reach the chest, and no farther. The reply has `you`.
-- When they reach it already, they do not move, and there is no `you`. With a wall in front they do not move either, and the error names the wall.
+- When they reach it already, they do not move, and there is no `you`.
+- They walk around a wall in front of a chest, and the wall is still there. When it goes from side to side, they do not move, and the error names it. When the way around it is longer than 32 blocks, the error names a place, and from there the same call works without a step.
 - They go through a door and close it.
 - With lava in front of the chest, behind a wall two blocks high and behind a gap, no way is found. The player does not move, and has all of their blocks afterwards.
 - For a chest in a box of glass the error names the glass.

@@ -12,9 +12,13 @@ import wayfarer.client.PauseControls;
 import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
+import static wayfarer.gametest.BlockScene.BREAK_IT;
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.FLOOR;
+import static wayfarer.gametest.BlockScene.NOWHERE;
 import static wayfarer.gametest.BlockScene.START;
 import static wayfarer.gametest.BlockScene.Y;
 import static wayfarer.gametest.BlockScene.build;
@@ -31,8 +35,8 @@ import static wayfarer.gametest.BlockScene.text;
 import static wayfarer.gametest.GotoDriver.checkKeyboard;
 
 /**
- * What the tools that need something within reach do when it is too far away: they walk closer on the ways that goto goes, dig and place nothing for it, and say
- * why they do not get there. That each of these tools does so is checked by its own test.
+ * What the tools that need something within reach do when it is too far away or behind something: they walk to where they reach it on the ways that goto goes, dig
+ * and place nothing for it, and say why they do not get there. That each of these tools does so is checked by its own test.
  */
 public class ApproachGameTest implements FabricClientGameTest {
 	/** Where the floor ends. */
@@ -41,7 +45,7 @@ public class ApproachGameTest implements FabricClientGameTest {
 	private static final String FAR_AWAY = text(FAR) + " is too far away; you reach 4.5 blocks from your eyes";
 	private static final String NO_WAY = "ERR CANNOT_REACH | " + FAR_AWAY + "; no way was found to a safe place from which you reach it | hint=call goto to a place beside it, then"
 		+ " call it again; when goto finds no way, call make_path to that place, which digs and places blocks";
-	private static final String ON_THE_WAY = "; you were on the way closer to it, and this call has done nothing else yet";
+	private static final String ON_THE_WAY = "; you were on the way to it, and this call has done nothing else yet";
 	/** A fifth of the way. */
 	private static final int SOME_STEPS = 2;
 
@@ -59,7 +63,9 @@ public class ApproachGameTest implements FabricClientGameTest {
 			lay(ctx, server);
 			walksOnlyAsFarAsNeeded(ctx, server, mcp);
 			staysWhereItIsWhenItReaches(ctx, server, mcp);
-			doesNotLookForAWayAroundWhatIsInFront(ctx, server, mcp);
+			walksAroundWhatIsInFront(ctx, server, mcp);
+			saysWhenThereIsNoWayAround(ctx, server, mcp);
+			walksNoLongWayAround(ctx, server, mcp);
 			walksThroughADoorAndClosesIt(ctx, server, mcp);
 			keepsAwayFromLava(ctx, server, mcp);
 			digsAndPlacesNothing(ctx, server, mcp);
@@ -93,13 +99,35 @@ public class ApproachGameTest implements FabricClientGameTest {
 		reset(ctx, server);
 	}
 
-	private static void doesNotLookForAWayAroundWhatIsInFront(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+	private static void walksAroundWhatIsInFront(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		place(ctx, server, FLOOR, "chest");
-		server.runCommand("fill -1 " + FEET + " 1 1 " + (FEET + 2) + " 1 stone");
-		ctx.waitFor(mc -> !mc.level.isEmptyBlock(new BlockPos(1, FEET + 2, 1)));
-		check("ERR CANNOT_REACH | stone at " + text(FLOOR.north().above()) + " is in front of " + text(FLOOR)
-			+ " | hint=break that first with break_block, or go with goto to where you can see the block", mcp.call(ctx, "chest", target(FLOOR)), "with a wall in front");
-		checkStillThere(ctx, "with a wall in front");
+		fill(ctx, server, new BlockPos(-1, FEET, 1), new BlockPos(1, FEET + 2, 1));
+		expectWalked(ctx, server, "OK chest_free=27 ", mcp.call(ctx, "chest", target(FLOOR)), "chest with a wall in front");
+		expectOnServer(server, FLOOR.north().above(), "stone", "the wall in front");
+		reset(ctx, server);
+	}
+
+	private static void saysWhenThereIsNoWayAround(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		place(ctx, server, FLOOR, "chest");
+		fill(ctx, server, new BlockPos(-3, FEET, 1), new BlockPos(3, FEET + 2, 1));
+		check("ERR CANNOT_REACH | stone at " + text(FLOOR.north().above()) + " is in front of " + text(FLOOR) + NOWHERE + BREAK_IT,
+			mcp.call(ctx, "chest", target(FLOOR)), "with a wall from side to side");
+		checkStillThere(ctx, "with a wall from side to side");
+		reset(ctx, server);
+	}
+
+	/** The chest is right behind a long wall. The error names the place, so that goto gets there. */
+	private static void walksNoLongWayAround(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		BlockPos chest = new BlockPos(2, FEET, 0);
+		place(ctx, server, chest, "chest");
+		fill(ctx, server, new BlockPos(1, FEET, -3), new BlockPos(1, FEET + 2, 30));
+		Matcher reply = Pattern.compile("ERR CANNOT_REACH \\| stone at \\S+ is in front of " + text(chest) + "; it works from (\\S+),(\\S+),(\\S+), but the way there is \\d+ blocks"
+			+ " long, and one call walks at most 32 for this \\| hint=call goto to \\1,\\2,\\3, then call it again").matcher(mcp.call(ctx, "chest", target(chest)));
+		if (!reply.matches()) throw new AssertionError("chest behind a long wall: " + reply);
+		checkStillThere(ctx, "behind a long wall");
+		GotoDriver.teleport(ctx, server, Integer.parseInt(reply.group(1)), Integer.parseInt(reply.group(2)), Integer.parseInt(reply.group(3)));
+		String there = mcp.call(ctx, "chest", target(chest));
+		if (!there.startsWith("OK chest_free=27 ") || there.contains(" you=")) throw new AssertionError("chest from the place that the error names: " + there);
 		reset(ctx, server);
 	}
 
@@ -149,7 +177,7 @@ public class ApproachGameTest implements FabricClientGameTest {
 		place(ctx, server, FAR, "chest");
 		String reply = mcp.call(ctx, "chest", target(FAR));
 		if (!reply.matches("ERR CANNOT_REACH \\| " + FAR_AWAY + "; from the nearest place that you can walk to, glass at \\S+ is in front of " + text(FAR)
-				+ " \\| hint=break that first with break_block, or go with goto to where you can see the block")) {
+				+ BREAK_IT.replace("|", "\\|"))) {
 			throw new AssertionError("chest in a box of glass: " + reply);
 		}
 		checkStillThere(ctx, "in a box of glass");
@@ -186,7 +214,7 @@ public class ApproachGameTest implements FabricClientGameTest {
 		server.runCommand("ride @p mount @e[type=oak_boat,limit=1]");
 		ctx.waitFor(mc -> mc.player.isPassenger());
 		String reply = mcp.call(ctx, "chest", target(FAR));
-		if (!reply.startsWith("ERR CANNOT_REACH | " + FAR_AWAY + "; you cannot walk closer: ")) throw new AssertionError("chest from a boat: " + reply);
+		if (!reply.startsWith("ERR CANNOT_REACH | " + FAR_AWAY + "; you cannot walk to another place: ")) throw new AssertionError("chest from a boat: " + reply);
 		server.runCommand("ride @p dismount");
 		server.runCommand("kill @e[type=oak_boat]");
 		ctx.waitFor(mc -> !mc.player.isPassenger());
@@ -258,6 +286,12 @@ public class ApproachGameTest implements FabricClientGameTest {
 	private static void checkStillThere(ClientGameTestContext ctx, String when) {
 		String you = ctx.computeOnClient(mc -> text(mc.player.blockPosition()));
 		check(text(START), you, "where the player is " + when);
+	}
+
+	/** Stone from one corner to the other. */
+	private static void fill(ClientGameTestContext ctx, TestServerContext server, BlockPos low, BlockPos high) {
+		server.runCommand("fill " + low.getX() + " " + low.getY() + " " + low.getZ() + " " + high.getX() + " " + high.getY() + " " + high.getZ() + " stone");
+		ctx.waitFor(mc -> !mc.level.isEmptyBlock(high));
 	}
 
 	/** Two blocks high, across the whole floor. */

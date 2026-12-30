@@ -47,7 +47,7 @@ OK done=true item=iron_chestplate uses=220 trim=coast:redstone took=coast_armor_
 
 ### 用哪一個
 
-- 用指定座標的那一個。生存模式搆得到離眼睛 4.5 格以內的；站的位置搆不到時，會先[走近](README.zh-TW.md#走到搆得到的地方)。
+- 用指定座標的那一個。生存模式搆得到離眼睛 4.5 格以內的；站的位置搆不到或被擋住時，會先[走到搆得到的地方](README.zh-TW.md#走到搆得到的地方)。
 - 不會自己放一個。
 - 玩家會看著鍛造台點下去。這段時間不會潛行，因為潛行時會變成放下手上的方塊。
 - 鍛造台的畫面通常開著不到一秒就關掉。
@@ -113,7 +113,7 @@ OK done=true item=iron_chestplate uses=220 trim=coast:redstone took=coast_armor_
 
 - `INVALID_ARGUMENT`：缺 `x`、`y`、`z` 或它們不是整數，缺 `item`、`template`、`material` 或它們是空的，或沒有這種物品。
 - `NOT_IN_WORLD`：不在世界裡，或使用到一半離開世界。
-- `CANNOT_REACH`：[走不到搆得到的地方](README.zh-TW.md#走到搆得到的地方)、前面有東西擋住，或那裡沒有鍛造台。
+- `CANNOT_REACH`：[走不到搆得到的地方](README.zh-TW.md#走到搆得到的地方)、從附近哪裡看前面都有東西擋住，或那裡沒有鍛造台。
 - `NO_ITEM`：物品欄裡沒有這種物品、模板或材料。有名字的模板和材料不算。
 - `NOT_ALLOWED`
   - 物品、模板或材料放不進它那一格。原因會寫出是哪幾個。

@@ -1,6 +1,6 @@
 # place_block
 
-把玩家帶著的一個方塊，放到看得到也搆得到的位置，伺服器確認放好後才回傳結果。位置太遠時會先[走近](README.zh-TW.md#走到搆得到的地方)。創造模式會[自己拿方塊](README.zh-TW.md#創造模式的方塊)。要放很多塊，例如一道牆或一棟房子，用 [build](build.zh-TW.md)。
+把玩家帶著的一個方塊，放到看得到也搆得到的位置，伺服器確認放好後才回傳結果。位置太遠或被擋住時，會先[走到搆得到的地方](README.zh-TW.md#走到搆得到的地方)。創造模式會[自己拿方塊](README.zh-TW.md#創造模式的方塊)。要放很多塊，例如一道牆或一棟房子，用 [build](build.zh-TW.md)。
 
 ## 參數
 
@@ -34,10 +34,10 @@ ERR NO_ITEM | you carry no stone; the blocks you carry: dirt n=20, oak_log n=1 |
 
 不會為了看得更清楚而繞路，最多走到[腳下那格的邊緣](#探出邊緣)。位置必須：
 
-- 搆得到：生存模式是離眼睛 4.5 格。搆不到時，玩家會先[走近](README.zh-TW.md#走到搆得到的地方)
+- 搆得到：生存模式是離眼睛 4.5 格
 - 看得到，而且是以潛行時比較低的眼睛高度來看，探出邊緣看得到也算。那一格是空的時，只要看得到旁邊可以點的那一面就行，例如從窄縫看進去
 
-被擋住時，錯誤會寫出是哪個方塊、在哪裡。
+不符合時，玩家會先[走到兩項都符合的位置](README.zh-TW.md#走到搆得到的地方)。沒有這樣的位置時，錯誤會寫出是哪個方塊擋住、在哪裡。
 
 ### 點哪裡
 
@@ -68,10 +68,10 @@ ERR NO_ITEM | you carry no stone; the blocks you carry: dirt n=20, oak_log n=1 |
 
 - `block` 沒有指定屬性時，用第一個放得住的點。
 - 有指定時，用第一個放得住、擺法也符合的點。每個看得到的面最多試 9 個點，先從玩家站的位置看，再從每一邊的邊緣外看，平均 0.02 毫秒（蓋大房子時量了 9,500 次）。
-- 都不符合時，錯誤會列出從這裡能放成哪些樣子：
+- 都不符合時，玩家會[走到放得出來的位置](README.zh-TW.md#走到搆得到的地方)，例如放 `oak_stairs[facing=east]` 就走到西邊。連這樣的位置也沒有時，錯誤會列出從原地能放成哪些樣子：
 
 ```
-ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south,half=bottom | hint=call goto to another side of the place, or place a block beside, below or above it to put this one against, then call it again
+ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south,half=bottom; no way was found to a safe place from which it works | hint=place a block beside, below or above the place to put this one against, then call it again
 ```
 
 玩家真的會看著點下去的位置，不會告訴伺服器別的方向。
@@ -176,7 +176,7 @@ ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south,ha
    - 床、門或高的植物，另一半放不下時：原因會寫另一半會落在哪裡、那裡有什麼。床的另一半在玩家看的那一邊，所以提示是換到這格的另一邊站。門和植物的另一半在上面。
 5. **會傷到玩家**：玩家站的位置要放凋零玫瑰、甜莓灌木叢或粉雪，這些不用跳就放得下。只有一部分身體在那個位置也一樣。
 6. **沒辦法探出邊緣**：
-   - 身體會碰到熔岩之類的東西。眼睛的高度有方塊時則是 `CANNOT_REACH`，因為那樣看不到側面。
+   - 身體會碰到熔岩之類的東西。眼睛的高度有方塊時，從那裡看不到側面，玩家會[走到看得到的位置](README.zh-TW.md#走到搆得到的地方)。
    - 身體會擋住要放的位置，例如站在半磚上、旁邊要放一整格方塊。旁邊再放一片半磚就可以。
 7. **會讓腳下的地板掉下去**：腳下是懸空的礫石、沙之類，附近的方塊一變就會掉，例如在上面插火把。新方塊撐得住玩家時還是會放。
 8. **會有東西掉到玩家身上**：方塊本身會掉下來，例如頭頂上的沙；或是旁邊浮著礫石、鐵砧之類的方塊（例如洞穴頂部的礫石），附近的方塊一變就會掉下來。只看那個位置周圍 6 格內。
@@ -210,9 +210,9 @@ ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south,ha
 - `NO_ITEM`：玩家沒有帶這種方塊，或途中沒有了。創造模式只有在物品欄沒有空位時才會。
 - `CANNOT_REACH`
   - 玩家[走不到搆得到那個位置的地方](README.zh-TW.md#走到搆得到的地方)。
-  - 前面有別的方塊。
-  - 看不到旁邊任何方塊的側面。
-  - 從這裡放不出指定的擺法，原因會列出能放成哪些樣子。
+  - 從附近哪裡看，前面都有別的方塊。
+  - 從附近哪裡都看不到旁邊任何方塊的側面。
+  - 從附近哪裡都放不出指定的擺法，原因會列出從原地能放成哪些樣子。
   - 放到一半變成上面的情況。
 - `NOT_ALLOWED`
   - 上面的情況之一。
@@ -284,9 +284,9 @@ ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south,ha
 
 - 半空中的位置。
 - 搆不到、又懸在空中的位置。走到哪裡都放不了，所以玩家不會走過去。下面貼著地面的那一格，會先走近再放好。
-- 牆後面的位置。
-- 平台外面的位置，上方和眼睛一樣高的地方有方塊。
-- 只有地面可以靠時，倒放的階梯；還有朝向側邊的階梯。
+- 牆後面、而且繞不過去的位置。
+- 只有地面可以靠時，倒放的階梯。朝向側邊的階梯，玩家會走到那一邊再放好。
+- 平台外面的位置，上方和眼睛一樣高的地方有方塊。玩家會走到看得到側面的位置再放好。
 - 只有地面可以靠時，要朝向北邊的火把。
 - 旁邊只有一個方塊，而且超出世界邊界的位置。
 

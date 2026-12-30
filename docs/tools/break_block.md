@@ -1,6 +1,6 @@
 # break_block
 
-Breaks one block that the player can see and reach, picks up what it drops, and goes back to where the player stood. For one that is too far away they [walk closer](README.md#getting-within-reach) first.
+Breaks one block that the player can see and reach, picks up what it drops, and goes back to where the player stood. When it is too far away or behind something, they first [walk to where they reach it](README.md#getting-within-reach).
 
 It gets the block out of the way; what kind of block it is, who put it there and whether anything drops do not matter to it. For a whole vein of ore or a whole tree there is [mine](mine.md), which never wastes ore, and for many blocks that somebody has placed there is [tear_down](tear_down.md).
 
@@ -29,12 +29,12 @@ Everything that comes with the break counts: what was in a chest, a torch that w
 
 ### From where the player stands
 
-It does not walk around for a better sight. The block has to be:
+The block has to be:
 
-- within reach: 4.5 blocks from the eyes in survival mode. Otherwise the player [walks closer](README.md#getting-within-reach)
+- within reach: 4.5 blocks from the eyes in survival mode
 - in sight: its middle, or one of six points around the middle
 
-When something is in front, the error names that block and where it is.
+Otherwise the player [walks to where it is both](README.md#getting-within-reach), such as around what is in front. What is in front is not broken for it. When there is no such place, the error names that block and where it is, and the AI can break it first.
 
 ### Tool
 
@@ -183,7 +183,7 @@ It only looks at what is within 6 blocks of the block, which covers everything a
 - `NOT_IN_WORLD`: the player is outside a world, or left the world while breaking.
 - `CANNOT_REACH`
   - The player does not [get within reach](README.md#getting-within-reach) of the block.
-  - Another block is in front of it.
+  - Another block is in front of it from everywhere near.
   - There is no block.
   - One of these comes true while breaking, for example when something pushes the player away.
 - `NOT_ALLOWED`
@@ -216,7 +216,7 @@ On a platform at y=250, with every reply exactly as expected.
 
 - Air.
 - A block over 2 billion blocks away, without holding up the game.
-- A block behind leaves; the error names the leaves.
+- A block behind leaves. The player walks around them and breaks it, and the leaves stay.
 - Water.
 
 Broken:

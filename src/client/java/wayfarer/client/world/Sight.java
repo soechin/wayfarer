@@ -13,6 +13,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.NextStep;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.building.Clicks;
 
@@ -207,13 +208,13 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 	}
 
 	/**
-	 * The same for one who wants something at {@code pos}. When there is none, it does not matter that it is too far away, so that nobody goes there in vain.
+	 * The same for one who wants something at {@code pos}. When there is none, it does not matter that the player does not get at it, so that nobody goes there in
+	 * vain.
 	 *
 	 * @param there whether it is there, as far as the game knows
 	 */
 	public ToolResult obstacle(LocalPlayer player, BlockPos pos, boolean there) {
-		boolean inVain = !there && player.level().isLoaded(pos) && !inReach(player, player.getEyePosition(), pos);
-		return inVain ? null : obstacle(player, pos);
+		return there || !player.level().isLoaded(pos) ? obstacle(player, pos) : null;
 	}
 
 	/**
@@ -227,8 +228,8 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 
 	/** What to do about the block in front. */
 	private String wayPast(LocalPlayer player) {
-		if (BlockSurroundings.isSource(player.level().getBlockState(blocker))) return "take that one instead, or go with goto to where you can see the one you want";
-		return (BlockSurroundings.mayBreak(player, blocker) ? "break that first with break_block, or " : "") + "go with goto to where you can see the block";
+		if (BlockSurroundings.isSource(player.level().getBlockState(blocker))) return "take that one instead";
+		return BlockSurroundings.mayBreak(player, blocker) ? "break that first with break_block, then call it again" : NextStep.from("a place from which you see the block");
 	}
 
 	/**
@@ -249,7 +250,7 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 	/** The answer when the player sees nothing to click on so that something comes to {@code pos}. */
 	private static ToolResult noSide(BlockPos pos) {
 		return ToolResult.error(ErrorCode.CANNOT_REACH, "you see no side of a block beside " + BlockSurroundings.text(pos)
-			+ " to place it against", "go beside it, where there is room above it, or place a block beside it first");
+			+ " to place it against", "place a block beside it first, then call it again");
 	}
 
 	/**

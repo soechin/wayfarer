@@ -1,6 +1,6 @@
 # place_block
 
-Places one block that the player carries where they can see and reach, and answers when the server has confirmed that it is there. When the place is too far away, they [walk closer](README.md#getting-within-reach) first. In creative mode it [takes the block by itself](README.md#blocks-in-creative-mode). For many blocks, such as a wall or a house, there is [build](build.md).
+Places one block that the player carries where they can see and reach, and answers when the server has confirmed that it is there. When the place is too far away or behind something, they first [walk to where they reach it](README.md#getting-within-reach). In creative mode it [takes the block by itself](README.md#blocks-in-creative-mode). For many blocks, such as a wall or a house, there is [build](build.md).
 
 ## Arguments
 
@@ -34,10 +34,10 @@ ERR NO_ITEM | you carry no stone; the blocks you carry: dirt n=20, oak_log n=1 |
 
 It does not walk around for a better sight, and at most to an [edge of the block the player stands on](#over-an-edge). The place has to be:
 
-- within reach: 4.5 blocks from the eyes in survival mode. Otherwise the player [walks closer](README.md#getting-within-reach)
+- within reach: 4.5 blocks from the eyes in survival mode
 - in sight, also with the lower eyes of a sneaking player or from over the edge; for an empty place it is enough to see a side to click on beside it, such as through a narrow gap
 
-When something is in front, the error names that block and where it is.
+Otherwise the player [walks to where it is both](README.md#getting-within-reach). When there is no such place, the error names the block that is in front and where it is.
 
 ### Where to click
 
@@ -68,10 +68,10 @@ Vanilla decides that by where the player looks and what they click on. Some exam
 
 - When `block` names no property, the first click with which the block holds is taken.
 - Otherwise the first with which it also stands as wanted. Up to 9 points on each side in sight are tried, first from where the player stands and then from over each edge. That takes 0.02 milliseconds on average (measured over 9,500 blocks of large buildings).
-- When there is none, the error lists what can be had from there:
+- When there is none, the player [walks to where there is one](README.md#getting-within-reach), such as to the west of the place for `oak_stairs[facing=east]`. When there is no such place either, the error lists what can be had from where they stand:
 
 ```
-ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south,half=bottom | hint=call goto to another side of the place, or place a block beside, below or above it to put this one against, then call it again
+ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south,half=bottom; no way was found to a safe place from which it works | hint=place a block beside, below or above the place to put this one against, then call it again
 ```
 
 The player really looks where they click. The server is never told another direction.
@@ -176,7 +176,7 @@ The first one that applies is the reason in the reply:
    - A bed, a door or a tall plant whose other half has no room: the reason says where that would come to and what is there. The other half of a bed comes to the side to which the player looks, so the hint is to stand on another side of the place. That of a door or plant comes above it.
 5. **What hurts the player**: a wither rose, a sweet berry bush or powder snow where they stand, for which they need not jump. That also holds when only a part of the body is in the place.
 6. **Over the edge**, when the player cannot lean out there:
-   - The body would get into something such as lava. With a block at the height of the eyes it is `CANNOT_REACH`, because they see no side then.
+   - The body would get into something such as lava. With a block at the height of the eyes they see no side from there, and [walk to where they see one](README.md#getting-within-reach).
    - The body would be in the way, as of a whole block beside the slab they stand on. A second slab can be placed there.
 7. **What takes the floor away**: gravel, sand or the like below the player floats, and falls when a block beside it changes, as when a torch is put on it. When the new block holds the player instead, it is placed.
 8. **What would come down on the player**: the block itself, such as sand above the head, or gravel, an anvil or the like that floats beside the place, as in a cave ceiling, and falls when a block beside it changes. Only what is within 6 blocks of the place is looked at.
@@ -210,9 +210,9 @@ The first one that applies is the reason in the reply:
 - `NO_ITEM`: the player carries no such block, or no longer does. In creative mode only when there is no room for it in the inventory.
 - `CANNOT_REACH`
   - The player does not [get within reach](README.md#getting-within-reach) of the place.
-  - A block is in front of it.
-  - No side of a block beside it is in sight.
-  - The block cannot stand as wanted from here; the reason lists how it can.
+  - A block is in front of it from everywhere near.
+  - From nowhere near a side of a block beside it is in sight.
+  - The block can stand as wanted from nowhere near; the reason lists how it can from here.
   - One of these comes true while placing.
 - `NOT_ALLOWED`
   - One of the rules above.
@@ -284,9 +284,9 @@ In creative mode:
 
 - A place in the air.
 - A place out of reach that is in the air. The player does not walk there, because they could not place it from anywhere. On the floor below it they walk closer and place it.
-- A place behind a wall.
-- A place over the edge of the platform, with a block at the height of the eyes above it.
-- Stairs upside down with only a floor to place them on, and stairs that face to the side.
+- A place behind a wall without a way around.
+- Stairs upside down with only a floor to place them on. For stairs that face to the side, the player walks to that side and places them.
+- A place over the edge of the platform, with a block at the height of the eyes above it. The player walks to where they see a side, and places it.
 - A torch that has to face to the north, with only a floor.
 - A place with nothing beside it but a block beyond the border of the world.
 

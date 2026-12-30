@@ -1,6 +1,7 @@
 package wayfarer.core.observe;
 
 import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.NextStep;
 import wayfarer.core.result.ToolResult;
 
 /**
@@ -18,9 +19,9 @@ public record SeenMob(String pos, double distance, boolean inSight, String block
 			+ " to look for one farther away, then go beside it with goto; when it finds none, go somewhere else and call it again");
 	}
 
-	/** Whether it is only too far away to click on. */
+	/** Whether that is why the player cannot click on it, rather than that something is in front of it. */
 	public boolean isTooFar() {
-		return !inSight && blocker == null;
+		return blocker == null;
 	}
 
 	/**
@@ -32,7 +33,7 @@ public record SeenMob(String pos, double distance, boolean inSight, String block
 	public ToolResult outOfReach(String kind, String purpose, double reach) {
 		if (blocker != null) {
 			return ToolResult.error(ErrorCode.CANNOT_REACH, blocker + " is in front of the " + kind + " at " + pos,
-				"go with goto to where nothing is between you and it, then call it again");
+				NextStep.from("a place from which nothing is between you and it"));
 		}
 		// Rounded up, so that it never looks as if it were in reach.
 		return ToolResult.error(ErrorCode.CANNOT_REACH, "the next " + kind + " " + purpose + " is at " + pos + ", " + Math.ceil(distance * 10) / 10

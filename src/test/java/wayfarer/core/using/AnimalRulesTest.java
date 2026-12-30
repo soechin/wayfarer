@@ -2,6 +2,7 @@ package wayfarer.core.using;
 
 import org.junit.jupiter.api.Test;
 import wayfarer.core.observe.SeenMob;
+import wayfarer.core.result.NextStep;
 import wayfarer.core.using.AnimalRules.Candidate;
 import wayfarer.core.using.AnimalRules.Unfit;
 
@@ -47,18 +48,19 @@ class AnimalRulesTest {
 	}
 
 	@Test
-	void allThatAreOnlyTooFarAwayAreWorthTheWay() {
-		assertEquals(List.of(3, 0), tooFar(far(9, false), far(4, true), unfit(5, Unfit.NOT_HUNGRY), far(7, false)), "but no young one beside a grown one");
-		assertEquals(List.of(0), tooFar(far(4, true)));
-		assertEquals(List.of(), tooFar(new Candidate(new SeenMob("1,2,3", 2, false, "oak_planks at 4,5,6"), false, null), far(9, false)), "with something in front of the next one");
-		assertEquals(List.of(), tooFar(far(9, false), near(2)), "with one in reach");
-		assertEquals(List.of(), tooFar(unfit(5, Unfit.NOT_HUNGRY)));
+	void allThatThePlayerCannotClickOnFromHereAreWorthTheWay() {
+		// But no young one beside a grown one.
+		assertOthers(List.of(3, 0), true, far(9, false), far(4, true), unfit(5, Unfit.NOT_HUNGRY), far(7, false));
+		assertOthers(List.of(0), true, far(4, true));
+		assertOthers(List.of(0, 1), false, new Candidate(new SeenMob("1,2,3", 2, false, "oak_planks at 4,5,6"), false, null), far(9, false));
+		assertOthers(List.of(), false, far(9, false), near(2));
+		assertOthers(List.of(), false, unfit(5, Unfit.NOT_HUNGRY));
 	}
 
 	@Test
 	void saysWhatIsInFrontOfIt() {
 		assertEquals("ERR CANNOT_REACH | oak_planks at 4,5,6 is in front of the cow at 1,2,3"
-				+ " | hint=go with goto to where nothing is between you and it, then call it again",
+				+ " | hint=" + NextStep.from("a place from which nothing is between you and it"),
 			refused(new Candidate(new SeenMob("1,2,3", 2, false, "oak_planks at 4,5,6"), false, null)));
 	}
 
@@ -115,8 +117,10 @@ class AnimalRulesTest {
 		return new Candidate(new SeenMob("1,2,3", distance, false, null), young, null);
 	}
 
-	private static List<Integer> tooFar(Candidate... animals) {
-		return AnimalRules.choose("wheat", "cow", List.of(animals), REACH).tooFar();
+	private static void assertOthers(List<Integer> expected, boolean tooFar, Candidate... animals) {
+		AnimalRules.Choice choice = AnimalRules.choose("wheat", "cow", List.of(animals), REACH);
+		assertEquals(expected, choice.others());
+		assertEquals(tooFar, choice.tooFar());
 	}
 
 	private static Candidate unfit(double distance, Unfit why) {

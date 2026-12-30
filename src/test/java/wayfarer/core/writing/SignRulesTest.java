@@ -1,6 +1,7 @@
 package wayfarer.core.writing;
 
 import org.junit.jupiter.api.Test;
+import wayfarer.core.result.NextStep;
 
 import java.util.List;
 
@@ -42,7 +43,7 @@ class SignRulesTest {
 
 	@Test
 	void theOtherSideIsOutOfReach() {
-		assertEquals("ERR CANNOT_REACH | the front of the oak_sign at 1,2,3 faces s, and you do not stand before it | hint=go to the s of it with goto, then call it again",
+		assertEquals("ERR CANNOT_REACH | the front of the oak_sign at 1,2,3 faces s, and you do not stand before it | hint=" + NextStep.from("a place to the s of it"),
 			answer(sign("back", front(EMPTY), back(EMPTY)), "front", false));
 	}
 
@@ -50,7 +51,7 @@ class SignRulesTest {
 	void aSignOnAWallHasOnlyAFront() {
 		SignView behind = sign("back", front(EMPTY));
 		assertEquals("front", SignRules.side(behind, order(null, false)));
-		assertEquals("ERR CANNOT_REACH | the front of the oak_sign at 1,2,3 faces s, and you do not stand before it | hint=go to the s of it with goto, then call it again",
+		assertEquals("ERR CANNOT_REACH | the front of the oak_sign at 1,2,3 faces s, and you do not stand before it | hint=" + NextStep.from("a place to the s of it"),
 			answer(behind, null, false));
 		assertEquals("ERR NOT_ALLOWED | nobody can see the back of the oak_sign at 1,2,3, which is flat on a wall | hint=leave out side to write on its front",
 			answer(sign("front", front(EMPTY)), "back", false));

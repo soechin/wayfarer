@@ -23,9 +23,15 @@ import java.util.function.Function;
  * @param mob     null when refused
  * @param aim     where to look for the click
  * @param refused the reply when there is none to click on, otherwise null
- * @param tooFar  those to go closer to, when that is all that keeps the player from it; otherwise empty
+ * @param others  those that the player could click on from another place, when they can click on none from here; otherwise empty
+ * @param tooFar  whether that is because the first of these is too far away
  */
-record Picked<M extends LivingEntity>(M mob, Vec3 aim, ToolResult refused, List<M> tooFar) {
+record Picked<M extends LivingEntity>(M mob, Vec3 aim, ToolResult refused, List<M> others, boolean tooFar) {
+	/** For when there is none anywhere near. */
+	static <M extends LivingEntity> Picked<M> none(ToolResult refused) {
+		return new Picked<>(null, null, refused, List.of(), false);
+	}
+
 	/**
 	 * The best one as they stand now.
 	 *
@@ -41,8 +47,8 @@ record Picked<M extends LivingEntity>(M mob, Vec3 aim, ToolResult refused, List<
 			candidates.add(new AnimalRules.Candidate(sights.get(i).seen(mob), mob.isBaby(), unfit.apply(mob)));
 		}
 		AnimalRules.Choice choice = AnimalRules.choose(Carried.id(item), MobSight.id(kind), candidates, player.entityInteractionRange());
-		return choice.refused() != null ? new Picked<>(null, null, choice.refused(), choice.tooFar().stream().map(mobs::get).toList())
-			: new Picked<>(mobs.get(choice.animal()), sights.get(choice.animal()).aim(), null, List.of());
+		return choice.refused() != null ? new Picked<>(null, null, choice.refused(), choice.others().stream().map(mobs::get).toList(), choice.tooFar())
+			: new Picked<>(mobs.get(choice.animal()), sights.get(choice.animal()).aim(), null, List.of(), false);
 	}
 
 	/**
@@ -51,10 +57,10 @@ record Picked<M extends LivingEntity>(M mob, Vec3 aim, ToolResult refused, List<
 	 * @param again picks one of these as they stand when it is asked
 	 */
 	Started refusal(Function<List<M>, Picked<M>> again) {
-		return Started.refused(hindrance(), () -> again.apply(tooFar).hindrance());
+		return Started.refused(hindrance(), () -> again.apply(others).hindrance());
 	}
 
 	private Hindrance hindrance() {
-		return refused == null ? null : new Hindrance(refused, tooFar.stream().map(LivingEntity::blockPosition).toList());
+		return refused == null ? null : new Hindrance(refused, others.stream().map(LivingEntity::blockPosition).toList(), tooFar);
 	}
 }

@@ -79,7 +79,7 @@ OK slept=true spawn=unchanged bed=gone
 - `INVALID_ARGUMENT`：缺 `x`、`y` 或 `z`，或它不是整數。
 - `NOT_IN_WORLD`：不在世界裡，或途中離開世界。
 - `CANNOT_REACH`
-  - 玩家[走不到搆得到床的地方](README.zh-TW.md#走到搆得到的地方)，或前面有東西擋住。
+  - 玩家[走不到搆得到床的地方](README.zh-TW.md#走到搆得到的地方)，或從附近哪裡看前面都有東西擋住。
   - 那個位置沒有床。錯誤會說那裡是什麼。
 - `NOT_ALLOWED`
   - 附近有怪物。重生點還是會設定，錯誤會說明。

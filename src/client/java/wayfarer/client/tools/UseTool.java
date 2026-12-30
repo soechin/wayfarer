@@ -32,7 +32,7 @@ public final class UseTool {
 		// advanceTree), so of 1000 with room for the tree one is still a sapling after 16.
 		registry.register("use",
 			"Uses an item that you carry on a block position (x, y, z) or on an animal (entity), or throws an ender_eye (item alone). "
-				+ ReachText.when("the position is more than " + ReachText.TO_BLOCKS + " blocks away, or the animal more than " + ReachText.TO_MOBS, "it") + "To place "
+				+ ReachText.when("the position is more than " + ReachText.TO_BLOCKS + " blocks away, or the animal more than " + ReachText.TO_MOBS) + "To place "
 				+ "a block, seeds or a sapling, call place_block; to open a door or switch a lever or button, switch_block; to wear armor, equip; to "
 				+ "eat or drink, eat.\n"
 				+ "On a position:\n"

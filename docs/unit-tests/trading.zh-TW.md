@@ -22,7 +22,7 @@
 | `theNearestThatTradesIsTaken` | 選最近的，略過不交易的 |
 | `oneThatThePlayerCannotClickOnIsPassedOver` | 在東西後面或搆不到的會略過，改選遠一點但點得到的 |
 | `saysHowFarTheNextOneIs` | 最近的搆不到時的原因 |
-| `allThatAreOnlyTooFarAwayAreWorthTheWay` | 列出所有只是太遠的，最近的在前；已經有搆得到的，或最近的被東西擋住時，一個都不列 |
+| `allThatThePlayerCannotClickOnFromHereAreWorthTheWay` | 列出所有太遠或被擋住的，最近的在前；在原地就點得到其中一個時，一個都不列 |
 | `saysWhatIsInFrontOfIt` | 前面有東西擋著時的原因 |
 | `saysWhenThereIsNone` | 附近沒有人時的原因 |
 | `countsWhyNoneTrades` | 原因會寫出小孩、傻子、沒有職業的和正在睡覺的各有幾個 |

@@ -132,8 +132,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		BlockPos behind = FRONT.south();
 		place(ctx, server, behind, "oak_log");
 		place(ctx, server, FRONT, "oak_leaves[persistent=true]");
-		check("ERR CANNOT_REACH | oak_leaves at " + FRONT_TEXT + " is in front of " + text(behind)
-			+ " | hint=break that first with break_block, or go with goto to where you can see the block", breakBlock(ctx, mcp, behind), "behind leaves");
+		expectWalked(ctx, server, "OK broke=oak_log ", breakBlock(ctx, mcp, behind), "break_block behind leaves");
 		clear(ctx, server);
 		// It does not flow.
 		placeAsGenerated(ctx, server, FRONT, "water");

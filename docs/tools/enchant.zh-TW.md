@@ -44,7 +44,7 @@ OK item=iron_sword level=10 lapis=3 enchantments=sharpness:1,unbreaking:1
 
 ### 用哪一個
 
-- 用指定座標的那一個。生存模式搆得到離眼睛 4.5 格以內的；站的位置搆不到時，會先[走近](README.zh-TW.md#走到搆得到的地方)。
+- 用指定座標的那一個。生存模式搆得到離眼睛 4.5 格以內的；站的位置搆不到或被擋住時，會先[走到搆得到的地方](README.zh-TW.md#走到搆得到的地方)。
 - 不會自己放一個。
 - 玩家會看著附魔台點下去。這段時間不會潛行，因為潛行時會變成放下手上的方塊。
 - 附魔台的畫面通常開著不到一秒就關掉。
@@ -108,7 +108,7 @@ OK item=iron_sword level=10 lapis=3 enchantments=sharpness:1,unbreaking:1
 
 - `INVALID_ARGUMENT`：缺 `x`、`y`、`z` 或它們不是整數，缺 `item` 或它是空的，沒有這種物品，或 `option` 不是 1 到 3。
 - `NOT_IN_WORLD`：不在世界裡，或使用到一半離開世界。
-- `CANNOT_REACH`：[走不到搆得到的地方](README.zh-TW.md#走到搆得到的地方)、前面有東西擋住，或那裡沒有附魔台。
+- `CANNOT_REACH`：[走不到搆得到的地方](README.zh-TW.md#走到搆得到的地方)、從附近哪裡看前面都有東西擋住，或那裡沒有附魔台。
 - `NO_ITEM`：物品欄裡沒有這種物品，或青金石不夠付這個選項。
 - `NOT_ALLOWED`
   - 附魔台不能給這種物品附魔。
@@ -155,7 +155,7 @@ OK item=iron_sword level=10 lapis=3 enchantments=sharpness:1,unbreaking:1
 
 - `NO_ITEM`：穿著的頭盔、非慣用手的書，以及青金石不夠。
 - `NOT_ALLOWED`：泥土、附魔過的斧、附魔書、旁觀者模式、29 級時選需要 30 級的選項、釣竿那個沒有作用的選項，以及沒有空位放附魔好的書。
-- `CANNOT_REACH`：沒有附魔台，以及附魔台在玻璃後面。附魔台搆不到時，玩家會走近。
+- `CANNOT_REACH`：沒有附魔台。附魔台太遠或在玻璃後面時，玩家會走過去。
 - `INVALID_ARGUMENT`：沒有寫物品、不存在的物品，以及選項 0 和 4。
 
 停下：

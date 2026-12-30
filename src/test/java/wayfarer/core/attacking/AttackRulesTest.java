@@ -5,6 +5,7 @@ import wayfarer.core.attacking.AttackRules.Candidate;
 import wayfarer.core.attacking.AttackRules.Spared;
 import wayfarer.core.attacking.AttackRules.Trait;
 import wayfarer.core.observe.SeenMob;
+import wayfarer.core.result.NextStep;
 
 import java.util.List;
 import java.util.Set;
@@ -83,7 +84,7 @@ class AttackRulesTest {
 
 	@Test
 	void saysWhatIsInFrontOfIt() {
-		assertEquals("ERR CANNOT_REACH | glass at 4,5,6 is in front of the zombie at 1,2,3 | hint=go with goto to where nothing is between you and it, then call it again",
+		assertEquals("ERR CANNOT_REACH | glass at 4,5,6 is in front of the zombie at 1,2,3 | hint=" + NextStep.from("a place from which nothing is between you and it"),
 			refused(far(2, "glass at 4,5,6", WANTED, HITS_BACK)));
 	}
 

@@ -2,6 +2,7 @@ package wayfarer.core.trading;
 
 import org.junit.jupiter.api.Test;
 import wayfarer.core.observe.SeenMob;
+import wayfarer.core.result.NextStep;
 import wayfarer.core.trading.TraderRules.Candidate;
 import wayfarer.core.trading.TraderRules.Unfit;
 
@@ -31,18 +32,18 @@ class TraderRulesTest {
 	}
 
 	@Test
-	void allThatAreOnlyTooFarAwayAreWorthTheWay() {
-		assertEquals(List.of(2, 0), tooFar(far(9), unfit(5, Unfit.ASLEEP), far(7)));
-		assertEquals(List.of(), tooFar(new Candidate("farmer", new SeenMob("1,2,3", 2, false, "oak_fence at 4,5,6"), null), far(9)), "with something in front of the next one");
-		assertEquals(List.of(), tooFar(far(9), seen(2)), "with one in reach");
-		assertEquals(List.of(), tooFar(unfit(5, Unfit.ASLEEP)));
-		assertEquals(List.of(), tooFar());
+	void allThatThePlayerCannotClickOnFromHereAreWorthTheWay() {
+		assertOthers(List.of(2, 0), true, far(9), unfit(5, Unfit.ASLEEP), far(7));
+		assertOthers(List.of(0, 1), false, new Candidate("farmer", new SeenMob("1,2,3", 2, false, "oak_fence at 4,5,6"), null), far(9));
+		assertOthers(List.of(), false, far(9), seen(2));
+		assertOthers(List.of(), false, unfit(5, Unfit.ASLEEP));
+		assertOthers(List.of(), false);
 	}
 
 	@Test
 	void saysWhatIsInFrontOfIt() {
 		assertEquals("ERR CANNOT_REACH | oak_fence at 4,5,6 is in front of the wandering_trader at 1,2,3"
-				+ " | hint=go with goto to where nothing is between you and it, then call it again",
+				+ " | hint=" + NextStep.from("a place from which nothing is between you and it"),
 			refused(new Candidate("wandering_trader", new SeenMob("1,2,3", 2, false, "oak_fence at 4,5,6"), null)));
 	}
 
@@ -71,8 +72,10 @@ class TraderRulesTest {
 		return new Candidate("villager", new SeenMob("1,2,3", distance, false, null), null);
 	}
 
-	private static List<Integer> tooFar(Candidate... traders) {
-		return TraderRules.choose(List.of(traders), REACH).tooFar();
+	private static void assertOthers(List<Integer> expected, boolean tooFar, Candidate... traders) {
+		TraderRules.Choice choice = TraderRules.choose(List.of(traders), REACH);
+		assertEquals(expected, choice.others());
+		assertEquals(tooFar, choice.tooFar());
 	}
 
 	private static Candidate seen(double distance) {

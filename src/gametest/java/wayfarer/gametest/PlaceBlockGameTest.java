@@ -29,6 +29,7 @@ import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.FLOOR;
 import static wayfarer.gametest.BlockScene.FRONT;
 import static wayfarer.gametest.BlockScene.FRONT_TEXT;
+import static wayfarer.gametest.BlockScene.NOWHERE;
 import static wayfarer.gametest.BlockScene.Y;
 import static wayfarer.gametest.BlockScene.awaitWhileUndone;
 import static wayfarer.gametest.BlockScene.build;
@@ -57,6 +58,7 @@ import static wayfarer.gametest.GotoDriver.checkKeyboard;
 public class PlaceBlockGameTest implements FabricClientGameTest {
 	private static final String FLOOR_TEXT = text(FLOOR);
 	/** At the edge of the floor to the east, with nothing beside it. */
+	private static final String ASIDE = " | hint=place a block beside it first, then call it again";
 	private static final BlockPos EDGE = new BlockPos(3, Y, 0);
 	private static final String AGAIN = " | hint=call place_block again; when that fails too, pick another place";
 	/** Shorter than place_block waits for something in the way (60 ticks), and longer than it takes to place a block. */
@@ -289,8 +291,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 	/** The player looks to the south at a place with a floor below, a wall behind and a wall to the east. */
 	private static void placesAsTheAiWants(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("oak_stairs 4", "oak_log 4", "dirt"));
-		String elsewhere = " | hint=call goto to another side of the place, or place a block beside, below or above it to put this one against, then"
-			+ " call it again";
+		String elsewhere = NOWHERE + " | hint=place a block beside, below or above the place to put this one against, then call it again";
 		check("ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south,half=bottom" + elsewhere,
 			placeBlock(ctx, mcp, FLOOR, "oak_stairs[facing=south,half=top]"), "upside down with only a floor");
 		carry(ctx, server, 0, List.of("torch", "chest", "oak_door 2"));
@@ -317,8 +318,9 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 			place(ctx, server, FLOOR, "air");
 			carry(ctx, server, 0, List.of("oak_stairs 4", "oak_log 4", "dirt"));
 		}
-		check("ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south" + elsewhere,
-			placeBlock(ctx, mcp, FLOOR, "oak_stairs[facing=east]"), "facing to the side");
+		expectWalked(ctx, server, "OK placed=oak_stairs[facing=east] pos=" + FLOOR_TEXT + " ", placeBlock(ctx, mcp, FLOOR, "oak_stairs[facing=east]"), "facing to the side");
+		expectAsWanted(server, FLOOR, "oak_stairs[facing=east]");
+		place(ctx, server, FLOOR, "air");
 		check("ERR INVALID_ARGUMENT | oak_log has no facing; it has axis", placeBlock(ctx, mcp, FLOOR, "oak_log[facing=east]"), "a log with a facing");
 		check("ERR INVALID_ARGUMENT | block must be an id such as dirt, or with properties such as oak_stairs[facing=east]",
 			placeBlock(ctx, mcp, FLOOR, "oak_stairs[east]"), "with something else in brackets");
@@ -359,12 +361,11 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 
 	private static void refusesWhatItCannotReach(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("dirt"));
-		check("ERR CANNOT_REACH | you see no side of a block beside " + FRONT_TEXT
-			+ " to place it against | hint=go beside it, where there is room above it, or place a block beside it first",
+		check("ERR CANNOT_REACH | you see no side of a block beside " + FRONT_TEXT + " to place it against" + NOWHERE + ASIDE,
 			placeBlock(ctx, mcp, FRONT, "dirt"), "in the air");
 		BlockPos far = FRONT.south(4);
 		check("ERR CANNOT_REACH | " + text(far) + " is too far away; you reach 4.5 blocks from your eyes; from the nearest place that you can walk to, you see no side of a block"
-			+ " beside " + text(far) + " to place it against | hint=go beside it, where there is room above it, or place a block beside it first",
+			+ " beside " + text(far) + " to place it against" + ASIDE,
 			placeBlock(ctx, mcp, far, "dirt"), "out of reach and in the air");
 		expectWalked(ctx, server, "OK placed=dirt ", placeBlock(ctx, mcp, far.below(), "dirt"), "place_block out of reach");
 		carry(ctx, server, 0, List.of("dirt"));
@@ -475,11 +476,11 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		refuses(ctx, mcp, gap, "dirt", edge + "into lava at " + text(gap.above(2)));
 		// The eyes would be in it.
 		place(ctx, server, gap.above(2), "stone");
-		check("ERR CANNOT_REACH | you see no side of a block beside " + text(gap)
-			+ " to place it against | hint=go beside it, where there is room above it, or place a block beside it first",
-			placeBlock(ctx, mcp, gap, "dirt"), "over the edge below a block");
+		expectWalked(ctx, server, "OK placed=dirt pos=" + text(gap) + " ", placeBlock(ctx, mcp, gap, "dirt"), "over the edge below a block");
 		place(ctx, server, gap.above(2), "air");
+		place(ctx, server, gap, "air");
 
+		carry(ctx, server, 0, List.of("dirt", "stone_slab"));
 		place(ctx, server, EDGE.above(), "stone_slab");
 		server.runCommand("tp @a 3.5 " + (FEET + 0.5) + " 0.5");
 		ctx.waitFor(mc -> mc.player.getY() == FEET + 0.5 && mc.player.onGround());
@@ -654,8 +655,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("dirt"));
 		place(ctx, server, FRONT, "stone");
 		GotoDriver.border(ctx, server, 2 * FRONT.getZ());
-		check("ERR CANNOT_REACH | you see no side of a block beside " + text(FRONT.north())
-			+ " to place it against | hint=go beside it, where there is room above it, or place a block beside it first", placeBlock(ctx, mcp, FRONT.north(), "dirt"),
+		check("ERR CANNOT_REACH | you see no side of a block beside " + text(FRONT.north()) + " to place it against" + NOWHERE + ASIDE, placeBlock(ctx, mcp, FRONT.north(), "dirt"),
 			"against a block beyond the border");
 		refuses(ctx, mcp, FLOOR, "dirt", "that is outside the world");
 		GotoDriver.noBorder(ctx, server);

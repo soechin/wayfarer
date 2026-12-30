@@ -124,6 +124,8 @@
 | `whereTheDeadAreIsOfNoUse` | 玩家死亡時什麼都不加 |
 | `theDoorsThatStayOpenAreTold` | 路上沒關的門，以及從後面打不開的門，會寫在回傳和錯誤裡 |
 | `saysHowFarItIsWhenThatIsTooMuch` | 路太長時的原因，寫出多長和上限 |
+| `namesThePlaceWhereItWorksWhenTheWayThereIsTooLong` | 只是要繞的路太長時，原因和提示會寫出那個位置 |
+| `whereNothingElseHelpsTheNextStepIsThatOfTheTool` | 附近哪裡都不行時，提示維持工具自己的 |
 | `withoutAWayTheNextStepIsGotoAndThenMakePath` | 沒有路時的原因，提示先寫 `goto` |
 | `saysWhatElseIsInTheWayThere` | 在附近任何位置都被東西擋住時的原因和提示 |
 | `saysWhyThePlayerCannotWalk` | 玩家騎著東西時的原因 |

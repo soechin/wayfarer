@@ -27,6 +27,7 @@ import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
+import static wayfarer.gametest.BlockScene.BREAK_IT;
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.FLOOR;
 import static wayfarer.gametest.BlockScene.FRONT;
@@ -189,7 +190,7 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 		setting = clickOnce(ctx, server, mcp);
 		place(ctx, server, between, "stone");
 		check("ERR CANNOT_REACH | stone at " + text(between) + " is in front of " + FLOOR_TEXT + "; repeater went from 1 to 2 before that"
-			+ " | hint=break that first with break_block, or go with goto to where you can see the block", mcp.await(ctx, "switch_block", setting), "behind a stone after the first click");
+			+ BREAK_IT, mcp.await(ctx, "switch_block", setting), "behind a stone after the first click");
 		lowerShield(ctx);
 		clear(ctx, server);
 
@@ -256,9 +257,7 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 		BlockPos behind = FRONT.south();
 		place(ctx, server, FRONT, "stone");
 		place(ctx, server, behind, "oak_trapdoor");
-		check("ERR CANNOT_REACH | stone at " + FRONT_TEXT + " is in front of " + text(behind)
-				+ " | hint=break that first with break_block, or go with goto to where you can see the block",
-			call(ctx, mcp, behind, "open"), "behind a stone");
+		expectWalked(ctx, server, "OK block=oak_trapdoor pos=" + text(behind) + " state=open ", call(ctx, mcp, behind, "open"), "switch_block behind a stone");
 		clear(ctx, server);
 		BlockPos far = FLOOR.south(4);
 		place(ctx, server, far, "lever[face=floor]");

@@ -48,11 +48,11 @@ public final class BlockClick implements Click {
 	 * @param there as for {@link #impossible}
 	 */
 	public static PlayerControl.Started refused(LocalPlayer player, BlockPos pos, String kind, boolean there) {
-		return PlayerControl.Started.refused(() -> Hindrance.of(player, pos, impossible(player, pos, kind, there)));
+		return PlayerControl.Started.refused(() -> Hindrance.of(player, pos, there, impossible(player, pos, kind, there)));
 	}
 
 	/**
-	 * Why the player cannot click on the block there, or null. What they cannot see comes first, so that no answer tells what is hidden behind other blocks.
+	 * Why the player cannot click on the block there, or null.
 	 *
 	 * @param kind  the kind of block they want, such as {@code bed}
 	 * @param there whether there is one

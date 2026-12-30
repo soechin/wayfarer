@@ -1,6 +1,7 @@
 package wayfarer.core.using;
 
 import org.junit.jupiter.api.Test;
+import wayfarer.core.result.NextStep;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -39,7 +40,7 @@ class TargetRulesTest {
 	@Test
 	void aToolThatDoesNothingFromBelowNeedsAnotherSide() {
 		assertEquals("ERR CANNOT_REACH | stone_hoe does nothing to the bottom of dirt at 1,2,3, and you see too little of its other sides"
-			+ " | hint=go with goto to where you see its top", TargetRules.notFromBelow("stone_hoe", "dirt at 1,2,3").text());
+			+ " | hint=" + NextStep.from("a place from which you see its top"), TargetRules.notFromBelow("stone_hoe", "dirt at 1,2,3").text());
 	}
 
 	@Test

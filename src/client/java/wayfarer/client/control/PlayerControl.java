@@ -3,7 +3,6 @@ package wayfarer.client.control;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.level.GameType;
 import wayfarer.client.mixin.JumpTimeAccessor;
@@ -31,12 +30,12 @@ public final class PlayerControl {
 	/**
 	 * How a call to start an action went.
 	 *
-	 * @param answer   the reply when there is nothing to do (an error, or done already); otherwise null
-	 * @param done     completes with the reply when the action ends, or exceptionally if the action has a bug
-	 * @param maxTicks the most game ticks the action can last
-	 * @param far      what the player does not reach, when it is only that which the answer is about; otherwise null
+	 * @param answer    the reply when there is nothing to do (an error, or done already); otherwise null
+	 * @param done      completes with the reply when the action ends, or exceptionally if the action has a bug
+	 * @param maxTicks  the most game ticks the action can last
+	 * @param elsewhere what the answer would be from another place, when it can be different there; otherwise null
 	 */
-	public record Started(ToolResult answer, CompletableFuture<ToolResult> done, int maxTicks, Far far) {
+	public record Started(ToolResult answer, CompletableFuture<ToolResult> done, int maxTicks, Elsewhere elsewhere) {
 		public static Started answered(ToolResult answer) {
 			return new Started(answer, null, 0, null);
 		}
@@ -50,21 +49,21 @@ public final class PlayerControl {
 		 * The answer to a player who does not do it where they stand, or null when nothing keeps them from it.
 		 *
 		 * @param hindrance why not, or null
-		 * @param look    the same for wherever they stand when it is asked, for one who can come closer. It only looks at the world
+		 * @param look      the same for wherever they stand when it is asked. It only looks at the world
 		 */
 		public static Started refused(Hindrance hindrance, Supplier<Hindrance> look) {
 			if (hindrance == null) return null;
-			return new Started(hindrance.reply(), null, 0, hindrance.tooFar().isEmpty() ? null : new Far(hindrance.tooFar(), look));
+			return new Started(hindrance.reply(), null, 0, hindrance.at().isEmpty() ? null : new Elsewhere(hindrance, look));
 		}
 	}
 
 	/**
-	 * What is too far away to reach.
+	 * For what the player can perhaps do from another place.
 	 *
-	 * @param at   where it is, or each of several things of which one is enough
-	 * @param look why the player would not do it where they stand when it is asked, or null when they would
+	 * @param here why they do not where they stand
+	 * @param look the same for where they stand when it is asked, or null when they would do it there
 	 */
-	public record Far(List<BlockPos> at, Supplier<Hindrance> look) {
+	public record Elsewhere(Hindrance here, Supplier<Hindrance> look) {
 	}
 
 	/** @param reacts whether the player does it by themselves, and not for a call of the AI */

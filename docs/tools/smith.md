@@ -47,7 +47,7 @@ OK done=true item=iron_chestplate uses=220 trim=coast:redstone took=coast_armor_
 
 ### Which smithing table
 
-- The one at the position. When the player does not reach it from where they stand, which they do up to 4.5 blocks from the eyes in survival mode, they [walk closer](README.md#getting-within-reach) first.
+- The one at the position. The player reaches it up to 4.5 blocks from the eyes in survival mode, with nothing in front. When they do not from where they stand, they first [walk to where they do](README.md#getting-within-reach).
 - It does not place one.
 - The player looks at it and clicks on it. They do not sneak meanwhile, because then they would place what is in their hand.
 - Its screen is usually open for less than a second, and closes then.
@@ -113,7 +113,7 @@ When it ends for any reason:
 
 - `INVALID_ARGUMENT`: `x`, `y` or `z` is missing or not a whole number, `item`, `template` or `material` is missing or empty, or there is no such item.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world while using the smithing table.
-- `CANNOT_REACH`: the player does not [get within reach](README.md#getting-within-reach), something is in front of it, or there is no smithing table.
+- `CANNOT_REACH`: the player does not [get within reach](README.md#getting-within-reach), something is in front of it from everywhere near, or there is no smithing table.
 - `NO_ITEM`: the item, the template or the material is not in the inventory. A template or a material that has a name does not count.
 - `NOT_ALLOWED`
   - The item, the template or the material does not fit its place. The reason names each that does not.

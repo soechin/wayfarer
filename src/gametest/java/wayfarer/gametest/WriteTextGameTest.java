@@ -74,7 +74,7 @@ public class WriteTextGameTest implements FabricClientGameTest {
 			var server = world.getServer();
 			build(ctx, server);
 			writesOnSignsOfEachKind(ctx, server, mcp);
-			writesOnTheSideThatThePlayerStandsBefore(ctx, server, mcp);
+			writesOnEitherSide(ctx, server, mcp);
 			breaksWideLines(ctx, server, mcp);
 			replacesATextOnlyWhenToldTo(ctx, server, mcp);
 			usesNothingUp(ctx, server, mcp);
@@ -111,14 +111,13 @@ public class WriteTextGameTest implements FabricClientGameTest {
 		clear(ctx, server);
 	}
 
-	private static void writesOnTheSideThatThePlayerStandsBefore(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+	private static void writesOnEitherSide(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		place(ctx, server, FLOOR, "oak_sign[rotation=0]");
-		check("ERR CANNOT_REACH | the front of the oak_sign at " + text(FLOOR) + " faces s, and you do not stand before it"
-				+ " | hint=go to the s of it with goto, then call it again",
-			write(ctx, mcp, "Home", args -> args.addProperty("side", "front")), "on the other side");
 		check("OK sign=oak_sign" + AT + " side=back text=\"Home\"", write(ctx, mcp, "Home"), "on the back");
 		checkSign(server, SignTextSlot.BACK, List.of("Home", "", "", ""), "on the back");
 		checkSign(server, SignTextSlot.FRONT, EMPTY, "after writing on the back");
+		expectWalked(ctx, server, "OK sign=oak_sign" + AT + " side=front text=\"Mine\"", write(ctx, mcp, "Mine", args -> args.addProperty("side", "front")), "on the other side");
+		checkSign(server, SignTextSlot.FRONT, List.of("Mine", "", "", ""), "on the front");
 		clear(ctx, server);
 	}
 

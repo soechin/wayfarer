@@ -8,7 +8,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.control.BlockClick;
 import wayfarer.client.control.Dropping;
-import wayfarer.client.control.Hindrance;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.control.Ready;
@@ -48,7 +47,7 @@ public final class Switching {
 		ToolResult unavailable = control.unavailableToSpectators("switch blocks");
 		if (unavailable != null) return Started.answered(unavailable);
 		LocalPlayer player = Minecraft.getInstance().player;
-		Started outOfReach = Started.refused(() -> Hindrance.of(player, pos, impossible(player, pos)));
+		Started outOfReach = BlockClick.refused(player, pos, SwitchRules.KINDS, isThere(player, pos));
 		if (outOfReach != null) return outOfReach;
 		boolean restricted = Switches.read(player.level().getBlockState(pos), pos).kind().needsBuilding();
 		unavailable = restricted ? control.unavailableTo("change") : null;
@@ -76,9 +75,13 @@ public final class Switching {
 		return invalid != null ? invalid : answer(player, pos, SwitchRules.target(block, state));
 	}
 
+	private static boolean isThere(LocalPlayer player, BlockPos pos) {
+		return Switches.read(player.level().getBlockState(pos), pos) != null;
+	}
+
 	/** Why the player cannot click on something to switch there, or null. */
 	private static ToolResult impossible(LocalPlayer player, BlockPos pos) {
-		return BlockClick.impossible(player, pos, SwitchRules.KINDS, Switches.read(player.level().getBlockState(pos), pos) != null);
+		return BlockClick.impossible(player, pos, SwitchRules.KINDS, isThere(player, pos));
 	}
 
 	/** The reply when the player does not click on it, or null. */

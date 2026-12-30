@@ -53,6 +53,14 @@ The text of a success or an error.
 | `theNextStepOfAnErrorCanBeSaidInOtherWords` | The hint can be read by itself, also the usual one of the code; without one, and for a success, there is none |
 | `errorNeedsAReason` | An error without a reason is refused |
 
+## NextStepTest
+
+What the hint says when it works from another place.
+
+| Test | What it checks |
+|---|---|
+| `namesGotoFirstAndMakePathForWhereThereIsNoWay` | It names `goto` first, and `make_path` for when that finds no way |
+
 ## CountTest
 
 Which numbers the AI may give for a `count` and the like.

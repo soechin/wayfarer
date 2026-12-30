@@ -1,6 +1,7 @@
 package wayfarer.core.using;
 
 import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.NextStep;
 import wayfarer.core.result.ToolResult;
 
 import java.util.Map;
@@ -51,7 +52,7 @@ public final class TargetRules {
 	/** The answer when the item works on the block, but not from below, and the player sees too little else of it. */
 	public static ToolResult notFromBelow(String item, String block) {
 		return ToolResult.error(ErrorCode.CANNOT_REACH, item + " does nothing to the bottom of " + block + ", and you see too little of its other sides",
-			"go with goto to where you see its top");
+			NextStep.from("a place from which you see its top"));
 	}
 
 	/**

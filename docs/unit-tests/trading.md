@@ -22,7 +22,7 @@ Whom the player trades with.
 | `theNearestThatTradesIsTaken` | The nearest is taken, and one that does not trade is passed over |
 | `oneThatThePlayerCannotClickOnIsPassedOver` | One behind something or out of reach is passed over for one farther away that can be clicked on |
 | `saysHowFarTheNextOneIs` | The reason when the nearest is out of reach |
-| `allThatAreOnlyTooFarAwayAreWorthTheWay` | All that are only too far away are told, the nearest first, and none when one is in reach or something is in front of the nearest |
+| `allThatThePlayerCannotClickOnFromHereAreWorthTheWay` | All that are too far away or behind something are told, the nearest first, and none when the player can click on one from where they stand |
 | `saysWhatIsInFrontOfIt` | The reason when something is in front of it |
 | `saysWhenThereIsNone` | The reason when nobody is around |
 | `countsWhyNoneTrades` | The reason counts the babies, nitwits, those without a profession and those asleep |

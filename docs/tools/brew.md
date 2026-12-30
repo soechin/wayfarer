@@ -62,7 +62,7 @@ brew_stopped pos=1,64,-3 brewing=potion[water]:3 ingredient=nether_wart reason=g
 
 ### Which brewing stand
 
-- The one at the position. When the player does not reach it from where they stand, which they do up to 4.5 blocks from the eyes in survival mode, they [walk closer](README.md#getting-within-reach) first.
+- The one at the position. The player reaches it up to 4.5 blocks from the eyes in survival mode, with nothing in front. When they do not from where they stand, they first [walk to where they do](README.md#getting-within-reach).
 - It does not place one.
 - The player looks at it and clicks on it. They do not sneak meanwhile, because then they would place what is in their hand.
 - Its screen is open until the server has begun to brew, or has had time to object, and closes then.
@@ -144,7 +144,7 @@ When it ends for any reason:
   - There is no such item.
   - `bottles` does not say which potion, and there are several kinds that the ingredient changes. The reason names them, and says which the player carries and which are in the brewing stand.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world while using the brewing stand.
-- `CANNOT_REACH`: the player does not [get within reach](README.md#getting-within-reach), something is in front of it, or there is no brewing stand.
+- `CANNOT_REACH`: the player does not [get within reach](README.md#getting-within-reach), something is in front of it from everywhere near, or there is no brewing stand.
 - `NO_RECIPE`: nothing is brewed with the ingredient, or it does not change the bottles.
 - `NO_ITEM`: the player does not have the bottles or the ingredient, also not in the brewing stand, or the brewing stand has no fuel and they carry no blaze powder.
 - `NOT_ALLOWED`
@@ -197,7 +197,7 @@ Not brewed, and nothing is moved:
 - `INVALID_ARGUMENT`: two kinds of potions with only `potion`, items that do not exist, and one of `ingredient` and `bottles` without the other.
 - `NOT_ALLOWED`: while it brews, and spectator mode.
 - `NOT_BREWED`: a full inventory.
-- `CANNOT_REACH`: no brewing stand, and one behind glass. To one out of reach the player walks.
+- `CANNOT_REACH`: no brewing stand. To one that is out of reach or behind glass the player walks.
 
 Stopping:
 

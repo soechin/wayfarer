@@ -142,7 +142,7 @@ public class ReadTextGameTest implements FabricClientGameTest {
 		place(ctx, server, FLOOR.north(), "stone");
 		place(ctx, server, FLOOR.north().above(), "stone");
 		check("ERR CANNOT_REACH | stone at " + text(FLOOR.north().above()) + " is in front of " + text(FLOOR)
-				+ " | hint=break that first with break_block, or go with goto to where you can see the block", read(ctx, mcp, FLOOR),
+				+ " | hint=go with goto to where you see and reach it, then call it again", read(ctx, mcp, FLOOR),
 			"a lectern behind blocks");
 		clear(ctx, server);
 	}

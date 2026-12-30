@@ -49,7 +49,9 @@ final class ReadingLectern implements Action {
 	ToolResult refusal() {
 		BlockState state = player.level().getBlockState(pos);
 		ToolResult impossible = BlockClick.impossible(player, pos, "lectern", isLectern(state));
-		if (impossible != null || state.getValue(LecternBlock.HAS_BOOK)) return impossible;
+		// Nobody walks for what only reads.
+		if (impossible != null) return ToolResult.error(impossible.code(), impossible.reason(), "go with goto to where you see and reach it, then call it again");
+		if (state.getValue(LecternBlock.HAS_BOOK)) return null;
 		return ToolResult.error(ErrorCode.CANNOT_REACH, "there is no book on the lectern at " + BlockSurroundings.text(pos),
 			"name the position of another lectern");
 	}

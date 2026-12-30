@@ -80,20 +80,21 @@ public final class Sleeping {
 	/** Why the player does not lie down in the bed there from where they stand, or null. */
 	private static Hindrance hindrance(LocalPlayer player, BlockPos pos) {
 		BlockState there = player.level().getBlockState(pos);
-		ToolResult impossible = BlockClick.impossible(player, pos, "bed", there.getBlock() instanceof AbstractBedBlock);
-		if (impossible != null) return Hindrance.of(player, pos, impossible);
+		boolean isBed = there.getBlock() instanceof AbstractBedBlock;
+		ToolResult impossible = BlockClick.impossible(player, pos, "bed", isBed);
+		if (impossible != null) return Hindrance.of(player, pos, isBed, impossible);
 		// Vanilla: a click destroys beds in the nether and the end, but only in singleplayer does the client know that (EnvironmentAttributes.BED_RULE
 		// is not synced, DimensionType.NETWORK_CODEC). Cost: beds in the dimensions of other mods are refused, too.
 		ResourceKey<Level> dimension = player.level().dimension();
 		if (!dimension.equals(Level.OVERWORLD)) {
-			return new Hindrance(SleepRules.destroyed(there.getBlock() instanceof StrawBedBlock, dimension.identifier().toString(),
-				dimension.equals(Level.NETHER) || dimension.equals(Level.END)), List.of());
+			return Hindrance.anywhere(SleepRules.destroyed(there.getBlock() instanceof StrawBedBlock, dimension.identifier().toString(),
+				dimension.equals(Level.NETHER) || dimension.equals(Level.END)));
 		}
 		Bed bed = Beds.read(player, pos);
 		// The server throws a villager out of the bed and says nothing, so this is asked before the click.
-		if (there.getValue(AbstractBedBlock.OCCUPIED)) return new Hindrance(SleepRules.refused(Refusal.OCCUPIED, bed), List.of());
+		if (there.getValue(AbstractBedBlock.OCCUPIED)) return Hindrance.anywhere(SleepRules.refused(Refusal.OCCUPIED, bed));
 		// The bed must be nearer than for a click, by day, too.
-		return Beds.isBeside(player, pos) ? null : new Hindrance(SleepRules.refused(Refusal.TOO_FAR, bed), List.of(pos));
+		return Beds.isBeside(player, pos) ? null : new Hindrance(SleepRules.refused(Refusal.TOO_FAR, bed), List.of(pos), true);
 	}
 
 	/** One click on a bed, and the night after it. */

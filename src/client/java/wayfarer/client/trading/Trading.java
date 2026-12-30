@@ -63,8 +63,8 @@ public final class Trading {
 		if (pay != null && paid == null) return Started.answered(Carried.noItem(pay));
 		List<AbstractVillager> traders = Nearby.of(AbstractVillager.class, player);
 		TraderRules.Choice choice = choose(player, traders);
-		List<AbstractVillager> tooFar = choice.tooFar().stream().map(traders::get).toList();
-		Started refused = Started.refused(hindrance(choice, traders), () -> hindrance(choose(player, tooFar), tooFar));
+		List<AbstractVillager> others = choice.others().stream().map(traders::get).toList();
+		Started refused = Started.refused(hindrance(choice, traders), () -> hindrance(choose(player, others), others));
 		if (refused != null) return refused;
 		Wish wish = wanted == null ? null : new Wish(wanted.name(), paid == null ? null : paid.name(), times);
 		return control.start(player, new Visit(player, traders.get(choice.trader()), wish), cancelled);
@@ -77,7 +77,8 @@ public final class Trading {
 
 	/** Why it is none of these traders, or null. */
 	private static Hindrance hindrance(TraderRules.Choice choice, List<AbstractVillager> traders) {
-		return choice.refused() == null ? null : new Hindrance(choice.refused(), choice.tooFar().stream().map(i -> traders.get(i).blockPosition()).toList());
+		return choice.refused() == null ? null : new Hindrance(choice.refused(), choice.others().stream().map(i -> traders.get(i).blockPosition()).toList(),
+			choice.tooFar());
 	}
 
 	private static String name(AbstractVillager trader) {

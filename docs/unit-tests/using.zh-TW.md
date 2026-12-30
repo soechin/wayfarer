@@ -56,7 +56,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `aGrownOneComesBeforeAYoungOne` | 先挑成年的，就算幼年的比較近 |
 | `aYoungOneIsTakenWhenThereIsNoOther` | 沒有成年的可以挑時，才挑幼年的 |
 | `saysHowFarTheNextOneIs` | 搆不到時，原因會寫出物品對牠有用的最近一隻在哪裡、有多遠 |
-| `allThatAreOnlyTooFarAwayAreWorthTheWay` | 列出所有只是太遠的，最近的在前：有成年的就不列幼年的；已經有搆得到的，或最近的被東西擋住時，一隻都不列 |
+| `allThatThePlayerCannotClickOnFromHereAreWorthTheWay` | 列出所有太遠或被擋住的，最近的在前：有成年的就不列幼年的；在原地就點得到其中一隻時，一隻都不列 |
 | `saysWhatIsInFrontOfIt` | 夠近但被擋住時，原因會寫出前面是什麼 |
 | `saysWhenThereIsNone` | 沒有這種動物時，會直接說明 |
 | `countsWhyItDoesNothingToAny` | 對每一隻都沒有用時，原因會寫出各種理由有幾隻，提示會叫玩家去遠一點的地方找 |

@@ -22,6 +22,7 @@ import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.clear;
 import static wayfarer.gametest.BlockScene.expectCarried;
 import static wayfarer.gametest.BlockScene.expectOnServer;
+import static wayfarer.gametest.BlockScene.expectWalked;
 import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.text;
 import static wayfarer.gametest.UseDriver.check;
@@ -94,8 +95,8 @@ public class UseToolsGameTest implements FabricClientGameTest {
 		clear(ctx, server);
 		BlockPos overhead = new BlockPos(0, FEET + 2, 0);
 		place(ctx, server, overhead, "dirt");
-		check("ERR CANNOT_REACH | stone_hoe does nothing to the bottom of dirt at " + text(overhead) + ", and you see too little of its other sides"
-			+ " | hint=go with goto to where you see its top", use(ctx, mcp, "stone_hoe", overhead), "from below");
+		// It does nothing to the bottom of dirt.
+		expectWalked(ctx, server, "OK used=stone_hoe pos=" + text(overhead) + " now=farmland", use(ctx, mcp, "stone_hoe", overhead), "from below");
 		place(ctx, server, overhead, "oak_log");
 		check("OK used=iron_axe pos=" + text(overhead) + " now=stripped_oak_log[axis=y]", use(ctx, mcp, "iron_axe", overhead), "from below");
 		clear(ctx, server);

@@ -1,17 +1,19 @@
 package wayfarer.core.going;
 
 import wayfarer.core.observe.NearbyList;
+import wayfarer.core.result.NextStep;
 import wayfarer.core.result.ToolResult;
 
 import java.util.Arrays;
 import java.util.regex.Pattern;
 
 /**
- * How one call brings the player closer to what they do not reach yet: how far it goes, and what the reply says of it. One for each call.
+ * How one call brings the player to where they reach something, when they do not from where they stand: how far it goes, and what the reply says of it. One for
+ * each call.
  */
 public final class Approach {
 	/**
-	 * Design choice: how many blocks a call walks at most to get closer, all its walks together. That is twice as far as get_surroundings looks around, so there
+	 * Design choice: how many blocks a call walks at most for that, all its walks together. That is twice as far as get_surroundings looks around, so there
 	 * is room for a detour to all that the AI is told of near it. Measured in 4,495 calls of an AI that played: 33 were for something too far away, which was at
 	 * most 19 blocks away in 30 of them, and at most 31 in the others. Derived: such a walk takes 7 seconds (4.63 ticks a block), for which there is time also before
 	 * the longest of these actions, that of barter, which gives nothing more after 116 seconds. Cost: for what is farther away the AI has to call goto first.
@@ -22,9 +24,6 @@ public final class Approach {
 	 * again.
 	 */
 	private static final int MOST_WALKS = 3;
-	/** The next step when the ways that are there do not lead to it. */
-	private static final String OTHERWISE = "call goto to a place beside it, then call it again; when goto finds no way, call make_path to that place, which digs and"
-		+ " places blocks";
 	/** What stands between quotes in a reply can be anything. */
 	private static final Pattern QUOTED = Pattern.compile("\"[^\"]*\"");
 
@@ -60,9 +59,24 @@ public final class Approach {
 		return refused.adding("; the way there is at least " + blocks + " blocks long, and one call walks at most " + MOST_BLOCKS + " to get closer");
 	}
 
+	/**
+	 * The answer when the way to the nearest place where nothing keeps the player from it is longer than that.
+	 *
+	 * @param place such as {@code 1,2,3}
+	 */
+	public static ToolResult tooFar(ToolResult refused, int blocks, String place) {
+		return instead(refused, "it works from " + place + ", but the way there is " + blocks + " blocks long, and one call walks at most " + MOST_BLOCKS + " for this",
+			"call goto to " + place + ", then call it again");
+	}
+
 	/** The answer when no way leads to a place from which the player would reach it. */
 	public static ToolResult noWay(ToolResult refused) {
-		return instead(refused, "no way was found to a safe place from which you reach it", OTHERWISE);
+		return instead(refused, "no way was found to a safe place from which you reach it", NextStep.from("a place beside it"));
+	}
+
+	/** The same when it is not too far away, but where the player stands keeps them from it in another way, such as with something in front of it. */
+	public static ToolResult nowhere(ToolResult refused) {
+		return instead(refused, "no way was found to a safe place from which it works", refused.hint());
 	}
 
 	/** The answer when ways lead that near, but something else keeps the player from it there, as {@code there} says. */
@@ -72,7 +86,7 @@ public final class Approach {
 
 	/** The answer to a player who cannot walk at all now. */
 	public static ToolResult unable(ToolResult refused, ToolResult why) {
-		return instead(refused, "you cannot walk closer: " + why.reason(), why.hint());
+		return instead(refused, "you cannot walk to another place: " + why.reason(), why.hint());
 	}
 
 	private static ToolResult instead(ToolResult refused, String why, String hint) {
@@ -81,7 +95,7 @@ public final class Approach {
 
 	/** The error of a walk that ended before the player was there. */
 	public static ToolResult stopped(ToolResult walk) {
-		return walk.adding("; you were on the way closer to it, and this call has done nothing else yet");
+		return walk.adding("; you were on the way to it, and this call has done nothing else yet");
 	}
 
 	/**
@@ -91,7 +105,7 @@ public final class Approach {
 	 */
 	public ToolResult ended(ToolResult reply, String you) {
 		if (walks == 0 || you == null) return reply;
-		if (!reply.ok()) return reply.adding("; you walked closer for this call and are at " + you + " now" + (left.isEmpty() ? "" : " (" + left.substring(1) + ")"));
+		if (!reply.ok()) return reply.adding("; you walked for this call and are at " + you + " now" + (left.isEmpty() ? "" : " (" + left.substring(1) + ")"));
 		String[] parts = reply.text().split("\n", 2);
 		boolean told = QUOTED.matcher(parts[0]).replaceAll("").contains(" you=");
 		return ToolResult.ok(parts[0] + (told ? "" : " you=" + you) + left + (parts.length == 1 ? "" : "\n" + parts[1]));
