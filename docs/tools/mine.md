@@ -85,7 +85,7 @@ Like [make_path](make_path.md), it does one small thing at a time and then looks
 1. It digs the nearest block that is in sight and reach, with the tool that [break_block](break_block.md#tool) would take. When there is none, it digs a natural block in front of one, such as stone or leaves.
 2. It waits for what dropped, and goes to where it lies. An item that lies on leaves or the like up in the tree falls when it digs these.
 3. It walks to the nearest place from which it gets at one of the other blocks, right beside it if possible, so that the drops come to the player.
-4. When it cannot walk there, it digs a way to ore, like `make_path`, but without placing blocks. To a tree it digs none.
+4. When it cannot walk there, it digs a way to ore, 1 wide and 2 high, like `make_path`, but without placing blocks. It begins where the player gets to the ore the soonest: a cave or a tunnel that is there already, when a walk to it saves digging, or else the place above the ore. To a tree it digs no way.
 
 On the way to ore it puts up torches where it is dark, as long as the player carries any, in the same places as [make_path](make_path.md#light), also while the player walks through a cave or an old tunnel. It puts none on ore of the kind that it mines, and none at trees.
 
@@ -189,6 +189,7 @@ On a rock at y=250.
 - Coal ore all over the floor of a cave of diorite, 5 by 3 blocks and up to 3 deep: all 18 are mined, and the whole floor is of diorite again, although the player carries cobblestone, too.
 - Five blocks of coal ore in the floor of a cave, each with a tiny armor stand in it that keeps other blocks out: all are mined, the holes stay, and it takes at most 35 seconds instead of the whole time of a call.
 - Coal ore at the end of a dark tunnel 18 blocks long, with 5 torches: it puts up exactly 2, one of them in the middle of the walk, says so, and no place in the tunnel is without light.
+- Coal ore 10 blocks deep, near the end of old stairs that begin on the other side of the rock: the way to it begins there, so that less stone is dug than on a way from above.
 - A tree of 9 logs in a crown, with nothing but an axe: all logs are gone, also those of the pillar, the player has them, and stands on the ground. It takes at most 30 seconds, so that nobody places logs and digs them again for nothing.
 - A log, and another one that lies in a gap one block high, against the wall at the back: the player has both.
 - A log on soul sand 1.125 blocks below the stone that the player stands on: it is felled. One on stone 1.875 blocks below soul sand: the exact error, and the log stays.

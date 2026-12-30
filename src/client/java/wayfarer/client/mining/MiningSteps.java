@@ -22,6 +22,7 @@ import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Way;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
+import wayfarer.core.road.Around;
 import wayfarer.core.road.Attempts;
 
 import java.util.HashSet;
@@ -170,6 +171,11 @@ abstract class MiningSteps implements Action {
 			begin(Ready.to(closer), _ -> {
 			});
 		}
+	}
+
+	/** The way to that very place. */
+	static PathFinder.Result wayTo(Grid grid, Pos place, Pos to) {
+		return PathFinder.search(grid, place, new Around(to, 0, to::equals), PathFinder.MAX_VISITED);
 	}
 
 	static Pos end(Pos place, List<Pos> steps) {

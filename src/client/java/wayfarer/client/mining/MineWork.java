@@ -29,9 +29,11 @@ import wayfarer.core.mining.Lode;
 import wayfarer.core.mining.MineReport;
 import wayfarer.core.mining.MineRules;
 import wayfarer.core.mining.Stop;
+import wayfarer.core.mining.WayIn;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
+import wayfarer.core.nav.Region;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.road.FloorBlocks;
@@ -397,6 +399,11 @@ final class MineWork extends MiningSteps {
 				open.forEach(block -> attempts.giveUp(block, MineRules.tooHigh(pillar.growth() > 0)));
 				hopeless.addAll(open);
 			}
+			return true;
+		}
+		Pos in = WayIn.to(nearest, place, Region.around(grid, place, PathFinder.MAX_VISITED));
+		if (!in.equals(place)) {
+			walk(grid, place, wayTo(grid, place, in).steps());
 			return true;
 		}
 		begin(road(nearest, this::isAtOne), result -> {

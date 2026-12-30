@@ -46,7 +46,7 @@ import static wayfarer.gametest.RockScene.rock;
 import static wayfarer.gametest.RockScene.tunnel;
 
 /**
- * {@code mine} on a rock high in the air: it takes a vein that goes on behind stone, one deep below the player, one at the end of a dark tunnel, which gets torches, and a tree higher than the player reaches; steps closer to what lies in a slot;
+ * {@code mine} on a rock high in the air: it takes a vein that goes on behind stone, one deep below the player, one at the end of a dark tunnel, which gets torches, one near a tunnel, from which it digs, and a tree higher than the player reaches; steps closer to what lies in a slot;
  * walks down no further than a jump goes up; does not begin in a doorway, nor go on in one; gets out of water that something has pushed the player into; digs nothing with a pickaxe that is not good enough; leaves ore beside or above lava; goes on in a second call when the time is up, also on the way there; stops when the
  * inventory is full or the tool is gone; leaves alone what players have built; and stops when paused.
  */
@@ -91,6 +91,7 @@ public class MineGameTest implements FabricClientGameTest {
 			keepsTheFloorOfACave(ctx, server, mcp);
 			givesUpHolesThatCannotBeMended(ctx, server, mcp);
 			lightsTheWayToAVein(ctx, server, mcp);
+			beginsTheWayInATunnelNearTheOre(ctx, server, mcp);
 			fellsATreeHigherThanThePlayerReaches(ctx, server, mcp);
 			stepsCloserToWhatLiesInASlot(ctx, server, mcp);
 			walksDownAsFarAsAJumpGoesUp(ctx, server, mcp);
@@ -210,6 +211,23 @@ public class MineGameTest implements FabricClientGameTest {
 		// The coal can roll into the hole, so that some stone has to go for it.
 		if (!answer.matches("OK mined=coal_ore n=1 pos=\\S+ torches=2\ngot\n(- cobblestone n=\\d+\n)?- coal n=1")) throw new AssertionError("mine at the end of a tunnel: " + answer);
 		checkTunnelIsLit(server);
+	}
+
+	/** Stairs from an earlier call lead down from the other side of the rock, and three blocks of stone are left between their end and the ore. */
+	private static void beginsTheWayInATunnelNearTheOre(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		rock(server);
+		int deep = 10;
+		BlockPos top = new BlockPos(SIDE - 2, FEET, -SIDE + 2);
+		for (int i = 1; i <= deep; i++) fill(server, top.offset(0, -i, i), top.offset(0, 2 - i, i), "air");
+		BlockPos ore = top.offset(0, 1 - deep, deep + 4);
+		placeAsGenerated(ctx, server, ore, "coal_ore");
+		teleport(ctx, server, -SIDE + 2, FEET, ore.getZ());
+		carry(ctx, server, 0, List.of("iron_pickaxe"));
+		int stone = RockScene.count(server, Blocks.STONE);
+		checkAll(mine(ctx, mcp, ore), "coal_ore", 1, "coal", "beside a tunnel");
+		int dug = stone - RockScene.count(server, Blocks.STONE);
+		// It takes 6, and some more when the coal rolls into the hole. From above it would be 2 at least for each step down.
+		if (dug >= 2 * deep) throw new AssertionError("the way to the ore should begin at the end of the tunnel, but " + dug + " blocks of stone are gone");
 	}
 
 	/** Nine logs, of which seven are in reach from the ground. Without other blocks, the player stands on the logs, and takes them away again. */

@@ -38,6 +38,17 @@
 | `whatWouldFallIntoLavaStays` | 熔岩上方的礦石要留著，其他的不用 |
 | `aLogOutOfReachStaysAndTheReasonTellsWhetherBlocksWouldHelp` | 原木太高時，原因會寫出玩家有沒有帶可以墊腳的方塊 |
 
+## WayInTest
+
+去挖礦的路從哪裡開始。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `itBeginsWhereTheRockIsNearestToTheTarget` | 在平地上，先朝礦石走，走到不能再少挖為止 |
+| `itBeginsWhereThePlayerIsWhenAWalkBringsThemNoNearer` | 礦石就在正下方時，留在原地 |
+| `aLongWalkForOneBlockLessIsNotWorthIt` | 走過去比多挖那幾步快時，才走到比較近的地方 |
+| `whoCanWalkNowhereBeginsWhereTheyAre` | 哪裡都走不到時，從原地開始 |
+
 ## MineProgressTest
 
 什麼時候不再挖下一塊。

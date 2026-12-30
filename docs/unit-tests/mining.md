@@ -38,6 +38,17 @@ What is refused before the first block or left where it is, and what the errors 
 | `whatWouldFallIntoLavaStays` | Ore above lava has to stay, and other ore does not |
 | `aLogOutOfReachStaysAndTheReasonTellsWhetherBlocksWouldHelp` | For a log that is too high, the reason says whether the player carried anything to stand on |
 
+## WayInTest
+
+Where the way to ore begins.
+
+| Test | What it checks |
+|---|---|
+| `itBeginsWhereTheRockIsNearestToTheTarget` | On flat ground the player walks as far toward the ore as that saves steps to dig |
+| `itBeginsWhereThePlayerIsWhenAWalkBringsThemNoNearer` | Right above the ore they stay where they are |
+| `aLongWalkForOneBlockLessIsNotWorthIt` | They walk to a nearer place only when that is faster than to dig the steps that it saves |
+| `whoCanWalkNowhereBeginsWhereTheyAre` | Without any place to walk to, it begins where they are |
+
 ## MineProgressTest
 
 When to begin no further block.
