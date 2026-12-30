@@ -62,7 +62,8 @@ What `shoot` does from tick to tick.
 | `anArrowThatIsGoneAgainHasHitToo` | The same when the arrow is gone meanwhile, as when somebody has picked it up |
 | `anArrowThatHitsLateCountsWhileTheNextShotIsDue` | An arrow that sticks only when the next shot is due stops that shot |
 | `whatChangesBeforeTheFirstShotIsNoHit` | What changes or sticks before the first shot is no hit |
-| `givesUpAfterSeveralArrows` | It ends when 5 arrows have not hit, within the most ticks it says it can take |
+| `shootsAsManyArrowsAsItMay` | It ends when as many arrows as it may shoot have not hit, within the most ticks it says it can take |
+| `aCallWithTheMostArrowsEndsInTime` | The most arrows that a call may shoot are as many as fit into the longest time that a call may take |
 | `givesUpWhenSomethingStaysInTheWay` | It ends when no shot was possible for 3 seconds longer than it takes to draw the bow |
 | `waitsLongEnoughForTheFarthestArrow` | It waits as long as an arrow takes to anything 64 blocks away, however high up |
 
@@ -81,7 +82,7 @@ When not to shoot at an end crystal or a block, and the texts for the AI.
 | `saysThatThereIsNoCrystal` | The text when there is no end crystal |
 | `saysThatTheTargetIsGone` | The text when the target is gone before the first arrow |
 | `saysWhyNoArrowGetsThere` | The text for what is too far away and for what is in the way, and that `attack` breaks a cage of iron bars |
-| `tellsWhatCameOfIt` | The replies for a hit on an end crystal and on a block, and for 5 arrows that missed |
+| `tellsWhatCameOfIt` | The replies for a hit on an end crystal and on a block, and for one arrow and several that missed, with and without arrows left |
 
 ## ShotTargetTest
 

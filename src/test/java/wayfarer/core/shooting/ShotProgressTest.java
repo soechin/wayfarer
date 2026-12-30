@@ -10,7 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ShotProgressTest {
 	private static final int DRAW = 22;
-	private final ShotProgress progress = new ShotProgress(DRAW);
+	private static final int COUNT = 3;
+	private final ShotProgress progress = new ShotProgress(DRAW, COUNT);
 
 	@Test
 	void waitsForEachArrowAndThenShootsAnother() {
@@ -66,16 +67,23 @@ class ShotProgressTest {
 	}
 
 	@Test
-	void givesUpAfterSeveralArrows() {
-		int ticks = 0;
-		while (progress.shots() < Misses.MOST) {
-			State state = progress.tick(Sign.NONE);
-			ticks++;
-			if (state == State.SHOOTING) progress.shot();
+	void shootsAsManyArrowsAsItMay() {
+		for (int count : new int[] {1, COUNT, ShotProgress.most(DRAW)}) {
+			ShotProgress all = new ShotProgress(DRAW, count);
+			int ticks = 1;
+			for (State state = all.tick(Sign.NONE); state != State.MISSED; state = all.tick(Sign.NONE), ticks++) {
+				if (state == State.SHOOTING) all.shot();
+			}
+			assertEquals(count, all.shots());
+			assertTrue(ticks < all.maxTicks(), count + " arrows");
 		}
-		for (int i = 0; i < ShotProgress.FLIGHT; i++) assertEquals(State.FLYING, progress.tick(Sign.NONE));
-		assertEquals(State.MISSED, progress.tick(Sign.NONE));
-		assertTrue(ticks + ShotProgress.FLIGHT < ShotProgress.maxTicks(DRAW));
+	}
+
+	@Test
+	void aCallWithTheMostArrowsEndsInTime() {
+		int most = ShotProgress.most(DRAW);
+		assertTrue(new ShotProgress(DRAW, most).maxTicks() <= WaitLimits.LONGEST_CALL);
+		assertTrue(new ShotProgress(DRAW, most + 1).maxTicks() > WaitLimits.LONGEST_CALL);
 	}
 
 	@Test

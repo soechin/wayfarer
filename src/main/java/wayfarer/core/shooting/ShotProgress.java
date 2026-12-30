@@ -20,7 +20,7 @@ public final class ShotProgress {
 		/** Wait for the arrow, or for what it did to what it has hit. */
 		FLYING,
 		HIT,
-		/** None of {@link Misses#MOST} arrows has hit. */
+		/** None of all the arrows has hit. */
 		MISSED,
 		/** No shot was possible for a while. */
 		BLOCKED
@@ -31,20 +31,30 @@ public final class ShotProgress {
 
 	/** How long the player waits for a shot in all: they draw the bow, and then something can be in the way for a while. */
 	private final int patience;
+	private final int count;
 	private int shots;
 	private int waited;
 	private boolean flying;
 	/** Since how many ticks an arrow is known to stick in it. */
 	private int stuck;
 
-	/** @param draw how many ticks it takes to draw the bow */
-	public ShotProgress(int draw) {
+	/**
+	 * @param draw  how many ticks it takes to draw the bow
+	 * @param count how many arrows to shoot at most
+	 */
+	public ShotProgress(int draw, int count) {
 		patience = draw + WaitLimits.BLOCKED;
+		this.count = count;
 	}
 
 	/** The most game ticks that it takes. */
-	public static int maxTicks(int draw) {
-		return Misses.MOST * (draw + WaitLimits.BLOCKED + FLIGHT) + WaitLimits.REACTION + 1;
+	public int maxTicks() {
+		return count * (patience + FLIGHT) + WaitLimits.REACTION + 1;
+	}
+
+	/** Derived: how many arrows a call can shoot at most and still end in time, also when something is in the way for a while before each of them. */
+	public static int most(int draw) {
+		return (WaitLimits.LONGEST_CALL - WaitLimits.REACTION - 1) / (draw + WaitLimits.BLOCKED + FLIGHT);
 	}
 
 	/** To be called when an arrow has been shot. */
@@ -75,7 +85,7 @@ public final class ShotProgress {
 		if (flying && waited <= FLIGHT) return State.FLYING;
 		if (flying) waited = 1;
 		flying = false;
-		if (shots == Misses.MOST) return State.MISSED;
+		if (shots == count) return State.MISSED;
 		return waited > patience ? State.BLOCKED : State.SHOOTING;
 	}
 }

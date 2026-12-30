@@ -18,11 +18,13 @@ final class ShootingAt implements Action {
 	private final Target target;
 	private final Bow bow;
 	private final ClientInput input = new RestInput();
-	private final ShotProgress progress = new ShotProgress(Bow.DRAWN);
+	private final ShotProgress progress;
 
-	ShootingAt(LocalPlayer player, Target target) {
+	/** @param count how many arrows to shoot at most */
+	ShootingAt(LocalPlayer player, Target target, int count) {
 		this.player = player;
 		this.target = target;
+		progress = new ShotProgress(Bow.DRAWN, count);
 		bow = new Bow(player);
 	}
 
@@ -43,14 +45,14 @@ final class ShootingAt implements Action {
 
 	@Override
 	public int maxTicks() {
-		return ShotProgress.maxTicks(Bow.DRAWN);
+		return progress.maxTicks();
 	}
 
 	@Override
 	public ToolResult tick() {
 		return switch (progress.tick(target.sign())) {
 			case HIT -> ToolResult.ok(target.hit(progress.shots()));
-			case MISSED -> ShotRules.missed(target.name(), progress.shots());
+			case MISSED -> ShotRules.missed(target.name(), progress.shots(), Bow.arrows(player));
 			case BLOCKED -> blocked();
 			case FLYING -> null;
 			case SHOOTING -> shoot();

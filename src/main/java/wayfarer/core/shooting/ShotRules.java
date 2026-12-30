@@ -13,6 +13,8 @@ public final class ShotRules {
 	/** Vanilla: an arrow breaks the first ({@code DecoratedPotBlock.onProjectileHit}), and one that burns lights the other ({@code TntBlock.onProjectileHit}). */
 	private static final Set<String> NOT_TO_HIT = Set.of("decorated_pot", "tnt");
 
+	private static final String GET_ARROWS = "get some: craft makes 4 arrow of flint, stick and feather";
+
 	/**
 	 * An end crystal as the player sees it.
 	 *
@@ -54,7 +56,7 @@ public final class ShotRules {
 			return ToolResult.error(ErrorCode.NO_ITEM, "you carry no bow to shoot with; one that is about to break is spared when it is enchanted",
 				"get one: craft makes a bow of 3 stick and 3 string");
 		}
-		return arrows ? null : ToolResult.error(ErrorCode.NO_ITEM, "you carry no arrow", "get some: craft makes 4 arrow of flint, stick and feather");
+		return arrows ? null : ToolResult.error(ErrorCode.NO_ITEM, "you carry no arrow", GET_ARROWS);
 	}
 
 	/** Why the player must not shoot at a block, or null. */
@@ -89,9 +91,16 @@ public final class ShotRules {
 				? "; when iron_bars are all around it, call attack with entity=end_crystal, which breaks those in its way" : ""));
 	}
 
-	/** The reply when none of the arrows has hit. */
-	public static ToolResult missed(String target, int arrows) {
-		return ToolResult.error(ErrorCode.NOT_HIT, "none of " + arrows + " arrows has hit the " + target);
+	/**
+	 * The reply when none of the arrows has hit.
+	 *
+	 * @param shots  how many were shot
+	 * @param arrows how many the player still has
+	 */
+	public static ToolResult missed(String target, int shots, int arrows) {
+		String missed = shots == 1 ? "the arrow has missed the " + target : "none of " + shots + " arrows has hit the " + target;
+		return ToolResult.error(ErrorCode.NOT_HIT, missed + "; you have " + arrows + " left", arrows == 0 ? GET_ARROWS
+			: "call shoot again, with count= how many arrows to shoot at most; from nearer, fewer miss");
 	}
 
 	/**

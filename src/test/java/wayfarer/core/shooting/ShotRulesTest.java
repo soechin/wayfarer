@@ -73,8 +73,11 @@ class ShotRulesTest {
 
 	@Test
 	void tellsWhatCameOfIt() {
-		assertEquals("ERR NOT_HIT | none of 5 arrows has hit the target at 1,2,3 | hint=call shoot again; when that fails too, shoot from another place",
-			ShotRules.missed("target at 1,2,3", 5).text());
+		String again = " left | hint=call shoot again, with count= how many arrows to shoot at most; from nearer, fewer miss";
+		assertEquals("ERR NOT_HIT | the arrow has missed the target at 1,2,3; you have 7" + again, ShotRules.missed("target at 1,2,3", 1, 7).text());
+		assertEquals("ERR NOT_HIT | none of 3 arrows has hit the target at 1,2,3; you have 1" + again, ShotRules.missed("target at 1,2,3", 3, 1).text());
+		assertEquals("ERR NOT_HIT | the arrow has missed the target at 1,2,3; you have 0 left | hint=get some: craft makes 4 arrow of flint, stick and feather",
+			ShotRules.missed("target at 1,2,3", 1, 0).text());
 		assertEquals("OK hit=end_crystal pos=1,2,3 left=7 shots=2 arrows=40", ShotRules.hit("end_crystal", "1,2,3", null, 7, 2, 40).toString());
 		assertEquals("OK hit=oak_button pos=1,2,3 now=oak_button[powered=true] shots=1 arrows=0",
 			ShotRules.hit("oak_button", "1,2,3", "oak_button[powered=true]", null, 1, 0).toString());

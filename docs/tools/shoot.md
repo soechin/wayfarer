@@ -1,6 +1,6 @@
 # shoot
 
-Shoots with the bow at an end crystal or at a block that the player sees from where they stand, and answers when an arrow has hit it. For mobs there is [attack](attack.md), which takes the [bow](attack.md#the-bow) by itself where there is no way to them, and which lets [end crystals](attack.md#end-crystals) explode by hand.
+Shoots with the bow at an end crystal or at a block that the player sees from where they stand, and answers whether an arrow has hit it. For mobs there is [attack](attack.md), which takes the [bow](attack.md#the-bow) by itself where there is no way to them, and which lets [end crystals](attack.md#end-crystals) explode by hand.
 
 ## Arguments
 
@@ -8,6 +8,7 @@ Shoots with the bow at an end crystal or at a block that the player sees from wh
 |---|---|
 | `entity` | `end_crystal`: the nearest one that an arrow gets to. `minecraft:` in front may be left out |
 | `x`, `y`, `z` | Whole numbers: the block to hit, in place of `entity` |
+| `count` | How many arrows to shoot at most, 1 to 19, one after the other until one hits. 1 when left out. More could take longer than 140 seconds, the most that a call takes |
 
 ## Reply
 
@@ -29,7 +30,7 @@ OK hit=oak_button pos=3,65,8 now=oak_button[face=wall,facing=north,powered=true]
 
 - The player stands still and takes the bow from the inventory. While a [screen with items](README.md#while-a-screen-is-open) is open, it has to be in the hotbar.
 - They draw it fully, which takes a second, and look so that the arrow flies in the lower one of the two curves that get there. Then they wait for what comes of it.
-- Arrows stray, as in vanilla. When one misses, they shoot again, with at most 5 arrows. At something one block wide, most hit up to about 30 blocks away.
+- Arrows stray, as in vanilla: by up to 1 block on 60 blocks, and by less the nearer the target is. When one misses, they shoot the next one, until `count` arrows are gone. How many a target is worth is up to the AI.
 - They look anew in every tick what the arrow would meet, and shoot only when nothing is in the way. When something stays there for 3 seconds, the error says what.
 - When the call ends early, as when the user pauses the AI, they put the bow down. In vanilla, to let go of it would shoot.
 - Any kind of arrow is used, in the order in which vanilla takes them.
@@ -76,6 +77,7 @@ Some have a cage of iron bars around them, through which no arrow gets. The hint
   - Neither an entity nor a block is named, or both are, or the position is not complete.
   - `entity` is anything but `end_crystal`.
   - There is no block at that position.
+  - `count` is not from 1 to 19.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world meanwhile.
 - `NO_ITEM`: the player has no bow or no arrow. A bow that is enchanted and about to break counts as none.
 - `CANNOT_REACH`
@@ -88,7 +90,7 @@ Some have a cage of iron bars around them, through which no arrow gets. The hint
   - The block is a decorated pot or TNT.
   - The player is in spectator mode.
 - `NOT_HIT`
-  - None of 5 arrows has hit.
+  - None of the `count` arrows has hit. The error says how many are left.
   - The player used another item for 3 seconds.
   - The player respawned or changed dimension.
   - The AI cancelled the call. It does not see this reply.
@@ -103,16 +105,20 @@ Some have a cage of iron bars around them, through which no arrow gets. The hint
 
 ### ShootGameTest
 
-On a platform at y=250, with real arrows. Every reply is as expected.
+On a platform at y=250, with real arrows. How they stray is not left to chance: they fly straight, or as far to one side as the test says. Every reply is as expected.
 
 Hit:
 
 - A target 8 blocks away, with one arrow. The bow is not in hand at first.
-- A stone 42 blocks away and 12 blocks up, with at most 5 arrows.
+- A stone 42 blocks away and 12 blocks up, with one arrow.
 - A button, which is pressed then. The same when the server tells of it 10 ticks after the arrow is seen to stick.
-- With the second arrow, because the first one sticks 0.06 blocks above a button, or in the stone beside a target.
+- With the second of at most 3 arrows, because the first one sticks right above a button, or in the stone beside a target.
 - A chorus flower, which breaks.
 - The nearer one of two end crystals on their pillars, 26 blocks away. The explosion does not hurt the player.
+
+Missed, with how many arrows are left:
+
+- A button, with one arrow when `count` is left out, and with 2 arrows and `count=2`. They stick right above it.
 
 Not shot, with all arrows still there:
 

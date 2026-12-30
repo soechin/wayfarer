@@ -62,7 +62,8 @@
 | `anArrowThatIsGoneAgainHasHitToo` | 途中箭不見了（例如被撿走），一樣算射中 |
 | `anArrowThatHitsLateCountsWhileTheNextShotIsDue` | 輪到射下一支時箭才插住，就不再射 |
 | `whatChangesBeforeTheFirstShotIsNoHit` | 還沒射之前就變了或插著箭，不算射中 |
-| `givesUpAfterSeveralArrows` | 5 支都沒中就結束，而且不超過宣稱的最多 tick 數 |
+| `shootsAsManyArrowsAsItMay` | 能射的箭都沒中就結束，而且不超過宣稱的最多 tick 數 |
+| `aCallWithTheMostArrowsEndsInTime` | 一次呼叫最多能射幾支，剛好是最長時間內射得完的數量 |
 | `givesUpWhenSomethingStaysInTheWay` | 拉滿弓之後又過了 3 秒還不能射，就結束 |
 | `waitsLongEnoughForTheFarthestArrow` | 等的時間夠箭飛到 64 格外，不管目標多高 |
 
@@ -81,7 +82,7 @@
 | `saysThatThereIsNoCrystal` | 附近沒有終界水晶時的文字 |
 | `saysThatTheTargetIsGone` | 第一支箭射出去之前目標就不見時的文字 |
 | `saysWhyNoArrowGetsThere` | 太遠和被擋住時的文字；被鐵柵欄圍住時會說 `attack` 能拆開 |
-| `tellsWhatCameOfIt` | 射中終界水晶、射中方塊，以及 5 支都沒中時的回傳內容 |
+| `tellsWhatCameOfIt` | 射中終界水晶、射中方塊，以及一支和好幾支都沒中時的回傳內容，還有箭和沒有箭的都有 |
 
 ## ShotTargetTest
 
