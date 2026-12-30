@@ -183,6 +183,22 @@ public interface Grid {
 		return cell(p).isWater();
 	}
 
+	/** Whether a player with the feet in {@code p} hangs there, such as on a ladder, because there is something to climb and no floor, see {@link Climb}. */
+	default boolean hangs(Pos p) {
+		return cell(p).isClimbable() && !standable(p) && cell(p.up(1)).hasRoom();
+	}
+
+	/** Whether a player who hangs there and presses nothing gets down to a floor without harm. */
+	default boolean slidesToFloor(Pos p) {
+		return Climb.slidesToFloor(this, p);
+	}
+
+	/** Whether a route may end in {@code p}, to which one can lead, because the player stands there and neither swims nor hangs. */
+	default boolean restsAt(Pos p) {
+		Cell cell = cell(p);
+		return !cell.isWater() && (!cell.isClimbable() || standable(p));
+	}
+
 	/**
 	 * Where a player whose feet are in {@code p} belongs: to the same block, or to a place hardly higher or lower. On the
 	 * lower half of stairs that is the block above. Beside a slab or a dirt path, a higher neighbor can hold the body up,
@@ -207,19 +223,20 @@ public interface Grid {
 	/**
 	 * Where a player with the feet in {@code feet} starts to walk: there, or on the block that holds the body up when its edge
 	 * does so beside a lower floor. From there the walk comes down slowly, as from any ledge. In water it is where they swim, also when
-	 * the feet have just come out of it.
+	 * the feet have just come out of it, and on a ladder where they hang, or its highest rung when they stand on the upper edge of it.
 	 *
 	 * @param y      the exact height of the feet
 	 * @param ground the block that holds the player up, or null if there is none
 	 */
 	default Pos start(Pos feet, double y, Pos ground) {
-		if (swims(feet)) return feet;
+		if (swims(feet) || ground == null && hangs(feet)) return feet;
 		Pos here = nearestPlace(feet);
 		boolean down = standable(here) && Body.isLevel(y - floor(here));
 		if (ground == null && !standable(here) && swims(feet.down(1))) return feet.down(1);
 		if (down || ground == null) return here;
 		Pos held = placeOn(ground);
-		return standable(held) ? held : here;
+		if (standable(held)) return held;
+		return !standable(here) && hangs(ground) ? ground : here;
 	}
 
 	/** The place of a player held up by the block {@code ground}, wherever the feet are: in a partial block itself, otherwise above. */

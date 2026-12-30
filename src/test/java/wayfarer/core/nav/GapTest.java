@@ -23,6 +23,14 @@ class GapTest {
 	}
 
 	@Test
+	void aLadderTakesAsMuchAsADoorAndVinesTakeNothing() {
+		assertEquals(Gap.of(Cell.doorway(1, 0)), Gap.of(Cell.climbable(1, 0)));
+		assertEquals(Gap.of(Cell.doorway(0, -1)), Gap.of(Cell.climbable(0, -1)));
+		assertEquals(Gap.WHOLE, Gap.of(Cell.climbable(0, 0)));
+		assertEquals(Gap.WHOLE, Gap.of(Cell.SCAFFOLDING));
+	}
+
+	@Test
 	void onlyTheSideOfTheLeafIsNotOpen() {
 		for (Pos leaf : BLOCK.beside()) {
 			Gap gap = Gap.of(Cell.doorway(leaf.x(), leaf.z()));

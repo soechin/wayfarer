@@ -26,7 +26,8 @@ public final class GotoTool {
 		props.add("z", Args.integerSchema("block z where your feet are to be, such as -5; south is +z, north is -z"));
 		registry.register("goto",
 			"Walks to a block position at any distance and any height, on ways that are open: around obstacles, "
-				+ "up steps of " + Body.CLIMB + " block, down drops of up to " + Body.MAX_DROP + " blocks or, in creative mode, of any height, and through doors of wood or copper, which it opens and "
+				+ "up steps of " + Body.CLIMB + " block, down drops of up to " + Body.MAX_DROP + " blocks or, in creative mode, of any height, up and down ladders, vines "
+				+ "and scaffolding, and through doors of wood or copper, which it opens and "
 				+ "closes again by itself. "
 				+ "A far target takes several calls, each of about " + PathFinder.MAX_DISTANCE + " blocks: a reply with left= comes from on the way there, and left= is about how many "
 				+ "steps are still to go. Call goto again with the same target until a reply comes without left=. "

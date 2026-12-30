@@ -35,16 +35,16 @@ public final class Going {
 		ToolResult unable = Walking.unable(player);
 		if (unable == null) unable = Walking.beyondBorder(player, goal);
 		if (unable != null) return Started.answered(unable);
-		if (Landing.isNeeded(player)) return control.start(player, landing(player, goal), cancelled);
+		if (Landing.isNeededToClimb(player)) return control.start(player, landing(player, goal), cancelled);
 		RouteSearch search = new RouteSearch();
 		WayAhead way = WayAhead.find(player, goal, search);
 		return way.route() == null ? Started.answered(way.none())
-			: control.start(player, new DoorWalk(player, goal, new Journey(search, way.route()), (grid, start, steps) -> Walking.sprinting(player, grid, goal, start, steps),
-				() -> WayAhead.find(player, goal, search)), cancelled);
+			: control.start(player, new DoorWalk(player, goal, new Journey(search, way.route()), () -> Walking.climbing(player),
+				(grid, start, steps) -> Walking.sprinting(player, grid, goal, start, steps), () -> WayAhead.find(player, goal, search)), cancelled);
 	}
 
 	/** Brings the player down before they walk there. */
 	static Landing landing(LocalPlayer player, Goal goal) {
-		return new Landing(player, goal, "walking to " + Walking.text(goal), HudText.WALKING.of(Walking.text(goal)));
+		return Landing.toClimb(player, goal, "walking to " + Walking.text(goal), HudText.WALKING.of(Walking.text(goal)));
 	}
 }

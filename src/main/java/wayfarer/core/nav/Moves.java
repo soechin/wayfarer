@@ -15,8 +15,12 @@ public final class Moves {
 	 * @param step how much higher the feet get in one go; negative on the way down. On stairs, seen from their low side,
 	 *             the lower half takes its part of the difference.
 	 * @param ticks how long it takes
+	 * @param climbs whether it is one of those of {@link Climb}
 	 */
-	record Move(Pos to, double step, double ticks) {
+	record Move(Pos to, double step, double ticks, boolean climbs) {
+		Move(Pos to, double step, double ticks) {
+			this(to, step, ticks, false);
+		}
 	}
 
 	/**
@@ -28,19 +32,30 @@ public final class Moves {
 	private Moves() {
 	}
 
-	/** The moves away from {@code from}, which has room for the body; none if there is no floor. */
+	/** The moves away from {@code from}, which has room for the body. Without a floor there are only those of a player who hangs there. */
 	static List<Move> from(Grid grid, Pos from) {
-		List<Move> out = new ArrayList<>();
 		Place start = grid.place(from);
-		if (start == null) return out;
-		Gap gap = Gap.of(grid, start.room(start.floor()));
-		for (Pos side : from.beside()) {
-			Move move = gap.isOpenTo(side.x() - from.x(), side.z() - from.z()) ? toward(grid, start, side) : null;
-			if (move != null) out.add(move);
-			Move over = over(grid, start, side);
-			if (over != null) out.add(over);
+		if (start == null) return Climb.from(grid, from);
+		List<Move> out = new ArrayList<>();
+		Gap gap = Gap.WHOLE;
+		boolean climbs = false;
+		for (Pos p : start.room(start.floor())) {
+			Cell cell = grid.cell(p);
+			gap = gap.and(Gap.of(cell));
+			climbs |= cell.isClimbable();
 		}
+		for (Pos side : from.beside()) {
+			if (gap.isOpenTo(side.x() - from.x(), side.z() - from.z())) add(out, toward(grid, start, side));
+			add(out, over(grid, start, side));
+		}
+		// What they climb begins at the head at the latest.
+		if (climbs) add(out, Climb.up(grid, from));
+		add(out, Climb.down(grid, start));
 		return out;
+	}
+
+	private static void add(List<Move> moves, Move move) {
+		if (move != null) moves.add(move);
 	}
 
 	/** The move up a wall on that side that is too high for a jump, or null, see {@link Grid#lift}. */
@@ -48,16 +63,16 @@ public final class Moves {
 		for (int up = Body.CLIMB; up <= grid.mostLift() + Body.CLIMB; up++) {
 			Place to = grid.place(side.up(up));
 			int blocks = to == null ? 0 : lift(from, to);
-			if (blocks == 0 || blocks > grid.mostLift() || !isFree(grid, from, to)) continue;
+			if (blocks == 0 || blocks > grid.mostLift() || to.ground().givesWay() || !isFree(grid, from, to)) continue;
 			double ticks = grid.lift(from.pos(), blocks) + ticks(to.floor() - from.floor() - blocks);
 			if (ticks < Double.POSITIVE_INFINITY) return new Move(to.pos(), to.floor() - from.floor(), ticks);
 		}
 		return null;
 	}
 
-	/** Whether there is room above both places up to the higher floor, and no doorway, whose leaf could be in the way. */
+	/** Whether there is room above both places up to the higher floor, and no leaf of a door or ladder that could be in the way. */
 	private static boolean isFree(Grid grid, Place from, Place to) {
-		return room(from, to).stream().map(grid::cell).allMatch(cell -> cell.hasRoom() && cell.kind() != Cell.Kind.DOORWAY);
+		return room(from, to).stream().map(grid::cell).allMatch(Cell::isWide);
 	}
 
 	/** How many blocks the player needs under their feet to jump up from there to a neighboring place, which is none when a jump alone gets them there. */
@@ -65,10 +80,10 @@ public final class Moves {
 		return canClimb(from, to) ? 0 : (int) Math.ceil(to.floor() - from.floor() - Body.JUMP_HEIGHT);
 	}
 
-	/** The {@link Move#step} between two neighboring places, or NaN if that move is not possible. */
+	/** The {@link Move#step} between two neighboring places, or NaN if that move is not possible without climbing. */
 	static double step(Grid grid, Pos from, Pos to) {
 		for (Move move : from(grid, from)) {
-			if (move.to().equals(to)) return move.step();
+			if (!move.climbs() && move.to().equals(to)) return move.step();
 		}
 		return Double.NaN;
 	}
@@ -81,7 +96,7 @@ public final class Moves {
 		return false;
 	}
 
-	/** The one move to a side, or null: a body that gets to one floor cannot pass through it to another. */
+	/** The one move to a side, or null: a body that gets to one floor, or to something to hang on, cannot pass through it to another. */
 	private static Move toward(Grid grid, Place from, Pos side) {
 		int y = from.pos().y();
 		Pos pos = side.up(highest(from) - y);
@@ -93,6 +108,9 @@ public final class Moves {
 				double step = step(from, to, grid.mostDrop());
 				if (!Double.isNaN(step) && isFree(grid, from, to, step)) return new Move(pos, step, ticks(step));
 			}
+			// Where there is a floor to walk to nobody hangs on. The one below what they hang on is reached from there.
+			Move onto = in.isClimbable() && pos.y() <= y ? Climb.onto(grid, from, pos) : null;
+			if (onto != null) return onto;
 			// The body passes through the block above the feet, so nothing below can be reached if there is no room.
 			if (pos.y() <= y + 1 && !in.hasRoom()) return null;
 			in = below;
@@ -101,8 +119,8 @@ public final class Moves {
 	}
 
 	/**
-	 * Whether there is room for the body all the way, without the leaf of a door in between. Design choice: it never drops into a doorway,
-	 * because it could land on the edge of the leaf. Cost: hardly any, as there is a wall above most doors.
+	 * Whether there is room for the body all the way, without the leaf of a door in between. Design choice: it never drops into a doorway or beside a ladder,
+	 * because it could land on the edge of the leaf. Cost: hardly any, as there is a wall above most doors, and down along a ladder one climbs.
 	 */
 	private static boolean isFree(Grid grid, Place from, Place to, double step) {
 		boolean drops = step < -Body.STEP_HEIGHT;
@@ -110,7 +128,7 @@ public final class Moves {
 			Cell cell = grid.cell(p);
 			Pos other = p.sameColumn(to.pos()) ? from.pos() : to.pos();
 			if (!cell.hasRoom() || cell.bars(other.x() - p.x(), other.z() - p.z())) return false;
-			if (drops && cell.kind() == Cell.Kind.DOORWAY) return false;
+			if (drops && !cell.isWide()) return false;
 		}
 		return true;
 	}
@@ -145,7 +163,8 @@ public final class Moves {
 	/** @param mostDrop see {@link Grid#mostDrop} */
 	static double step(Place from, Place to, int mostDrop) {
 		double step = rise(from, to);
-		boolean possible = canClimb(from, to) && !Fall.hurts(from.floor() - to.floor(), mostDrop) && !Fall.tramples(to.ground(), -step);
+		boolean possible = canClimb(from, to) && !(step > 0 && to.ground().givesWay()) && !Fall.hurts(from.floor() - to.floor(), mostDrop)
+			&& !Fall.tramples(to.ground(), -step);
 		return possible ? step : Double.NaN;
 	}
 
@@ -172,8 +191,13 @@ public final class Moves {
 	 * way around it that would be quicker is not taken.
 	 */
 	public static double ticks(double step) {
-		double walk = Math.rint(Body.walkTicks() * PARTS) / PARTS;
+		double walk = rounded(Body.walkTicks());
 		if (walked(step)) return walk;
 		return walk + (step > 0 ? Body.climbTicks() : Body.fallTicks(-step));
+	}
+
+	/** See {@link #PARTS}. */
+	static double rounded(double ticks) {
+		return Math.rint(ticks * PARTS) / PARTS;
 	}
 }

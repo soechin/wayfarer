@@ -13,7 +13,8 @@ import java.util.stream.Stream;
 
 /**
  * Finds a walking route between two places to stand with A*, using the {@link Moves} between neighbors. It never digs,
- * places or jumps over gaps, and swims only out of water in which the player is already, see {@link Swim}. Costs are in game ticks, with
+ * places or jumps over gaps, climbs where the grid tells of something to {@link Climb}, and swims only out of water in which the player is already, see
+ * {@link Swim}. Costs are in game ticks, with
  * what the {@link Grid#delay} adds, and beside {@link Danger} each move counts for more. Of the routes that take equally long, it goes for
  * the one nearest to the straight line from the start to the target. Design choice: for each place it knows only the best way there. Cost:
  * where the delay goes by the way that the player has come, a longer way that could go on from there is missed.
@@ -51,7 +52,7 @@ public final class PathFinder {
 
 	/** Why there is no route. */
 	public enum Failure {
-		/** The player is not in a place to stand. */
+		/** The player is not in a place to stand, or hangs in one from which they get to none. */
 		START_NOT_STANDABLE,
 		/** The player swims, and no place to stand was found that they get to from there. */
 		NO_SHORE,
@@ -172,7 +173,7 @@ public final class PathFinder {
 	}
 
 	public static Result find(Grid grid, Pos start, Goal goal) {
-		if (!grid.swims(start) && !grid.standable(start)) return Result.of(Failure.START_NOT_STANDABLE, null);
+		if (!grid.swims(start) && !isStart(grid, start)) return Result.of(Failure.START_NOT_STANDABLE, null);
 		int y = goal.y() == null ? start.y() : goal.y(); // an area is loaded at every height or at none
 		if (grid.cell(goal.x(), y, goal.z()).kind() == Cell.Kind.UNLOADED) return Result.of(Failure.GOAL_NOT_LOADED, null);
 		Pos end = new Pos(goal.x(), y, goal.z());
@@ -196,6 +197,11 @@ public final class PathFinder {
 		return best.found() ? best : ashore(grid, start);
 	}
 
+	/** The way from {@code start}, where the player stands or hangs, to the nearest place like that. */
+	public static Result nearest(Grid grid, Pos start, Predicate<Pos> fits) {
+		return search(grid, start, new Nearest(fits), MAX_VISITED);
+	}
+
 	/** The way from {@code start}, where the player stands, to the nearest place with nothing beside it that hurts. */
 	public static Result away(Grid grid, Pos start) {
 		return search(grid, start, new Nearest(p -> !Danger.isBesideHarm(grid, p)), MAX_AWAY);
@@ -210,15 +216,19 @@ public final class PathFinder {
 	}
 
 	/**
-	 * Like {@link #find}, for a target that is not one certain place, and only for a player who stands.
+	 * Like {@link #find}, for a target that is not one certain place, and only for a player who does not swim.
 	 *
 	 * @param most how many places to try, at most {@link #MAX_VISITED} unless the grid itself has an end, such as one around a building
 	 */
 	public static Result search(Grid grid, Pos start, Target goal, int most) {
-		return grid.standable(start) ? from(grid, start, goal, most) : Result.of(Failure.START_NOT_STANDABLE, null);
+		return isStart(grid, start) ? from(grid, start, goal, most) : Result.of(Failure.START_NOT_STANDABLE, null);
 	}
 
-	/** The same for one who stands or swims. */
+	private static boolean isStart(Grid grid, Pos place) {
+		return grid.standable(place) || grid.hangs(place);
+	}
+
+	/** The same for one who may also swim. */
 	public static Result searchAfloat(Grid grid, Pos start, Target goal, int most) {
 		return grid.swims(start) ? from(grid, start, goal, most) : search(grid, start, goal, most);
 	}
@@ -240,7 +250,7 @@ public final class PathFinder {
 		private int visited;
 		private Pos nearest;
 
-		/** @param start where the player stands or swims; the other arguments are those of {@link #search} */
+		/** @param start where the player stands, hangs or swims; the other arguments are those of {@link #search} */
 		public Search(Grid grid, Pos start, Target goal, int most) {
 			this.grid = grid;
 			this.start = start;
@@ -248,7 +258,7 @@ public final class PathFinder {
 			this.most = most;
 			open.add(new Node(start, 0, goal.estimate(start), 0, order++));
 			best.put(start, 0.0);
-			nearest = grid.swims(start) ? null : start;
+			nearest = grid.restsAt(start) ? start : null;
 		}
 
 		/**
@@ -264,17 +274,21 @@ public final class PathFinder {
 				if (end != null) return end;
 				if (!hasTime.getAsBoolean()) return null;
 			}
-			if (nearest == null) return Result.of(Failure.NO_SHORE, null);
+			if (nearest == null) return nowhere();
 			boolean mayGoOn = best.keySet().stream().anyMatch(p -> Moves.atEdgeOfLoaded(grid, p));
 			return Result.of(mayGoOn ? Failure.NO_ROUTE : Failure.NO_WAY_OUT, nearest);
 		}
 
+		/** The answer when no place to stand was found at all. */
+		private Result nowhere() {
+			return Result.of(grid.swims(start) ? Failure.NO_SHORE : Failure.START_NOT_STANDABLE, null);
+		}
+
 		/** Tries one place; answers the result if the search ends there, otherwise null. */
 		private Result visit(Node n) {
-			boolean swims = grid.swims(n.pos());
-			boolean canEnd = !swims && grid.canEndAt(n.pos());
+			boolean canEnd = grid.restsAt(n.pos()) && grid.canEndAt(n.pos());
 			if (canEnd && goal.reachedAt(n.pos(), n.cost())) return new Result(route(cameFrom, start, n.pos()), null, null, n.cost());
-			if (++visited > most) return Result.of(nearest == null ? Failure.NO_SHORE : Failure.TOO_FAR_TO_SEARCH, nearest);
+			if (++visited > most) return nearest == null ? nowhere() : Result.of(Failure.TOO_FAR_TO_SEARCH, nearest);
 			if (canEnd && (nearest == null || goal.distance(n.pos()) < goal.distance(nearest))) nearest = n.pos();
 			Steps steps = grid.steps(n.pos());
 			double factor = steps.danger() * goal.factor(n.pos());

@@ -48,6 +48,7 @@ A route with the doors and the walls to climb on it.
 | `theLastDoorwayCanBeTheEnd` | When the route ends in an open doorway, the player stops there |
 | `findsTheWallsThatAreTooHighForAJump` | A wall is found on the route with its foot and the blocks it takes, and a step of one block is none |
 | `theWayOutOfWaterIsNoWall` | Out of the water onto the shore there is no climb |
+| `aLadderIsNoWallAndTheWalkAfterItHasItsOwnTime` | A ladder on the way is no wall to climb with blocks, and the walk after it can begin with a step into the middle |
 | `eachDoorAddsTwoClicksAndTwoWalksToThem` | How long a route can take at most, with a door and without |
 | `aDeepFallAddsItsTime` | The time for a route counts how long a deep fall on it takes |
 | `showsWhatIsAheadToTheEnd` | What is shown of it: all places that are left, where it ends and how much is done |
@@ -85,7 +86,7 @@ Where one call ends on the way to a far target.
 | Test | What it checks |
 |---|---|
 | `whatIsNearEnoughIsReachedInOneCallAndTheRestInParts` | 64 blocks away it is one call; 40 blocks farther the first ends after 64 with 40 steps left, and the second at the target |
-| `thePlaceToStopIsOneWhereNothingHappensToThePlayer` | No stop in a doorway, beside something that hurts or in water |
+| `thePlaceToStopIsOneWhereNothingHappensToThePlayer` | No stop in a doorway, beside something that hurts, in water or on vines, but at their foot |
 | `theWayGoesOnToTheNextPlaceToStop` | With a doorway 64 blocks away the call ends right behind it, also when that is the target |
 | `whereTheWayLeadsAwayAtFirstEachCallStillEndsNearerToTheGoal` | Around a long wall, each call ends nearer to the target than it began, and at most three get there |
 | `towardWhatIsNotLoadedItLeadsAsNearAsIsKnown` | To the edge of what is loaded, with and without a height, but no farther than 64 blocks; from the edge there is no route |

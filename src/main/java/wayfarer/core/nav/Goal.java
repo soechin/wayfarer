@@ -28,7 +28,9 @@ public record Goal(int x, Integer y, int z) implements PathFinder.Target {
 		return y == null ? horizontal : Math.hypot(horizontal, p.y() - y);
 	}
 
-	/** Every move covers one block horizontally and costs at least one block of walking, so this never overestimates. */
+	/**
+	 * A move that covers a block horizontally costs at least one block of walking, and one straight up or down covers none, so this never overestimates.
+	 */
 	@Override
 	public double estimate(Pos p) {
 		return (Math.abs(x - p.x()) + Math.abs(z - p.z())) * Moves.ticks(0);

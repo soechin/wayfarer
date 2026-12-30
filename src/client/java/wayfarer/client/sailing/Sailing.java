@@ -51,7 +51,7 @@ public final class Sailing {
 		WaysOver ways = WaysOver.of(player, goal, underFire);
 		if (boat != null) return seated(player, boat, ways, cancelled);
 		if (Landing.isNeeded(player)) {
-			return control.start(player, new Landing(player, goal, "sailing to " + Walking.text(goal), HudText.SAILING.of(Walking.text(goal))), cancelled);
+			return control.start(player, Landing.ready(player, "sailing to " + Walking.text(goal), HudText.SAILING.of(Walking.text(goal))), cancelled);
 		}
 		return onFoot(player, ways, cancelled);
 	}

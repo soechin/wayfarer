@@ -24,9 +24,6 @@ public final class PlayerControl {
 	/** The next step when only the user can change what the reason of an error names, for its hint. */
 	public static final String ASK_USER = "ask the user to change that, then call it again";
 
-	/** Vanilla: in so many ticks after a press of jump, another one takes a player off who may fly ({@code LocalPlayer.aiStep}). */
-	private static final int TAKES_OFF = 7;
-
 	/**
 	 * How a call to start an action went.
 	 *
@@ -90,8 +87,7 @@ public final class PlayerControl {
 	private Rest rest;
 	/** Whether the keys were not only those of the keyboard in the last tick. */
 	private boolean pressed;
-	/** For how many ticks the player may still press jump again to take off. */
-	private int takesOff;
+	private final StayingPut staying = new StayingPut();
 
 	/**
 	 * Does nothing by itself until somebody calls {@link #tick}.
@@ -183,7 +179,7 @@ public final class PlayerControl {
 
 	private CompletableFuture<ToolResult> handOver(LocalPlayer player, Action action, Future<?> cancelled, boolean reacts) {
 		goOnAfterAnAside();
-		active = new Active(action, player, AfloatInput.without(player.input), new CompletableFuture<>(), cancelled, reacts);
+		active = new Active(action, player, StayingInput.keyboard(player.input), new CompletableFuture<>(), cancelled, reacts);
 		given = action.input();
 		player.input = given;
 		return active.done();
@@ -209,7 +205,7 @@ public final class PlayerControl {
 	 */
 	private boolean isLeftToTheAi(Minecraft mc) {
 		if (!control.plays() || mc.player.isSleeping() || mc.player.isUsingItem() && !((UseKey) mc).wayfarer$hasBegun()) return false;
-		Input keys = AfloatInput.without(mc.player.input).keyPresses;
+		Input keys = StayingInput.keyboard(mc.player.input).keyPresses;
 		return !(keys.forward() || keys.backward() || keys.left() || keys.right() || keys.jump() || mc.options.keyAttack.isDown());
 	}
 
@@ -224,8 +220,9 @@ public final class PlayerControl {
 	public void tick(Minecraft mc) {
 		act(mc);
 		if (mc.player == null) return;
-		if (active == null) keepAfloat(mc);
-		boolean presses = active != null || rest != null || mc.player.input instanceof AfloatInput;
+		if (active != null) staying.whileActing();
+		else staying.tick(mc.player, isLeftToTheAi(mc));
+		boolean presses = active != null || rest != null || mc.player.input instanceof StayingInput;
 		if (presses || pressed) forgetJump(mc.player);
 		pressed = presses;
 	}
@@ -236,18 +233,6 @@ public final class PlayerControl {
 	 */
 	private static void forgetJump(LocalPlayer player) {
 		((JumpTimeAccessor) player).wayfarer$setJumpTriggerTime(0);
-	}
-
-	/**
-	 * Presses jump for a player who would sink while the AI thinks. Measured: they sink a block in 40 ticks, and do not come up again by themselves.
-	 * One who sneaks wants to dive, and one who has just pressed jump may do so again to take off.
-	 */
-	private void keepAfloat(Minecraft mc) {
-		ClientInput input = mc.player.input;
-		Input keys = AfloatInput.without(input).keyPresses;
-		takesOff = keys.jump() ? TAKES_OFF : Math.max(0, takesOff - 1);
-		boolean sinks = RestInput.sinks(mc.player) && isLeftToTheAi(mc) && !keys.shift() && takesOff == 0;
-		mc.player.input = sinks ? AfloatInput.with(input) : AfloatInput.without(input);
 	}
 
 	private void act(Minecraft mc) {

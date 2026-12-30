@@ -70,7 +70,7 @@ public final class Walking {
 				case WALKING -> {
 					if (!Float.isNaN(move.yaw())) player.setYRot(move.yaw());
 					player.setXRot(Gaze.pitch(route.way(), player.getXRot()));
-					if (move.dive()) input.dive();
+					if (move.sneak()) input.sneak(move.keys(), move.jump());
 					else input.set(move.keys(), move.jump(), sprints && move.sprint() && hasFoodToSprint(player));
 					yield null;
 				}
@@ -95,6 +95,9 @@ public final class Walking {
 	 * stays there.
 	 */
 	private static final String COME_DOWN = "call it again; when that fails too, ask the user to bring you down to the ground";
+	/** The hint for who climbs to where nothing leads off. */
+	private static final String GET_OFF = "call get_surroundings to see what closes the way: open a closed trapdoor above you with switch_block, or break the block"
+		+ " above you with break_block, or go on downward with place_block for another ladder right below the lowest one; then call it again";
 	/** The hint in lava without a shore. With one, the player gets out by themselves. */
 	public static final String LOWER_THE_EDGE = "lower the edge to the height of the lava with break_block, then call get_status until it says that you are out";
 	/** The hint of a tool that does not walk that far by itself, or does not know the blocks there. */
@@ -152,6 +155,10 @@ public final class Walking {
 		BlockPos web = BlockSurroundings.cobweb(player);
 		if (web != null) return ToolResult.error(ErrorCode.NO_PATH, "you hang in a cobweb at " + BlockSurroundings.text(web) + more,
 			BlockSurroundings.mayBreak(player, web) ? "call break_block there, then call it again" : COME_DOWN);
+		if (player.onClimbable() && !player.onGround()) {
+			return ToolResult.error(ErrorCode.NO_PATH, "you hang on " + BlockSurroundings.name(player.level(), player.blockPosition())
+				+ ", and no way was found from there to a place to stand" + more, GET_OFF);
+		}
 		return ToolResult.error(ErrorCode.NO_PATH, "you are not standing on a floor goto can walk on, with room above it;"
 			+ " under you is " + BlockSurroundings.under(player) + more, player.isInLava() ? LOWER_THE_EDGE : player.onGround() ? MAKE_A_FLOOR : COME_DOWN);
 	}
@@ -182,6 +189,11 @@ public final class Walking {
 	/** The blocks the client knows, for a walk that starts where the player is now, whatever they are in or on there. */
 	public static Grid around(LocalPlayer player) {
 		return around(player, new LevelGrid(player));
+	}
+
+	/** The same for a player who also climbs what there is to climb, such as ladders. */
+	public static Grid climbing(LocalPlayer player) {
+		return around(player, LevelGrid.climbing(player));
 	}
 
 	/** The same with these blocks. */

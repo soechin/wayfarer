@@ -116,4 +116,18 @@ class CellTest {
 		assertEquals(Cell.HARMFUL, Cell.of("fire", false, true, 0));
 		assertEquals(Cell.HARMFUL, Cell.of("magma_block", false, false, 1));
 	}
+
+	@Test
+	void whatIsClimbedIsRoomAndScaffoldingAFloorAsWell() {
+		for (Cell cell : new Cell[] {Cell.climbable(0, 0), Cell.climbable(1, 0), Cell.SCAFFOLDING}) {
+			assertTrue(cell.isClimbable() && cell.hasRoom(), cell.toString());
+			assertFalse(cell.isFloor(), cell.toString());
+		}
+		assertTrue(Cell.climbable(0, 0).isWide(), "vines");
+		assertFalse(Cell.climbable(1, 0).isWide(), "a ladder");
+		assertTrue(Cell.SCAFFOLDING.top() == 1 && Cell.SCAFFOLDING.givesWay());
+		assertTrue(Cell.PLATFORM.top() == 1 && Cell.PLATFORM.givesWay());
+		assertFalse(Cell.PLATFORM.hasRoom() || Cell.PLATFORM.isClimbable(), "with nothing under it");
+		assertFalse(Cell.SOLID.givesWay());
+	}
 }

@@ -22,6 +22,7 @@ Which blocks can be stood on, walked through, or have to be avoided.
 | `everythingElseIsTheSameOnTheWayIntoAPortal` | The other kind of portal and lava stay what they are |
 | `whoeverIsInLavaSwimsInIt` | For a player in lava, lava is like water, and nothing else changes |
 | `whatHurtsIsHarmfulWhateverItsShape` | Lava, fire and magma blocks are told apart from blocks that are only avoided |
+| `whatIsClimbedIsRoomAndScaffoldingAFloorAsWell` | A ladder, vines and scaffolding are room for the body, and scaffolding is a floor on top; without anything below it, it is that alone |
 
 ## GridTest
 
@@ -53,10 +54,12 @@ Where the feet are, and what room the body needs there.
 | `onTheWayIntoWaterItsSurfaceIsRoomAndTheRestHoldsThePlayerUp` | For a player who is to get into water, there is room at its surface, and the water below holds them up |
 | `whoeverWantsToGetBackGoesNoFurtherDownThanUp` | For whoever has to get back, a step of one block down is possible, and of two is not |
 | `whoeverWantsToGetBackLeavesTheWaterWhereTheyCan` | Out of water they go anywhere |
+| `onALadderTheWalkStartsWhereThePlayerHangs` | A player on a ladder sets out from there, one whom a block beside it holds up from that block; at its foot and without room for the head nobody hangs |
+| `onTheUpperEdgeOfALadderTheWalkStartsOnItsHighestRung` | A player whom only the upper edge of a ladder holds up sets out from its highest rung; on something that nobody climbs they start where they are |
 
 ## GapTest
 
-What the leaf of a door leaves free of its block.
+What the leaf of a door, or a ladder, leaves free of its block.
 
 | Test | What it checks |
 |---|---|
@@ -65,6 +68,7 @@ What the leaf of a door leaves free of its block.
 | `onlyTheSideOfTheLeafIsNotOpen` | Every side but the one with the leaf is open |
 | `theLeavesOfTwoDoorsTakeBothTheirParts` | Of two leaves, both count, and the middle is that of what is left |
 | `aPlaceHasTheGapAtAnyHeightOfTheBody` | A door counts also where only the upper part of the body is beside it |
+| `aLadderTakesAsMuchAsADoorAndVinesTakeNothing` | A ladder takes 3/16 of its side, vines and scaffolding nothing |
 
 ## MovesTest
 
@@ -513,6 +517,8 @@ Where a player in water can get to, in a channel one block wide.
 | `inAFloodedTunnelThePlayerWalksOutOnTheBottom` | Under a low ceiling, water one block deep has a way out onto a floor as low as its own, but deeper water has none |
 | `aDoorwayIsNoShore` | A shore with a door on it is none |
 | `whoeverStandsAshoreDoesNotGoIntoTheWater` | From the shore no step leads into the water |
+| `aLadderAboveTheWaterIsAWayOut` | Up onto a ladder above the water, when there is room for the head |
+| `vinesAboveTheWaterAreInNobodysWay` | Vines above the water keep nobody from swimming below them or getting ashore |
 
 ## SwimmerTest
 
@@ -532,6 +538,7 @@ What to press while swimming, and when it ends.
 | `eachPartOfTheWayGetsItsOwnTime` | Every part may take 50 ticks, then the player is stuck; `maxTicks` counts all parts |
 | `theWayLeadsThroughTheWaterToTheGoal` | The line and the progress on the HUD count the water and the walk as one way |
 | `whoeverSetsOutAshoreOnlyWalks` | From a shore the walk is an ordinary one |
+| `climbsUpALadderAboveTheWater` | Up out of the water onto the ladder, on to a floor at its top, and over when the ladder is gone |
 
 ## SwimmerWaterfallTest
 
@@ -545,6 +552,68 @@ The same on the way down a waterfall that ends right below the stream it comes f
 | `whoeverSlipsOutHighUpGetsBackIn` | Beside the waterfall and above its foot, they go back toward it, without sneak |
 | `whoeverHasFallenBesideItGoesOnFromThere` | Down in the pool they go on to the shore, and not back to the foot |
 | `eachBlockDownGetsItsOwnTime` | Every block down may take 50 ticks, then the player is stuck |
+
+## ClimbTest
+
+Where a player gets to who climbs, on a ladder of 4 blocks on a wall.
+
+| Test | What it checks |
+|---|---|
+| `leadsUpAndDownBlockByBlock` | A block up or down at a time, over the edge to the top of the wall, and back |
+| `upTakesALittleLongerThanDown` | 8.5 ticks for a block up, 6.67 for one down, and a step more over the edge |
+| `theBodyNeedsRoomAllTheWayUp` | A block or a closed trapdoor above the ladder ends the way up a block below |
+| `nobodyGetsUpAcrossAGap` | With a rung missing there is no way up |
+| `downAcrossAGapTheyAreCaughtByWhatComesNext` | Down, the way goes on over the gap, with the time to fall |
+| `theyLetGoOnlyWhereTheFallIsSafe` | Off the lowest rung 3 blocks above the floor, but not 4, unless no fall hurts them; it is told whether they would slide down to a floor |
+| `theyDoNotLetGoAboveWhatIsNoFloor` | Not above something that hurts or a field, which they would trample; above another ladder they do |
+| `aJumpReachesTheRungAboveTheFloorAndNotTheOneAfterIt` | Onto a ladder that begins one block above the floor, and not two |
+| `theyGetOnFromALedgeBesideItAndOffToIt` | To a ledge from the rung at its height and the one below it, and back |
+| `ontoTheLowestRungNobodyStepsFromTheSide` | From a ledge at the foot of the lowest rung nobody steps onto it, unless there is a floor in it; off it they do |
+| `aLowWallAtTheTopIsSteppedOntoFromTheEdgeOfTheLadder` | From the edge of a ladder they walk up half a block more, from vines not |
+| `whatHangsOnASideIsInTheWayThere` | Nobody gets through the ladder to the other side, but they do through vines |
+| `nobodyClimbsRightIntoADoorwayOrOutOfIt` | No way from a ladder right into a doorway, nor back |
+| `whereTheFloorGoesOnTheyWalkPastIt` | Past a ladder with a floor at its foot they walk, and it is told which moves climb |
+| `scaffoldingIsStoodOnInEachBlock` | Up and down in scaffolding, and off it to a side at any height |
+| `ontoScaffoldingNobodyJumps` | Onto its top there is no way from any lower place beside it, and none through the bottom of one with nothing below |
+| `fromVinesNobodyGetsDownIntoScaffolding` | From vines right above scaffolding there is only the way up |
+| `aHoleWithNoFloorInItIsClimbedIntoFromEverySideButThatOfTheLadder` | Over the edge of a hole onto the ladder in it |
+| `theRouteEndsOnAFloorAndNotOnTheLadder` | A rung in the air is no target, the foot of the ladder is one |
+| `whoeverHangsSetsOutFromThere` | From the middle of a ladder the route leads up and down |
+| `whoeverHangsWithNoWayOutIsTold` | From a ladder that leads nowhere there is no route |
+| `dangerBesideALadderCountsAsAnywhere` | With a fire beside a ladder, another one farther away is climbed |
+| `aShaftWithALadderIsNoDeepDrop` | Beside a hole with a ladder in it no way counts as longer |
+
+## ClimberTest
+
+What to press on a ladder, and when the climb ends.
+
+| Test | What it checks |
+|---|---|
+| `getsUpWithJumpAndLooksAtTheLadder` | Up with jump, facing the ladder, and back to the middle of what it leaves free |
+| `slidesDownWithoutAKey` | Down without a key |
+| `stepsOverTheEdgeToTheFloorOnTopOfTheWall` | Forward at the top, with jump until the feet are above the edge |
+| `thePartsOfTheWayCountAsOne` | The line and the progress on the HUD count the climb and the walk as one way |
+| `endsWhereTheLadderEndsNow` | It ends when what is below is gone and the fall would hurt |
+| `endsWhenAFloorIsGoneWhileTheyAreOnTheWayToIt` | It ends when the floor at the top is gone |
+| `endsWhenSomethingPushesThemOff` | It ends beside the ladder, and a block too low |
+| `endsWhenItGetsThemNoFurther` | A block of the way takes at most 50 ticks |
+| `whereNothingIsClimbedTheyOnlyWalk` | Without a ladder the walk is an ordinary one |
+
+## LegsTest
+
+Whether the player gets along such a route. A simulated player moves as vanilla does on ladders, vines and scaffolding.
+
+| Test | What it checks |
+|---|---|
+| `climbsALadderToAFloorThroughAHoleAndDownAgain` | With the ladder on each side, from and to places on every side of it |
+| `climbsVinesOnAWallAndSuchThatHangFree` | The same on vines, with a wall behind them and without |
+| `climbsScaffoldingAndStandsOnIt` | Up onto scaffolding and down through it, from every side |
+| `walksOverScaffoldingThatHasNothingBelow` | Up, over an arm to its end, and down there |
+| `getsOffToALedgeInTheMiddle` | To a full block and a slab on every side, from below and from above, also below a ceiling 2 blocks above it |
+| `jumpsUpToTheLowestRungAndLetsGoOfIt` | On a ladder that begins one block above the floor up and down, and two blocks above it only down |
+| `goesOnFromWhereverTheyHang` | From the middle of a ladder, at any height in a block |
+| `climbsTwoLaddersOneAfterTheOther` | With a floor in between |
+| `everyRouteThatClimbsCanBeWalked` | In 20,000 random worlds: wherever a route climbs, the player gets to its end in time, and no fall hurts them |
 
 ## GazeTest
 

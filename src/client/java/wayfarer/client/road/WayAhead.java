@@ -37,7 +37,7 @@ import java.util.stream.Stream;
 public record WayAhead(Route route, ToolResult none) {
 	/** The way to a goal, or a part of it when that is far away. */
 	public static WayAhead find(LocalPlayer player, Goal goal, RouteSearch search) {
-		LevelGrid blocks = new LevelGrid(player);
+		LevelGrid blocks = LevelGrid.climbing(player);
 		Grid grid = Walking.around(player, blocks);
 		Pos start = Walking.place(player, grid);
 		Function<Pos, Door> doors = closedDoors(player.level(), blocks);

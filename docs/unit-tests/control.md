@@ -90,6 +90,18 @@ When a player presses jump by themselves in water.
 | `onLandNobodyDoes` | Not on land |
 | `whoeverRidesOrFliesDoesNot` | Not in a boat, on an animal or while flying |
 
+## HoldingOnTest
+
+When a player presses sneak by themselves on a ladder.
+
+| Test | What it checks |
+|---|---|
+| `whoeverHangsPressesSneak` | On a ladder, vines and the like |
+| `whereNothingIsClimbedNobodyDoes` | Not in the air |
+| `whoeverStandsDoesNot` | Not at the foot of the ladder |
+| `inScaffoldingItWouldTakeThemDown` | Not in scaffolding |
+| `whoeverSwimsRidesOrFliesDoesNot` | Not in water, while riding or while flying |
+
 ## ControlTest
 
 Which tools may run, which one ran last, and whether the AI plays.

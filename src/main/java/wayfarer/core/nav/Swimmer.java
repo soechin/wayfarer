@@ -4,21 +4,21 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Follows a route that begins in water or lava: swims to the shore, see {@link Swim}, and walks on from there as a {@link Walker}. Jump takes the player
- * up to the surface, keeps them there and lifts them onto the shore. Sneak takes them down a waterfall.
+ * Follows a route that begins in water or lava: swims to the shore, see {@link Swim}, or to a ladder above the water, and goes on from there as the
+ * {@link Follower} for the rest. Jump takes the player up to the surface, keeps them there and lifts them onto the shore. Sneak takes them down a waterfall.
  */
 final class Swimmer implements Follower {
 	private final Grid grid;
 	private final boolean keepsToSteps;
 	/** The places of the route, from the start on. */
 	private final List<Pos> places;
-	/** The index of the first one to stand on. */
+	/** The index of the first one to stand on or to hang on. */
 	private final int shore;
 	/** The index of the one that the player swims to. */
 	private int next = 1;
 	private int ticksOnStep;
 	/** Goes on from the shore, or null before that. */
-	private Walker walker;
+	private Follower ashore;
 
 	/** @param route leads out of the water */
 	Swimmer(Grid grid, Pos start, List<Pos> route, boolean keepsToSteps) {
@@ -33,18 +33,23 @@ final class Swimmer implements Follower {
 
 	@Override
 	public Walker.Move tick(Motion m) {
-		if (walker == null && standsAshore(m)) {
-			walker = new Walker(grid, places.get(shore), Walker.stepsFrom(m.feet(), places.get(shore), places.subList(shore + 1, places.size())), keepsToSteps);
-		}
-		return walker == null ? swim(m) : walker.tick(m);
+		if (ashore == null && isAshore(m)) ashore = from(m.feet());
+		return ashore == null ? swim(m) : ashore.tick(m);
 	}
 
-	private boolean standsAshore(Motion m) {
-		return m.onGround() && m.over(places.get(shore)) && Math.abs(m.y() - grid.floor(places.get(shore))) < Walker.EPSILON;
+	/** The one for the way from the shore on. */
+	private Follower from(Pos feet) {
+		return Follower.of(grid, feet, places.get(shore), places.subList(shore + 1, places.size()), keepsToSteps);
+	}
+
+	private boolean isAshore(Motion m) {
+		Pos place = places.get(shore);
+		if (grid.hangs(place)) return m.feet().equals(place);
+		return m.onGround() && m.over(place) && Math.abs(m.y() - grid.floor(place)) < Walker.EPSILON;
 	}
 
 	private Walker.Move swim(Motion m) {
-		if (!grid.standable(places.get(shore))) return end(Walker.State.WAY_CHANGED);
+		if (!grid.standable(places.get(shore)) && !grid.hangs(places.get(shore))) return end(Walker.State.WAY_CHANGED);
 		// Also beside the waterfall, because whoever has slipped out of it does not have to get back in.
 		while (goesDown(next) && m.y() < places.get(next).y() + 1) reach(next);
 		for (int i = beforeFall(); i >= next; i--) {
@@ -126,7 +131,7 @@ final class Swimmer implements Follower {
 
 	@Override
 	public Way way() {
-		int reached = walker == null ? next - 1 : places.size() - 1 - walker.way().all() + walker.way().done();
+		int reached = ashore == null ? next - 1 : places.size() - 1 - ashore.way().all() + ashore.way().done();
 		List<Way.Spot> ahead = places.subList(reached, places.size()).stream().map(place -> Way.Spot.of(grid, place)).toList();
 		return new Way(ahead, Way.Spot.of(grid, places.getLast()), reached, places.size() - 1);
 	}
@@ -134,6 +139,6 @@ final class Swimmer implements Follower {
 	@Override
 	public int maxTicks() {
 		// The walk from the shore can begin with a step into the middle of it.
-		return shore * Walker.STEP_TICKS + Walker.maxTicks(places.size() - shore);
+		return shore * Walker.STEP_TICKS + Math.max(Walker.maxTicks(places.size() - shore), from(places.get(shore)).maxTicks());
 	}
 }

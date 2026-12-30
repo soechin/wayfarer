@@ -66,6 +66,22 @@ class SwimmerTest {
 		assertMove(EAST, Keys.FORWARD, false, wades.tick(motion(1.5, 0, true)));
 	}
 
+	/** On a wall whose top is three blocks above the water. */
+	@Test
+	void climbsUpALadderAboveTheWater() {
+		pool.column(2, 0, 0, 3).set(1, 1, 0, Cell.climbable(1, 0)).set(1, 2, 0, Cell.climbable(1, 0));
+		Follower follower = Follower.of(pool, SURFACE, SURFACE, List.of(MIDDLE, new Pos(1, 1, 0), new Pos(1, 2, 0), new Pos(2, 3, 0)), false);
+		assertMove(EAST, Keys.FORWARD, true, follower.tick(motion(0.5, 0.1, false)));
+		assertTrue(follower.tick(motion(1.4, 0.8, false)).jump());
+		assertEquals("1/4", follower.way().progress());
+		assertMove(EAST, Keys.NONE, true, follower.tick(motion(1.4, 1.1, false)));
+		assertEquals("2/4", follower.way().progress());
+		assertMove(EAST, Keys.FORWARD, true, follower.tick(motion(1.4, 2.5, false)));
+		assertEquals(Walker.State.ARRIVED, follower.tick(motion(2.5, 3, true)).state());
+		pool.set(1, 1, 0, Cell.OPEN);
+		assertMoveEnds(Walker.State.WAY_CHANGED, Follower.of(pool, SURFACE, SURFACE, List.of(MIDDLE, new Pos(1, 1, 0)), false).tick(motion(0.5, 0.1, false)));
+	}
+
 	@Test
 	void theFloorOfThePoolIsNoShore() {
 		swims(0.5, 0.1);

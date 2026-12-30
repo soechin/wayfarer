@@ -238,6 +238,7 @@ Digging down:
 - Glass below a pig that the player rides: the reply says where they are after the fall.
 - Brittle ice underfoot, which leaves no water.
 - Glass underfoot with a floor 3 blocks below, and then that floor with another right below it. Each reply says where the player is, and nothing hurts them.
+- Stone underfoot with vines below it that grow on a floor 3 blocks down: the player lands on that floor.
 - A block that the body covers only partly, while the one beside it holds the player: nobody falls.
 - Glass underfoot, by a player without gravity: the reply comes although they never land.
 - A cobweb in which the player hangs, with another one below, and then that one with a floor below.

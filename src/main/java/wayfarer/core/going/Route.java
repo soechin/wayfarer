@@ -2,6 +2,7 @@ package wayfarer.core.going;
 
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Moves;
+import wayfarer.core.nav.Place;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Walker;
 import wayfarer.core.nav.Way;
@@ -12,6 +13,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
@@ -60,10 +62,15 @@ public record Route(List<Pos> places, List<Passage> doors, Set<Integer> doorways
 			Pos after = i == places.size() - 1 ? null : places.get(i + 1);
 			Door door = world.toOpen(before, place, after);
 			if (door != null) doors.add(new Passage(door, i, door.opensByItself(before), !door.opensFrom(after)));
-			int blocks = after == null || world.swims(place) ? 0 : Moves.lift(world.place(place), world.place(after));
+			int blocks = after == null ? 0 : lift(world.place(place), world.place(after));
 			if (blocks > 0) climbs.add(new Climb(i, blocks));
 		}
 		return new Route(places, doors, doorways, climbs, 0);
+	}
+
+	/** How many blocks the player needs to get there from the place before; none where one of them is no place to stand, because they swim or hang there. */
+	private static int lift(Place from, Place to) {
+		return from == null || to == null ? 0 : Moves.lift(from, to);
 	}
 
 	/** Only the way up to the place with that index, which is in no doorway, for a player who still has so many steps to go from there. */
@@ -104,11 +111,20 @@ public record Route(List<Pos> places, List<Passage> doors, Set<Integer> doorways
 
 	/**
 	 * Derived: the most game ticks that it takes without a wall to climb. The player opens and closes each door and walks before each
-	 * click and to the end, and every one of these walks can begin with a step into the middle of the place where they are.
+	 * click, after each ladder and to the end, and every one of these walks can begin with a step into the middle of the place where they are.
 	 */
 	int maxTicks() {
 		int clicks = 2 * doors.size();
-		return last() * Walker.STEP_TICKS + Walker.fallTicks(places) + (clicks + 1) * Walker.maxTicks(1) + clicks * SwitchRules.Kind.DOOR.maxTicks();
+		return last() * Walker.STEP_TICKS + Walker.fallTicks(places) + (clicks + ladders() + 1) * Walker.maxTicks(1) + clicks * SwitchRules.Kind.DOOR.maxTicks();
+	}
+
+	/** How often the player gets up or down in the same column, for as many blocks as it is. */
+	private int ladders() {
+		return (int) IntStream.range(1, places.size()).filter(index -> climbsTo(index) && !climbsTo(index - 1)).count();
+	}
+
+	private boolean climbsTo(int index) {
+		return index > 0 && places.get(index).sameColumn(places.get(index - 1));
 	}
 
 	/** How far a player has come on it who has reached the place with that index. */

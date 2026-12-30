@@ -20,6 +20,7 @@ import net.minecraft.world.entity.monster.cubemob.Slime;
 import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.PauseControls;
 import wayfarer.core.attacking.FightProgress;
@@ -65,6 +66,8 @@ public class DefenseGameTest implements FabricClientGameTest {
 	private static final int FIGHT_TICKS = 400;
 	/** Longer than the AI may think. */
 	private static final int THOUGHT_TICKS = 601;
+	/** Derived: to slide down half a block and fall 4 takes 15. */
+	private static final int SLIDING_TICKS = 40;
 	private static final String INTERRUPTED = "ERR ATTACKED | a mob attacked you while breaking stone at " + STONE_TEXT + "; you are fighting it off"
 		+ " | hint=call get_status until it no longer says fighting=true, then call get_surroundings and go on";
 
@@ -106,6 +109,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 			picksUpWhatAMobHasDropped(ctx, server, mcp);
 			tellsOfAMobThatDiesByItself(ctx, server, mcp);
 			turnsToTheMobOnALadder(ctx, server, mcp);
+			letsGoOfALadderOnlyNearAFloor(ctx, server, mcp);
 			leavesThePlayerAlone(ctx, server, mcp);
 			tellsWithEveryReplyThatTakesNoAction(ctx, server, mcp);
 			tellsWhenThePlayerIsInAnotherDimension(ctx, server, mcp);
@@ -453,6 +457,33 @@ public class DefenseGameTest implements FabricClientGameTest {
 		reset(ctx, server);
 		awaitKeyboard(ctx);
 		mcp.call(ctx, "get_status");
+	}
+
+	/** They slide down to a floor to fight there, but hold on where the lowest rung is 4 blocks above it. The wall keeps the hit from pushing them off. */
+	private static void letsGoOfALadderOnlyNearAFloor(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of());
+		for (int lowest : new int[] {0, 4}) {
+			server.runCommand("fill 1 " + FEET + " -1 1 " + (FEET + 5) + " 0 stone");
+			server.runCommand("fill 0 " + FEET + " -1 0 " + (FEET + 5) + " -1 stone");
+			server.runCommand("fill 0 " + (FEET + lowest) + " 0 0 " + (FEET + 5) + " 0 ladder[facing=west]");
+			ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(0, FEET + 5, 0)).is(Blocks.LADDER));
+			mcp.call(ctx, "get_status");
+			server.runCommand("tp @a 0.4 " + (FEET + 4.5) + " 0.5");
+			ctx.waitFor(mc -> mc.player.onClimbable() && mc.player.getY() > FEET + 4);
+			summon(ctx, server, "husk", AWAY, "NoAI:1b");
+			hurt(ctx, server, "husk");
+			ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
+			if (lowest == 0) {
+				ctx.waitFor(mc -> mc.player.onGround() && mc.player.getBlockY() == FEET);
+			} else {
+				ctx.waitTicks(SLIDING_TICKS);
+				double height = ctx.computeOnClient(mc -> mc.player.getY() - FEET);
+				if (height < lowest) throw new AssertionError("on a ladder that ends high up, the player should hold on, but is at " + height);
+			}
+			reset(ctx, server);
+			awaitKeyboard(ctx);
+			mcp.call(ctx, "get_status");
+		}
 	}
 
 	/** While the AI is paused, or is not there any more, or somebody uses the keys that move them, the player does nothing by themselves. */

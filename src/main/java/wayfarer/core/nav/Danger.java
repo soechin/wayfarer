@@ -47,16 +47,18 @@ public final class Danger {
 
 	/**
 	 * How bad it is for a body with the feet at that height to slip into the column at x and z, where 1 is no danger: what it gets
-	 * into is the first block from the head down without room for it. Design choice: the leaf of a door in between does not count. Cost: a detour
-	 * around a place whose only danger is behind a door.
+	 * into is the first block from the head down without room for it. What one climbs catches them on the way down, so there it is no deep drop. Design choice: the
+	 * leaf of a door in between does not count. Cost: a detour around a place whose only danger is behind a door.
 	 */
 	public static double beside(Grid grid, int x, int feet, int z) {
 		if (grid.hurts(x, feet, z)) return HURTS;
+		double bottomless = DEEP_DROP;
 		for (int y = feet + 1; y >= feet - grid.mostDrop() - 1; y--) {
 			Cell cell = grid.cell(x, y, z);
 			if (cell.kind() == Cell.Kind.HARMFUL) return HURTS;
-			if (!cell.hasRoom()) return 1;
+			if (!cell.hasRoom() || cell.top() > 0) return 1;
+			if (cell.isClimbable()) bottomless = 1;
 		}
-		return DEEP_DROP;
+		return bottomless;
 	}
 }

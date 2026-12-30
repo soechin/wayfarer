@@ -90,6 +90,18 @@
 | `onLandNobodyDoes` | 在陸地上不按 |
 | `whoeverRidesOrFliesDoesNot` | 在船上、騎著動物或飛行時不按 |
 
+## HoldingOnTest
+
+玩家在梯子上什麼時候會自己按潛行。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whoeverHangsPressesSneak` | 掛在梯子、藤蔓之類的上面時 |
+| `whereNothingIsClimbedNobodyDoes` | 在空中不按 |
+| `whoeverStandsDoesNot` | 站在梯子底部不按 |
+| `inScaffoldingItWouldTakeThemDown` | 在鷹架裡不按 |
+| `whoeverSwimsRidesOrFliesDoesNot` | 在水裡、騎著東西或飛行時不按 |
+
 ## ControlTest
 
 哪些工具能執行、最近執行的是哪個，以及 AI 是不是在玩。

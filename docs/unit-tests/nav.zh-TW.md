@@ -22,6 +22,7 @@
 | `everythingElseIsTheSameOnTheWayIntoAPortal` | 另一種傳送門和熔岩維持原本的意思 |
 | `whoeverIsInLavaSwimsInIt` | 對在熔岩裡的玩家來說，熔岩和水一樣可以游，其他方塊不變 |
 | `whatHurtsIsHarmfulWhateverItsShape` | 熔岩、火和岩漿塊會傷人，跟只是要避開的方塊分得出來 |
+| `whatIsClimbedIsRoomAndScaffoldingAFloorAsWell` | 梯子、藤蔓和鷹架都容得下身體，鷹架頂端還能站；底下懸空的鷹架只能站 |
 
 ## GridTest
 
@@ -53,10 +54,12 @@
 | `onTheWayIntoWaterItsSurfaceIsRoomAndTheRestHoldsThePlayerUp` | 要走進水裡的玩家，水面那一格有空間，下面的水當成地面 |
 | `whoeverWantsToGetBackGoesNoFurtherDownThanUp` | 還要走回來的玩家，可以往下走一格，不能往下兩格 |
 | `whoeverWantsToGetBackLeavesTheWaterWhereTheyCan` | 從水裡上岸則不受限 |
+| `onALadderTheWalkStartsWhereThePlayerHangs` | 掛在梯子上的玩家從那裡出發，被旁邊方塊撐著的從那個方塊出發；在梯子底部站著，或頭上沒空間時，不算掛著 |
+| `onTheUpperEdgeOfALadderTheWalkStartsOnItsHighestRung` | 只靠梯子頂端的邊緣撐著的玩家，從梯子最上面一格出發；撐著的東西不能爬時，就從原地出發 |
 
 ## GapTest
 
-門板佔掉之後，那一格還剩下哪裡。
+門板或梯子佔掉之後，那一格還剩下哪裡。
 
 | 測試 | 檢查什麼 |
 |---|---|
@@ -65,6 +68,7 @@
 | `onlyTheSideOfTheLeafIsNotOpen` | 除了有門板的那一側，其他側都過得去 |
 | `theLeavesOfTwoDoorsTakeBothTheirParts` | 有兩片門板時兩片都算，中間是剩下那一段的中間 |
 | `aPlaceHasTheGapAtAnyHeightOfTheBody` | 只有上半身在門旁邊時，門也算數 |
+| `aLadderTakesAsMuchAsADoorAndVinesTakeNothing` | 梯子佔掉它那一側的 3/16 格，藤蔓和鷹架不佔 |
 
 ## MovesTest
 
@@ -513,6 +517,8 @@
 | `inAFloodedTunnelThePlayerWalksOutOnTheBottom` | 天花板很低時，一格深的水可以走到跟水底一樣低的地面上，更深的水就不行 |
 | `aDoorwayIsNoShore` | 有門的地方不算岸 |
 | `whoeverStandsAshoreDoesNotGoIntoTheWater` | 從岸上沒有任何一步會走進水裡 |
+| `aLadderAboveTheWaterIsAWayOut` | 水面上方有梯子、頭也有空間時，可以爬上去 |
+| `vinesAboveTheWaterAreInNobodysWay` | 水面上方的藤蔓不妨礙在下面游泳，也不妨礙上岸 |
 
 ## SwimmerTest
 
@@ -532,6 +538,7 @@
 | `eachPartOfTheWayGetsItsOwnTime` | 每一段最多 50 tick，超過就是卡住；`maxTicks` 把每一段都算進去 |
 | `theWayLeadsThroughTheWaterToTheGoal` | HUD 上的線和進度把游泳和走路算成同一條路 |
 | `whoeverSetsOutAshoreOnlyWalks` | 從岸上出發時就是一般走路 |
+| `climbsUpALadderAboveTheWater` | 從水裡爬上梯子，再到頂端的地面；梯子不見時就結束 |
 
 ## SwimmerWaterfallTest
 
@@ -545,6 +552,68 @@
 | `whoeverSlipsOutHighUpGetsBackIn` | 在瀑布旁邊、又還沒到底時，會往瀑布回去，不按潛行 |
 | `whoeverHasFallenBesideItGoesOnFromThere` | 已經落到水池裡時，直接往岸邊去，不回瀑布底下 |
 | `eachBlockDownGetsItsOwnTime` | 往下每一格最多 50 tick，超過就是卡住 |
+
+## ClimbTest
+
+會攀爬的玩家去得了哪裡，場景是牆上一座 4 格高的梯子。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `leadsUpAndDownBlockByBlock` | 一次往上或往下一格，越過頂端的邊緣到牆上，再回來 |
+| `upTakesALittleLongerThanDown` | 往上一格 8.5 tick，往下一格 6.67 tick，越過邊緣多算一步 |
+| `theBodyNeedsRoomAllTheWayUp` | 梯子上方有方塊或關著的地板門時，只能爬到低一格的地方 |
+| `nobodyGetsUpAcrossAGap` | 中間少一格時上不去 |
+| `downAcrossAGapTheyAreCaughtByWhatComesNext` | 往下時路會越過缺口，並算進掉下去的時間 |
+| `theyLetGoOnlyWhereTheFallIsSafe` | 最下面一格離地 3 格時放手，4 格時不放，除非摔不傷；也說得出會不會一路滑到地面 |
+| `theyDoNotLetGoAboveWhatIsNoFloor` | 下面是會傷人的東西，或會被踩壞的耕地時不放手；下面是另一座梯子時會 |
+| `aJumpReachesTheRungAboveTheFloorAndNotTheOneAfterIt` | 離地一格的梯子跳得上去，兩格的不行 |
+| `theyGetOnFromALedgeBesideItAndOffToIt` | 從同樣高和低一格的地方都能到旁邊的平台上，也能回來 |
+| `ontoTheLowestRungNobodyStepsFromTheSide` | 平台跟最下面一格的底部一樣高時，不會從旁邊踩上去，除非那一格裡有地面；從那一格下到平台則可以 |
+| `aLowWallAtTheTopIsSteppedOntoFromTheEdgeOfTheLadder` | 從梯子的邊緣可以再走高半格，藤蔓不行 |
+| `whatHangsOnASideIsInTheWayThere` | 不會穿過梯子到另一側，藤蔓則可以 |
+| `nobodyClimbsRightIntoADoorwayOrOutOfIt` | 不會從梯子直接進門口，也不會從門口直接上梯子 |
+| `whereTheFloorGoesOnTheyWalkPastIt` | 梯子底部有地面時直接走過去，也分得出哪些動作是攀爬 |
+| `scaffoldingIsStoodOnInEachBlock` | 在鷹架裡上下，任何高度都能從旁邊走出去 |
+| `ontoScaffoldingNobodyJumps` | 從旁邊任何比較低的地方都上不了鷹架頂端，也穿不過懸空鷹架的底 |
+| `fromVinesNobodyGetsDownIntoScaffolding` | 藤蔓正下方是鷹架時，只能往上 |
+| `aHoleWithNoFloorInItIsClimbedIntoFromEverySideButThatOfTheLadder` | 越過洞口的邊緣，爬上洞裡的梯子 |
+| `theRouteEndsOnAFloorAndNotOnTheLadder` | 半空中的那一格梯子不能當目標，梯子底部可以 |
+| `whoeverHangsSetsOutFromThere` | 從梯子中間往上和往下都有路 |
+| `whoeverHangsWithNoWayOutIsTold` | 掛在哪裡都到不了的梯子上時，沒有路 |
+| `dangerBesideALadderCountsAsAnywhere` | 梯子旁邊有火時，改爬比較遠的另一座 |
+| `aShaftWithALadderIsNoDeepDrop` | 洞裡有梯子時，經過洞口不會多算成本 |
+
+## ClimberTest
+
+在梯子上該按什麼，以及什麼時候結束。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `getsUpWithJumpAndLooksAtTheLadder` | 面向梯子按跳躍往上，偏掉時回到空著那一段的中間 |
+| `slidesDownWithoutAKey` | 往下時什麼都不按 |
+| `stepsOverTheEdgeToTheFloorOnTopOfTheWall` | 到頂端時往前，腳高過邊緣之前也按跳躍 |
+| `thePartsOfTheWayCountAsOne` | HUD 上的線和進度把攀爬和走路算成同一條路 |
+| `endsWhereTheLadderEndsNow` | 下面的梯子不見、掉下去會受傷時結束 |
+| `endsWhenAFloorIsGoneWhileTheyAreOnTheWayToIt` | 頂端的地面不見時結束 |
+| `endsWhenSomethingPushesThemOff` | 被推到梯子旁邊，或低了一格時結束 |
+| `endsWhenItGetsThemNoFurther` | 每一格最多 50 tick |
+| `whereNothingIsClimbedTheyOnlyWalk` | 沒有梯子時就是一般走路 |
+
+## LegsTest
+
+玩家能不能照這種路線走到。模擬的玩家在梯子、藤蔓和鷹架上的動作跟原版一樣。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `climbsALadderToAFloorThroughAHoleAndDownAgain` | 梯子貼在每一側，從四周出發，也到四周去 |
+| `climbsVinesOnAWallAndSuchThatHangFree` | 換成藤蔓也一樣，後面有牆和沒牆都試 |
+| `climbsScaffoldingAndStandsOnIt` | 從每一側爬上鷹架頂端，再穿過鷹架下來 |
+| `walksOverScaffoldingThatHasNothingBelow` | 爬上去，走過懸空的一段到盡頭，再從那裡下來 |
+| `getsOffToALedgeInTheMiddle` | 從下面和上面到每一側的完整方塊和半磚上，天花板只高 2 格時也可以 |
+| `jumpsUpToTheLowestRungAndLetsGoOfIt` | 離地一格的梯子上下都行，離地兩格的只能下 |
+| `goesOnFromWhereverTheyHang` | 從梯子中間出發，在一格裡的任何高度都可以 |
+| `climbsTwoLaddersOneAfterTheOther` | 兩座梯子之間有地面 |
+| `everyRouteThatClimbsCanBeWalked` | 20,000 個隨機世界：只要路線有攀爬，玩家都能準時走到底，也不會摔傷 |
 
 ## GazeTest
 

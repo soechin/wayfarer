@@ -65,7 +65,7 @@ public final class BuildTool {
 				+ "besides what the design takes. In creative mode (mode=creative in get_status) you carry nothing for it: it takes "
 				+ "every block that it needs by itself, also the helper blocks. When you may use commands as well, as an operator, it builds with commands instead of "
 				+ "by hand: thousands of blocks in a few seconds, anywhere in this dimension, also in the air, and you end where you were. It walks up stairs, but climbs no ladders: name what belongs into a room to "
-				+ "which only a ladder leads in the same design as the room, so that it gets there before the room is closed. It only places blocks, also into "
+				+ "which only a ladder leads in the same design as the room, so that it gets there before the room is closed, or call goto to climb up there and then build. It only places blocks, also into "
 				+ "water, and digs nothing but wild plants and the leaves of trees, where a block goes: to make the ground flat, or a room inside a hill, "
 				+ "call level_ground. To only get across a gap or up a cliff where goto finds no way, call make_path. For one or two blocks, call "
 				+ "place_block. A block that is already there as you want it counts as done, so the same call again goes on where the last one has stopped. When you carry too few blocks, it places what you have, beginning at the bottom, and "

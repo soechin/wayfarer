@@ -77,7 +77,7 @@ public final class Mining {
 		Lode lode = Lode.of(BlockSurroundings.id(state));
 		if (lode == null) return Ready.answered(MineRules.notLode(BlockSurroundings.name(player.level(), pos)));
 		if (Landing.isNeeded(player)) {
-			return Ready.to(new Landing(player, null, "mining " + lode.name() + " at " + BlockSurroundings.text(pos), HudText.MINING.of(Names.of(state))));
+			return Landing.ready(player, "mining " + lode.name() + " at " + BlockSurroundings.text(pos), HudText.MINING.of(Names.of(state)));
 		}
 		if (grid.swims(place)) return Ready.answered(MineRules.inWater());
 		if (!grid.standable(place)) return Ready.answered(Walking.noStart(player, "mine", ""));
@@ -109,7 +109,7 @@ public final class Mining {
 		String name = BlockSurroundings.id(state);
 		ToolResult refused = GatherRules.refusal(name);
 		if (refused != null) return Ready.answered(refused);
-		if (Landing.isNeeded(player)) return Ready.to(new Landing(player, null, "mining " + name, HudText.MINING.of(Names.of(kind))));
+		if (Landing.isNeeded(player)) return Landing.ready(player, "mining " + name, HudText.MINING.of(Names.of(kind)));
 		Grid grid = MiningSteps.around(player);
 		Pos place = Walking.place(player, grid);
 		if (grid.swims(place)) return Ready.answered(MineRules.inWater());

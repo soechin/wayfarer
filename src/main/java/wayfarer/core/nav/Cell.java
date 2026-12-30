@@ -9,7 +9,7 @@ import java.util.Set;
  * @param top   how high above the bottom of the block a player stands in the middle of it: 1 on a full block, less on a
  *              partial one, and 0 where there is nothing to stand on
  * @param sideX the x offset of the neighbor on the side that matters: for stairs the one they go down to, for a doorway the
- *              one that the leaf of the door is toward; otherwise 0
+ *              one that the leaf of the door is toward, for a ladder the one that it hangs on; otherwise 0
  * @param sideZ the z offset of that neighbor
  */
 public record Cell(Kind kind, double top, int sideX, int sideZ) {
@@ -24,6 +24,14 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 		OPEN,
 		/** Room for the body as well, but for the leaf of a door on one side, open or not: {@link #doorway}. */
 		DOORWAY,
+		/**
+		 * Room for the body as well, but for what is as thick as the leaf of a door on one side, if there is anything: {@link #climbable}. The player gets up and
+		 * down in it, see {@link Climb}. On top of {@link #SCAFFOLDING} they stand, too. Only whoever climbs is told of it: for everybody else a ladder
+		 * and scaffolding are avoided, and vines are nothing.
+		 */
+		CLIMBABLE,
+		/** A floor for whoever is above it, and never to walk through. From below nobody gets onto it with a jump, because it holds up nobody who comes from there: {@link #PLATFORM}. */
+		PLATFORM,
 		/** Neither stood on nor walked through: blocks without a flat top, lower ones than a full block with water in them, and {@link #HAZARDS}. */
 		AVOID,
 		/** Avoided like that, except by a player who is in it already and swims out of it: {@link Swim}. Lava is as well for one who is {@link #inLava}. */
@@ -45,6 +53,13 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 	/** A full block. */
 	public static final Cell SOLID = floor(1);
 	public static final Cell OPEN = new Cell(Kind.OPEN, 0, 0, 0);
+	/** Vanilla: whoever is above it stands on it, and everybody else gets through it ({@code ScaffoldingBlock.getCollisionShape}). */
+	public static final Cell SCAFFOLDING = new Cell(Kind.CLIMBABLE, 1, 0, 0);
+	/**
+	 * Scaffolding with nothing under it. Vanilla: it has a bottom, which is 2/16 thick ({@code ScaffoldingBlock.SHAPE_UNSTABLE_BOTTOM}). Design choice: nobody goes
+	 * into it. Cost: there is no way up from below, where it is reached only through its bottom.
+	 */
+	public static final Cell PLATFORM = new Cell(Kind.PLATFORM, 1, 0, 0);
 	public static final Cell AVOID = new Cell(Kind.AVOID, 0, 0, 0);
 	public static final Cell WATER = new Cell(Kind.WATER, 0, 0, 0);
 	public static final Cell WATERFALL = new Cell(Kind.WATERFALL, 0, 0, 0);
@@ -60,7 +75,10 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 	/** Vanilla: the lower half of stairs is as high as a slab, half a block ({@code StairBlock.SHAPE_STRAIGHT}). */
 	static final double STAIR = 0.5;
 
-	/** Vanilla: how thick the leaf of a door is ({@code DoorBlock.SHAPES}, 13 to 16 sixteenths of the block). It is as high and as wide as the block. */
+	/**
+	 * Vanilla: how thick the leaf of a door is ({@code DoorBlock.SHAPES}, 13 to 16 sixteenths of the block). It is as high and as wide as the block. So are a
+	 * ladder ({@code LadderBlock.SHAPES}) and an open trapdoor ({@code TrapDoorBlock.SHAPES}).
+	 */
 	public static final double LEAF = 3.0 / 16;
 
 	/**
@@ -109,9 +127,28 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 		return new Cell(Kind.DOORWAY, 0, leafX, leafZ);
 	}
 
-	/** Whether a body can be in it, although not everywhere in a doorway: see {@link Gap}. */
+	/** What the player climbs in, with what hangs on the side toward the neighbor at this offset, such as a ladder; without an offset, there is nothing to run into, as in vines. */
+	public static Cell climbable(int sideX, int sideZ) {
+		return new Cell(Kind.CLIMBABLE, 0, sideX, sideZ);
+	}
+
+	/** Whether a body can be in it, although not everywhere in a doorway or on a ladder: see {@link Gap}. */
 	boolean hasRoom() {
-		return kind == Kind.OPEN || kind == Kind.DOORWAY;
+		return kind == Kind.OPEN || kind == Kind.DOORWAY || kind == Kind.CLIMBABLE;
+	}
+
+	/** Whether a body in it has nothing to run into on any side. */
+	boolean isWide() {
+		return kind == Kind.OPEN || kind == Kind.CLIMBABLE && sideX == 0 && sideZ == 0;
+	}
+
+	boolean isClimbable() {
+		return kind == Kind.CLIMBABLE;
+	}
+
+	/** Whether that floor holds up only whoever is above it already, so that somebody beside it who jumps goes into it or against its bottom instead of onto it. */
+	boolean givesWay() {
+		return kind == Kind.CLIMBABLE || kind == Kind.PLATFORM;
 	}
 
 	/** Whether somebody can stand on it who gets from there onto a full block beside it without a jump. */
@@ -129,13 +166,13 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 		return kind == Kind.WATER || kind == Kind.WATERFALL;
 	}
 
-	/** Whether the leaf of a door is on the side toward the neighbor at this offset, so that nobody can cross that side. */
+	/** Whether the leaf of a door or a ladder is on the side toward the neighbor at this offset, so that nobody can cross that side. */
 	public boolean bars(int x, int z) {
 		return !Gap.of(this).isOpenTo(x, z);
 	}
 
 	/**
-	 * The one place that decides what a loaded block is; only {@link #stairs}, a {@link #doorway} and a {@link #WATERFALL} are told
+	 * The one place that decides what a loaded block is; only {@link #stairs}, a {@link #doorway}, a {@link #WATERFALL} and what is {@link Kind#CLIMBABLE} are told
 	 * apart by the caller.
 	 *
 	 * @param id          block id without {@code minecraft:}

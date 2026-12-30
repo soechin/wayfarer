@@ -243,7 +243,7 @@ How long it takes, measured with a player who digs away helper blocks at once:
 
 - It gets to the building only over open ways. Where there is none, the hint names [goto](goto.md), which also opens doors.
 - It opens no gates, trapdoors or iron doors. What is behind one of these it only places when the player is there already.
-- It climbs no ladders, as `goto` does not either. What belongs into a room to which only a ladder leads is placed before the room is closed when it is in the same design. Afterwards it stays out, with the reason.
+- It climbs no ladders. What belongs into a room to which only a ladder leads is placed before the room is closed when it is in the same design. Afterwards it stays out, with the reason, until the player is up there: [goto](goto.md#ladders-vines-and-scaffolding) climbs, and the next call of `build` goes on from that room.
 - What is higher than the highest [pillar](#helper-blocks) needs something of the building to stand on, such as stairs.
 - A room in the ground that is too deep to jump into is built from its rim. What the player does not see from there is left with the reason, and the building above it is finished all the same: [make_path](make_path.md) leads down into it afterwards.
 - Two chests side by side without a `type` can stay single ones: the player sneaks when they place a block, and then the second one joins the first only with a click on its side.
@@ -378,7 +378,7 @@ On the same floor: what comes first, so that the player still gets at the rest, 
 - Two piers 19 high and 16 apart, by hand in creative mode: finished in one call, and the second one begins only when the top of the first one is there.
 - A row on the edge of a roof that is there already and is not part of the design, 9 high: finished, and the player has gone up from the ground once and walked along the edge, instead of putting up a pillar for each few blocks.
 - A player on the edge of a step of stairs, with a block to place that would be over their head and one farther up the stairs: they place both, the first one from where they can still stand up and walk on.
-- A tower with a ladder to an upper floor, on which there is a torch: finished in one call, with the player outside.
+- A tower with a ladder to an upper floor, on which there is a torch: finished in one call, with the player outside. When the torch is gone, `goto` gets up there through the closed door, and `build` places another one.
 - A tower with a ladder through three closed rooms up to the roof, by hand in creative mode: finished, with every piece of the ladder.
 - A room without a door, for which a chest is lacking: the player begins inside, comes out, and leaves a gap open through which they get in, with the reason. With the chest it is finished.
 - A room without a door, with a lamp that hangs from its roof: finished in one call. The lamp comes after the roof and before the last gap is closed.

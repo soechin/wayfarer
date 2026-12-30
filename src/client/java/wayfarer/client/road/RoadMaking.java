@@ -53,8 +53,8 @@ public final class RoadMaking {
 		return Ready.to(new RoadWork(player, new RoadProgress(start, ground.nearestPlace(target)), aim));
 	}
 
-	private static Landing landing(LocalPlayer player, BlockPos target) {
+	private static Ready landing(LocalPlayer player, BlockPos target) {
 		String at = BlockSurroundings.text(target);
-		return new Landing(player, null, "making a path to " + at, HudText.MAKING_PATH.of(at));
+		return Landing.ready(player, "making a path to " + at, HudText.MAKING_PATH.of(at));
 	}
 }

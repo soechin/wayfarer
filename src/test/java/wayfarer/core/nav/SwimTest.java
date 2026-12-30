@@ -113,6 +113,20 @@ class SwimTest {
 	}
 
 	@Test
+	void aLadderAboveTheWaterIsAWayOut() {
+		channel.set(0, 1, 0, Cell.climbable(0, 1)).set(0, 0, 1, Cell.SOLID).set(0, 1, 1, Cell.SOLID).set(0, 2, 1, Cell.SOLID);
+		assertMoves(Set.of(HERE.up(1), EAST, WEST, NORTH_SHORE), HERE);
+		channel.set(0, 2, 0, Cell.SOLID);
+		assertMoves(Set.of(EAST, WEST), HERE, "no room for the head there, nor to get to the shore");
+	}
+
+	@Test
+	void vinesAboveTheWaterAreInNobodysWay() {
+		channel.set(1, 1, 0, Cell.climbable(0, 0));
+		assertMoves(Set.of(EAST, WEST, NORTH_SHORE, SOUTH_SHORE), HERE);
+	}
+
+	@Test
 	void whoeverStandsAshoreDoesNotGoIntoTheWater() {
 		assertTrue(Moves.from(channel, SOUTH_SHORE).stream().noneMatch(move -> channel.swims(move.to())));
 	}

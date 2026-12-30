@@ -7,14 +7,19 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.level.block.Blocks;
 import wayfarer.core.control.Afloat;
+import wayfarer.core.control.HoldingOn;
 
-/** Stands in for the keyboard while the AI does something for which the player does not move. In deep water or lava it keeps them at the surface. */
+/**
+ * Stands in for the keyboard while the AI does something for which the player does not move. In deep water or lava it keeps them at the surface, and on a ladder
+ * where they are. Whoever has stood meanwhile and has lost the floor, as one who breaks it, goes down to the next one, also through vines.
+ */
 public final class RestInput extends ClientInput {
 	/** Vanilla: a player who holds jump rises in water and lava ({@code LivingEntity.jumpInLiquid}). */
 	private static final Input JUMP = new Input(false, false, false, false, true, false, false);
 	private static final Input SNEAK = new Input(false, false, false, false, false, true, false);
 
 	private final boolean sneaks;
+	private boolean stood;
 
 	public RestInput() {
 		this(false);
@@ -37,8 +42,16 @@ public final class RestInput extends ClientInput {
 			player.isPassenger(), player.getAbilities().flying);
 	}
 
+	/** Whether a player who presses nothing would slide down what they hang on. */
+	public static boolean slides(LocalPlayer player) {
+		return HoldingOn.pressesSneak(player.onClimbable(), player.onGround(), player.getInBlockState().is(Blocks.SCAFFOLDING), player.isInWater() || player.isInLava(),
+			player.isPassenger(), player.getAbilities().flying);
+	}
+
 	@Override
 	public void tick() {
-		keyPresses = sneaks ? SNEAK : sinks(Minecraft.getInstance().player) ? JUMP : Input.EMPTY;
+		LocalPlayer player = Minecraft.getInstance().player;
+		stood |= player.onGround();
+		keyPresses = sneaks || !stood && slides(player) ? SNEAK : sinks(player) ? JUMP : Input.EMPTY;
 	}
 }

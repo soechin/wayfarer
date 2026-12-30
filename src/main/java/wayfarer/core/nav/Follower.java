@@ -18,12 +18,11 @@ public interface Follower {
 	 *
 	 * @param grid         the world, read again on the way
 	 * @param feet         the block that the feet are in
-	 * @param start        where the route starts: a place to stand, or one in water
+	 * @param start        where the route starts: a place to stand, or one in water or on a ladder
 	 * @param route        the route, without the start; none when the player only has to get inside the start, which nobody has to in water
 	 * @param keepsToSteps see {@link Walker}
 	 */
 	static Follower of(Grid grid, Pos feet, Pos start, List<Pos> route, boolean keepsToSteps) {
-		if (grid.swims(start)) return new Swimmer(grid, start, route, keepsToSteps);
-		return new Walker(grid, start, Walker.stepsFrom(feet, start, route), keepsToSteps);
+		return grid.swims(start) ? new Swimmer(grid, start, route, keepsToSteps) : Legs.of(grid, feet, start, route, keepsToSteps);
 	}
 }

@@ -6,7 +6,8 @@ import java.util.stream.Stream;
 
 /**
  * The moves of a player who gets out of water, or out of lava, in which they swim in the same way, but slower: straight up to the surface, along it to the next block of water, and onto the shore. In a
- * waterfall it is also straight down, to the water at its foot. No route leads into water from the shore. Design choice: nobody dives anywhere else.
+ * waterfall it is also straight down, to the water at its foot, and below a ladder it is up onto that, see {@link Climb}. No route leads into water from the
+ * shore. Design choice: nobody dives anywhere else.
  * Cost: there is no way out from under a ceiling, such as ice.
  */
 final class Swim {
@@ -40,7 +41,7 @@ final class Swim {
 		Pos below = from.down(1);
 		// Also from the stream that runs over the edge, and into the lake that the waterfall ends in.
 		if (grid.swims(below) && (falls(grid, from) || falls(grid, below))) out.add(new Moves.Move(below, -1, DOWN));
-		if (grid.swims(above)) out.add(new Moves.Move(above, 1, UP));
+		if (grid.swims(above) || grid.hangs(above)) out.add(new Moves.Move(above, 1, UP));
 		else if (!atSurface) return out;
 		for (Pos side : from.beside()) {
 			// Also from the foot of a waterfall, which is no surface itself.
@@ -72,8 +73,9 @@ final class Swim {
 		return grid.cell(p).kind() == Cell.Kind.WATERFALL;
 	}
 
-	/** Not in a doorway either, because its leaf could be in the way. */
+	/** Not in a doorway either, because its leaf could be in the way. A ladder is not, because what it hangs on is. */
 	private static boolean isFree(Grid grid, Pos p) {
-		return grid.cell(p).kind() == Cell.Kind.OPEN;
+		Cell cell = grid.cell(p);
+		return cell.kind() == Cell.Kind.OPEN || cell.isClimbable();
 	}
 }

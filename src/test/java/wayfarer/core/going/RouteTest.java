@@ -164,4 +164,16 @@ class RouteTest {
 		assertEquals("1/4", way.progress());
 		assertEquals(1, route.way(scene.world, 4).ahead().size(), "at the end");
 	}
+
+	/** The player hangs on it where a jump would not get them, and gets up without a block. */
+	@Test
+	void aLadderIsNoWallAndTheWalkAfterItHasItsOwnTime() {
+		DoorScene scene = new DoorScene().plateau(2, 4).carrying(9);
+		for (int y = 1; y <= 4; y++) scene.world.set(0, y, 1, Cell.climbable(0, 1));
+		Route route = route(scene, 0, 3, 5);
+		assertEquals(List.of(new Pos(0, 1, 0), new Pos(0, 1, 1), new Pos(0, 2, 1), new Pos(0, 3, 1), new Pos(0, 4, 1), new Pos(0, 5, 2), new Pos(0, 5, 3)), route.places());
+		assertEquals(List.of(), route.climbs());
+		assertEquals(6 * Walker.STEP_TICKS + 2 * Walker.maxTicks(1), route.maxTicks());
+		assertEquals(5 * Walker.STEP_TICKS + 2 * Walker.maxTicks(1), route(scene, 1, 3, 5).maxTicks(), "from its foot");
+	}
 }

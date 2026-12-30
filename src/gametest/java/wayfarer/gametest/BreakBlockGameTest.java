@@ -95,6 +95,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 			knowsWhatElseHoldsThePlayer(ctx, server, mcp);
 			knowsThatACobwebHoldsThePlayer(ctx, server, mcp);
 			digsDown(ctx, server, mcp);
+			fallsThroughVines(ctx, server, mcp);
 			digsOutOfGravel(ctx, server, mcp);
 			refusesWithoutAGoodTool(ctx, server, mcp);
 			givesUpBehindAMob(ctx, server, mcp);
@@ -499,6 +500,19 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 
 		teleport(ctx, server, 0, FEET, 3);
 		for (int i : List.of(0, 1, 3)) placeAsGenerated(ctx, server, deep.below(i), "air");
+		place(ctx, server, UNDER, "stone");
+		teleport(ctx, server, 0, FEET, 0);
+	}
+
+	/** Nobody holds on to what is below the block that they break: they land on the floor under it. */
+	private static void fallsThroughVines(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		BlockPos floor = UNDER.below(3);
+		placeAsGenerated(ctx, server, floor, "stone");
+		placeAsGenerated(ctx, server, floor.above(), "twisting_vines_plant");
+		placeAsGenerated(ctx, server, floor.above(2), "twisting_vines[age=25]");
+		check("OK broke=stone pos=" + text(UNDER) + " you=" + text(floor.above()), breakBlock(ctx, mcp, UNDER).lines().findFirst().orElseThrow(), "above vines");
+		teleport(ctx, server, 0, FEET, 3);
+		for (int i = 0; i < 3; i++) placeAsGenerated(ctx, server, floor.above(i), "air");
 		place(ctx, server, UNDER, "stone");
 		teleport(ctx, server, 0, FEET, 0);
 	}

@@ -1,6 +1,6 @@
 # goto
 
-Walks the player to a block position, through doors that it opens and closes, and answers when the walk ends. A [far target](#far-targets) takes several calls.
+Walks the player to a block position, through doors that it opens and closes, and up and down [ladders and the like](#ladders-vines-and-scaffolding), and answers when the walk ends. A [far target](#far-targets) takes several calls.
 
 ## Arguments
 
@@ -63,7 +63,7 @@ When the target is more than 64 blocks away, or is not loaded yet, a call can en
 - **When the way to the target is found**, the player goes along it, so they do not walk into a dead end. The call ends at the first place that is 64 blocks from where it began.
 - **When it is not found**, because the target is not loaded or the search stopped at its limit, the player goes toward the place nearest to the target that they can get to, also at most about 64 blocks. That can be a dead end. From there more of the world is loaded, and the next call looks for a way out of it as well.
 - **Each call ends nearer to the target than it began**, so that two of them do not lead back and forth. Where the way leads away from the target at first, the walk is longer than 64 blocks for that.
-- **The player does not stop** in a doorway, in water or beside something that hurts. They go on to the next place, or stop before it when the way from there is not known.
+- **The player does not stop** in a doorway, in water, on a ladder or beside something that hurts. They go on to the next place, or stop before it when the way from there is not known.
 - **When no such place is nearer to the target**, the player does not move, and the error says that there is [no route](#no-route) or [no way out](#no-way-out).
 
 A target at most 64 blocks away that is loaded is reached in one call or not at all.
@@ -78,10 +78,11 @@ A move goes one block north, east, south or west.
 | Jump | Up to about 1.25 blocks up |
 | Drop | Less than 4 blocks down, which does no damage. Any height for a player whom no fall hurts, as in creative mode |
 | [Climb](#climbing-walls) | Up a wall of 2 or 3 blocks, when the player carries blocks for it |
+| [Up and down](#ladders-vines-and-scaffolding) | On ladders, vines and scaffolding, however high they are |
 
 The head needs room at the higher of the two heights, on both blocks.
 
-The route itself never goes diagonally, but over open ground the player walks [straight](#straight-ways) all the same. It does not jump over gaps, digs and places blocks only to climb, and never leads into water. A player who is in water already swims [ashore](#out-of-water) first.
+The route itself never goes diagonally, but over open ground the player walks [straight](#straight-ways) all the same. It does not jump over gaps, digs and places blocks only to climb a wall, and never leads into water. A player who is in water already swims [ashore](#out-of-water) first.
 
 ### Costs
 
@@ -96,10 +97,14 @@ Calculated from vanilla physics, in ticks.
 | A drop of 3 blocks | 13.6 | 14.0 |
 | A closed door on the way | | 11 more |
 | A climb with 1 or 2 blocks, besides a jump | | 19, and for each block 17 and the time to dig it |
+| 1 block up on a ladder, vines or scaffolding | 8.5 | 8.5 |
+| 1 block down there | 6.7 | 6.7 |
 
 A door costs the time to stop, open it, turn round, close it and go on. Measured in 12 walks against the same ones with the door open: 7 to 11 ticks more. So a detour of 2 steps is taken instead of a door, and one of 4 is not. The server answered at once there; each click on a server that is far away takes a round trip longer, which does not count.
 
 The time of a climb was measured in 96 climbs of 2 and 3 blocks against the same walks on level ground, with dirt, cobblestone and netherrack and 4 different tools. Dirt that is dug by hand takes 15 ticks, so a wall of 2 blocks counts as 51 more than a jump, which is as long as 11 steps, and one of 3 blocks as 83, or 18 steps. A shorter way around is taken instead.
+
+The time on ladders, vines and scaffolding was measured on such of 5, 10 and 20 blocks. To stop before a ladder and after it takes about 3 ticks more on the way up and 10 on the way down, which do not count.
 
 Soul sand counts as any other floor, although a block of it takes 8.0 ticks (calculated). So the player walks across, also where a way around it would be quicker.
 
@@ -111,6 +116,7 @@ A door that a pressure plate opens counts as much, although it takes only 0 to 2
 |---|---|
 | Free | Blocks with nothing to bump into, such as air or grass |
 | Free but for the leaf | [Doors](#doors) |
+| Climbed | [Ladders, vines and scaffolding](#ladders-vines-and-scaffolding). Whoever is on top of scaffolding stands on it |
 | Stood on | Full blocks, stairs (upside-down ones too), and every other block with a flat top from side to side, such as slabs, dirt paths, farmland, soul sand, mud, snow, carpets and closed trapdoors. Water in them does not matter where the top is as high as the block, as on mangrove roots |
 
 Never stood on or walked through:
@@ -118,7 +124,7 @@ Never stood on or walked through:
 - liquids, see also [Out of water](#out-of-water)
 - blocks without such a top, such as fences, walls and chests
 - stairs, slabs and other lower blocks with water in them
-- beds, scaffolding and azaleas
+- beds and azaleas
 - everything that hurts, as listed under [Keeping away from danger](#keeping-away-from-danger)
 - cobwebs, portals, big dripleaves, brittle ice, sculk sensors and sculk shriekers
 
@@ -142,6 +148,28 @@ A door is a leaf on one side of its block, as high and as wide as the block and 
 - Closed fence gates and trapdoors stay closed: animals would get out through a gate. [switch_block](switch_block.md) opens them.
 - The player can set out in a doorway, and stop in one when the door is open. A closed door is no target, whatever it is made of. The error says so, and its hint is to pick a place in front of the door or behind it. Without `y`, that is the error when the player cannot walk to any other height there.
 - The route does not drop into a doorway, because the player could land on the leaf.
+
+### Ladders, vines and scaffolding
+
+The player climbs whatever vanilla lets a player climb (the block tag `climbable`): ladders, vines, those of the Nether and of caves, and scaffolding. An open trapdoor right above a ladder goes on with it when both face the same way.
+
+- **The way up and down** is straight. From one ladder to another one beside it, the route goes over a floor.
+- **The player gets on** from the floor at its foot, with a jump when it begins one block above the floor, from a floor beside it, and over the edge at its top. From a floor beside it they do not get onto the lowest rung, unless there is a floor under that: they would slide out of it at once and fall.
+- **They get off** onto any floor beside it with room for the head, over the edge at its top, and at its foot. Below the lowest rung they let go where the floor is less than 4 blocks down.
+- **A gap** ends the way up. On the way down the player falls onto what comes next, less than 4 blocks below.
+- **The side on which a ladder hangs** is closed there, as that of the [leaf of a door](#doors). Vines leave every side free.
+- **A closed trapdoor** is in the way. [switch_block](switch_block.md) opens it.
+- **No doorway** is reached right from a ladder, nor a ladder right from a doorway. The player has to stop in front of a door.
+- **Scaffolding** is climbed inside. On each block of it the player can stand and walk off to a side. Nobody gets on top of it from a lower floor beside it, not even from half a block lower: from there they walk into it. Scaffolding with nothing below, such as an arm to the side, is only walked over. Where vines or a ladder hang right above scaffolding, no way leads down into it.
+- **In water** a ladder counts as water: the player swims up, and climbs on above the surface.
+- **[Danger](#keeping-away-from-danger)** beside a ladder counts as beside any other place.
+
+How they climb:
+
+- They stop before the ladder and after it, look at it, and keep to the middle of what it leaves free. In 25,056 simulated ways between random walls, ladders, vines and scaffolding, they got to the end each time, and no fall hurt them.
+- When the walk ends on it, whatever ends it, they [hold on](README.md#on-a-ladder). The next `goto` goes on from there.
+
+Besides `goto`, the tools that walk to [get within reach](README.md#getting-within-reach) of something climb as well. All others go around ladders and scaffolding, and through vines as if there were none. So do the way to what has [dropped](README.md#picking-up-what-drops) and a [fight](README.md#fighting-back). When such a tool, as [make_path](make_path.md), [mine](mine.md) or [build](build.md), is called for a player on a ladder, they first climb to the nearest place off it where somebody stands who does not climb.
 
 ### Keeping away from danger
 
@@ -178,7 +206,7 @@ Where there is no such place, as between walls or above a deep drop, the reply i
 
 ### In the air
 
-A player in the air, such as one that a waterfall has just thrown off, comes down first, and the route begins where they land. With a part of the body still in the waterfall, they dive beside it.
+A player in the air, such as one that a waterfall has just thrown off, comes down first, and the route begins where they land. With a part of the body still in the waterfall, they dive beside it. One who hangs on a [ladder](#ladders-vines-and-scaffolding), or stands on its upper edge, is not in the air: the route begins right there.
 
 A player who flies in creative mode, such as one whom the user has just moved, ends that and comes down as well. Above lava, the void and what is not loaded they stay in the air.
 
@@ -348,7 +376,7 @@ When the call ends in the middle of it, the blocks stay, and the error names the
 ERR PAUSED | the user paused you; stopped at 0,65,1; blocks that you placed to climb and that are still there: 0,64,1 | hint=call get_status until it no longer says paused=true, then go on
 ```
 
-Only `goto` climbs. The other tools that walk go around, and so does the way to what has [dropped](README.md#picking-up-what-drops).
+Only `goto` climbs walls. The other tools that walk go around, and so does the way to what has [dropped](README.md#picking-up-what-drops).
 
 ### Stairs and steps down
 
@@ -408,7 +436,7 @@ The tool answers the AI only when the walk is over. The walk is over when:
 - the player pauses the AI
 - the AI cancels the call, ends its session or connects again
 
-When the walk ends for any reason, the keyboard input comes back.
+When the walk ends for any reason, the keyboard input comes back. On a ladder the player goes on [holding on](README.md#on-a-ladder) until somebody presses a key.
 
 - A walk that fails brakes first, for at most 20 ticks.
 - Pausing, cancelling and the end of the 140 seconds give the keyboard back at once, without braking, and a new goto can start right away.
@@ -421,6 +449,8 @@ The player sees a line along the way and a mark at the target, see [On the scree
 
 - It does not climb a wall of 4 blocks or more. From 2 blocks under the feet the player gets down again without harm, and from more they would not.
 - A player whom a fall hurts does not go down 4 blocks, not even from the edge of a roof where stairs make the fall shorter. One who may fly, as in creative mode, takes no damage (vanilla `Player.causeFallDamage`) and drops from any height, also where there is no way back up.
+- It does not climb a ladder that begins 2 blocks or more above the floor: a jump does not get that high.
+- It does not climb from one column of vines to the next. Where some end and others beside them go on, the way ends.
 - It does not sneak to land softly on slime: nobody walks down stairs like that.
 - It walks over pressure plates and through tripwire, also those of a trap: players build with them, for example automatic doors.
 - It opens doors whatever is behind them, such as mobs.
@@ -431,6 +461,7 @@ The player sees a line along the way and a mark at the target, see [On the scree
 - A drop of 2 or 3 right after a bounce on slime starts from the top of the bounce and costs half a heart or a heart (measured).
 - On a target of slime, the answer can come at the first touch, while the player is still bouncing.
 - On ice next to a drop, a push, a pause or a cancelled call can slide the player over the edge.
+- What pushes the player off a ladder, such as an arrow, lets them fall, however high they are.
 - An armadillo rolls up when the player sprints within 7 blocks of it (vanilla `Armadillo.isScaredBy`). [use](use.md) then says that it unrolls some seconds later.
 - Under ice there is no shore, and the hint does not help: `break_block` breaks no ice over water.
 - With Slowness VI, as from a strong potion of the Turtle Master, a block takes 46 ticks (measured), and a step may take 50. So before a turn, and between reaching the target block and being inside it with the whole body, the walk can end as `STUCK`. The same `goto` then goes on from there.
@@ -448,6 +479,7 @@ The player sees a line along the way and a mark at the target, see [On the scree
 - `NOT_IN_WORLD`: the player is outside a world, or left the world while walking.
 - `NO_PATH`
   - The player is not in a place to stand, and does not [come down](#in-the-air) to one. The reason then names the block under them, as `get_surroundings` does, or the cobweb in which they hang. For one who stands on something like a fence and does not [get down from it](#from-something-that-is-no-floor), the hint is to break it with [break_block](break_block.md), or to place a block right above it when it has to stay, such as a chest; the user is asked only when neither helps. [In lava](README.md#without-a-shore) it is to lower the edge.
+  - The player hangs on a [ladder](#ladders-vines-and-scaffolding) from which no way leads to a place to stand, such as below a closed trapdoor and too high above the floor. The hint says how to make one.
   - The player is in water without a [shore](#out-of-water) to swim to.
   - The target is [far away or not loaded yet](#far-targets), and the player gets no nearer.
   - The target is not a place to stand. The hint then names the height there that can be walked to.
@@ -564,6 +596,25 @@ On the same platform, up to a plateau of stone. The whole reply is exactly as ex
 - When something carries the player away from the edge before they dig the 2 blocks away, they go on to the target, and the reply names both.
 
 Tried once besides, as a measurement: on 1,303 walks over 11 by 11 columns of random heights, the player climbed 435 times. Each time all was as before, and they kept all of their health.
+
+### GotoLaddersGameTest
+
+On the same platform, with a wall and an upper floor, and a hole in that. The whole reply is exactly as expected each time, and no fall hurts the player.
+
+- Up a ladder through the hole to the upper floor and down again, also when it begins a block above the floor.
+- The same with an open trapdoor above the ladder. With the trapdoor closed, or open on another side, the error is that there is no route.
+- Up and down vines on a wall, and vines of the Nether with nothing behind them.
+- Up onto scaffolding and down through it, also from an arm of it with nothing below.
+- Up a ladder to a ledge in the middle, below a ceiling 2 blocks above it, on to the upper floor and back down to it.
+- Up a ladder with a gap there is no route; down it the player gets.
+- Out of a well up the ladder on its wall.
+- Pressing B in the middle of a high ladder, on the way up and on the way down: the player stays there while paused, afterwards and after a `get_status`. The same `goto` then goes on.
+- After pressing B, a press of the key to walk lets the player go.
+- Pressing B while the player still stands on the upper edge of a ladder that ends above a hole: they hold on once they have slid onto it, and the same `goto` then goes on.
+- From the upper edge of a ladder that ends in the middle of a wall, `goto` and `make_path` lead down the ladder.
+- `make_path` from the middle of a ladder: the player first gets off it, down to the floor, and up to the upper one when the ladder ends too high above the lower.
+- `switch_block` on a lever upstairs: the player climbs there.
+- On a ladder below a closed trapdoor and above a hole, `goto` and `make_path` say that no way leads off it. From there `place_block` puts a ladder below, `switch_block` opens the trapdoor, and `goto` gets through.
 
 ### GotoSafetyGameTest
 

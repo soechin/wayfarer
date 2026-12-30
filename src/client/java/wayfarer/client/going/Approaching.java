@@ -88,14 +88,14 @@ public final class Approaching {
 		Look look = new Look(player, elsewhere);
 		int away = look.away();
 		if (!approach.allows(away)) return Started.answered(Approach.tooFar(refused, away));
-		if (Landing.isNeeded(player)) return walk(player, Going.landing(player, Goal.at(look.at.getFirst())), cancelled, reply -> approach.walked(0, reply));
+		if (Landing.isNeededToClimb(player)) return walk(player, Going.landing(player, Goal.at(look.at.getFirst())), cancelled, reply -> approach.walked(0, reply));
 		RouteSearch search = new RouteSearch();
 		WayAhead way = look.find(search);
 		if (way.route() == null) return Started.answered(way.none());
 		Goal end = Goal.at(way.route().places().getLast());
 		// Not at a sprint: that would save less than 2 seconds, and scares some animals, such as armadillos (vanilla Armadillo.isScaredBy).
-		DoorWalk walk = new DoorWalk(player, end, new Journey(search, way.route()), (grid, from, steps) -> Walking.along(player, grid, end, from, steps, false),
-			() -> look.find(search));
+		DoorWalk walk = new DoorWalk(player, end, new Journey(search, way.route()), () -> Walking.climbing(player),
+			(grid, from, steps) -> Walking.along(player, grid, end, from, steps, false), () -> look.find(search));
 		return walk(player, walk, cancelled, reply -> approach.walked(look.blocks, reply));
 	}
 
@@ -148,7 +148,7 @@ public final class Approaching {
 		WayAhead find(RouteSearch search) {
 			inTheWay = null;
 			answer = null;
-			LevelGrid world = new LevelGrid(player);
+			LevelGrid world = LevelGrid.climbing(player);
 			Grid grid = Walking.around(player, world);
 			RouteSearch.Found found = search.find(grid, WayAhead.closedDoors(player.level(), world), Walking.place(player, grid),
 				new Around(at, near, place -> fits(grid, place)));

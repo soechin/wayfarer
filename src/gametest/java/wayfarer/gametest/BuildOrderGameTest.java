@@ -20,6 +20,7 @@ import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.placeDoor;
+import static wayfarer.gametest.BlockScene.target;
 import static wayfarer.gametest.BuildScene.SIDE;
 import static wayfarer.gametest.BuildScene.blocks;
 import static wayfarer.gametest.BuildScene.digAsUsual;
@@ -29,6 +30,7 @@ import static wayfarer.gametest.BuildScene.checkEnd;
 import static wayfarer.gametest.BuildScene.checkFinished;
 import static wayfarer.gametest.BuildScene.checkThere;
 import static wayfarer.gametest.BuildScene.flag;
+import static wayfarer.gametest.GotoDriver.check;
 import static wayfarer.gametest.GotoDriver.checkStart;
 import static wayfarer.gametest.GotoDriver.teleport;
 import static wayfarer.gametest.RockScene.fill;
@@ -225,7 +227,10 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 		gameMode(ctx, server, GameType.SURVIVAL);
 	}
 
-	/** No tool climbs the ladder, so the player has to be out of the upper room before the way they came is closed. */
+	/**
+	 * {@code build} does not climb the ladder, so the player has to be out of the upper room before the way they came is closed. With {@code goto} they get up there
+	 * again, to build on.
+	 */
 	private static void ladderToTheUpperFloor(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, 0, 5);
 		digAtOnce(ctx, server);
@@ -238,6 +243,11 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 			wall_torch[facing=north] at=1,254,0""";
 		checkFinished(98, mcp.call(ctx, "build", blocks(tower)), "a tower with a ladder");
 		checkThere(server, "a tower with a ladder", tower);
+		place(ctx, server, new BlockPos(1, 254, 0), "air");
+		carry(ctx, server, 0, List.of("torch 1", "dirt 8"));
+		check("OK pos=0,254,0", mcp.call(ctx, "goto", target(new BlockPos(0, 254, 0))), "up into the closed tower");
+		checkFinished(1, mcp.call(ctx, "build", blocks("wall_torch[facing=north] at=1,254,0")), "a torch in the upper room");
+		checkThere(server, "a torch in the upper room", tower);
 		digAsUsual(ctx, server);
 	}
 

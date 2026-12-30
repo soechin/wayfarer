@@ -41,6 +41,7 @@ public final class DoorWalk implements Action {
 	private final LocalPlayer player;
 	private final Goal goal;
 	private final Journey journey;
+	private final Supplier<Grid> around;
 	private final Pace pace;
 	/** Looks for another way when a door does not open or a wall is too high. */
 	private final Supplier<WayAhead> again;
@@ -54,15 +55,17 @@ public final class DoorWalk implements Action {
 
 	/**
 	 * @param journey has begun with the route to {@code goal}
+	 * @param around  the world around the player as that route was found in it, as it is now
 	 * @param again   looks for another way there when a door does not open or a wall is too high
 	 */
-	public DoorWalk(LocalPlayer player, Goal goal, Journey journey, Pace pace, Supplier<WayAhead> again) {
+	public DoorWalk(LocalPlayer player, Goal goal, Journey journey, Supplier<Grid> around, Pace pace, Supplier<WayAhead> again) {
 		this.player = player;
 		this.goal = goal;
 		this.journey = journey;
+		this.around = around;
 		this.pace = pace;
 		this.again = again;
-		grid = Walking.around(player);
+		grid = around.get();
 	}
 
 	@Override
@@ -141,7 +144,7 @@ public final class DoorWalk implements Action {
 		next = journey.next();
 		return switch (next) {
 			case Journey.Next.Walk(Pos from, List<Pos> steps) -> {
-				grid = Walking.around(player);
+				grid = around.get();
 				yield begin(Ready.to(pace.along(grid, from, steps)));
 			}
 			case Journey.Next.Open(Door door) -> begin(open(door));

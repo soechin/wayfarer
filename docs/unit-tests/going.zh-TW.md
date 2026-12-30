@@ -48,6 +48,7 @@
 | `theLastDoorwayCanBeTheEnd` | 路線的終點在打開的門口時，就停在那裡 |
 | `findsTheWallsThatAreTooHighForAJump` | 找得到路上的牆、牆腳在哪裡、要墊幾塊；一格高的台階不算 |
 | `theWayOutOfWaterIsNoWall` | 從水裡上岸不算爬牆 |
+| `aLadderIsNoWallAndTheWalkAfterItHasItsOwnTime` | 路上的梯子不算要墊方塊的牆；下梯子後會多算走進格子中間的時間 |
 | `eachDoorAddsTwoClicksAndTwoWalksToThem` | 有門和沒有門時，一條路線最多要多久 |
 | `aDeepFallAddsItsTime` | 路線的時間會算進往下掉很深所花的時間 |
 | `showsWhatIsAheadToTheEnd` | 畫面上顯示的內容：剩下的每一格、終點，以及走了多少 |
@@ -85,7 +86,7 @@
 | 測試 | 檢查什麼 |
 |---|---|
 | `whatIsNearEnoughIsReachedInOneCallAndTheRestInParts` | 64 格外一次走到；再遠 40 格時，第一次走 64 格、還剩 40 步，第二次走到 |
-| `thePlaceToStopIsOneWhereNothingHappensToThePlayer` | 不停在門口、會傷人的東西旁邊或水裡 |
+| `thePlaceToStopIsOneWhereNothingHappensToThePlayer` | 不停在門口、會傷人的東西旁邊、水裡或藤蔓上；藤蔓底部的地面可以 |
 | `theWayGoesOnToTheNextPlaceToStop` | 64 格外剛好是門口時，過了門才停；門後就是目標時也一樣 |
 | `whereTheWayLeadsAwayAtFirstEachCallStillEndsNearerToTheGoal` | 繞過很長的牆時，每次停下都比出發時離目標更近，最多三次就走到 |
 | `towardWhatIsNotLoadedItLeadsAsNearAsIsKnown` | 走到已載入範圍的邊緣，有沒有填高度都一樣，但不超過 64 格；已經在邊緣時就沒有路 |

@@ -29,6 +29,7 @@
 			"wayfarer.gametest.MouseLookGameTest",
 			"wayfarer.gametest.GotoGameTest",
 			"wayfarer.gametest.GotoClimbsGameTest",
+			"wayfarer.gametest.GotoLaddersGameTest",
 			"wayfarer.gametest.GotoDoorwayGameTest",
 			"wayfarer.gametest.GotoOpensDoorsGameTest",
 			"wayfarer.gametest.GotoSafetyGameTest",

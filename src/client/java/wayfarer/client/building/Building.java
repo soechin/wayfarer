@@ -84,7 +84,7 @@ public final class Building {
 		if (nearest == null) return Ready.to(work);
 		ToolResult unable = Walking.unable(player, place, Goal.at(nearest));
 		if (unable != null) return Ready.answered(unable);
-		if (Landing.isNeeded(player)) return Ready.to(new Landing(player, null, work.doing(), work.title()));
+		if (Landing.isNeeded(player)) return Landing.ready(player, work.doing(), work.title());
 		return grid.standable(place) || grid.swims(place) ? Ready.to(work) : Ready.answered(Walking.noStart(player, tool, ""));
 	}
 

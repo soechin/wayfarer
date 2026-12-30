@@ -89,10 +89,10 @@ public final class Walker implements Follower {
 	 *
 	 * @param yaw    Minecraft yaw in degrees (0 faces south, +z; 90 faces west, -x), or NaN to keep the current facing
 	 * @param jump   whether to press jump
-	 * @param dive   whether to press sneak, to get down in water
+	 * @param sneak  whether to press sneak, to get down in water or through scaffolding, or to hold on to a ladder
 	 * @param sprint whether there is room to sprint, for a player who wants to
 	 */
-	public record Move(State state, float yaw, Keys keys, boolean jump, boolean dive, boolean sprint) {
+	public record Move(State state, float yaw, Keys keys, boolean jump, boolean sneak, boolean sprint) {
 		Move(State state, float yaw, Keys keys, boolean jump) {
 			this(state, yaw, keys, jump, false, false);
 		}

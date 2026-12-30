@@ -5,10 +5,15 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.ScaffoldingBlock;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.StairsShape;
@@ -33,6 +38,8 @@ public final class LevelGrid implements Grid {
 	private final Map<BlockState, Cell> known = new IdentityHashMap<>();
 	/** What a block is instead of what {@link Cell#of} says, by its id, or null. */
 	private final Function<String, Cell> instead;
+	/** Whether what the player can climb is something to climb, rather than what it is for somebody who only walks. */
+	private final boolean climbs;
 	/**
 	 * The border that nobody gets through, or null for a player who is beyond it already and can come back. Design choice: a block counts as
 	 * beyond it when vanilla lets nobody change it ({@code WorldBorder.isWithinBounds}). Cost: with the border in the middle of a block, that is
@@ -43,12 +50,13 @@ public final class LevelGrid implements Grid {
 
 	/** Those that the player is in, also when they have just left the world. The game has none any more then, but what they did there is still told. */
 	public LevelGrid(LocalPlayer player) {
-		this(player, _ -> null);
+		this(player, _ -> null, false);
 	}
 
-	private LevelGrid(LocalPlayer player, Function<String, Cell> instead) {
+	private LevelGrid(LocalPlayer player, Function<String, Cell> instead, boolean climbs) {
 		level = player.level();
 		this.instead = instead;
+		this.climbs = climbs;
 		border = holdsBack(player) ? level.getWorldBorder() : null;
 		// Vanilla: no fall hurts a player who may fly (Player.causeFallDamage). None is deeper than the world is high.
 		mostDrop = player.getAbilities().mayfly ? level.getHeight() : Body.MAX_DROP;
@@ -64,15 +72,20 @@ public final class LevelGrid implements Grid {
 		return holdsBack(player) && !player.level().getWorldBorder().isWithinBounds(x, z);
 	}
 
+	/** The same blocks for a player who also climbs. */
+	public static LevelGrid climbing(LocalPlayer player) {
+		return new LevelGrid(player, _ -> null, true);
+	}
+
 	/** The same blocks for a player who is in lava. */
 	public static LevelGrid inLava(LocalPlayer player) {
-		return new LevelGrid(player, Cell::inLava);
+		return new LevelGrid(player, Cell::inLava, false);
 	}
 
 	/** The same blocks for a player who is to get into a portal of this kind. */
 	public static LevelGrid intoPortal(LocalPlayer player, BlockState portal) {
 		String kind = id(portal);
-		return new LevelGrid(player, id -> Cell.intoPortal(kind, id));
+		return new LevelGrid(player, id -> Cell.intoPortal(kind, id), false);
 	}
 
 	private static String id(BlockState state) {
@@ -89,8 +102,8 @@ public final class LevelGrid implements Grid {
 		Cell cell = known.get(state);
 		if (cell == null) {
 			cell = cell(state, pos);
-			// The shape of a few blocks, such as an opening shulker box, depends on more than the state.
-			if (!state.getBlock().hasDynamicShape()) known.put(state, cell);
+			// The shape of a few blocks, such as an opening shulker box, depends on more than the state. So does whether an open trapdoor is climbed.
+			if (!state.getBlock().hasDynamicShape() && !(climbs && isOpenTrapdoor(state))) known.put(state, cell);
 		}
 		return cell;
 	}
@@ -113,6 +126,8 @@ public final class LevelGrid implements Grid {
 		String id = id(state);
 		Cell other = instead.apply(id);
 		if (other != null) return other;
+		Cell climbed = climbs ? climbed(state, pos) : null;
+		if (climbed != null) return climbed;
 		VoxelShape shape = state.getCollisionShape(level, pos);
 		boolean fluid = !state.getFluidState().isEmpty();
 		boolean stairs = state.getBlock() instanceof StairBlock;
@@ -123,6 +138,33 @@ public final class LevelGrid implements Grid {
 		if (cell.equals(Cell.WATER) && state.getFluidState().isFalling()) return Cell.WATERFALL;
 		if (state.getBlock() instanceof DoorBlock && !fluid && !shape.isEmpty()) return doorway(shape, cell);
 		return upright && cell.kind() == Cell.Kind.FLOOR ? stairs(state) : cell;
+	}
+
+	/**
+	 * What a block is for a player who climbs, or null when there is nothing to climb. Vanilla: whoever is in an open trapdoor climbs as well, when a ladder that faces
+	 * the same way is right below it ({@code LivingEntity.trapdoorUsableAsLadder}). In water they swim, along a ladder as anywhere else.
+	 */
+	private Cell climbed(BlockState state, BlockPos pos) {
+		boolean goesOn = isOpenTrapdoor(state) && isLadderBelow(state, pos);
+		if (!goesOn && !state.is(BlockTags.CLIMBABLE)) return null;
+		if (!state.getFluidState().isEmpty()) return Cell.WATER;
+		if (state.getBlock() instanceof ScaffoldingBlock) {
+			// Vanilla: only then it has a bottom (ScaffoldingBlock.getCollisionShape).
+			return state.getValue(ScaffoldingBlock.BOTTOM) && state.getValue(ScaffoldingBlock.DISTANCE) != 0 ? Cell.PLATFORM : Cell.SCAFFOLDING;
+		}
+		VoxelShape shape = state.getCollisionShape(level, pos);
+		if (shape.isEmpty()) return Cell.climbable(0, 0);
+		Direction side = leaf(shape);
+		return side == null ? null : Cell.climbable(side.getStepX(), side.getStepZ());
+	}
+
+	private static boolean isOpenTrapdoor(BlockState state) {
+		return state.getBlock() instanceof TrapDoorBlock && state.getValue(TrapDoorBlock.OPEN);
+	}
+
+	private boolean isLadderBelow(BlockState trapdoor, BlockPos pos) {
+		BlockState below = level.getBlockState(pos.below());
+		return below.is(Blocks.LADDER) && below.getValue(LadderBlock.FACING) == trapdoor.getValue(TrapDoorBlock.FACING);
 	}
 
 	/** How much of its height the block there fills all over, so that nothing falls past it: 1 for a full block, and 0 for one with gaps, such as a fence. */
@@ -147,12 +189,16 @@ public final class LevelGrid implements Grid {
 	 * @param other what a door of another mod is whose shape is no such leaf
 	 */
 	private static Cell doorway(VoxelShape shape, Cell other) {
-		for (Direction side : Direction.Plane.HORIZONTAL) {
+		Direction side = leaf(shape);
+		return side == null ? other : Cell.doorway(side.getStepX(), side.getStepZ());
+	}
+
+	/** The side of the block on which that shape is, when it is no thicker than the leaf of a door, or null. */
+	private static Direction leaf(VoxelShape shape) {
+		return Direction.Plane.HORIZONTAL.stream().filter(side -> {
 			boolean positive = side.getAxisDirection() == Direction.AxisDirection.POSITIVE;
-			double thick = positive ? 1 - shape.min(side.getAxis()) : shape.max(side.getAxis());
-			if (thick <= Cell.LEAF) return Cell.doorway(side.getStepX(), side.getStepZ());
-		}
-		return other;
+			return (positive ? 1 - shape.min(side.getAxis()) : shape.max(side.getAxis())) <= Cell.LEAF;
+		}).findFirst().orElse(null);
 	}
 
 	/** Stairs go up toward the side they face, except that at an inner corner every side has a high half. */

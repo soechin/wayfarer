@@ -9,7 +9,10 @@ import net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingPr
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.phys.Vec3;
+import wayfarer.client.control.RestInput;
 import wayfarer.client.control.WalkInput;
+import wayfarer.client.nav.Walking;
+import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Health;
 import wayfarer.client.world.MobSight;
 import wayfarer.client.world.PlayerMotion;
@@ -33,6 +36,7 @@ import wayfarer.core.control.WaitLimits;
 import wayfarer.core.nav.Body;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Ground;
+import wayfarer.core.nav.Keys;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Stride.At;
 
@@ -203,7 +207,9 @@ final class Steps {
 
 	private void press(Step step) {
 		stands = step.stands();
-		input.set(step.keys(), step.jumps() && player.onGround(), step.sprints());
+		// Whoever is attacked on a ladder gets down to a floor, where they can defend themselves, but does not let go high above it.
+		if (stands && RestInput.slides(player) && !Walking.climbing(player).slidesToFloor(BlockSurroundings.pos(player.blockPosition()))) input.sneak(Keys.NONE, false);
+		else input.set(step.keys(), step.jumps() && player.onGround(), step.sprints());
 	}
 
 	private Melee melee(Mob mob, Foe foe, double worth, Fighter me) {

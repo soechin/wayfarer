@@ -6,6 +6,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.control.Action;
+import wayfarer.client.control.Ready;
 import wayfarer.client.control.WalkInput;
 import wayfarer.client.world.PlayerMotion;
 import wayfarer.core.control.WaitLimits;
@@ -22,10 +23,11 @@ import wayfarer.core.result.ToolResult;
 /**
  * Lets a player in the air come down, also one who flies or who stands on something that is no floor, and gets one out of a bubble column, because nobody
  * can tell yet where their way begins. The reply then says no more than that, so what they are to do needs another start from there, see {@link #isDown}.
+ * On a ladder nobody lets go: a way that climbs begins there, and for what does not climb the player gets off it first, see {@link GettingOff}.
  */
 public final class Landing implements Action {
 	/** The reply when they are down. It is not for the AI. */
-	private static final ToolResult DOWN = ToolResult.ok("landed");
+	static final ToolResult DOWN = ToolResult.ok("landed");
 	/**
 	 * Derived: in a bubble column without a way out at the side, such as a water elevator, the player gets up to 42 blocks up or 18 down in this time
 	 * (vanilla {@code Entity.handleOnInsideBubbleColumn}, 0.7 and 0.3 a tick).
@@ -33,6 +35,7 @@ public final class Landing implements Action {
 	private static final int MAX_TICKS = WaitLimits.COMING_DOWN;
 
 	private final LocalPlayer player;
+	private final boolean climbs;
 	private final Goal goal;
 	private final String doing;
 	private final Phrase title;
@@ -41,16 +44,38 @@ public final class Landing implements Action {
 	private boolean steps;
 	private int ticks;
 
-	/**
-	 * @param goal  see {@link #toward}, for what they are to do from there; or null
-	 * @param doing what they are doing for that, see {@link #doing}
-	 * @param title the same for the screen, see {@link #title}
-	 */
-	public Landing(LocalPlayer player, Goal goal, String doing, Phrase title) {
+	private Landing(LocalPlayer player, boolean climbs, Goal goal, String doing, Phrase title) {
 		this.player = player;
+		this.climbs = climbs;
 		this.goal = goal;
 		this.doing = doing;
 		this.title = title;
+	}
+
+	/**
+	 * For one who climbs from there where there is something to climb.
+	 *
+	 * @param goal  see {@link #toward}, for what they are to do from there
+	 * @param doing what they are doing for that, see {@link #doing}
+	 * @param title the same for the screen, see {@link #title}
+	 */
+	public static Landing toClimb(LocalPlayer player, Goal goal, String doing, Phrase title) {
+		return new Landing(player, true, goal, doing, title);
+	}
+
+	/** For one who does not climb: they come down, or get off what they climb, or the answer to one who does not get off it. The arguments are those of {@link #toClimb}. */
+	public static Ready ready(LocalPlayer player, String doing, Phrase title) {
+		return GettingOff.isNeeded(player) ? GettingOff.ready(player, doing, title) : Ready.to(new Landing(player, false, null, doing, title));
+	}
+
+	/** Whether a player who does not climb has to do that first. */
+	public static boolean isNeeded(LocalPlayer player) {
+		return isInTheAir(player, Walking.around(player)) || GettingOff.isNeeded(player);
+	}
+
+	/** The same for one who climbs. */
+	public static boolean isNeededToClimb(LocalPlayer player) {
+		return isInTheAir(player, Walking.climbing(player));
 	}
 
 	/**
@@ -58,11 +83,10 @@ public final class Landing implements Action {
 	 * them, unless they stand where they can walk off; or on something that is no floor, from which they get down. Who flies is in the air wherever they
 	 * are, because they step on nothing.
 	 */
-	public static boolean isNeeded(LocalPlayer player) {
-		if (canStopFlying(player) || SteppingDown.isNeeded(player)) return true;
-		Grid grid = Walking.around(player);
+	private static boolean isInTheAir(LocalPlayer player, Grid grid) {
+		if (canStopFlying(player) || SteppingDown.isNeeded(player, grid)) return true;
 		Pos place = Walking.place(player, grid);
-		boolean stands = grid.standable(place);
+		boolean stands = grid.standable(place) || grid.hangs(place);
 		boolean inAir = !player.onGround() && !grid.swims(place) && !stands;
 		return inAir || !(player.onGround() && stands) && Bubbles.hold(grid, PlayerMotion.of(player));
 	}
@@ -126,15 +150,15 @@ public final class Landing implements Action {
 	@Override
 	public ToolResult tick() {
 		stopFlying(player);
-		steps = stepping.goesOn(player);
-		if (!steps && !isNeeded(player)) return DOWN;
+		Grid grid = climbs ? Walking.climbing(player) : Walking.around(player);
+		steps = stepping.goesOn(player, grid);
+		if (!steps && (!isInTheAir(player, grid) || !climbs && GettingOff.isNeeded(player))) return DOWN;
 		if (++ticks >= MAX_TICKS) return Walking.notStanding(player, "");
 		if (steps) return null;
-		Grid grid = Walking.around(player);
 		Motion motion = PlayerMotion.of(player);
 		if (Bubbles.hold(grid, motion)) getOut(Bubbles.out(grid, motion));
 		// A part of the body can still be in a waterfall. Jump, which keeps a player at the surface elsewhere, would take them up along it.
-		else if (player.isInWater()) input.dive();
+		else if (player.isInWater()) input.sneak(Keys.NONE, false);
 		else input.set(Keys.NONE, false, false);
 		return null;
 	}

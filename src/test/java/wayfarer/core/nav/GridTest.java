@@ -211,6 +211,30 @@ class GridTest {
 	}
 
 	@Test
+	void onALadderTheWalkStartsWhereThePlayerHangs() {
+		Pos high = new Pos(0, 2, 0);
+		grid.set(0, 0, 0, Cell.SOLID).set(1, 1, 0, Cell.SOLID);
+		for (int y = 1; y <= 2; y++) grid.set(0, y, 0, Cell.climbable(0, 1));
+		assertTrue(grid.hangs(high));
+		assertEquals(high, grid.start(high, 2.4, null));
+		assertEquals(new Pos(1, 2, 0), grid.start(high, 2, new Pos(1, 1, 0)), "held up by the block beside it");
+		assertFalse(grid.hangs(ABOVE), "at its foot there is a floor");
+		grid.set(0, 3, 0, Cell.SOLID);
+		assertFalse(grid.hangs(high), "no room for the head");
+	}
+
+	@Test
+	void onTheUpperEdgeOfALadderTheWalkStartsOnItsHighestRung() {
+		Pos rung = new Pos(0, 2, 0);
+		Pos above = rung.up(1);
+		grid.set(0, 0, 0, Cell.SOLID);
+		for (int y = 1; y <= 2; y++) grid.set(0, y, 0, Cell.climbable(0, 1));
+		assertEquals(rung, grid.start(above, 3, rung));
+		grid.set(0, 2, 0, Cell.AVOID);
+		assertEquals(above, grid.start(above, 3, rung), "on something that is neither climbed nor stood on");
+	}
+
+	@Test
 	void aBlockHoldsUpAPlayerAboveItOrInsideAPartialOne() {
 		grid.set(0, 0, 0, Cell.SOLID);
 		assertEquals(ABOVE, grid.placeOn(IN));

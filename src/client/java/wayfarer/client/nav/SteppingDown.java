@@ -20,10 +20,13 @@ public final class SteppingDown {
 	private Pos to;
 	private int ticks;
 
-	/** Whether the player stands on such a thing and gets down from it. */
-	public static boolean isNeeded(LocalPlayer player) {
+	/**
+	 * Whether the player stands on such a thing and gets down from it.
+	 *
+	 * @param grid the world as they want to go on in it from there
+	 */
+	static boolean isNeeded(LocalPlayer player, Grid grid) {
 		if (!player.onGround() || player.isInWater()) return false;
-		Grid grid = Walking.around(player);
 		return !grid.standable(Walking.place(player, grid)) && StepDown.from(grid, PlayerMotion.of(player)) != null;
 	}
 
@@ -34,8 +37,12 @@ public final class SteppingDown {
 
 	/** Whether the player has to do that now, and turns that way. To be asked in every tick. */
 	public boolean goesOn(LocalPlayer player) {
-		if (ticks >= MAX_TICKS || to == null && !isNeeded(player)) return false;
-		Grid grid = Walking.around(player);
+		return goesOn(player, Walking.around(player));
+	}
+
+	/** The same in that world. */
+	boolean goesOn(LocalPlayer player, Grid grid) {
+		if (ticks >= MAX_TICKS || to == null && !isNeeded(player, grid)) return false;
 		Motion motion = PlayerMotion.of(player);
 		if (to == null) to = StepDown.from(grid, motion);
 		if (StepDown.isDown(grid, motion, to)) {

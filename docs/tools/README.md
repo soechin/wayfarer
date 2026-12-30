@@ -10,7 +10,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [find_mobs](find_mobs.md) | Where the nearest mobs of up to 8 kinds are that it names, up to 128 blocks away, and which of them there are none of |
 | [inspect_area](inspect_area.md) | Which block is where in a box of at most 1000 blocks, with states such as the age of wheat, and what of it is not loaded |
 | [read_text](read_text.md) | What stands on a sign, in the book on a lectern within reach, or in a book that the player carries |
-| [goto](goto.md) | Walks to a block position, opens and closes the doors on the way, and climbs walls of up to 3 blocks, to a far one in several calls; answers when it arrives, gets stuck or is paused, after 140 seconds at the latest |
+| [goto](goto.md) | Walks to a block position, opens and closes the doors on the way, and climbs ladders, vines, scaffolding and walls of up to 3 blocks, to a far one in several calls; answers when it arrives, gets stuck or is paused, after 140 seconds at the latest |
 | [sail](sail.md) | Takes the player over water in a boat that they carry, and picks the boat up again on the shore from which the position is the nearest, to a far one in several calls; answers there, on the water after a part of a long way, or when no way was found |
 | [break_block](break_block.md) | Breaks one block within reach, whatever it is; picks up what it drops and goes back; answers with what the player has got and what still lies there, or when it may not be broken or cannot be broken |
 | [mine](mine.md) | Mines a vein of ore or fells a tree, of which the AI names one block, or digs a tunnel for one kind of ground or rock near the player. The AI says how many blocks it wants, and with the right tool the player takes the whole vein, tree or row. It picks up what drops, and puts up torches in the dark; answers when it is done, or after a part of it, with what is left and why |
@@ -169,7 +169,7 @@ This holds for [break_block](break_block.md), [place_block](place_block.md), [us
 - **What works from where the player stands** is done as if there were no such rule: the player does not move, and the reply says nothing about it.
 - **What does not, but would from another place near** is what the player walks for, whatever the reason: it is too far away, a block or a mob is in front of it, they see no side to place a block against or to use an item on, a block would stand another way than `block` says, or they stand before the other side of a sign.
 - **Where to**: to the nearest place, by the way there, from which the tool does its work. It works from anywhere on that block. It is none beside something that hurts, and no doorway.
-- **On which ways**: those of [goto](goto.md), also through doors, at a walk. Nothing is dug and no block is placed for it, so the player climbs no walls either, and what is in front stays where it is. Whoever is in the air comes down first.
+- **On which ways**: those of [goto](goto.md), also through doors and on ladders, at a walk. Nothing is dug and no block is placed for it, so the player climbs no walls, and what is in front stays where it is. Whoever is in the air comes down first.
 - **How far**: at most 32 blocks in one call, twice as far as [get_surroundings](get_surroundings.md) looks around. That takes 7 seconds. A mob can go on meanwhile, so the player sets out up to 3 times.
 - **What the reply says**: `you` is the block in which the player's feet are now. `left_open` and `one_way` are doors on the way, as with [goto](goto.md#reply). An error says it in its reason: `you walked for this call and are at 12,64,-9 now`.
 
@@ -294,6 +294,7 @@ In the fight:
 - The HUD line shows `AI: fighting off Zombie (B to stop)`.
 - A player who leans out over a drop that would hurt them, or that has no floor to land on, as to place a block there, first steps back.
 - One in the air lands first.
+- One on a ladder, vines or the like slides down to the floor and fights there. Where it ends so high that the fall would hurt, they hold on and fight from there.
 - One on something that is no floor, such as a stalagmite, first [steps down](goto.md#from-something-that-is-no-floor).
 - One who sits in a boat or rides something else stays there.
 - When it would [kill the player](attack.md#when-the-fight-would-kill-the-player), they get away, rather toward where a `goto` was leading.
@@ -371,6 +372,18 @@ A player who presses nothing sinks 1 block in 2 seconds (measured), and does not
 It is left to whoever sits at the keyboard as soon as they press a key to walk or sneak, so they can dive. After a press of jump it is left to them for 7 ticks more, so that they can press it twice to fly in creative mode. What the AI presses never makes them take off. While paused, nobody swims for the player. It does nothing for a player who rides or flies, and under a ceiling it does not help.
 
 To get out of the water there are [goto](goto.md#out-of-water) and [make_path](make_path.md). For lava, see below.
+
+## On a ladder
+
+A player who presses nothing slides down a ladder or vines, 3 blocks in a second (vanilla), and falls below the lowest rung. So they hold on by themselves, which is to sneak there:
+
+- When an action, such as a `goto`, has ended on a ladder or right above it, whatever ended it. This holds while paused, too, and when the AI is gone.
+- While the AI thinks, as long as it [is there](#when-the-ai-is-there).
+- During an action in which the player does not walk, such as eating or crafting. One who breaks the floor under their feet does not hold on to what is below, such as vines, and lands on the next floor.
+
+It is left to whoever sits at the keyboard as soon as they press any key of those that move the player. In scaffolding nobody can hold on (vanilla), but there is a floor on each block of it. An action for which the player sneaks, such as [place_block](place_block.md), takes them down in it by a block or more, and its reply says where they are. It does nothing for a player who rides or flies.
+
+To get off the ladder there is [goto](goto.md#ladders-vines-and-scaffolding).
 
 ## Out of lava
 
@@ -546,7 +559,7 @@ The player presses **B** to pause or resume the AI. Holding it counts as one pre
 While paused:
 
 - Every tool except `get_status` answers `ERR PAUSED` and does nothing.
-- A running action, such as a `goto`, stops where it is, and so does a fight.
+- A running action, such as a `goto`, stops where it is, and so does a fight. On a ladder the player [holds on](#on-a-ladder).
 - The HUD line in the top-left corner shows `AI: paused (B to resume)`.
 
 While a screen is open, B does nothing, as in vanilla. There are three exceptions, where B pauses, but does not resume:
@@ -686,7 +699,7 @@ The see-through blocks are not checked, nor are the frames around blocks to use.
 - After a `get_status`, the player kills a husk that attacks, and the next `goto` ends with `ERR ATTACKED`.
 - After the fight with a husk that held an iron ingot, the player picks that up, and the event says so. A stick that was there before stays there.
 - When a husk that attacked is killed by a command, the event says `died=husk` and not `killed`, but `killed=husk` when the player had hit it shortly before.
-- Up on a ladder, the player turns to a husk behind them.
+- Up on a ladder, the player turns to a husk behind them. When it hits them there, they slide down to the floor, but hold on where the ladder ends 4 blocks above it.
 - The player also kills a husk that attacks while the inventory is open, with the sword in the hotbar and not the better one outside it, and with the chat open, with the better one. The screen stays open.
 - When a fight with a shield ends behind the chat, the shield is down.
 - They do nothing while paused, while a key to walk is held, and 30 seconds after the last call of an AI that keeps no connection open.
