@@ -69,7 +69,8 @@ A recipe that fits into the 2×2 grid of the inventory is crafted there. No scre
 A larger one needs a crafting table:
 
 - The nearest one is used that the player sees and reaches from where they stand, 4.5 blocks from the eyes in survival mode.
-- It does not walk there and does not place one.
+- When there is none, the player [walks to where they reach one](README.md#getting-within-reach), to the one with the shortest way. Those up to 32 blocks away count.
+- It does not place one.
 - The player looks at it and clicks on it. They do not sneak meanwhile, because then they would place what is in their hand.
 - Its screen is open while the player crafts, and closes at the end.
 
@@ -121,7 +122,7 @@ When it ends for any reason:
 - `NOT_IN_WORLD`: the player is outside a world, or left the world while crafting.
 - `NO_RECIPE`: the recipe book has no recipe for the item. It is not unlocked, there is none, or it is one for a furnace, which the reason says. The hint tells what unlocks a recipe.
 - `NO_ITEM`: the player does not carry enough; the reason lists what is needed.
-- `CANNOT_REACH`: the recipe needs a crafting table, and none is in sight and within reach.
+- `CANNOT_REACH`: the recipe needs a crafting table, and there is none within 32 blocks, or the player does not [get within reach](README.md#getting-within-reach) of one.
 - `NOT_ALLOWED`
   - A bundle or shulker box is to be dyed, and the player carries one of that color already, or wants more than one.
   - The player is in spectator mode.
@@ -164,7 +165,7 @@ Not crafted, and nothing is used up:
 - `NO_ITEM`: leather boots and a red bundle, with only the same item and red dye.
 - `NO_RECIPE`: a torch that is not unlocked, and charcoal, which takes a furnace.
 - `INVALID_ARGUMENT`: an item that does not exist, one that is not written as an id, and a `count` of 0 and 65.
-- `CANNOT_REACH`: no crafting table, one out of reach, and one behind a wall.
+- `CANNOT_REACH`: no crafting table, and one behind a wall without a way around. To one that is out of reach, and around a wall, the player walks, and crafts there.
 - `NOT_ALLOWED`: a red bundle out of a blue one with another red one there, two red bundles at once, and anything in spectator mode.
 
 Waiting and stopping:

@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import net.minecraft.world.item.Item;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.crafting.Crafting;
+import wayfarer.core.going.Approach;
 import wayfarer.core.result.Count;
 import wayfarer.core.result.ToolResult;
 import wayfarer.mcp.Args;
@@ -28,7 +29,8 @@ public final class CraftTool {
 				+ "smelt what takes a furnace, such as iron_ingot, charcoal or cooked food; brew makes potions; cut_stone makes stone stairs out of "
 				+ "fewer blocks; smith makes netherite gear; anvil and grindstone repair. It makes only the item that you name: when a material is "
 				+ "missing, craft that first, with a call of its own. A recipe that is larger than 2x2 needs a crafting_table, which this tool opens "
-				+ "by itself: stand at most 4 blocks away from one and in sight of it. When you carry too little for count, nothing is made, and the "
+				+ "by itself: when you reach none from where you are, you first walk up to " + Approach.MOST_BLOCKS + " blocks to one. " + ReachText.WALK
+				+ "When there is none near, place one with place_block first. When you carry too little for count, nothing is made, and the "
 				+ "error lists what is needed and how much of it you carry. Damaged, enchanted and renamed items, and what get_status marks with "
 				+ "offhand=true, do not count. The reply has n= how many were made, and carry= how many you carry now.",
 			ToolRegistry.Hints.CRAFT, Args.schema(props, "count"), (args, cancelled) -> {
@@ -36,7 +38,7 @@ public final class CraftTool {
 				Integer count = Args.optionalInteger(args, "count");
 				ToolResult refused = Count.refusal("count", count, MAX_COUNT);
 				if (refused != null) return refused;
-				return ActionCall.run("crafting", cancelled, stop -> crafting.start(item, count == null ? 1 : count, stop));
+				return ActionCall.runInReach(control, "crafting", cancelled, stop -> crafting.start(item, count == null ? 1 : count, stop));
 			});
 	}
 }

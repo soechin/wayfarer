@@ -13,11 +13,13 @@ import wayfarer.core.nav.PathFinder;
 import wayfarer.core.observe.KindNearby;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -50,6 +52,15 @@ public final class BlockSearch {
 			kinds.put(block, new KindNearby(BlockSurroundings.id(block.defaultBlockState()), from.getX(), from.getY(), from.getZ()));
 		}
 		chunks = chunks(from, RADIUS).collect(Collectors.toCollection(ArrayDeque::new));
+	}
+
+	/** All blocks of this kind that are loaded and at most {@code radius} blocks from {@code from}, at once. For kinds of which there are few. */
+	public static List<BlockPos> all(Level level, BlockPos from, int radius, Block kind) {
+		List<BlockPos> found = new ArrayList<>();
+		chunks(from, radius).map(chunk -> level.getChunkSource().getChunkNow(chunk.x(), chunk.z())).filter(Objects::nonNull)
+			.forEach(chunk -> chunk.findBlocks(state -> state.is(kind), (pos, _) -> found.add(pos.immutable())));
+		found.removeIf(pos -> !pos.closerThan(from, radius));
+		return found;
 	}
 
 	/** The chunks with any block that is at most {@code radius} blocks from {@code from}, seen from above. */

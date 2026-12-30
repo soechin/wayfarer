@@ -69,7 +69,8 @@ ERR NO_ITEM | wooden_pickaxe needs #wooden_tool_materials (such as oak_planks) n
 放不下的需要工作台：
 
 - 使用玩家從所在位置看得到也搆得到的最近一個；生存模式是離眼睛 4.5 格。
-- 不會走過去，也不會自己放一個。
+- 沒有這樣的時，玩家會[走到搆得到的地方](README.zh-TW.md#走到搆得到的地方)，選路最短的那一張；32 格以內的都算。
+- 不會自己放一個。
 - 玩家會看著工作台點下去。這段時間不會潛行，因為潛行時會變成放下手上的方塊。
 - 合成時工作台的畫面會開著，做完就關掉。
 
@@ -121,7 +122,7 @@ ERR NO_ITEM | wooden_pickaxe needs #wooden_tool_materials (such as oak_planks) n
 - `NOT_IN_WORLD`：不在世界裡，或做到一半離開世界。
 - `NO_RECIPE`：配方手冊裡沒有這種物品的配方，可能是還沒解鎖、根本沒有配方，或要用熔爐燒；要用熔爐時，原因會寫出來。提示會說怎麼解鎖配方。
 - `NO_ITEM`：材料不夠，原因會列出需要什麼。
-- `CANNOT_REACH`：配方需要工作台，但沒有看得到又搆得到的。
+- `CANNOT_REACH`：配方需要工作台，但 32 格內沒有，或[走不到搆得到的地方](README.zh-TW.md#走到搆得到的地方)。
 - `NOT_ALLOWED`
   - 要染束口袋或界伏盒，但身上已經有那個顏色的，或要一次染好幾個。
   - 玩家在旁觀者模式。
@@ -164,7 +165,7 @@ ERR NO_ITEM | wooden_pickaxe needs #wooden_tool_materials (such as oak_planks) n
 - `NO_ITEM`：要做皮革靴子和紅色束口袋，卻只有同樣的物品和紅色染料。
 - `NO_RECIPE`：還沒解鎖的火把，以及要用熔爐做的木炭。
 - `INVALID_ARGUMENT`：不存在的物品、寫法不是 id 的物品，以及 `count` 是 0 和 65。
-- `CANNOT_REACH`：沒有工作台、工作台搆不到，以及工作台在牆後面。
+- `CANNOT_REACH`：沒有工作台，以及工作台在繞不過去的牆後面。工作台太遠，或牆繞得過去時，玩家會走過去做。
 - `NOT_ALLOWED`：帶著紅色束口袋時把藍色的染紅、一次染兩個紅色束口袋，以及旁觀者模式。
 
 等待和停下：

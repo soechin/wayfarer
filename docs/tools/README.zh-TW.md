@@ -163,7 +163,7 @@ events
 OK chest_free=26 free=30 you=12,64,-9
 ```
 
-這些工具都會這樣做：[break_block](break_block.zh-TW.md)、[place_block](place_block.zh-TW.md)、用在位置或動物上的 [use](use.zh-TW.md)、[switch_block](switch_block.zh-TW.md)、[chest](chest.zh-TW.md)、[smelt](smelt.zh-TW.md)、[brew](brew.zh-TW.md)、[cut_stone](cut_stone.zh-TW.md)、[enchant](enchant.zh-TW.md)、[anvil](anvil.zh-TW.md)、[grindstone](grindstone.zh-TW.md)、[smith](smith.zh-TW.md)、[sleep](sleep.zh-TW.md)、[trade](trade.zh-TW.md)、[barter](barter.zh-TW.md)，以及寫告示牌的 [write_text](write_text.zh-TW.md)。
+這些工具都會這樣做：[break_block](break_block.zh-TW.md)、[place_block](place_block.zh-TW.md)、用在位置或動物上的 [use](use.zh-TW.md)、[switch_block](switch_block.zh-TW.md)、[chest](chest.zh-TW.md)、[smelt](smelt.zh-TW.md)、[brew](brew.zh-TW.md)、[cut_stone](cut_stone.zh-TW.md)、[enchant](enchant.zh-TW.md)、[anvil](anvil.zh-TW.md)、[grindstone](grindstone.zh-TW.md)、[smith](smith.zh-TW.md)、[sleep](sleep.zh-TW.md)、[trade](trade.zh-TW.md)、[barter](barter.zh-TW.md)、寫告示牌的 [write_text](write_text.zh-TW.md)，以及用工作台的 [craft](craft.zh-TW.md)。
 
 - **在原地就做得了時**，和沒有這條規則一樣：玩家不會移動，回傳也不會提到。
 - **在原地做不了、換個附近的位置就可以時**，不管原因是什麼，玩家都會走過去：太遠、前面有方塊或生物擋住、看不到可以靠著放或可以使用物品的那一面、從這裡放出來的擺法和 `block` 指定的不同，或站在告示牌的另一面。
@@ -186,7 +186,7 @@ OK chest_free=26 free=30 you=12,64,-9
 - 走到一半被打斷時，和 `goto` 一樣回報，例如 `PAUSED`、`ATTACKED` 或 `IN_LAVA`。原因會再加上 `you were on the way to it, and this call has done nothing else yet`（還在走過去的路上，其他什麼都還沒做）。
 - 東西根本不在那裡，例如那個位置沒有儲物箱，或工具本來就會拒絕，例如基岩，玩家就不會走過去。
 
-讀講台的 [read_text](read_text.zh-TW.md) 和用工作台的 [craft](craft.zh-TW.md) 不會走過去。前者只是讀取，用戶端隨時都可能呼叫它，也可能和其他工具同時呼叫。
+讀講台的 [read_text](read_text.zh-TW.md) 不會走過去。它只是讀取，用戶端隨時都可能呼叫它，也可能和其他工具同時呼叫。
 
 ## 撿起掉落物
 

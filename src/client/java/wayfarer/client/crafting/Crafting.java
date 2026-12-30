@@ -12,10 +12,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.display.RecipeDisplayId;
 import wayfarer.client.control.Action;
+import wayfarer.client.control.Hindrance;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.control.RestInput;
 import wayfarer.client.control.Station;
+import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.Names;
 import wayfarer.core.crafting.CraftProgress;
@@ -74,12 +76,20 @@ public final class Crafting {
 				"to make " + id + ", the server can take one that is a " + id + " already, and then makes nothing",
 				"put each " + id + " that you carry into a chest, then call craft with count=1"));
 		}
-		BlockPos table = recipe.table() ? CraftingTables.nearest(player) : null;
-		if (recipe.table() && table == null) {
-			return Started.answered(ToolResult.error(ErrorCode.CANNOT_REACH, Carried.id(item) + " needs a crafting table, and you see none within reach",
-				"place one with place_block, or go to one with goto"));
+		List<BlockPos> tables = recipe.table() ? CraftingTables.around(player) : List.of();
+		BlockPos table = CraftingTables.nearest(player, tables);
+		return recipe.table() && table == null ? withoutTable(player, Carried.id(item), tables) : control.start(player, new Craft(player, item, recipe, table, count), cancelled);
+	}
+
+	/** The answer to a player who reaches none of the crafting tables around. */
+	private static Started withoutTable(LocalPlayer player, String item, List<BlockPos> tables) {
+		if (tables.isEmpty()) {
+			return Started.answered(ToolResult.error(ErrorCode.CANNOT_REACH, item + " needs a crafting table, and you know of none within " + CraftingTables.RADIUS
+				+ " blocks of you", "place one with place_block, or call find_blocks with crafting_table to look for one farther away, and go beside it with goto"));
 		}
-		return control.start(player, new Craft(player, item, recipe, table, count), cancelled);
+		Hindrance hindrance = new Hindrance(ToolResult.error(ErrorCode.CANNOT_REACH, item + " needs a crafting table, and you do not reach the one at "
+			+ BlockSurroundings.text(tables.getFirst()), "place one with place_block beside you, then call it again"), tables, false);
+		return Started.refused(hindrance, () -> CraftingTables.nearest(player, tables) == null ? hindrance : null);
 	}
 
 	/** Crafting one kind of item, in the grid of the inventory without opening it, or at a crafting table. The player stands still. */

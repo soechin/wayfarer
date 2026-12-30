@@ -163,7 +163,7 @@ Many tools need something within reach of the player: 4.5 blocks from the eyes f
 OK chest_free=26 free=30 you=12,64,-9
 ```
 
-This holds for [break_block](break_block.md), [place_block](place_block.md), [use](use.md) on a place or an animal, [switch_block](switch_block.md), [chest](chest.md), [smelt](smelt.md), [brew](brew.md), [cut_stone](cut_stone.md), [enchant](enchant.md), [anvil](anvil.md), [grindstone](grindstone.md), [smith](smith.md), [sleep](sleep.md), [trade](trade.md), [barter](barter.md) and [write_text](write_text.md) on a sign.
+This holds for [break_block](break_block.md), [place_block](place_block.md), [use](use.md) on a place or an animal, [switch_block](switch_block.md), [chest](chest.md), [smelt](smelt.md), [brew](brew.md), [cut_stone](cut_stone.md), [enchant](enchant.md), [anvil](anvil.md), [grindstone](grindstone.md), [smith](smith.md), [sleep](sleep.md), [trade](trade.md), [barter](barter.md), [write_text](write_text.md) on a sign and [craft](craft.md) at a crafting table.
 
 - **What works from where the player stands** is done as if there were no such rule: the player does not move, and the reply says nothing about it.
 - **What does not, but would from another place near** is what the player walks for, whatever the reason: it is too far away, a block or a mob is in front of it, they see no side to place a block against or to use an item on, a block would stand another way than `block` says, or they stand before the other side of a sign.
@@ -186,7 +186,7 @@ When there is no such place, the player does not set out, and the error is `CANN
 - What ends the walk is told as with `goto`, such as `PAUSED`, `ATTACKED` or `IN_LAVA`. The reason then adds `you were on the way to it, and this call has done nothing else yet`.
 - When the thing is not there, such as when there is no chest at the position, or the tool would refuse it anyway, such as bedrock, the player does not walk for it.
 
-[read_text](read_text.md) at a lectern and [craft](craft.md) at a crafting table do not walk. The first only reads, so a client may call it at any time, also beside other tools.
+[read_text](read_text.md) at a lectern does not walk. It only reads, so a client may call it at any time, also beside other tools.
 
 ## Picking up what drops
 

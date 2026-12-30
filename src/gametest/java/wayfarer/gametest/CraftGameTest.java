@@ -55,6 +55,7 @@ import static wayfarer.gametest.BlockScene.checkNoScreen;
 import static wayfarer.gametest.BlockScene.clear;
 import static wayfarer.gametest.BlockScene.count;
 import static wayfarer.gametest.BlockScene.expectCarried;
+import static wayfarer.gametest.BlockScene.expectWalked;
 import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.holdMouse;
 import static wayfarer.gametest.BlockScene.isItem;
@@ -106,7 +107,7 @@ public class CraftGameTest implements FabricClientGameTest {
 			dyesOneBundleAtATime(ctx, server, mcp);
 			copiesASmithingTemplate(ctx, server, mcp);
 			saysWhatItCannotCraft(ctx, server, mcp);
-			needsACraftingTableInSight(ctx, server, mcp);
+			walksToTheNearestCraftingTable(ctx, server, mcp);
 			stopsWhenTheInventoryIsFull(ctx, server, mcp);
 			needsRoomForWhatACraftLeaves(ctx, server, mcp);
 			waitsUntilAllIsLaidOut(ctx, server, mcp);
@@ -253,16 +254,25 @@ public class CraftGameTest implements FabricClientGameTest {
 		}
 	}
 
-	private static void needsACraftingTableInSight(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		String none = "ERR CANNOT_REACH | wooden_pickaxe needs a crafting table, and you see none within reach"
-			+ " | hint=place one with place_block, or go to one with goto";
-		carry(ctx, server, 0, List.of("oak_planks 3", "stick 2"));
-		check(none, craft(ctx, mcp, "wooden_pickaxe"), "without a crafting table");
+	private static void walksToTheNearestCraftingTable(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		String needs = "ERR CANNOT_REACH | wooden_pickaxe needs a crafting table, and you ";
+		List<String> materials = List.of("oak_planks 3", "stick 2");
+		String made = "OK crafted=wooden_pickaxe n=1 carry=1 ";
+		carry(ctx, server, 0, materials);
+		check(needs + "know of none within 32 blocks of you | hint=place one with place_block, or call find_blocks with crafting_table to look for one farther away, and go"
+			+ " beside it with goto", craft(ctx, mcp, "wooden_pickaxe"), "without a crafting table");
 		place(ctx, server, FLOOR.south(3), "crafting_table");
-		check(none, craft(ctx, mcp, "wooden_pickaxe"), "too far from a crafting table");
+		expectWalked(ctx, server, made, craft(ctx, mcp, "wooden_pickaxe"), "too far from a crafting table");
+		carry(ctx, server, 0, materials);
 		place(ctx, server, FLOOR, "crafting_table");
 		for (BlockPos pos : List.of(BETWEEN, BETWEEN.above())) place(ctx, server, pos, "stone");
-		check(none, craft(ctx, mcp, "wooden_pickaxe"), "behind a wall");
+		expectWalked(ctx, server, made, craft(ctx, mcp, "wooden_pickaxe"), "behind a wall");
+		carry(ctx, server, 0, materials);
+		server.runCommand("fill -3 " + BETWEEN.getY() + " 1 3 " + (BETWEEN.getY() + 2) + " 1 stone");
+		ctx.waitFor(mc -> !mc.level.isEmptyBlock(new BlockPos(3, BETWEEN.getY() + 2, 1)));
+		check(needs + "do not reach the one at " + TABLE_TEXT + BlockScene.NOWHERE + " | hint=place one with place_block beside you, then call it again",
+			craft(ctx, mcp, "wooden_pickaxe"), "behind a wall without a way around");
+		expectCarried(ctx, server, "oak_planks 3, stick 2", "without a way to a crafting table");
 		clear(ctx, server);
 	}
 
