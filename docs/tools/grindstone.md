@@ -48,8 +48,8 @@ OK done=true item=iron_sword uses=142 took=iron_sword n=1
 
 ### Which grindstone
 
-- The one at the position, when the player sees and reaches it from where they stand, 4.5 blocks from the eyes in survival mode.
-- It does not walk there and does not place one.
+- The one at the position. When the player does not reach it from where they stand, which they do up to 4.5 blocks from the eyes in survival mode, they [walk closer](README.md#getting-within-reach) first.
+- It does not place one.
 - The player looks at it and clicks on it. They do not sneak meanwhile, because then they would place what is in their hand.
 - Its screen is usually open for less than a second, and closes then.
 
@@ -111,7 +111,7 @@ When it ends for any reason:
 
 - `INVALID_ARGUMENT`: `x`, `y` or `z` is missing or not a whole number, `item` is missing or empty, or there is no such item.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world while using the grindstone.
-- `CANNOT_REACH`: the position is too far away, something is in front of it, or there is no grindstone.
+- `CANNOT_REACH`: the player does not [get within reach](README.md#getting-within-reach), something is in front of it, or there is no grindstone.
 - `NO_ITEM`: the item is not in the inventory, or with `join` there are fewer than two without enchantments and without a name.
 - `NOT_ALLOWED`
   - No such item in the inventory has enchantments, or only curses.
@@ -149,7 +149,7 @@ Refused, with and without `apply`, with everything back:
 
 - `NO_ITEM`: an enchanted helmet that the player wears, a shield in the off hand, and one pickaxe to join.
 - `NOT_ALLOWED`: only curses, no enchantments, two new axes, dirt, and spectator mode.
-- `CANNOT_REACH`: no grindstone there.
+- `CANNOT_REACH`: no grindstone there. To one out of reach the player walks.
 - `INVALID_ARGUMENT`: an item that does not exist.
 
 Stopped:

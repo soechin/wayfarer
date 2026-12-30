@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
 import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.GameType;
@@ -31,6 +32,7 @@ import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.checkNoScreen;
 import static wayfarer.gametest.BlockScene.clear;
 import static wayfarer.gametest.BlockScene.expectCarried;
+import static wayfarer.gametest.BlockScene.expectWalked;
 import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.holdMouse;
 import static wayfarer.gametest.BlockScene.place;
@@ -183,6 +185,11 @@ public class WriteTextGameTest implements FabricClientGameTest {
 				+ " | hint=place another sign with place_block, and write on that",
 			write(ctx, mcp, "Home", args -> args.addProperty("replace", true)), "over a text of a command");
 		clear(ctx, server);
+		BlockPos far = FLOOR.south(3);
+		place(ctx, server, far, "oak_sign[rotation=8]");
+		JsonObject away = arguments("Home");
+		away.addProperty("z", far.getZ());
+		expectWalked(ctx, server, "OK ", mcp.call(ctx, "write_text", away), "write_text from afar");
 		place(ctx, server, FLOOR, SIGN);
 		check("ERR INVALID_ARGUMENT | side must be front or back", write(ctx, mcp, "Home", args -> args.addProperty("side", "north")), "on a side that there is not");
 		check("ERR INVALID_ARGUMENT | the text has a character that the game does not allow in one | hint=leave out \u00A7 and control characters",

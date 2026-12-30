@@ -16,6 +16,14 @@ public final class SleepRules {
 	/** Vanilla: the same, but up or down. */
 	public static final int MONSTERS_ABOVE = 5;
 
+	/**
+	 * Vanilla: how far from the player's feet one half of the bed is at most for them to lie down, to each side, measured to the middle of its bottom (literal in
+	 * {@code ServerPlayer.isReachableBedBlock}).
+	 */
+	public static final int LIES_DOWN_ASIDE = 3;
+	/** Vanilla: the same, but up or down. */
+	private static final int LIES_DOWN_ABOVE = 2;
+
 	/** What the server says to a click on a bed when the player cannot sleep, or not through the night. */
 	public enum Refusal {
 		TOO_FAR,
@@ -61,6 +69,11 @@ public final class SleepRules {
 	}
 
 	private SleepRules() {
+	}
+
+	/** Whether the player can lie down in a bed with its bottom so far from their feet in each direction; near one half of it is enough. */
+	public static boolean isBeside(double x, double y, double z) {
+		return Math.abs(x) <= LIES_DOWN_ASIDE && Math.abs(y) <= LIES_DOWN_ABOVE && Math.abs(z) <= LIES_DOWN_ASIDE;
 	}
 
 	/**

@@ -39,7 +39,7 @@ public final class SmeltTool {
 			+ "needs. Leave it out when the furnace has enough fuel"));
 		registry.register("smelt",
 			"Smelts or cooks items in a furnace, blast_furnace or smoker. Each call takes out what is done, puts in item and fuel, and answers at "
-				+ "once while it burns. Stand at most 4 blocks away from the furnace and in sight of it. A furnace takes everything that can be "
+				+ "once while it burns. " + ReachText.of("furnace") + "A furnace takes everything that can be "
 				+ "smelted and needs " + seconds(FurnaceKind.FURNACE) + " seconds for each item. A blast_furnace takes only ores, raw metal, and "
 				+ "tools and armor of metal, and a smoker only food; they need " + seconds(FurnaceKind.SMOKER) + " seconds for each item. Put "
 				+ "everything else into a furnace. When everything is done, the next successful reply of any tool ends with the line smelt_done. Call "
@@ -62,7 +62,7 @@ public final class SmeltTool {
 				ToolResult refused = Count.refusal("count", count, MAX_COUNT);
 				if (refused != null) return refused;
 				int inputs = item == null ? 0 : count == null ? 1 : count;
-				return ActionCall.run("using a furnace", cancelled, stop -> smelting.start(pos, item, inputs, fuel, stop));
+				return ActionCall.runInReach(control, "using a furnace", cancelled, stop -> smelting.start(pos, item, inputs, fuel, stop));
 			});
 	}
 }

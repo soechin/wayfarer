@@ -1,6 +1,6 @@
 # break_block
 
-Breaks one block that the player can see and reach, picks up what it drops, and goes back to where the player stood.
+Breaks one block that the player can see and reach, picks up what it drops, and goes back to where the player stood. For one that is too far away they [walk closer](README.md#getting-within-reach) first.
 
 It gets the block out of the way; what kind of block it is, who put it there and whether anything drops do not matter to it. For a whole vein of ore or a whole tree there is [mine](mine.md), which never wastes ore, and for many blocks that somebody has placed there is [tear_down](tear_down.md).
 
@@ -29,9 +29,9 @@ Everything that comes with the break counts: what was in a chest, a torch that w
 
 ### From where the player stands
 
-It does not walk to the block. That has to be:
+It does not walk around for a better sight. The block has to be:
 
-- within reach: 4.5 blocks from the eyes in survival mode
+- within reach: 4.5 blocks from the eyes in survival mode. Otherwise the player [walks closer](README.md#getting-within-reach)
 - in sight: its middle, or one of six points around the middle
 
 When something is in front, the error names that block and where it is.
@@ -182,7 +182,7 @@ It only looks at what is within 6 blocks of the block, which covers everything a
 - `INVALID_ARGUMENT`: an argument is missing or not a whole number.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world while breaking.
 - `CANNOT_REACH`
-  - The block is too far away.
+  - The player does not [get within reach](README.md#getting-within-reach) of the block.
   - Another block is in front of it.
   - There is no block.
   - One of these comes true while breaking, for example when something pushes the player away.
@@ -215,13 +215,13 @@ On a platform at y=250, with every reply exactly as expected.
 `CANNOT_REACH`:
 
 - Air.
-- A block out of reach, and a ladder on the far side of a place whose near side is in reach.
 - A block over 2 billion blocks away, without holding up the game.
 - A block behind leaves; the error names the leaves.
 - Water.
 
 Broken:
 
+- A block out of reach, and a ladder on the far side of a place whose near side is in reach. The player walks closer first.
 - A vine on two walls, with nothing in the middle.
 - A chest.
 - A block of another mod with the name of stone.

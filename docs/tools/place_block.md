@@ -1,6 +1,6 @@
 # place_block
 
-Places one block that the player carries where they can see and reach, and answers when the server has confirmed that it is there. In creative mode it [takes the block by itself](README.md#blocks-in-creative-mode). For many blocks, such as a wall or a house, there is [build](build.md).
+Places one block that the player carries where they can see and reach, and answers when the server has confirmed that it is there. When the place is too far away, they [walk closer](README.md#getting-within-reach) first. In creative mode it [takes the block by itself](README.md#blocks-in-creative-mode). For many blocks, such as a wall or a house, there is [build](build.md).
 
 ## Arguments
 
@@ -32,9 +32,9 @@ ERR NO_ITEM | you carry no stone; the blocks you carry: dirt n=20, oak_log n=1 |
 
 ### From where the player stands
 
-It does not walk, except to an [edge of the block the player stands on](#over-an-edge). The place has to be:
+It does not walk around for a better sight, and at most to an [edge of the block the player stands on](#over-an-edge). The place has to be:
 
-- within reach: 4.5 blocks from the eyes in survival mode
+- within reach: 4.5 blocks from the eyes in survival mode. Otherwise the player [walks closer](README.md#getting-within-reach)
 - in sight, also with the lower eyes of a sneaking player or from over the edge; for an empty place it is enough to see a side to click on beside it, such as through a narrow gap
 
 When something is in front, the error names that block and where it is.
@@ -209,7 +209,7 @@ The first one that applies is the reason in the reply:
 - `NOT_IN_WORLD`: the player is outside a world, or left the world while placing.
 - `NO_ITEM`: the player carries no such block, or no longer does. In creative mode only when there is no room for it in the inventory.
 - `CANNOT_REACH`
-  - The place is too far away.
+  - The player does not [get within reach](README.md#getting-within-reach) of the place.
   - A block is in front of it.
   - No side of a block beside it is in sight.
   - The block cannot stand as wanted from here; the reason lists how it can.
@@ -283,7 +283,7 @@ In creative mode:
 `CANNOT_REACH`:
 
 - A place in the air.
-- A place out of reach.
+- A place out of reach that is in the air. The player does not walk there, because they could not place it from anywhere. On the floor below it they walk closer and place it.
 - A place behind a wall.
 - A place over the edge of the platform, with a block at the height of the eyes above it.
 - Stairs upside down with only a floor to place them on, and stairs that face to the side.

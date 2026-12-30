@@ -3,6 +3,7 @@ package wayfarer.client.control;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.level.GameType;
 import wayfarer.client.mixin.JumpTimeAccessor;
@@ -14,6 +15,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Future;
+import java.util.function.Supplier;
 
 /**
  * The one owner of the player's controls: runs one {@link Action} of the AI at a time. While it runs, the player's input
@@ -32,11 +34,37 @@ public final class PlayerControl {
 	 * @param answer   the reply when there is nothing to do (an error, or done already); otherwise null
 	 * @param done     completes with the reply when the action ends, or exceptionally if the action has a bug
 	 * @param maxTicks the most game ticks the action can last
+	 * @param far      what the player does not reach, when it is only that which the answer is about; otherwise null
 	 */
-	public record Started(ToolResult answer, CompletableFuture<ToolResult> done, int maxTicks) {
+	public record Started(ToolResult answer, CompletableFuture<ToolResult> done, int maxTicks, Far far) {
 		public static Started answered(ToolResult answer) {
-			return new Started(answer, null, 0);
+			return new Started(answer, null, 0, null);
 		}
+
+		/** For what can be asked of any place, see {@link #refused(Hindrance, Supplier)}. */
+		public static Started refused(Supplier<Hindrance> look) {
+			return refused(look.get(), look);
+		}
+
+		/**
+		 * The answer to a player who does not do it where they stand, or null when nothing keeps them from it.
+		 *
+		 * @param hindrance why not, or null
+		 * @param look    the same for wherever they stand when it is asked, for one who can come closer. It only looks at the world
+		 */
+		public static Started refused(Hindrance hindrance, Supplier<Hindrance> look) {
+			if (hindrance == null) return null;
+			return new Started(hindrance.reply(), null, 0, hindrance.tooFar().isEmpty() ? null : new Far(hindrance.tooFar(), look));
+		}
+	}
+
+	/**
+	 * What is too far away to reach.
+	 *
+	 * @param at   where it is, or each of several things of which one is enough
+	 * @param look why the player would not do it where they stand when it is asked, or null when they would
+	 */
+	public record Far(List<BlockPos> at, Supplier<Hindrance> look) {
 	}
 
 	/** @param reacts whether the player does it by themselves, and not for a call of the AI */
@@ -147,7 +175,7 @@ public final class PlayerControl {
 	public Started start(LocalPlayer player, Action action, Future<?> cancelled) {
 		if (active != null) throw new IllegalStateException("already " + active.action().doing());
 		if (cancelled.isDone()) return Started.answered(action.interrupted(Action.Interruption.CANCELLED));
-		return new Started(null, handOver(player, action, cancelled, false), action.maxTicks());
+		return new Started(null, handOver(player, action, cancelled, false), action.maxTicks(), null);
 	}
 
 	private CompletableFuture<ToolResult> handOver(LocalPlayer player, Action action, Future<?> cancelled, boolean reacts) {

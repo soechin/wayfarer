@@ -19,6 +19,7 @@ What a click on a bed brings, and what the replies say about it.
 | `namesWhatIsAboveTheBed` | The block that leaves no room above the bed is named, as long as it is there |
 | `aBedForSomebodyElseIsRefused` | A bed in which somebody sleeps is refused |
 | `aBedTooFarAwayIsRefused` | A bed that is too far away to lie down in is refused |
+| `thePlayerLiesDownWithinThreeBlocksToASideAndTwoUpOrDown` | From where the player can lie down in a bed, and from where not, in each direction |
 | `aBedThatExplodesIsRefused` | A bed is refused where beds explode |
 | `aStrawBedBreaksWhereOthersExplode` | A straw bed is refused there, too, because it breaks |
 | `whereNobodyKnowsWhatABedDoesItIsRefusedAsWell` | In a dimension of another mod the reason says only that it may explode or break |

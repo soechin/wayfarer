@@ -63,6 +63,7 @@ Which way is chosen when there are doors or walls to climb, and what an error sa
 | `aDoorThatDidNotOpenIsAWallUntilTheCallEnds` | A door that did not open is on no route any more, and the error says why |
 | `whoWalksAroundForLongerOpensWhatAClickOpens` | For work with many walks a closed door is a way when a click opens it, but not with a pressure plate, with a torch on it, or when it did not open before |
 | `withoutAWayTheNextStepIsToMakeOne` | When there is no way, the hint is make_path with the same target; when no height was given, it asks for one |
+| `theNearestPlaceThatFitsIsFoundThroughADoorAndOverNoWall` | To the nearest place that fits it leads through a closed door, and not over a wall, although there are blocks to climb it. When the door did not open or the player stands nowhere, there is a reason |
 | `aDoorThatStaysClosedIsOpenedBeforeAWayIsMade` | With a door that stays closed, the hint names switch_block first, and make_path after it |
 | `anIronDoorThatStaysClosedTakesItsPlateOrALever` | For an iron door the hint is to break what it holds, or to use a lever when its plate did not open it; with one more door that opens by hand, it is that one |
 | `anIronDoorIsAWallThatNobodyNames` | An iron door without a pressure plate bars the way, and the error stays as it is |
@@ -107,3 +108,23 @@ What the player does next on the way, and which doors and blocks they have left.
 | `looksForAnotherWayWhenThePlayerDoesNotGetUp` | After a climb that failed comes another route, from where the player is |
 | `tellsOfTheBlocksThatAreStillThere` | Blocks that could not be taken away again are in the reply and in errors |
 | `closesADoorBeforeItClimbs` | A door right before a wall is closed first |
+
+## ApproachTest
+
+How one call brings the player closer to what they do not reach, and what the reply says of it.
+
+| Test | What it checks |
+|---|---|
+| `allWalksOfACallTogetherHaveOneLimit` | How many blocks are left for the next walk, also for a number as large as there is |
+| `aCallSetsOutThreeTimes` | After three walks there is no further one |
+| `theReplyOfWhoDidNotWalkStaysAsItIs` | Without a walk nothing is added |
+| `theReplySaysWhereThePlayerHasWalkedTo` | After a walk the first line has `you`, and an error says it in its reason |
+| `whoHasOnlyComeDownToTheGroundIsSomewhereElseToo` | A player who was in the air and has come down hears it as well, and has all blocks left to walk |
+| `whatSaysSoAlreadyDoesNotSayItTwice` | A reply that has `you` gets no second one; the same word in a text between quotes does not count |
+| `whereTheDeadAreIsOfNoUse` | Nothing is added for a player who is dead |
+| `theDoorsThatStayOpenAreTold` | The doors that the walks left open, or that do not open from behind, are in the reply and in an error |
+| `saysHowFarItIsWhenThatIsTooMuch` | The reason when the way is too long, with its length and the limit |
+| `withoutAWayTheNextStepIsGotoAndThenMakePath` | The reason when there is no way, and a hint that names `goto` first |
+| `saysWhatElseIsInTheWayThere` | The reason and the hint when something is in front of it from everywhere near it |
+| `saysWhyThePlayerCannotWalk` | The reason when the player rides something |
+| `whatEndsTheWalkSaysThatNothingIsDone` | What ended the walk keeps its code and hint, and says that the call has done nothing else |

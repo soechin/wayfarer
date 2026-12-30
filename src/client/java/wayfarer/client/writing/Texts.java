@@ -5,9 +5,9 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
+import wayfarer.client.control.Hindrance;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
-import wayfarer.client.control.Ready;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Books;
 import wayfarer.client.world.Signs;
@@ -50,9 +50,10 @@ public final class Texts {
 		if (refused != null) return Started.answered(refused);
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (!target.isPlace()) return control.start(player, WritingBook.ready(player, order), cancelled);
-		WritingSign writing = new WritingSign(player, new BlockPos(target.x(), target.y(), target.z()), order);
-		ToolResult answer = writing.answer();
-		return control.start(player, answer == null ? Ready.to(writing) : Ready.answered(answer), cancelled);
+		BlockPos pos = new BlockPos(target.x(), target.y(), target.z());
+		WritingSign writing = new WritingSign(player, pos, order);
+		Started answered = Started.refused(() -> Hindrance.of(player, pos, writing.answer()));
+		return answered != null ? answered : control.start(player, writing, cancelled);
 	}
 
 	private Started open(LocalPlayer player, ReadingLectern lectern, Future<?> cancelled) {

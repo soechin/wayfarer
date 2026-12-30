@@ -66,6 +66,7 @@ final class GivingGold implements Action {
 	/** All that was thrown. */
 	private final List<ArrivingItem> thrown = new ArrayList<>();
 
+	/** @param count how many ingots to give */
 	GivingGold(LocalPlayer player, int count) {
 		this.player = player;
 		progress = new BarterProgress(count);
@@ -176,11 +177,18 @@ final class GivingGold implements Action {
 	}
 
 	/** The reply when no further ingot can be given now, or null. */
-	ToolResult next() {
+	private ToolResult next() {
+		ToolResult end = end();
+		if (end != null) return end;
+		ToolResult refused = find().refused();
+		return refused == null ? null : barters.addTo(refused, Open.NOTHING);
+	}
+
+	/** The same, whatever piglins are around. */
+	ToolResult end() {
 		ToolResult end = progress.end(barters, Carried.count(player, GOLD));
 		if (end != null) return end;
 		ToolResult refused = BarterRules.armor(isSafe(), armor());
-		if (refused == null) refused = find().refused();
 		return refused == null ? null : barters.addTo(refused, Open.NOTHING);
 	}
 
@@ -194,9 +202,14 @@ final class GivingGold implements Action {
 			.map(ItemStack::getItem).map(Carried::id).orElse(null);
 	}
 
-	private Picked<AbstractPiglin> find() {
-		List<AbstractPiglin> piglins = Nearby.of(AbstractPiglin.class, player);
-		return piglins.isEmpty() ? new Picked<>(null, null, BarterRules.nobody())
+	/** The best piglin around the player, as they stand now. */
+	Picked<AbstractPiglin> find() {
+		return find(Nearby.of(AbstractPiglin.class, player));
+	}
+
+	/** The best one of these. */
+	Picked<AbstractPiglin> find(List<AbstractPiglin> piglins) {
+		return piglins.isEmpty() ? new Picked<>(null, null, BarterRules.nobody(), List.of())
 			: Picked.of(player, GOLD, EntityTypes.PIGLIN, piglins, GivingGold::unfit);
 	}
 

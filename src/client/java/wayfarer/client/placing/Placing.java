@@ -18,6 +18,7 @@ import net.minecraft.world.phys.Vec3;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.BlockClick;
 import wayfarer.client.control.Hand;
+import wayfarer.client.control.Hindrance;
 import wayfarer.client.control.LateScreens;
 import wayfarer.client.control.MouseHold;
 import wayfarer.client.control.OwnScreens;
@@ -79,7 +80,9 @@ public final class Placing {
 		ToolResult unavailable = control.unavailableToSneakAnd("place");
 		if (unavailable != null) return Started.answered(unavailable);
 		LocalPlayer player = Minecraft.getInstance().player;
-		return control.start(player, ready(player, pos, block), cancelled);
+		Ready ready = ready(player, pos, block);
+		if (ready.action() != null) return control.start(player, ready.action(), cancelled);
+		return Started.refused(() -> Hindrance.of(player, pos, ready(player, pos, block).answer()));
 	}
 
 	/** Checks whether the player can place the block from where they are. They sneak for it. */

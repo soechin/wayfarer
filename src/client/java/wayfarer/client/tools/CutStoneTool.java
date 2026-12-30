@@ -33,8 +33,8 @@ public final class CutStoneTool {
 		registry.register("cut_stone",
 			"Cuts blocks into something else at a stonecutter, for example into stairs, slabs, walls or bricks. It takes blocks of stone, bricks, "
 				+ "copper and concrete and many others, such as cobblestone, sandstone, deepslate, quartz_block and packed_ice. For wood call craft. "
-				+ "One block gives one of the stairs here; with craft, six blocks give four. Stand at most 4 blocks away from the stonecutter and in "
-				+ "sight of it. Without result it lists everything that can be made of the block, with n= how many come out of one, and carried= how "
+				+ "One block gives one of the stairs here; with craft, six blocks give four. " + ReachText.of("stonecutter")
+				+ "Without result it lists everything that can be made of the block, with n= how many come out of one, and carried= how "
 				+ "many such blocks you carry; nothing is cut then, and it answers also for blocks that you do not carry. Call it that way first when "
 				+ "you do not know the id of the result. With result it cuts all of count or nothing; the error then says what is missing. The reply "
 				+ "has made= and n= what came out and how many, carry= how many of that you carry now, used= how many blocks were cut, and left= how "
@@ -47,7 +47,7 @@ public final class CutStoneTool {
 				if (count != null && result == null) return ToolResult.error(ErrorCode.INVALID_ARGUMENT, "count needs result, which says what to make");
 				ToolResult refused = Count.refusal("count", count, MAX_COUNT);
 				if (refused != null) return refused;
-				return ActionCall.run("using a stonecutter", cancelled, stop -> cutter.start(pos, item, result, count == null ? 1 : count, stop));
+				return ActionCall.runInReach(control, "using a stonecutter", cancelled, stop -> cutter.start(pos, item, result, count == null ? 1 : count, stop));
 			});
 	}
 }

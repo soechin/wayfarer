@@ -30,6 +30,7 @@ import wayfarer.core.using.AnimalRules.Unfit;
 import wayfarer.core.using.UseRules;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -80,12 +81,6 @@ final class UsingOnAnimal implements Dropping {
 	@Override
 	public AABB area() {
 		return clicked != null && use.drops() ? ItemsAround.area(clicked.getBoundingBox()) : null;
-	}
-
-	/** Why the player cannot use the item on any animal of the kind now, or null. */
-	ToolResult refusal() {
-		ToolResult refused = use.refusal(player);
-		return refused != null ? refused : find().refused();
 	}
 
 	@Override
@@ -146,8 +141,14 @@ final class UsingOnAnimal implements Dropping {
 		return null;
 	}
 
-	private Picked<Animal> find() {
-		return Picked.of(player, item, kind, Nearby.of(Animal.class, player).stream().filter(animal -> animal.getType() == kind).toList(), this::unfit);
+	/** The best animal of the kind around the player, as they stand now. */
+	Picked<Animal> find() {
+		return find(Nearby.of(Animal.class, player).stream().filter(animal -> animal.getType() == kind).toList());
+	}
+
+	/** The best one of these. */
+	Picked<Animal> find(List<Animal> animals) {
+		return Picked.of(player, item, kind, animals, this::unfit);
 	}
 
 	private Unfit unfit(Animal animal) {

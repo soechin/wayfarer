@@ -207,6 +207,16 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 	}
 
 	/**
+	 * The same for one who wants something at {@code pos}. When there is none, it does not matter that it is too far away, so that nobody goes there in vain.
+	 *
+	 * @param there whether it is there, as far as the game knows
+	 */
+	public ToolResult obstacle(LocalPlayer player, BlockPos pos, boolean there) {
+		boolean inVain = !there && player.level().isLoaded(pos) && !inReach(player, player.getEyePosition(), pos);
+		return inVain ? null : obstacle(player, pos);
+	}
+
+	/**
 	 * Why the player can neither click on the block at {@code pos} that this is the sight of nor hit it, although nothing is in front, or null. Vanilla does
 	 * nothing beyond the border of the world and does not say so ({@code MultiPlayerGameMode.useItemOn} and {@code startDestroyBlock}).
 	 */

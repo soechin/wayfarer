@@ -35,6 +35,7 @@ import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.checkNoScreen;
 import static wayfarer.gametest.BlockScene.clear;
 import static wayfarer.gametest.BlockScene.expectCarried;
+import static wayfarer.gametest.BlockScene.expectWalked;
 import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.holdMouse;
 import static wayfarer.gametest.BlockScene.place;
@@ -267,6 +268,11 @@ public class AnvilGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of(WORN_SWORD, "iron_ingot 5"));
 		check("ERR CANNOT_REACH | there is no anvil at " + text(FLOOR) + ", but air | hint=name the position of an anvil, or place one with place_block",
 			look(ctx, mcp, REPAIR), "without an anvil");
+		BlockPos far = FLOOR.south(3);
+		place(ctx, server, far, "anvil");
+		JsonObject away = arguments(REPAIR, false);
+		away.addProperty("z", far.getZ());
+		expectWalked(ctx, server, "OK done=false ", mcp.call(ctx, "anvil", away), "anvil from afar");
 		place(ctx, server, FLOOR, "anvil");
 		check("ERR INVALID_ARGUMENT | there is no item sword" + BlockScene.NO_SUCH_ITEM, look(ctx, mcp, Map.of("item", "sword", "with", "iron_ingot")), "with a wrong item");
 		check("ERR INVALID_ARGUMENT | there is no item iron" + BlockScene.NO_SUCH_ITEM, look(ctx, mcp, Map.of("item", "iron_sword", "with", "iron")), "with a wrong material");

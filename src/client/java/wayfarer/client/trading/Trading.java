@@ -8,6 +8,7 @@ import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.inventory.MerchantMenu;
 import wayfarer.client.control.EntityClick;
+import wayfarer.client.control.Hindrance;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.control.StationVisit;
@@ -62,7 +63,9 @@ public final class Trading {
 		if (pay != null && paid == null) return Started.answered(Carried.noItem(pay));
 		List<AbstractVillager> traders = Nearby.of(AbstractVillager.class, player);
 		TraderRules.Choice choice = choose(player, traders);
-		if (choice.refused() != null) return Started.answered(choice.refused());
+		List<AbstractVillager> tooFar = choice.tooFar().stream().map(traders::get).toList();
+		Started refused = Started.refused(hindrance(choice, traders), () -> hindrance(choose(player, tooFar), tooFar));
+		if (refused != null) return refused;
 		Wish wish = wanted == null ? null : new Wish(wanted.name(), paid == null ? null : paid.name(), times);
 		return control.start(player, new Visit(player, traders.get(choice.trader()), wish), cancelled);
 	}
@@ -70,6 +73,11 @@ public final class Trading {
 	private static TraderRules.Choice choose(LocalPlayer player, List<AbstractVillager> traders) {
 		return TraderRules.choose(traders.stream().map(trader -> new Candidate(name(trader), MobSight.of(player, trader).seen(trader), unfit(trader))).toList(),
 			player.entityInteractionRange());
+	}
+
+	/** Why it is none of these traders, or null. */
+	private static Hindrance hindrance(TraderRules.Choice choice, List<AbstractVillager> traders) {
+		return choice.refused() == null ? null : new Hindrance(choice.refused(), choice.tooFar().stream().map(i -> traders.get(i).blockPosition()).toList());
 	}
 
 	private static String name(AbstractVillager trader) {

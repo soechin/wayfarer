@@ -1,6 +1,6 @@
 # switch_block
 
-Opens and closes doors, trapdoors and fence gates, switches levers, presses buttons, and sets repeaters, comparators and daylight detectors that the player can see and reach, and answers when the server has confirmed it.
+Opens and closes doors, trapdoors and fence gates, switches levers, presses buttons, and sets repeaters, comparators and daylight detectors that the player can see and reach, and answers when the server has confirmed it. When the block is too far away, they [walk closer](README.md#getting-within-reach) first.
 
 ## Arguments
 
@@ -80,7 +80,6 @@ The reply tells only of the block itself. What a lever or button does to other b
 
 ## Limits
 
-- **It does not walk** to the block. Use [goto](goto.md) first.
 - **Going through**: [goto](goto.md#opening-doors) opens doors on its way in the same way and closes them again, but walks through a fence gate only when it is open.
 - **What a lever or button sets off** is not checked before, such as a trap.
 - **Water and lava**: that something comes off the block and lets them flow is not checked before.
@@ -95,7 +94,7 @@ The reply tells only of the block itself. What a lever or button does to other b
   - The block does not take that `state`. The hint says which it takes.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world meanwhile.
 - `CANNOT_REACH`
-  - The block is out of reach, or something is in front of it.
+  - The player does not [get within reach](README.md#getting-within-reach) of the block, or something is in front of it.
   - There is nothing to switch at that position. The error says what is there.
 - `NOT_ALLOWED`
   - The door or trapdoor does not open by hand.
@@ -146,7 +145,7 @@ Refused:
 - `NOT_ALLOWED`: a trapdoor beside gravel that floats above the player, to open and to close.
 - `NOT_ALLOWED`: a door in spectator mode, and a repeater in adventure mode.
 - `INVALID_ARGUMENT`: a door without a state.
-- `CANNOT_REACH`: stone, a trapdoor behind a stone, and a lever that is too far away.
+- `CANNOT_REACH`: stone, and a trapdoor behind a stone. To a lever that is too far away the player walks.
 
 Waiting and stopping:
 

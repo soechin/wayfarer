@@ -117,10 +117,16 @@ public final class Walking {
 
 	/** Why the player cannot walk at all now, or not that far from {@code start}, their {@link #place}, or null. */
 	public static ToolResult unable(LocalPlayer player, Pos start, Goal goal) {
-		if (player.isSpectator()) return ToolResult.error(ErrorCode.NO_PATH, "you are in spectator mode", PlayerControl.ASK_USER);
-		if (player.isPassenger()) return ToolResult.error(ErrorCode.NO_PATH, "you are riding something", PlayerControl.ASK_USER);
+		ToolResult unable = unable(player);
+		if (unable != null) return unable;
 		return !PathFinder.tooFar(start, goal) ? beyondBorder(player, goal) : ToolResult.error(ErrorCode.INVALID_ARGUMENT, text(goal) + " is "
 			+ (int) Math.ceil(Math.hypot(goal.x() - start.x(), goal.z() - start.z())) + PathFinder.TOO_FAR, GO_PART_WAY);
+	}
+
+	/** Why the player cannot walk at all now, wherever to, or null. */
+	public static ToolResult unable(LocalPlayer player) {
+		if (player.isSpectator()) return ToolResult.error(ErrorCode.NO_PATH, "you are in spectator mode", PlayerControl.ASK_USER);
+		return player.isPassenger() ? ToolResult.error(ErrorCode.NO_PATH, "you are riding something", PlayerControl.ASK_USER) : null;
 	}
 
 	/** The answer to a goal that the border of the world keeps the player from, or null. */

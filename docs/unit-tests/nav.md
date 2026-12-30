@@ -294,6 +294,7 @@ Which routes there are and which one is chosen.
 | `ashoreIsThePlaceFromWhichTheyGoOnBestWhenThatIsKnown` | When it is told what is left to do from each place, it is the farther shore if that saves more than the longer swim takes |
 | `ashoreIsTheNearestPlaceWhereTheSeaGoesOnTowardTheTarget` | On a sea too wide to search, with the target beyond it, it is the shore behind the player |
 | `saysWhenThereIsNoShore` | On a sea without ground, or with none within the search limit, that is a reason of its own |
+| `whoLooksForAnyPlaceSetsOutFromTheWaterOnlyWhenThatIsAllowed` | From a river there is a route only for a search that may set out swimming, and from the air for none |
 | `whoeverSwimsTakesTheShortestWayPastWhatHurts` | On the way ashore, no detour is made around what hurts beside it |
 | `awayIsTheNearestPlaceWithNothingBesideItThatHurts` | From a bank beside lava it is one step away, and from there none. Out of where something hurts that is no block it is two |
 | `awayIsNoLongWalk` | On a long causeway over lava there is none near enough |

@@ -45,8 +45,8 @@ OK made=stone_slab n=10 carry=10 cut=stone used=5 left=59
 
 ### Which stonecutter
 
-- The one at the position, when the player sees and reaches it from where they stand, 4.5 blocks from the eyes in survival mode. That also holds for the list, because a player only sees it there.
-- It does not walk there and does not place one.
+- The one at the position. When the player does not reach it from where they stand, which they do up to 4.5 blocks from the eyes in survival mode, they [walk closer](README.md#getting-within-reach) first. That also holds for the list, because a player only sees it there.
+- It does not place one.
 - The player looks at it and clicks on it. They do not sneak meanwhile, because then they would place what is in their hand. For the list they do not have to.
 - Its screen is usually open for less than a second, and closes then.
 
@@ -107,7 +107,7 @@ When it ends for any reason:
   - There is no such item.
   - `count` is not from 1 to 64, or is given without `result`.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world while using the stonecutter.
-- `CANNOT_REACH`: the position is too far away, something is in front of it, or there is no stonecutter.
+- `CANNOT_REACH`: the player does not [get within reach](README.md#getting-within-reach), something is in front of it, or there is no stonecutter.
 - `NO_RECIPE`: a stonecutter does not cut this block, or does not make the result out of it.
 - `NO_ITEM`: the player carries too few of the block that may be cut. The reason says how many.
 - `NOT_ALLOWED`
@@ -148,7 +148,7 @@ Refused, with nothing cut:
 - `NO_ITEM`: one stone too few, only renamed ones, and blocks in the off hand.
 - `NOT_ALLOWED`: room for one of four slabs, no room at all, and spectator mode.
 - `NO_RECIPE`: dirt, with and without `result`, and an oak slab out of stone.
-- `CANNOT_REACH`: no stonecutter there.
+- `CANNOT_REACH`: no stonecutter there. To one out of reach the player walks.
 - `INVALID_ARGUMENT`: items that do not exist, `count` alone, 0 and 65.
 
 Stopped:

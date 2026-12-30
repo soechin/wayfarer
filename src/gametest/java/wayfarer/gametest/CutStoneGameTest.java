@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.client.gui.screens.inventory.StonecutterScreen;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.StonecutterMenu;
@@ -28,6 +29,7 @@ import static wayfarer.gametest.BlockScene.checkNoScreen;
 import static wayfarer.gametest.BlockScene.clear;
 import static wayfarer.gametest.BlockScene.count;
 import static wayfarer.gametest.BlockScene.expectCarried;
+import static wayfarer.gametest.BlockScene.expectWalked;
 import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.holdMouse;
 import static wayfarer.gametest.BlockScene.place;
@@ -170,6 +172,11 @@ public class CutStoneGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("stone 7"));
 		check("ERR CANNOT_REACH | there is no stonecutter at " + text(FLOOR) + ", but air | hint=name the position of a stonecutter, or place one with place_block",
 			cut(ctx, mcp, "stone", null, null), "without a stonecutter");
+		BlockPos far = FLOOR.south(3);
+		place(ctx, server, far, "stonecutter");
+		JsonObject away = arguments("stone", null, null);
+		away.addProperty("z", far.getZ());
+		expectWalked(ctx, server, "OK ", mcp.call(ctx, "cut_stone", away), "cut_stone from afar");
 		place(ctx, server, FLOOR, "stonecutter");
 		gameMode(ctx, server, GameType.SPECTATOR);
 		check("ERR NOT_ALLOWED | you cannot use a stonecutter in spectator mode"

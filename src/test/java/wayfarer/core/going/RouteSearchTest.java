@@ -7,6 +7,7 @@ import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
+import wayfarer.core.road.Around;
 
 import java.util.List;
 import java.util.Set;
@@ -83,6 +84,23 @@ class RouteSearchTest {
 		assertEquals(open.open(), doors.cell(open.pos()), "one that is open already");
 		assertEquals(Cell.SOLID, doors.cell(new Pos(1, 1, 0)), "the wall");
 		assertEquals("ERR NO_PATH | no way; oak_door at -3,1,0 did not open: a mob is in the way | hint=look around", search.withReasons(NO_WAY).text(), "nothing else is told");
+	}
+
+	/** A wall that they could climb does not count, because nothing is placed for this. */
+	@Test
+	void theNearestPlaceThatFitsIsFoundThroughADoorAndOverNoWall() {
+		Around south = new Around(END, 1, place -> place.z() > 0);
+		DoorScene scene = DoorScene.of(DOOR).carrying(9);
+		RouteSearch.Found found = search.find(scene.world, scene::closed, START, south);
+		assertEquals(new Pos(0, 1, 1), found.route().places().getLast());
+		assertEquals(1, doors(found));
+
+		search.shut(DOOR, "a mob is in the way");
+		found = search.find(scene.world, scene::closed, START, south);
+		assertNull(found.route());
+		assertNull(found.there());
+		assertEquals(PathFinder.Failure.NO_ROUTE, found.result().failure());
+		assertEquals(PathFinder.Failure.START_NOT_STANDABLE, search.find(scene.world, scene::closed, START.up(1), south).result().failure());
 	}
 
 	@Test

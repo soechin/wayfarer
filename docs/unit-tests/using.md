@@ -56,6 +56,7 @@ Which of several animals an item is used on.
 | `aGrownOneComesBeforeAYoungOne` | A grown one is taken before a young one that is nearer |
 | `aYoungOneIsTakenWhenThereIsNoOther` | A young one is taken when no grown one is left |
 | `saysHowFarTheNextOneIs` | Out of reach, the reason names the nearest one that the item does something to, and how far away it is |
+| `allThatAreOnlyTooFarAwayAreWorthTheWay` | All that are only too far away are told, the nearest first: no young one beside a grown one, and none when one is in reach or something is in front of the nearest |
 | `saysWhatIsInFrontOfIt` | Near enough but hidden, the reason names what is in front of it |
 | `saysWhenThereIsNone` | Without any of the kind, it says so |
 | `countsWhyItDoesNothingToAny` | When the item does nothing to any, the reason counts them by why, and the hint sends the player to others farther away |

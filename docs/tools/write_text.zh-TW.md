@@ -67,7 +67,7 @@ OK book=written_book n=2 title="Ores" by=Steve pages=3
 
 ## 哪裡的告示牌可以寫
 
-- 玩家搆得到也看得到的告示牌。這個工具不會走過去，也不會放告示牌，那是 [place_block](place_block.zh-TW.md) 做的事。
+- 玩家搆得到也看得到的告示牌。太遠時會先[走近](README.zh-TW.md#走到搆得到的地方)，走到 `side` 指定的那一面前方。這個工具不會放告示牌，那是 [place_block](place_block.zh-TW.md) 做的事。
 - 玩家面對的那一面，和原版一樣。想寫另一面時，錯誤會寫出要往哪個方向走。平貼在牆上的告示牌只有正面。
 - 上了蠟的不能寫。只有用指令才做得出來的文字也不能蓋掉，例如依照每個玩家的語言顯示的方塊名稱。
 - 已經有別的字時，要寫 `replace=true` 才會蓋掉。那可能是其他玩家寫的，蓋掉就沒了。
@@ -81,7 +81,7 @@ OK book=written_book n=2 title="Ores" by=Steve pages=3
 ## 錯誤
 
 - `CANNOT_REACH`：
-  - 那個座標沒有告示牌、太遠，或前面有東西擋住。
+  - 那個座標沒有告示牌、玩家[走不到搆得到它的地方](README.zh-TW.md#走到搆得到的地方)，或前面有東西擋住。
   - 玩家站在另一面的前方。
 - `NO_ITEM`：玩家沒有帶 `writable_book`。
 - `NOT_ALLOWED`：

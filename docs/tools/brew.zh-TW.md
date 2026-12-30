@@ -62,8 +62,8 @@ brew_stopped pos=1,64,-3 brewing=potion[water]:3 ingredient=nether_wart reason=g
 
 ### 用哪一座
 
-- 用指定座標的那一座，玩家要從所在位置看得到也搆得到；生存模式是離眼睛 4.5 格。
-- 不會走過去，也不會自己放一座。
+- 用指定座標的那一座。生存模式搆得到離眼睛 4.5 格以內的；站的位置搆不到時，會先[走近](README.zh-TW.md#走到搆得到的地方)。
+- 不會自己放一座。
 - 玩家會看著釀造台點下去。這段時間不會潛行，因為潛行時會變成放下手上的方塊。
 - 釀造台的畫面會開著，等到伺服器開始釀造，或有時間反對之後才關掉。
 
@@ -144,7 +144,7 @@ brew_stopped pos=1,64,-3 brewing=potion[water]:3 ingredient=nether_wart reason=g
   - 沒有這種物品。
   - `bottles` 沒有寫是哪種藥水，而這個材料能改變的有好幾種。原因會寫出是哪幾種，以及哪些是玩家帶著的、哪些在釀造台裡。
 - `NOT_IN_WORLD`：不在世界裡，或使用到一半離開世界。
-- `CANNOT_REACH`：位置太遠、前面有東西擋住，或那裡沒有釀造台。
+- `CANNOT_REACH`：[走不到搆得到的地方](README.zh-TW.md#走到搆得到的地方)、前面有東西擋住，或那裡沒有釀造台。
 - `NO_RECIPE`：這種材料不能釀任何東西，或改變不了這種瓶子。
 - `NO_ITEM`：玩家沒有帶那種瓶子或材料，釀造台裡也沒有，或釀造台沒有燃料，玩家也沒有烈焰粉。
 - `NOT_ALLOWED`
@@ -197,7 +197,7 @@ brew_stopped pos=1,64,-3 brewing=potion[water]:3 ingredient=nether_wart reason=g
 - `INVALID_ARGUMENT`：只寫 `potion` 但有兩種藥水、不存在的物品，以及 `ingredient` 和 `bottles` 只寫其中一個。
 - `NOT_ALLOWED`：正在釀造時，以及旁觀者模式。
 - `NOT_BREWED`：物品欄滿了。
-- `CANNOT_REACH`：沒有釀造台、釀造台搆不到，以及釀造台在玻璃後面。
+- `CANNOT_REACH`：沒有釀造台，以及釀造台在玻璃後面。釀造台搆不到時，玩家會走近。
 
 停下：
 

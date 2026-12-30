@@ -43,6 +43,7 @@ import static wayfarer.gametest.BlockScene.checkNoScreen;
 import static wayfarer.gametest.BlockScene.clear;
 import static wayfarer.gametest.BlockScene.count;
 import static wayfarer.gametest.BlockScene.expectCarried;
+import static wayfarer.gametest.BlockScene.expectWalked;
 import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.holdMouse;
 import static wayfarer.gametest.BlockScene.isItem;
@@ -341,8 +342,7 @@ public class ChestGameTest implements FabricClientGameTest {
 		check("ERR CANNOT_REACH | there is no chest at " + text(FLOOR) + ", but air" + hint, look(ctx, mcp), "without a chest");
 		BlockPos far = FLOOR.south(3);
 		place(ctx, server, far, "chest");
-		check("ERR CANNOT_REACH | " + text(far) + " is too far away; you reach 4.5 blocks from your eyes | hint=go closer with goto, then call it again",
-			call(ctx, mcp, target(far)), "too far from a chest");
+		expectWalked(ctx, server, "OK chest_free=27 ", call(ctx, mcp, target(far)), "too far from a chest");
 		place(ctx, server, FLOOR, "furnace");
 		check("ERR CANNOT_REACH | there is no chest at " + text(FLOOR) + ", but furnace" + hint, look(ctx, mcp), "with a furnace");
 		place(ctx, server, FLOOR, "chest");

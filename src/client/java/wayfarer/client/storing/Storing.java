@@ -43,8 +43,8 @@ public final class Storing {
 		}
 		List<String> items = order.items().stream().map(item -> Carried.id(Carried.item(item))).distinct().toList();
 		BlockState state = player.level().getBlockState(pos);
-		ToolResult impossible = BlockClick.impossible(player, pos, "chest", Containers.is(state));
-		if (impossible != null) return Started.answered(impossible);
+		Started outOfReach = BlockClick.refused(player, pos, "chest", Containers.is(state));
+		if (outOfReach != null) return outOfReach;
 		Visit visit = new Visit(player, pos, state, new Order(order.way(), items, order.count()));
 		ToolResult refused = visit.refusal();
 		return refused != null ? Started.answered(refused) : control.start(player, visit, cancelled);

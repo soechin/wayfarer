@@ -69,8 +69,9 @@ public final class TraderRules {
 	 *
 	 * @param refused the reply when it is nobody, otherwise null
 	 * @param trader  its index among the candidates; -1 when refused
+	 * @param tooFar  the indexes of those to go closer to, when that is all that keeps the player from it; otherwise empty
 	 */
-	public record Choice(ToolResult refused, int trader) {
+	public record Choice(ToolResult refused, int trader, List<Integer> tooFar) {
 	}
 
 	private TraderRules() {
@@ -85,9 +86,9 @@ public final class TraderRules {
 	public static Choice choose(List<Candidate> traders, double reach) {
 		List<Integer> near = IntStream.range(0, traders.size()).boxed().sorted(Comparator.comparing(i -> traders.get(i).distance())).toList();
 		List<Integer> fit = near.stream().filter(i -> traders.get(i).unfit() == null).toList();
-		return fit.stream().filter(i -> traders.get(i).mob().inSight()).findFirst().map(i -> new Choice(null, i))
+		return fit.stream().filter(i -> traders.get(i).mob().inSight()).findFirst().map(i -> new Choice(null, i, List.of()))
 			.orElseGet(() -> new Choice(near.isEmpty() ? SeenMob.none("villager") : fit.isEmpty() ? none(traders, traders.get(near.getFirst()))
-				: traders.get(fit.getFirst()).outOfReach(reach), -1));
+				: traders.get(fit.getFirst()).outOfReach(reach), -1, fit.stream().filter(_ -> traders.get(fit.getFirst()).mob().isTooFar()).toList()));
 	}
 
 	private static ToolResult none(List<Candidate> traders, Candidate nearest) {

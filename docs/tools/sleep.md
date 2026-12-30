@@ -47,7 +47,7 @@ The server decides, and the reply says why:
 
 - **A block above the bed** that leaves no room, such as stone. Glass does not matter.
 - **Somebody else in the bed**, a player or a villager.
-- **Too far away**: the player can reach the bed, but is more than 3 blocks to the side or 2 up or down from both halves.
+- **Too far away**: the player is more than 3 blocks to the side or 2 up or down from both halves of the bed, and does not [get closer](README.md#getting-within-reach).
 
 In the **nether and the end** a bed explodes when somebody uses it, and a straw bed just breaks. The tool refuses there and does not touch the bed.
 
@@ -69,7 +69,6 @@ In the **nether and the end** a bed explodes when somebody uses it, and a straw 
 
 ## Limits
 
-- **It does not walk** to the bed. Use [goto](goto.md) first.
 - **Zombified piglins** near the bed are always listed with the monsters, but they matter only when they are angry at the player. The game does not tell the client whether they are.
 - **Dimensions of other mods**: beds are refused there. On a server the client does not know whether they explode, so the error says only that they may.
 - **Paused right after the click**, before the server has answered: the player lies down for a moment and gets up again. Then the game takes the mouse. The error says that the bed may be the spawn now, or may be gone.
@@ -80,9 +79,8 @@ In the **nether and the end** a bed explodes when somebody uses it, and a straw 
 - `INVALID_ARGUMENT`: `x`, `y` or `z` is missing or not a whole number.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world meanwhile.
 - `CANNOT_REACH`
-  - The bed is out of reach, or something is in front of it.
+  - The player does not [get within reach](README.md#getting-within-reach) of the bed, or something is in front of it.
   - There is no bed at that position. The error says what is there.
-  - The player is too far away to lie down.
 - `NOT_ALLOWED`
   - Monsters are near. The spawn is set all the same, and the error says so.
   - A block leaves no room above the bed, or somebody sleeps in it.
@@ -118,7 +116,7 @@ Sleeping:
 
 Refused:
 
-- `CANNOT_REACH`: a position without a bed, and a bed that is too far away to lie down in.
+- `CANNOT_REACH`: a position without a bed. To a bed that they reach, but that is too far away to lie down in, the player walks, and sleeps.
 - `NOT_ALLOWED`: stone above the head of the bed, and a bed that is occupied.
 - `NOT_ALLOWED`: a zombie near the bed. The error says where it is, and the spawn is set.
 - `NOT_ALLOWED`: a bed and a straw bed in the nether. Both stay.

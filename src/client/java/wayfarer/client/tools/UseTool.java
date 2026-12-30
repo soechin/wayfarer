@@ -1,7 +1,6 @@
 package wayfarer.client.tools;
 
 import com.google.gson.JsonObject;
-import net.minecraft.world.entity.player.Player;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.road.PickingUp;
 import wayfarer.client.using.Using;
@@ -13,8 +12,6 @@ import wayfarer.mcp.ToolRegistry;
 
 /** {@code use}: use an item on the world and answer when the server has confirmed what it did. */
 public final class UseTool {
-	private static final int TO_BLOCKS = (int) Player.DEFAULT_BLOCK_INTERACTION_RANGE;
-	private static final int TO_ANIMALS = (int) Player.DEFAULT_ENTITY_INTERACTION_RANGE;
 
 	private UseTool() {
 	}
@@ -34,8 +31,8 @@ public final class UseTool {
 		// Derived: a sapling grows into a tree with the second use that works, each by a chance of 0.45 (vanilla SaplingBlock.isBonemealSuccess and
 		// advanceTree), so of 1000 with room for the tree one is still a sapling after 16.
 		registry.register("use",
-			"Uses an item that you carry on a block position (x, y, z) or on an animal (entity), or throws an ender_eye (item alone). Stand at most "
-				+ TO_BLOCKS + " blocks away from the position and in sight of it, or at most " + TO_ANIMALS + " blocks away from the animal. To place "
+			"Uses an item that you carry on a block position (x, y, z) or on an animal (entity), or throws an ender_eye (item alone). "
+				+ ReachText.when("the position is more than " + ReachText.TO_BLOCKS + " blocks away, or the animal more than " + ReachText.TO_MOBS, "it") + "To place "
 				+ "a block, seeds or a sapling, call place_block; to open a door or switch a lever or button, switch_block; to wear armor, equip; to "
 				+ "eat or drink, eat.\n"
 				+ "On a position:\n"
@@ -55,7 +52,7 @@ public final class UseTool {
 				+ "waxes copper. shears: carve a pumpkin.\n"
 				+ "- a plant, such as wheat_seeds or a sapling, on a composter: fills it by chance, so give count. At level=7 or 8 it is full: use "
 				+ "any item on it once more, and you get bone_meal.\n"
-				+ "On an animal, the nearest one within reach that the item does something to:\n"
+				+ "On an animal, the nearest one that the item does something to:\n"
 				+ "- shears on a sheep: takes its wool.\n"
 				+ "- bucket on a cow, mooshroom or goat: milks it.\n"
 				+ "- what it eats, such as wheat for cow and sheep, carrot for pig and wheat_seeds for chicken: feeds one. Two grown ones that were "
@@ -74,7 +71,7 @@ public final class UseTool {
 				UseTarget target = new UseTarget(Args.optionalInteger(args, "x"), Args.optionalInteger(args, "y"), Args.optionalInteger(args, "z"),
 					Args.optionalText(args, "entity"));
 				Integer count = Args.optionalInteger(args, "count");
-				return ActionCall.run("using an item", cancelled, stop -> using.start(item, target, count, stop));
+				return ActionCall.runInReach(control, "using an item", cancelled, stop -> using.start(item, target, count, stop));
 			});
 	}
 }

@@ -8,6 +8,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.control.BlockClick;
 import wayfarer.client.control.Dropping;
+import wayfarer.client.control.Hindrance;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.control.Ready;
@@ -47,8 +48,8 @@ public final class Switching {
 		ToolResult unavailable = control.unavailableToSpectators("switch blocks");
 		if (unavailable != null) return Started.answered(unavailable);
 		LocalPlayer player = Minecraft.getInstance().player;
-		ToolResult impossible = impossible(player, pos);
-		if (impossible != null) return Started.answered(impossible);
+		Started outOfReach = Started.refused(() -> Hindrance.of(player, pos, impossible(player, pos)));
+		if (outOfReach != null) return outOfReach;
 		boolean restricted = Switches.read(player.level().getBlockState(pos), pos).kind().needsBuilding();
 		unavailable = restricted ? control.unavailableTo("change") : null;
 		if (unavailable != null) return Started.answered(unavailable);

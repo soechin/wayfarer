@@ -23,8 +23,8 @@ public final class BreakBlockTool {
 			"Breaks one block of any kind with the best tool you carry: natural ones and those that a player has built or placed. Use it for example "
 				+ "to take stone, sand or a ripe crop, to open a wall, to dig down, or to take a crafting_table with you. For ore and trees, call "
 				+ "mine, which takes all of them and picks up what drops. For many blocks that somebody has placed, such as a wall or a whole house, "
-				+ "call tear_down. To get to a place, call goto, and make_path when goto finds no way. Stand at most 4 blocks away from "
-				+ "the block and in sight of it. Stone and ore need a pickaxe that is good enough: they break also with a wrong tool, but then drop "
+				+ "call tear_down. To get to a place, call goto, and make_path when goto finds no way. "
+				+ ReachText.of("block") + "Stone and ore need a pickaxe that is good enough: they break also with a wrong tool, but then drop "
 				+ "nothing. For obsidian, that is a diamond_pickaxe or netherite_pickaxe. Shears and tools with silk touch are used last, so leaves, "
 				+ "vines and glass drop what they drop by hand. To dig down, break the block you stand on: you land on the floor below, when that is "
 				+ "less than 4 blocks down. To keep you safe, a block stays when you would fall deeper or onto something that hurts, when water or "
@@ -35,7 +35,7 @@ public final class BreakBlockTool {
 				+ "inventory. you= is where you are now, when that is another place than before, such as after a fall.",
 			ToolRegistry.Hints.BREAK, Args.schema(props), (args, cancelled) -> {
 				BlockPos pos = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));
-				return ActionCall.run("breaking a block", cancelled, stop -> breaking.start(pos, stop));
+				return ActionCall.runInReach(control, "breaking a block", cancelled, stop -> breaking.start(pos, stop));
 			});
 	}
 }

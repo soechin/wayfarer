@@ -3,6 +3,7 @@ package wayfarer.client.tools;
 import net.minecraft.SharedConstants;
 import wayfarer.client.ClientThread;
 import wayfarer.client.control.PlayerControl;
+import wayfarer.client.going.Approaching;
 import wayfarer.client.nav.Landing;
 import wayfarer.core.control.Handoff;
 import wayfarer.core.result.ErrorCode;
@@ -74,6 +75,25 @@ final class ActionCall {
 		do {
 			reply = run(doing, cancelled, start);
 		} while (Landing.isDown(reply));
+		return reply;
+	}
+
+	/**
+	 * Like {@link #run}, for something that the player has to reach: when it is only too far away, they walk closer, and it is started again from there.
+	 */
+	static ToolResult runInReach(PlayerControl control, String doing, CompletionStage<Void> cancelled, Function<Future<?>, PlayerControl.Started> start)
+			throws Exception {
+		return runInReach(control, doing, ErrorCode.TIMEOUT.hint(), cancelled, start);
+	}
+
+	/** The same with the next step for when the game stops running, see {@link #run(String, String, CompletionStage, Function)}. */
+	static ToolResult runInReach(PlayerControl control, String doing, String next, CompletionStage<Void> cancelled, Function<Future<?>, PlayerControl.Started> start)
+			throws Exception {
+		Approaching approaching = new Approaching(control, start);
+		ToolResult reply;
+		do {
+			reply = run(doing, next, cancelled, approaching::start);
+		} while (Approaching.goesOn(reply));
 		return reply;
 	}
 }

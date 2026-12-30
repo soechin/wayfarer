@@ -49,8 +49,8 @@ OK done=true item=iron_sword uses=174 enchantments=sharpness:2 level=10 took=iro
 
 ### Which anvil
 
-- The one at the position, when the player sees and reaches it from where they stand, 4.5 blocks from the eyes in survival mode.
-- It does not walk there and does not place one.
+- The one at the position. When the player does not reach it from where they stand, which they do up to 4.5 blocks from the eyes in survival mode, they [walk closer](README.md#getting-within-reach) first.
+- It does not place one.
 - The player looks at it and clicks on it. They do not sneak meanwhile, because then they would place what is in their hand.
 - Its screen is usually open for less than a second, and closes then.
 
@@ -132,7 +132,7 @@ When it ends for any reason:
   - `count` is less than 1, or `enchantment` is given without `with=enchanted_book`.
   - The name is empty, longer than 50 characters, or has a character that the game does not allow in one, such as `§`.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world while using the anvil.
-- `CANNOT_REACH`: the position is too far away, something is in front of it, or there is no anvil.
+- `CANNOT_REACH`: the player does not [get within reach](README.md#getting-within-reach), something is in front of it, or there is no anvil.
 - `NO_ITEM`: the item, or what to use up for it, is not in the inventory. Something that has a name does not count for using up.
 - `NOT_ALLOWED`
   - An anvil does nothing with these two.
@@ -178,7 +178,7 @@ Refused, with nothing spent and everything back:
 
 - `NO_ITEM`: a helmet that the player wears, a shield in the off hand, and a second sword that is not there.
 - `NOT_ALLOWED`: too expensive, a book that does not fit, also with a name, a new pickaxe, gold for iron, the name that it has, several kinds of books, a level too low, a name tag out of a stack without room for it, and spectator mode.
-- `CANNOT_REACH`: no anvil there.
+- `CANNOT_REACH`: no anvil there. To one out of reach the player walks.
 - `INVALID_ARGUMENT`: items that do not exist, neither `with` nor `name`, a name with 51 characters, and one with a color.
 
 Stopped:

@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.client.gui.screens.inventory.GrindstoneScreen;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.ExperienceOrb;
@@ -23,6 +24,7 @@ import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.checkNoScreen;
 import static wayfarer.gametest.BlockScene.clear;
 import static wayfarer.gametest.BlockScene.expectCarried;
+import static wayfarer.gametest.BlockScene.expectWalked;
 import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.holdMouse;
 import static wayfarer.gametest.BlockScene.place;
@@ -157,6 +159,11 @@ public class GrindstoneGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of(SHARP_SWORD));
 		check("ERR CANNOT_REACH | there is no grindstone at " + text(FLOOR) + ", but air | hint=name the position of a grindstone, or place one with place_block",
 			call(ctx, mcp, "iron_sword", false, false), "without a grindstone");
+		BlockPos far = FLOOR.south(3);
+		place(ctx, server, far, "grindstone");
+		JsonObject away = arguments("iron_sword", false, false);
+		away.addProperty("z", far.getZ());
+		expectWalked(ctx, server, "OK done=false ", mcp.call(ctx, "grindstone", away), "grindstone from afar");
 		place(ctx, server, FLOOR, "grindstone");
 		check("ERR INVALID_ARGUMENT | there is no item sword" + BlockScene.NO_SUCH_ITEM, call(ctx, mcp, "sword", false, false), "with a wrong item");
 		gameMode(ctx, server, GameType.SPECTATOR);

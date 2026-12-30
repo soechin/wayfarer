@@ -59,8 +59,8 @@ public final class Brewing {
 		if (ingredient != null && item == null) return Started.answered(Carried.noItem(ingredient));
 		Carried.Named named = bottles == null ? null : Carried.named(bottles);
 		if (bottles != null && named == null) return Started.answered(Carried.noItem(bottles));
-		ToolResult outOfReach = BlockClick.impossible(player, pos, STAND, player.level().getBlockState(pos).is(Blocks.BREWING_STAND));
-		if (outOfReach != null) return Started.answered(outOfReach);
+		Started outOfReach = BlockClick.refused(player, pos, STAND, player.level().getBlockState(pos).is(Blocks.BREWING_STAND));
+		if (outOfReach != null) return outOfReach;
 		Order order = new Order(item == null ? null : Carried.id(item), named == null ? null : named.name());
 		ToolResult impossible = order.impossible();
 		return impossible != null ? Started.answered(impossible) : control.start(player, new Visit(player, pos, news, order), cancelled);

@@ -63,6 +63,7 @@
 | `aDoorThatDidNotOpenIsAWallUntilTheCallEnds` | 沒打開的門不會再出現在路線上，錯誤會說明原因 |
 | `whoWalksAroundForLongerOpensWhatAClickOpens` | 要來回走很多趟的工作裡，點一下就開的門是通路；要靠壓力板的、上面有火把的，和之前沒打開的都不是 |
 | `withoutAWayTheNextStepIsToMakeOne` | 沒有路時，提示是用同一個目標呼叫 make_path；沒填高度時，會請 AI 補上 |
+| `theNearestPlaceThatFitsIsFoundThroughADoorAndOverNoWall` | 去最近的合適位置時會穿過關著的門，但不翻牆，就算帶著可以墊的方塊也一樣。門打不開，或玩家沒有站在地上時，會有原因 |
 | `aDoorThatStaysClosedIsOpenedBeforeAWayIsMade` | 有門打不開時，提示先說 switch_block，再說 make_path |
 | `anIronDoorThatStaysClosedTakesItsPlateOrALever` | 鐵門的提示是破壞門上的東西；壓力板沒把門打開時，則是用控制桿。如果還有一扇能用手開的門，提示就是開那一扇 |
 | `anIronDoorIsAWallThatNobodyNames` | 沒有壓力板的鐵門會擋路，錯誤維持原樣 |
@@ -107,3 +108,23 @@
 | `looksForAnotherWayWhenThePlayerDoesNotGetUp` | 沒爬上去時，從玩家的位置改走別的路 |
 | `tellsOfTheBlocksThatAreStillThere` | 拆不掉的方塊會寫在回傳內容和錯誤裡 |
 | `closesADoorBeforeItClimbs` | 牆前面有門時，先把門關上再爬 |
+
+## ApproachTest
+
+一次呼叫怎麼把玩家帶到搆得到的地方，以及回傳怎麼說明。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `allWalksOfACallTogetherHaveOneLimit` | 下一次還能走幾格，數字大到極限時也算得對 |
+| `aCallSetsOutThreeTimes` | 走過三次就不再出發 |
+| `theReplyOfWhoDidNotWalkStaysAsItIs` | 沒有走路時，回傳什麼都不加 |
+| `theReplySaysWhereThePlayerHasWalkedTo` | 走過以後，第一行有 `you`；出錯時寫在原因裡 |
+| `whoHasOnlyComeDownToTheGroundIsSomewhereElseToo` | 原本在空中、只是降落的玩家也會寫出來，而且還能走的格數沒有減少 |
+| `whatSaysSoAlreadyDoesNotSayItTwice` | 本來就有 `you` 的回傳不會再加一次；引號裡的文字有同樣的字不算 |
+| `whereTheDeadAreIsOfNoUse` | 玩家死亡時什麼都不加 |
+| `theDoorsThatStayOpenAreTold` | 路上沒關的門，以及從後面打不開的門，會寫在回傳和錯誤裡 |
+| `saysHowFarItIsWhenThatIsTooMuch` | 路太長時的原因，寫出多長和上限 |
+| `withoutAWayTheNextStepIsGotoAndThenMakePath` | 沒有路時的原因，提示先寫 `goto` |
+| `saysWhatElseIsInTheWayThere` | 在附近任何位置都被東西擋住時的原因和提示 |
+| `saysWhyThePlayerCannotWalk` | 玩家騎著東西時的原因 |
+| `whatEndsTheWalkSaysThatNothingIsDone` | 走到一半被打斷時，代碼和提示不變，並說明其他什麼都還沒做 |

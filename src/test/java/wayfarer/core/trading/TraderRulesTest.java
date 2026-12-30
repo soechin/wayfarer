@@ -31,6 +31,15 @@ class TraderRulesTest {
 	}
 
 	@Test
+	void allThatAreOnlyTooFarAwayAreWorthTheWay() {
+		assertEquals(List.of(2, 0), tooFar(far(9), unfit(5, Unfit.ASLEEP), far(7)));
+		assertEquals(List.of(), tooFar(new Candidate("farmer", new SeenMob("1,2,3", 2, false, "oak_fence at 4,5,6"), null), far(9)), "with something in front of the next one");
+		assertEquals(List.of(), tooFar(far(9), seen(2)), "with one in reach");
+		assertEquals(List.of(), tooFar(unfit(5, Unfit.ASLEEP)));
+		assertEquals(List.of(), tooFar());
+	}
+
+	@Test
 	void saysWhatIsInFrontOfIt() {
 		assertEquals("ERR CANNOT_REACH | oak_fence at 4,5,6 is in front of the wandering_trader at 1,2,3"
 				+ " | hint=go with goto to where nothing is between you and it, then call it again",
@@ -56,6 +65,14 @@ class TraderRulesTest {
 		assertEquals(answer.formatted("nitwit", "go on with goto, and call get_surroundings to look for others; a nitwit never trades"), refused(unfit(1, Unfit.NITWIT)));
 		assertEquals(answer.formatted("without a profession", "to give one a profession, place a block for it near them that nobody uses, such as a composter or a lectern"
 			+ "; when that fails too, go on with goto, and call get_surroundings to look for others"), refused(unfit(1, Unfit.JOBLESS)));
+	}
+
+	private static Candidate far(double distance) {
+		return new Candidate("villager", new SeenMob("1,2,3", distance, false, null), null);
+	}
+
+	private static List<Integer> tooFar(Candidate... traders) {
+		return TraderRules.choose(List.of(traders), REACH).tooFar();
 	}
 
 	private static Candidate seen(double distance) {

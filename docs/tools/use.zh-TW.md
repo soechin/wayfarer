@@ -1,6 +1,6 @@
 # use
 
-把玩家帶著的物品用在看得到、搆得到的位置或動物上，或丟出終界之眼，伺服器確認後才回傳結果。
+把玩家帶著的物品用在看得到、搆得到的位置或動物上，或丟出終界之眼，伺服器確認後才回傳結果。位置或動物太遠時會先[走近](README.zh-TW.md#走到搆得到的地方)。
 
 ## 參數
 
@@ -215,14 +215,14 @@ OK used=ender_eye pos=1023,30,-514 now=end_portal_frame[eye=true,facing=south] o
 
 附近有好幾隻同種動物時，挑最近的一隻，而且要符合：
 
-- 玩家看得到、搆得到，也就是離眼睛 3 格以內。
+- 玩家看得到、搆得到，也就是離眼睛 3 格以內。沒有這樣的時，會[走近](README.zh-TW.md#走到搆得到的地方)只是太遠的那一隻。
 - 物品對牠有用。剪過毛的羊和縮成球的犰狳會跳過；剪毛和擠奶時，幼年的也會跳過。
 - 餵食時先挑成年的，沒有成年的要吃，才餵幼年的。
 
 一隻都不行時，錯誤會說下一隻在哪裡、有多遠，或為什麼對牠們沒有用：
 
 ```
-ERR CANNOT_REACH | the next cow to use wheat on is at 14,64,9, 7.3 blocks away; you reach 3.0 blocks from your eyes | hint=go closer with goto, then call it again
+ERR CANNOT_REACH | the next cow to use wheat on is at 14,64,9, 7.3 blocks away; you reach 3.0 blocks from your eyes; no way was found to a safe place from which you reach it | hint=call goto to a place beside it, then call it again; when goto finds no way, call make_path to that place, which digs and places blocks
 ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, sheared already: 2); the nearest is at 12,64,8 | hint=go on with goto, and call get_surroundings to look for others; the wool comes back when a sheep eats grass
 ```
 
@@ -340,7 +340,6 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 
 ### 動物
 
-- 不會自己走到動物旁邊。
 - **要先馴服的**不餵：狼、貓、馬，以及其他要先馴服或取得信任的動物。
 - **豬布獸**不餵，因為牠會攻擊玩家。
 - **貓熊**不餵，因為牠沒有要生小孩時也會把竹子吃掉。**快樂幽靈**也不餵，因為只有幼年的會吃。
@@ -365,7 +364,7 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 - `NOT_IN_WORLD`：不在世界裡，或途中離開世界。
 - `NO_ITEM`：玩家沒有帶著它，或途中沒有了；原因會列出帶著哪些能用的。
 - `CANNOT_REACH`
-  - 位置或下一隻動物太遠，或附近沒有這種動物。
+  - 玩家[走不到搆得到那個位置或下一隻動物的地方](README.zh-TW.md#走到搆得到的地方)，或附近沒有這種動物。
   - 前面有方塊、生物或別的源頭，原因會寫出是什麼。只有 `break_block` 不會拒絕時，提示才會說先破壞它；旁邊有水或熔岩的方塊就不會這樣說。
   - 要倒水、倒熔岩或點火時，看不到旁邊任何方塊的側面；或要倒的位置被東西遮住。
   - 要用鋤頭或鏟子時，除了底面，幾乎看不到那個方塊。
@@ -502,7 +501,7 @@ ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, s
 - `NOT_USED`：物品欄全滿，要用兩個桶子中的一個；以及五隻剛生過小孩的雞，第六隻在比較遠的地方。
 - `PAUSED`：剛點了一隻剛生過小孩的牛就暫停。錯誤會說這一次使用還沒確認。
 - 伺服器不允許時：剪刀是 `NOT_ALLOWED`；唯一的桶子是 `NOT_USED`，這時客戶端會顯示桶子是滿的。
-- `CANNOT_REACH`：沒有牛、牛太遠、牛在村民後面，以及牛在牆後面。
+- `CANNOT_REACH`：沒有牛、牛在村民後面，以及牛在牆後面。牛太遠時，玩家會走近再餵。
 - `INVALID_ARGUMENT`：沒有目標、兩種目標都給、位置只給一部分，以及物品用在不對的東西上。提示會列出各要給什麼。
 - `INVALID_ARGUMENT`：用凋零玫瑰和張開的擬目花餵蜜蜂。
 - `NOT_ALLOWED`：在旁觀者模式。

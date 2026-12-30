@@ -31,7 +31,7 @@ public final class EnchantTool {
 			"Enchants an item at an enchanting_table, for levels of your experience and lapis_lazuli. It takes tools, weapons, armor and books, for "
 				+ "example iron_pickaxe, bow or diamond_chestplate; a book becomes an enchanted_book. It takes only items that have no enchantment "
 				+ "yet. To add an enchantment to an item that has one, or to one that the table refuses, for example shears, flint_and_steel, a "
-				+ "shield or an elytra, call anvil and give with=enchanted_book. " + BenchText.reach("enchanting_table") + BenchText.INVENTORY
+				+ "shield or an elytra, call anvil and give with=enchanted_book. " + ReachText.of("enchanting_table") + BenchText.INVENTORY
 				+ "Call it without option first: it lists what the table offers for the item, and nothing is spent. When you want one of the offers, "
 				+ "call it with the same arguments and the option= of that offer. Each offer has needs_level= the level that you need, costs_levels= "
 				+ "and costs_lapis= what it takes from you, and shows= one enchantment that the item gets; it can get more. The reply also has level= "
@@ -45,7 +45,7 @@ public final class EnchantTool {
 				Integer option = Args.optionalInteger(args, "option");
 				ToolResult refused = Count.refusal("option", option, Enchanting.OPTIONS);
 				if (refused != null) return refused;
-				return ActionCall.run("using an enchanting table", cancelled, stop -> enchanting.start(pos, item, option, stop));
+				return ActionCall.runInReach(control, "using an enchanting table", cancelled, stop -> enchanting.start(pos, item, option, stop));
 			});
 	}
 }

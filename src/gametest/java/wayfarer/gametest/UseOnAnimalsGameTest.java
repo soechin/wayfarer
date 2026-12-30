@@ -28,6 +28,7 @@ import static wayfarer.gametest.BlockScene.build;
 import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.clear;
 import static wayfarer.gametest.BlockScene.expectCarried;
+import static wayfarer.gametest.BlockScene.expectWalked;
 import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.player;
@@ -268,8 +269,8 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 				+ " | hint=call find_mobs with cow to look for one farther away, then go beside it with goto; when it finds none, go somewhere else and call it again", use(ctx, mcp, "wheat", "cow"),
 			"without a cow");
 		summon(ctx, server, "cow", FAR, "Age:0");
-		check("ERR CANNOT_REACH | the next cow to use wheat on is at " + text(FAR) + ", 4.7 blocks away; you reach 3.0 blocks from your eyes"
-			+ " | hint=go closer with goto, then call it again", use(ctx, mcp, "wheat", "cow"), "out of reach");
+		expectWalked(ctx, server, "OK used=wheat on=cow pos=" + text(FAR) + " left=0 ", use(ctx, mcp, "wheat", "cow"), "use on a cow out of reach");
+		carry(ctx, server, 0, List.of("stick", "wheat"));
 		removeAnimals(ctx, server);
 
 		summon(ctx, server, "cow", NEAR, "Age:0");

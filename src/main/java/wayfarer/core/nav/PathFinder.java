@@ -218,6 +218,11 @@ public final class PathFinder {
 		return grid.standable(start) ? from(grid, start, goal, most) : Result.of(Failure.START_NOT_STANDABLE, null);
 	}
 
+	/** The same for one who stands or swims. */
+	public static Result searchAfloat(Grid grid, Pos start, Target goal, int most) {
+		return grid.swims(start) ? from(grid, start, goal, most) : search(grid, start, goal, most);
+	}
+
 	private static Result from(Grid grid, Pos start, Target goal, int most) {
 		return new Search(grid, start, goal, most).goOn(() -> true);
 	}

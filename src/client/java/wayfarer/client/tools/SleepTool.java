@@ -19,17 +19,16 @@ public final class SleepTool {
 		props.add("x", Args.integerSchema("block x of either half of the bed; east is +x"));
 		props.add("y", Args.integerSchema("block y of the bed"));
 		props.add("z", Args.integerSchema("block z of either half of the bed; south is +z, north is -z"));
-		// Vanilla: 3 blocks to each side of either half, and 2 up or down (ServerPlayer.isReachableBedBlock).
 		registry.register("sleep",
 			"Sleeps in a bed until the morning and makes the bed your spawn, where you come back to life after you died. When time in "
 				+ "get_surroundings is dusk, night or dawn, this skips the night. In a thunderstorm it works by day too, and ends the storm. When "
-				+ "time is day, it sets only the spawn (slept=false). Stand at most 3 blocks away from the bed and in sight of it. It works only in "
+				+ "time is day, it sets only the spawn (slept=false). " + ReachText.of("bed", SleepRules.LIES_DOWN_ASIDE) + "It works only in "
 				+ "the overworld, because a bed explodes in the nether and the end. When monsters are too near, within " + SleepRules.MONSTERS_ASIDE
 				+ " blocks to a side and " + SleepRules.MONSTERS_ABOVE + " up or down, the error names them. A straw_bed is only for one night: your "
 				+ "spawn stays where it was (spawn=unchanged), and the bed is gone afterwards (bed=gone).",
 			ToolRegistry.Hints.USE, Args.schema(props), (args, cancelled) -> {
 				BlockPos pos = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));
-				return ActionCall.run("sleeping", cancelled, stop -> sleeping.start(pos, stop));
+				return ActionCall.runInReach(control, "sleeping", cancelled, stop -> sleeping.start(pos, stop));
 			});
 	}
 }

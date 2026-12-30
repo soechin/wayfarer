@@ -38,6 +38,7 @@ import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.clear;
 import static wayfarer.gametest.BlockScene.expectOnServer;
 import static wayfarer.gametest.BlockScene.expectSwapped;
+import static wayfarer.gametest.BlockScene.expectWalked;
 import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.id;
 import static wayfarer.gametest.BlockScene.place;
@@ -117,18 +118,17 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		check("ERR CANNOT_REACH | there is no block at " + FRONT_TEXT + LOOK, breakBlock(ctx, mcp, FRONT), "in the air");
 		BlockPos far = FRONT.south(4);
 		place(ctx, server, far, "oak_log");
-		check("ERR CANNOT_REACH | " + text(far) + " is too far away; you reach 4.5 blocks from your eyes | hint=go closer with goto, then call it again",
-			breakBlock(ctx, mcp, far), "out of reach");
-		// A look that goes there block by block would take minutes, and the reply would be TIMEOUT.
+		expectWalked(ctx, server, "OK broke=oak_log ", breakBlock(ctx, mcp, far), "break_block out of reach");
+		// A look or a way that goes there block by block would take minutes, and the reply would be TIMEOUT.
 		BlockPos farthest = new BlockPos(Integer.MAX_VALUE, FEET + 1, 0);
-		check("ERR CANNOT_REACH | " + text(farthest) + " is too far away; you reach 4.5 blocks from your eyes | hint=go closer with goto, then call it again",
+		check("ERR CANNOT_REACH | " + text(farthest) + " is too far away; you reach 4.5 blocks from your eyes; the way there is at least 2147483642 blocks long, and one"
+				+ " call walks at most 32 to get closer | hint=go closer with goto, then call it again",
 			breakBlock(ctx, mcp, farthest), "as far away as a number can say");
 		// The near side of this place is in reach, but not the ladder on its far side.
 		BlockPos aside = new BlockPos(2, FEET + 1, 4);
 		place(ctx, server, aside.south(), "stone");
 		place(ctx, server, aside, "ladder[facing=north]");
-		check("ERR CANNOT_REACH | " + text(aside) + " is too far away; you reach 4.5 blocks from your eyes | hint=go closer with goto, then call it again",
-			breakBlock(ctx, mcp, aside), "a ladder out of reach");
+		expectWalked(ctx, server, "OK broke=ladder ", breakBlock(ctx, mcp, aside), "break_block on a ladder out of reach");
 		BlockPos behind = FRONT.south();
 		place(ctx, server, behind, "oak_log");
 		place(ctx, server, FRONT, "oak_leaves[persistent=true]");

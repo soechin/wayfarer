@@ -33,6 +33,7 @@ import static wayfarer.gametest.BlockScene.build;
 import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.clear;
 import static wayfarer.gametest.BlockScene.expectCarried;
+import static wayfarer.gametest.BlockScene.expectWalked;
 import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.player;
@@ -87,6 +88,7 @@ public class BarterGameTest implements FabricClientGameTest {
 			saysWhatIsMissing(ctx, server, mcp);
 			needsGoldArmor(ctx, server, mcp);
 			saysWhyAPiglinTakesNone(ctx, server, mcp);
+			walksToAPiglinFarAway(ctx, server, mcp);
 			givesAsManyAsAskedFor(ctx, server, mcp);
 			givesAllThatThereAre(ctx, server, mcp);
 			tellsWhereItLies(ctx, server, mcp);
@@ -145,10 +147,16 @@ public class BarterGameTest implements FabricClientGameTest {
 		check(unfit("attacking somebody: 1", "a piglin that a player has made angry is calm again after 30 seconds: call barter again then" + ELSE), barter(ctx, mcp, null), "with an angry one");
 		removeMobs(ctx, server);
 
-		summon(ctx, server, "piglin", FAR, STATUE);
-		String far = barter(ctx, mcp, null);
-		if (!far.startsWith("ERR CANNOT_REACH | the next piglin to use gold_ingot on is at " + text(FAR) + ", ")) throw new AssertionError("barter from afar: " + far);
 		expectCarried(ctx, server, "gold_ingot 1", "after refusing");
+	}
+
+	private static void walksToAPiglinFarAway(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("gold_ingot"));
+		wear(ctx, server, "golden_boots");
+		NextLoot.set(new ItemStack(Items.STRING, 4));
+		summon(ctx, server, "piglin", FAR, STAYS);
+		expectWalked(ctx, server, "OK given=1 left=0 ", barter(ctx, mcp, null), "barter from afar");
+		expectCarried(ctx, server, "string 4", "after bartering from afar");
 		removeMobs(ctx, server);
 	}
 

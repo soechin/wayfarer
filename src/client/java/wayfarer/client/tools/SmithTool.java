@@ -28,7 +28,7 @@ public final class SmithTool {
 			"Changes an item at a smithing_table: makes netherite out of any diamond tool, weapon or piece of armor, for example diamond_pickaxe, or "
 				+ "puts a trim on a piece of armor of any material, which changes only how it looks. Each takes one smithing template and one "
 				+ "material, which are used up, and costs no levels. The item keeps its enchantments, its name and its wear, and a new trim takes the "
-				+ "place of the old one. " + BenchText.reach("smithing_table") + BenchText.INVENTORY + BenchText.PREVIEW + "The reply has item=, "
+				+ "place of the old one. " + ReachText.of("smithing_table") + BenchText.INVENTORY + BenchText.PREVIEW + "The reply has item=, "
 				+ "uses= how often it can still be used, enchantments= and trim= of what comes out, uses_now= and trim_now= what the item has now, "
 				+ "takes= what is used up, and templates= how many of these templates you carry. With apply=true it has done=true, and took= what was "
 				+ "used up. Of several of the kind it changes one that does not have this trim first, then the one with the most enchantments, then "
@@ -37,7 +37,7 @@ public final class SmithTool {
 				BlockPos pos = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));
 				SmithingTable.Wish wish = new SmithingTable.Wish(Args.text(args, "item"), Args.text(args, "template"), Args.text(args, "material"),
 					Args.flag(args, "apply"));
-				return ActionCall.run("using a smithing table", cancelled, stop -> table.start(pos, wish, stop));
+				return ActionCall.runInReach(control, "using a smithing table", cancelled, stop -> table.start(pos, wish, stop));
 			});
 	}
 }

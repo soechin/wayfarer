@@ -42,7 +42,8 @@ public final class Going {
 				() -> WayAhead.find(player, goal, search)), cancelled);
 	}
 
-	private static Landing landing(LocalPlayer player, Goal goal) {
+	/** Brings the player down before they walk there. */
+	static Landing landing(LocalPlayer player, Goal goal) {
 		return new Landing(player, goal, "walking to " + Walking.text(goal), HudText.WALKING.of(Walking.text(goal)));
 	}
 }

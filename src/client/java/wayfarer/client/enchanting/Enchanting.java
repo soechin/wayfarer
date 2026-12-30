@@ -51,8 +51,8 @@ public final class Enchanting {
 		LocalPlayer player = Minecraft.getInstance().player;
 		Item item = Carried.item(name);
 		if (item == null) return Started.answered(Carried.noItem(name));
-		ToolResult impossible = BlockClick.impossible(player, pos, TABLE, player.level().getBlockState(pos).is(Blocks.ENCHANTING_TABLE));
-		if (impossible != null) return Started.answered(impossible);
+		Started outOfReach = BlockClick.refused(player, pos, TABLE, player.level().getBlockState(pos).is(Blocks.ENCHANTING_TABLE));
+		if (outOfReach != null) return outOfReach;
 		Visit visit = new Visit(player, pos, Carried.id(item), option);
 		ToolResult refused = visit.refusal();
 		return refused != null ? Started.answered(refused) : control.start(player, visit, cancelled);

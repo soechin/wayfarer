@@ -48,7 +48,7 @@ OK got=bread n=30 carry=33 paid=emerald:5 left=7 trader=farmer level=2 pos=12,64
 
 ### With whom
 
-- With the nearest that trades now and that the player sees and reaches from where they stand, 3 blocks from the eyes in survival mode. It does not walk there; [goto](goto.md) does. [get_surroundings](get_surroundings.md#mobs) tells where the villagers are and which professions they have.
+- With the nearest that trades now and that the player sees and reaches from where they stand, 3 blocks from the eyes in survival mode. When all are too far away, the player [walks closer](README.md#getting-within-reach) to the nearest. [get_surroundings](get_surroundings.md#mobs) tells where the villagers are and which professions they have.
 - Another one can be the nearest at the next call, so the reply always names the trader and where they stand. For the same reason an offer is named by what it gives, and not by a number.
 - Babies, nitwits, villagers without a profession and those asleep are passed over. When there is nobody else, the reason counts them. For one without a profession or asleep, the hint says first what helps, and then to look for others.
 - The player looks at the trader and clicks on them. A name tag or spawn egg in hand would be used on them instead, and shears would cut the leads of a wandering trader's llamas, so the player takes something else in hand first.
@@ -114,7 +114,7 @@ When it ends for any reason:
   - `count` is not from 1 to 64, or `count` or `pay` is given without `item`.
   - Several offers give the item. The reason lists them.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world while trading.
-- `CANNOT_REACH`: nobody to trade with is around, or the nearest is too far away or behind something. The reason says where they are, and what is in front.
+- `CANNOT_REACH`: nobody to trade with is around, the player does not [get within reach](README.md#getting-within-reach) of the nearest, or they are behind something. The reason says where they are, and what is in front.
 - `NO_ITEM`
   - The trader does not give the item, or not for `pay`. The reason says what they give.
   - The offer is sold out, or cannot be taken so often.
@@ -161,7 +161,7 @@ Refused, with nothing traded:
 
 - `NO_ITEM`: too little wheat with renamed wheat and wheat in the off hand, a damaged and an enchanted sword, sold out, nearly sold out, and an item or a thing to pay that is not in the offers.
 - `NOT_ALLOWED`: room for one of two trades, a baby, a nitwit, one without a profession, one asleep, and spectator mode.
-- `CANNOT_REACH`: nobody there, one too far away, one behind glass, and one behind a mob.
+- `CANNOT_REACH`: nobody there, one behind glass, and one behind a mob. To one too far away the player walks.
 - `INVALID_ARGUMENT`: several offers, items that do not exist, `count` and `pay` alone, 0 and 65.
 
 Stopped:

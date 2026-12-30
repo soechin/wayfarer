@@ -79,8 +79,8 @@ smelt_stopped pos=1,64,-3 smelting=raw_iron made=4 left=9 reason=went_out
 ERR NO_RECIPE | a blast_furnace does not smelt beef, but a furnace or a smoker does | hint=name the position of one that does, or place one with place_block
 ```
 
-- 用指定座標的那一座，玩家要從所在位置看得到也搆得到；生存模式是離眼睛 4.5 格。
-- 不會走過去，也不會自己放一座。
+- 用指定座標的那一座。生存模式搆得到離眼睛 4.5 格以內的；站的位置搆不到時，會先[走近](README.zh-TW.md#走到搆得到的地方)。
+- 不會自己放一座。
 - 一座熔爐一次只燒一個。東西很多時，分給好幾座熔爐會比較快燒完，每座各呼叫一次。一個煤炭夠燒 8 個，而每座熔爐都要有自己的燃料。要不要分由 AI 決定，工具不會自己分。
 - 玩家會看著熔爐點下去。這段時間不會潛行，因為潛行時會變成放下手上的方塊。
 - 熔爐的畫面會開著，等到伺服器有時間反對之後才關掉。剛好在點燃時會晚一個 tick 關，因為伺服器先說燃料沒了，再說火點著了。
@@ -152,7 +152,7 @@ ERR NO_ITEM | 9 raw_iron take 2 coal more, and you carry 1; you carry the fuels 
   - 沒有這種物品。
   - `fuel` 不能燒。
 - `NOT_IN_WORLD`：不在世界裡，或使用到一半離開世界。
-- `CANNOT_REACH`：位置太遠、前面有東西擋住，或那裡沒有熔爐。
+- `CANNOT_REACH`：[走不到搆得到的地方](README.zh-TW.md#走到搆得到的地方)、前面有東西擋住，或那裡沒有熔爐。
 - `NO_RECIPE`：這種熔爐不能燒這種物品。別種能燒時，原因會寫出是哪幾種。
 - `NO_ITEM`：要燒的物品或燃料帶得不夠，或熔爐需要燃料卻沒有寫 `fuel`。
 - `NOT_ALLOWED`
@@ -209,7 +209,7 @@ ERR NO_ITEM | 9 raw_iron take 2 coal more, and you carry 1; you carry the fuels 
 - `NO_ITEM`：燃料不夠。
 - `NOT_ALLOWED`：熔爐裡有別的東西，以及旁觀者模式。
 - `NOT_SMELTED`：物品欄滿了。
-- `CANNOT_REACH`：沒有熔爐、那裡是營火、熔爐搆不到，以及熔爐在玻璃後面。
+- `CANNOT_REACH`：沒有熔爐、那裡是營火，以及熔爐在玻璃後面。熔爐搆不到時，玩家會走近。
 - `NO_RECIPE`：泥土、在高爐裡燒生牛肉和原木，以及在煙燻爐裡燒鐵原礦。
 - `INVALID_ARGUMENT`：用泥土當燃料、不存在的物品和燃料、有 `count` 卻沒有 `item`，以及 `count` 是 0 和 65。
 

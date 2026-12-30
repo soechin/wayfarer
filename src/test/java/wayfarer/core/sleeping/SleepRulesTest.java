@@ -7,6 +7,8 @@ import wayfarer.core.sleeping.SleepRules.Refusal;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SleepRulesTest {
 	private static final Bed BED = bed(null, List.of());
@@ -98,6 +100,14 @@ class SleepRulesTest {
 	@Test
 	void aBedTooFarAwayIsRefused() {
 		checkRefused("CANNOT_REACH | you are too far away to lie down in red_bed at 1,2,3 | hint=go beside the bed with goto", Refusal.TOO_FAR, BED);
+	}
+
+	@Test
+	void thePlayerLiesDownWithinThreeBlocksToASideAndTwoUpOrDown() {
+		assertTrue(SleepRules.isBeside(3, -2, -3));
+		assertFalse(SleepRules.isBeside(-3.1, 0, 0));
+		assertFalse(SleepRules.isBeside(0, 2.1, 0));
+		assertFalse(SleepRules.isBeside(0, 0, 3.1));
 	}
 
 	@Test

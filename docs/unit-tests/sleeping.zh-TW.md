@@ -19,6 +19,7 @@
 | `namesWhatIsAboveTheBed` | 擋住床上方的方塊還在時，會寫出是哪一個 |
 | `aBedForSomebodyElseIsRefused` | 有人在睡的床會拒絕 |
 | `aBedTooFarAwayIsRefused` | 太遠而不能躺下的床會拒絕 |
+| `thePlayerLiesDownWithinThreeBlocksToASideAndTwoUpOrDown` | 每個方向離床多遠躺得下、多遠躺不下 |
 | `aBedThatExplodesIsRefused` | 床會爆炸的地方會拒絕 |
 | `aStrawBedBreaksWhereOthersExplode` | 在那裡也不能用乾草床，原因是它會壞掉 |
 | `whereNobodyKnowsWhatABedDoesItIsRefusedAsWell` | 在其他模組的維度，原因只說可能會爆炸或壞掉 |

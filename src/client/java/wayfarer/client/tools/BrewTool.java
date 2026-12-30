@@ -30,7 +30,7 @@ public final class BrewTool {
 		registry.register("brew",
 			"Brews potions in a brewing_stand. Each call takes out what is in it, puts in up to " + Stand.PLACES + " bottles of one kind and one "
 				+ "ingredient for all of them, and answers at once while it brews. When the stand has no fuel, it also puts in a blaze_powder that "
-				+ "you carry, which is enough for " + Stand.USES + " brews. Stand at most 4 blocks away from the brewing_stand and in sight of it. "
+				+ "you carry, which is enough for " + Stand.USES + " brews. " + ReachText.of("brewing_stand")
 				+ "Most ingredients make their potion only out of potion[awkward], which is potion[water] brewed with nether_wart. Out of "
 				+ "potion[water] they make potion[mundane], which has no effect. get_status tells with kind= which potions you carry. Brewing takes "
 				+ BrewingStandBlockEntity.BREWING_TIME_SECONDS + " seconds. When it is done, the next successful reply of any tool ends with the line "
@@ -50,7 +50,7 @@ public final class BrewTool {
 				if ((ingredient == null) != (bottles == null)) {
 					return ToolResult.error(ErrorCode.INVALID_ARGUMENT, "ingredient and bottles need each other", "give both, or leave out both to take out what is done");
 				}
-				return ActionCall.run("using a brewing stand", cancelled, stop -> brewing.start(pos, ingredient, bottles, stop));
+				return ActionCall.runInReach(control, "using a brewing stand", cancelled, stop -> brewing.start(pos, ingredient, bottles, stop));
 			});
 	}
 }

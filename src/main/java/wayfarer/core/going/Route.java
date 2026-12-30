@@ -74,8 +74,8 @@ public record Route(List<Pos> places, List<Passage> doors, Set<Integer> doorways
 		return climbs.stream().filter(climb -> climb.foot() >= at).findFirst().orElse(null);
 	}
 
-	/** The index of the end. */
-	int last() {
+	/** The index of the end, which is also how many blocks long the way is. */
+	public int last() {
 		return places.size() - 1;
 	}
 

@@ -41,7 +41,7 @@ public final class Danger {
 	}
 
 	/** Whether there is something beside a player with the feet in {@code pos} that hurts whoever slips into it. */
-	static boolean isBesideHarm(Grid grid, Pos pos) {
+	public static boolean isBesideHarm(Grid grid, Pos pos) {
 		return factor(grid, pos) >= HURTS;
 	}
 

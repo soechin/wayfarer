@@ -42,14 +42,24 @@ public final class BlockClick implements Click {
 	}
 
 	/**
-	 * Why the player cannot click on the block there, or null. What they cannot see comes first, so that no answer tells what is hidden.
+	 * The answer to a player who cannot click on the block there from where they stand, or null when they can. What it is does not depend on where that is.
+	 *
+	 * @param kind  as for {@link #impossible}
+	 * @param there as for {@link #impossible}
+	 */
+	public static PlayerControl.Started refused(LocalPlayer player, BlockPos pos, String kind, boolean there) {
+		return PlayerControl.Started.refused(() -> Hindrance.of(player, pos, impossible(player, pos, kind, there)));
+	}
+
+	/**
+	 * Why the player cannot click on the block there, or null. What they cannot see comes first, so that no answer tells what is hidden behind other blocks.
 	 *
 	 * @param kind  the kind of block they want, such as {@code bed}
 	 * @param there whether there is one
 	 */
 	public static ToolResult impossible(LocalPlayer player, BlockPos pos, String kind, boolean there) {
 		Sight sight = Sight.of(player, pos);
-		ToolResult obstacle = sight.obstacle(player, pos);
+		ToolResult obstacle = sight.obstacle(player, pos, there);
 		if (obstacle != null) return obstacle;
 		if (!there) {
 			String one = ("aeiou".indexOf(kind.charAt(0)) >= 0 ? "an " : "a ") + kind;

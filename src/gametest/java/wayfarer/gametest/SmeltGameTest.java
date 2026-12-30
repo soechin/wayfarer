@@ -50,6 +50,7 @@ import static wayfarer.gametest.BlockScene.checkNoScreen;
 import static wayfarer.gametest.BlockScene.clear;
 import static wayfarer.gametest.BlockScene.count;
 import static wayfarer.gametest.BlockScene.expectCarried;
+import static wayfarer.gametest.BlockScene.expectWalked;
 import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.holdMouse;
 import static wayfarer.gametest.BlockScene.isItem;
@@ -375,8 +376,7 @@ public class SmeltGameTest implements FabricClientGameTest {
 		check("ERR CANNOT_REACH | there is no furnace at " + text(FLOOR) + ", but air" + hint, smelt(ctx, mcp, null, null, null), "without a furnace");
 		BlockPos far = FLOOR.south(3);
 		place(ctx, server, far, "furnace");
-		check("ERR CANNOT_REACH | " + text(far) + " is too far away; you reach 4.5 blocks from your eyes | hint=go closer with goto, then call it again",
-			mcp.call(ctx, "smelt", target(far)), "too far from a furnace");
+		expectWalked(ctx, server, "OK ", mcp.call(ctx, "smelt", target(far)), "too far from a furnace");
 		place(ctx, server, FLOOR, "campfire");
 		check("ERR CANNOT_REACH | there is no furnace at " + text(FLOOR) + ", but campfire" + hint, smelt(ctx, mcp, null, null, null),
 			"with a campfire");

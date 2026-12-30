@@ -31,7 +31,7 @@ public final class AnvilTool {
 		registry.register("anvil",
 			"Changes an item at an anvil, chipped_anvil or damaged_anvil, for levels of your experience: repairs it with its material; adds the "
 				+ "fitting enchantments of an enchanted_book, or those and the uses of a second one of its kind; or gives it a name. To join two worn "
-				+ "ones that have no enchantments and no name, call grindstone with join=true, which costs no levels. " + BenchText.reach("anvil")
+				+ "ones that have no enchantments and no name, call grindstone with join=true, which costs no levels. " + ReachText.of("anvil")
 				+ BenchText.INVENTORY + BenchText.PREVIEW + "The reply has item=, uses= how often it can still be used, and enchantments= of what "
 				+ "comes out, named=true with a new name, uses_now= what the item has now, costs_levels= what it costs, level= what you have, takes= "
 				+ "and n= what is used up, and carried= how many of that you carry, or for a name alone has_name= how many have it already. With "
@@ -43,7 +43,7 @@ public final class AnvilTool {
 				BlockPos pos = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));
 				Anvil.Wish wish = new Anvil.Wish(Args.text(args, "item"), Args.optionalText(args, "with"), Args.optionalInteger(args, "count"),
 					Args.optionalText(args, "enchantment"), Args.optionalText(args, "name"), Args.flag(args, "apply"));
-				return ActionCall.run("using an anvil", cancelled, stop -> anvil.start(pos, wish, stop));
+				return ActionCall.runInReach(control, "using an anvil", cancelled, stop -> anvil.start(pos, wish, stop));
 			});
 	}
 }

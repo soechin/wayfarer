@@ -78,8 +78,9 @@ public final class AnimalRules {
 	 *
 	 * @param refused the reply when it is no animal, otherwise null
 	 * @param animal  the index of the animal among the candidates; -1 when refused
+	 * @param tooFar  the indexes of those to go closer to, when that is all that keeps the player from it; otherwise empty
 	 */
-	public record Choice(ToolResult refused, int animal) {
+	public record Choice(ToolResult refused, int animal, List<Integer> tooFar) {
 	}
 
 	private AnimalRules() {
@@ -94,9 +95,15 @@ public final class AnimalRules {
 	public static Choice choose(String item, String kind, List<Candidate> animals, double reach) {
 		List<Integer> fit = IntStream.range(0, animals.size()).filter(i -> animals.get(i).unfit() == null).boxed()
 			.sorted(Comparator.comparing(animals::get, Candidate.GROWN_THEN_NEAR)).toList();
-		return fit.stream().filter(i -> animals.get(i).mob().inSight()).findFirst().map(i -> new Choice(null, i))
-			.orElseGet(() -> new Choice(fit.isEmpty() ? none(item, kind, animals)
-				: animals.get(fit.getFirst()).mob().outOfReach(kind, "to use " + item + " on", reach), -1));
+		return fit.stream().filter(i -> animals.get(i).mob().inSight()).findFirst().map(i -> new Choice(null, i, List.of()))
+			.orElseGet(() -> fit.isEmpty() ? new Choice(none(item, kind, animals), -1, List.of()) : outOfReach(item, kind, animals, fit, reach));
+	}
+
+	/** Nobody goes to a young one when there is a grown one. */
+	private static Choice outOfReach(String item, String kind, List<Candidate> animals, List<Integer> fit, double reach) {
+		Candidate next = animals.get(fit.getFirst());
+		List<Integer> tooFar = fit.stream().filter(i -> next.mob().isTooFar() && animals.get(i).young() == next.young()).toList();
+		return new Choice(next.mob().outOfReach(kind, "to use " + item + " on", reach), -1, tooFar);
 	}
 
 	/**

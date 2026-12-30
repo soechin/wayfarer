@@ -18,6 +18,11 @@ public record SeenMob(String pos, double distance, boolean inSight, String block
 			+ " to look for one farther away, then go beside it with goto; when it finds none, go somewhere else and call it again");
 	}
 
+	/** Whether it is only too far away to click on. */
+	public boolean isTooFar() {
+		return !inSight && blocker == null;
+	}
+
 	/**
 	 * What to say when the player cannot click on it from here.
 	 *

@@ -58,8 +58,8 @@ public final class SmithingTable {
 		for (String id : List.of(wish.item(), wish.template(), wish.material())) {
 			if (Carried.item(id) == null) return Started.answered(Carried.noItem(id));
 		}
-		ToolResult impossible = BlockClick.impossible(player, pos, TABLE, player.level().getBlockState(pos).is(Blocks.SMITHING_TABLE));
-		if (impossible != null) return Started.answered(impossible);
+		Started outOfReach = BlockClick.refused(player, pos, TABLE, player.level().getBlockState(pos).is(Blocks.SMITHING_TABLE));
+		if (outOfReach != null) return outOfReach;
 		Item item = Carried.item(wish.item());
 		Item template = Carried.item(wish.template());
 		Item material = Carried.item(wish.material());

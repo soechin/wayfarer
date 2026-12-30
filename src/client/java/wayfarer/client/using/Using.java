@@ -14,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 import wayfarer.client.control.Dropping;
+import wayfarer.client.control.Hindrance;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.control.Ready;
@@ -76,13 +77,13 @@ public final class Using {
 		if (target.animal() != null) {
 			EntityType<?> kind = kinds.stream().filter(one -> MobSight.id(one).equals(target.animal())).findFirst().orElseThrow();
 			UsingOnAnimal action = new UsingOnAnimal(player, kind, item, onAnimal);
-			ToolResult impossible = action.refusal();
-			return impossible != null ? Started.answered(impossible) : control.start(player, then.after(player, action), cancelled);
+			ToolResult impossible = onAnimal.refusal(player);
+			Started outOfReach = impossible != null ? Started.answered(impossible) : action.find().refusal(action::find);
+			return outOfReach != null ? outOfReach : control.start(player, then.after(player, action), cancelled);
 		}
 		Use use = use(item, player.level().getBlockState(pos));
-		ToolResult impossible = use.aim(player, pos).refused();
-		return impossible != null ? Started.answered(impossible)
-			: control.start(player, then.after(player, new UsingOnPlace(player, pos, item, use, count == null ? 1 : count)), cancelled);
+		Started outOfReach = Started.refused(() -> Hindrance.of(player, pos, use.aim(player, pos).refused()));
+		return outOfReach != null ? outOfReach : control.start(player, then.after(player, new UsingOnPlace(player, pos, item, use, count == null ? 1 : count)), cancelled);
 	}
 
 	/** Uses an item that the player carries on a place; or why that is not possible. */

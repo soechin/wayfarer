@@ -34,4 +34,12 @@ class AroundTest {
 		assertEquals(5, around.distance(new Pos(10, 4, 4)));
 		assertTrue(around.reachedAt(new Pos(0, 1, 0)));
 	}
+
+	@Test
+	void ofSeveralThingsTheNearestCounts() {
+		Around around = new Around(List.of(MIDDLE, new Pos(-10, 1, 0)), 4, _ -> true);
+		assertEquals(3 * Moves.ticks(0), around.estimate(new Pos(-3, 1, 0)));
+		assertEquals(3 * Moves.ticks(0), around.estimate(new Pos(3, 1, 0)));
+		assertEquals(7, around.distance(new Pos(-3, 1, 0)));
+	}
 }

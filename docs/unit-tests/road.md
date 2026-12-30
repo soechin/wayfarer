@@ -298,6 +298,7 @@ Looking for a place that fits, near a block.
 | `theWalkEndsAtTheFirstPlaceThatFits` | The way leads to the nearest place that fits |
 | `withoutAPlaceThatFitsTheNearestIsTold` | When none fits, the search tells the place nearest to the block |
 | `theWayThatIsLeftIsNeverTakenForLongerThanItIs` | The estimate of what is left counts only the way to where the block is in reach, and nothing when it is |
+| `ofSeveralThingsTheNearestCounts` | With several blocks to get near to, the distance and the estimate are those of the nearest |
 
 ## PickUpTest
 

@@ -298,6 +298,7 @@
 | `theWalkEndsAtTheFirstPlaceThatFits` | 路線通到最近的合適地方 |
 | `withoutAPlaceThatFitsTheNearestIsTold` | 沒有合適的地方時，會說出離方塊最近的位置 |
 | `theWayThatIsLeftIsNeverTakenForLongerThanItIs` | 估計剩下的路時，只算到搆得到方塊為止；已經搆得到就是零 |
+| `ofSeveralThingsTheNearestCounts` | 有好幾個方塊可以靠近時，距離和估計都照最近的那個算 |
 
 ## PickUpTest
 

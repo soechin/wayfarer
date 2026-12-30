@@ -63,8 +63,8 @@ public final class Anvil {
 			with != null && new ItemStack(item).isValidRepairItem(new ItemStack(with)), wish.most(), wish.enchantment(), wish.name());
 		ToolResult invalid = AnvilRules.invalid(order, wish.name() == null ? null : StringUtil.filterText(wish.name()), AnvilMenu.MAX_NAME_LENGTH);
 		if (invalid != null) return Started.answered(invalid);
-		ToolResult impossible = BlockClick.impossible(player, pos, ANVIL, isAnvil(player.level().getBlockState(pos)));
-		if (impossible != null) return Started.answered(impossible);
+		Started outOfReach = BlockClick.refused(player, pos, ANVIL, isAnvil(player.level().getBlockState(pos)));
+		if (outOfReach != null) return outOfReach;
 		Visit visit = new Visit(player, pos, order, wish.apply());
 		ToolResult refused = visit.refusal();
 		return refused != null ? Started.answered(refused) : control.start(player, visit, cancelled);

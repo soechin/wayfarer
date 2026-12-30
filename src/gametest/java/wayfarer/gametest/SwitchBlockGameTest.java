@@ -37,6 +37,7 @@ import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.clear;
 import static wayfarer.gametest.BlockScene.expectCarried;
 import static wayfarer.gametest.BlockScene.expectOnServer;
+import static wayfarer.gametest.BlockScene.expectWalked;
 import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.placeDoor;
@@ -261,8 +262,7 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 		clear(ctx, server);
 		BlockPos far = FLOOR.south(4);
 		place(ctx, server, far, "lever[face=floor]");
-		check("ERR CANNOT_REACH | " + text(far) + " is too far away; you reach 4.5 blocks from your eyes | hint=go closer with goto, then call it again", call(ctx, mcp, far, null),
-			"far away");
+		expectWalked(ctx, server, "OK block=lever pos=" + text(far) + " state=on ", call(ctx, mcp, far, null), "switch_block far away");
 		clear(ctx, server);
 	}
 

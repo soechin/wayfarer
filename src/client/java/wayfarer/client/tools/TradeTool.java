@@ -3,6 +3,7 @@ package wayfarer.client.tools;
 import com.google.gson.JsonObject;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.trading.Trading;
+import wayfarer.core.observe.NearbyList;
 import wayfarer.core.result.Count;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
@@ -24,8 +25,8 @@ public final class TradeTool {
 		props.add("pay", Args.textSchema("one of the things that you give for it, such as wheat; give it when several offers give the same item"));
 		props.add("count", Args.integerSchema("how often to take the offer, 1 to " + MAX_COUNT + "; 1 when left out"));
 		registry.register("trade",
-			"Buys from and sells to a villager with a profession or a wandering_trader. It trades with the nearest one within reach: stand at most 3 "
-				+ "blocks away from the trader and in sight of it, and when several are that near, closest to the one that you want. get_surroundings "
+			"Buys from and sells to a villager with a profession or a wandering_trader. It trades with the nearest one, at most "
+				+ NearbyList.RADIUS + " blocks away. " + ReachText.of("trader", ReachText.TO_MOBS) + "To trade with one of several, go closest to that one first. get_surroundings "
 				+ "lists the villagers with their professions and positions. Without item it lists the offers, and nothing is traded: what you get "
 				+ "and n= how many of it at once, price= what one trade costs now, left= how often the offer can still be taken, and can_pay= how "
 				+ "often you can pay for it with what you carry. Call it that way first. With item it takes the offer that gives this item, count "
@@ -44,7 +45,7 @@ public final class TradeTool {
 				}
 				ToolResult refused = Count.refusal("count", count, MAX_COUNT);
 				if (refused != null) return refused;
-				return ActionCall.run("trading", cancelled, stop -> trading.start(item, pay, count == null ? 1 : count, stop));
+				return ActionCall.runInReach(control, "trading", cancelled, stop -> trading.start(item, pay, count == null ? 1 : count, stop));
 			});
 	}
 }

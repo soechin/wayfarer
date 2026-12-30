@@ -62,8 +62,8 @@ public final class Smelting {
 		if (input != null && item == null) return Started.answered(Carried.noItem(input));
 		if (burn != null && fuel == null) return Started.answered(Carried.noItem(burn));
 		FurnaceKind kind = FurnaceKind.of(BlockSurroundings.id(player.level().getBlockState(pos)));
-		ToolResult outOfReach = BlockClick.impossible(player, pos, "furnace", kind != null);
-		if (outOfReach != null) return Started.answered(outOfReach);
+		Started outOfReach = BlockClick.refused(player, pos, "furnace", kind != null);
+		if (outOfReach != null) return outOfReach;
 		ToolResult refused = item == null ? null : kind.refusal(Carried.id(item), takes(player, item));
 		if (refused != null) return Started.answered(refused);
 		ToolResult impossible = order(player, kind, item, count, fuel).impossible(kind);

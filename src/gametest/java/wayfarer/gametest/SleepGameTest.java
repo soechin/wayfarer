@@ -24,6 +24,7 @@ import static wayfarer.gametest.BlockScene.build;
 import static wayfarer.gametest.BlockScene.checkNoScreen;
 import static wayfarer.gametest.BlockScene.clear;
 import static wayfarer.gametest.BlockScene.expectOnServer;
+import static wayfarer.gametest.BlockScene.expectWalked;
 import static wayfarer.gametest.BlockScene.holdMouse;
 import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.placeAsGenerated;
@@ -113,8 +114,8 @@ public class SleepGameTest implements FabricClientGameTest {
 		place(ctx, server, cover, "air");
 		// Near enough to click on the bed, but not to lie down in it.
 		standAt(ctx, server, 0.5, FEET, -1);
-		check("ERR CANNOT_REACH | you are too far away to lie down in " + BED + " | hint=go beside the bed with goto", sleep(ctx, mcp, FOOT),
-			"from too far away");
+		expectWalked(ctx, server, "OK slept=true ", sleep(ctx, mcp, FOOT), "sleep from too far away");
+		night(ctx, server);
 		bed(ctx, server, "red_bed", ",occupied=true");
 		check("ERR NOT_ALLOWED | somebody sleeps in " + BED + " | hint=use another bed", sleep(ctx, mcp, FOOT), "in a bed of somebody else");
 		expectUp(ctx, server, "when the player cannot sleep");

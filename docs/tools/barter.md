@@ -46,7 +46,7 @@ Values of `stopped`. None of them is an error:
 
 ## Which piglin
 
-- It has to be grown and within reach, 3 blocks from the eyes in survival mode, with nothing in between. The nearest one is taken, and every ingot can go to another one.
+- It has to be grown and within reach, 3 blocks from the eyes in survival mode, with nothing in between. The nearest one is taken, and every ingot can go to another one. When all are too far away, the player [walks closer](README.md#getting-within-reach) before the first ingot.
 - Passed over are young ones, brutes, those that are after somebody, and those that hold gold already. When no other is left, the error counts them by why. For one that is after somebody or holds gold, the hint says first when to call `barter` again, and then to look for others.
 - The player has to wear a piece of gold armor, because piglins attack everybody else. In creative mode and on peaceful difficulty they attack nobody, so it is not needed there.
 
@@ -68,7 +68,7 @@ ERR PAUSED | the user paused you while bartering with a piglin; given so far: 2 
 
 ## Limits
 
-- **It does not walk**, neither to a piglin nor to something that has `pos`.
+- **It does not walk** any more once it has given the first ingot, neither to another piglin nor to something that has `pos`.
 - **Why a piglin takes nothing** is not told to the client. In vanilla it takes none for 20 seconds after a player has hit it, nor while it goes for gold that lies on the ground. The hint says so.
 - **Piglins attack anyway** when the player opens a chest or breaks gold near them, whatever they wear. The player then [fights back](README.md#fighting-back), and the call ends.
 - **A loaded crossbow** in the hand of a piglin that is near counts as an attack, also when it is calm. The player fights it instead of bartering.
@@ -80,7 +80,7 @@ ERR PAUSED | the user paused you while bartering with a piglin; given so far: 2 
 - `INVALID_ARGUMENT`: `count` is not a whole number from 1 to 64.
 - `NOT_IN_WORLD`: no world is open, or the player left it meanwhile.
 - `NO_ITEM`: the player carries no `gold_ingot`.
-- `CANNOT_REACH`: there is no piglin near, the next one is too far away, or something is in front of it. The error says where it is.
+- `CANNOT_REACH`: there is no piglin near, the player does not [get within reach](README.md#getting-within-reach) of the next one, or something is in front of it. The error says where it is.
 - `NOT_ALLOWED`
   - The player wears no gold armor. The hint names a piece that they carry, if there is one.
   - No piglin that is near takes gold now. The error says why.
@@ -120,7 +120,7 @@ Refused:
 
 - `NO_ITEM`: only nuggets.
 - `INVALID_ARGUMENT`: 65 ingots.
-- `CANNOT_REACH`: no piglin, and one that is five blocks away.
+- `CANNOT_REACH`: no piglin. To one that is five blocks away the player walks, and barters with it.
 - `NOT_ALLOWED`: without gold armor, with a golden helmet that is carried but not worn, with a young one, a brute, one that holds gold, one that is after somebody, and in spectator mode.
 - With a gold ingot, the error of [use](use.md) says to call `barter`.
 

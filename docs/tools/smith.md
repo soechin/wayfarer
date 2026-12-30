@@ -47,8 +47,8 @@ OK done=true item=iron_chestplate uses=220 trim=coast:redstone took=coast_armor_
 
 ### Which smithing table
 
-- The one at the position, when the player sees and reaches it from where they stand, 4.5 blocks from the eyes in survival mode.
-- It does not walk there and does not place one.
+- The one at the position. When the player does not reach it from where they stand, which they do up to 4.5 blocks from the eyes in survival mode, they [walk closer](README.md#getting-within-reach) first.
+- It does not place one.
 - The player looks at it and clicks on it. They do not sneak meanwhile, because then they would place what is in their hand.
 - Its screen is usually open for less than a second, and closes then.
 
@@ -113,7 +113,7 @@ When it ends for any reason:
 
 - `INVALID_ARGUMENT`: `x`, `y` or `z` is missing or not a whole number, `item`, `template` or `material` is missing or empty, or there is no such item.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world while using the smithing table.
-- `CANNOT_REACH`: the position is too far away, something is in front of it, or there is no smithing table.
+- `CANNOT_REACH`: the player does not [get within reach](README.md#getting-within-reach), something is in front of it, or there is no smithing table.
 - `NO_ITEM`: the item, the template or the material is not in the inventory. A template or a material that has a name does not count.
 - `NOT_ALLOWED`
   - The item, the template or the material does not fit its place. The reason names each that does not.
@@ -151,7 +151,7 @@ Refused, with and without `apply`, with everything back:
 
 - `NO_ITEM`: a helmet that the player wears, an axe in the off hand, no template, and only a renamed ingot.
 - `NOT_ALLOWED`: an iron sword and dirt, which fit nowhere, an armor trim for a sword, an upgrade for iron armor, and spectator mode.
-- `CANNOT_REACH`: no smithing table there.
+- `CANNOT_REACH`: no smithing table there. To one out of reach the player walks.
 - `INVALID_ARGUMENT`: a material that does not exist.
 
 Stopped:

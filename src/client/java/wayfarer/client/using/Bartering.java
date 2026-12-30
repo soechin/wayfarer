@@ -27,7 +27,8 @@ public final class Bartering {
 		ToolResult wrong = BarterRules.count(count);
 		if (wrong != null) return Started.answered(wrong);
 		GivingGold action = new GivingGold(Minecraft.getInstance().player, count == null ? 1 : count);
-		ToolResult answer = action.next();
-		return answer != null ? Started.answered(answer) : control.start(Minecraft.getInstance().player, action, cancelled);
+		ToolResult end = action.end();
+		Started refused = end != null ? Started.answered(end) : action.find().refusal(action::find);
+		return refused != null ? refused : control.start(Minecraft.getInstance().player, action, cancelled);
 	}
 }

@@ -33,7 +33,7 @@ public final class WriteTextTool {
 		registry.register("write_text",
 			"Writes on a sign, or in a writable_book that you carry, and signs such a book. All players can read what you write, so write only what "
 				+ "the user would want them to know. For what you want to remember yourself, call write_note instead. For a sign, give its x, y and "
-				+ "z. Stand at most 4 blocks away from the sign and in sight of it. You write on the side that you stand before; to write on the "
+				+ "z. " + ReachText.of("sign") + "You write on the side that you stand before; to write on the "
 				+ "other one, go to that side first. A sign that is flat on a wall has only a front. A side has " + Lines.ON_SIGN + " lines, each "
 				+ "with room for about 15 letters, or 10 on a hanging sign, and fewer of a script with wide letters. For a book, leave x, y and z "
 				+ "out. The text fills one page after the other, with 14 lines of about 19 letters each and at most " + Pages.MOST + " pages. A blank "
@@ -52,7 +52,7 @@ public final class WriteTextTool {
 				WriteOrder order = new WriteOrder(target, Args.optionalText(args, "text"), Args.optionalText(args, "side"), Args.optionalText(args, "title"),
 					Args.flag(args, "replace"));
 				// Called again with the same number, it could write over another book.
-				return ActionCall.run("writing", ErrorCode.NOT_WRITTEN.hint(), cancelled, stop -> texts.write(order, stop));
+				return ActionCall.runInReach(control, "writing", ErrorCode.NOT_WRITTEN.hint(), cancelled, stop -> texts.write(order, stop));
 			});
 	}
 }

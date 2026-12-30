@@ -25,7 +25,7 @@ public final class GrindstoneTool {
 			"Takes all enchantments except curses off an item at a grindstone, which gives you experience; an enchanted_book becomes a book. With "
 				+ "join=true it makes one item out of two worn ones of the same kind, which gives it the uses of both and costs no levels. It joins "
 				+ "only items that have no enchantments and no name; to join others, or to repair an item and keep its enchantments, call anvil. "
-				+ BenchText.reach("grindstone") + BenchText.INVENTORY + BenchText.PREVIEW + "What apply=true does is final. The reply has item=, "
+				+ ReachText.of("grindstone") + BenchText.INVENTORY + BenchText.PREVIEW + "What apply=true does is final. The reply has item=, "
 				+ "uses= how often it can still be used, and enchantments= of what comes out, the curses that stay; takes_off= the enchantments it "
 				+ "loses, xp= how much experience that gives, from least to most, and enchanted= how many you carry that have enchantments to take "
 				+ "off. With join=true it has uses_now= the uses that the better one of the two has now, takes= and n= what is used up, and carried= "
@@ -38,7 +38,7 @@ public final class GrindstoneTool {
 				String item = Args.text(args, "item");
 				boolean join = Args.flag(args, "join");
 				boolean apply = Args.flag(args, "apply");
-				return ActionCall.run("using a grindstone", cancelled, stop -> grindstone.start(pos, item, join, apply, stop));
+				return ActionCall.runInReach(control, "using a grindstone", cancelled, stop -> grindstone.start(pos, item, join, apply, stop));
 			});
 	}
 }

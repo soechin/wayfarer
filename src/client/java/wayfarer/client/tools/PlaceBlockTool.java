@@ -29,8 +29,8 @@ public final class PlaceBlockTool {
 				+ "In creative mode (mode=creative in get_status) you carry nothing for it: it takes any block that you name by itself. "
 				+ "For a whole wall, floor, roof or house, call build, which places all of its blocks. To get over a gap, up a cliff "
 				+ "or out of a pit, call make_path, which places many blocks by itself. For water, lava and fire, call use with water_bucket, "
-				+ "lava_bucket or flint_and_steel. Stand at most 4 blocks away from the position, and in sight of the side of a block next to it, "
-				+ "which the new block is placed against. What gives way to a block, such as short_grass, "
+				+ "lava_bucket or flint_and_steel. " + ReachText.of("position")
+				+ "The new block is placed against the side of a block next to the position, which you must see. What gives way to a block, such as short_grass, "
 				+ "water or lava, is replaced. What shows only from an edge of the floor you stand on, such as a place below the eaves of a roof, you place by "
 				+ "leaning out over that edge. To build a bridge from blocks of your choice, place one beside the one you stand on, to the north, "
 				+ "east, south or west: you lean out in the same way and end up on the new block, ready for the next one. To get higher on the spot, "
@@ -47,7 +47,7 @@ public final class PlaceBlockTool {
 				if (block == null) {
 					return ToolResult.error(ErrorCode.INVALID_ARGUMENT, "block must be an id such as dirt, or with properties such as oak_stairs[facing=east]");
 				}
-				return ActionCall.run("placing a block", cancelled, stop -> placing.start(pos, block, stop));
+				return ActionCall.runInReach(control, "placing a block", cancelled, stop -> placing.start(pos, block, stop));
 			});
 	}
 }

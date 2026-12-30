@@ -24,6 +24,12 @@ final class Beds {
 	private Beds() {
 	}
 
+	/** Whether the player is near enough to one of the halves of the bed there to lie down in it. */
+	static boolean isBeside(LocalPlayer player, BlockPos pos) {
+		return Stream.of(pos, pos.relative(AbstractBedBlock.getConnectedDirection(player.level().getBlockState(pos))))
+			.map(half -> Vec3.atBottomCenterOf(half).subtract(player.position())).anyMatch(way -> SleepRules.isBeside(way.x, way.y, way.z));
+	}
+
 	/** The bed that has one of its halves at {@code pos}. */
 	static Bed read(LocalPlayer player, BlockPos pos) {
 		Level level = player.level();

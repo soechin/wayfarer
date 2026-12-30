@@ -38,6 +38,7 @@ import static wayfarer.gametest.BlockScene.clear;
 import static wayfarer.gametest.BlockScene.expectCarried;
 import static wayfarer.gametest.BlockScene.expectOnServer;
 import static wayfarer.gametest.BlockScene.expectSwapped;
+import static wayfarer.gametest.BlockScene.expectWalked;
 import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.holdMouse;
 import static wayfarer.gametest.BlockScene.place;
@@ -362,8 +363,11 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 			+ " to place it against | hint=go beside it, where there is room above it, or place a block beside it first",
 			placeBlock(ctx, mcp, FRONT, "dirt"), "in the air");
 		BlockPos far = FRONT.south(4);
-		check("ERR CANNOT_REACH | " + text(far) + " is too far away; you reach 4.5 blocks from your eyes | hint=go closer with goto, then call it again",
-			placeBlock(ctx, mcp, far, "dirt"), "out of reach");
+		check("ERR CANNOT_REACH | " + text(far) + " is too far away; you reach 4.5 blocks from your eyes; from the nearest place that you can walk to, you see no side of a block"
+			+ " beside " + text(far) + " to place it against | hint=go beside it, where there is room above it, or place a block beside it first",
+			placeBlock(ctx, mcp, far, "dirt"), "out of reach and in the air");
+		expectWalked(ctx, server, "OK placed=dirt ", placeBlock(ctx, mcp, far.below(), "dirt"), "place_block out of reach");
+		carry(ctx, server, 0, List.of("dirt"));
 		server.runCommand("fill -3 " + FEET + " 2 3 " + (FEET + 3) + " 2 stone");
 		ctx.waitFor(mc -> !mc.level.getBlockState(FRONT).isAir());
 		String reply = placeBlock(ctx, mcp, FRONT.south(), "dirt");

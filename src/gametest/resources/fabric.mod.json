@@ -37,6 +37,7 @@
 			"wayfarer.gametest.GotoMazeGameTest",
 			"wayfarer.gametest.LanguageGameTest",
 			"wayfarer.gametest.MarksGameTest",
+			"wayfarer.gametest.ApproachGameTest",
 			"wayfarer.gametest.BreakBlockGameTest",
 			"wayfarer.gametest.MineGameTest",
 			"wayfarer.gametest.GatherGameTest",

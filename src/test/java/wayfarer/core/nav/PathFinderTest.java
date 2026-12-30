@@ -329,6 +329,15 @@ class PathFinderTest {
 	}
 
 	@Test
+	void whoLooksForAnyPlaceSetsOutFromTheWaterOnlyWhenThatIsAllowed() {
+		Pos swimming = new Pos(1, 0, 0);
+		Goal shore = new Goal(5, 1, 0);
+		assertEquals(PathFinder.Failure.START_NOT_STANDABLE, PathFinder.search(river(), swimming, shore, 100).failure());
+		assertEquals(new Pos(5, 1, 0), PathFinder.searchAfloat(river(), swimming, shore, 100).steps().getLast());
+		assertEquals(PathFinder.Failure.START_NOT_STANDABLE, PathFinder.searchAfloat(river(), new Pos(5, 3, 0), shore, 100).failure(), "in the air");
+	}
+
+	@Test
 	void toWaterIsTheNearestPlaceInIt() {
 		TestGrid deep = river();
 		for (int x = 1; x <= 3; x++) deep.set(x, -1, 0, Cell.WATER);

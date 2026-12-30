@@ -79,8 +79,8 @@ What a kind takes comes from the recipes of the server. For anything else, the e
 ERR NO_RECIPE | a blast_furnace does not smelt beef, but a furnace or a smoker does | hint=name the position of one that does, or place one with place_block
 ```
 
-- The one at the position, when the player sees and reaches it from where they stand, 4.5 blocks from the eyes in survival mode.
-- It does not walk there and does not place one.
+- The one at the position. When the player does not reach it from where they stand, which they do up to 4.5 blocks from the eyes in survival mode, they [walk closer](README.md#getting-within-reach) first.
+- It does not place one.
 - A furnace makes one item after the other. Many items are done sooner in several furnaces, with one call for each. One coal is enough for 8, and each furnace needs fuel of its own. Whether to split them is up to the AI: the tool does not split anything by itself.
 - The player looks at it and clicks on it. They do not sneak meanwhile, because then they would place what is in their hand.
 - Its screen is open until the server has had time to object, and closes then. When the fuel is just being lit, it closes a tick later: the server tells first that the fuel is gone, and then that it burns.
@@ -152,7 +152,7 @@ When it ends for any reason:
   - There is no such item.
   - `fuel` does not burn.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world while using the furnace.
-- `CANNOT_REACH`: the position is too far away, something is in front of it, or there is no furnace.
+- `CANNOT_REACH`: the player does not [get within reach](README.md#getting-within-reach), something is in front of it, or there is no furnace.
 - `NO_RECIPE`: this kind of furnace does not smelt the item. If another kind does, the reason names it.
 - `NO_ITEM`: the player carries too little of the item or of the fuel, or the furnace needs fuel and none was given.
 - `NOT_ALLOWED`
@@ -209,7 +209,7 @@ Not smelted, and nothing is moved:
 - `NO_ITEM`: too little fuel.
 - `NOT_ALLOWED`: something else in the furnace, and spectator mode.
 - `NOT_SMELTED`: a full inventory.
-- `CANNOT_REACH`: no furnace, a campfire, one out of reach, and one behind glass.
+- `CANNOT_REACH`: no furnace, a campfire, and one behind glass. To one out of reach the player walks.
 - `NO_RECIPE`: dirt, beef and a log in a blast furnace, and raw iron in a smoker.
 - `INVALID_ARGUMENT`: dirt as fuel, an item and a fuel that do not exist, a `count` without `item`, and a `count` of 0 and 65.
 

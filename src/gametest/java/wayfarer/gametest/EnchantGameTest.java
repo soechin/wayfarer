@@ -36,6 +36,7 @@ import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.checkNoScreen;
 import static wayfarer.gametest.BlockScene.clear;
 import static wayfarer.gametest.BlockScene.expectCarried;
+import static wayfarer.gametest.BlockScene.expectWalked;
 import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.holdMouse;
 import static wayfarer.gametest.BlockScene.place;
@@ -172,6 +173,11 @@ public class EnchantGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("iron_sword"));
 		check("ERR CANNOT_REACH | there is no enchanting_table at " + text(FLOOR) + ", but air"
 			+ " | hint=name the position of an enchanting_table, or place one with place_block", look(ctx, mcp, "iron_sword"), "without a table");
+		BlockPos far = FLOOR.south(3);
+		place(ctx, server, far, "enchanting_table");
+		JsonObject away = arguments("iron_sword");
+		away.addProperty("z", far.getZ());
+		expectWalked(ctx, server, "OK ", mcp.call(ctx, "enchant", away), "enchant from afar");
 		place(ctx, server, FLOOR, "enchanting_table");
 		server.runCommand("fill -1 " + FEET + " 1 1 " + (FEET + 2) + " 1 glass");
 		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(1, FEET + 2, 1)).is(Blocks.GLASS));

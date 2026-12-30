@@ -65,7 +65,7 @@ ERR CODE | 原因 | hint=下一步
 | `NO_PATH` | goto 或 enter_portal 找不到走得過去的路，或 make_path 走路、挖掘、放方塊都用上了也到不了 | 呼叫 get_surroundings 看看四周，再換個目標 |
 | `STUCK` | goto、make_path 或 enter_portal 還沒到就停下：某一步或整段路走太久，或走路、挖掘、放方塊被干擾 | 用同一個目標再呼叫一次；又失敗就換個目標 |
 | `NOT_ALLOWED` | 玩家不該或不能這樣做，或方塊超出世界邊界；原因會寫出是哪條規則 | 換一個方塊 |
-| `CANNOT_REACH` | 玩家從這裡看不到或搆不到那個方塊、位置或動物，或那裡沒有工具需要的東西 | 用 goto 走近一點，再呼叫一次 |
+| `CANNOT_REACH` | 玩家看不到或搆不到那個方塊、位置或動物，[走近](#走到搆得到的地方)也不行，或那裡沒有工具需要的東西 | 用 goto 走近一點，再呼叫一次 |
 | `NOT_BROKEN` | break_block 在方塊真的消失之前就停了 | 再呼叫一次 break_block；又失敗就換個方塊 |
 | `NOT_MINED` | mine 一塊都沒挖到就停下，或做到一半被中斷 | 再呼叫一次 mine；又失敗就換個方塊 |
 | `NO_ITEM` | 玩家沒有帶著或穿著工具要用的物品，或儲物箱裡、商人那裡沒有，或數量不夠；原因會寫出有什麼 | 用身上有的方塊；都不合適就先取得需要的 |
@@ -154,6 +154,36 @@ events
 - 之後有過空格，才會再說一次。到下一次成功時已經又有空格的話，就不說。
 - 方塊或商人的畫面開著時不算，例如附魔台：放進去的東西原本的那一格，不會空很久。
 - 進入世界時物品欄本來就滿的，不說。
+
+## 走到搆得到的地方
+
+很多工具都要玩家搆得到東西才能做：方塊是離眼睛 4.5 格，生物是 3 格，床則是水平最多 3 格、上下最多 2 格。太遠時，玩家會先走近，再從那裡把事情做完：
+
+```
+OK chest_free=26 free=30 you=12,64,-9
+```
+
+這些工具都會這樣做：[break_block](break_block.zh-TW.md)、[place_block](place_block.zh-TW.md)、用在位置或動物上的 [use](use.zh-TW.md)、[switch_block](switch_block.zh-TW.md)、[chest](chest.zh-TW.md)、[smelt](smelt.zh-TW.md)、[brew](brew.zh-TW.md)、[cut_stone](cut_stone.zh-TW.md)、[enchant](enchant.zh-TW.md)、[anvil](anvil.zh-TW.md)、[grindstone](grindstone.zh-TW.md)、[smith](smith.zh-TW.md)、[sleep](sleep.zh-TW.md)、[trade](trade.zh-TW.md)、[barter](barter.zh-TW.md)，以及寫告示牌的 [write_text](write_text.zh-TW.md)。
+
+- **本來就搆得到時**，和沒有這條規則一樣：玩家不會移動，回傳也不會提到。
+- **走到哪裡**：沿著路走最近、而且在那裡就做得了的位置。不會停在會受傷的東西旁邊，也不會停在門口。
+- **走哪些路**：和 [goto](goto.zh-TW.md) 一樣，也會開門通過，但用走的，不衝刺。不會為了走近而挖或放方塊，所以也不會爬牆。在空中的話會先降落。
+- **走多遠**：一次呼叫最多 32 格，是 [get_surroundings](get_surroundings.zh-TW.md) 查看範圍的兩倍，要走 7 秒。生物可能會在這段時間走開，所以最多出發 3 次。
+- **回傳會說什麼**：`you` 是玩家的腳現在所在的那一格。`left_open` 和 `one_way` 是路上的門，和 [goto](goto.zh-TW.md#回傳內容) 一樣。出錯時寫在原因裡：`you walked closer for this call and are at 12,64,-9 now`。
+
+搆得到、但前面有東西擋住時，玩家不會繞過去，錯誤 `CANNOT_REACH` 會寫出是什麼擋住。太遠時，`CANNOT_REACH` 是下面其中一種，而且玩家沒有出發：
+
+| 原因 | 什麼時候 |
+|---|---|
+| `no way was found to a safe place from which you reach it` | 現有的路到不了附近。提示先寫 `goto`，`goto` 找不到路時才用 `make_path` |
+| `the way there is at least 40 blocks long, and one call walks at most 32 to get closer` | 一次呼叫走不到那麼遠。提示要用 `goto` |
+| `from the nearest place that you can walk to, stone at 1,65,3 is in front of 1,64,4` | 走得到附近，但在那裡的任何位置都搆不到 |
+| `you cannot walk closer: ` 加上原因 | 例如玩家正騎著東西 |
+
+- 走到一半被打斷時，和 `goto` 一樣回報，例如 `PAUSED`、`ATTACKED` 或 `IN_LAVA`。原因會再加上 `you were on the way closer to it, and this call has done nothing else yet`（還在走近的路上，其他什麼都還沒做）。
+- 東西根本不在那裡，例如那個位置沒有儲物箱，或工具本來就會拒絕，例如基岩，玩家就不會走過去。
+
+讀講台的 [read_text](read_text.zh-TW.md) 和用工作台的 [craft](craft.zh-TW.md) 不會走近。前者只是讀取，用戶端隨時都可能呼叫它，也可能和其他工具同時呼叫；後者沒有指定是哪一張工作台。
 
 ## 撿起掉落物
 
@@ -457,7 +487,7 @@ AI 在想的時候，條件和[自己還手](#自己還手)相同。玩家自己
 
 | 標示 | 什麼時候 |
 |---|---|
-| 地面上一條薄荷綠的細線，沿著整條路線畫到目標 | `goto` 和 `enter_portal`，以及 `mine`、`build`、`level_ground` 和 `tear_down` 每次走路時；`make_path` 只畫不必挖也不必放就走得到的那一段 |
+| 地面上一條薄荷綠的細線，沿著整條路線畫到目標 | `goto` 和 `enter_portal`，以及 `mine`、`build`、`level_ground`、`tear_down` 和會[走近](#走到搆得到的地方)的工具每次走路時；`make_path` 只畫不必挖也不必放就走得到的那一段 |
 | 目標那一格有薄荷綠外框 | 這些工具走路時一直都有 |
 | 要挖的方塊有橘色外框，方塊上也有很淡的橘色 | `make_path`、`mine`、`build`、`level_ground`、`tear_down` 和 `break_block` |
 | 要放方塊的地方有半透明的方塊，外圍有淡紫色外框 | `make_path`、`mine`、`build`、`level_ground`、`tear_down` 和 `place_block` |
@@ -650,6 +680,21 @@ AI 結束連線或重新連上來時也一樣：舊連線還在做的事一律�
 - 玩家用 `goto` 朝終界使者走去、在 AI 想的時候盯著牠的眼睛，以及一邊盯著一邊吃東西，牠都保持平靜。畫面上玩家仍然看著那裡。
 - 目標後面每個高度都有終界使者時，`shoot` 還是射得中，`place_block` 放的發射器方向也正確。
 - AI 暫停時，玩家盯著終界使者的眼睛，牠會生氣。
+
+### ApproachGameTest
+
+目標太遠時的情形。在 y=250 的長條地面上，大多是 14 格外有一個儲物箱。每個工具會不會走近，由它自己的測試檢查。
+
+- 玩家走到第一個搆得到儲物箱的位置就停，不會走更遠。回傳有 `you`。
+- 本來就搆得到時不會移動，也沒有 `you`。前面有牆時一樣不會移動，錯誤會寫出是牆擋住。
+- 會開門通過，再把門關上。
+- 儲物箱前面有熔岩、在兩格高的牆後面，以及在缺口對面時，都找不到路。玩家不會移動，方塊也一個都沒少。
+- 儲物箱罩在玻璃裡時，錯誤會寫出是玻璃擋住。
+- 要走 37 格就太遠，錯誤會說明；32 格可以。
+- 沒有儲物箱時，以及目標是基岩時，玩家不會移動。
+- 坐在船上不能走路，錯誤會說明。
+- 在創造模式飛行時會先降落。就算落地後不用再走，回傳也有 `you`。
+- 走到一半被暫停、被攻擊或呼叫被取消時，錯誤會說其他什麼都還沒做。暫停結束後，同樣的呼叫就會成功。
 
 ### GetSurroundingsGameTest
 

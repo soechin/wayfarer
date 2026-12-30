@@ -31,7 +31,7 @@ public final class ChestTool {
 		registry.register("chest",
 			"Looks into a chest, puts items in, or takes them out. It works with chests, trapped chests, copper chests, barrels, shulker boxes and "
 				+ "ender chests. Every chest is yours to use without asking, whoever has placed it: decide yourself what you put in, what you take "
-				+ "out and whether you break it. Stand at most 4 blocks away from the chest and in sight of it. With only the position it lists what "
+				+ "out and whether you break it. " + ReachText.of("chest") + "With only the position it lists what "
 				+ "is in it. put and take move everything that you name, or nothing; the error then says how many there are or fit. put takes the "
 				+ "items out of your inventory; to put in what you wear, or a shield in the off hand, take it off with equip first. Of several tools "
 				+ "or weapons of a kind, put moves the plainest and most worn one first, and take the best one. Every ender_chest has the same in it, "
@@ -51,7 +51,7 @@ public final class ChestTool {
 				ToolResult refused = Count.refusal("count", count);
 				if (refused != null) return refused;
 				Order order = new Order(!put.isEmpty() ? Way.PUT : !take.isEmpty() ? Way.TAKE : null, items, count);
-				return ActionCall.run("using a chest", cancelled, stop -> storing.start(pos, order, stop));
+				return ActionCall.runInReach(control, "using a chest", cancelled, stop -> storing.start(pos, order, stop));
 			});
 	}
 

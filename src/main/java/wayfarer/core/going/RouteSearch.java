@@ -42,13 +42,21 @@ public final class RouteSearch {
 	 * @param start  where the player is
 	 */
 	public Found find(Grid world, Function<Pos, Door> closed, Lift lift, Pos start, Goal goal) {
+		return find(world, closed, lift, start, doors -> PathFinder.find(doors, start, doors.nearestPlace(goal)), doors -> doors.at(doors.nearestPlace(goal)));
+	}
+
+	/** The same for a target that is not one certain place, and for a player who climbs no walls. */
+	public Found find(Grid world, Function<Pos, Door> closed, Pos start, PathFinder.Target target) {
+		return find(world, closed, Lift.NONE, start, doors -> PathFinder.searchAfloat(doors, start, target, PathFinder.MAX_VISITED), _ -> null);
+	}
+
+	private Found find(Grid world, Function<Pos, Door> closed, Lift lift, Pos start, Function<Doors, PathFinder.Result> way, Function<Doors, Door> there) {
 		while (true) {
 			Doors doors = new Doors(world, closed, shut.keySet(), without(lift));
-			Goal end = doors.nearestPlace(goal);
-			PathFinder.Result result = PathFinder.find(doors, start, end);
+			PathFinder.Result result = way.apply(doors);
 			if (!result.found()) {
 				boolean stands = result.failure() != PathFinder.Failure.START_NOT_STANDABLE;
-				return new Found(null, result, stands ? doors.at(end) : null);
+				return new Found(null, result, stands ? there.apply(doors) : null);
 			}
 			Route route = Route.of(doors, start, result.steps());
 			if (route.blocks() > lift.spare()) {

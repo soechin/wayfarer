@@ -1,7 +1,6 @@
 package wayfarer.client.tools;
 
 import com.google.gson.JsonObject;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.core.BlockPos;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.road.PickingUp;
@@ -11,7 +10,6 @@ import wayfarer.mcp.ToolRegistry;
 
 /** {@code switch_block}: open or close a door, work a lever or a button, or set a repeater or the like, and answer when the server has confirmed it. */
 public final class SwitchBlockTool {
-	private static final int REACH = (int) Player.DEFAULT_BLOCK_INTERACTION_RANGE;
 
 	private SwitchBlockTool() {
 	}
@@ -27,7 +25,7 @@ public final class SwitchBlockTool {
 			+ "lever that is to change whatever it is now"));
 		registry.register("switch_block",
 			"Opens or closes a door, trapdoor or fence gate, switches a lever, presses a button, or sets a repeater, comparator or daylight_detector. "
-				+ "Stand at most " + REACH + " blocks away from the block and in sight of it. Either half of a door will do. For a door of wood or "
+				+ ReachText.of("block") + "Either half of a door will do. For a door of wood or "
 				+ "copper on your way, call goto alone: it opens and closes it by itself. Open a fence gate or trapdoor here before you go through it "
 				+ "with goto. An iron_door or iron_trapdoor does not open by hand: switch the lever beside it. A button goes off by itself after "
 				+ "about a second, so a door that it opens is closed again before your next call. The reply: state= what it is now. changed=false: it "
@@ -38,7 +36,7 @@ public final class SwitchBlockTool {
 			ToolRegistry.Hints.SWITCH, Args.schema(props, "state"), (args, cancelled) -> {
 				BlockPos pos = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));
 				String state = Args.optionalText(args, "state");
-				return ActionCall.run("switching a block", cancelled, stop -> switching.start(pos, state, stop));
+				return ActionCall.runInReach(control, "switching a block", cancelled, stop -> switching.start(pos, state, stop));
 			});
 	}
 }

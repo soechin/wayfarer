@@ -37,6 +37,7 @@ import static wayfarer.gametest.BlockScene.checkNoScreen;
 import static wayfarer.gametest.BlockScene.clear;
 import static wayfarer.gametest.BlockScene.count;
 import static wayfarer.gametest.BlockScene.expectCarried;
+import static wayfarer.gametest.BlockScene.expectWalked;
 import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.holdMouse;
 import static wayfarer.gametest.BlockScene.place;
@@ -310,10 +311,7 @@ public class TradeGameTest implements FabricClientGameTest {
 		String librarian = "NoAI:1b,VillagerData:{profession:librarian,level:1,type:plains}," + offers(book("mending", 5));
 		MobScene.summon(ctx, server, "villager", FAR, librarian);
 		carry(ctx, server, 0, List.of("wheat 20"));
-		String far = trade(ctx, mcp, null, null, null);
-		if (!far.startsWith("ERR CANNOT_REACH | the next librarian to trade with is at " + text(FAR) + ", 4.")) {
-			throw new AssertionError("trade with one that is too far away: was <" + far + ">");
-		}
+		expectWalked(ctx, server, "OK trader=librarian ", trade(ctx, mcp, null, null, null), "trade with one that is too far away");
 		MobScene.summon(ctx, server, "villager", BESIDE, librarian);
 		farmer(ctx, server, SELL_WHEAT);
 		check("OK " + FARMER + "\noffers\n- emerald n=1 price=wheat:20 left=16 can_pay=1", trade(ctx, mcp, null, null, null), "with two in reach");

@@ -47,6 +47,15 @@ class AnimalRulesTest {
 	}
 
 	@Test
+	void allThatAreOnlyTooFarAwayAreWorthTheWay() {
+		assertEquals(List.of(3, 0), tooFar(far(9, false), far(4, true), unfit(5, Unfit.NOT_HUNGRY), far(7, false)), "but no young one beside a grown one");
+		assertEquals(List.of(0), tooFar(far(4, true)));
+		assertEquals(List.of(), tooFar(new Candidate(new SeenMob("1,2,3", 2, false, "oak_planks at 4,5,6"), false, null), far(9, false)), "with something in front of the next one");
+		assertEquals(List.of(), tooFar(far(9, false), near(2)), "with one in reach");
+		assertEquals(List.of(), tooFar(unfit(5, Unfit.NOT_HUNGRY)));
+	}
+
+	@Test
 	void saysWhatIsInFrontOfIt() {
 		assertEquals("ERR CANNOT_REACH | oak_planks at 4,5,6 is in front of the cow at 1,2,3"
 				+ " | hint=go with goto to where nothing is between you and it, then call it again",
@@ -100,6 +109,14 @@ class AnimalRulesTest {
 
 	private static Candidate near(double distance) {
 		return new Candidate(new SeenMob("1,2,3", distance, true, null), false, null);
+	}
+
+	private static Candidate far(double distance, boolean young) {
+		return new Candidate(new SeenMob("1,2,3", distance, false, null), young, null);
+	}
+
+	private static List<Integer> tooFar(Candidate... animals) {
+		return AnimalRules.choose("wheat", "cow", List.of(animals), REACH).tooFar();
 	}
 
 	private static Candidate unfit(double distance, Unfit why) {

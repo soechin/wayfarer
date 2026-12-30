@@ -44,6 +44,7 @@ import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.checkNoScreen;
 import static wayfarer.gametest.BlockScene.clear;
 import static wayfarer.gametest.BlockScene.expectCarried;
+import static wayfarer.gametest.BlockScene.expectWalked;
 import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.holdMouse;
 import static wayfarer.gametest.BlockScene.place;
@@ -304,8 +305,7 @@ public class BrewGameTest implements FabricClientGameTest {
 			brew(ctx, mcp, null, null), "without a brewing stand");
 		BlockPos far = FLOOR.south(3);
 		place(ctx, server, far, "brewing_stand");
-		check("ERR CANNOT_REACH | " + text(far) + " is too far away; you reach 4.5 blocks from your eyes | hint=go closer with goto, then call it again",
-			mcp.call(ctx, "brew", target(far)), "too far from a brewing stand");
+		expectWalked(ctx, server, "OK brewing=none ", mcp.call(ctx, "brew", target(far)), "too far from a brewing stand");
 		place(ctx, server, FLOOR, "brewing_stand");
 		server.runCommand("fill -1 " + FEET + " 1 1 " + (FEET + 2) + " 1 glass");
 		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(1, FEET + 2, 1)).is(Blocks.GLASS));

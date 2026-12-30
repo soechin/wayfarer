@@ -56,8 +56,8 @@ public final class Stonecutter {
 		if (item == null) return Started.answered(Carried.noItem(block));
 		Item wanted = result == null ? null : Carried.item(result);
 		if (result != null && wanted == null) return Started.answered(Carried.noItem(result));
-		ToolResult impossible = BlockClick.impossible(player, pos, CUTTER, player.level().getBlockState(pos).is(Blocks.STONECUTTER));
-		if (impossible != null) return Started.answered(impossible);
+		Started outOfReach = BlockClick.refused(player, pos, CUTTER, player.level().getBlockState(pos).is(Blocks.STONECUTTER));
+		if (outOfReach != null) return outOfReach;
 		String id = Carried.id(item);
 		List<ItemStack> options = options(player, item);
 		List<Cut> cuts = options.stream().map(stack -> new Cut(Carried.id(stack.getItem()), stack.getCount())).toList();

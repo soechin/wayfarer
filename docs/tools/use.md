@@ -1,6 +1,6 @@
 # use
 
-Uses an item that the player carries on a place or an animal they can see and reach, or throws an ender eye, and answers when the server has confirmed what it did.
+Uses an item that the player carries on a place or an animal they can see and reach, or throws an ender eye, and answers when the server has confirmed what it did. When the place or the animal is too far away, they [walk closer](README.md#getting-within-reach) first.
 
 ## Arguments
 
@@ -215,14 +215,14 @@ OK used=ender_eye pos=1023,30,-514 now=end_portal_frame[eye=true,facing=south] o
 
 With several of a kind around, the tool takes the nearest one:
 
-- that the player can see and reach, which is up to 3 blocks from their eyes;
+- that the player can see and reach, which is up to 3 blocks from their eyes. When there is none, they [walk closer](README.md#getting-within-reach) to one that is only too far away;
 - to which the item does something. Sheep without wool, young ones for shears and buckets, and armadillos that are rolled up are passed over;
 - that is grown, when it is fed. A young one is fed only when no grown one eats.
 
 When it is none of them, the error says where the next one is and how far away, or why the item does nothing to them:
 
 ```
-ERR CANNOT_REACH | the next cow to use wheat on is at 14,64,9, 7.3 blocks away; you reach 3.0 blocks from your eyes | hint=go closer with goto, then call it again
+ERR CANNOT_REACH | the next cow to use wheat on is at 14,64,9, 7.3 blocks away; you reach 3.0 blocks from your eyes; no way was found to a safe place from which you reach it | hint=call goto to a place beside it, then call it again; when goto finds no way, call make_path to that place, which digs and places blocks
 ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, sheared already: 2); the nearest is at 12,64,8 | hint=go on with goto, and call get_surroundings to look for others; the wool comes back when a sheep eats grass
 ```
 
@@ -340,7 +340,6 @@ Campfires, candles and tnt are not lit.
 
 ### Animals
 
-- It does not walk to them.
 - **Tamed ones** are not fed: wolves, cats, horses and others that have to be tamed or won over first.
 - **Hoglins** are not fed, because they attack.
 - **Pandas** are not fed, because they also eat bamboo when nothing comes of it, and **happy ghasts** are not, because only young ones eat.
@@ -365,7 +364,7 @@ Campfires, candles and tnt are not lit.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world meanwhile.
 - `NO_ITEM`: the player does not carry it, or no longer does; the reason lists what they carry to use.
 - `CANNOT_REACH`
-  - The place or the next animal is too far away, or there is no such animal around.
+  - The player does not [get within reach](README.md#getting-within-reach) of the place or the next animal, or there is no such animal around.
   - A block, a mob or another source is in front of it; the reason names it. The hint says to break a block only when `break_block` would not refuse that, as it does beside water or lava.
   - To pour or to light something, no side of a block beside the place is in sight. To pour, something covers it.
   - Too little but the bottom of the ground is in sight for a hoe or a shovel.
@@ -502,7 +501,7 @@ Refused:
 - `NOT_USED`: one of two buckets with a full inventory, and five chickens that had young, with a sixth farther away.
 - `PAUSED` right after the click on a cow that had young: the error says that the use is not confirmed.
 - A server that does not allow it: `NOT_ALLOWED` for shears, and `NOT_USED` for the only bucket, which the client shows as full.
-- `CANNOT_REACH`: no cow, a cow out of reach, one behind a villager and one behind a wall.
+- `CANNOT_REACH`: no cow, one behind a villager and one behind a wall. To a cow out of reach the player walks, and feeds it.
 - `INVALID_ARGUMENT`: no target, two targets, a part of a position, and items on what they are not for. The hints list what each takes.
 - `INVALID_ARGUMENT`: a wither rose and an open eyeblossom on a bee.
 - `NOT_ALLOWED`: in spectator mode.

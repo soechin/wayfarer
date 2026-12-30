@@ -1,12 +1,7 @@
 package wayfarer.client.tools;
 
-import net.minecraft.world.entity.player.Player;
-
 /** What the AI reads in the same words about every block that changes an item: an enchanting table, an anvil, a grindstone and a smithing table. */
 final class BenchText {
-	/** Derived: vanilla's reach from the eyes, 4.5 blocks, rounded down, because the AI counts whole blocks. Cost: some places in reach are farther away. */
-	private static final int REACH = (int) Player.DEFAULT_BLOCK_INTERACTION_RANGE;
-
 	/** What goes in. */
 	static final String INVENTORY = "It uses what is in your inventory; take off with equip what you wear. ";
 	/** For {@code apply}. */
@@ -18,10 +13,5 @@ final class BenchText {
 	static final String APPLY = "true to do it; leave it out to only see what would come out";
 
 	private BenchText() {
-	}
-
-	/** Where to stand. */
-	static String reach(String block) {
-		return "Stand at most " + REACH + " blocks away from the " + block + " and in sight of it. ";
 	}
 }

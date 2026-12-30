@@ -294,6 +294,7 @@
 | `ashoreIsThePlaceFromWhichTheyGoOnBestWhenThatIsKnown` | 知道從每個位置還剩多少路時，如果較遠的岸省下的時間比多游的時間多，就選較遠的岸 |
 | `ashoreIsTheNearestPlaceWhereTheSeaGoesOnTowardTheTarget` | 海太大搜尋不完，目標又在海的另一邊時，選玩家背後的岸 |
 | `saysWhenThereIsNoShore` | 整片海都沒有地面，或在搜尋上限內找不到時，有自己的原因 |
+| `whoLooksForAnyPlaceSetsOutFromTheWaterOnlyWhenThatIsAllowed` | 在河裡時，只有可以游泳出發的搜尋才有路；在空中時都沒有 |
 | `whoeverSwimsTakesTheShortestWayPastWhatHurts` | 游上岸時，不會為了避開旁邊會傷人的東西而繞路 |
 | `awayIsTheNearestPlaceWithNothingBesideItThatHurts` | 從熔岩旁邊走一步就到安全的位置；已經在那裡就不用走。站在會傷人、但不是方塊的東西裡時，要走兩步 |
 | `awayIsNoLongWalk` | 在熔岩上很長的堤道上，附近沒有這樣的位置 |

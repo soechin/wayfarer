@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.StrawBedBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.BlockClick;
+import wayfarer.client.control.Hindrance;
 import wayfarer.client.control.MouseHold;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
@@ -32,6 +33,7 @@ import wayfarer.core.sleeping.SleepRules;
 import wayfarer.core.sleeping.SleepRules.Bed;
 import wayfarer.core.sleeping.SleepRules.Refusal;
 
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Future;
 
@@ -71,19 +73,27 @@ public final class Sleeping {
 		ToolResult unavailable = control.unavailableToSpectators("sleep");
 		if (unavailable != null) return Started.answered(unavailable);
 		LocalPlayer player = Minecraft.getInstance().player;
+		Started refused = Started.refused(() -> hindrance(player, pos));
+		return refused != null ? refused : control.start(player, new Rest(player, pos), cancelled);
+	}
+
+	/** Why the player does not lie down in the bed there from where they stand, or null. */
+	private static Hindrance hindrance(LocalPlayer player, BlockPos pos) {
 		BlockState there = player.level().getBlockState(pos);
 		ToolResult impossible = BlockClick.impossible(player, pos, "bed", there.getBlock() instanceof AbstractBedBlock);
-		if (impossible != null) return Started.answered(impossible);
+		if (impossible != null) return Hindrance.of(player, pos, impossible);
 		// Vanilla: a click destroys beds in the nether and the end, but only in singleplayer does the client know that (EnvironmentAttributes.BED_RULE
 		// is not synced, DimensionType.NETWORK_CODEC). Cost: beds in the dimensions of other mods are refused, too.
 		ResourceKey<Level> dimension = player.level().dimension();
 		if (!dimension.equals(Level.OVERWORLD)) {
-			return Started.answered(SleepRules.destroyed(there.getBlock() instanceof StrawBedBlock, dimension.identifier().toString(),
-				dimension.equals(Level.NETHER) || dimension.equals(Level.END)));
+			return new Hindrance(SleepRules.destroyed(there.getBlock() instanceof StrawBedBlock, dimension.identifier().toString(),
+				dimension.equals(Level.NETHER) || dimension.equals(Level.END)), List.of());
 		}
+		Bed bed = Beds.read(player, pos);
 		// The server throws a villager out of the bed and says nothing, so this is asked before the click.
-		if (there.getValue(AbstractBedBlock.OCCUPIED)) return Started.answered(SleepRules.refused(Refusal.OCCUPIED, Beds.read(player, pos)));
-		return control.start(player, new Rest(player, pos), cancelled);
+		if (there.getValue(AbstractBedBlock.OCCUPIED)) return new Hindrance(SleepRules.refused(Refusal.OCCUPIED, bed), List.of());
+		// The bed must be nearer than for a click, by day, too.
+		return Beds.isBeside(player, pos) ? null : new Hindrance(SleepRules.refused(Refusal.TOO_FAR, bed), List.of(pos));
 	}
 
 	/** One click on a bed, and the night after it. */

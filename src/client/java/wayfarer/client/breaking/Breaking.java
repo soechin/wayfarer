@@ -10,6 +10,7 @@ import net.minecraft.world.phys.AABB;
 import wayfarer.client.control.AttackKey;
 import wayfarer.client.control.Dropping;
 import wayfarer.client.control.Hand;
+import wayfarer.client.control.Hindrance;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.control.Ready;
@@ -48,8 +49,8 @@ public final class Breaking {
 		if (unavailable != null) return Started.answered(unavailable);
 		LocalPlayer player = Minecraft.getInstance().player;
 		// The AI has named this very block, and hears what becomes of what it drops.
-		ToolResult impossible = impossible(player, pos, false);
-		return impossible != null ? Started.answered(impossible) : control.start(player, then.after(player, Break.of(player, pos, false)), cancelled);
+		Started refused = Started.refused(() -> Hindrance.of(player, pos, impossible(player, pos, false)));
+		return refused != null ? refused : control.start(player, then.after(player, Break.of(player, pos, false)), cancelled);
 	}
 
 	/**
@@ -192,10 +193,11 @@ public final class Breaking {
 	 */
 	private static ToolResult refusal(LocalPlayer player, BlockPos pos, boolean careful) {
 		Sight sight = Sight.of(player, pos);
-		ToolResult obstacle = sight.obstacle(player, pos);
+		boolean nothing = BlockSurroundings.nothing(player.level(), pos);
+		ToolResult obstacle = sight.obstacle(player, pos, !nothing);
 		if (obstacle != null) return obstacle;
 		BlockState state = player.level().getBlockState(pos);
-		if (BlockSurroundings.nothing(player.level(), pos)) {
+		if (nothing) {
 			return ToolResult.error(ErrorCode.CANNOT_REACH, "there is no block at " + BlockSurroundings.text(pos)
 				+ (state.isAir() ? "" : ", only " + BlockSurroundings.id(state)),
 				"call inspect_area around it to see which block is where");

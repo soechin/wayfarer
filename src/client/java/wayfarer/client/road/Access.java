@@ -33,7 +33,7 @@ public final class Access {
 	 * Derived: whoever is inside a place with the whole body, as {@link Motion#isInside} tells, is at most so far off its middle to each side, 0.2. What is
 	 * reached from the middle although it is so much smaller on each side is reached from everywhere in the place.
 	 */
-	private static final double OFF_MIDDLE = 0.5 - Body.HALF_WIDTH;
+	public static final double OFF_MIDDLE = 0.5 - Body.HALF_WIDTH;
 	/** Design choice: how many blocks one behind the other are looked at to find the one to begin with. Cost: with more in front, a block counts as hidden. */
 	private static final int IN_FRONT = 4;
 	/**
@@ -59,7 +59,8 @@ public final class Access {
 		return feet(grid, place).add(0, higher + player.getEyeHeight(Pose.STANDING), 0);
 	}
 
-	private static Vec3 feet(Grid grid, Pos place) {
+	/** Where the feet are in the middle of that place. */
+	public static Vec3 feet(Grid grid, Pos place) {
 		return new Vec3(place.x() + 0.5, grid.floor(place), place.z() + 0.5);
 	}
 

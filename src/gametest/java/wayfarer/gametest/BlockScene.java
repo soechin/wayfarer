@@ -35,6 +35,8 @@ final class BlockScene {
 	/** High above any terrain, so only the blocks placed here matter. */
 	static final int Y = 250;
 	static final int FEET = Y + 1;
+	/** Where the player stands. */
+	static final BlockPos START = new BlockPos(0, FEET, 0);
 	/** In front of the player's eyes, two blocks away. */
 	static final BlockPos FRONT = new BlockPos(0, FEET + 1, 2);
 	static final String FRONT_TEXT = text(FRONT);
@@ -54,7 +56,7 @@ final class BlockScene {
 		// They turn farmland into dirt.
 		server.runCommand("gamerule random_tick_speed 0");
 		server.runCommand("fill -3 " + Y + " -3 3 " + Y + " 6 stone");
-		GotoDriver.teleport(ctx, server, 0, FEET, 0);
+		GotoDriver.teleport(ctx, server, START.getX(), START.getY(), START.getZ());
 	}
 
 	/** The player as the server has them. */
@@ -108,6 +110,21 @@ final class BlockScene {
 		});
 		String expected = inHand + " " + items;
 		if (!onServer.equals(expected)) throw new AssertionError("in hand and in the inventory: expected " + expected + " but was " + onServer);
+	}
+
+	/**
+	 * That a call for something out of reach has walked closer and done it, and says where the player is now. Puts them back to where they came from.
+	 *
+	 * @param begin how the reply begins
+	 */
+	static void expectWalked(ClientGameTestContext ctx, TestServerContext server, String begin, String reply, String when) {
+		String you = ctx.computeOnClient(mc -> text(mc.player.blockPosition()));
+		if (you.equals(text(START))) throw new AssertionError(when + ": the player should have walked closer, but was: " + reply);
+		String first = reply.lines().findFirst().orElseThrow();
+		if (!reply.startsWith(begin) || !(first + " ").contains(" you=" + you + " ")) {
+			throw new AssertionError(when + ": expected <" + begin + "... you=" + you + "...> but was <" + reply + ">");
+		}
+		GotoDriver.teleport(ctx, server, START.getX(), START.getY(), START.getZ());
 	}
 
 	static JsonObject target(BlockPos pos) {

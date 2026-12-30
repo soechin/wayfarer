@@ -67,7 +67,7 @@ In a book:
 
 ## Which sign
 
-- On a sign that the player sees within reach. This tool does not walk there, and does not place one: that is [place_block](place_block.md).
+- On a sign that the player sees within reach. When it is too far away, they [walk closer](README.md#getting-within-reach) first, before the side that `side` names. This tool does not place a sign: that is [place_block](place_block.md).
 - On the side that the player stands before, as in vanilla. For the other one, the error says in which direction to go. A sign that is flat on a wall has only a front.
 - Not on a waxed one, nor over a text that only commands can make, such as the name of a block in the language of each player.
 - Over another text only with `replace=true`. It can be of another player, and it is gone then.
@@ -81,7 +81,7 @@ In a book:
 ## Errors
 
 - `CANNOT_REACH`:
-  - There is no sign at that position, it is too far away, or something is in front of it.
+  - There is no sign at that position, the player does not [get within reach](README.md#getting-within-reach) of it, or something is in front of it.
   - The player stands before the other side.
 - `NO_ITEM`: the player carries no `writable_book`.
 - `NOT_ALLOWED`:

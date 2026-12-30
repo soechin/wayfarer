@@ -44,8 +44,8 @@ OK item=iron_sword level=10 lapis=3 enchantments=sharpness:1,unbreaking:1
 
 ### Which table
 
-- The one at the position, when the player sees and reaches it from where they stand, 4.5 blocks from the eyes in survival mode.
-- It does not walk there and does not place one.
+- The one at the position. When the player does not reach it from where they stand, which they do up to 4.5 blocks from the eyes in survival mode, they [walk closer](README.md#getting-within-reach) first.
+- It does not place one.
 - The player looks at it and clicks on it. They do not sneak meanwhile, because then they would place what is in their hand.
 - Its screen is usually open for less than a second, and closes then.
 
@@ -108,7 +108,7 @@ When it ends for any reason:
 
 - `INVALID_ARGUMENT`: `x`, `y` or `z` is missing or not a whole number, `item` is missing or empty, there is no such item, or `option` is not from 1 to 3.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world while using the table.
-- `CANNOT_REACH`: the position is too far away, something is in front of it, or there is no enchanting table.
+- `CANNOT_REACH`: the player does not [get within reach](README.md#getting-within-reach), something is in front of it, or there is no enchanting table.
 - `NO_ITEM`: the item is not in the inventory, or there is too little lapis lazuli for the option.
 - `NOT_ALLOWED`
   - An enchanting table does not enchant the item.
@@ -155,7 +155,7 @@ Refused, with nothing spent and the item back:
 
 - `NO_ITEM`: a helmet that the player wears, a book in the off hand, and too little lapis lazuli.
 - `NOT_ALLOWED`: dirt, an enchanted axe, an enchanted book, anything in spectator mode, level 29 for an offer that needs 30, an offer for a fishing rod that does nothing, and a book without room for it.
-- `CANNOT_REACH`: no table there, and one behind glass.
+- `CANNOT_REACH`: no table there, and one behind glass. To one out of reach the player walks.
 - `INVALID_ARGUMENT`: no item, one that does not exist, and options 0 and 4.
 
 Stopped:
