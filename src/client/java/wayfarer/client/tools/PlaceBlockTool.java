@@ -28,7 +28,7 @@ public final class PlaceBlockTool {
 			"Places one block of any kind that you carry, for example a building block, a torch, a crafting_table, a bed, a sign, seeds or a sapling. "
 				+ "In creative mode (mode=creative in get_status) you carry nothing for it: it takes any block that you name by itself. "
 				+ "For a whole wall, floor, roof or house, call build, which places all of its blocks. To get over a gap, up a cliff "
-				+ "or out of a pit, call make_path, which places many blocks by itself. For water, lava and fire, call use with water_bucket, "
+				+ "or out of a pit, call goto first, and when it finds no way make_path, which places many blocks by itself. For water, lava and fire, call use with water_bucket, "
 				+ "lava_bucket or flint_and_steel. " + ReachText.of("position")
 				+ "The new block is placed against the side of a block next to the position. When you see no such side, you walk to where you do, in the same way. "
 				+ "What gives way to a block, such as short_grass, "

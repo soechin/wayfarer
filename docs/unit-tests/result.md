@@ -59,7 +59,7 @@ What the hint says when it works from another place.
 
 | Test | What it checks |
 |---|---|
-| `namesGotoFirstAndMakePathForWhereThereIsNoWay` | It names `goto` first, and `make_path` for when that finds no way |
+| `leadsToThatPlaceWithGoto` | It names the place and `goto`, and to call the tool again there |
 
 ## CountTest
 

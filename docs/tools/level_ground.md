@@ -67,7 +67,7 @@ Each of these is listed under `left`, and the others are dug all the same:
 | What is too high for the blocks that the player carries [to stand on](tear_down.md#how-high-it-gets), with all that is below it, so that nothing is left in the air | Get as many more as the hint says. The reason tells how many it takes in all |
 | What is behind something that is no block, from wherever the player can stand: something that does not go away, such as a painting or an armor stand, or a mob that has stayed there | Make a way to another side of it. When it was a mob, call it again later |
 | The last steps of the way out of a pit | Dig stairs into the ground beside the area |
-| What no open way leads to | Go beside it with `goto`, or with `make_path` when `goto` finds no way |
+| What no open way leads to | Go beside it with `goto` |
 | Leaves that are out of reach | Call it again some minutes later when they are still there. They go by themselves when no log is near them |
 | What the game has not loaded | Go there with `goto` |
 

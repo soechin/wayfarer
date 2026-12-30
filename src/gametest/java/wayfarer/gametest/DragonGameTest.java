@@ -216,7 +216,7 @@ public class DragonGameTest implements FabricClientGameTest {
 		sits(ctx, server, 30);
 		server.runCommand("setblock 0 " + Y + " 40 stone");
 		GotoDriver.teleport(ctx, server, 0, FEET, 40);
-		check("ERR CANNOT_REACH | the ender_dragon lands at 0," + FEET + ",0, and there is no way from here to near that | hint=go within 19 blocks of it with goto or make_path, then"
+		check("ERR CANNOT_REACH | the ender_dragon lands at 0," + FEET + ",0, and there is no way from here to near that | hint=go within 19 blocks of it with goto, then"
 			+ " call attack again", attack(ctx, mcp), "without a way");
 		GotoDriver.teleport(ctx, server, 0, FEET, 18);
 		removeMobs(ctx, server);

@@ -63,7 +63,7 @@ public final class CrystalRules {
 	/** @param foot where the way up begins */
 	public static ToolResult noWay(String crystal, String foot) {
 		return ToolResult.error(ErrorCode.NO_PATH, "no walking route was found to " + foot + ", where the way up to the end_crystal at " + crystal + " begins",
-			"go to that place with goto; when goto finds no way, with make_path; then " + AGAIN);
+			"go to that place with goto, then " + AGAIN);
 	}
 
 	/** When the walk to that place and the way up and down do not fit into one call. */

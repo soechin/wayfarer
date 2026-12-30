@@ -171,14 +171,14 @@ class LevelRulesTest {
 		assertHint("get a tool with which it drops something" + AGAIN + ", or leave it there", LevelRules.wrongTool(Outcome.NO_DROP, null));
 		assertHint("repair that tool, or craft another one like it" + AGAIN + ", or leave it there", LevelRules.wrongTool(Outcome.WEARS_OUT, "iron_pickaxe"));
 		assertHint(fluid, LevelRules.below("water"));
-		assertHint("call goto to a place beside the highest one (or make_path when goto finds no way)" + AGAIN, LevelRules.carriesOthers());
-		assertHint("call goto to a place on another side of it (or make_path when goto finds no way), or get as many blocks such as dirt as it is above the ground, to get at it from above" + AGAIN + ", or leave it there",
+		assertHint("call goto to a place beside the highest one" + AGAIN, LevelRules.carriesOthers());
+		assertHint("call goto to a place on another side of it, or get as many blocks such as dirt as it is above the ground, to get at it from above" + AGAIN + ", or leave it there",
 			LevelRules.inFront("painting at 1,64,0", false));
 		assertHint("go on with something else; when that has gone away, call level_ground again with the same arguments", LevelRules.inFront("villager at 1,64,0", true));
 		assertHint("leave it there to get out over it, or dig stairs into the ground beside the area with break_block" + AGAIN, LevelRules.lastWayOut());
 		assertHint("go on with something else; when they are still there some minutes later, call level_ground again with the same arguments", LevelRules.leaves());
 		assertHint("place a block next to it with place_block" + AGAIN, LevelRules.touchesNothing());
-		assertHint("call goto to a place beside it (or make_path when goto finds no way)" + AGAIN, LevelRules.outOfReach(3, 0, 3));
+		assertHint("call goto to a place beside it" + AGAIN, LevelRules.outOfReach(3, 0, 3));
 		assertHint("get 10 more blocks such as dirt or cobblestone to stand on" + AGAIN, LevelRules.outOfReach(2, 12, 2));
 		assertHint("get 1 more block such as dirt or cobblestone to stand on" + AGAIN, LevelRules.outOfReach(0, 1, 0));
 		assertNull(LevelRules.hint(LevelRules.inTheWay()));

@@ -6,11 +6,11 @@ public final class NextStep {
 	}
 
 	/**
-	 * To call the tool again from another place.
+	 * To call the tool again from another place. When there is no way to it, goto says so and names make_path, so that the AI digs up the ground only where it has to.
 	 *
 	 * @param place such as {@code a place beside it}
 	 */
 	public static String from(String place) {
-		return "call goto to " + place + ", then call it again; when goto finds no way, call make_path to that place, which digs and places blocks";
+		return "call goto to " + place + ", then call it again";
 	}
 }

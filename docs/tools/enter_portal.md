@@ -39,7 +39,7 @@ OK dim=minecraft:the_nether pos=12,64,-5
 
 ## How it gets there
 
-- It walks like [goto](goto.md), without digging or placing, but only to a portal at most 64 blocks away. A player in the air [comes down](goto.md#in-the-air) first. Unlike `goto`, it opens no doors and does not sprint. From farther away, or without a way to walk, come near with `goto` or [make_path](make_path.md) first.
+- It walks like [goto](goto.md), without digging or placing, but only to a portal at most 64 blocks away. A player in the air [comes down](goto.md#in-the-air) first. Unlike `goto`, it opens no doors and does not sprint. From farther away, or without a way to walk, come near with `goto` first.
 - The way there may take 78 seconds, so that the AI gets its answer also when the portal takes its time. The same call then goes on from where the player stopped.
 - In a nether portal it goes to the lowest block of the column that was asked for, and stands there.
 - Into an end portal it walks over the frames around it. In a stronghold there is lava below the portal, but the player is gone before they fall into it.

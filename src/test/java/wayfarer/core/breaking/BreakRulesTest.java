@@ -50,7 +50,7 @@ class BreakRulesTest {
 
 	@Test
 	void theHintIsAnotherPlaceToStandWhereThatHelps() {
-		String down = "to get down, call make_path to the place where your feet are to be; to take this block, call goto to a place beside it, then call it again";
+		String down = "to get down, call goto to the place where your feet are to be, or make_path when goto finds no way; to take this block, call goto to a place beside it, then call it again";
 		assertEquals(down, BreakRules.hint(new BreakRules.Block("gravel at 1,2,3", null, false, null, null)));
 		assertEquals(down, BreakRules.hint(new BreakRules.Block(null, "4 blocks or more", false, "lava in or beside it", "gravel at 1,2,3")));
 		assertEquals("call goto to a place that is not below what would fall, then call it again",

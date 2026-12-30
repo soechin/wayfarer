@@ -44,7 +44,7 @@ public class ApproachGameTest implements FabricClientGameTest {
 	private static final BlockPos FAR = new BlockPos(0, FEET, 14);
 	private static final String FAR_AWAY = text(FAR) + " is too far away; you reach 4.5 blocks from your eyes";
 	private static final String NO_WAY = "ERR CANNOT_REACH | " + FAR_AWAY + "; no way was found to a safe place from which you reach it | hint=call goto to a place beside it, then"
-		+ " call it again; when goto finds no way, call make_path to that place, which digs and places blocks";
+		+ " call it again";
 	private static final String ON_THE_WAY = "; you were on the way to it, and this call has done nothing else yet";
 	/** A fifth of the way. */
 	private static final int SOME_STEPS = 2;

@@ -41,7 +41,7 @@ public final class FindMobsTool {
 				+ "distance of the nearest one, and others= the positions of the next nearest. Villagers have one line for each profession, such as "
 				+ "villager[farmer]. r= is how far it has looked. It is less than " + MobSearch.RADIUS + " when your game is told less of the world, or of one of "
 				+ "these kinds: up to 64 blocks for fish and 80 for bats and dolphins, so name those in a call of their own. not_found mobs= names the kinds of "
-				+ "which there is none up to there: to look elsewhere, go there with goto or make_path, and call it again. partly_loaded=true means that a "
+				+ "which there is none up to there: to look elsewhere, go there with goto, and call it again. partly_loaded=true means that a "
 				+ "part of the area is still unknown, for example because you have just come here: when nothing here fits, call it again.",
 			ToolRegistry.Hints.READ, Args.schema(props), args -> {
 				List<String> ids = KindIds.parse(Args.text(args, "mobs"));

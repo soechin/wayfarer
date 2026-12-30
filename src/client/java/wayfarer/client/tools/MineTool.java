@@ -34,7 +34,7 @@ public final class MineTool {
 				+ "crimson_stem or warped_stem of a huge fungus, as find_blocks and get_surroundings list them, up to " + PathFinder.MAX_DISTANCE + " "
 				+ "blocks away. It goes there by itself and takes that block and all of the same kind that touch it or each other, also at a corner; "
 				+ "iron_ore and deepslate_iron_ore are one kind. To ore it digs its own way through natural blocks, to a tree it walks. When "
-				+ "something else lies in between, such as a gap, water, lava or a building, call make_path to a place beside it first. "
+				+ "something else lies in between, such as a gap, water, lava or a building, call goto to a place beside it first, and make_path when goto finds no way. "
 				+ "For ground or rock, give only block, such as stone, dirt, sand, gravel or clay; stone drops cobblestone, and dirt includes grass_block. It takes those within " + GatherRules.NEAR
 				+ " blocks of you that are as high as your feet or higher and that it can walk to, and leaves those with water, lava or something that may be built "
 				+ "beside them. When these are fewer than " + GatherRules.MOST + ", the reply says stopped=none_near, and nearest= is the nearest place beside more of "

@@ -44,7 +44,7 @@ public final class BreakRules {
 	 */
 	public static String hint(Block block) {
 		if (block.givesWay() != null || block.fall() != null) {
-			return "to get down, call make_path to the place where your feet are to be; to take this block, call goto to a place beside it, then call it again";
+			return "to get down, call goto to the place where your feet are to be, or make_path when goto finds no way; to take this block, call goto to a place beside it, then call it again";
 		}
 		return block.fluid() != null ? null : "call goto to a place that is not below what would fall, then call it again";
 	}

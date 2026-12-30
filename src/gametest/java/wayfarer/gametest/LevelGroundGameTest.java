@@ -459,7 +459,7 @@ public class LevelGroundGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("iron_pickaxe"));
 		String reply = mcp.call(ctx, "level_ground", area(-1, -1, 1, 1, Y - 9, 3));
 		check("ERR NOT_LEVELED | nothing was dug or placed, and 27 blocks are left, such as stone n=9 at=-1..1,244,-1..1 why=\"no open way leads to a place from which "
-			+ "you see and reach it\"; you are at 0,251,6 | hint=call goto to a place beside it (or make_path when goto finds no way)" + AGAIN, reply, "a room without a way in");
+			+ "you see and reach it\"; you are at 0,251,6 | hint=call goto to a place beside it" + AGAIN, reply, "a room without a way in");
 	}
 
 	private static void tellsThatItIsFlatAlready(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

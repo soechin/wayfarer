@@ -176,7 +176,7 @@ When there is no such place, the player does not set out, and the error is `CANN
 
 | Reason | When |
 |---|---|
-| `no way was found to a safe place from which you reach it` | It is too far away, and the ways that are there do not lead near it. The hint names `goto` first, and `make_path` for when `goto` finds no way |
+| `no way was found to a safe place from which you reach it` | It is too far away, and the ways that are there do not lead near it. The hint is to go there with `goto`, which names `make_path` when it finds no way |
 | `no way was found to a safe place from which it works` | It is near, but the tool works from no place to which the player can walk. The hint is what else helps, such as to break what is in front |
 | `the way there is at least 40 blocks long, and one call walks at most 32 to get closer` | It is too far for one call. The hint is to call `goto` |
 | `it works from 4,64,6, but the way there is 40 blocks long, and one call walks at most 32 for this` | It is near, but the way around what is in front is long. The hint is to call `goto` to that place |

@@ -222,7 +222,7 @@ With several of a kind around, the tool takes the nearest one:
 When it is none of them, the error says where the next one is and how far away, or why the item does nothing to them:
 
 ```
-ERR CANNOT_REACH | the next cow to use wheat on is at 14,64,9, 7.3 blocks away; you reach 3.0 blocks from your eyes; no way was found to a safe place from which you reach it | hint=call goto to a place beside it, then call it again; when goto finds no way, call make_path to that place, which digs and places blocks
+ERR CANNOT_REACH | the next cow to use wheat on is at 14,64,9, 7.3 blocks away; you reach 3.0 blocks from your eyes; no way was found to a safe place from which you reach it | hint=call goto to a place beside it, then call it again
 ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, sheared already: 2); the nearest is at 12,64,8 | hint=go on with goto, and call get_surroundings to look for others; the wool comes back when a sheep eats grass
 ```
 

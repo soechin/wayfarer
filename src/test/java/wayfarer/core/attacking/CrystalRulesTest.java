@@ -48,8 +48,7 @@ class CrystalRulesTest {
 
 	@Test
 	void saysWhereTheWayUpBegins() {
-		assertEquals("ERR NO_PATH | no walking route was found to 4,5,6, where the way up to the end_crystal at 1,2,3 begins | hint=go to that place with goto; when goto finds "
-			+ "no way, with make_path; then " + AGAIN, CrystalRules.noWay("1,2,3", "4,5,6").text());
+		assertEquals("ERR NO_PATH | no walking route was found to 4,5,6, where the way up to the end_crystal at 1,2,3 begins | hint=go to that place with goto, then " + AGAIN, CrystalRules.noWay("1,2,3", "4,5,6").text());
 		assertEquals("ERR CANNOT_REACH | the way up to the end_crystal at 1,2,3 begins at 4,5,6, too far away to get there, up and down again in one call | hint=go to that place "
 			+ "with goto, then " + AGAIN, CrystalRules.far("1,2,3", "4,5,6").text());
 	}

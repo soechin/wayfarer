@@ -176,7 +176,7 @@ OK chest_free=26 free=30 you=12,64,-9
 
 | 原因 | 什麼時候 |
 |---|---|
-| `no way was found to a safe place from which you reach it` | 太遠，而且現有的路到不了附近。提示先寫 `goto`，`goto` 找不到路時才用 `make_path` |
+| `no way was found to a safe place from which you reach it` | 太遠，而且現有的路到不了附近。提示是用 `goto` 走過去；`goto` 找不到路時，自己會提示用 `make_path` |
 | `no way was found to a safe place from which it works` | 就在附近，但走得到的位置都一樣不行。提示會寫別的辦法，例如破壞擋在前面的方塊 |
 | `the way there is at least 40 blocks long, and one call walks at most 32 to get closer` | 一次呼叫走不到那麼遠。提示要用 `goto` |
 | `it works from 4,64,6, but the way there is 40 blocks long, and one call walks at most 32 for this` | 就在附近，但要繞很遠的路。提示要用 `goto` 走到那個位置 |

@@ -72,7 +72,7 @@ The `animals` line is the same for animals, but with a radius of 64 blocks: as f
 - They are what vanilla calls an `Animal`, such as cows, sheep, pigs, chickens, horses, wolves and bees.
 - The hostile ones of them, such as the `hoglin`, are among the `mobs` instead.
 - Villagers, golems, fish and squid are no `Animal` either, so they are among the `mobs`.
-- Animals behind hills or in caves are listed as well. How to get there is up to `goto` or [make_path](make_path.md).
+- Animals behind hills or in caves are listed as well. How to get there is up to `goto`.
 - The server tells the client of every kind of animal at 128 blocks and more. With a view distance of less than 4 chunks it is less.
 
 ## Drops

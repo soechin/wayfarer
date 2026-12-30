@@ -222,7 +222,7 @@ OK used=ender_eye pos=1023,30,-514 now=end_portal_frame[eye=true,facing=south] o
 一隻都不行時，錯誤會說下一隻在哪裡、有多遠，或為什麼對牠們沒有用：
 
 ```
-ERR CANNOT_REACH | the next cow to use wheat on is at 14,64,9, 7.3 blocks away; you reach 3.0 blocks from your eyes; no way was found to a safe place from which you reach it | hint=call goto to a place beside it, then call it again; when goto finds no way, call make_path to that place, which digs and places blocks
+ERR CANNOT_REACH | the next cow to use wheat on is at 14,64,9, 7.3 blocks away; you reach 3.0 blocks from your eyes; no way was found to a safe place from which you reach it | hint=call goto to a place beside it, then call it again
 ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, sheared already: 2); the nearest is at 12,64,8 | hint=go on with goto, and call get_surroundings to look for others; the wool comes back when a sheep eats grass
 ```
 

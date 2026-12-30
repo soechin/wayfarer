@@ -31,7 +31,7 @@ not_found mobs=enderman
 | a line with `-` | One for each kind that it found, nearest first, with the same parts as in [get_surroundings](get_surroundings.md#lines). Villagers have one for each profession |
 | `not_found` | The kinds of which it found none, in the order in which they were named; left out when there is something of each |
 
-- Mobs behind rock and in caves are found as well. How to get there is up to [goto](goto.md) or [make_path](make_path.md).
+- Mobs behind rock and in caves are found as well. How to get there is up to [goto](goto.md).
 - The distance is from the player to the mob in a straight line, including up and down.
 - Mobs move. What the reply says is so at that moment.
 

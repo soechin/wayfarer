@@ -145,7 +145,7 @@ How one call brings the player to where they reach something, and what the reply
 | `saysHowFarItIsWhenThatIsTooMuch` | The reason when the way is too long, with its length and the limit |
 | `namesThePlaceWhereItWorksWhenTheWayThereIsTooLong` | The reason and the hint name the place when only the way around something is too long |
 | `whereNothingElseHelpsTheNextStepIsThatOfTheTool` | When it works from nowhere near, the hint stays the one of the tool |
-| `withoutAWayTheNextStepIsGotoAndThenMakePath` | The reason when there is no way, and a hint that names `goto` first |
+| `withoutAWayTheNextStepIsGoto` | The reason when there is no way, and the hint to go there with `goto` |
 | `saysWhatElseIsInTheWayThere` | The reason and the hint when something is in front of it from everywhere near it |
 | `saysWhyThePlayerCannotWalk` | The reason when the player rides something |
 | `whatEndsTheWalkSaysThatNothingIsDone` | What ended the walk keeps its code and hint, and says that the call has done nothing else |

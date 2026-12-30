@@ -241,7 +241,7 @@ How long it takes, measured with a player who digs away helper blocks at once:
 
 ## Limits
 
-- It gets to the building only over open ways. Where there is none, the hint names [goto](goto.md), which also opens doors, and only for when that finds no way [make_path](make_path.md), because that digs through the ground.
+- It gets to the building only over open ways. Where there is none, the hint names [goto](goto.md), which also opens doors.
 - It opens no gates, trapdoors or iron doors. What is behind one of these it only places when the player is there already.
 - It climbs no ladders, as `goto` does not either. What belongs into a room to which only a ladder leads is placed before the room is closed when it is in the same design. Afterwards it stays out, with the reason.
 - What is higher than the highest [pillar](#helper-blocks) needs something of the building to stand on, such as stairs.

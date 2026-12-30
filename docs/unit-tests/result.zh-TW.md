@@ -59,7 +59,7 @@
 
 | 測試 | 檢查什麼 |
 |---|---|
-| `namesGotoFirstAndMakePathForWhereThereIsNoWay` | 先寫 `goto`，找不到路時才寫 `make_path` |
+| `leadsToThatPlaceWithGoto` | 寫出用 `goto` 走到哪裡，到了再呼叫一次 |
 
 ## CountTest
 

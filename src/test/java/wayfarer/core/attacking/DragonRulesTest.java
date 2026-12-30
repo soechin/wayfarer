@@ -24,7 +24,7 @@ class DragonRulesTest {
 
 	@Test
 	void whoCannotGetThereIsToldWhereItLands() {
-		assertEquals("ERR CANNOT_REACH | the ender_dragon lands at 0,64,0, and there is no way from here to near that | hint=go within 19 blocks of it with goto or make_path,"
+		assertEquals("ERR CANNOT_REACH | the ender_dragon lands at 0,64,0, and there is no way from here to near that | hint=go within 19 blocks of it with goto,"
 			+ " then call attack again", DragonRules.noWay("0,64,0").text());
 	}
 

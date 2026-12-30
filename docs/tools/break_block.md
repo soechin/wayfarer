@@ -121,7 +121,7 @@ The hint says what to do then:
 
 | Rule | Hint |
 |---|---|
-| 1 | To get down, [make_path](make_path.md) to the place wanted. To take this block, a place beside it, because the fall depends on where the player stands |
+| 1 | To get down, [goto](goto.md) to the place wanted, or [make_path](make_path.md) when `goto` finds no way. To take this block, a place beside it, because the fall depends on where the player stands |
 | 2 | Another block |
 | 3 | A place that is not below what would fall |
 | 4 | Another block for bedrock and the like, otherwise to drop something so that there is an empty slot |

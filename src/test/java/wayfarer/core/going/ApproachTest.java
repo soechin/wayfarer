@@ -100,9 +100,9 @@ class ApproachTest {
 	}
 
 	@Test
-	void withoutAWayTheNextStepIsGotoAndThenMakePath() {
+	void withoutAWayTheNextStepIsGoto() {
 		assertEquals("ERR CANNOT_REACH | 1,2,3 is too far away; no way was found to a safe place from which you reach it | hint=call goto to a place beside it, then call"
-			+ " it again; when goto finds no way, call make_path to that place, which digs and places blocks", Approach.noWay(TOO_FAR).text());
+			+ " it again", Approach.noWay(TOO_FAR).text());
 	}
 
 	@Test

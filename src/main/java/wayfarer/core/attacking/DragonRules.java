@@ -105,7 +105,7 @@ public final class DragonRules {
 	/** When the player cannot get to where it lands. */
 	public static ToolResult noWay(String middle) {
 		return ToolResult.error(ErrorCode.CANNOT_REACH, "the ender_dragon lands at " + middle + ", and there is no way from here to near that",
-			"go within " + FARTHEST + " blocks of it with goto or make_path, then call attack again");
+			"go within " + FARTHEST + " blocks of it with goto, then call attack again");
 	}
 
 	/** When the player does not know of it any more. */

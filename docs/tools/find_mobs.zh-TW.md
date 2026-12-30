@@ -31,7 +31,7 @@ not_found mobs=enderman
 | 以 `-` 開頭的行 | 找到的每一種各一行，近的在前，各部分與 [get_surroundings](get_surroundings.zh-TW.md#清單的每一行) 相同。村民依職業各一行 |
 | `not_found` | 一隻都沒找到的種類，依指定的順序；每一種都有找到時省略 |
 
-- 隔著岩石、在洞穴裡的也找得到。怎麼過去要靠 [goto](goto.zh-TW.md) 或 [make_path](make_path.zh-TW.md)。
+- 隔著岩石、在洞穴裡的也找得到。怎麼過去要靠 [goto](goto.zh-TW.md)。
 - 距離是從玩家到那隻生物的直線距離，含上下。
 - 生物會走動，回傳的是當下的情形。
 

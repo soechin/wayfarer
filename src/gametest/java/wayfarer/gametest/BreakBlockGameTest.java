@@ -783,7 +783,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 	}
 
 	private static void refusesToDrop(ClientGameTestContext ctx, McpTestClient mcp, BlockPos pos, String reason) {
-		refuses(ctx, mcp, pos, reason, "to get down, call make_path to the place where your feet are to be; to take this block, call goto to a place beside it,"
+		refuses(ctx, mcp, pos, reason, "to get down, call goto to the place where your feet are to be, or make_path when goto finds no way; to take this block, call goto to a place beside it,"
 			+ " then call it again");
 	}
 
