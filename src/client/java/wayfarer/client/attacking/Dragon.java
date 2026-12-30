@@ -70,8 +70,13 @@ record Dragon(LocalPlayer player, EnderDragon entity) {
 		return vital().anyMatch(part -> part.getBoundingBox().inflate(TOUCHES).intersects(body));
 	}
 
+	/** Whether a hit there counts in full. */
+	static boolean isVital(EnderDragonPart part) {
+		return VITAL.contains(part.name);
+	}
+
 	private Stream<EnderDragonPart> vital() {
-		return parts().stream().filter(part -> VITAL.contains(part.name));
+		return parts().stream().filter(Dragon::isVital);
 	}
 
 	private Hit first(Stream<EnderDragonPart> parts, Vec3 eye, double reach) {

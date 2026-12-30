@@ -124,7 +124,7 @@ It flies in circles, and lands now and then on the fountain in the middle of the
 - They wait 17 to 19 blocks away from the middle. It does not come that far when it lands, and still looks for them there.
 - When it sits, they run to its head and hit that or its neck. In vanilla only these take the full damage, all other parts a quarter. When they get to neither, they hit what is in reach.
 - They stand where neither its breath nor its head or neck gets to them, as far as there is such a place. Its wings push them away now and then.
-- While it flies and is not more than 40 blocks away, they shoot at it if they carry a [bow](#the-bow) and arrows. In vanilla arrows do nothing to it while it sits.
+- While it flies and is not more than 40 blocks away, they shoot at it if they carry a [bow](#the-bow) and arrows. They aim at its neck, where an arrow takes its full damage, and at another part when no arrow gets there. In vanilla arrows do nothing to it while it sits.
 - What else attacks them meanwhile, they fight first, in the same way as always, and then go on with the dragon.
 - They keep out of clouds of its breath, and go away from where one of its fireballs is about to hit. Between two calls they [do so by themselves](README.md#dragons-breath).
 
@@ -343,7 +343,7 @@ With a dragon that hovers in one place, which in vanilla counts as sitting, and 
 
 - They kill it without losing any health, also with a cloud of its breath in front of its head.
 - When a husk attacks meanwhile, they kill that, too, and the reply says `also=husk`.
-- One that is held in the air 24 blocks away is killed with the bow.
+- One that is held in the air 24 blocks away is killed with the only arrow, which has to hit its neck or its head for that.
 - When the player loses health on the way to it and is thrown into the air, the answer is `NOT_KILLED`, and they are then 17 to 19 blocks away from the middle.
 - With too little health they do not stop as long as it flies right beside them.
 - `NOT_ALLOWED`: while there is an end crystal, and with too little health. With `anyway=true` they kill it all the same.

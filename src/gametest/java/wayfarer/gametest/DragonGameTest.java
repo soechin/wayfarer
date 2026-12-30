@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase;
 import net.minecraft.world.entity.projectile.hurtingprojectile.DragonFireball;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
@@ -113,8 +114,9 @@ public class DragonGameTest implements FabricClientGameTest {
 	}
 
 	private static void shootsAtTheOneThatFlies(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		begin(ctx, server, mcp, List.of("iron_sword", "bow", "arrow 20"));
-		summonDragon(ctx, server, 2, 0, HIGH + 12, -8, 0);
+		begin(ctx, server, mcp, List.of("iron_sword", "bow", "arrow"));
+		// Vanilla: a fully drawn bow takes at least 6 where a hit counts in full, and at most 3.5 elsewhere. So the only arrow has to hit its neck or its head.
+		summonDragon(ctx, server, 5, 0, HIGH + 12, -8, 0);
 		var fight = mcp.send("attack", dragon(false));
 		hold(ctx, server, new Vec3(0, HIGH + 12, -8), fight::isDone);
 		check("OK killed=ender_dragon with=bow health=20" + WON, mcp.await(ctx, "attack", fight), "that flies");
@@ -307,11 +309,19 @@ public class DragonGameTest implements FabricClientGameTest {
 			&& dragon.getPhaseManager().getCurrentPhase().getPhase().getId() == phase));
 	}
 
-	/** Holds it in one place and has it go on flying in circles, until an arrow has killed it or the fight is over. */
+	/**
+	 * Holds it in one place as it flies, until an arrow has killed it or the fight is over. The player sees it from the side, where its body, its neck and its head
+	 * lie beside each other, and none of them is in the way to another. It is after something straight ahead, because its neck bends when it wants to turn.
+	 */
 	private static void hold(ClientGameTestContext ctx, TestServerContext server, Vec3 place, BooleanSupplier over) {
 		while (!over.getAsBoolean() && server.computeOnServer(s -> s.overworld().getEntitiesOfClass(EnderDragon.class, ALL).stream().anyMatch(dragon -> dragon.getHealth() > 1))) {
-			server.runCommand("data merge entity @e[type=ender_dragon,limit=1] {DragonPhase:0,Motion:[0d,0d,0d]}");
-			server.runOnServer(s -> s.overworld().getEntitiesOfClass(EnderDragon.class, ALL).forEach(dragon -> dragon.setPos(place)));
+			server.runOnServer(s -> s.overworld().getEntitiesOfClass(EnderDragon.class, ALL).forEach(dragon -> {
+				dragon.getPhaseManager().setPhase(EnderDragonPhase.CHARGING_PLAYER);
+				dragon.getPhaseManager().getPhase(EnderDragonPhase.CHARGING_PLAYER).setTarget(place.add(50, 0, 0));
+				dragon.setDeltaMovement(Vec3.ZERO);
+				dragon.setYRot(90);
+				dragon.setPos(place);
+			}));
 			ctx.waitTick();
 		}
 	}
