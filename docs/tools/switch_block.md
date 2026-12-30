@@ -47,7 +47,8 @@ got
 
 - The player looks at the block, clicks on it and stands still.
 - It does not matter what they have in hand, and nothing of it is used: vanilla asks the block first, and the item only when the block does nothing. So a door opens with a block in hand, and an axe does not scrape a copper door.
-- While something is in the way it waits, for at most 3 seconds: a mob in front of the block, or an item in use, such as a shield.
+- When a mob is in front of the block, the player clicks on a part of it that shows beside the mob, up to its very edge.
+- While something is in the way it waits, for at most 3 seconds: a mob that hides all of the block, or an item in use, such as a shield.
 - Before the click it looks at the block again in every tick. When somebody else has opened the door by then, it does not close it again.
 - The client changes most blocks by itself first, and the server can undo that. So it answers only when the server has.
 
@@ -126,6 +127,7 @@ Switched:
 - All of these with cobblestone in hand, which is still there afterwards, and a rusty copper door with an axe in hand, which leaves the rust on it.
 - A gate in a wall across the platform, and then a door. `goto` gets through each of them afterwards.
 - A door, while the inventory is open.
+- An open gate with a cow in it, of which only the edge shows beside the cow.
 - A lever, on and off, without a state.
 - A button. A lamp beside it, which changes with each signal, is lit, and the button goes off by itself.
 - A repeater from 1 to 4 and back to 1, a comparator, and a daylight detector.

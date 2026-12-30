@@ -78,6 +78,7 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 			picksUpWhatComesOff(ctx, server, mcp);
 			letsNothingFallOnThePlayer(ctx, server, mcp);
 			waitsWhileSomethingIsInTheWay(ctx, server, mcp);
+			clicksPastWhoIsInTheGate(ctx, server, mcp);
 			saysWhenTheServerUndoesIt(ctx, server, mcp);
 			aPauseEndsIt(ctx, server, mcp);
 		}
@@ -337,6 +338,18 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 		check("OK block=oak_door pos=" + FLOOR_TEXT + " state=open changed=false", mcp.await(ctx, "switch_block", opening), "when somebody else opens it");
 		expect(server, FLOOR, BlockStateProperties.OPEN, true, "the door that somebody else has opened");
 		BlockScene.removeVillager(ctx, server, between);
+		clear(ctx, server);
+	}
+
+	/** From x 0.98 the player sees only the last 0.05 blocks of the open gate past the cow, and not its side, which begins at 1. */
+	private static void clicksPastWhoIsInTheGate(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		place(ctx, server, FLOOR, "oak_fence_gate[open=true]");
+		MobScene.summon(ctx, server, "cow", FLOOR, "Age:0,NoAI:1b");
+		BlockScene.standAt(ctx, server, 0.98, FLOOR.getY(), 0.5);
+		check("OK block=oak_fence_gate pos=" + FLOOR_TEXT + " state=closed", call(ctx, mcp, FLOOR, "closed"), "past a cow in it");
+		expect(server, FLOOR, BlockStateProperties.OPEN, false, "the gate with a cow in it");
+		MobScene.removeMobs(ctx, server);
+		GotoDriver.teleport(ctx, server, 0, FLOOR.getY(), 0);
 		clear(ctx, server);
 	}
 

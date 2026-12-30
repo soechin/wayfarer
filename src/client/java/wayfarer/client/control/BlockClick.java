@@ -6,12 +6,17 @@ import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import wayfarer.client.world.BlockChanges;
 import wayfarer.client.world.BlockSurroundings;
+import wayfarer.client.world.Obstacle;
 import wayfarer.client.world.Sight;
 import wayfarer.core.control.LateScreen;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
+
+import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * One click with the use key on a block that does something by itself, such as a crafting table or a bed. One for each action, whose input
@@ -36,9 +41,13 @@ public final class BlockClick implements Click {
 		this.opens = opens;
 	}
 
-	/** A point on the block to click on, or null if the player cannot see or reach any. */
+	/** A point on the block to click on, where it goes one that no mob or the like is in front of, or null if the player cannot see or reach any. */
 	public static BlockHitResult spot(LocalPlayer player, BlockPos pos) {
-		return Direction.stream().flatMap(side -> Sight.side(player, player.getEyePosition(), pos, side).stream()).findFirst().orElse(null);
+		Vec3 eye = player.getEyePosition();
+		List<BlockHitResult> spots = Direction.stream().flatMap(side -> Sight.side(player, eye, pos, side).stream()).toList();
+		Stream<BlockHitResult> edges = Direction.stream().flatMap(side -> Sight.edges(player, eye, pos, side).stream());
+		return Stream.concat(spots.stream(), edges).filter(spot -> Obstacle.between(player, eye, spot.getLocation()) == null).findFirst()
+			.orElse(spots.isEmpty() ? null : spots.getFirst());
 	}
 
 	/**

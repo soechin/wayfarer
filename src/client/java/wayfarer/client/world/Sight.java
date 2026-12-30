@@ -58,6 +58,14 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 	/** The same for a side across each axis, and then the four corners of it: a player who stands beside the block looks at the nearest one to turn what they place. */
 	private static final Map<Direction.Axis, List<Vec3>> SIDE_POINTS = Stream.of(Direction.Axis.values()).collect(Collectors.toMap(axis -> axis, Sight::sidePoints));
 
+	/**
+	 * Design choice: how far from the middle the points right at the edges are. Derived: 0.04 blocks from the edge, which shows beside an animal of 0.9 blocks in
+	 * the middle of a gate. Cost: a few looks more for a block that is hidden otherwise.
+	 */
+	private static final double EDGE = 0.46;
+	/** The same right at the edges to both sides, for a block that somebody stands in front of. */
+	private static final Map<Direction.Axis, List<Vec3>> EDGE_POINTS = Stream.of(Direction.Axis.values()).collect(Collectors.toMap(axis -> axis, Sight::edgePoints));
+
 	private static final String OUTSIDE = "that is outside the world";
 
 	/** What the player sees of the block as they stand now. */
@@ -133,6 +141,15 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 
 	/** The points on one side of a block that the player can click on with the eyes at {@code eye}, see {@link #untouchable}. */
 	public static List<BlockHitResult> side(LocalPlayer player, Vec3 eye, BlockPos pos, Direction side) {
+		return side(player, eye, pos, side, SIDE_POINTS.get(side.getAxis()));
+	}
+
+	/** The same right at the edges of that side. */
+	public static List<BlockHitResult> edges(LocalPlayer player, Vec3 eye, BlockPos pos, Direction side) {
+		return side(player, eye, pos, side, EDGE_POINTS.get(side.getAxis()));
+	}
+
+	private static List<BlockHitResult> side(LocalPlayer player, Vec3 eye, BlockPos pos, Direction side, List<Vec3> points) {
 		List<BlockHitResult> hits = new ArrayList<>();
 		VoxelShape shape = player.level().getBlockState(pos).getShape(player.level(), pos);
 		if (shape.isEmpty() || BlockSurroundings.outside(player.level(), pos)) return hits;
@@ -141,7 +158,7 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 		double plane = side.getAxisDirection() == Direction.AxisDirection.POSITIVE ? box.max(axis) : box.min(axis);
 		boolean facesAway = (eye.get(axis) - plane) * side.getAxisDirection().getStep() <= 0;
 		if (facesAway) return hits;
-		for (Vec3 point : SIDE_POINTS.get(axis)) {
+		for (Vec3 point : points) {
 			Vec3 to = box.getCenter().add(point.multiply(box.getXsize(), box.getYsize(), box.getZsize())).with(axis, plane);
 			BlockHitResult hit = look(player, eye, to, box.getSize(), ClipContext.Fluid.NONE);
 			if (hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(pos) && hit.getDirection() == side
@@ -186,6 +203,12 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 			for (double aside : new double[] {-ASIDE, ASIDE}) points.add(Vec3.ZERO.with(along, aside).with(up, low));
 		}
 		return List.copyOf(points);
+	}
+
+	private static List<Vec3> edgePoints(Direction.Axis across) {
+		Direction.Axis along = across == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X;
+		Direction.Axis up = across == Direction.Axis.Y ? Direction.Axis.Z : Direction.Axis.Y;
+		return Stream.of(-EDGE, EDGE).flatMap(aside -> Stream.of(ASIDE, 0.0, -ASIDE).map(high -> Vec3.ZERO.with(along, aside).with(up, high))).toList();
 	}
 
 	private static List<Vec3> sourcePoints() {
