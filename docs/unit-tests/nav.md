@@ -210,7 +210,7 @@ Where the player gets to when they hold keys for a while.
 | `aJumpOntoAStepTakesTime` | That takes longer than to walk on flat ground |
 | `walksUpALowStepWithoutAJump` | They walk up a low step such as a slab |
 | `isSlowInTheAirUntilItLands` | In the air the keys do little until they land |
-| `fallsOffAStep` | They fall off a step |
+| `fallsOffAStep` | They fall off a step, and are lower then |
 | `letsGoOfTheKeysBeforeADrop` | They let go of the keys before they would slide over a drop |
 | `tellsOfTheDangerItCannotAvoid` | When they slide into danger whatever they do, it says so |
 | `doesNotMindDangerThatIsThereAlready` | Who is in danger already may walk out of it |

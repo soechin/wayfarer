@@ -8,6 +8,8 @@ import wayfarer.core.nav.Stride.At;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.DoublePredicate;
+import java.util.function.DoubleUnaryOperator;
 import java.util.stream.IntStream;
 
 /**
@@ -16,14 +18,15 @@ import java.util.stream.IntStream;
  * @param at         where the client shows it
  * @param half       half its width
  * @param reach      how near its middle is to that of the player when it can hurt them, along x and along z: the area is a square
- * @param mine       how far the player reaches from their middle to its body, level with the ground
+ * @param mine       how far the player reaches from their middle to its body, level with the ground, when their feet are so much higher than now
+ * @param level      whether it is high enough up, and not too high, to hurt the player and to be in their way when their feet are so much higher than now
  * @param recovering in how many game ticks the next hit on it counts
  * @param quiet      for how many game ticks it cannot hit, because it has just done so, or {@link #CALM}
  * @param sent       in how many game ticks the hit lands that the player has sent already, or {@link #NOT_SENT}
  * @param open       whether the player could hit it right now, as far as nothing is in between
  * @param worth      the health that the player saves when a hit at full strength lands on it, see {@link FightOdds#worth}
  */
-public record Melee(At at, double half, double reach, double mine, int recovering, int quiet, int sent, boolean open, double worth, Foe foe) {
+public record Melee(At at, double half, double reach, DoubleUnaryOperator mine, DoublePredicate level, int recovering, int quiet, int sent, boolean open, double worth, Foe foe) {
 	/** No hit is on its way. */
 	public static final int NOT_SENT = -1;
 	/** It does nothing as long as the player does not hit it. What it does then is foreseen from the next tick on. */
@@ -40,7 +43,7 @@ public record Melee(At at, double half, double reach, double mine, int recoverin
 
 	/** The same for a player who does not hit it, whatever it does. */
 	public Melee notToHit() {
-		return new Melee(at, half, reach, 0, recovering, quiet, sent, false, 0, foe);
+		return new Melee(at, half, reach, _ -> 0, level, recovering, quiet, sent, false, 0, foe);
 	}
 
 	/** What it costs the player when it gets to them. A creeper only begins to swell then, and an archer still shoots. */
@@ -48,9 +51,9 @@ public record Melee(At at, double half, double reach, double mine, int recoverin
 		return foe.attack() == Attack.HITS ? foe.damage() : 0;
 	}
 
-	/** Half of how much farther the player reaches than the mob: when it is there, there is as much time to hit it as to get away. */
+	/** Half of how much farther the player reaches from here than the mob: when it is there, there is as much time to hit it as to get away. */
 	double halfWindow() {
-		return (mine + half - reach) / 2;
+		return (mine.applyAsDouble(0) + half - reach) / 2;
 	}
 
 	/**
@@ -65,7 +68,7 @@ public record Melee(At at, double half, double reach, double mine, int recoverin
 	}
 
 	/**
-	 * In which tick the player runs into the mob. Vanilla: bodies that touch push each other away ({@code LivingEntity.pushEntities}). Design choice: so
+	 * In which tick the player runs into the mob, which one far below or above them is not in the way for. Vanilla: bodies that touch push each other away ({@code LivingEntity.pushEntities}). Design choice: so
 	 * nobody gets through. Cost: a player who could squeeze past a mob does not think of it.
 	 */
 	int meets(Path player) {
@@ -73,13 +76,14 @@ public record Melee(At at, double half, double reach, double mine, int recoverin
 		return IntStream.rangeClosed(1, player.ticks()).filter(t -> {
 			Pursuit mob = walk.get(t);
 			double far = player.at(t).distance(mob.x(), mob.z());
-			return far < half + Body.HALF_WIDTH && far < player.at(t - 1).distance(mob.x(), mob.z());
+			return level.test(player.higher(t)) && far < half + Body.HALF_WIDTH && far < player.at(t - 1).distance(mob.x(), mob.z());
 		}).findFirst().orElse(Hits.NEVER);
 	}
 
-	/** Whether the player at that place can hit one that is shown there. */
-	boolean isInReach(Pursuit mob, At player) {
-		return Math.hypot(Math.max(0, Math.abs(mob.x() - player.x()) - half), Math.max(0, Math.abs(mob.z() - player.z()) - half)) < mine;
+	/** Whether the player can hit one that is shown there from where they are in that tick, which also takes how high up they are then. */
+	boolean isInReach(Pursuit mob, Path player, int tick) {
+		At at = player.at(tick);
+		return Math.hypot(Math.max(0, Math.abs(mob.x() - at.x()) - half), Math.max(0, Math.abs(mob.z() - at.z()) - half)) < mine.applyAsDouble(player.higher(tick));
 	}
 
 	/**
@@ -125,7 +129,7 @@ public record Melee(At at, double half, double reach, double mine, int recoverin
 			Pursuit mob = course.get(t);
 			// Vanilla: bodies that touch push each other away (LivingEntity.pushEntities), so none gets through the player to the other side.
 			if (player.at(t).distance(mob.x(), mob.z()) > half + Body.HALF_WIDTH) toward = Blow.toward(mob.x() - player.at(t).x(), mob.z() - player.at(t).z());
-			if (t < soonest(next) || damage() == 0 || room(mob, player.at(t)) >= 0) continue;
+			if (t < soonest(next) || damage() == 0 || room(mob, player, t) >= 0) continue;
 			double likely = t >= next ? 1 : EARLY;
 			Hurl hurl = foe.strikes().hurl();
 			blows.add(new Blow(t, toward, 0, damage(), falls.cost(hurl, t, toward), likely, foe.blocked()));
@@ -142,10 +146,12 @@ public record Melee(At at, double half, double reach, double mine, int recoverin
 	 */
 	double room(List<Pursuit> walk, Path player, int until) {
 		if (foe.attack() == Attack.SHOOTS) return halfWindow();
-		return IntStream.rangeClosed(quiet + 1, until).mapToDouble(t -> room(walk.get(t + UNSEEN), player.at(t))).min().orElse(halfWindow());
+		return IntStream.rangeClosed(quiet + 1, until).mapToDouble(t -> room(walk.get(t + UNSEEN), player, t)).min().orElse(halfWindow());
 	}
 
-	private double room(Pursuit mob, At player) {
-		return Math.max(Math.abs(mob.x() - player.x()), Math.abs(mob.z() - player.z())) - reach;
+	/** Without end while it is too far above or below the player. */
+	private double room(Pursuit mob, Path player, int tick) {
+		At at = player.at(tick);
+		return level.test(player.higher(tick)) ? Math.max(Math.abs(mob.x() - at.x()), Math.abs(mob.z() - at.z())) - reach : Double.POSITIVE_INFINITY;
 	}
 }

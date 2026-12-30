@@ -163,11 +163,14 @@
 | `walksToWhereThePlayerWas` | 牠走向玩家剛才的位置 |
 | `fliesOnWhenItWasHit` | 剛挨打的會先繼續飛 |
 | `isInReachWithTheNearestPartOfItsBody` | 搆不搆得到，看牠身體最近的地方 |
+| `isInReachFromAsHighAsThePlayerIsThen` | 搆不搆得到，看玩家那一刻有多高 |
 | `strikesAsSoonAsItIsNearEnough` | 夠近就會打，可能比畫面上看到的早 |
+| `strikesOnlyWhoeverIsAsHighUp` | 打不到比牠高或低太多的玩家 |
 | `strikesAgainAfterItsOwnInterval` | 隔多久再打，看牠是哪一種 |
 | `strikesAllTheTimeWhenItNeedsNoPause` | 不用停頓的（例如史萊姆），只要夠近就每一刻都會打到 |
 | `whatDoesNotStrikeOnlyComesClose` | 苦力怕靠近時不會打人 |
 | `tellsWhenThePlayerRunsIntoIt` | 玩家什麼時候會撞上牠，因為穿不過去 |
+| `whatIsFarBelowIsNotInTheWay` | 和玩家差不多高的生物才算擋路 |
 | `whatIsKilledDoesNotStrikeAgain` | 被打死的不會再打人 |
 | `whatIsCalmNeitherStrikesNorHasToBeKeptAway` | 沒有生氣的不會打人，也不用跟牠保持距離 |
 | `whatIsNotToHitStillStrikes` | 玩家不去打的生物照樣會打人 |
@@ -229,6 +232,7 @@
 | 測試 | 檢查什麼 |
 |---|---|
 | `besideAMobThePlayerReachesIt` | 走到搆得到生物的地方 |
+| `fromAboveThePlayerGetsCloserToALowMob` | 站在高處時，矮的生物要走得更近，或下去才打得到 |
 | `theWayToAMobIsAtLeastTheStepsUntilItIsInReach` | 不會把過去的路估得太長 |
 | `awayIsFarFromAllOfThem` | 離開是離每一隻都有 20 格 |
 | `theWayAwayDoesNotLeadPastThem` | 離開的路不經過牠們旁邊 |
@@ -418,6 +422,8 @@
 | `walksWhenThePlayerMayNotSprint` | 不能衝刺時用走的 |
 | `turnsAroundToSprint` | 會轉身衝刺 |
 | `jumpsOntoAStep` | 會跳上階梯 |
+| `getsDownToWhatTheyReachOnlyFromBelow` | 從上面幾乎搆不到、往下跳的途中才搆得到的生物，會跳下去打 |
+| `doesNotGetDownToWhereABlowThrowsThemIntoTheDeep` | 生物在很窄的平台上、會把玩家打落深處時，不下去打 |
 | `waitsForWhatIsPushedFarEnoughAway` | 打中的殭屍離得夠遠時站著等 |
 | `goesBackFromWhatIsHardlyPushed` | 打中豬布獸後往後退 |
 | `waitsForWhatIsHardlyPushedBecauseTheyCanStepBackAfterTheHit` | 還沒打中豬布獸之前不會先退，因為打中後再退也來得及 |

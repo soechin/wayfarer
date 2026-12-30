@@ -27,13 +27,19 @@ public final class Refuge {
 	private static final double TOWARD = 0.5;
 	/** Derived: the player reaches 3 blocks from the eyes, so a mob two blocks away can be hit when it is up to two blocks higher or lower. */
 	private static final int BESIDE = 2;
+	/** Vanilla: how high the eyes of a player are who stands ({@code Avatar.DEFAULT_EYE_HEIGHT}). */
+	private static final double EYES = 1.62;
 
 	private Refuge() {
 	}
 
-	/** A place next to a mob, from which the player can hit it. */
-	public static Target beside(Pos mob) {
-		return new Beside(mob);
+	/**
+	 * A place next to a mob, from which the player can hit it.
+	 *
+	 * @param height how high it is, as from above the player reaches less far to a low one
+	 */
+	public static Target beside(Pos mob, double height) {
+		return new Beside(mob, height);
 	}
 
 	/**
@@ -111,10 +117,11 @@ public final class Refuge {
 		}
 	}
 
-	private record Beside(Pos mob) implements Target {
+	private record Beside(Pos mob, double height) implements Target {
 		@Override
 		public boolean reachedAt(Pos p) {
-			return p.stepsToColumn(mob) <= BESIDE && Math.abs(p.y() - mob.y()) <= BESIDE;
+			double above = Math.max(0, p.y() + EYES - mob.y() - height);
+			return p.stepsToColumn(mob) <= BESIDE && Math.abs(p.y() - mob.y()) <= BESIDE && Math.hypot(p.stepsToColumn(mob), above) <= FightOdds.PLAYER_REACH;
 		}
 
 		@Override

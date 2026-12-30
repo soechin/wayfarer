@@ -163,11 +163,14 @@ When a mob strikes while the player goes one way.
 | `walksToWhereThePlayerWas` | It walks to where the player was a moment ago |
 | `fliesOnWhenItWasHit` | One that was just hit flies on first |
 | `isInReachWithTheNearestPartOfItsBody` | The nearest part of its body counts for whether the player reaches it |
+| `isInReachFromAsHighAsThePlayerIsThen` | Whether it is in reach depends on how high up the player is at that moment |
 | `strikesAsSoonAsItIsNearEnough` | It strikes when it is near enough, which may be sooner than it is seen there |
+| `strikesOnlyWhoeverIsAsHighUp` | It does not strike a player who is above or below it |
 | `strikesAgainAfterItsOwnInterval` | It strikes again after as many ticks as its kind needs |
 | `strikesAllTheTimeWhenItNeedsNoPause` | One that needs no pause, as a slime, strikes in every tick in which it is near enough |
 | `whatDoesNotStrikeOnlyComesClose` | A creeper that comes close does not strike |
 | `tellsWhenThePlayerRunsIntoIt` | When the player runs into it, because they do not get through |
+| `whatIsFarBelowIsNotInTheWay` | A mob is in the way only where it is as high up as the player |
 | `whatIsKilledDoesNotStrikeAgain` | One that is killed does not strike again |
 | `whatIsCalmNeitherStrikesNorHasToBeKeptAway` | A calm one does not strike, and need not be kept away |
 | `whatIsNotToHitStillStrikes` | One that the player does not hit strikes all the same |
@@ -229,6 +232,7 @@ Where the player goes in a fight.
 | Test | What it checks |
 |---|---|
 | `besideAMobThePlayerReachesIt` | Beside a mob is where the player reaches it |
+| `fromAboveThePlayerGetsCloserToALowMob` | From a ledge the player gets closer to a low mob than to a high one, or down to it |
 | `theWayToAMobIsAtLeastTheStepsUntilItIsInReach` | The way there is never estimated too long |
 | `awayIsFarFromAllOfThem` | Away is 20 blocks from all of them |
 | `theWayAwayDoesNotLeadPastThem` | The way there does not lead past them |
@@ -418,6 +422,8 @@ Which way the player steps in a fight.
 | `walksWhenThePlayerMayNotSprint` | They walk when they may not sprint |
 | `turnsAroundToSprint` | They turn around to sprint |
 | `jumpsOntoAStep` | They jump onto a step |
+| `getsDownToWhatTheyReachOnlyFromBelow` | They go over an edge to a mob that they reach on the way down, but hardly from above |
+| `doesNotGetDownToWhereABlowThrowsThemIntoTheDeep` | They do not get down to a mob on a narrow ledge that could throw them off it |
 | `waitsForWhatIsPushedFarEnoughAway` | They stand while a zombie that they have hit is far enough away |
 | `goesBackFromWhatIsHardlyPushed` | They go back from a hoglin that they have hit |
 | `waitsForWhatIsHardlyPushedBecauseTheyCanStepBackAfterTheHit` | They do not go back from a hoglin before the hit, because they can do so after it |

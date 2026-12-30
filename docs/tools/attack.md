@@ -68,6 +68,7 @@ For all of that:
 - They walk through [open doors](goto.md#doors), and out of a doorway in which they stand, but open none.
 - They sprint only when they are not too hungry for it, as in vanilla.
 - In water, and up on a ladder or a vine, they stay where they are, turn to the nearest mob or archer, and hit and block as on the ground.
+- They work out how high up they are at each moment, too: how far they reach from there, and whether a mob that stays where it is can strike them there. So they get down to one that they do not reach from above, where the fall does not hurt and a blow down there would not throw them into the deep.
 - A mob that is after them is waited for, for at most 10 seconds. Archers count within 16 blocks, others when they can be there within 3 seconds: a zombie from about 10 blocks away.
 - A player who leans out over a drop that would hurt them, or that has no floor to land on, as to place a block there, first steps back.
 - While the player uses an item, it waits, for at most 3 seconds. An [open screen](README.md#while-a-screen-is-open) does not matter.

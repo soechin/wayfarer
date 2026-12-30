@@ -58,6 +58,19 @@ public record MobSight(Vec3 aim, double distance, String blocker) {
 		return AABB.ofSize(body.getCenter(), 2 * Sight.ASIDE * body.getXsize(), 2 * Sight.ASIDE * body.getYsize(), 2 * Sight.ASIDE * body.getZsize());
 	}
 
+	/**
+	 * How far the player reaches level with the ground to something as high up as the mob; 0 when it is too far above or below them.
+	 *
+	 * @param higher how much higher than now they are then
+	 */
+	public static double reachBeside(LocalPlayer player, Entity mob, double higher) {
+		AABB inside = inside(mob);
+		double eyes = player.getEyeY() + higher;
+		double above = eyes - Math.clamp(eyes, inside.minY, inside.maxY);
+		double range = player.entityInteractionRange();
+		return Math.sqrt(Math.max(0, range * range - above * above));
+	}
+
 	/** The same for the rules, which do not need to know where to aim. */
 	public SeenMob seen(Entity mob) {
 		return new SeenMob(BlockSurroundings.text(mob.blockPosition()), distance, aim != null, blocker);

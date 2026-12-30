@@ -162,7 +162,7 @@ public final class Footwork {
 	}
 
 	private static Forecast forecast(Ground ground, Pos place, Motion m, Stride.Result way, Around around) {
-		Path free = new Path(new At(m.x(), m.z()), way.path());
+		Path free = new Path(new At(m.x(), m.z()), way.path(), way.higher());
 		Path path = free.heldFrom(around.mobs().stream().mapToInt(mob -> mob.meets(free)).min().orElse(Hits.NEVER));
 		return new Forecast(path, new Falls(ground, place, path, around.me().health()), around);
 	}

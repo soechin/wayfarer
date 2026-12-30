@@ -36,12 +36,12 @@ final class Fights {
 
 	/** One that the player can hit now, but that saves them nothing in the rest of the fight. */
 	static Melee melee(At at, double half, double reach, double mine, int recovering, int quiet, Foe foe) {
-		return new Melee(at, half, reach, mine, recovering, quiet, Melee.NOT_SENT, true, 0, foe);
+		return new Melee(at, half, reach, _ -> mine, _ -> true, recovering, quiet, Melee.NOT_SENT, true, 0, foe);
 	}
 
 	/** The same one, but each hit on it saves that much. */
 	static Melee worth(double worth, Melee mob) {
-		return new Melee(mob.at(), mob.half(), mob.reach(), mob.mine(), mob.recovering(), mob.quiet(), mob.sent(), mob.open(), worth, mob.foe());
+		return new Melee(mob.at(), mob.half(), mob.reach(), mob.mine(), mob.level(), mob.recovering(), mob.quiet(), mob.sent(), mob.open(), worth, mob.foe());
 	}
 
 	static Melee zombie(double x, double z, int recovering, int quiet, Foe foe) {

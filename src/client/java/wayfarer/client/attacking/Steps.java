@@ -8,7 +8,6 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.control.WalkInput;
 import wayfarer.client.world.Health;
@@ -205,15 +204,21 @@ final class Steps {
 
 	private Melee melee(Mob mob, Foe foe, double worth, Fighter me) {
 		double half = mob.getBbWidth() / 2;
-		AABB inside = MobSight.inside(mob);
-		double higher = player.getEyeY() - Math.clamp(player.getEyeY(), inside.minY, inside.maxY);
-		double range = player.entityInteractionRange();
 		boolean calm = me.calm().contains(mob);
 		// A creeper that swells and an archer stay where they are.
 		boolean stays = calm || still.get(mob) > STANDS || MobFacts.swells(mob) || MobFacts.shoots(mob);
 		return new Melee(new At(mob.getX(), mob.getZ()), half, mob instanceof Creeper ? SWELLS_WITHIN : half + Melee.MOB_REACH + Body.HALF_WIDTH,
-			Math.sqrt(Math.max(0, range * range - higher * higher)) - half + inside.getXsize() / 2, mob.hurtTime, calm ? Melee.CALM : shield.quiet(mob),
+			higher -> MobSight.reachBeside(player, mob, higher) - half + MobSight.inside(mob).getXsize() / 2, higher -> !stays || mob instanceof Creeper || isLevel(mob, higher), mob.hurtTime, calm ? Melee.CALM : shield.quiet(mob),
 			mob == me.sent() ? Math.max(0, Melee.UNTIL_HIT - me.since()) : Melee.NOT_SENT, me.open().contains(mob), worth, stays ? foe.standing() : foe);
+	}
+
+	/**
+	 * Whether a mob that stays where it is can strike the player when they are so much higher than now. Vanilla: it strikes to the sides, and only what is
+	 * partly as high up as its own body ({@code Mob.getAttackBoundingBox}). One that comes is as high up as they are when it gets to them.
+	 * A creeper swells at any height ({@code SwellGoal.canUse}).
+	 */
+	private boolean isLevel(Mob mob, double higher) {
+		return player.getBoundingBox().maxY + higher > mob.getBoundingBox().minY && player.getBoundingBox().minY + higher < mob.getBoundingBox().maxY;
 	}
 
 	/** @param flying which of those in the air count */

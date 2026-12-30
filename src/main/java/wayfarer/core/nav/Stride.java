@@ -1,6 +1,7 @@
 package wayfarer.core.nav;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -29,11 +30,12 @@ public final class Stride {
 
 	/**
 	 * @param path   where the player is after each tick
+	 * @param higher how much higher than now their feet are then, below 0 when they have come down
 	 * @param danger how much more of the body is over danger than now when it has slid on after the first tick, from 0 to 1
 	 * @param goes   whether the keys do anything in the first tick; without keys they do not
 	 * @param climbs whether the player has to jump in the first tick
 	 */
-	public record Result(List<At> path, double danger, boolean goes, boolean climbs) {
+	public record Result(List<At> path, List<Double> higher, double danger, boolean goes, boolean climbs) {
 	}
 
 	/**
@@ -100,11 +102,12 @@ public final class Stride {
 	 */
 	public static Result of(Ground ground, Pos place, Motion m, double yaw, List<Leg> legs) {
 		List<At> path = new ArrayList<>();
+		List<Double> higher = new ArrayList<>();
 		Pos feet = ground.below(place);
 		if (feet == null) {
 			// Above a deep drop no key helps.
 			for (int t = 0; t < legs.getLast().until(); t++) path.add(new At(m.x(), m.z()));
-			return new Result(path, 0, false, false);
+			return new Result(path, Collections.nCopies(path.size(), 0.0), 0, false, false);
 		}
 		Stride stride = new Stride(ground, feet, m);
 		boolean climbs = stride.climbs(legs.getFirst().keys().x(yaw), legs.getFirst().keys().z(yaw));
@@ -123,9 +126,10 @@ public final class Stride {
 					danger = Math.max(0, stride.dangerAtRest() - before);
 				}
 				path.add(new At(stride.x, stride.z));
+				higher.add(stride.y - m.y());
 			}
 		}
-		return new Result(path, danger, first, first && climbs);
+		return new Result(path, higher, danger, first, first && climbs);
 	}
 
 	/** Whether the player does not slide into more danger when they press the keys for one more tick than they are in, or slide into without. */

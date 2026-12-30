@@ -64,7 +64,7 @@ record Hits(int first, int[] landings, boolean[] kills, double saved) {
 
 	/** Whether the player could hit it in that tick of the path. */
 	static boolean canHit(Melee mob, List<Pursuit> walk, Path path, int tick) {
-		return mob.recovering() <= tick && mob.sent() == Melee.NOT_SENT && (tick > 0 || mob.open()) && mob.isInReach(walk.get(tick), path.at(tick));
+		return mob.recovering() <= tick && mob.sent() == Melee.NOT_SENT && (tick > 0 || mob.open()) && mob.isInReach(walk.get(tick), path, tick);
 	}
 
 	private static int[] sent(List<Melee> mobs) {

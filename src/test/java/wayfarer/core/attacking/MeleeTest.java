@@ -9,6 +9,7 @@ import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Ground;
 import wayfarer.core.nav.Stride.At;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.IntStream;
 
@@ -62,6 +63,26 @@ class MeleeTest {
 		assertFalse(isInReach(zombie(2.6, 2.6, 0, 0, ZOMBIE)), "over the corner");
 	}
 
+	@Test
+	void isInReachFromAsHighAsThePlayerIsThen() {
+		Melee below = new Melee(new At(0, 3), 0.3, 1.43, higher -> higher > -1 ? 0.7 : 3, higher -> higher < -1, 0, 0, Melee.NOT_SENT, false, 0, ZOMBIE);
+		Path down = new Path(new At(0, 0), List.of(new At(0, 0), new At(0, 0)), List.of(-0.5, -2.0));
+		Pursuit there = below.walk(down).getFirst();
+		assertFalse(below.isInReach(there, down, 0));
+		assertFalse(below.isInReach(there, down, 1));
+		assertTrue(below.isInReach(there, down, 2));
+	}
+
+	@Test
+	void strikesOnlyWhoeverIsAsHighUp() {
+		Melee below = new Melee(new At(0, 1), 0.3, 1.43, _ -> 3, higher -> higher < -1, 0, 0, Melee.NOT_SENT, false, 0, ZOMBIE.standing());
+		Path down = new Path(new At(0, 0), Collections.nCopies(3, new At(0, 0)), List.of(-0.5, -1.0, -2.0));
+		assertEquals(List.of(3), below.blows(below.walk(down), down, noFalls(down), Hits.NEVER, false).stream().map(Blow::tick).toList());
+		assertEquals(below.halfWindow(), below.room(below.walk(down), down, 0));
+		assertEquals(Double.POSITIVE_INFINITY, below.room(below.walk(down), down, 2));
+		assertEquals(1 - 1.43, below.room(below.walk(down), down, 3), 1e-9);
+	}
+
 	/** It needs 7 ticks for the last 0.8 blocks, and the server may be up to {@link Melee#UNSEEN} ticks ahead of what is shown. */
 	@Test
 	void strikesAsSoonAsItIsNearEnough() {
@@ -100,6 +121,16 @@ class MeleeTest {
 		assertEquals(Hits.NEVER, mob.meets(path(0.3, 4)), "not yet");
 		assertEquals(Hits.NEVER, mob.meets(path(-0.2, 20)));
 		assertEquals(Hits.NEVER, kind(0.5, ZOMBIE.standing()).meets(path(-0.2, 20)), "they get away from one that touches them");
+	}
+
+	/** From the 6th tick on they are as low as it is, and as high up they would have run into it in the 5th. */
+	@Test
+	void whatIsFarBelowIsNotInTheWay() {
+		Melee below = new Melee(new At(0, 2), 0.3, 1.43, _ -> 3, higher -> higher < -1, 0, 0, Melee.NOT_SENT, false, 0, ZOMBIE.standing());
+		Path above = path(0.3, 20);
+		assertEquals(Hits.NEVER, below.meets(above));
+		List<Double> falling = IntStream.rangeClosed(1, 20).mapToObj(t -> t < 6 ? 0.0 : -2.0).toList();
+		assertEquals(6, below.meets(new Path(above.now(), above.after(), falling)));
 	}
 
 	@Test
@@ -220,7 +251,7 @@ class MeleeTest {
 	}
 
 	private static boolean isInReach(Melee mob) {
-		return mob.isInReach(mob.walk(STANDING).getFirst(), STANDING.now());
+		return mob.isInReach(mob.walk(STANDING).getFirst(), STANDING, 0);
 	}
 
 	private static Melee at(double z) {

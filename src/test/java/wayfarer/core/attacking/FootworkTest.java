@@ -106,6 +106,33 @@ class FootworkTest {
 		assertTrue(Footwork.best(step, FEET, standing(), 0, true, to(0.5, 9.5, 0)).step().jumps());
 	}
 
+	/** From the edge they hardly reach the zombie, which is 3 blocks deeper, but they do on the way down. Behind it is a deep drop. */
+	@Test
+	void getsDownToWhatTheyReachOnlyFromBelow() {
+		Ground ledge = new Ground((_, y, z) -> y == 0 && z <= 0 || y == -3 && z > 0 && z <= 6 ? Cell.SOLID : Cell.OPEN);
+		Melee below = new Melee(new At(0.5, 3.5), 0.3, 1.43, higher -> higher > -1 ? 0.7 : 3, higher -> higher < -1, 0, 0, Melee.NOT_SENT, false, 3, ZOMBIE.standing());
+		Around around = new Around(List.of(below), List.of(), List.of(), new Goal(0.5, 3.5, 0.75), false, Fights.me(Footwork.UNGUARDED), Patience.ANY_TIME);
+		Choice choice = choose(ledge, around);
+		assertTrue(leads(choice.step()).z() > 0, "but was " + choice);
+		assertTrue(choice.could());
+	}
+
+	/**
+	 * It is 3 blocks deeper, on a ledge as wide as one block, and throws whoever it strikes anywhere. However long they have waited, they do not take a way to it
+	 * on which that would be their end.
+	 */
+	@Test
+	void doesNotGetDownToWhereABlowThrowsThemIntoTheDeep() {
+		Ground ledge = new Ground((x, y, z) -> y == 0 && z <= 0 || y == -3 && x == 0 && z > 0 && z <= 2 ? Cell.SOLID : Cell.OPEN);
+		Foe hurler = new Foe(8, 0, 0.6, true, 0, new Strikes(Attack.HITS, 3, 20, false, Hurl.ANYWHERE));
+		Melee below = new Melee(new At(0.5, 1.9), 0.7, 1.83, higher -> higher > -1 ? 0 : 3, higher -> higher < -1.6, 0, 0, Melee.NOT_SENT, false, 3, hurler);
+		Around around = new Around(List.of(below), List.of(), List.of(), new Goal(0.5, 1.5, 0.2), false, Fights.me(Footwork.UNGUARDED), 0);
+		Choice choice = choose(ledge, around);
+		assertEquals(0, choice.outlook().dies(), "but was " + choice);
+		Outlook down = Footwork.outlook(ledge, FEET, standing(), new Step(Keys.FORWARD, 0, false, false), around);
+		assertTrue(down.dies() > 0, "but was " + down);
+	}
+
 	@Test
 	void waitsForWhatIsPushedFarEnoughAway() {
 		assertEquals(Step.NONE, best(around(southern(1.9, 10))));
@@ -200,7 +227,7 @@ class FootworkTest {
 		for (int t = 0; t < 7 * Patience.ROUND; t++) {
 			int since = t - hit;
 			int recovering = since < 2 ? 0 : Math.max(0, 2 + Weapon.RECOVERY - since);
-			Melee mob = new Melee(new At(0.5, 1.5), 0.3, 1.43, 3, recovering, Math.max(0, blow + 1 + JUST_STRUCK - t), since < 2 ? 2 - since : Melee.NOT_SENT,
+			Melee mob = new Melee(new At(0.5, 1.5), 0.3, 1.43, _ -> 3, _ -> true, recovering, Math.max(0, blow + 1 + JUST_STRUCK - t), since < 2 ? 2 - since : Melee.NOT_SENT,
 				since >= 2 && recovering == 0, FightOdds.worth(List.of(ZOMBIE_ON_STAIRS), 0), ZOMBIE_ON_STAIRS);
 			Me me = new Me(Math.max(0, Footwork.OPEN - (t - raised)), since < 2 ? 1 : 0, new Charge(1.6, since), 20, Hurt.NOT);
 			Choice choice = choose(PIT, new Around(List.of(mob), List.of(), List.of(), null, false, me, Patience.ANY_TIME));

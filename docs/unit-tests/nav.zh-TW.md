@@ -210,7 +210,7 @@
 | `aJumpOntoAStepTakesTime` | 跳上去比走平地久 |
 | `walksUpALowStepWithoutAJump` | 半磚這種低的直接走上去 |
 | `isSlowInTheAirUntilItLands` | 在空中時，按鍵要等落地後才有效果 |
-| `fallsOffAStep` | 會從階梯落下 |
+| `fallsOffAStep` | 會從階梯落下，之後的高度也跟著變低 |
 | `letsGoOfTheKeysBeforeADrop` | 快要滑下落差之前就放開按鍵 |
 | `tellsOfTheDangerItCannotAvoid` | 不管怎麼按都會滑進危險時會說明 |
 | `doesNotMindDangerThatIsThereAlready` | 已經在危險裡的可以走出來 |

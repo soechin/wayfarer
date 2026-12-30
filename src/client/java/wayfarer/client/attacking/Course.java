@@ -9,6 +9,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.nav.Walking;
 import wayfarer.client.world.Health;
+import wayfarer.client.world.MobSight;
 import wayfarer.core.attacking.FightOdds;
 import wayfarer.core.attacking.FightOdds.Foe;
 import wayfarer.core.attacking.Footwork;
@@ -172,7 +173,7 @@ final class Course {
 	}
 
 	private static PathFinder.Target beside(Mob mob) {
-		return Refuge.beside(pos(mob));
+		return Refuge.beside(pos(mob), mob.getBbHeight());
 	}
 
 	private static PathFinder.Result way(Grid grid, Pos place, PathFinder.Target to) {
@@ -190,8 +191,10 @@ final class Course {
 	Footwork.Goal goal(Ground ground, Pos place) {
 		if (guide == null) return null;
 		Pos next = guide.next(ground, place, player.getX(), player.getZ());
-		if (mob == null || !next.equals(guide.end())) return new Footwork.Goal(next.x() + 0.5, next.z() + 0.5, IN_PLACE);
-		return new Footwork.Goal(mob.getX(), mob.getZ(), player.entityInteractionRange() + WIDTH * mob.getBbWidth() - CLOSER);
+		double reach = mob == null ? 0 : MobSight.reachBeside(player, mob, 0);
+		// Whoever is too high above it or too far below goes on to the end of the way, however near it is.
+		if (reach == 0 || !next.equals(guide.end())) return new Footwork.Goal(next.x() + 0.5, next.z() + 0.5, IN_PLACE);
+		return new Footwork.Goal(mob.getX(), mob.getZ(), reach + WIDTH * mob.getBbWidth() - CLOSER);
 	}
 
 	/**

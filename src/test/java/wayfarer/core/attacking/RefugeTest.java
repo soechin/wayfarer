@@ -15,11 +15,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RefugeTest {
 	private static final Pos MOB = new Pos(0, 64, 0);
+	/** How high it is. */
+	private static final double ZOMBIE = 1.95;
 	private static final Pos OTHER = new Pos(10, 64, 0);
 
 	@Test
 	void besideAMobThePlayerReachesIt() {
-		Target beside = Refuge.beside(MOB);
+		Target beside = Refuge.beside(MOB, ZOMBIE);
 		assertTrue(beside.reachedAt(new Pos(1, 66, 1)));
 		assertTrue(beside.reachedAt(new Pos(0, 62, 2)));
 		assertFalse(beside.reachedAt(new Pos(1, 64, 2)), "too far");
@@ -27,9 +29,19 @@ class RefugeTest {
 		assertFalse(beside.reachedAt(new Pos(1, 61, 0)), "too low");
 	}
 
+	/** From eyes 1.62 above the floor, 3 blocks lead to a point 2.23 lower that is 2 blocks to a side. */
+	@Test
+	void fromAboveThePlayerGetsCloserToALowMob() {
+		Target silverfish = Refuge.beside(MOB, 0.3);
+		assertTrue(silverfish.reachedAt(new Pos(2, 64, 0)));
+		assertFalse(silverfish.reachedAt(new Pos(2, 65, 0)));
+		assertTrue(silverfish.reachedAt(new Pos(1, 65, 0)));
+		assertFalse(silverfish.reachedAt(new Pos(1, 66, 0)), "they have to get down");
+	}
+
 	@Test
 	void theWayToAMobIsAtLeastTheStepsUntilItIsInReach() {
-		Target beside = Refuge.beside(MOB);
+		Target beside = Refuge.beside(MOB, ZOMBIE);
 		assertEquals(5, beside.distance(new Pos(2, 64, 3)));
 		assertEquals(3 * Moves.ticks(0), beside.estimate(new Pos(2, 64, 3)));
 		assertEquals(0, beside.estimate(new Pos(1, 70, 0)));

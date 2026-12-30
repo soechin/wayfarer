@@ -53,7 +53,7 @@ class HitsTest {
 
 	@Test
 	void whatWasSentAlreadyLandsWithoutAnotherHit() {
-		Melee sent = new Melee(at(2.5, 0).at(), 0.3, 1.43, 3, 0, 0, 1, true, 5, ZOMBIE);
+		Melee sent = new Melee(at(2.5, 0).at(), 0.3, 1.43, _ -> 3, _ -> true, 0, 0, 1, true, 5, ZOMBIE);
 		Hits hits = soon(me(0), sent);
 		assertArrayEquals(new int[] {1}, hits.landings());
 		assertFalse(Hits.canHit(sent, sent.walk(STANDING), STANDING, 0));
@@ -64,7 +64,7 @@ class HitsTest {
 
 	@Test
 	void whatIsBehindSomethingCannotBeHitNow() {
-		Melee hidden = new Melee(at(2.5, 0).at(), 0.3, 1.43, 3, 0, 0, Melee.NOT_SENT, false, 0, ZOMBIE);
+		Melee hidden = new Melee(at(2.5, 0).at(), 0.3, 1.43, _ -> 3, _ -> true, 0, 0, Melee.NOT_SENT, false, 0, ZOMBIE);
 		assertFalse(Hits.canHit(hidden, hidden.walk(STANDING), STANDING, 0));
 		assertTrue(Hits.canHit(hidden, hidden.walk(STANDING), STANDING, 1), "it may come out");
 	}

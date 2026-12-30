@@ -127,6 +127,8 @@ class StrideTest {
 		for (int z = -2; z <= 0; z++) high.set(0, 1, z, Cell.SOLID);
 		Result way = Stride.of(new Ground(high), FEET.up(1), new Motion(0.5, 2, 0.5, 0, 0, 0, true, false, PUSH, KEEP), Keys.FORWARD, 0, false, TICKS);
 		assertTrue(way.path().getLast().z() > 2, "at " + way.path().getLast());
+		assertEquals(0, way.higher().getFirst());
+		assertEquals(-1, way.higher().getLast(), 1e-9);
 	}
 
 	@Test
@@ -162,7 +164,7 @@ class StrideTest {
 	@Test
 	void staysOverADeepDrop() {
 		Result way = Stride.of(new Ground(flat()), FEET.up(5), moving(0.1, 0), Keys.FORWARD, 0, false, TICKS);
-		assertEquals(new Result(Collections.nCopies(TICKS, new At(0.5, 0.5)), 0, false, false), way);
+		assertEquals(new Result(Collections.nCopies(TICKS, new At(0.5, 0.5)), Collections.nCopies(TICKS, 0.0), 0, false, false), way);
 	}
 
 	@Test
