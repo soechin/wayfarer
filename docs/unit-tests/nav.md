@@ -229,6 +229,7 @@ Where to walk next on a way, without keeping to the middle of the blocks.
 | `leadsToTheNextPlaceInAnyCase` | At least to the next place |
 | `doesNotLookAheadFromHighAboveTheGround` | From high above the ground, only to the next place |
 | `aWayOfOnePlaceLeadsThere` | A way of one place leads there |
+| `leadsBackOntoTheWayFromWhereTheNextPlaceIsTooFarDown` | Whoever was pushed beside the way, from where only the nearest place can be reached, first goes back to that |
 | `looksSoManyStepsAheadOfWhereThePlayerIs` | Of the next steps, as many as the player looks ahead, the farthest one that is straight ahead, or else the next one |
 
 ## EdgeTest

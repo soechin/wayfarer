@@ -43,6 +43,16 @@ class GuideTest {
 		assertNext(new Pos(3, 1, 0), wall, 2.5, 2.5);
 	}
 
+	/** The way goes down 3 blocks behind (2, 1), too far from the block beside it. */
+	@Test
+	void leadsBackOntoTheWayFromWhereTheNextPlaceIsTooFarDown() {
+		TestGrid steps = TestGrid.flat(-8, 2, 0).column(2, 1, 1, 1);
+		for (int x = 3; x <= 9; x++) for (int z = -8; z <= 8; z++) steps.column(x, z, -3, -3);
+		Guide down = new Guide(List.of(new Pos(1, 1, 0), new Pos(2, 1, 0), new Pos(3, -2, 0)), 6);
+		assertEquals(new Pos(2, 1, 0), down.next(new Ground(steps), new Pos(2, 2, 1), 2.6, 1.4));
+		assertEquals(new Pos(3, -2, 0), down.next(new Ground(steps), new Pos(2, 1, 0), 2.6, 0.5));
+	}
+
 	@Test
 	void doesNotLookAheadFromHighAboveTheGround() {
 		assertEquals(new Pos(2, 1, 0), GUIDE.next(new Ground(flat()), new Pos(0, 9, 0), 0.5, 0.5));

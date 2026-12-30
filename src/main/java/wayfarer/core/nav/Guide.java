@@ -22,7 +22,8 @@ public final class Guide {
 	}
 
 	/**
-	 * The farthest place on it that the player gets to in a straight line from where they are, or the next one after the nearest.
+	 * The farthest place on it that the player gets to in a straight line from where they are. When they get to none after the nearest, it is the nearest for one
+	 * who is beside the route and gets there, as after a push onto higher ground, and else the one after it.
 	 *
 	 * @param place where the player belongs in the grid, which may be in the air
 	 */
@@ -32,7 +33,10 @@ public final class Guide {
 			if (distance(steps.get(i), x, z) < distance(steps.get(nearest), x, z)) nearest = i;
 		}
 		Pos feet = ground.below(place);
-		return steps.get(ahead(steps, nearest, most, to -> feet != null && ground.isClear(feet, x, z, to)));
+		Predicate<Pos> isClear = to -> feet != null && ground.isClear(feet, x, z, to);
+		Pos next = steps.get(ahead(steps, nearest, most, isClear));
+		Pos back = steps.get(nearest);
+		return !back.equals(feet) && !isClear.test(next) && isClear.test(back) ? back : next;
 	}
 
 	/**

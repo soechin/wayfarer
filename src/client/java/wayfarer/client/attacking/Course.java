@@ -40,8 +40,10 @@ final class Course {
 	private static final double CLOSER = 0.2;
 	/** Derived: how much of the width of a mob counts for how far the player reaches; its box begins there, but at the corners farther away. */
 	private static final double WIDTH = 0.4;
-	/** Half the width of the player. Design choice: so near to the middle of a block they are in place. Cost: more would be seen. */
+	/** Half the width of the player. */
 	private static final double HALF_WIDTH = Body.HALF_WIDTH;
+	/** Derived: so near to the middle of a block all of the body is over it, so that no edge of a higher one still holds the player up. */
+	private static final double IN_PLACE = 0.5 - HALF_WIDTH;
 
 	private final LocalPlayer player;
 	private final Goal toward;
@@ -117,8 +119,9 @@ final class Course {
 		if (target() != null && archery.isBusy()) return;
 		boolean gone = mob != null && !mob.isAlive() || target != null && !target.isAlive();
 		if (sinceLook <= BETWEEN_LOOKS && !gone && !(heldUp && target != null)) return;
-		// Whoever is in the air finds no way to anywhere, and looks again as soon as they stand.
 		boolean stands = grid.standable(place);
+		// Whoever is in the air finds no way to anywhere, so they keep to the one that they have, and look again as soon as they stand.
+		if (!stands && guide != null && !gone && !Steps.hangs(player)) return;
 		sinceLook = stands ? 0 : BETWEEN_LOOKS;
 		nowhere = false;
 		mob = null;
@@ -187,7 +190,7 @@ final class Course {
 	Footwork.Goal goal(Ground ground, Pos place) {
 		if (guide == null) return null;
 		Pos next = guide.next(ground, place, player.getX(), player.getZ());
-		if (mob == null || !next.equals(guide.end())) return new Footwork.Goal(next.x() + 0.5, next.z() + 0.5, HALF_WIDTH);
+		if (mob == null || !next.equals(guide.end())) return new Footwork.Goal(next.x() + 0.5, next.z() + 0.5, IN_PLACE);
 		return new Footwork.Goal(mob.getX(), mob.getZ(), player.entityInteractionRange() + WIDTH * mob.getBbWidth() - CLOSER);
 	}
 

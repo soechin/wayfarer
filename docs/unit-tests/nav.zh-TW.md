@@ -229,6 +229,7 @@
 | `leadsToTheNextPlaceInAnyCase` | 至少走到下一格 |
 | `doesNotLookAheadFromHighAboveTheGround` | 離地面太高時只看下一格 |
 | `aWayOfOnePlaceLeadsThere` | 只有一格的路線就走到那裡 |
+| `leadsBackOntoTheWayFromWhereTheNextPlaceIsTooFarDown` | 被推到路線旁邊、只到得了最近那一格時，先走回那一格 |
 | `looksSoManyStepsAheadOfWhereThePlayerIs` | 往後看幾步，就在那幾步裡選直線走得到的最遠一步；都不行就選下一步 |
 
 ## EdgeTest
