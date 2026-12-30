@@ -61,7 +61,8 @@ The stages of a world that begins from nothing, and the first thing in each that
 | Place a block, and choose how it stands | ✅ | [place_block](tools/place_block.md) | |
 | Take and pour water, make obsidian | ✅ | [use](tools/use.md) | |
 | Pour lava anywhere, light a fire that spreads | 🚫 | [use](tools/use.md#where-lava-may-be-poured) | |
-| Light campfires, candles and tnt | ⬜ | | |
+| Light campfires and candles | ✅ | [use](tools/use.md#campfires-and-candles) | |
+| Light tnt | ⬜ | | |
 | Strip logs, make paths, wax copper and scrape it | ✅ | [use](tools/use.md) | |
 | Brush suspicious sand and gravel | ⬜ | | |
 

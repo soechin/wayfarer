@@ -77,6 +77,7 @@
 			"wayfarer.gametest.PenAnimalGameTest",
 			"wayfarer.gametest.PenAnimalRefusalGameTest",
 			"wayfarer.gametest.TameGameTest",
+			"wayfarer.gametest.CampfireGameTest",
 			"wayfarer.gametest.UseToolsGameTest",
 			"wayfarer.gametest.SwitchBlockGameTest",
 			"wayfarer.gametest.FishGameTest",

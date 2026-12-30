@@ -168,6 +168,10 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `fireIsNotLitWhereItWouldSpread` | 會燒到附近方塊的位置不行，原因會寫出是哪個方塊，提示會說要離多遠 |
 | `soulFireDoesNotSpread` | 靈魂火可以點在那裡 |
 | `aPortalMayBeLitBesideWhatBurns` | 地獄傳送門也可以 |
+| `whatBurnsByItselfMayBeLit` | 蠟燭可以點燃 |
+| `whatBurnsAlreadyIsNotLit` | 已經燒著的不行 |
+| `nothingIsLitInWater` | 泡在水裡的營火也不行，提示會說要放在沒有水的地方 |
+| `nothingIsLitThatWouldHurtThePlayer` | 玩家站在裡面的也不行，提示會叫玩家走到旁邊 |
 
 ## TargetRulesTest
 

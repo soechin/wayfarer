@@ -61,7 +61,8 @@
 | 放一個方塊，並選擇怎麼擺 | ✅ | [place_block](tools/place_block.zh-TW.md) | |
 | 舀水、倒水、做黑曜石 | ✅ | [use](tools/use.zh-TW.md) | |
 | 隨處倒熔岩、點會蔓延的火 | 🚫 | [use](tools/use.zh-TW.md#哪裡能倒熔岩) | |
-| 點燃營火、蠟燭和 TNT | ⬜ | | |
+| 點燃營火和蠟燭 | ✅ | [use](tools/use.zh-TW.md#營火和蠟燭) | |
+| 點燃 TNT | ⬜ | | |
 | 剝樹皮、鏟出土徑、幫銅上蠟和除鏽 | ✅ | [use](tools/use.zh-TW.md) | |
 | 用刷子清可疑的沙和可疑的礫石 | ⬜ | | |
 

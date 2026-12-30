@@ -22,6 +22,7 @@ Give either all of `x`, `y` and `z`, or `entity`, or none of them [to throw an `
 | `lava_bucket` | where the lava is to be | The same, but only [where it becomes obsidian](#where-lava-may-be-poured) |
 | `glass_bottle` | the water to take | Fills it, and is a `potion` afterwards, which is a bottle of water. The water stays |
 | `flint_and_steel` | where the fire is to be, or an empty place in the frame of a nether portal | Lights a fire, but only [where it does not spread](#where-fire-may-be-lit), or [the portal](#lighting-a-nether-portal) |
+| `flint_and_steel` | a campfire, a candle, or a cake with a candle | [Lights it](#campfires-and-candles) |
 | `bone_meal` | the crop, sapling or other plant, or a `grass_block` | [Makes it grow](#growing-with-bone-meal) |
 | `ender_eye` | the `end_portal_frame` | Puts the eye into it. [The twelfth opens the portal](#opening-the-end-portal) |
 | a hoe | `dirt`, `grass_block` or `dirt_path`; `coarse_dirt` or `rooted_dirt` | [Makes](#changing-a-block) `farmland` of it; `dirt` |
@@ -295,7 +296,7 @@ Measured in a field with some trees, with animals that moved by themselves, once
 - The server itself looks from the eyes of the player for what a bucket or a bottle meets. So before one is used on a place, the tool waits until the server has the player sneaking, too. Otherwise water could end up one place farther away when the game lags.
 - For these it does not matter what else the crosshair would meet: no chest opens, and no mob is touched.
 - On a place, the player sneaks, except for [some blocks](#changing-a-block). So the water comes beside a chest or a slab and not into it, and tnt is not lit.
-- A campfire, a candle or a cake with a candle that does not burn is not clicked on, because that would light it.
+- For a fire beside a campfire, a candle or a cake with a candle, the player does not click on that one, because that would light it. To light it, give its own position.
 
 ### What is in hand
 
@@ -306,7 +307,7 @@ An item from elsewhere in the inventory changes places with what is in hand. Wha
 It waits for at most 3 seconds:
 
 - While the player has a [screen with items](README.md#while-a-screen-is-open) open and the item is outside the hotbar, or uses an item such as a shield.
-- While a mob is where lava is to become obsidian, or where the fire is to be.
+- While a mob is where lava is to become obsidian, where the fire is to be, or in the campfire to light.
 - While a mob is in front of the block that the item is used on.
 
 What is in front of an animal is not waited for: the player [walks around it](README.md#getting-within-reach), and the error names it when they cannot.
@@ -354,7 +355,14 @@ Lava flows on, burns things and hurts the player. So it is poured only where it 
 - Only where vanilla lets fire be: on top of a solid block.
 - Fire on soul sand or soul soil does not spread, so there it does not matter what burns nearby.
 
-Campfires, candles and tnt are not lit.
+Tnt is not lit.
+
+### Campfires and candles
+
+They are lit with their own position, and may stand beside something that burns, because their fire does not spread (vanilla). They are not lit:
+
+- When they burn already, or are full of water.
+- A campfire while the player is in its place, because it burns whoever stands in it. While a mob is there, the player waits, as for a fire. A candle hurts nobody.
 
 ### Bone meal and ender eyes
 
@@ -463,6 +471,14 @@ Waiting and stopping:
 - Lava waits while a villager is in the place. When the villager stays, the answer is `NOT_USED`; when they go away, there is obsidian.
 - Pressing B while it waits stops it: nothing is poured, and the keyboard input is back.
 - When the server undoes it, the reply says so, also when that happens before the next tick, as with a server that is near. The same with a bottle, which only the client shows as full.
+
+### CampfireGameTest
+
+On the same platform.
+
+- Flint and steel lights a campfire, a soul campfire, three candles in one place and a cake with a candle. They burn on the server.
+- `NOT_ALLOWED`: a candle that burns already, a campfire full of water, tnt, and the campfire that the player stands on.
+- `NOT_USED`: a campfire in which a villager stands. It does not burn afterwards.
 
 ### UseOnBlockGameTest
 

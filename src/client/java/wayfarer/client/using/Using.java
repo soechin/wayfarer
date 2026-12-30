@@ -103,6 +103,7 @@ public final class Using {
 	/** What the player does with an item that is for a place, where {@code there} is now. */
 	private static Use use(Item item, BlockState there) {
 		if (Composting.isAt(there)) return new Composting(item);
+		if (Lighting.isFor(item, there)) return new Lighting();
 		if (item == Items.SHEARS || Reacting.reacts(item, there)) return new Reacting(item);
 		return item instanceof BucketItem bucket ? new Bucket(bucket) : item == Items.GLASS_BOTTLE ? new Bottle() : item == Items.BONE_MEAL ? new BoneMeal()
 			: item == Items.ENDER_EYE ? new EnderEye() : Transforming.can(item) ? new Transforming(item) : new FlintAndSteel();

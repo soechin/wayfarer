@@ -168,6 +168,10 @@ Where flint and steel may be used.
 | `fireIsNotLitWhereItWouldSpread` | Not where it would spread to a block; the reason names that, and the hint says how far away is enough |
 | `soulFireDoesNotSpread` | Soul fire may be lit there |
 | `aPortalMayBeLitBesideWhatBurns` | So may a nether portal |
+| `whatBurnsByItselfMayBeLit` | A candle may be lit |
+| `whatBurnsAlreadyIsNotLit` | Not one that burns already |
+| `nothingIsLitInWater` | Nor a campfire that is full of water; the hint says to place one elsewhere |
+| `nothingIsLitThatWouldHurtThePlayer` | Nor one that the player stands in; the hint sends them beside it |
 
 ## TargetRulesTest
 
