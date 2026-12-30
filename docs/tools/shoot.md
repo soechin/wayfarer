@@ -21,7 +21,7 @@ OK hit=oak_button pos=3,65,8 now=oak_button[face=wall,facing=north,powered=true]
 |---|---|
 | `hit` | What was hit, by its id |
 | `pos` | Where it is, or was |
-| `now` | For a block: what is there now, with its states, such as the signal of a target. `air` when the arrow broke it |
+| `now` | For a block: what is there right after the hit, with its states, such as the signal of a target. `air` when the arrow broke it |
 | `left` | For an end crystal: how many others the player still knows of on their pillars |
 | `shots` | How many arrows it took |
 | `arrows` | How many arrows the player still has, of all kinds |
@@ -49,7 +49,7 @@ Some have a cage of iron bars around them, through which no arrow gets. The hint
 ### Blocks
 
 - A target gives a signal, and `now` tells how strong it is. It goes out again after a second.
-- A wooden button stays pressed as long as the arrow sticks in it, which is a minute in vanilla. The arrow flies through it into the block behind, and counts as a hit when it touches the button there, as in vanilla. One that sticks beside it has missed.
+- A wooden button is pressed for 1.5 seconds, and then stays so as long as the arrow touches it, which is a minute in vanilla. The arrow flies through it into the block behind. One that sticks a little above the button can have pressed it on the way: that is a hit, but the button is let go after the 1.5 seconds, although the arrow still sticks there. One that has not pressed or touched it has missed.
 - A chorus flower breaks and drops.
 - For any other block, the arrow just sticks in it.
 - `now` comes from the server, which can tell of it later than the arrow is seen to stick. So the player waits until the block changes, and for a second at most. For a block that no arrow changes, such as a stone, the reply comes that second later.

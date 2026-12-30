@@ -32,8 +32,9 @@ public final class ShootTool {
 				+ "a low curve, and an error says what is in its way.\n"
 				+ "- end_crystal: it explodes. That hurts you up to " + ShotRules.BLAST + " blocks away, so it shoots only from farther away. It leaves out those that a "
 				+ "player has put somewhere. left= how many others you still know of on their pillars.\n"
-				+ "- a block, such as a target, a wooden button or a chorus_flower: now= what it is after the hit. A wooden button stays pressed "
-				+ "(powered=true) as long as the arrow sticks in it. For a button or lever that you can walk to, call switch_block.\n"
+				+ "- a block, such as a target, a wooden button or a chorus_flower: now= what it is right after the hit. A wooden button is "
+				+ "pressed (powered=true) for 1.5 seconds, and then stays so only as long as the arrow touches it: one that sticks a little above it lets "
+				+ "it go. For a button or lever that you can walk to, call switch_block.\n"
 				+ "The reply: hit= what was hit, pos= where, shots= how many arrows it took, arrows= how many you still have. The arrows stay where they are.",
 			ToolRegistry.Hints.USE, Args.schema(props, "entity", "x", "y", "z", "count"), (args, cancelled) -> {
 				ShotTarget target = new ShotTarget(Args.optionalText(args, "entity"), Args.optionalInteger(args, "x"), Args.optionalInteger(args, "y"),
