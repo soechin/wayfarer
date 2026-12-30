@@ -190,7 +190,9 @@ When there is no such place, the player does not set out, and the error is `CANN
 
 ## Picking up what drops
 
-[break_block](break_block.md), [use](use.md), [switch_block](switch_block.md) and [attack](attack.md) can make something drop. When they are done, the player picks that up by the same rules, and the reply comes after that:
+[break_block](break_block.md), [use](use.md), [switch_block](switch_block.md) and [attack](attack.md) can make something drop. When they are done, the player picks that up by the same rules, and the reply comes after that. So they do after they have [fought back by themselves](#fighting-back), and the event tells of it.
+
+The reply:
 
 ```
 OK broke=iron_ore pos=12,64,-3
@@ -222,7 +224,7 @@ How it goes:
 
 1. It waits until everything lies still on the ground, usually 10 to 20 ticks (measured), and at most 2 seconds. What falls into water sinks first and then comes up again, which takes 69 ticks from one block deep (calculated); it waits at most 5 seconds for that.
 2. The player goes for the nearest item, then for the next. What comes to them where they stand needs no step. When an item lies in a gap that is too low for them, they sneak as close to it as they get without leaving the block where they stand.
-3. They go back to where they stood when the block was gone. After `attack` they stay where they picked up the last one, because the fight has taken them elsewhere anyway.
+3. They go back to where they stood when the block was gone. After a fight they stay where they picked up the last one, because the fight has taken them elsewhere anyway.
 
 After 30 seconds it ends wherever they are. `you` in the first line is the block in which their feet are, when that is not where they were before the call.
 
@@ -248,7 +250,7 @@ A mob kills the player within seconds, and the AI needs that long to answer. So 
 
 ```
 - attacked by=zombie fighting=true
-- attacked by=zombie,spider killed=zombie n=2 with=stone_sword health=17 drops=rotten_flesh,string pos=84,68,-17 others=83,68,-16
+- attacked by=zombie,spider killed=zombie n=2 with=stone_sword health=17 got=rotten_flesh drops=string,bone pos=84,60,-17 others=83,60,-16
 ```
 
 | Key | Meaning |
@@ -259,7 +261,8 @@ A mob kills the player within seconds, and the AI needs that long to answer. So 
 | `died` | The kinds that died of something else, such as the sun, a fall or another mob. One that the player has hit in the last 5 seconds counts as killed, as in vanilla |
 | `stopped` | Why it ended otherwise: `gone` when one has gone away, `out_of_reach` when something still is, such as an archer from which the player hides, `got_away` when the fight would have killed them, `blew_up` for a creeper, `paused`, `died` when the player did, `other_dimension` when a portal took them away, `in_lava` when they [got into lava](#out-of-lava), `in_breath` when they got into [dragon's breath](#dragons-breath), or a reason from [attack](attack.md#errors) such as `no_effect` |
 | `with`, `health` | As in the reply of attack |
-| `drops` | The kinds of items that [the mobs dropped](attack.md#drops) and that still lie there; left out when there are none, or when the player is in another dimension by now. How many there are, [get_surroundings](get_surroundings.md#drops) tells |
+| `got` | The kinds of items that the player has [picked up](#picking-up-what-drops) during the fight and after it; left out when there are none. They pick nothing up when they have got away, or while something is still after them that they do not get to |
+| `drops` | The kinds of items that [the mobs dropped](attack.md#drops) and that still lie there, because there was no room for them or no safe way there and back, because something else attacked meanwhile, or because something that they did not get to was still after them; left out when there are none, or when the player is in another dimension by now. How many there are, [get_surroundings](get_surroundings.md#drops) tells |
 | `pos`, `others` | The blocks in which they lie, the nearest first |
 | `fought` | `false` when the player did not fight and the action went on |
 
@@ -678,7 +681,7 @@ The see-through blocks are not checked, nor are the frames around blocks to use.
 - After `/tick freeze`, a fight against an angry husk ends and `goto` works. After `/tick unfreeze`, the fight begins again.
 - A player who leans out over the edge of the floor steps back onto it.
 - After a `get_status`, the player kills a husk that attacks, and the next `goto` ends with `ERR ATTACKED`.
-- After the fight with a husk that held an iron ingot, the event says where that lies, and nothing of a stick that was there before.
+- After the fight with a husk that held an iron ingot, the player picks that up, and the event says so. A stick that was there before stays there.
 - When a husk that attacked is killed by a command, the event says `died=husk` and not `killed`, but `killed=husk` when the player had hit it shortly before.
 - Up on a ladder, the player turns to a husk behind them.
 - The player also kills a husk that attacks while the inventory is open, with the sword in the hotbar and not the better one outside it, and with the chat open, with the better one. The screen stays open.

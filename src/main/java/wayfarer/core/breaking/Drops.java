@@ -71,15 +71,20 @@ public final class Drops {
 	public void look(List<Item> items) {
 		List<Item> last = left;
 		left = items.stream().filter(item -> added(item) > 0).toList();
-		List<Item> gone = last.stream().filter(item -> item.burns() && left.stream().noneMatch(now -> now.entity() == item.entity())).toList();
-		gone.forEach(item -> burnt.merge(item.kind(), added(item), Integer::sum));
+		List<Item> gone = last.stream().filter(item -> left.stream().noneMatch(now -> now.entity() == item.entity())).toList();
+		gone.stream().filter(Item::burns).forEach(item -> burnt.merge(item.kind(), added(item), Integer::sum));
 		unclear = gone.isEmpty() ? Math.max(0, unclear - 1) : NOTHING_TICKS;
 		left.stream().map(Item::kind).distinct().forEach(kind -> dropped.merge(kind, amount(kind), Math::max));
 	}
 
-	/** Whether the next ticks still tell whether something has burnt. */
+	/** Whether the next ticks still tell whether the player has got what is gone. */
 	public boolean isUnclear() {
 		return unclear > 0;
+	}
+
+	/** What still lies there of all that has dropped. */
+	public List<Item> left() {
+		return left;
 	}
 
 	private int amount(String kind) {

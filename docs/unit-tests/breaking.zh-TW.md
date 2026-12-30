@@ -74,6 +74,7 @@
 | `aLineOfItsOwnTellsKindNumberAndPlaces` | `mine` 等工具用的那一行，寫出種類、數量和位置 |
 | `thoseWithDifferentReasonsAreInDifferentLines` | 同種物品沒撿的原因不同時，每個原因一行 |
 | `whatHasBurntIsToldApartFromWhatWasPickedUp` | 最後看到時在熔岩或火裡的，等到能確定不是玩家撿走後，另外寫一行並說明原因 |
+| `whatIsGoneMayBeInTheInventoryALittleLater` | 物品不見之後會多等幾個 tick，等背包顯示撿到了 |
 | `whatThePlayerCatchesOverLavaHasNotBurnt` | 在熔岩上方消失、但背包裡多出來的，是撿到了；其餘的才算燒掉 |
 | `whatIsAboutToBurnButStillThereHasNotBurnt` | 只要還在，就照樣寫位置 |
 

@@ -309,4 +309,5 @@
 | `theFirstReasonThatHoldsIsTold` | 先看裝不裝得下，再看有沒有路，最後看時間夠不夠 |
 | `whatThePlayerHasGotIsToldApartFromWhatStillLiesThere` | 回傳內容分成兩段，並寫出玩家在哪裡 |
 | `itSaysWhenNothingWasGot` | 什麼都沒撿到時寫 `got none=true` |
+| `theNewsNamesKindsAndPlacesInOneLine` | 戰鬥後的事件只用一行：撿到哪些種類、哪些還在地上，每個位置寫一次 |
 | `whatMakesNothingDropTellsOnlyWhereThePlayerIs` | 沒有讓東西掉出來時，兩段都沒有 |

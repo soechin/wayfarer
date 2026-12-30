@@ -24,6 +24,7 @@ class DropsTest {
 		drops = new Drops(List.of(lying(1, "coal", 7, 5), lying(2, "stick", 1, 5)));
 		drops.look(List.of(lying(1, "coal", 7, 5), lying(2, "stick", 1, 5), lying(3, "coal", 2, 6)));
 		assertEquals(List.of("coal n=2 pos=6,64,0"), lines(0));
+		assertEquals(List.of(lying(3, "coal", 2, 6)), drops.left());
 	}
 
 	@Test
@@ -40,8 +41,10 @@ class DropsTest {
 		drops.look(List.of(lying(1, "coal", 3, 5), lying(2, "coal", 1, 6)));
 		drops.look(List.of(lying(2, "coal", 1, 6)));
 		assertEquals(List.of("coal pos=6,64,0"), lines(3));
+		assertEquals(List.of(lying(2, "coal", 1, 6)), drops.left());
 		drops.look(List.of());
 		assertEquals(List.of(), lines(4));
+		assertEquals(List.of(), drops.left());
 	}
 
 	@Test
@@ -75,6 +78,18 @@ class DropsTest {
 		}
 		assertFalse(drops.isUnclear());
 		assertEquals(List.of("coal n=2 pos=5,64,0", "coal why=\"it has burnt in lava or fire\"", "stick n=3 why=\"it has burnt in lava or fire\""), lines(0));
+	}
+
+	@Test
+	void whatIsGoneMayBeInTheInventoryALittleLater() {
+		drops.look(List.of(lying(1, "coal", 1, 5)));
+		assertFalse(drops.isUnclear());
+		for (int i = 0; i < Drops.NOTHING_TICKS; i++) {
+			drops.look(List.of());
+			assertTrue(drops.isUnclear());
+		}
+		drops.look(List.of());
+		assertFalse(drops.isUnclear());
 	}
 
 	@Test

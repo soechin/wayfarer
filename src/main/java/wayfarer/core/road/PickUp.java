@@ -1,11 +1,15 @@
 package wayfarer.core.road;
 
+import wayfarer.core.breaking.Drops;
+import wayfarer.core.breaking.Drops.Item;
 import wayfarer.core.control.WaitLimits;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.Section;
 import wayfarer.core.result.ToolResult;
 
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /** How long the player picks up what an action has made drop, and what the AI is told of it. */
 public final class PickUp {
@@ -52,5 +56,21 @@ public final class PickUp {
 	public static String told(ToolResult done, String you, List<String> got, List<String> lying) {
 		return told(done, you) + "\n" + Section.of(Kv.of("got").put("none", got.isEmpty() ? true : null), got)
 			+ (lying.isEmpty() ? "" : "\n" + Section.of(Kv.of("drops"), lying));
+	}
+
+	/**
+	 * The same in one line, for the news about something that the player has done by themselves: only the kinds, and the places of all that still lies there.
+	 *
+	 * @param got   the kinds of items that the player has more of
+	 * @param lying what they have not got
+	 */
+	public static String inShort(ToolResult done, List<String> got, List<Item> lying) {
+		Kv line = Kv.of(done.text()).put("got", list(got.stream()));
+		return Drops.places(line.put("drops", list(lying.stream().map(Item::kind))), lying).toString();
+	}
+
+	private static String list(Stream<String> kinds) {
+		String list = kinds.distinct().collect(Collectors.joining(","));
+		return list.isEmpty() ? null : list;
 	}
 }

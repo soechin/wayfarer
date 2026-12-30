@@ -336,6 +336,7 @@ Not attacked:
 - When a skeleton aims with its bow from 9 blocks away, the player goes there and kills it.
 - On the tip of a stalagmite, they step down first, and then go to the husk that has hurt them and kill it.
 - When a skeleton on a pillar shoots, the player goes behind a wall. The event says `stopped=out_of_reach`.
+- What a husk drops meanwhile where the skeleton sees it, they leave there. The event says where that is.
 - For a husk that cannot come over a drop, they wait 10 seconds. The event says `stopped=out_of_reach`, and no other fight begins right after it. When it stands before them, they kill it at once.
 - They get more than 16 blocks away from an angry zombified piglin whose blow would kill them, although it does not look angry for a moment. The event says `stopped=got_away`.
 - With a sword and a shield, they kill two husks that come down a stairway where there is no room to step back. The shield stops blows meanwhile.

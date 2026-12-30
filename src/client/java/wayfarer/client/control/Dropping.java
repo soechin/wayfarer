@@ -13,4 +13,9 @@ public interface Dropping extends Action {
 
 	/** Where what it makes drop can be by now, or null when that is nowhere or not known yet. The last answer counts, once it has ended well. */
 	AABB area();
+
+	/** Whether the player may leave the place where it has ended to get that. When not, they only see what lies there. */
+	default boolean mayFetch() {
+		return true;
+	}
 }

@@ -5,10 +5,12 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.phys.AABB;
 import wayfarer.client.attacking.Combat.Found;
-import wayfarer.client.control.Action;
+import wayfarer.client.control.Dropping;
 import wayfarer.client.world.MobSight;
 import wayfarer.client.world.Names;
+import wayfarer.client.world.Nearby;
 import wayfarer.core.attacking.FightProgress.State;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
@@ -22,11 +24,12 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /** The player defends themselves until no mob is after them any more. Nobody waits for the reply, so that is the line of news about it. */
-final class Defense implements Action {
+final class Defense implements Dropping {
 	private final LocalPlayer player;
 	private final String by;
 	private final Phrase title;
 	private final Combat combat;
+	private final Attackers watch;
 	/** Those that were still after the player at the end, but out of reach. */
 	private List<Mob> outOfReach = List.of();
 	/** The one that hits did nothing to, or none. */
@@ -34,13 +37,17 @@ final class Defense implements Action {
 	private boolean over;
 	/** Why it is over although nothing was killed or something is left, or null. */
 	private String stopped;
+	/** Where what the mobs have dropped can be, or null. */
+	private AABB area;
 
 	/**
 	 * @param attackers at least one
 	 * @param toward    where the player was going, or null
+	 * @param watch     who has to know how it went as soon as it is over
 	 */
-	Defense(LocalPlayer player, List<Mob> attackers, Goal toward) {
+	Defense(LocalPlayer player, List<Mob> attackers, Goal toward, Attackers watch) {
 		this.player = player;
+		this.watch = watch;
 		by = attackers.stream().map(mob -> MobSight.id(mob.getType())).distinct().collect(Collectors.joining(","));
 		title = HudText.FIGHTING_OFF.of(HudText.all(attackers.stream().map(mob -> Names.of(mob.getType())).distinct().toList()));
 		combat = new Combat(player, null, attackers, new Course(player, toward, true));
@@ -86,6 +93,18 @@ final class Defense implements Action {
 		return combat.input();
 	}
 
+	/** Nothing for a player who has got away: what lies there is among those that would have killed them. */
+	@Override
+	public AABB area() {
+		return area;
+	}
+
+	/** Whoever has something after them that they do not get to, such as an archer from which they hide, stays where they are. */
+	@Override
+	public boolean mayFetch() {
+		return outOfReach.isEmpty() && inVain.isEmpty();
+	}
+
 	/** It has no end of its own, and nobody waits for it. */
 	@Override
 	public int maxTicks() {
@@ -109,7 +128,6 @@ final class Defense implements Action {
 
 	private void fight() {
 		Found found = combat.look(Set.of());
-		if (!found.more() && combat.awaitsLoot()) return;
 		State state = found.more() ? combat.tick(found) : State.NONE_CAME;
 		if (state == State.FIGHTING) return;
 		over = true;
@@ -132,9 +150,11 @@ final class Defense implements Action {
 		String killed = combat.killed().stream().map(MobSight::id).distinct().collect(Collectors.joining(","));
 		int count = combat.killed().size();
 		String died = combat.died().stream().map(MobSight::id).distinct().collect(Collectors.joining(","));
-		Kv line = Kv.of("attacked").put("by", by).put("killed", killed.isEmpty() ? null : killed).put("n", count > 1 ? count : null)
+		boolean moved = Interruption.OTHER_DIMENSION.equals(stopped);
+		if (!combat.killed().isEmpty() || !combat.died().isEmpty()) area = moved || combat.gotAway() ? null : player.getBoundingBox().inflate(Nearby.RADIUS);
+		watch.fought(this);
+		return ToolResult.ok(Kv.of("attacked").put("by", by).put("killed", killed.isEmpty() ? null : killed).put("n", count > 1 ? count : null)
 			.put("died", died.isEmpty() ? null : died)
-			.put("stopped", stopped).put("with", Weapons.name(player.getMainHandItem())).put("health", player.getHealth());
-		return ToolResult.ok(Interruption.OTHER_DIMENSION.equals(stopped) ? line : combat.addLootTo(line));
+			.put("stopped", stopped).put("with", Weapons.name(player.getMainHandItem())).put("health", player.getHealth()));
 	}
 }

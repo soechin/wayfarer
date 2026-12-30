@@ -19,6 +19,7 @@ import wayfarer.client.escaping.Falling;
 import wayfarer.client.escaping.LeavingBreath;
 import wayfarer.client.marks.Marks;
 import wayfarer.client.respawning.DeathWatch;
+import wayfarer.client.road.PickingUp;
 import wayfarer.client.tools.AnvilTool;
 import wayfarer.client.tools.AttackTool;
 import wayfarer.client.tools.BarterTool;
@@ -142,7 +143,7 @@ public class WayfarerClient implements ClientModInitializer {
 		NotesNews notes = new NotesNews();
 		WorldNotes.register(notes);
 		Attackers attackers = new Attackers();
-		Defending defending = new Defending(reflexes, attackers);
+		Defending defending = new Defending(reflexes, attackers, PickingUp::andTellInShort);
 		ToolRegistry registry = new ToolRegistry(control, reflexes, deaths, sky, freeze, furnaces, brews, wear, room, notes);
 		GetStatusTool.register(registry, control, reflexes);
 		GetSurroundingsTool.register(registry);

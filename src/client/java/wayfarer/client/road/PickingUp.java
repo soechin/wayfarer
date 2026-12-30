@@ -26,6 +26,7 @@ import wayfarer.core.nav.Way;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.road.PickUp;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Stream;
@@ -39,6 +40,8 @@ public final class PickingUp implements Action {
 	private final Dropping first;
 	/** Whether the player goes back at the end to where they were when that was done. */
 	private final boolean returns;
+	/** Whether the reply is one line, for the news. */
+	private final boolean inShort;
 	/** Where they were at the start. */
 	private final BlockPos from;
 	/** Whether they stood on a block then, or what they ride did. */
@@ -56,10 +59,11 @@ public final class PickingUp implements Action {
 	private Pos stand;
 	private boolean goesBack;
 
-	private PickingUp(LocalPlayer player, Dropping first, boolean returns) {
+	private PickingUp(LocalPlayer player, Dropping first, boolean returns, boolean inShort) {
 		this.player = player;
 		this.first = first;
 		this.returns = returns;
+		this.inShort = inShort;
 		from = player.blockPosition();
 		stood = BlockSurroundings.stands(player);
 		// Vanilla: the client knows of none that is farther away.
@@ -71,12 +75,17 @@ public final class PickingUp implements Action {
 
 	/** For an action during which the player stands still: they go back to where they stood. */
 	public static Action andBack(LocalPlayer player, Dropping first) {
-		return new PickingUp(player, first, true);
+		return new PickingUp(player, first, true, false);
 	}
 
 	/** For one that takes them about anyway: they stay where they have picked up the last one. */
 	public static Action andStay(LocalPlayer player, Dropping first) {
-		return new PickingUp(player, first, false);
+		return new PickingUp(player, first, false, false);
+	}
+
+	/** The same for what the player does by themselves, of which the AI is told in one line. */
+	public static Action andTellInShort(LocalPlayer player, Dropping first) {
+		return new PickingUp(player, first, false, true);
 	}
 
 	private List<ItemEntity> items(AABB where) {
@@ -129,9 +138,10 @@ public final class PickingUp implements Action {
 		return done == null ? first.input() : doing.input();
 	}
 
+	/** The first one may have no end of its own. */
 	@Override
 	public int maxTicks() {
-		return first.maxTicks() + PickUp.MAX_TICKS;
+		return (int) Math.min(Integer.MAX_VALUE, (long) first.maxTicks() + PickUp.MAX_TICKS);
 	}
 
 	@Override
@@ -171,7 +181,7 @@ public final class PickingUp implements Action {
 		Grid grid = Walking.around(player).withoutDoorways().andBack();
 		Pos place = Walking.place(player, grid);
 		if (stand == null) stand = place;
-		ItemEntity item = ticks <= PickUp.LAST_START ? gathering.next() : null;
+		ItemEntity item = first.mayFetch() && ticks <= PickUp.LAST_START ? gathering.next() : null;
 		if (item != null) {
 			goTo(item, grid, place);
 			return true;
@@ -213,6 +223,10 @@ public final class PickingUp implements Action {
 	}
 
 	private ToolResult told(Function<Drops.Item, String> why) {
+		if (inShort) {
+			List<Drops.Item> lying = drops.left().stream().sorted(Comparator.comparing(item -> player.distanceToSqr(item.x(), item.y(), item.z()))).toList();
+			return ToolResult.ok(area == null ? done.text() : PickUp.inShort(done, gathering.gotKinds(), lying));
+		}
 		BlockPos now = player.blockPosition();
 		String you = now.equals(from) ? null : BlockSurroundings.text(now);
 		return ToolResult.ok(area == null ? PickUp.told(done, you) : PickUp.told(done, you, gathering.got(), drops.lines(gathering::got, why)));
@@ -224,6 +238,8 @@ public final class PickingUp implements Action {
 		ToolResult result = done == null ? after(first.interrupted(why)) : null;
 		if (done == null) return result;
 		doing.interrupt(why);
+		// No place there is of any use any more.
+		if (inShort && Interruption.OTHER_DIMENSION.equals(why.word(player))) return ToolResult.ok(PickUp.inShort(done, gathering.gotKinds(), List.of()));
 		return told(_ -> null);
 	}
 }

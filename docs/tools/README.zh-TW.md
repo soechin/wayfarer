@@ -190,7 +190,9 @@ OK chest_free=26 free=30 you=12,64,-9
 
 ## 撿起掉落物
 
-[break_block](break_block.zh-TW.md)、[use](use.zh-TW.md)、[switch_block](switch_block.zh-TW.md) 和 [attack](attack.zh-TW.md) 可能讓東西掉出來。做完之後，玩家會照同一套規則去撿，撿完才回傳結果：
+[break_block](break_block.zh-TW.md)、[use](use.zh-TW.md)、[switch_block](switch_block.zh-TW.md) 和 [attack](attack.zh-TW.md) 可能讓東西掉出來。做完之後，玩家會照同一套規則去撿，撿完才回傳結果。[自己還手](#自己還手)打完之後也一樣會去撿，並寫在事件裡。
+
+回傳內容：
 
 ```
 OK broke=iron_ore pos=12,64,-3
@@ -222,7 +224,7 @@ drops
 
 1. 先等東西都落地不動，通常 10 到 20 tick（實測），最多 2 秒。掉進水裡的會先沉下去再浮上來，一格深的水要 69 tick（算出來的），最多等 5 秒。
 2. 玩家走向最近的一個，再走向下一個。站在原地就撿得到的，不用走過去。東西躺在人進不去的矮縫裡時，玩家會蹲著盡量靠過去，但不離開站的那一格。
-3. 走回方塊不見時站的地方。`attack` 不走回去，撿完最後一個就停在那裡，因為戰鬥本來就會讓玩家離開原地。
+3. 走回方塊不見時站的地方。打完架不走回去，撿完最後一個就停在那裡，因為戰鬥本來就會讓玩家離開原地。
 
 滿 30 秒時，不管玩家在哪裡都會結束。第一行的 `you` 是玩家的腳現在在哪一格，和呼叫前不同時才有。
 
@@ -248,7 +250,7 @@ drops
 
 ```
 - attacked by=zombie fighting=true
-- attacked by=zombie,spider killed=zombie n=2 with=stone_sword health=17 drops=rotten_flesh,string pos=84,68,-17 others=83,68,-16
+- attacked by=zombie,spider killed=zombie n=2 with=stone_sword health=17 got=rotten_flesh drops=string,bone pos=84,60,-17 others=83,60,-16
 ```
 
 | 鍵 | 意思 |
@@ -259,7 +261,8 @@ drops
 | `died` | 不是玩家殺死的種類，例如被太陽燒死、摔死，或被其他生物打死。5 秒內被玩家打過的算玩家殺死的，和原版一樣 |
 | `stopped` | 沒有正常打完的原因：有生物離開了是 `gone`；還有但搆不到是 `out_of_reach`，例如正在躲弓手；會打死玩家所以離開了是 `got_away`；苦力怕爆炸是 `blew_up`，還有 `paused`、玩家死亡的 `died`、傳送門把玩家帶走的 `other_dimension`、[碰到熔岩](#離開熔岩)的 `in_lava`、碰到[龍之吐息](#龍之吐息)的 `in_breath`，以及 [attack](attack.zh-TW.md#錯誤) 會停下來的原因，例如 `no_effect` |
 | `with`、`health` | 和 attack 的回傳內容相同 |
-| `drops` | [生物掉的](attack.zh-TW.md#掉落物)、還在地上的物品種類；沒有，或玩家已經換了維度時省略。各有幾個，[get_surroundings](get_surroundings.zh-TW.md#掉落物) 會說 |
+| `got` | 打的時候和打完之後[撿到](#撿起掉落物)的物品種類；沒有時省略。逃走時，或還有搆不到的生物在追玩家時，不撿 |
+| `drops` | [生物掉的](attack.zh-TW.md#掉落物)、還在地上的物品種類：背包裝不下、沒有安全的路可以來回，這時又有別的生物來攻擊，或還有搆不到的生物在追玩家；沒有，或玩家已經換了維度時省略。各有幾個，[get_surroundings](get_surroundings.zh-TW.md#掉落物) 會說 |
 | `pos`、`others` | 掉在哪些方塊，近的在前 |
 | `fought` | 沒有還手、原本的動作繼續時是 `false` |
 
@@ -678,7 +681,7 @@ AI 結束連線或重新連上來時也一樣：舊連線還在做的事一律�
 - 用 `/tick freeze` 凍結之後，和生氣的屍殼的戰鬥會結束，`goto` 可以用；用 `/tick unfreeze` 解凍之後會再開打。
 - 玩家探出地板邊緣時，會退回地板上。
 - 呼叫 `get_status` 之後，玩家會殺死來攻擊的屍殼，下一個 `goto` 回傳 `ERR ATTACKED`。
-- 拿著鐵錠的屍殼被打死後，事件會說鐵錠掉在哪裡，不會提到本來就在地上的木棒。
+- 拿著鐵錠的屍殼被打死後，玩家會撿起鐵錠，事件也會這樣寫；本來就在地上的木棒還留在原地。
 - 來攻擊的屍殼被指令殺死時，事件寫的是 `died=husk`，不是 `killed`；玩家不久前打過牠時，寫的是 `killed=husk`。
 - 玩家爬在梯子上時，會轉向背後的屍殼。
 - 開著物品欄時，屍殼來攻擊一樣會打死牠，用快捷欄裡的劍，不會去拿快捷欄以外更好的那把；開著聊天欄時則會拿更好的。畫面都會繼續開著。

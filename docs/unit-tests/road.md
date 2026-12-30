@@ -309,4 +309,5 @@ What the AI is told of picking up what an action made drop.
 | `theFirstReasonThatHoldsIsTold` | No room comes before no way, and that before the time |
 | `whatThePlayerHasGotIsToldApartFromWhatStillLiesThere` | The reply has a section for each, and says where the player is |
 | `itSaysWhenNothingWasGot` | Without anything, it says `got none=true` |
+| `theNewsNamesKindsAndPlacesInOneLine` | For the event after a fight, one line names the kinds that the player has got, those that still lie there, and each place once |
 | `whatMakesNothingDropTellsOnlyWhereThePlayerIs` | After what made nothing drop, there is no such section |

@@ -34,6 +34,8 @@ import static wayfarer.gametest.MobScene.widen;
 public class FightMovesGameTest implements FabricClientGameTest {
 	private static final BlockPos NEAR = new BlockPos(0, FEET, 3);
 	private static final BlockPos FAR = new BlockPos(0, FEET, -9);
+	/** Where an archer stands to which there is no way. */
+	private static final BlockPos ON_PILLAR = FAR.above(5);
 	/** Longer than any of this takes. */
 	private static final int LONG = 600;
 
@@ -61,6 +63,7 @@ public class FightMovesGameTest implements FabricClientGameTest {
 			goesToAnArcher(ctx, server, mcp);
 			getsDownFromAStalagmite(ctx, server, mcp);
 			hidesFromAnArcherItCannotGetTo(ctx, server, mcp);
+			leavesWhatLiesBeforeAnArcher(ctx, server, mcp);
 			waitsOnlyOnceForWhatDoesNotCome(ctx, server, mcp);
 			walksOutOfVines(ctx, server, mcp);
 			walksOffALadder(ctx, server, mcp);
@@ -149,21 +152,51 @@ public class FightMovesGameTest implements FabricClientGameTest {
 	/** The archer is on a pillar, and a wall is beside the player. */
 	private static void hidesFromAnArcherItCannotGetTo(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		begin(ctx, server, mcp, List.of());
-		BlockPos top = FAR.above(5);
-		server.runCommand("fill 0 " + FEET + " -9 0 " + (FEET + 4) + " -9 stone");
-		server.runCommand("fill 2 " + FEET + " -1 5 " + (FEET + 3) + " -1 stone");
-		ctx.waitFor(mc -> !mc.level.isEmptyBlock(new BlockPos(5, FEET + 3, -1)) && !mc.level.isEmptyBlock(top.below()));
-		summon(ctx, server, "skeleton", top, "NoAI:1b,equipment:{mainhand:{id:bow}}");
-		server.runCommand("summon arrow 0.5 " + (FEET + 9) + " -5.5 {pickup:0b}");
-		server.runCommand("damage @p 1 arrow by @e[type=arrow,limit=1] from @e[type=skeleton,limit=1]");
-		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
-		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(Mob.class, new AABB(top)).stream().noneMatch(mc.player::hasLineOfSight), LONG);
+		putAnArcher(ctx, server);
+		isShotAndHides(ctx, server);
 		ctx.waitFor(mc -> mc.player.input instanceof KeyboardInput, LONG);
 		String told = mcp.call(ctx, "get_status");
 		if (!told.endsWith("\n- attacked by=skeleton stopped=out_of_reach with=none health=19")) throw new AssertionError("a look while hiding: " + told);
+		takeTheArcherAway(ctx, server);
+	}
+
+	/** While they hide, a husk dies that was after them, too. What it drops lies where the archer sees it. */
+	private static void leavesWhatLiesBeforeAnArcher(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		begin(ctx, server, mcp, List.of());
+		putAnArcher(ctx, server);
+		dropLoot(server, true);
+		summon(ctx, server, "husk", new BlockPos(-8, FEET, -3), "NoAI:1b,DeathLootTable:\"minecraft:empty\",equipment:{mainhand:{id:iron_ingot}},drop_chances:{mainhand:2f}");
+		server.runCommand("damage @p 1 mob_attack by @e[type=husk,limit=1]");
+		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
+		ctx.waitFor(mc -> mc.player.hurtTime == 0);
+		// Vanilla: for half a second after a blow, another one that is no harder does nothing (LivingEntity.hurtServer).
+		ctx.waitTicks(10);
+		isShotAndHides(ctx, server);
+		server.runCommand("kill @e[type=husk]");
+		ctx.waitFor(mc -> mc.player.input instanceof KeyboardInput, LONG);
+		dropLoot(server, false);
+		checkTold(ctx, mcp, "- attacked by=husk (killed|died)=husk stopped=out_of_reach with=none health=18 drops=iron_ingot pos=\\S+");
+		takeTheArcherAway(ctx, server);
+	}
+
+	private static void putAnArcher(ClientGameTestContext ctx, TestServerContext server) {
+		server.runCommand("fill 0 " + FEET + " -9 0 " + (FEET + 4) + " -9 stone");
+		server.runCommand("fill 2 " + FEET + " -1 5 " + (FEET + 3) + " -1 stone");
+		ctx.waitFor(mc -> !mc.level.isEmptyBlock(new BlockPos(5, FEET + 3, -1)) && !mc.level.isEmptyBlock(ON_PILLAR.below()));
+		summon(ctx, server, "skeleton", ON_PILLAR, "NoAI:1b,equipment:{mainhand:{id:bow}}");
+	}
+
+	private static void isShotAndHides(ClientGameTestContext ctx, TestServerContext server) {
+		server.runCommand("summon arrow 0.5 " + (FEET + 9) + " -5.5 {pickup:0b}");
+		server.runCommand("damage @p 1 arrow by @e[type=arrow,limit=1] from @e[type=skeleton,limit=1]");
+		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
+		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(Mob.class, new AABB(ON_PILLAR)).stream().noneMatch(mc.player::hasLineOfSight), LONG);
+	}
+
+	private static void takeTheArcherAway(ClientGameTestContext ctx, TestServerContext server) {
 		removeMobs(ctx, server);
 		server.runCommand("fill 0 " + FEET + " -9 5 " + (FEET + 4) + " -1 air");
-		ctx.waitFor(mc -> mc.level.isEmptyBlock(top.below()));
+		ctx.waitFor(mc -> mc.level.isEmptyBlock(ON_PILLAR.below()));
 	}
 
 	/**
@@ -302,6 +335,11 @@ public class FightMovesGameTest implements FabricClientGameTest {
 	private static void checkFight(ClientGameTestContext ctx, McpTestClient mcp, String event) {
 		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
 		ctx.waitFor(mc -> mc.player.input instanceof KeyboardInput, LONG);
+		checkTold(ctx, mcp, event);
+	}
+
+	/** @param event a pattern of what the AI is told of the fight that is over */
+	private static void checkTold(ClientGameTestContext ctx, McpTestClient mcp, String event) {
 		String told = mcp.call(ctx, "get_status");
 		if (!told.matches("(?s).*\n" + event)) throw new AssertionError("a look after the fight should tell " + event + ", but told " + told);
 	}

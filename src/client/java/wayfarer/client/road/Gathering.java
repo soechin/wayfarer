@@ -215,8 +215,12 @@ public final class Gathering {
 
 	/** One line for each kind of item of which the player has more than at first, whatever it came from. */
 	public List<String> got() {
-		return ArrivingItem.inventory(player).stream().map(ItemList.Item::id).distinct().filter(id -> got(id) > 0)
-			.map(id -> Kv.of(id).put("n", got(id)).toString()).toList();
+		return gotKinds().stream().map(id -> Kv.of(id).put("n", got(id)).toString()).toList();
+	}
+
+	/** The ids of these kinds. */
+	List<String> gotKinds() {
+		return ArrivingItem.inventory(player).stream().map(ItemList.Item::id).distinct().filter(id -> got(id) > 0).toList();
 	}
 
 	/** How many more of the item with this id the player has than at first. */

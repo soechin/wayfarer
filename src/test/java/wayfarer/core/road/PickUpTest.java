@@ -1,6 +1,7 @@
 package wayfarer.core.road;
 
 import org.junit.jupiter.api.Test;
+import wayfarer.core.breaking.Drops.Item;
 import wayfarer.core.result.ToolResult;
 
 import java.util.List;
@@ -27,6 +28,19 @@ class PickUpTest {
 	@Test
 	void itSaysWhenNothingWasGot() {
 		assertEquals("OK broke=stone pos=1,2,3\ngot none=true", PickUp.told(DONE, null, List.of(), List.of()));
+	}
+
+	@Test
+	void theNewsNamesKindsAndPlacesInOneLine() {
+		ToolResult done = ToolResult.ok("attacked by=cow");
+		assertEquals("attacked by=cow", PickUp.inShort(done, List.of(), List.of()));
+		assertEquals("attacked by=cow got=beef,leather", PickUp.inShort(done, List.of("beef", "leather"), List.of()));
+		assertEquals("attacked by=cow got=leather drops=beef,bone pos=6,64,0 others=7,64,0",
+			PickUp.inShort(done, List.of("leather"), List.of(item(1, "beef", 6), item(2, "bone", 7), item(3, "beef", 7))));
+	}
+
+	private static Item item(int entity, String kind, int x) {
+		return new Item(entity, kind, 1, x + 0.5, 64, 0.5, true, false);
 	}
 
 	@Test

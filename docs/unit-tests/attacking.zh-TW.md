@@ -468,19 +468,6 @@
 | `whereAPlayerHasNoRoomItIsAboutThePlaceBesideIt` | 頭上太矮、玩家站不進去時，看牠旁邊那一格有沒有路 |
 | `withFencesRightAroundItItIsShutIn` | 四面都是圍欄、旁邊沒有這種位置時，算被關住 |
 
-## LootTest
-
-戰鬥中生物掉了什麼、還在地上的有哪些。
-
-| 測試 | 檢查什麼 |
-|---|---|
-| `waitsForWhatComesLate` | 最後一隻死後會等幾個 tick，就算什麼都還沒有 |
-| `waitsUntilItLies` | 還有東西在空中時會繼續等 |
-| `doesNotWaitForWhatWasThereBefore` | 不等戰鬥前就在的物品 |
-| `doesNotWaitLongerForWhatNeverLies` | 也不會等超過上限，例如浮在水裡的物品 |
-| `itNamesKindsAndPlaces` | 先列種類，再列位置，每個位置一次 |
-| `whatWasThereBeforeIsLeftOut` | 只有開打前就在的東西時，事件兩樣都不寫 |
-
 ## DragonProgressTest
 
 打終界龍時，玩家接下來做什麼。

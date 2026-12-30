@@ -103,7 +103,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 			fightsWhileTheAiThinks(ctx, server, mcp);
 			fightsBehindAScreen(ctx, server, mcp);
 			lowersTheShieldBehindAScreen(ctx, server, mcp);
-			tellsWhatAMobHasDropped(ctx, server, mcp);
+			picksUpWhatAMobHasDropped(ctx, server, mcp);
 			tellsOfAMobThatDiesByItself(ctx, server, mcp);
 			turnsToTheMobOnALadder(ctx, server, mcp);
 			leavesThePlayerAlone(ctx, server, mcp);
@@ -393,8 +393,8 @@ public class DefenseGameTest implements FabricClientGameTest {
 		reset(ctx, server);
 	}
 
-	/** It drops what it holds, and nothing by chance. The stick has been there before. */
-	private static void tellsWhatAMobHasDropped(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+	/** It drops what it holds, and nothing by chance. The stick has been there before, so it stays. */
+	private static void picksUpWhatAMobHasDropped(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("stone_sword"));
 		mcp.call(ctx, "get_status");
 		server.runCommand("summon item -2.5 " + FEET + " 3.5 {Item:{id:stick}}");
@@ -405,10 +405,8 @@ public class DefenseGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
 		awaitKeyboard(ctx);
 		dropLoot(server, false);
-		BlockPos lies = ctx.computeOnClient(mc -> items(mc).stream().filter(item -> item.getItem().is(Items.IRON_INGOT)).findFirst().orElseThrow().blockPosition());
-		String told = mcp.call(ctx, "get_status");
-		String place = BlockScene.landings(lies).filter(pos -> told.endsWith(" pos=" + pos)).findFirst().orElse(text(lies));
-		checkEnd("attacked by=husk killed=husk with=stone_sword health=19 drops=iron_ingot pos=" + place, told, "a look after a husk with an ingot");
+		checkEnd("attacked by=husk killed=husk with=stone_sword health=19 got=iron_ingot", mcp.call(ctx, "get_status"), "a look after a husk with an ingot");
+		if (ctx.computeOnClient(mc -> items(mc).stream().noneMatch(item -> item.getItem().is(Items.STICK)))) throw new AssertionError("the stick should still lie there");
 		reset(ctx, server);
 	}
 

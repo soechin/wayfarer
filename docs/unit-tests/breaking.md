@@ -74,6 +74,7 @@ What an action made drop, from the items around it before and after.
 | `aLineOfItsOwnTellsKindNumberAndPlaces` | The line that `mine` and others use has the kind, the number and the places |
 | `thoseWithDifferentReasonsAreInDifferentLines` | Items of a kind that stayed for different reasons have a line for each reason |
 | `whatHasBurntIsToldApartFromWhatWasPickedUp` | What was in lava or fire when it was last seen gets a line of its own with the reason, once the inventory could have told that the player has it |
+| `whatIsGoneMayBeInTheInventoryALittleLater` | After an item is gone, it waits a few ticks for the inventory to tell that the player has it |
 | `whatThePlayerCatchesOverLavaHasNotBurnt` | What is gone over lava but has come into the inventory was picked up; only the rest has burnt |
 | `whatIsAboutToBurnButStillThereHasNotBurnt` | It has a place as long as it is there |
 

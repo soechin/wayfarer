@@ -220,11 +220,10 @@ final class DragonFight implements Action {
 			List<Mob> foes = hurts || PlayerMotion.inTheAir(player) ? List.of() : attackers.of(player).stream().filter(MobFacts::mayFight).toList();
 			if (foes.isEmpty()) return false;
 			rest();
-			defense = new Defense(player, foes, null);
+			defense = new Defense(player, foes, null, attackers);
 		}
 		if (!hurts && defense.tick() == null) return true;
 		if (hurts) defense.interrupted(Interruption.CANCELLED);
-		else attackers.fought(defense);
 		defense.killed().forEach(kind -> also.add(MobSight.id(kind)));
 		defense = null;
 		return false;

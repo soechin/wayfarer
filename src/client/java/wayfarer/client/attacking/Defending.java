@@ -5,6 +5,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Mob;
 import wayfarer.Wayfarer;
 import wayfarer.client.control.Action;
+import wayfarer.client.control.Dropping;
 import wayfarer.client.control.Reflex;
 import wayfarer.client.world.MobSight;
 import wayfarer.client.world.PlayerMotion;
@@ -26,14 +27,17 @@ import java.util.WeakHashMap;
 public final class Defending implements Reflex {
 	private final ReflexNews news;
 	private final Attackers attackers;
-	/** The fight that goes on, or null. A fight knows the player and with them their whole world, so none is kept after its end. */
-	private Defense defense;
+	private final Dropping.PickedUp then;
+	/** The kinds of mobs with which the last fight began. */
+	private String by = "";
 	/** Those of which the AI was told that the player does not fight them. */
 	private final Set<Mob> told = Collections.newSetFromMap(new WeakHashMap<>());
 
-	public Defending(ReflexNews news, Attackers attackers) {
+	/** @param then how the player gets what the mobs drop */
+	public Defending(ReflexNews news, Attackers attackers, Dropping.PickedUp then) {
 		this.news = news;
 		this.attackers = attackers;
+		this.then = then;
 		ClientTickEvents.START_CLIENT_TICK.register(mc -> {
 			if (mc.player == null) news.forget();
 		});
@@ -54,18 +58,17 @@ public final class Defending implements Reflex {
 		}
 		List<Mob> foes = attackers.stream().filter(MobFacts::mayFight).toList();
 		if (foes.isEmpty()) return null;
-		defense = new Defense(player, foes, toward);
-		news.begin(Reaction.fight(defense.by()));
-		return defense;
+		Defense defense = new Defense(player, foes, toward, this.attackers);
+		by = defense.by();
+		news.begin(Reaction.fight(by));
+		return then.after(player, defense);
 	}
 
 	@Override
 	public void ended(ToolResult reply, Throwable bug) {
 		if (bug != null) Wayfarer.LOGGER.error("The player stopped defending themselves", bug);
-		news.over(bug == null ? reply.text() : Kv.of("attacked").put("by", defense.by()).put("stopped", "error").toString());
-		if (bug == null) attackers.fought(defense);
-		else attackers.foughtInVain();
-		defense = null;
+		news.over(bug == null ? reply.text() : Kv.of("attacked").put("by", by).put("stopped", "error").toString());
+		if (bug != null) attackers.foughtInVain();
 	}
 
 	@Override

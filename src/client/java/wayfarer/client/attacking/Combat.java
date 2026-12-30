@@ -5,13 +5,10 @@ import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.SectionPos;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.control.AttackKey;
@@ -19,7 +16,6 @@ import wayfarer.client.control.Hand;
 import wayfarer.client.nav.SteppingDown;
 import wayfarer.client.nav.Walking;
 import wayfarer.client.attacking.Steps.Fighter;
-import wayfarer.client.world.ItemsAround;
 import wayfarer.client.world.Health;
 import wayfarer.client.world.MobSight;
 import wayfarer.client.world.Nearby;
@@ -34,14 +30,11 @@ import wayfarer.core.attacking.Footwork.Choice;
 import wayfarer.core.attacking.Footwork.Goal;
 import wayfarer.core.attacking.Footwork.Step;
 import wayfarer.core.attacking.Hurt;
-import wayfarer.core.attacking.Loot;
 import wayfarer.core.attacking.Patience;
-import wayfarer.core.breaking.Drops;
 import wayfarer.core.control.WaitLimits;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Ground;
 import wayfarer.core.nav.Pos;
-import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.shooting.Aim;
 
@@ -123,11 +116,6 @@ final class Combat {
 	private BlockPos place;
 	/** The kinds of those that have died of something else meanwhile, one for each. */
 	private final List<EntityType<?>> died = new ArrayList<>();
-	/** When the last one of all these died, in game time. */
-	private long lastDeath;
-	private final Loot loot;
-	/** For how many ticks the player has waited for it. */
-	private int waitedForLoot;
 	/** Whether a creeper has blown up. */
 	private boolean blewUp;
 	/** Whether one has gone away. */
@@ -150,9 +138,6 @@ final class Combat {
 		steps = new Steps(player, shield);
 		archery = new Archery(player);
 		this.course = course;
-		// Vanilla: the client knows of none that is farther away. Those come nearer when the player goes after an animal.
-		double known = SectionPos.sectionToBlockCoord(EntityTypes.ITEM.clientTrackingRange());
-		loot = new Loot(ItemsAround.read(player.level().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(known))));
 	}
 
 	/** Why the player had better not shoot at the one of the wanted kind that they could, or null. To be asked after {@link #canShoot}. */
@@ -200,23 +185,6 @@ final class Combat {
 		return course.isLeaving() && (gone || !alive().isEmpty());
 	}
 
-	/** Those near the player that lie there now, the nearest first. */
-	private List<Drops.Item> items() {
-		return ItemsAround.read(Nearby.of(ItemEntity.class, player).stream().sorted(Comparator.comparing(player::distanceToSqr)).toList());
-	}
-
-	/**
-	 * Whether what the mobs have dropped does not lie on the ground yet. The player stands still meanwhile. To be called in every tick in which nothing is
-	 * after them any more. It lasts at most {@link Drops#MAX_TICKS} in a fight.
-	 */
-	boolean awaitsLoot() {
-		if (killed.isEmpty() && died.isEmpty() || gotAway() || waitedForLoot >= Drops.MAX_TICKS) return false;
-		if (!loot.isComing(items(), player.level().getGameTime() - lastDeath)) return false;
-		waitedForLoot++;
-		rest();
-		return true;
-	}
-
 	/** Has the player stand still in the coming tick, for when they have nothing to do but wait. */
 	void rest() {
 		justClicked = false;
@@ -225,11 +193,6 @@ final class Combat {
 		steps.rest();
 		shield.lower();
 		archery.lower();
-	}
-
-	/** Adds what the mobs have dropped and still lies there, in short, at the end of a line. */
-	Kv addLootTo(Kv line) {
-		return killed.isEmpty() && died.isEmpty() ? line : loot.addTo(line, items());
 	}
 
 	/** Those that are after the player or were hit, and are still alive. */
@@ -397,7 +360,6 @@ final class Combat {
 		for (Mob mob : Stream.concat(angry.stream(), struck.keySet().stream()).filter(mob -> !mob.isAlive() && over.add(mob)).distinct().toList()) {
 			if (mob.isDeadOrDying()) {
 				(isKill(mob) ? killed : died).add(mob.getType());
-				lastDeath = player.level().getGameTime();
 				if (mob.getType() == wanted) place = mob.blockPosition();
 			} else if (mob instanceof Creeper creeper && creeper.getSwelling(1) > 0) {
 				blewUp = true;

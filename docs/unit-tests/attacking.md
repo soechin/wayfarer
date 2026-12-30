@@ -468,19 +468,6 @@ Whether an animal to which there is no way may be in the fence of somebody.
 | `whereAPlayerHasNoRoomItIsAboutThePlaceBesideIt` | Under a low ceiling, it depends on whether there is a way from the place beside it |
 | `withFencesRightAroundItItIsShutIn` | With a fence on each side and no such place, it is shut in |
 
-## LootTest
-
-What the mobs of a fight have dropped and still lies there.
-
-| Test | What it checks |
-|---|---|
-| `waitsForWhatComesLate` | It waits a few ticks after the last death, also when nothing lies there |
-| `waitsUntilItLies` | And as long as something still flies |
-| `doesNotWaitForWhatWasThereBefore` | But not for an item from before the fight |
-| `doesNotWaitLongerForWhatNeverLies` | Nor longer than the most ticks, as for one that floats in water |
-| `itNamesKindsAndPlaces` | There are the kinds, then each place once |
-| `whatWasThereBeforeIsLeftOut` | When only something from before the fight lies there, the event has neither |
-
 ## DragonProgressTest
 
 What the player does next in the fight with the ender dragon.
