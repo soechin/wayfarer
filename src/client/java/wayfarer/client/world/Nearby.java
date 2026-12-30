@@ -2,7 +2,9 @@ package wayfarer.client.world;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.observe.NearbyList;
 
@@ -31,5 +33,10 @@ public final class Nearby {
 	/** Whether it is an animal to look for. Vanilla has hostile ones as well, such as the hoglin: those are mobs to keep away from. */
 	public static boolean isAnimal(Entity entity) {
 		return entity instanceof Animal && entity.getType().getCategory().isFriendly();
+	}
+
+	/** Whether it is somebody's pet or mount. */
+	public static boolean isTame(Entity entity) {
+		return entity instanceof TamableAnimal animal && animal.isTame() || entity instanceof AbstractHorse horse && horse.isTamed();
 	}
 }

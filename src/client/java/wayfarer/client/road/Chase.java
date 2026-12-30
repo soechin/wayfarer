@@ -1,4 +1,4 @@
-package wayfarer.client.attacking;
+package wayfarer.client.road;
 
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
@@ -21,16 +21,11 @@ import java.util.HashSet;
 import java.util.Set;
 
 /** Goes after an animal until it is in reach, on ways that {@code goto} would take, too. Client thread only. */
-final class Hunt {
-	/**
-	 * The hint when there is no way to any of them. Design choice: what is cut off is likely an animal in a fence, which may belong to the user, and the
-	 * usual hint would lead the AI in to it. Cost: it also asks for one that only stands on a ledge.
-	 */
-	private static final String TO_OTHERS = "go to others, which get_surroundings lists also farther away, and call attack there; when there are none, ask"
-		+ " the user first, because this one may be the user's in a fence; when the user agrees, open the fence gate with switch_block, go in with goto,"
-		+ " then call attack again";
-
+public final class Chase {
 	private final LocalPlayer player;
+	private final String otherwise;
+	private final ErrorCode unfinished;
+	private final String tool;
 	private final HuntProgress progress = new HuntProgress();
 	private final Set<Mob> cutOff = new HashSet<>();
 	/** Why there is no way to the first of these, which was the nearest, or null. */
@@ -39,32 +34,40 @@ final class Hunt {
 	private Action walk;
 	private BlockPos end;
 
-	Hunt(LocalPlayer player) {
+	/**
+	 * @param otherwise  the hint when there is no way to any of them
+	 * @param unfinished the error when one gets away
+	 * @param tool       the name of the tool that the AI calls again then
+	 */
+	public Chase(LocalPlayer player, String otherwise, ErrorCode unfinished, String tool) {
 		this.player = player;
+		this.otherwise = otherwise;
+		this.unfinished = unfinished;
+		this.tool = tool;
 	}
 
 	/** Those that the player has found no way to. */
-	Set<Mob> cutOff() {
+	public Set<Mob> cutOff() {
 		return cutOff;
 	}
 
 	/** Why there is no way to one of them, or null when there are none. */
-	ToolResult noWay() {
+	public ToolResult noWay() {
 		return noWay;
 	}
 
 	/** Presses the keys to walk, or null while the player stands. */
-	ClientInput input() {
+	public ClientInput input() {
 		return walk == null ? null : walk.input();
 	}
 
-	/** Stands still, because something is in reach. */
-	void rest() {
+	/** Stands still, because one is in reach. */
+	public void rest() {
 		walk = null;
 	}
 
-	/** Goes on toward the animal; answers why the hunt is over, or null. */
-	ToolResult tick(Mob prey) {
+	/** Goes on toward the animal; answers why the player gives it up, or null. */
+	public ToolResult tick(Mob prey) {
 		HuntProgress.State state = progress.tick(walk != null, walk == null ? 0 : Math.sqrt(prey.blockPosition().distSqr(end)));
 		if (state == HuntProgress.State.GOT_AWAY) return noWay != null ? noWay : gotAway(prey);
 		if (state == HuntProgress.State.LOOK_AGAIN) look(prey);
@@ -76,7 +79,7 @@ final class Hunt {
 		end = prey.blockPosition();
 		Grid grid = Walking.around(player);
 		Pos at = BlockSurroundings.pos(end);
-		Ready ready = Walking.to(player, grid, Goal.at(at), TO_OTHERS);
+		Ready ready = Walking.to(player, grid, Goal.at(at), otherwise);
 		walk = ready.action();
 		// From there they may reach it, as from the edge above a ledge, and it may come out of where it is.
 		if (walk == null && !Pen.shutsIn(grid, at, Walking.place(player, grid))) walk = Walking.closer(player, grid, Goal.at(at));
@@ -86,7 +89,7 @@ final class Hunt {
 	}
 
 	private ToolResult gotAway(Mob prey) {
-		return ToolResult.error(ErrorCode.NOT_KILLED, "the " + MobSight.id(prey.getType()) + " got away; it is at " + BlockSurroundings.text(prey.blockPosition())
-			+ ", and you are at " + BlockSurroundings.text(player.blockPosition()), "call attack again to go on after it");
+		return ToolResult.error(unfinished, "the " + MobSight.id(prey.getType()) + " got away; it is at " + BlockSurroundings.text(prey.blockPosition())
+			+ ", and you are at " + BlockSurroundings.text(player.blockPosition()), "call " + tool + " again to go on after it");
 	}
 }

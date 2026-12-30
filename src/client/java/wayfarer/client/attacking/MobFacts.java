@@ -11,12 +11,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.Pose;
-import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.entity.animal.allay.Allay;
-import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.animal.golem.AbstractGolem;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
@@ -102,7 +100,7 @@ final class MobFacts {
 	/** Why the player does not attack the mob, or null. */
 	static Spared spared(Mob mob) {
 		if (mob instanceof AbstractVillager || mob instanceof AbstractGolem && !(mob instanceof Enemy) || mob instanceof Allay) return Spared.OF_A_VILLAGE;
-		if (mob instanceof TamableAnimal animal && animal.isTame() || mob instanceof AbstractHorse horse && horse.isTamed()) return Spared.TAME;
+		if (Nearby.isTame(mob)) return Spared.TAME;
 		if (mob.hasCustomName()) return Spared.NAMED;
 		if (mob.isLeashed()) return Spared.ON_A_LEAD;
 		return mob instanceof EnderDragon ? Spared.IN_PARTS : null;

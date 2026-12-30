@@ -10,6 +10,7 @@ import net.minecraft.world.phys.AABB;
 import wayfarer.client.attacking.Combat.Found;
 import wayfarer.client.control.Dropping;
 import wayfarer.client.control.Hand;
+import wayfarer.client.road.Chase;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Health;
 import wayfarer.client.world.MobSight;
@@ -30,12 +31,20 @@ import java.util.stream.Collectors;
 
 /** Attacking a kind of mob until one is dead and no other mob is after the player. They go after it. */
 final class Fight implements Dropping {
+	/**
+	 * The hint when there is no way to any of them. Design choice: what is cut off is likely an animal in a fence, which may belong to the user, and the
+	 * usual hint would lead the AI in to it. Cost: it also asks for one that only stands on a ledge.
+	 */
+	private static final String TO_OTHERS = "go to others, which get_surroundings lists also farther away, and call attack there; when there are none, ask"
+		+ " the user first, because this one may be the user's in a fence; when the user agrees, open the fence gate with switch_block, go in with goto,"
+		+ " then call attack again";
+
 	private final LocalPlayer player;
 	private final EntityType<?> kind;
 	private final boolean anyway;
 	private final Course course;
 	private final Combat combat;
-	private final Hunt hunt;
+	private final Chase hunt;
 	/** Where what the mobs have dropped can be, or null while the player fights. */
 	private AABB area;
 
@@ -46,7 +55,7 @@ final class Fight implements Dropping {
 		this.anyway = anyway;
 		course = new Course(player, null, !anyway);
 		combat = new Combat(player, kind, List.of(), course);
-		hunt = new Hunt(player);
+		hunt = new Chase(player, TO_OTHERS, ErrorCode.NOT_KILLED, "attack");
 	}
 
 	@Override
