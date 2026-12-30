@@ -132,10 +132,11 @@ The route stays one block away from danger, where there is another way that is n
 | Danger | A step from a place beside it counts as |
 |---|---|
 | What hurts: lava, fire, soul fire, campfires, magma blocks, cactuses, sweet berry bushes, wither roses, powder snow | 10 steps |
+| The head and the neck of an [ender dragon](attack.md#the-ender-dragon) that sits | 10 steps, and 50 from where they touch the player |
 | A drop of 4 blocks or more, unless no fall hurts the player | 2 steps |
 
-- Where there is no other way, the player walks right past.
-- Mobs are not taken into account.
+- Where there is no other way, the player walks right past, and also past the head of that dragon.
+- Other mobs are not taken into account.
 
 ### Out of water
 

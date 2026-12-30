@@ -84,6 +84,8 @@ public final class Ground {
 			if (to != null) {
 				double step = Moves.step(from, to, grid.mostDrop());
 				if (!Double.isNaN(step) && grid.open(Moves.room(from, to))) {
+					// Whoever is hurt already gets out of there, too.
+					if (grid.hurts(pos) && !grid.hurts(feet)) return DANGER;
 					Gap gap = Gap.of(grid, to.room(Math.max(from.floor(), to.floor())));
 					return new Column(step > Body.STEP_HEIGHT ? Side.CLIMB : Side.FREE, pos, to.floor(), gap);
 				}

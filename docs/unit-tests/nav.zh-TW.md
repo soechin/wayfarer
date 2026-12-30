@@ -32,7 +32,7 @@
 | `theFeetAreAboveAFullBlockButInsideAPartialOne` | 站在完整方塊上時，腳在它上面那一格；站在半磚上時，腳在半磚那一格 |
 | `aPartialBlockNeedsRoomForTheWholeBodyAboveItsTop` | 同樣高的天花板下，半磚上站不下，比較矮的方塊上站得下 |
 | `whoLeansOutOverAnEdgeNeedsRoomThereAndNothingToStandOn` | 旁邊有身體的空間、又沒有東西可站的地方，才是能探出去的邊 |
-| `otherBlocksChangeNothingElse` | 換掉一些方塊的世界，其他的都不變：路可以在哪裡結束、多花的時間、爬牆，以及玩家能掉多深。只有必須走得回來的人，才不會掉得更深 |
+| `otherBlocksChangeNothingElse` | 換掉一些方塊的世界，其他的都不變：還有什麼會傷人、路可以在哪裡結束、多花的時間、爬牆，以及玩家能掉多深。只有必須走得回來的人，才不會掉得更深 |
 | `aPlayerInAPortalStandsThereButOthersDoNot` | 已經在地獄傳送門裡的玩家算是站在那裡，所以走得出來；傳送門的其他部分還是要避開 |
 | `aPlayerInAFireStandsThereButOthersDoNot` | 已經在火裡的玩家也一樣；旁邊的火還是要避開 |
 | `aPlayerInACobwebStandsThereButOthersDoNot` | 在蜘蛛網裡的玩家也一樣；旁邊和頭頂上方的蜘蛛網還是要避開 |
@@ -167,6 +167,7 @@
 | `isAClimbWhenTheyHaveToJump` | 高一格的要跳上去 |
 | `isAWallWhenItIsTooHighOrThereIsNoRoom` | 高兩格，或沒有身體的空間，就是牆 |
 | `isDangerWhenItHurtsOrIsTooDeep` | 熔岩和太深的落差是危險 |
+| `isDangerWhereSomethingElseHurts` | 會傷人的不是方塊時，那裡也是危險；已經在裡面的玩家除外，這樣才走得出來 |
 | `isAvoidedWhenItDoesNotHurt` | 水之類的雖然不會受傷，也不走進去 |
 | `findsThePlaceBelowOneInTheAir` | 在空中時看下方落腳的地方 |
 | `followsTheFeetFromBlockToBlock` | 走到下一格後腳在哪裡；那裡是牆或太深時就沒有 |
@@ -273,6 +274,8 @@
 | `walksAlongADropThatDoesNotHurt` | 旁邊是 3 格深的坑時照樣直走 |
 | `walksAlongAnyDropWhenNoFallHurts` | 玩家摔不傷時，就算旁邊是 30 格深的坑，路線也直直過去 |
 | `walksPastDangerWhenThereIsNoOtherWay` | 一格寬的路旁邊有會傷人的方塊，仍然找得到路 |
+| `keepsAwayFromWhereSomethingElseHurts` | 會傷人的不是方塊時（例如龍頭），路線也會繞開它旁邊 |
+| `walksThroughWhereSomethingElseHurtsWithoutAnotherWay` | 寧可多走 30 格也不穿過那裡；沒有別的路時才穿過去 |
 | `unloadedBlocksAreNotWalkedThroughOrOn` | 未載入的方塊跟要避開的方塊一樣走不過去 |
 | `startAndGoalMustBePlacesToStand` | 起點或目標在半空中，或目標沒有頭的空間時，各有對應的錯誤 |
 | `saysWhenTheGoalIsNotLoaded` | 目標在沒載入的區域時，有自己的原因 |
@@ -292,7 +295,7 @@
 | `ashoreIsTheNearestPlaceWhereTheSeaGoesOnTowardTheTarget` | 海太大搜尋不完，目標又在海的另一邊時，選玩家背後的岸 |
 | `saysWhenThereIsNoShore` | 整片海都沒有地面，或在搜尋上限內找不到時，有自己的原因 |
 | `whoeverSwimsTakesTheShortestWayPastWhatHurts` | 游上岸時，不會為了避開旁邊會傷人的東西而繞路 |
-| `awayIsTheNearestPlaceWithNothingBesideItThatHurts` | 從熔岩旁邊走一步就到安全的位置；已經在那裡就不用走 |
+| `awayIsTheNearestPlaceWithNothingBesideItThatHurts` | 從熔岩旁邊走一步就到安全的位置；已經在那裡就不用走。站在會傷人、但不是方塊的東西裡時，要走兩步 |
 | `awayIsNoLongWalk` | 在熔岩上很長的堤道上，附近沒有這樣的位置 |
 | `toWaterIsTheNearestPlaceInIt` | 從岸邊走進河裡；附近沒有水就沒有路 |
 | `aSearchForMoreThanOnePlaceSetsOutOnlyFromAPlaceToStand` | 戰鬥用的搜尋不會從水裡開始 |

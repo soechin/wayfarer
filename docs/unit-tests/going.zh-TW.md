@@ -21,6 +21,7 @@
 |---|---|
 | `theLeafOfAClosedDoorIsInNobodysWay` | 點了會開或壓力板會打開的門，上下兩半每一側都過得去；旁邊的牆還是牆 |
 | `otherDoorsAreAsTheyAre` | 沒有壓力板的鐵門和打開的門，門板維持原樣 |
+| `whatHurtsBesideThemIsSeen` | 會傷人、但不是方塊的東西（例如龍頭），在有門的世界裡也看得到 |
 | `oneThatDidNotOpenCountsAsClosedFromThenOn` | 沒打開的門，到呼叫結束前都算擋路，就算後來開了也一樣 |
 | `noRouteEndsInAClosedDoor` | 路線可以停在打開的門裡，或關著的門前面，但不能停在關著的門裡 |
 | `aDoorTakesTimeWhenItsLeafIsInTheWay` | 穿過關著的門要多花時間，從門板旁邊經過則不用 |

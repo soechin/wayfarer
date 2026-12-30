@@ -22,19 +22,19 @@ public final class Shelter {
 	/**
 	 * Where to go, the best first: around the place where it lands, at the distance where they can wait for it, or anywhere out of its breath.
 	 *
-	 * @param within  how far away from there the player can be to go to that distance
-	 * @param touches whether something else hurts who stands there
+	 * @param within how far away from there the player can be to go to that distance
 	 */
-	public static List<Target> targets(LocalPlayer player, Grid grid, Breath breath, double within, Predicate<Pos> touches) {
-		Predicate<Pos> willHurt = p -> breath.reaches(player, grid, p, true) || touches.test(p);
+	public static List<Target> targets(LocalPlayer player, Grid grid, Breath breath, double within) {
+		Predicate<Pos> willHurt = p -> breath.reaches(player, grid, p, true);
+		Predicate<Pos> isFree = p -> !grid.hurts(p);
 		Pos here = Walking.place(player, grid);
 		List<Target> targets = new ArrayList<>();
 		DragonSight dragon = DragonSight.of(player);
 		if (dragon != null && dragon.away(player) <= within) {
-			targets.add(Refuge.around(BlockSurroundings.pos(dragon.middle()), DragonRules.NEAREST, DragonRules.FARTHEST, _ -> true, willHurt));
+			targets.add(Refuge.around(BlockSurroundings.pos(dragon.middle()), DragonRules.NEAREST, DragonRules.FARTHEST, isFree, willHurt));
 		}
-		targets.add(Refuge.around(here, 0, Double.POSITIVE_INFINITY, _ -> true, willHurt));
-		targets.add(Refuge.around(here, 0, Double.POSITIVE_INFINITY, _ -> true, p -> breath.reaches(player, grid, p, false) || touches.test(p)));
+		targets.add(Refuge.around(here, 0, Double.POSITIVE_INFINITY, isFree, willHurt));
+		targets.add(Refuge.around(here, 0, Double.POSITIVE_INFINITY, isFree, p -> breath.reaches(player, grid, p, false)));
 		return targets;
 	}
 }

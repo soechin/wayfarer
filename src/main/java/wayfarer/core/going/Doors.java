@@ -83,6 +83,11 @@ public final class Doors implements Grid {
 	}
 
 	@Override
+	public boolean hurts(int x, int y, int z) {
+		return world.hurts(x, y, z);
+	}
+
+	@Override
 	public int mostLift() {
 		return Math.min(lift.spare(), Lift.MOST);
 	}

@@ -39,6 +39,11 @@ public final class DugEdge implements Grid {
 	}
 
 	@Override
+	public boolean hurts(int x, int y, int z) {
+		return grid.hurts(x, y, z);
+	}
+
+	@Override
 	public double delay(Pos before, Pos place, Pos next) {
 		return blocks(place, next).stream().mapToDouble(this::ticks).sum();
 	}

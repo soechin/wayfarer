@@ -143,6 +143,25 @@ class PathFinderTest {
 	}
 
 	@Test
+	void keepsAwayFromWhereSomethingElseHurts() {
+		TestGrid beside = TestGrid.flat(-5, 5, 0).hurting(new Pos(2, 1, 1));
+		assertEquals(AROUND, PathFinder.find(beside, START, new Goal(4, 1, 0)).steps());
+	}
+
+	/** A wall across the way, with a gap in the middle where something hurts, and another one so far to the side. */
+	@Test
+	void walksThroughWhereSomethingElseHurtsWithoutAnotherWay() {
+		Pos gap = new Pos(2, 1, 0);
+		for (int side : new int[] {15, 0}) {
+			TestGrid g = TestGrid.flat(-20, 20, 0).hurting(gap);
+			for (int z = -20; z <= 20; z++) if (z != 0 && (side == 0 || z != side)) g.column(2, 1, z, 2);
+			List<Pos> steps = PathFinder.find(g, START, new Goal(4, 1, 0)).steps();
+			assertFalse(steps.isEmpty());
+			assertEquals(side == 0, steps.contains(gap), "with another way " + side + " blocks to the side");
+		}
+	}
+
+	@Test
 	void unloadedBlocksAreNotWalkedThroughOrOn() {
 		for (int y : new int[] {0, 1, 2}) {
 			TestGrid g = TestGrid.flat(0, 2, 0);
@@ -296,6 +315,7 @@ class PathFinderTest {
 		assertEquals(List.of(new Pos(3, 1, 0)), PathFinder.away(bank, new Pos(2, 1, 0)).steps());
 		assertEquals(List.of(), PathFinder.away(bank, new Pos(3, 1, 0)).steps(), "there already");
 		assertEquals(PathFinder.Failure.START_NOT_STANDABLE, PathFinder.away(bank, new Pos(1, 1, 0)).failure());
+		assertEquals(2, PathFinder.away(TestGrid.flat(-5, 5, 0).hurting(START), START).steps().size(), "out of where something else hurts");
 	}
 
 	@Test

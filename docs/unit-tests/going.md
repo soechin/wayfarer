@@ -21,6 +21,7 @@ The world as it is for a player who opens doors.
 |---|---|
 | `theLeafOfAClosedDoorIsInNobodysWay` | Both halves of a door that a click or a pressure plate opens are room to every side; the wall beside it is a wall |
 | `otherDoorsAreAsTheyAre` | An iron door without a pressure plate and an open door keep their leaf |
+| `whatHurtsBesideThemIsSeen` | What hurts there and is no block, such as the head of a dragon, does so in a world with doors, too |
 | `oneThatDidNotOpenCountsAsClosedFromThenOn` | A door that did not open bars the way until the call ends, also when it is open by then |
 | `noRouteEndsInAClosedDoor` | A route can end in an open door and in front of a closed one, but in no closed one |
 | `aDoorTakesTimeWhenItsLeafIsInTheWay` | To go through a closed door costs extra, but not past its leaf |

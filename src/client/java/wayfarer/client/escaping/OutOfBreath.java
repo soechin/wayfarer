@@ -48,7 +48,7 @@ final class OutOfBreath implements Action {
 		Grid grid = Walking.around(player);
 		Pos place = Walking.place(player, grid);
 		Breath breath = Breath.around(player, PathFinder.MAX_DISTANCE);
-		List<Pos> steps = Shelter.targets(player, grid, breath, WAITS, _ -> false).stream().map(target -> PathFinder.search(grid, place, target, MOST_PLACES))
+		List<Pos> steps = Shelter.targets(player, grid, breath, WAITS).stream().map(target -> PathFinder.search(grid, place, target, MOST_PLACES))
 			.filter(PathFinder.Result::found).findFirst().map(PathFinder.Result::steps).orElse(List.of());
 		if (steps.isEmpty()) return false;
 		walk = Walking.sprinting(player, grid, Goal.at(steps.getLast()), place, steps);

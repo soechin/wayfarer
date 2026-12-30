@@ -48,6 +48,13 @@ class DugEdgeTest {
 	}
 
 	@Test
+	void whatElseHurtsStaysThere() {
+		pit.hurting(EAST);
+		assertTrue(dug().hurts(EAST));
+		assertFalse(dug().hurts(HERE));
+	}
+
+	@Test
 	void whatHasToStayIsAWall() {
 		for (Pos side : List.of(new Pos(0, 1, 1), new Pos(0, 1, -1))) others.put(side, Double.NaN);
 		assertEquals(EAST.x(), Math.abs(way(HERE).getFirst().x()), "from the next place");

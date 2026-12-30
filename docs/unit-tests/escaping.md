@@ -31,6 +31,7 @@ What to dig when the edge of the lava is too high to climb.
 | `anEdgeOneBlockTooHighIsLowered` | Only the block that is there |
 | `whatIsDugSoonerGoesFirst` | A place farther away where the blocks take less time |
 | `whatHasToStayIsAWall` | Not where a block has to stay |
+| `whatElseHurtsStaysThere` | What hurts there and is no block does so in the dug world, too |
 | `aLowCeilingIsDugOverTheEdge` | Also the block over the player's head, where they climb |
 | `aCeilingRightAboveTheLavaIsDugOnTheWay` | And one that is right above the lava on the way |
 | `whoeverIsAtTheBottomDigsAboveTheSurface` | From the bottom it is the same, after coming up |

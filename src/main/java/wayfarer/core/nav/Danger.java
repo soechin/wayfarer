@@ -17,13 +17,21 @@ public final class Danger {
 	 * more steps than there are beside the drop, the route goes along it, and whoever is pushed there falls.
 	 */
 	private static final double DEEP_DROP = 2;
+	/**
+	 * Design choice: rather walk 50 blocks more than one where something that is no block hurts, see {@link Grid#hurts}, and still get through where there is no
+	 * other way. Derived from the head of a dragon: it takes 10 health at once, and its breath 3 a second, which are 0.7 for each block (4.63 of 20 ticks). So one
+	 * block at the head is as bad as 14 in the breath, and those count 5 times each ({@code Refuge}). Cost: where the way around
+	 * leads through more than 10 blocks of breath for each one at the head, they pass the head.
+	 */
+	private static final double INSIDE = 50;
 	private static final int[][] AROUND = {{0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}};
 
 	private Danger() {
 	}
 
-	/** At least 1, which is no danger; the worst of what is beside a player with the feet in {@code pos}. */
+	/** At least 1, which is no danger; the worst of what is around a player with the feet in {@code pos}. */
 	public static double factor(Grid grid, Pos pos) {
+		if (grid.hurts(pos)) return INSIDE;
 		double worst = 1;
 		for (int[] side : AROUND) {
 			worst = Math.max(worst, beside(grid, pos.x() + side[0], pos.y(), pos.z() + side[1]));
@@ -34,7 +42,7 @@ public final class Danger {
 
 	/** Whether there is something beside a player with the feet in {@code pos} that hurts whoever slips into it. */
 	static boolean isBesideHarm(Grid grid, Pos pos) {
-		return factor(grid, pos) == HURTS;
+		return factor(grid, pos) >= HURTS;
 	}
 
 	/**
@@ -43,6 +51,7 @@ public final class Danger {
 	 * around a place whose only danger is behind a door.
 	 */
 	public static double beside(Grid grid, int x, int feet, int z) {
+		if (grid.hurts(x, feet, z)) return HURTS;
 		for (int y = feet + 1; y >= feet - grid.mostDrop() - 1; y--) {
 			Cell cell = grid.cell(x, y, z);
 			if (cell.kind() == Cell.Kind.HARMFUL) return HURTS;

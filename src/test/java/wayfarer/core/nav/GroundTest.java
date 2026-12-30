@@ -42,6 +42,13 @@ class GroundTest {
 	}
 
 	@Test
+	void isDangerWhereSomethingElseHurts() {
+		Pos east = new Pos(1, 1, 0);
+		assertColumn(Side.DANGER, null, Double.NEGATIVE_INFINITY, flat().hurting(east));
+		assertColumn(Side.FREE, east, 1, flat().hurting(east).hurting(FEET));
+	}
+
+	@Test
 	void isAvoidedWhenItDoesNotHurt() {
 		for (Cell avoided : List.of(Cell.WATER, Cell.WATERFALL, Cell.AVOID)) {
 			assertColumn(Side.AVOIDED, null, Double.NEGATIVE_INFINITY, flat().set(1, 1, 0, avoided));
@@ -203,6 +210,7 @@ class GroundTest {
 		assertFalse(isOpen(flat().set(2, 1, 1, Cell.floor(0.5)), to, 0), "it is not level");
 		assertFalse(isOpen(flat().set(3, 0, 1, Cell.HARMFUL), to, 0), "fire");
 		assertFalse(isOpen(flat().set(3, 0, 1, Cell.OPEN), to, 0), "a deep drop");
+		assertFalse(isOpen(flat().hurting(new Pos(3, 1, 1)), to, 0), "something that is no block");
 		assertTrue(isOpen(flat().set(3, 1, 0, Cell.HARMFUL), new Pos(1, 1, 3), 0), "it is far enough away");
 	}
 

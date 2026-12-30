@@ -49,6 +49,11 @@ class GridTest {
 			}
 
 			@Override
+			public boolean hurts(int x, int y, int z) {
+				return true;
+			}
+
+			@Override
 			public boolean canEndAt(Pos place) {
 				return false;
 			}
@@ -75,6 +80,7 @@ class GridTest {
 		};
 		Grid changed = world.with((_, _, _) -> Cell.SOLID).withoutDoorways();
 		assertEquals(Cell.SOLID, changed.cell(IN));
+		assertTrue(changed.hurts(IN));
 		assertFalse(changed.canEndAt(IN));
 		assertEquals(7, changed.delay(null, IN, ABOVE));
 		assertEquals(2, changed.mostLift());

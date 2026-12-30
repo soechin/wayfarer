@@ -32,7 +32,7 @@ Where the feet are, and what room the body needs there.
 | `theFeetAreAboveAFullBlockButInsideAPartialOne` | On a full block the feet are in the block above it, on a slab in the slab itself |
 | `aPartialBlockNeedsRoomForTheWholeBodyAboveItsTop` | Under the same ceiling there is no room on a slab, but there is on a low block |
 | `whoLeansOutOverAnEdgeNeedsRoomThereAndNothingToStandOn` | An edge is where the body has room beside the block and nothing holds it up there |
-| `otherBlocksChangeNothingElse` | A world with some blocks exchanged keeps all else: where a way can end, delays, climbs and how deep the player can fall. Only who has to get back drops no farther than a player can climb |
+| `otherBlocksChangeNothingElse` | A world with some blocks exchanged keeps all else: what else hurts, where a way can end, delays, climbs and how deep the player can fall. Only who has to get back drops no farther than a player can climb |
 | `aPlayerInAPortalStandsThereButOthersDoNot` | Whoever is in a nether portal can stand there and so walk out; the rest of the portal stays avoided |
 | `aPlayerInAFireStandsThereButOthersDoNot` | So can whoever is in a fire; the fire beside it stays avoided |
 | `aPlayerInACobwebStandsThereButOthersDoNot` | So can whoever is in a cobweb; the one beside it and the one above the head stay avoided |
@@ -167,6 +167,7 @@ What is around a player who walks freely, not from block to block.
 | `isAClimbWhenTheyHaveToJump` | A block higher is a climb |
 | `isAWallWhenItIsTooHighOrThereIsNoRoom` | Two blocks higher, or without room for the body, is a wall |
 | `isDangerWhenItHurtsOrIsTooDeep` | Lava and a deep drop are danger |
+| `isDangerWhereSomethingElseHurts` | Where something hurts that is no block is danger, except for a player who is in it already |
 | `isAvoidedWhenItDoesNotHurt` | Water and the like are kept away from, although they do not hurt |
 | `findsThePlaceBelowOneInTheAir` | For a player in the air, the place below counts |
 | `followsTheFeetFromBlockToBlock` | Where the feet are after going on to the next block, unless a wall or a deep drop is there |
@@ -273,6 +274,8 @@ Which routes there are and which one is chosen.
 | `walksAlongADropThatDoesNotHurt` | Beside a pit 3 blocks deep the route stays straight |
 | `walksAlongAnyDropWhenNoFallHurts` | Beside a pit of 30 blocks the route goes straight on when no fall hurts the player |
 | `walksPastDangerWhenThereIsNoOtherWay` | On a path one block wide beside something that hurts, there still is a route |
+| `keepsAwayFromWhereSomethingElseHurts` | The route goes around the places beside where something hurts that is no block, such as the head of a dragon |
+| `walksThroughWhereSomethingElseHurtsWithoutAnotherWay` | It takes a way that is 30 blocks longer instead of one through there, and goes through when there is no other |
 | `unloadedBlocksAreNotWalkedThroughOrOn` | Unloaded blocks stop the route like blocks to avoid |
 | `startAndGoalMustBePlacesToStand` | A start or target in the air, or a target without room for the head, gives its own error |
 | `saysWhenTheGoalIsNotLoaded` | A target in an unloaded area has a reason of its own |
@@ -292,7 +295,7 @@ Which routes there are and which one is chosen.
 | `ashoreIsTheNearestPlaceWhereTheSeaGoesOnTowardTheTarget` | On a sea too wide to search, with the target beyond it, it is the shore behind the player |
 | `saysWhenThereIsNoShore` | On a sea without ground, or with none within the search limit, that is a reason of its own |
 | `whoeverSwimsTakesTheShortestWayPastWhatHurts` | On the way ashore, no detour is made around what hurts beside it |
-| `awayIsTheNearestPlaceWithNothingBesideItThatHurts` | From a bank beside lava it is one step away, and from there none |
+| `awayIsTheNearestPlaceWithNothingBesideItThatHurts` | From a bank beside lava it is one step away, and from there none. Out of where something hurts that is no block it is two |
 | `awayIsNoLongWalk` | On a long causeway over lava there is none near enough |
 | `toWaterIsTheNearestPlaceInIt` | From the bank into the river, and nowhere without water |
 | `aSearchForMoreThanOnePlaceSetsOutOnlyFromAPlaceToStand` | The search that a fight uses does not begin in water |

@@ -123,7 +123,7 @@ It flies in circles, and lands now and then on the fountain in the middle of the
 
 - They wait 17 to 19 blocks away from the middle. It does not come that far when it lands, and still looks for them there.
 - When it sits, they run to its head and hit that or its neck. In vanilla only these take the full damage, all other parts a quarter. When they get to neither, they hit what is in reach.
-- They stand where neither its breath nor its head or neck gets to them, as far as there is such a place. Its wings push them away now and then.
+- They stand where neither its breath nor its head or neck gets to them, as far as there is such a place. On the way there they keep away from the head and the neck, too, rather through a few blocks of breath: a touch takes 10 health at once, and the breath 3 a second. They pass through there only when there is no other way. Its wings push them away now and then.
 - While it flies and is not more than 40 blocks away, they shoot at it if they carry a [bow](#the-bow) and arrows. They aim at its neck, where an arrow takes its full damage, and at another part when no arrow gets there. In vanilla arrows do nothing to it while it sits.
 - What else attacks them meanwhile, they fight first, in the same way as always, and then go on with the dragon.
 - They keep out of clouds of its breath, and go away from where one of its fireballs is about to hit. Between two calls they [do so by themselves](README.md#dragons-breath).
@@ -339,9 +339,10 @@ With a stone sword, a bow and 20 arrows:
 
 ### DragonGameTest
 
-With a dragon that hovers in one place, which in vanilla counts as sitting, and an iron sword:
+With a dragon that sits in one place, and an iron sword:
 
-- They kill it without losing any health, also with a cloud of its breath in front of its head.
+- They kill it without losing any health when it only looks around, also with a cloud of its breath in front of its head.
+- When it breathes at them, they get out of the cloud without touching its head or its neck, and then kill it.
 - When a husk attacks meanwhile, they kill that, too, and the reply says `also=husk`.
 - One that is held in the air 24 blocks away is killed with the only arrow, which has to hit its neck or its head for that.
 - When the player loses health on the way to it and is thrown into the air, the answer is `NOT_KILLED`, and they are then 17 to 19 blocks away from the middle.

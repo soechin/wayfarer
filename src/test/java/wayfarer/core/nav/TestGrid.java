@@ -1,11 +1,14 @@
 package wayfarer.core.nav;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 /** A drawn world: open everywhere except the blocks set here, and unloaded outside the given x and z range. */
 public final class TestGrid implements Grid {
 	private final Map<Pos, Cell> cells = new HashMap<>();
+	private final Set<Pos> hurting = new HashSet<>();
 	private final int min;
 	private final int max;
 	private int mostDrop = Body.MAX_DROP;
@@ -41,6 +44,12 @@ public final class TestGrid implements Grid {
 		return set(x, y, z, Cell.doorway(leafX, leafZ)).set(x, y + 1, z, Cell.doorway(leafX, leafZ));
 	}
 
+	/** Something that is no block hurts whoever has the feet there. */
+	public TestGrid hurting(Pos p) {
+		hurting.add(p);
+		return this;
+	}
+
 	/** For a player whom no fall hurts, as in creative mode. */
 	public TestGrid withoutFallDamage() {
 		mostDrop = 100;
@@ -50,6 +59,11 @@ public final class TestGrid implements Grid {
 	@Override
 	public int mostDrop() {
 		return mostDrop;
+	}
+
+	@Override
+	public boolean hurts(int x, int y, int z) {
+		return hurting.contains(new Pos(x, y, z));
 	}
 
 	@Override

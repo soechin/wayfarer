@@ -5,14 +5,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragonPart;
 import net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.world.DragonSight;
 import wayfarer.client.world.MobSight;
 import wayfarer.core.attacking.DragonProgress;
 
 import java.util.List;
-import java.util.Set;
 import java.util.stream.Stream;
 
 /**
@@ -20,12 +18,6 @@ import java.util.stream.Stream;
  * its neck ({@code EnderDragon.hurt}). Client thread only.
  */
 record Dragon(LocalPlayer player, EnderDragon entity) {
-	/** Vanilla: how near to its head and its neck it hurts, also while it sits ({@code EnderDragon.aiStep}). */
-	private static final double TOUCHES = 1;
-
-	/** Vanilla: the names of its head and its neck ({@code EnderDragon}). */
-	private static final Set<String> VITAL = Set.of("head", "neck");
-
 	/** A part of it that the player can hit, and where to look for that. */
 	record Hit(EnderDragonPart part, Vec3 aim) {
 	}
@@ -65,18 +57,8 @@ record Dragon(LocalPlayer player, EnderDragon entity) {
 		return vital == null ? first(parts().stream(), eye, reach) : vital;
 	}
 
-	/** Whether it hurts who stands there while it sits. */
-	boolean touches(AABB body) {
-		return vital().anyMatch(part -> part.getBoundingBox().inflate(TOUCHES).intersects(body));
-	}
-
-	/** Whether a hit there counts in full. */
-	static boolean isVital(EnderDragonPart part) {
-		return VITAL.contains(part.name);
-	}
-
 	private Stream<EnderDragonPart> vital() {
-		return parts().stream().filter(Dragon::isVital);
+		return parts().stream().filter(DragonSight::isVital);
 	}
 
 	private Hit first(Stream<EnderDragonPart> parts, Vec3 eye, double reach) {

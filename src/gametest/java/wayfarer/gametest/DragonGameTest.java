@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase;
@@ -29,8 +30,8 @@ import static wayfarer.gametest.MobScene.removeMobs;
 import static wayfarer.gametest.MobScene.summon;
 
 /**
- * The player fights the ender dragon, and keeps out of its breath whatever they do. The dragon hovers in one place, which counts as sitting, or is held there while it
- * flies. Vanilla: left alone, it does what chance wants ({@code DragonHoldingPatternPhase}).
+ * The player fights the ender dragon, and keeps out of its breath whatever they do. The dragon sits in one place, or is held there while it flies. Vanilla: left alone
+ * in the air, it does what chance wants ({@code DragonHoldingPatternPhase}).
  */
 public class DragonGameTest implements FabricClientGameTest {
 	/** How far the floor reaches from the middle, so that there is room at the distance where the player waits. */
@@ -39,6 +40,9 @@ public class DragonGameTest implements FabricClientGameTest {
 	private static final BlockPos START = new BlockPos(0, FEET, 18);
 	/** Measured: the dragon sits so high above the ground where a player stands who hits its head. */
 	private static final double HIGH = FEET + 2.6;
+	/** Vanilla: the ids of {@code EnderDragonPhase#HOLDING_PATTERN}, in which it flies in circles, and {@code SITTING_SCANNING}, in which it sits and looks around. */
+	private static final int CIRCLES = 0;
+	private static final int LOOKS_AROUND = 6;
 	static final String BREATH = "custom_particle:{type:\"dragon_breath\"},Duration:2000,WaitTime:20,potion_contents:{custom_effects:[{id:\"instant_damage\",amplifier:1}]}";
 	private static final String WON = " hint=\"the end_portal in the middle opens a few seconds after its death: look for it with get_surroundings\"";
 	private static final String GET_STATUS = " | hint=call get_status until it no longer says fighting=true, then call get_surroundings and go on";
@@ -64,6 +68,7 @@ public class DragonGameTest implements FabricClientGameTest {
 			ctx.waitFor(mc -> !mc.level.isEmptyBlock(new BlockPos(HALF, Y, HALF)) && !mc.level.isEmptyBlock(new BlockPos(-HALF, Y, -HALF)));
 			hitsTheOneThatSits(ctx, server, mcp);
 			keepsOutOfItsBreathMeanwhile(ctx, server, mcp);
+			keepsAwayFromItsHeadWhenItBreathes(ctx, server, mcp);
 			fightsWhatElseAttacks(ctx, server, mcp);
 			shootsAtTheOneThatFlies(ctx, server, mcp);
 			goesAwayWithTooLittleHealth(ctx, server, mcp);
@@ -83,7 +88,7 @@ public class DragonGameTest implements FabricClientGameTest {
 	private static void hitsTheOneThatSits(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		begin(ctx, server, mcp, List.of("iron_sword"));
 		sits(ctx, server, 30);
-		check("OK killed=ender_dragon with=iron_sword health=20" + WON, attack(ctx, mcp), "that sits");
+		check("OK killed=ender_dragon with=iron_sword health=20" + WON, attackQuiet(ctx, server, mcp, false), "that sits");
 		removeMobs(ctx, server);
 	}
 
@@ -100,7 +105,28 @@ public class DragonGameTest implements FabricClientGameTest {
 		// Vanilla: its middle is 2.5 blocks beyond the head, and it reaches 5 blocks (DragonSittingFlamingPhase).
 		Vec3 cloud = ahead.scale(1 + 2.5 / ahead.length()).add(0.5, 0, 0.5);
 		breathe(ctx, server, cloud.x, cloud.z, 5);
-		check("OK killed=ender_dragon with=iron_sword health=20" + WON, attack(ctx, mcp), "with its breath in front of it");
+		check("OK killed=ender_dragon with=iron_sword health=20" + WON, attackQuiet(ctx, server, mcp, false), "with its breath in front of it");
+		removeMobs(ctx, server);
+	}
+
+	/** Its cloud comes where they stand and hit it, after 4 hits, and it dies from the 8th. The armor is for the breath, which can hurt them more than once on the way out. */
+	private static void keepsAwayFromItsHeadWhenItBreathes(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		begin(ctx, server, mcp, List.of("iron_sword"));
+		server.runCommand("item replace entity @a armor.chest with iron_chestplate");
+		server.runCommand("item replace entity @a armor.legs with iron_leggings");
+		sits(ctx, server, 48);
+		var fight = mcp.send("attack", dragon(false));
+		boolean[] breathed = {false};
+		while (!fight.isDone()) {
+			breathed[0] |= ctx.computeOnClient(mc -> !clouds(mc.level.getEntitiesOfClass(AreaEffectCloud.class, ALL)).isEmpty());
+			// Vanilla: the breath is magic, and only its head and its neck hit like a mob (EnderDragon.hurt).
+			if (server.computeOnServer(s -> player(s).getLastDamageSource() != null && player(s).getLastDamageSource().is(DamageTypes.MOB_ATTACK))) {
+				throw new AssertionError("the player has run into the head of the dragon");
+			}
+			ctx.waitTick();
+		}
+		String reply = mcp.await(ctx, "attack", fight);
+		if (!breathed[0] || !reply.startsWith("OK killed=ender_dragon with=iron_sword health=")) throw new AssertionError("a dragon that breathes, " + breathed[0] + ": " + reply);
 		removeMobs(ctx, server);
 	}
 
@@ -108,7 +134,7 @@ public class DragonGameTest implements FabricClientGameTest {
 		begin(ctx, server, mcp, List.of("iron_sword"));
 		sits(ctx, server, 30);
 		summon(ctx, server, "husk", START.north(4), "IsBaby:0b,Health:5f");
-		String reply = attack(ctx, mcp);
+		String reply = attackQuiet(ctx, server, mcp, false);
 		if (!reply.startsWith("OK killed=ender_dragon also=husk with=iron_sword health=")) throw new AssertionError("a dragon beside a husk: " + reply);
 		removeMobs(ctx, server);
 	}
@@ -116,7 +142,7 @@ public class DragonGameTest implements FabricClientGameTest {
 	private static void shootsAtTheOneThatFlies(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		begin(ctx, server, mcp, List.of("iron_sword", "bow", "arrow"));
 		// Vanilla: a fully drawn bow takes at least 6 where a hit counts in full, and at most 3.5 elsewhere. So the only arrow has to hit its neck or its head.
-		summonDragon(ctx, server, 5, 0, HIGH + 12, -8, 0);
+		summonDragon(ctx, server, 5, 0, HIGH + 12, -8, CIRCLES);
 		var fight = mcp.send("attack", dragon(false));
 		hold(ctx, server, new Vec3(0, HIGH + 12, -8), fight::isDone);
 		check("OK killed=ender_dragon with=bow health=20" + WON, mcp.await(ctx, "attack", fight), "that flies");
@@ -147,7 +173,7 @@ public class DragonGameTest implements FabricClientGameTest {
 	private static void doesNotStopBesideOneThatFlies(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		begin(ctx, server, mcp, List.of("iron_sword"));
 		Vec3 near = new Vec3(0, HIGH + 12, 8);
-		summonDragon(ctx, server, 200, near.x, near.y, near.z, 0);
+		summonDragon(ctx, server, 200, near.x, near.y, near.z, CIRCLES);
 		var fight = mcp.send("attack", dragon(false));
 		int[] ticks = {0};
 		hold(ctx, server, near, () -> {
@@ -180,7 +206,7 @@ public class DragonGameTest implements FabricClientGameTest {
 		if (!reply.startsWith("ERR NOT_ALLOWED | the ender_dragon can take 16 health at once from you with what you wear, and you have 12 | hint=")) {
 			throw new AssertionError("with 12 health: " + reply);
 		}
-		check("OK killed=ender_dragon with=iron_sword health=12" + WON, mcp.call(ctx, "attack", dragon(true)), "anyway");
+		check("OK killed=ender_dragon with=iron_sword health=12" + WON, attackQuiet(ctx, server, mcp, true), "anyway");
 		removeMobs(ctx, server);
 	}
 
@@ -297,12 +323,11 @@ public class DragonGameTest implements FabricClientGameTest {
 		mcp.call(ctx, "get_status");
 	}
 
-	/** One that hovers in the middle, with its head towards the player. */
+	/** One that sits in the middle, with its head towards the player. */
 	private static void sits(ClientGameTestContext ctx, TestServerContext server, int health) {
-		summonDragon(ctx, server, health, 0.5, HIGH, 0.5, 10);
+		summonDragon(ctx, server, health, 0.5, HIGH, 0.5, LOOKS_AROUND);
 	}
 
-	/** @param phase vanilla: 0 flies in circles, and 10 hovers ({@code EnderDragonPhase}) */
 	private static void summonDragon(ClientGameTestContext ctx, TestServerContext server, int health, double x, double y, double z, int phase) {
 		server.runCommand("summon ender_dragon " + x + " " + y + " " + z + " {Rotation:[180f,0f],Health:" + health + "f,DragonPhase:" + phase + "}");
 		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(EnderDragon.class, ALL).stream().anyMatch(dragon -> dragon.getHealth() == health
@@ -336,6 +361,17 @@ public class DragonGameTest implements FabricClientGameTest {
 		args.addProperty("entity", "ender_dragon");
 		args.addProperty("anyway", anyway);
 		return args;
+	}
+
+	/** The whole fight with a dragon that looks around all the time, so that it neither breathes nor takes off. */
+	private static String attackQuiet(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, boolean anyway) {
+		var fight = mcp.send("attack", dragon(anyway));
+		while (!fight.isDone()) {
+			server.runOnServer(s -> s.overworld().getEntitiesOfClass(EnderDragon.class, ALL).stream().filter(dragon -> dragon.getHealth() > 1)
+				.forEach(dragon -> dragon.getPhaseManager().setPhase(EnderDragonPhase.SITTING_SCANNING)));
+			ctx.waitTick();
+		}
+		return mcp.await(ctx, "attack", fight);
 	}
 
 	private static String attack(ClientGameTestContext ctx, McpTestClient mcp) {

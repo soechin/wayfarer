@@ -16,6 +16,11 @@ class Changed implements Grid {
 	}
 
 	@Override
+	public boolean hurts(int x, int y, int z) {
+		return world.hurts(x, y, z);
+	}
+
+	@Override
 	public boolean canEndAt(Pos place) {
 		return world.canEndAt(place);
 	}

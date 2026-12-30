@@ -32,6 +32,11 @@ public final class OffLeaves implements Grid {
 	}
 
 	@Override
+	public boolean hurts(int x, int y, int z) {
+		return blocks.hurts(x, y, z);
+	}
+
+	@Override
 	public double delay(Pos before, Pos place, Pos next) {
 		return blocks.delay(before, place, next);
 	}

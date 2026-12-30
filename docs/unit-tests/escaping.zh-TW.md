@@ -31,6 +31,7 @@
 | `anEdgeOneBlockTooHighIsLowered` | 只高一格時，只挖那一個 |
 | `whatIsDugSoonerGoesFirst` | 遠一點但挖得比較快的地方優先 |
 | `whatHasToStayIsAWall` | 有方塊不能挖的地方不選 |
+| `whatElseHurtsStaysThere` | 會傷人、但不是方塊的東西，在假設挖開的世界裡也還在 |
 | `aLowCeilingIsDugOverTheEdge` | 天花板太低時，爬上去的地方連頭上的方塊也挖 |
 | `aCeilingRightAboveTheLavaIsDugOnTheWay` | 途中緊貼熔岩的天花板也挖 |
 | `whoeverIsAtTheBottomDigsAboveTheSurface` | 在坑底時也一樣，先浮上來 |

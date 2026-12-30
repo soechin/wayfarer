@@ -179,7 +179,7 @@ final class DragonFight implements Action {
 		shots.watch(dragon);
 		if (defends()) return null;
 		if (next != Next.WATCH && next != Next.LEAVE && hit()) return null;
-		stands = !walks(doing == DragonProgress.Dragon.SITS);
+		stands = !walks();
 		if (stands && doing == DragonProgress.Dragon.FLIES && shots.shoot(dragon)) return null;
 		shots.lower();
 		if (stands) player.lookAt(EntityAnchorArgument.Anchor.EYES, dragon.entity().getBoundingBox().getCenter());
@@ -249,16 +249,16 @@ final class DragonFight implements Action {
 	 * Goes on to where the player wants to be; answers whether they are still on the way. A walk also ends when something pushes them off it. Measured: the wings of the
 	 * dragon can throw them more than 10 blocks up, and from there is no way.
 	 */
-	private boolean walks(boolean sits) {
+	private boolean walks() {
 		boolean flies = PlayerMotion.inTheAir(player) && !player.getAbilities().flying;
 		if (walk == null && flies) return true;
 		Grid grid = Walking.around(player);
 		Pos place = Walking.place(player, grid);
 		sinceLook++;
-		if (!flies && (sinceLook > BETWEEN_LOOKS || walk == null && hurts(grid, place, sits))) {
+		if (!flies && (sinceLook > BETWEEN_LOOKS || walk == null && (grid.hurts(place) || breath.reaches(player, grid, place, false)))) {
 			sinceLook = 0;
 			int most = new DragonSight(dragon.entity()).away(player) > DragonRules.FARTHEST ? PathFinder.MAX_VISITED : MOST_PLACES;
-			PathFinder.Result way = targets(grid, sits).stream().map(target -> PathFinder.search(grid, place, target, most)).filter(PathFinder.Result::found)
+			PathFinder.Result way = targets(grid).stream().map(target -> PathFinder.search(grid, place, target, most)).filter(PathFinder.Result::found)
 				.findFirst().orElse(null);
 			if (way == null) rest();
 			else go(grid, place, way.steps());
@@ -268,16 +268,17 @@ final class DragonFight implements Action {
 	}
 
 	/** Where to stand, the best first. */
-	private List<Target> targets(Grid grid, boolean sits) {
-		Predicate<Pos> hurts = p -> hurts(grid, p, sits);
+	private List<Target> targets(Grid grid) {
+		Predicate<Pos> isFree = p -> !grid.hurts(p);
+		Predicate<Pos> hurts = p -> breath.reaches(player, grid, p, false);
 		double reach = player.entityInteractionRange() - CLOSER;
 		Stream<Target> best = switch (next) {
-			case HIT -> Stream.of(near(0, DragonRules.REACH, p -> dragon.vital(eyes(grid, p), reach) != null, hurts),
-				near(0, DragonRules.REACH, p -> dragon.any(eyes(grid, p), reach) != null, hurts));
-			case WATCH -> Stream.of(near(DragonRules.BESIDE, DragonRules.STILL_BESIDE, _ -> true, hurts));
+			case HIT -> Stream.of(near(0, DragonRules.REACH, isFree.and(p -> dragon.vital(eyes(grid, p), reach) != null), hurts),
+				near(0, DragonRules.REACH, isFree.and(p -> dragon.any(eyes(grid, p), reach) != null), hurts));
+			case WATCH -> Stream.of(near(DragonRules.BESIDE, DragonRules.STILL_BESIDE, isFree, hurts));
 			default -> Stream.empty();
 		};
-		return Stream.concat(best, Shelter.targets(player, grid, breath, Double.POSITIVE_INFINITY, p -> sits && touches(grid, p)).stream()).toList();
+		return Stream.concat(best, Shelter.targets(player, grid, breath, Double.POSITIVE_INFINITY).stream()).toList();
 	}
 
 	private Target near(double least, double most, Predicate<Pos> fits, Predicate<Pos> hurts) {
@@ -292,22 +293,8 @@ final class DragonFight implements Action {
 		walk = Walking.sprinting(player, grid, Goal.at(to), place, steps);
 	}
 
-	/** Whether the player had better not stand there. */
-	private boolean hurts(Grid grid, Pos place, boolean sits) {
-		return breath.reaches(player, grid, place, false) || sits && touches(grid, place);
-	}
-
-	private boolean touches(Grid grid, Pos place) {
-		return dragon.touches(player.getDimensions(Pose.STANDING).makeBoundingBox(feet(grid, place)));
-	}
-
 	private Vec3 eyes(Grid grid, Pos place) {
-		return feet(grid, place).add(0, player.getEyeHeight(Pose.STANDING), 0);
-	}
-
-	/** Cost: where there is no floor this is nowhere, and nothing is there. */
-	private static Vec3 feet(Grid grid, Pos place) {
-		return new Vec3(place.x() + 0.5, grid.floor(place), place.z() + 0.5);
+		return new Vec3(place.x() + 0.5, grid.floor(place) + player.getEyeHeight(Pose.STANDING), place.z() + 0.5);
 	}
 
 	private void rest() {

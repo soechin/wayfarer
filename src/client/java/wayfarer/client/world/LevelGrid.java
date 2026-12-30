@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.StairBlock;
@@ -18,6 +19,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import wayfarer.core.nav.Body;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Grid;
+import wayfarer.core.nav.Pos;
 
 import java.util.IdentityHashMap;
 import java.util.Map;
@@ -96,6 +98,14 @@ public final class LevelGrid implements Grid {
 	@Override
 	public int mostDrop() {
 		return mostDrop;
+	}
+
+	/** By the head or the neck of an ender dragon that sits. */
+	@Override
+	public boolean hurts(int x, int y, int z) {
+		if (level.dragonParts().isEmpty()) return false;
+		double floor = floor(new Pos(x, y, z));
+		return DragonSight.touches(level, EntityTypes.PLAYER.getDimensions().makeBoundingBox(x + 0.5, Double.isNaN(floor) ? y : floor, z + 0.5));
 	}
 
 	/** What a block would be there. */

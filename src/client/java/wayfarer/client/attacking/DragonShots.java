@@ -5,6 +5,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragonPart;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.attacking.Bow.Mark;
+import wayfarer.client.world.DragonSight;
 import wayfarer.core.attacking.DragonRules;
 import wayfarer.core.shooting.Motion;
 import wayfarer.core.shooting.Motion.Point;
@@ -20,7 +21,7 @@ final class DragonShots {
 	 * within {@link DragonRules#FARTHEST_SHOT} and without end crystals: 858 arrows at the neck first took 3.1 health each, and 639 at the largest part first, which
 	 * is the body, took 1.9. Of 100 arrows, 74 and 69 hit it, because one that misses the neck often hits the body behind it.
 	 */
-	private static final Comparator<EnderDragonPart> FIRST = Comparator.<EnderDragonPart, Boolean>comparing(part -> !Dragon.isVital(part))
+	private static final Comparator<EnderDragonPart> FIRST = Comparator.<EnderDragonPart, Boolean>comparing(part -> !DragonSight.isVital(part))
 		.thenComparing(part -> -part.getBoundingBox().getSize());
 
 	private final LocalPlayer player;

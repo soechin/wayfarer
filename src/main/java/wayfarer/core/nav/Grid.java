@@ -18,6 +18,15 @@ public interface Grid {
 		return cell(p.x(), p.y(), p.z());
 	}
 
+	/** Whether something that is no block hurts a player with the feet there, such as the head of a dragon. As a rule nothing does. */
+	default boolean hurts(int x, int y, int z) {
+		return false;
+	}
+
+	default boolean hurts(Pos p) {
+		return hurts(p.x(), p.y(), p.z());
+	}
+
 	/** The same world with these blocks. */
 	default Grid with(Cells cells) {
 		return new Changed(this, cells);

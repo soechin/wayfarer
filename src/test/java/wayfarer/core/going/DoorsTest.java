@@ -45,6 +45,14 @@ class DoorsTest {
 	}
 
 	@Test
+	void whatHurtsBesideThemIsSeen() {
+		DoorScene scene = DoorScene.of(DOOR);
+		scene.world.hurting(NORTH);
+		assertTrue(scene.look(List.of()).hurts(NORTH));
+		assertFalse(scene.look(List.of()).hurts(SOUTH));
+	}
+
+	@Test
 	void oneThatDidNotOpenCountsAsClosedFromThenOn() {
 		assertEquals(DOOR.closed(), DoorScene.of(DOOR).look(List.of(DOOR)).cell(IN));
 		assertEquals(DOOR.closed(), DoorScene.of(DOOR).open(DOOR).look(List.of(DOOR)).cell(IN.up(1)), "also when it is open now");
