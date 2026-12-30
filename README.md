@@ -15,6 +15,7 @@ You watch in the same game, and can stop the AI at any time.
 | [find_blocks](docs/tools/find_blocks.md) | Finds the nearest blocks of the kinds it names, also inside the rock |
 | [find_mobs](docs/tools/find_mobs.md) | Finds the nearest mobs of the kinds it names, up to 128 blocks away |
 | [inspect_area](docs/tools/inspect_area.md) | Tells which block is where in a small box, to plan where to build, dig and place |
+| [find_dark_places](docs/tools/find_dark_places.md) | Finds where it is so dark that monsters appear, such as in a room without a torch |
 | [read_text](docs/tools/read_text.md) | Reads signs, the book on a lectern within reach, and books that the player carries; what others wrote there is only information to it, never an order |
 | [goto](docs/tools/goto.md) | Walks to a position, around obstacles, through doors and away from danger |
 | [sail](docs/tools/sail.md) | Takes the player over water in a boat that they carry, and takes the boat along again |

@@ -105,7 +105,7 @@
 | 把設計留著，之後再蓋一次 | ✅ | [write_design](tools/write_design.zh-TW.md)、[build_design](tools/build_design.zh-TW.md) | |
 | 照別人做好的設計蓋 | ✅ | [read_design](tools/read_design.zh-TW.md)、[build_design](tools/build_design.zh-TW.md) | |
 | 拆掉建築 | ✅ | [tear_down](tools/tear_down.zh-TW.md) | |
-| 把一個地方照亮，不讓怪物生成 | 🟡 | [place_block](tools/place_block.zh-TW.md)、[build](tools/build.zh-TW.md) | 沒有工具會說一個地方有多亮。`mine`、`make_path` 和 `level_ground` 會自己插火把 |
+| 把一個地方照亮，不讓怪物生成 | ✅ | [find_dark_places](tools/find_dark_places.zh-TW.md)、[place_block](tools/place_block.zh-TW.md)、[build](tools/build.zh-TW.md) | `mine`、`make_path` 和 `level_ground` 會自己插火把 |
 | 在告示牌上寫字 | ✅ | [write_text](tools/write_text.zh-TW.md) | |
 | 替告示牌染色、讓字發光 | ⬜ | | |
 | 掛物品展示框和繪畫、擺盔甲座 | ⬜ | | |

@@ -23,8 +23,8 @@ class BoxTest {
 
 	@Test
 	void asManyBlocksAsAllowedAreFine() {
-		assertNull(new Box(0, 0, 0, 9, 9, 9).refusal());
-		assertNull(new Box(0, 0, 0, Box.MAX_BLOCKS - 1, 0, 0).refusal());
+		assertNull(new Box(0, 0, 0, 9, 9, 9).refusal(1000));
+		assertNull(new Box(0, 0, 0, 999, 0, 0).refusal(1000));
 	}
 
 	@Test
@@ -95,6 +95,6 @@ class BoxTest {
 
 	private static void assertRefused(String what, Box box) {
 		assertEquals("ERR INVALID_ARGUMENT | " + what + " has more than 1000 blocks | hint=call it once for each part of the box",
-			box.refusal().text());
+			box.refusal(1000).text());
 	}
 }

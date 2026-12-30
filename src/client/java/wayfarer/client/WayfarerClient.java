@@ -37,6 +37,7 @@ import wayfarer.client.tools.EnterPortalTool;
 import wayfarer.client.tools.EquipTool;
 import wayfarer.client.tools.FarmTool;
 import wayfarer.client.tools.FindBlocksTool;
+import wayfarer.client.tools.FindDarkPlacesTool;
 import wayfarer.client.tools.FindMobsTool;
 import wayfarer.client.tools.FishTool;
 import wayfarer.client.tools.GetStatusTool;
@@ -153,6 +154,7 @@ public class WayfarerClient implements ClientModInitializer {
 		FindBlocksTool.register(registry);
 		FindMobsTool.register(registry);
 		InspectAreaTool.register(registry);
+		FindDarkPlacesTool.register(registry);
 		LateScreens.register();
 		player = new PlayerControl(control, List.of(new Falling(), new HittingBack(), new Blocking()), List.of(new Escaping(reflexes), new LeavingBreath(reflexes), defending),
 			List.of(new Dodging(attackers)));

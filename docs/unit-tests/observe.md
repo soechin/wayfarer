@@ -141,6 +141,35 @@ Reading the same lines, as the AI writes them to say what goes where.
 | `aLongTextIsReadInOneGo` | 20,000 positions and a word of half a million letters |
 | `aRefusalSaysWhichLineItIsAbout` | The line of the word, or of the block that has no places; 0 when it is about all lines, or when nothing is wrong |
 
+## SpawnLightTest
+
+In which light monsters appear.
+
+| Test | What it checks |
+|---|---|
+| `withoutAnyLightItIsAlwaysDark` | Without light from the sky or from a block, they do at any time |
+| `theFaintestLightOfABlockKeepsMonstersAway` | With a light of 1 from a block, they never do |
+| `aLittleDaylightDoesNot` | A light of 7 from the sky is always dark, and one of 8 only at night |
+| `theOpenIsDarkOnlyAtNight` | So is the full light of the sky |
+| `aTorchLightsTheOpenAtNight` | A light of 1 from a block is enough there, too |
+| `inTheNetherTheLightOfABlockHasToBeStronger` | There 7 from a block is still dark, and 8 is not |
+| `theSkyOfTheEndKeepsNoneAway` | There the full light of the sky is always dark, and 1 from a block is not |
+| `whereMonstersNeedItDarkerTheNightCanBeTooBright` | In a dimension with a limit below the light of the night, the open is never dark |
+
+## DarkPlacesTest
+
+The reply about the dark places in a box.
+
+| Test | What it checks |
+|---|---|
+| `whereNothingIsDarkThereIsNone` | An empty box is `none=true` |
+| `whatIsBrightEnoughIsNotTold` | A bright place is not counted |
+| `whatIsAlwaysDarkComesFirst` | Also when a place that is dark only at night is nearer |
+| `whatIsNotKnownIsSaidWithAndWithoutAPlace` | `partly_loaded=true` stands in the first line in both cases |
+| `whatATorchAtOneWouldLightIsOnlyCounted` | Of a row of 31 places, those named are 14 blocks apart, and all are counted |
+| `lightGoesAsFarUpAsToTheSide` | A place 4 to the east, 6 up and 4 to the south is far enough away, and one 5 up is not |
+| `ofALongCaveOnlyTheNearestAreNamed` | Six of 101 places in a row |
+
 ## NearbyListTest
 
 The lines about what is near.

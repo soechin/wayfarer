@@ -21,6 +21,7 @@
 			"wayfarer.gametest.FindMobsGameTest",
 			"wayfarer.gametest.FireballsGameTest",
 			"wayfarer.gametest.InspectAreaGameTest",
+			"wayfarer.gametest.FindDarkPlacesGameTest",
 			"wayfarer.gametest.PauseGameTest",
 			"wayfarer.gametest.PlayerControlGameTest",
 			"wayfarer.gametest.ClosedScreenGameTest",

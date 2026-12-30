@@ -25,11 +25,11 @@ public record Box(int x1, int y1, int z1, int x2, int y2, int z2) {
 		return new Box(Math.min(x1, x2), Math.min(y1, y2), Math.min(z1, z2), Math.max(x1, x2), Math.max(y1, y2), Math.max(z1, z2));
 	}
 
-	/** Why the AI cannot look at all of it at once, or null if it can. */
-	public ToolResult refusal() {
-		if (size() <= MAX_BLOCKS) return null;
+	/** Why the AI cannot look at all of it at once, or null if it can, because it has at most so many blocks. */
+	public ToolResult refusal(int most) {
+		if (size() <= most) return null;
 		return ToolResult.error(ErrorCode.INVALID_ARGUMENT, "a box of " + length(x1, x2) + " by " + length(y1, y2) + " by " + length(z1, z2)
-			+ " has more than " + MAX_BLOCKS + " blocks", "call it once for each part of the box");
+			+ " has more than " + most + " blocks", "call it once for each part of the box");
 	}
 
 	/** How many places it has. That can be too many for a long. */

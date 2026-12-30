@@ -105,7 +105,7 @@ The stages of a world that begins from nothing, and the first thing in each that
 | Keep a design to build it again | ✅ | [write_design](tools/write_design.md), [build_design](tools/build_design.md) | |
 | Build from a plan that somebody has made | ✅ | [read_design](tools/read_design.md), [build_design](tools/build_design.md) | |
 | Take a building down | ✅ | [tear_down](tools/tear_down.md) | |
-| Light up a place so that no monsters appear | 🟡 | [place_block](tools/place_block.md), [build](tools/build.md) | No reply tells how bright a place is. `mine`, `make_path` and `level_ground` put up torches by themselves |
+| Light up a place so that no monsters appear | ✅ | [find_dark_places](tools/find_dark_places.md), [place_block](tools/place_block.md), [build](tools/build.md) | `mine`, `make_path` and `level_ground` put up torches by themselves |
 | Write on signs | ✅ | [write_text](tools/write_text.md) | |
 | Dye signs, make them glow | ⬜ | | |
 | Hang up item frames and paintings, put up armor stands | ⬜ | | |

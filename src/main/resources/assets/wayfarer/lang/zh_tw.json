@@ -50,6 +50,7 @@
 	"tool.wayfarer.find_blocks": "尋找方塊",
 	"tool.wayfarer.find_mobs": "尋找生物",
 	"tool.wayfarer.inspect_area": "查看區域",
+	"tool.wayfarer.find_dark_places": "尋找暗處",
 	"tool.wayfarer.goto": "前往目標",
 	"tool.wayfarer.sail": "划船過去",
 	"tool.wayfarer.enter_portal": "走進傳送門",

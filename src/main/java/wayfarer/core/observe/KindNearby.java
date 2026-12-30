@@ -46,6 +46,11 @@ public final class KindNearby {
 		nearest.add(place, new Spot(x, y, z, distance));
 	}
 
+	/** Counts others whose positions nobody has to know. */
+	void more(int count) {
+		this.count += count;
+	}
+
 	public String kind() {
 		return kind;
 	}

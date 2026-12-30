@@ -141,6 +141,35 @@ AI 要看的範圍。
 | `aLongTextIsReadInOneGo` | 20,000 個位置，以及長達五十萬個字母的詞 |
 | `aRefusalSaysWhichLineItIsAbout` | 那個詞在哪一行，或沒寫位置的方塊在哪一行；說的是全部內容，或沒有錯時是 0 |
 
+## SpawnLightTest
+
+多亮的地方會生怪。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `withoutAnyLightItIsAlwaysDark` | 沒有日光，也沒有方塊的光時，隨時都會 |
+| `theFaintestLightOfABlockKeepsMonstersAway` | 方塊的光有 1，就永遠不會 |
+| `aLittleDaylightDoesNot` | 日光 7 是一直都暗，8 是只有晚上暗 |
+| `theOpenIsDarkOnlyAtNight` | 日光全滿時，也是只有晚上暗 |
+| `aTorchLightsTheOpenAtNight` | 露天的地方，方塊的光有 1 也就夠了 |
+| `inTheNetherTheLightOfABlockHasToBeStronger` | 在地獄，方塊的光 7 還是暗，8 才夠亮 |
+| `theSkyOfTheEndKeepsNoneAway` | 在終界，天空的光全滿也一直都暗，方塊的光有 1 就不暗 |
+| `whereMonstersNeedItDarkerTheNightCanBeTooBright` | 如果某個維度的上限比晚上的光還低，露天的地方永遠不暗 |
+
+## DarkPlacesTest
+
+一個範圍裡暗處的回傳內容。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whereNothingIsDarkThereIsNone` | 什麼都沒有時是 `none=true` |
+| `whatIsBrightEnoughIsNotTold` | 夠亮的地方不算 |
+| `whatIsAlwaysDarkComesFirst` | 就算只有晚上暗的地方比較近，也一樣 |
+| `whatIsNotKnownIsSaidWithAndWithoutAPlace` | 兩種情形都在第一行寫出 `partly_loaded=true` |
+| `whatATorchAtOneWouldLightIsOnlyCounted` | 一排 31 格，寫出來的彼此隔 14 格，數量則是全部 |
+| `lightGoesAsFarUpAsToTheSide` | 往東 4、往上 6、往南 4 格算夠遠，往上只有 5 格就不算 |
+| `ofALongCaveOnlyTheNearestAreNamed` | 一排 101 格只寫出 6 格 |
+
 ## NearbyListTest
 
 附近有什麼的那幾行。
