@@ -10,14 +10,14 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * The names of all designs that the user has put into the folder, and what the AI cannot mean by one. The AI gets at a file only when it gives one of these
+ * The names of all designs that there are, and what the AI cannot mean by one. The AI gets at a file only when it gives one of these
  * names, so nothing that it writes becomes a path.
  *
  * @param files   those that belong to no other
  * @param folders the name of each folder, whose files belong together, with the names of these files, such as {@code school/library.txt}
  */
 public record Designs(List<String> files, SortedMap<String, List<String>> folders) {
-	/** Where the user puts them, in the folder of the game. */
+	/** Where the user puts theirs, in the folder of the game. Those that the AI writes are in {@link OwnDesign#FOLDER}. */
 	public static final String FOLDER = "wayfarer/designs";
 	/** Where that is, in words for the user. */
 	static final String PLACE = FOLDER + " in the folder of the game";

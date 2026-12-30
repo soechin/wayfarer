@@ -3,25 +3,51 @@ package wayfarer.client.tools;
 import com.google.gson.JsonObject;
 import wayfarer.client.building.Building;
 import wayfarer.core.building.Blueprint;
+import wayfarer.core.building.BuildRules;
 import wayfarer.core.designs.DesignReply;
 import wayfarer.core.designs.Designs;
+import wayfarer.core.designs.OwnDesign;
 import wayfarer.core.designs.Unreadable;
+import wayfarer.core.notes.Notes;
 import wayfarer.core.result.ToolResult;
 import wayfarer.mcp.Args;
 import wayfarer.mcp.ToolRegistry;
 import wayfarer.notes.DesignFolder;
+import wayfarer.notes.DesignWriter;
 
 import java.util.concurrent.CompletionStage;
 
-/** {@code read_design} and {@code build_design}: what the user has put into the folder for designs, to look at and to build. */
+/** {@code write_design}, {@code read_design} and {@code build_design}: designs in files, of the AI and of the user, to keep, to look at and to build. */
 public final class DesignTools {
 	private DesignTools() {
 	}
 
 	/** @param building the one that {@code build} has, too, because each of them goes on with what the other one has begun */
-	public static void register(ToolRegistry registry, Building building, DesignFolder folder) {
+	public static void register(ToolRegistry registry, Building building, DesignFolder folder, DesignWriter writer) {
+		registerWriting(registry, writer);
 		registerReading(registry, folder);
 		registerBuilding(registry, building, folder);
+	}
+
+	private static void registerWriting(ToolRegistry registry, DesignWriter writer) {
+		JsonObject props = new JsonObject();
+		props.add("design", Args.textSchema("name of the file, such as small_house.txt: small letters from a to z, digits and _, at most " + Notes.MAX_NAME
+			+ " of them, and then .txt"));
+		props.add("blocks", Args.textSchema("the whole design: one line for each kind of block, in the form that build takes in blocks=, such as cobblestone at=0..8,0..5,0..8. "
+			+ "Positions can count from any point. When a corner of the building is at 0,0,0, the x, y and z of build_design are where that corner comes. A line that begins "
+			+ "with # says something about the design, such as # A hut. Its door is in the north. The lines # build 1, # build 2 and so on divide a design into parts: write "
+			+ "all blocks below such a line then"));
+		props.add("replace", Args.flagSchema("true to write it in the place of a saved design with the same name"));
+		registry.register("write_design",
+			"Saves a design of your own in a file, so that build_design can build it again: at another place, in another world, after a restart, or in the same place to put "
+				+ "back what is missing. It places nothing. The file goes into the folder " + OwnDesign.FOLDER + " of the game, where the user can read and change it, and "
+				+ "read_design shows it with saved=true. A call of build_design builds one part of a file, and places at most " + BuildRules.MAX_LEFT + " blocks by hand: divide a "
+				+ "larger design into parts, in the order in which they are to be built. When there is a saved design with this name already, the call is refused, and with "
+				+ "replace=true the new one takes its place. When the user has a design with the same name in " + Designs.FOLDER + ", theirs stays there, and read_design and "
+				+ "build_design take the saved one. Whether the game has these blocks, and whether one needs a direction, build_design says; with only_count=true it says so "
+				+ "without placing anything. In the reply parts= is how many parts the design has, blocks= how many blocks, and at= the box that they take up. replaced=true "
+				+ "means that another one had this name before.",
+			ToolRegistry.Hints.NOTE, Args.schema(props, "replace"), args -> writer.write(Args.text(args, "design"), Args.text(args, "blocks"), Args.flag(args, "replace")));
 	}
 
 	private static void registerReading(ToolRegistry registry, DesignFolder folder) {
@@ -30,8 +56,9 @@ public final class DesignTools {
 			+ "all designs"));
 		props.add("part", Args.integerSchema("which part of the file to see block by block, from 1 on; leave it out to see which parts there are"));
 		registry.register("read_design",
-			"Shows the designs that the user has put into the folder " + Designs.FOLDER + ", such as a house or a whole school. build_design builds them. When the user "
-				+ "wants something built that you have no design of, call read_design to see whether they have put one there. Without arguments it lists all: a file "
+			"Shows the designs that there are in files, such as a house or a whole school: those that the user has put into the folder " + Designs.FOLDER + ", and with "
+				+ "saved=true those that you have saved with write_design, also before a restart. build_design builds them. When the user "
+				+ "wants something built that you have no design of, call read_design to see whether there is one. Without arguments it lists all: a file "
 				+ "is one design, and a folder is one design in several files, such as one for each house of a village. With design= the name of a folder, it lists the "
 				+ "files in it. With design= the name of a file, it lists its parts, which build_design builds one by one. With part= as well, it gives every block "
 				+ "of that part, in the form that build takes: there you see where the walls, windows, doors and furniture go. In a reply parts= is how many parts "
@@ -52,8 +79,8 @@ public final class DesignTools {
 		props.add("z", Args.integerSchema("z in the world where the point 0,0,0 of the file comes, added to each z in the file; south is +z"));
 		props.add("only_count", Args.flagSchema("true to place nothing and only be told how many blocks the part takes"));
 		registry.register("build_design",
-			"Builds one part of a design that the user has put into the folder " + Designs.FOLDER + ". Call read_design first: it gives the names of the designs, their "
-				+ "parts, and the box that each takes up. You give the name, the part and the place, and the blocks come from the file. The files of one folder "
+			"Builds one part of a design in a file, which the user has put into the folder " + Designs.FOLDER + " or you have saved with write_design. Call "
+				+ "read_design first: it gives the names of the designs, their parts, and the box that each takes up. You give the name, the part and the place, and the blocks come from the file. The files of one folder "
 				+ "belong together: with the same x, y and z for all of them, each comes to its place beside the others. Write these three numbers down with "
 				+ "write_note, together with the name and with what is finished, so that you can go on after a restart. Build the parts of a file in their order, "
 				+ "because the later ones stand on the earlier ones. It builds in the same way as build does, and build says how that is: which blocks to carry, "
@@ -74,7 +101,7 @@ public final class DesignTools {
 
 	private static ToolResult build(Building building, String name, DesignFolder.Found found, int x, int y, int z, boolean onlyCount, CompletionStage<Void> cancelled)
 			throws Exception {
-		DesignReply reply = new DesignReply(name, found.part(), found.parts());
+		DesignReply reply = new DesignReply(name, found.part(), found.parts(), found.saved());
 		Blueprint design;
 		try {
 			design = found.part().design().moved(x, y, z);

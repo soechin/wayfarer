@@ -25,7 +25,10 @@ import static wayfarer.gametest.GotoDriver.check;
 import static wayfarer.gametest.GotoDriver.checkKeyboard;
 import static wayfarer.gametest.GotoDriver.checkStart;
 
-/** {@code read_design} and {@code build_design}: a design comes out of a file, to another place than that of its own positions. */
+/**
+ * {@code read_design} and {@code build_design}: a design comes out of a file, to another place than that of its own positions. {@code write_design} makes such a
+ * file.
+ */
 public class BuildDesignGameTest implements FabricClientGameTest {
 	private static final String HUT = """
 		# A hut. Its door is in the north.
@@ -55,7 +58,8 @@ public class BuildDesignGameTest implements FabricClientGameTest {
 		}
 		Path folder = ctx.computeOnClient(mc -> mc.gameDirectory.toPath().resolve("wayfarer").resolve("designs"));
 		if (!Files.isDirectory(folder)) throw new AssertionError("the mod should have made " + folder);
-		check("OK designs=0 hint=\"ask the user to put files with designs into wayfarer/designs in the folder of the game; the name of each must end in .txt\"",
+		check("OK designs=0 hint=\"ask the user to put files with designs into wayfarer/designs in the folder of the game; the name of each must end in .txt."
+			+ " write_design saves one of your own\"",
 			mcp.call(ctx, "read_design"), "without a design");
 		write(folder, NAME, HUT);
 		write(folder, "wrong.txt", "# build 1\nfoo at=0,0,0\n# build 2\nstone at=0;0;0");
@@ -68,7 +72,42 @@ public class BuildDesignGameTest implements FabricClientGameTest {
 			buildsPartAfterPart(ctx, server, mcp);
 			goesOnWithAPart(ctx, server, mcp);
 			buildsRedstoneMechanisms(ctx, server, mcp, folder);
+			buildsWhatTheAiHasSaved(ctx, server, mcp, folder);
 		}
+	}
+
+	/** A wall that is saved is built twice, although the user has a design with the same name. */
+	private static void buildsWhatTheAiHasSaved(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, Path folder) {
+		String name = "wall.txt";
+		write(folder, name, "glass at=100,0,50");
+		build(ctx, server, 0, 6);
+		String hint = " hint=\"to build it, call build_design with this design; its x, y and z are added to each position\"";
+		check("OK design=\"wall.txt\" parts=1 blocks=3 at=100..102,0,50" + hint, save(ctx, mcp, name, "# A low wall\nfoo at=100..102,0,50", false), "saving a design");
+		check("ERR INVALID_ARGUMENT | part 1 in lines 1 to 2 of \"wall.txt\": there is no block foo | hint=call write_design with the corrected design and replace=true:"
+			+ " write the id of the block, as inspect_area and get_status tell it", mcp.call(ctx, "build_design", design(name, null)), "an unknown block in a saved design");
+		String wall = "# A low wall\ncobblestone at=100..102,0,50";
+		check("ERR INVALID_ARGUMENT | there is a saved design \"wall.txt\" already | hint=give another name, or replace=true to write this one in its place",
+			save(ctx, mcp, name, wall, false), "the same name again");
+		check("OK design=\"wall.txt\" parts=1 blocks=3 at=100..102,0,50 replaced=true" + hint, save(ctx, mcp, name, wall, true), "saving it again");
+		if (!Files.isRegularFile(folder.resolveSibling("saved_designs").resolve(name))) throw new AssertionError("the design should be in wayfarer/saved_designs");
+		String all = mcp.call(ctx, "read_design");
+		String line = "\n- file design=\"wall.txt\" saved=true parts=1 blocks=3 at=100..102,0,50 about=\"A low wall\"";
+		if (!all.contains(line)) throw new AssertionError("expected <..." + line + "...> but was <" + all + ">");
+		carry(ctx, server, 0, List.of("cobblestone 6"));
+		String end = "\ndesign file=\"wall.txt\" part=1 parts=1";
+		checkPart(3, end, mcp.call(ctx, "build_design", design(name, null)), "a saved wall");
+		JsonObject beside = design(name, null);
+		beside.addProperty("z", Z + 1);
+		checkPart(3, end, mcp.call(ctx, "build_design", beside), "the same wall in another place");
+		checkThere(server, "two walls out of a saved design", "cobblestone at=-2..0,251,2..3");
+	}
+
+	private static String save(ClientGameTestContext ctx, McpTestClient mcp, String name, String blocks, boolean replace) {
+		JsonObject args = new JsonObject();
+		args.addProperty("design", name);
+		args.addProperty("blocks", blocks);
+		args.addProperty("replace", replace);
+		return mcp.call(ctx, "write_design", args);
 	}
 
 	/** A lever controls a redstone lamp and a stone pressure plate on each side opens an iron door. */

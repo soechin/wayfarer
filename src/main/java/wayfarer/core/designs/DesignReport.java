@@ -25,7 +25,7 @@ public final class DesignReport {
 	static final int MAX_LINES = 150;
 	/** Design choice: how many kinds of blocks a line about a part names, those with the most blocks first. Cost: of the others only the number is told. */
 	static final int MAX_KINDS = 5;
-	/** Design choice: how many characters of what the user has written about a design its own reply tells. Cost: the rest of a longer text is lost. */
+	/** Design choice: how many characters of what a file says about a design its own reply tells. Cost: the rest of a longer text is lost. */
 	static final int MAX_ABOUT = 2_000;
 	/** Design choice: the same in a list of several, enough for a sentence. Cost: for all of it the AI has to ask for that design. */
 	static final int ABOUT_IN_LIST = 100;
@@ -40,25 +40,26 @@ public final class DesignReport {
 	/**
 	 * A file in a list.
 	 *
+	 * @param saved whether the AI has written it itself
 	 * @param wrong why it cannot be read, or null; then there are the {@code file} and the {@code designs} of its parts
 	 */
-	public record Listed(String name, String wrong, DesignFile file, List<Blueprint> designs) {
+	public record Listed(String name, boolean saved, String wrong, DesignFile file, List<Blueprint> designs) {
 		/** @param text what is in the file */
-		public static Listed of(String name, String text) {
+		public static Listed of(String name, boolean saved, String text) {
 			try {
 				DesignFile file = DesignFile.read(text);
-				return new Listed(name, null, file, file.designs());
+				return new Listed(name, saved, null, file, file.designs());
 			} catch (Unreadable e) {
-				return unreadable(name, e);
+				return unreadable(name, saved, e);
 			}
 		}
 
-		public static Listed unreadable(String name, Unreadable why) {
-			return new Listed(name, why.getMessage(), null, null);
+		public static Listed unreadable(String name, boolean saved, Unreadable why) {
+			return new Listed(name, saved, why.getMessage(), null, null);
 		}
 
 		private String line() {
-			Kv line = Kv.of("file").quote("design", name);
+			Kv line = Kv.of("file").quote("design", name).put("saved", saved ? true : null);
 			if (wrong != null) return line.quote("unreadable", wrong).toString();
 			return size(line.put("parts", file.parts().size()), designs).quote("about", cut(file.about(), ABOUT_IN_LIST)).toString();
 		}
@@ -71,7 +72,7 @@ public final class DesignReport {
 	public static ToolResult all(Designs designs, List<Listed> files) {
 		int count = designs.folders().size() + files.size();
 		Kv first = Kv.of("OK").put("designs", count).quote("hint", count > 0 ? null : "ask the user to put files with designs into " + Designs.PLACE
-			+ "; the name of each must end in .txt");
+			+ "; the name of each must end in .txt. write_design saves one of your own");
 		List<String> lines = new ArrayList<>();
 		designs.folders().forEach((name, inside) -> lines.add(Kv.of("folder").quote("design", name).put("files", inside.size()).toString()));
 		files.forEach(file -> lines.add(file.line()));
@@ -127,7 +128,7 @@ public final class DesignReport {
 	}
 
 	/** How many blocks they have together, and the box around them. */
-	private static Kv size(Kv line, List<Blueprint> designs) {
+	static Kv size(Kv line, List<Blueprint> designs) {
 		return line.put("blocks", designs.stream().mapToInt(design -> design.blocks().size()).sum())
 			.put("at", designs.stream().map(Blueprint::boxWithHalves).reduce(Box::around).orElseThrow().text());
 	}

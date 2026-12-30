@@ -54,6 +54,7 @@
 	"tool.wayfarer.mine": "mine the vein or the tree",
 	"tool.wayfarer.place_block": "place the block",
 	"tool.wayfarer.build": "build",
+	"tool.wayfarer.write_design": "save a design",
 	"tool.wayfarer.read_design": "look at a design",
 	"tool.wayfarer.build_design": "build a design",
 	"tool.wayfarer.level_ground": "level the ground",

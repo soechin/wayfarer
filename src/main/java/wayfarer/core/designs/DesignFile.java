@@ -9,11 +9,11 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
- * A file that the user has put into the folder for designs. Its lines are those that {@code build} takes. Lines that begin with {@code #} say something about
+ * A file with a design, of the user or of the AI. Its lines are those that {@code build} takes. Lines that begin with {@code #} say something about
  * the design, and the headings {@code # build 1}, {@code # build 2} and so on divide it into parts, because a call builds only so many blocks. A file
  * without them is one part.
  *
- * @param about what the user has written about all of it, or null
+ * @param about what it says about all of it, or null
  */
 public record DesignFile(String about, List<DesignPart> parts) {
 	private static final String MARK = "#";

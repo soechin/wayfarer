@@ -1,8 +1,8 @@
 # build_design
 
-Builds one part of a design that the user has put into the [folder for designs](read_design.md#the-folder). The AI gives the name, the part and the place, and the mod takes the blocks from the file. So nobody has to paste a design into the chat, and the AI need not copy it.
+Builds one part of a design that the user has put into the [folder for designs](read_design.md#the-folder), or that the AI has saved with [write_design](write_design.md). The AI gives the name, the part and the place, and the mod takes the blocks from the file. So nobody has to paste a design into the chat, and the AI need not write it a second time.
 
-It builds in the same way as [build](build.md), which is for designs that the AI writes itself.
+It builds in the same way as [build](build.md), which takes the blocks from the call itself.
 
 ## Arguments
 
@@ -36,7 +36,7 @@ design file="school/24-tea-house.txt" part=1 parts=4 hint="this part is finished
 - After the last part there is no such hint.
 - All positions in the reply are those in the world.
 - With `only_count=true` a part that is there already gets the hint as well.
-- The next steps of `build` that are for whoever writes the design are said in another way, because the AI cannot change the file: what it has to add goes into a call of `build`, and what is in the way can stay.
+- The next steps of `build` that are for whoever writes the design are said in another way, because the AI cannot change a file of the user: what it has to add goes into a call of `build`, and what is in the way can stay.
 
 ## The unfinished building
 
@@ -52,7 +52,7 @@ Those of [build](build.md#errors), and:
   - There is no design with that name, or it is a folder. The hint has the names that there are.
   - The file has several parts and `part` is missing, or it has no such part.
   - The design would reach outside the world. The hint is about `x`, `y` and `z`.
-  - The game does not know a block, or the design lacks the direction in which one stands. The reason names the lines of the part, and the hint tells the AI to pass it on to the user.
+  - The game does not know a block, or the design lacks the direction in which one stands. The reason names the lines of the part, and the hint tells the AI to pass it on to the user, or to write a design of its own again with `write_design`.
 - `NOT_READ`: the part cannot be read; the reason names the line. A mistake in one part does not keep the others from being built, unless it is in a heading.
 
 ## Tests
@@ -68,3 +68,4 @@ A hut in a file of two parts, which has positions around 100,0,50 and is built a
 - The walls and the roof, then the door: each part is finished, the first one leads to the second, and afterwards everything on the floor is as the file says, and nothing else is there. `only_count` before and after.
 - Too few blocks: the next step names `build_design`, and `get_status` has the building with its place in the world. The same call goes on, and so does `build` without arguments, which finishes it. Then it is no longer remembered.
 - A three-part redstone design. Build the frame and lamp, install the lever and two stone pressure plates, then place the iron door. Check that the lever turns the lamp on and off and that the door opens when the player stands on either plate and closes when they leave it.
+- A design that the AI saves, with the same name as one of the user: an unknown block leads back to `write_design`, the same name again is refused without `replace=true`, and `read_design` shows it with `saved=true`. The wall in it is built in two places.

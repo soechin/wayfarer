@@ -54,6 +54,7 @@
 	"tool.wayfarer.mine": "挖整條礦脈或整棵樹",
 	"tool.wayfarer.place_block": "放置方塊",
 	"tool.wayfarer.build": "蓋東西",
+	"tool.wayfarer.write_design": "儲存設計檔",
 	"tool.wayfarer.read_design": "看設計檔",
 	"tool.wayfarer.build_design": "照設計檔蓋東西",
 	"tool.wayfarer.level_ground": "整地",

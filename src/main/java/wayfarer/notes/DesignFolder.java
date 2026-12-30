@@ -7,6 +7,7 @@ import wayfarer.core.designs.DesignPart;
 import wayfarer.core.designs.DesignReport;
 import wayfarer.core.designs.DesignReport.Listed;
 import wayfarer.core.designs.Designs;
+import wayfarer.core.designs.OwnDesign;
 import wayfarer.core.designs.Unreadable;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ForeignText;
@@ -19,17 +20,22 @@ import java.nio.file.LinkOption;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.SortedMap;
+import java.util.SortedSet;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.stream.Stream;
 
 /**
- * The folder into which the user puts files with designs, the same for all worlds. It is only read, anew for each call. The AI names a design as it was
- * told, and what it names is looked up among the files that are there: it never becomes a path. Links are passed over, because they lead elsewhere. It waits
- * for the disk, so it is not for the client thread.
+ * The folder into which the user puts files with designs, together with the one into which {@link DesignWriter} puts those of the AI. Both are the same for all
+ * worlds, and are only read here, anew for each call. Where a file is in both with the same name, that of the AI counts. The AI names a design as it was told,
+ * and what it names is looked up among the files that are there: it never becomes a path. Links are passed over, because they lead elsewhere. It waits for the
+ * disk, so it is not for the client thread.
  */
 public final class DesignFolder {
 	private static final Logger LOG = LoggerFactory.getLogger("wayfarer");
@@ -42,25 +48,33 @@ public final class DesignFolder {
 	 *
 	 * @param refusal why there is none to build, or null
 	 * @param parts   how many the file has
+	 * @param saved   whether the AI has written it
 	 */
-	public record Found(ToolResult refusal, DesignPart part, int parts) {
+	public record Found(ToolResult refusal, DesignPart part, int parts, boolean saved) {
 		private static Found none(ToolResult refusal) {
-			return new Found(refusal, null, 0);
+			return new Found(refusal, null, 0, false);
 		}
 	}
 
-	/** What there is now: the names, and where each file is. */
-	private record Content(Designs names, Map<String, Path> files) {
+	/**
+	 * What there is now.
+	 *
+	 * @param files where each file is
+	 * @param saved the names of those that the AI has written
+	 */
+	private record Content(Designs names, Map<String, Path> files, Set<String> saved) {
 	}
 
 	private final Path folder;
+	private final Path saved;
 
 	/** @param game the folder of the game */
 	public DesignFolder(Path game) {
 		folder = game.resolve(Designs.FOLDER);
+		saved = game.resolve(OwnDesign.FOLDER);
 	}
 
-	/** Makes the folder, so that the user finds it. */
+	/** Makes the folder for the user, so that they find it. */
 	public void make() {
 		try {
 			Files.createDirectories(folder);
@@ -106,7 +120,7 @@ public final class DesignFolder {
 			if (refused != null) return Found.none(refused);
 			List<DesignPart> parts = DesignFile.read(text(content.files().get(name))).parts();
 			ToolResult noPart = Designs.partRefusal(name, part, parts.size());
-			return noPart != null ? Found.none(noPart) : new Found(null, parts.get(part == null ? 0 : part - 1), parts.size());
+			return noPart != null ? Found.none(noPart) : new Found(null, parts.get(part == null ? 0 : part - 1), parts.size(), content.saved().contains(name));
 		} catch (Unreadable e) {
 			return Found.none(e.error(name));
 		} catch (IOException e) {
@@ -123,10 +137,11 @@ public final class DesignFolder {
 	private static List<Listed> listed(Content content, List<String> names) throws IOException {
 		List<Listed> files = new ArrayList<>();
 		for (String name : names) {
+			boolean saved = content.saved().contains(name);
 			try {
-				files.add(Listed.of(name, text(content.files().get(name))));
+				files.add(Listed.of(name, saved, text(content.files().get(name))));
 			} catch (Unreadable e) {
-				files.add(Listed.unreadable(name, e));
+				files.add(Listed.unreadable(name, saved, e));
 			}
 		}
 		return files;
@@ -144,7 +159,7 @@ public final class DesignFolder {
 	/** A name is as {@link ForeignText#quotable} writes it, so that the AI can give back what it was told. */
 	private Content content() throws IOException {
 		Map<String, Path> files = new TreeMap<>();
-		List<String> single = new ArrayList<>();
+		SortedSet<String> single = new TreeSet<>();
 		SortedMap<String, List<String>> folders = new TreeMap<>();
 		for (Path path : in(folder)) {
 			String name = name(path);
@@ -161,14 +176,23 @@ public final class DesignFolder {
 				if (!inside.isEmpty()) folders.put(name, inside);
 			}
 		}
-		return new Content(new Designs(single, folders), files);
+		Set<String> own = new HashSet<>();
+		for (Path path : in(saved)) {
+			if (!isDesign(path)) continue;
+			String name = name(path);
+			files.put(name, path);
+			single.add(name);
+			folders.remove(name);
+			own.add(name);
+		}
+		return new Content(new Designs(List.copyOf(single), folders), files, own);
 	}
 
 	private static String name(Path path) {
 		return ForeignText.quotable(path.getFileName().toString());
 	}
 
-	/** Those whose name begins with a dot are none of the user's, such as those that macOS puts beside a file on some disks. */
+	/** Those whose name begins with a dot are none, such as those that macOS puts beside a file on some disks. */
 	private static boolean isDesign(Path file) {
 		String name = file.getFileName().toString();
 		return name.toLowerCase(Locale.ROOT).endsWith(ENDING) && !name.startsWith(".") && Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS);

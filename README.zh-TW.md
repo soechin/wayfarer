@@ -22,7 +22,8 @@
 | [make_path](docs/tools/make_path.zh-TW.md) | 到某個位置，多遠都可以：走不到的地方就挖過去，遇到空隙、水和熔岩就放方塊 |
 | [place_block](docs/tools/place_block.zh-TW.md) | 在搆得到的位置放一個方塊，也能用來搭橋、墊高或種植 |
 | [build](docs/tools/build.zh-TW.md) | 把 AI 設計的東西整個蓋出來，例如房子、牆或傳送門框，並記住還沒蓋完的部分 |
-| [read_design](docs/tools/read_design.zh-TW.md) | 看你放在遊戲的 `wayfarer/designs` 資料夾裡的設計，例如一棟房子或一整間學校 |
+| [write_design](docs/tools/write_design.zh-TW.md) | 把 AI 的設計存進遊戲的 `wayfarer/saved_designs` 資料夾，之後或在別的地方可以再蓋一次 |
+| [read_design](docs/tools/read_design.zh-TW.md) | 看你放在遊戲的 `wayfarer/designs` 資料夾裡的設計，例如一棟房子或一整間學校，以及 AI 自己存的設計 |
 | [build_design](docs/tools/build_design.zh-TW.md) | 把這種設計的其中一段，蓋在你要的位置 |
 | [level_ground](docs/tools/level_ground.zh-TW.md) | 把一塊地整平，或在山裡挖出一個房間 |
 | [tear_down](docs/tools/tear_down.zh-TW.md) | 拆掉有人放的東西，例如房子、牆或橋，並撿起掉落物 |

@@ -41,7 +41,8 @@
 | 測試 | 檢查什麼 |
 |---|---|
 | `allDesignsAreListedFoldersFirst` | 資料夾寫有幾個檔案，檔案寫有多大 |
-| `withoutDesignsTheReplySaysWhereTheyGo` | 寫出資料夾，以及檔名要怎麼結尾 |
+| `thoseThatTheAiHasSavedAreMarked` | 標上 `saved=true`，讀不懂的也一樣 |
+| `withoutDesignsTheReplySaysWhereTheyGo` | 寫出資料夾、檔名要怎麼結尾，以及哪個工具可以存設計 |
 | `theFilesOfAFolderAreToldTogether` | 全部的方塊數和範圍，並說要用同一個位置 |
 | `aFileThatCannotBeReadDoesNotHideTheOthers` | 那一行會寫原因，大小不把它算進去 |
 | `ofAFolderWithNothingToReadThereIsNoSize` | 只寫有幾個檔案 |
@@ -70,18 +71,47 @@
 | `anErrorKeepsItsCode` | 原因和提示寫的是 `build_design` |
 | `whenAnotherBuildingIsRememberedTheStepsLeadToThisOne` | 怎麼改成記住這一棟 |
 | `whatIsWrongWithTheBlocksIsForTheUser` | 沒有這種方塊時，寫出那一段是第幾行到第幾行 |
+| `whatIsWrongInADesignOfItsOwnTheAiCorrects` | 同樣的錯誤，但檔案是 AI 自己寫的：用 `write_design` 改 |
 | `whenThePlaceIsTooFarAwayThePlayerComesCloser` | `build` 的錯誤照原樣回傳，不會說是檔案的問題 |
 | `aPlaceOutsideTheWorldIsAMatterOfTheNumbers` | 提示說的是 x、y、z，不是檔案 |
 
+## OwnDesignTest
+
+AI 想存的設計。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aNameHasSmallLettersDigitsAndTheEnding` | 最多 32 個字元 |
+| `anyOtherNameIsRefused` | 大寫、空白、其他文字、少了副檔名、太長，以及通往別處的路徑 |
+| `theReplySaysHowLargeItIs` | 幾段、幾塊、占的範圍，以及有沒有取代另一份 |
+| `anotherOneWithThisNameStays` | 提示寫出兩種做法 |
+| `whatCannotBeReadAgainIsRefusedWithItsLine` | 沒寫位置的行、錯的標題，以及沒有方塊的一段 |
+
+## DesignWriterTest
+
+AI 的檔案，用真的資料夾檢查。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theFileHasWhatTheAiHasWritten` | 一字不差，而且 `read_design` 找得到 |
+| `oneThatIsThereIsOnlyReplacedWhenTheAiSaysSo` | 沒有寫 `replace` 就維持原樣 |
+| `theDesignsOfTheUserStayAsTheyAre` | 另一個資料夾裡有同名的設計 |
+| `aLinkIsReplacedAndNotFollowed` | 連結指向的檔案不變 |
+| `whatIsRefusedWritesNothing` | 連資料夾都不會建立 |
+| `whenTheFileCannotBeWrittenTheErrorSaysSo` | 不會透露資料夾在這台電腦的哪裡 |
+
 ## DesignFolderTest
 
-使用者的檔案，用真的資料夾檢查。
+使用者和 AI 的檔案，用真的資料夾檢查。
 
 | 測試 | 檢查什麼 |
 |---|---|
 | `theFolderIsMadeSoThatTheUserFindsIt` | 只是讀取時不會建立資料夾；已經有的東西會留著 |
 | `whenTheFolderCannotBeMadeTheGameGoesOn` | 已經有同名的檔案時，那個檔案不變 |
 | `filesAndFoldersAreListedInTheOrderOfTheirNames` | 副檔名是大寫也可以 |
+| `theDesignsOfTheAiAreListedWithThoseOfTheUser` | 照名稱排在一起，AI 的會標出來 |
+| `ofTwoWithTheSameNameThatOfTheAiCounts` | 只列一次，使用者的是資料夾時也一樣；AI 的那份不在了，就再用使用者的 |
+| `besideTheDesignsOfTheAiNothingElseIsRead` | 沒寫完的檔案、資料夾和連結 |
 | `whatIsNoDesignIsPassedOver` | 其他副檔名、隱藏檔、資料夾裡的資料夾，以及名稱像檔案的資料夾 |
 | `nothingOutsideOfTheFolderCanBeRead` | 含有 `..` 的路徑、完整的路徑，以及現有名稱的其他寫法 |
 | `linksAreNotFollowed` | 連到檔案或資料夾的都一樣，放在資料夾裡面的也是 |

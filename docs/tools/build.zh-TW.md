@@ -2,7 +2,7 @@
 
 照 AI 的設計蓋東西：AI 說哪一格放什麼方塊，玩家就一塊一塊全部放好。沒蓋完的會記住，重開遊戲也還在。
 
-使用者放在檔案裡的設計，用 [build_design](build_design.zh-TW.md) 蓋，蓋法一樣。[place_block](place_block.zh-TW.md) 只在搆得到的地方放一塊。只是要去別的地方，用 [goto](goto.zh-TW.md)；它找不到路時才用 [make_path](make_path.zh-TW.md)。
+檔案裡的設計用 [build_design](build_design.zh-TW.md) 蓋，蓋法一樣；檔案是使用者放的，或 AI 用 [write_design](write_design.zh-TW.md) 存的。[place_block](place_block.zh-TW.md) 只在搆得到的地方放一塊。只是要去別的地方，用 [goto](goto.zh-TW.md)；它找不到路時才用 [make_path](make_path.zh-TW.md)。
 
 ## 參數
 

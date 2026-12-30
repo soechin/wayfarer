@@ -23,12 +23,22 @@ class DesignReportTest {
 		assertEquals("""
 			OK designs=2
 			- folder design="school" files=2
-			- file design="house.txt" parts=2 blocks=11 at=0..2,0..2,0..2 about="A hut with a 'door'.\"""", DesignReport.all(designs, List.of(Listed.of("house.txt", HOUSE))).text());
+			- file design="house.txt" parts=2 blocks=11 at=0..2,0..2,0..2 about="A hut with a 'door'.\"""", DesignReport.all(designs, List.of(Listed.of("house.txt", false, HOUSE))).text());
+	}
+
+	@Test
+	void thoseThatTheAiHasSavedAreMarked() {
+		Designs designs = new Designs(List.of("hut.txt", "wall.txt"), Collections.emptySortedMap());
+		assertEquals("""
+			OK designs=2
+			- file design="hut.txt" saved=true parts=1 blocks=1 at=0,0,0
+			- file design="wall.txt" saved=true unreadable="line 1: stone has no at= behind it\"""",
+			DesignReport.all(designs, List.of(Listed.of("hut.txt", true, "stone at=0,0,0"), Listed.of("wall.txt", true, "stone"))).text());
 	}
 
 	@Test
 	void withoutDesignsTheReplySaysWhereTheyGo() {
-		assertEquals("OK designs=0 hint=\"ask the user to put files with designs into wayfarer/designs in the folder of the game; the name of each must end in .txt\"",
+		assertEquals("OK designs=0 hint=\"ask the user to put files with designs into wayfarer/designs in the folder of the game; the name of each must end in .txt. write_design saves one of your own\"",
 			DesignReport.all(new Designs(List.of(), Collections.emptySortedMap()), List.of()).text());
 	}
 
@@ -37,13 +47,13 @@ class DesignReportTest {
 		assertEquals("""
 			OK design="school" files=2 blocks=12 at=-7..2,0..9,0..2 hint="give build_design the same x, y and z for all of these files, so that they fit together"
 			- file design="school/a.txt" parts=2 blocks=11 at=0..2,0..2,0..2 about="A hut with a 'door'."
-			- file design="school/b.txt" parts=1 blocks=1 at=-7,9,0""", DesignReport.folder("school", List.of(Listed.of("school/a.txt", HOUSE), Listed.of("school/b.txt", "stone at=-7,9,0"))).text());
+			- file design="school/b.txt" parts=1 blocks=1 at=-7,9,0""", DesignReport.folder("school", List.of(Listed.of("school/a.txt", false, HOUSE), Listed.of("school/b.txt", false, "stone at=-7,9,0"))).text());
 	}
 
 	@Test
 	void aFileThatCannotBeReadDoesNotHideTheOthers() {
-		List<Listed> files = List.of(Listed.of("school/a.txt", "# build 2"), Listed.of("school/b.txt", "stone at=-7,9,0"), Listed.of("school/c.txt", "stone"),
-			Listed.unreadable("school/d.txt", new Unreadable("it is too large", null)));
+		List<Listed> files = List.of(Listed.of("school/a.txt", false, "# build 2"), Listed.of("school/b.txt", false, "stone at=-7,9,0"), Listed.of("school/c.txt", false, "stone"),
+			Listed.unreadable("school/d.txt", false, new Unreadable("it is too large", null)));
 		assertEquals("""
 			OK design="school" files=4 blocks=1 at=-7,9,0 hint="give build_design the same x, y and z for all of these files, so that they fit together"
 			- file design="school/a.txt" unreadable="line 1: this is the heading of build 2, and build 1 comes next"
@@ -54,12 +64,12 @@ class DesignReportTest {
 
 	@Test
 	void ofAFolderWithNothingToReadThereIsNoSize() {
-		assertTrue(DesignReport.folder("school", List.of(Listed.of("school/c.txt", "stone"))).text().startsWith("OK design=\"school\" files=1 hint="));
+		assertTrue(DesignReport.folder("school", List.of(Listed.of("school/c.txt", false, "stone"))).text().startsWith("OK design=\"school\" files=1 hint="));
 	}
 
 	@Test
 	void ofVeryManyFilesOnlyTheFirstOnesAreListed() {
-		List<Listed> files = IntStream.rangeClosed(1, 151).mapToObj(i -> Listed.of(i + ".txt", "stone at=0,0,0")).toList();
+		List<Listed> files = IntStream.rangeClosed(1, 151).mapToObj(i -> Listed.of(i + ".txt", false, "stone at=0,0,0")).toList();
 		String all = DesignReport.all(new Designs(List.of(), Collections.emptySortedMap()), files).text();
 		assertTrue(all.startsWith("OK designs=151 cut=true\n- file design=\"1.txt\""), all);
 		assertEquals(151, all.lines().count());
@@ -123,7 +133,7 @@ class DesignReportTest {
 		String about = "\uD83C\uDFE0".repeat(2_001);
 		DesignFile file = DesignFile.read("# " + about + "\nstone at=0,0,0");
 		assertTrue(DesignReport.file("x.txt", file).text().lines().findFirst().orElseThrow().endsWith(" about=\"" + "\uD83C\uDFE0".repeat(2_000) + "...\""));
-		String listed = DesignReport.folder("y", List.of(Listed.of("y/x.txt", "# " + about + "\nstone at=0,0,0"))).text();
+		String listed = DesignReport.folder("y", List.of(Listed.of("y/x.txt", false, "# " + about + "\nstone at=0,0,0"))).text();
 		assertTrue(listed.endsWith(" about=\"" + "\uD83C\uDFE0".repeat(100) + "...\""), listed);
 	}
 

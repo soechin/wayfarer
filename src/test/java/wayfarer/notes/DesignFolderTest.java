@@ -59,6 +59,43 @@ class DesignFolderTest {
 	}
 
 	@Test
+	void theDesignsOfTheAiAreListedWithThoseOfTheUser() throws Exception {
+		put("b.txt", STONE);
+		put("school/gate.txt", STONE);
+		put("../saved_designs/a.txt", STONE);
+		put("../saved_designs/c.txt", STONE);
+		assertEquals(List.of("OK designs=4", "- folder design=\"school\" files=1", "- file design=\"a.txt\" saved=true parts=1 blocks=1 at=0,0,0", "- file design=\"b.txt\" parts=1 blocks=1 at=0,0,0",
+			"- file design=\"c.txt\" saved=true parts=1 blocks=1 at=0,0,0"), designs.read(null, null).text().lines().toList());
+		assertTrue(designs.find("a.txt", null).saved());
+		assertFalse(designs.find("b.txt", null).saved());
+	}
+
+	@Test
+	void ofTwoWithTheSameNameThatOfTheAiCounts() throws Exception {
+		put("house.txt", STONE);
+		put("hut.txt/gate.txt", STONE);
+		put("../saved_designs/house.txt", "glass at=0,0,0");
+		put("../saved_designs/hut.txt", "glass at=0,0,0");
+		assertEquals("OK designs=2\n- file design=\"house.txt\" saved=true parts=1 blocks=1 at=0,0,0\n- file design=\"hut.txt\" saved=true parts=1 blocks=1 at=0,0,0",
+			designs.read(null, null).text());
+		for (String name : List.of("house.txt", "hut.txt")) {
+			assertTrue(designs.read(name, 1).text().endsWith("\n- glass at=0,0,0"), name);
+			assertEquals(List.of("glass at=0,0,0"), designs.find(name, null).part().design().lines(), name);
+		}
+		Files.delete(folder.resolve("../saved_designs/house.txt"));
+		assertEquals(List.of(STONE), designs.find("house.txt", null).part().design().lines(), "that of the user is still there");
+	}
+
+	@Test
+	void besideTheDesignsOfTheAiNothingElseIsRead() throws Exception {
+		put("house.txt", STONE);
+		put("../saved_designs/hut.txt.tmp", STONE);
+		put("../saved_designs/old/hut.txt", STONE);
+		Files.createSymbolicLink(folder.resolve("../saved_designs/link.txt"), folder.resolve("house.txt"));
+		assertEquals("OK designs=1\n- file design=\"house.txt\" parts=1 blocks=1 at=0,0,0", designs.read(null, null).text());
+	}
+
+	@Test
 	void whatIsNoDesignIsPassedOver() throws Exception {
 		put("README.md", "read me");
 		put(".hidden.txt", STONE);

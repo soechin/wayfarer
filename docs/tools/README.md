@@ -16,7 +16,8 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [make_path](make_path.md) | Gets to a block position however far away: digs through natural blocks where walking does not get there, places blocks over gaps, water and lava, and puts up torches in the dark; answers when it arrives, after a part of a long way, or when there is no way |
 | [place_block](place_block.md) | Places one block the player carries within reach; answers when it is there, or why it cannot be placed |
 | [build](build.md) | Places all blocks of a design that the AI writes, such as a house, a wall or a portal frame, goes around it by itself and remembers what is not finished; answers when it is done, or after a part of it, with what is left, why, and what is missing |
-| [read_design](read_design.md) | Which designs the user has put into a folder, how large they are, which parts they have, and which block goes where in one part |
+| [write_design](write_design.md) | Saves a design of the AI in a file, to build it again at another time or in another place; answers with how large it is, or why it cannot be saved |
+| [read_design](read_design.md) | Which designs there are in files, of the user and of the AI, how large they are, which parts they have, and which block goes where in one part |
 | [build_design](build_design.md) | Places all blocks of one part of such a design, at the place that the AI names; answers as `build` does, and says which part comes next |
 | [level_ground](level_ground.md) | Makes the ground of an area flat or hollows out a room: digs what is natural above the floor and fills the holes in it, walks around by itself, and puts up torches in the dark; answers when it is done, or after a part of it, with what is left and why |
 | [tear_down](tear_down.md) | Takes down blocks that somebody has placed, such as a house, a wall or a bridge, of which the AI names the kinds and the places: from the top down, walks around by itself, and picks up what drops; leaves natural blocks and what can have something in it; answers when it is done, or after a part of it, with what is left and why |
@@ -48,7 +49,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 
 ## Replies
 
-A reply is plain text. Success starts with `OK`, followed by `key=value` pairs; values are written as they are and never contain spaces. In [names that players gave](get_status.md#names) spaces and signs become `_`. Only a [note](read_notes.md#text), a [text on a sign or in a book](read_text.md#texts-of-others) and what the user has called a [design](read_design.md#reply) or written about it keep their spaces, and stand between quotes. Some replies add more lines.
+A reply is plain text. Success starts with `OK`, followed by `key=value` pairs; values are written as they are and never contain spaces. In [names that players gave](get_status.md#names) spaces and signs become `_`. Only a [note](read_notes.md#text), a [text on a sign or in a book](read_text.md#texts-of-others) and what a [design](read_design.md#reply) is called or says of itself keep their spaces, and stand between quotes. Some replies add more lines.
 
 An error is one line:
 
@@ -94,7 +95,7 @@ ERR CODE | reason | hint=next step
 | `NOT_CAUGHT` | fish stopped before it had caught as many as wanted. The reason says what was caught so far | call fish again; when that fails too, fish from another place on the shore |
 | `NOT_BARTERED` | barter stopped before piglins had taken as many ingots as wanted. The reason says how many they took, and what they threw | call barter again; when that fails too, go to another piglin |
 | `NOT_READ` | The file with the notes, the one with the unfinished building, or a design cannot be read or is damaged; the reason says which. Or read_text stopped before the server had told what is in the book on a lectern | call it again; when that fails too, go on without it |
-| `NOT_SAVED` | write_note could not write the file; the notes from before are still there | call write_note again; when that fails too, go on without the note |
+| `NOT_SAVED` | write_note or write_design could not write the file; what was there before is still there | call write_note again; when that fails too, go on without the note. For write_design: call it again; when that fails too, go on without saving it |
 | `NOT_WRITTEN` | write_text stopped before the server had confirmed the text; the reason says when it may be there | call read_text to see what is there now |
 | `BUSY` | An action such as goto was called while another one was still running | call it again when the other call has answered |
 | `TIMEOUT` | The game did not answer in time. When it is only paused by a menu, the reason also says what the action has done before | call it again |
@@ -206,7 +207,7 @@ A mob kills the player within seconds, and the AI needs that long to answer. So 
 
 1. A running action ends with `ERR ATTACKED`, and the fight begins in the same game tick.
 2. Every other action answers `ERR ATTACKED` too, until the AI has been told how the fight went. Calls that it has sent already come from before the fight.
-3. What is not an action still works, during the fight as well: [get_status](get_status.md), [get_surroundings](get_surroundings.md), [find_blocks](find_blocks.md), [find_mobs](find_mobs.md), [inspect_area](inspect_area.md), [read_design](read_design.md), [read_notes](read_notes.md), [write_note](write_note.md), and [read_text](read_text.md) at a sign or in a book that the player carries, but not at a lectern. So does [respawn](respawn.md) when the player has died.
+3. What is not an action still works, during the fight as well: [get_status](get_status.md), [get_surroundings](get_surroundings.md), [find_blocks](find_blocks.md), [find_mobs](find_mobs.md), [inspect_area](inspect_area.md), [write_design](write_design.md), [read_design](read_design.md), [read_notes](read_notes.md), [write_note](write_note.md), and [read_text](read_text.md) at a sign or in a book that the player carries, but not at a lectern. So does [respawn](respawn.md) when the player has died.
 4. `get_status` [waits until the fight is over](get_status.md#during-a-fight-or-in-lava), because the AI can do nothing else meanwhile. The others answer at once.
 5. The next success tells how the fight went, whichever of these it is:
 

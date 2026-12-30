@@ -22,7 +22,8 @@ You watch in the same game, and can stop the AI at any time.
 | [make_path](docs/tools/make_path.md) | Gets to a position however far away: digs where walking does not get there, and places blocks over gaps, water and lava |
 | [place_block](docs/tools/place_block.md) | Places one block within reach, also to build a bridge, to go up or to plant |
 | [build](docs/tools/build.md) | Places all blocks of what the AI has designed, such as a house, a wall or a portal frame, and remembers what is not finished |
-| [read_design](docs/tools/read_design.md) | Shows the designs that you have put into the folder `wayfarer/designs` of the game, such as a house or a whole school |
+| [write_design](docs/tools/write_design.md) | Saves a design of the AI in the folder `wayfarer/saved_designs` of the game, to build it again later or somewhere else |
+| [read_design](docs/tools/read_design.md) | Shows the designs that you have put into the folder `wayfarer/designs` of the game, such as a house or a whole school, and those that the AI has saved |
 | [build_design](docs/tools/build_design.md) | Builds one part of such a design at the place that you want |
 | [level_ground](docs/tools/level_ground.md) | Makes the ground of an area flat, or hollows out a room inside a hill |
 | [tear_down](docs/tools/tear_down.md) | Takes down what somebody has placed, such as a house, a wall or a bridge, and picks up what drops |

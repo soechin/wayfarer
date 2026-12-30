@@ -100,6 +100,16 @@ class DesignReplyTest {
 	}
 
 	@Test
+	void whatIsWrongInADesignOfItsOwnTheAiCorrects() {
+		DesignReply own = new DesignReply("hut.txt", new DesignPart(1, 1, 2, null, ""), 1, true);
+		assertEquals("ERR INVALID_ARGUMENT | part 1 in lines 1 to 2 of \"hut.txt\": there is no block foo"
+			+ " | hint=call write_design with the corrected design and replace=true: write the id of the block, as inspect_area and get_status tell it",
+			own.told(BuildRules.unknown(List.of(new BuildRules.Asked("foo", false, false, null))), false).text());
+		assertEquals("ERR INVALID_ARGUMENT | part 1 in lines 1 to 2 of \"hut.txt\": stone has no x | hint=call write_design with the corrected design and replace=true",
+			own.told(ToolResult.error(ErrorCode.INVALID_ARGUMENT, "stone has no x"), false).text());
+	}
+
+	@Test
 	void whenThePlaceIsTooFarAwayThePlayerComesCloser() {
 		ToolResult far = ToolResult.error(ErrorCode.INVALID_ARGUMENT, "78,64,2 is 79" + PathFinder.TOO_FAR, "call goto to a place on the way there first, then call it again");
 		assertEquals(far, reply(1).told(far, false));
@@ -118,7 +128,7 @@ class DesignReplyTest {
 	}
 
 	private static DesignReply reply(int part) {
-		return new DesignReply("a/b.txt", new DesignPart(part, 4, 9, null, ""), 3);
+		return new DesignReply("a/b.txt", new DesignPart(part, 4, 9, null, ""), 3, false);
 	}
 
 	/** One of two blocks is there. */

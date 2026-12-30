@@ -8,7 +8,7 @@ import wayfarer.core.building.Blueprint;
  * @param number from 1 on
  * @param first  its first line in the file, from 1 on
  * @param last   its last line there
- * @param about  what the user has written about it, or null
+ * @param about  what the file says about it, or null
  * @param text   its lines without those about it, which are empty here, so that each line keeps its number
  */
 public record DesignPart(int number, int first, int last, String about, String text) {

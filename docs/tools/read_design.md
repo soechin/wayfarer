@@ -1,6 +1,6 @@
 # read_design
 
-Shows the designs that the user has put into a folder: which there are, how large they are, and what is in them. It builds nothing; [build_design](build_design.md) does.
+Shows the designs that there are in files, those that the user has put into a folder and those that the AI has saved with [write_design](write_design.md): which there are, how large they are, and what is in them. It builds nothing; [build_design](build_design.md) does.
 
 ## The folder
 
@@ -16,6 +16,7 @@ wayfarer/designs/school/02-library.txt
 - A folder is one design in several files. Their positions count from the same point, so that they fit together.
 - Every call reads the files anew, so a changed one counts at once.
 - What is passed over: other endings, names that begin with a dot, folders in a folder, and links.
+- The designs of the AI are in [another folder](write_design.md#where-the-files-are). When a file there has the same name as one here, that of the AI counts.
 
 ### A file
 
@@ -87,6 +88,7 @@ blocks
 | `kinds` | The 5 kinds with the most blocks, with how many |
 | `more_kinds` | How many kinds there are besides |
 | `about` | What the file says of itself: up to 2,000 characters, in a list 100 |
+| `saved` | `true` for a design that the AI has saved; left out for those of the user |
 | `unreadable` | Why a file in a list cannot be read, with the line. The others are listed all the same |
 | `cut` | `true` when there is more: a reply lists at most 150 files or parts, and at most 30,000 characters of the blocks of a part |
 

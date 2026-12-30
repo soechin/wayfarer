@@ -12,8 +12,9 @@ import wayfarer.core.result.ToolResult;
  * @param name  of the file
  * @param part  the one that was to be built
  * @param parts how many the file has
+ * @param saved whether the AI has written the file itself, with {@code write_design}
  */
-public record DesignReply(String name, DesignPart part, int parts) {
+public record DesignReply(String name, DesignPart part, int parts, boolean saved) {
 	private static final String BUILD = "call build again";
 	private static final String SAME = " with the same arguments";
 	private static final String BUILD_DESIGN = "call build_design again" + SAME;
@@ -39,7 +40,12 @@ public record DesignReply(String name, DesignPart part, int parts) {
 		boolean isAboutFile = reply.code() == ErrorCode.INVALID_ARGUMENT && !reply.reason().endsWith(PathFinder.TOO_FAR);
 		if (!isAboutFile) return new ToolResult(false, forFile(reply.text()), reply.code(), forFile(reply.reason()));
 		if (reply.reason().endsWith(OUTSIDE)) return outside(reply.reason());
-		return ToolResult.error(reply.code(), part.where() + " of \"" + name + "\": " + reply.reason(), Unreadable.forUser(reply.hint()));
+		return ToolResult.error(reply.code(), part.where() + " of \"" + name + "\": " + reply.reason(), saved ? forWriter(reply.hint()) : Unreadable.forUser(reply.hint()));
+	}
+
+	/** The next step when something is wrong with a file that the AI can write again. */
+	private static String forWriter(String hint) {
+		return "call write_design with the corrected design and replace=true" + (hint == null ? "" : ": " + hint);
 	}
 
 	private static ToolResult outside(String reason) {
@@ -52,7 +58,7 @@ public record DesignReply(String name, DesignPart part, int parts) {
 			.quote("hint", finished && next <= parts ? "this part is finished; for the next one, call build_design with part=" + next + " and the same design, x, y and z" : null);
 	}
 
-	/** The AI cannot add a line to the file, but {@code build} takes any that it writes. */
+	/** The AI cannot add a line to a file of the user, but {@code build} takes any that it writes. */
 	private static String forFile(String text) {
 		return text.replace(LEAVE_OPEN, "; then " + BUILD_DESIGN + ", or leave it there and go on").replace(BUILD + SAME, BUILD_DESIGN)
 			.replace(BUILD, "call build with only what you name as blocks, and after that " + BUILD_DESIGN).replace(THESE_BLOCKS, BUILD_DESIGN);

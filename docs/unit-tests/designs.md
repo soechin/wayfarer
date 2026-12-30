@@ -41,7 +41,8 @@ The replies of `read_design`.
 | Test | What it checks |
 |---|---|
 | `allDesignsAreListedFoldersFirst` | A folder with how many files it has, a file with its size |
-| `withoutDesignsTheReplySaysWhereTheyGo` | The folder, and what the names must end in |
+| `thoseThatTheAiHasSavedAreMarked` | With `saved=true`, also one that cannot be read |
+| `withoutDesignsTheReplySaysWhereTheyGo` | The folder, what the names must end in, and the tool that saves one |
 | `theFilesOfAFolderAreToldTogether` | The blocks of all of them and the box around them, and that they take the same place |
 | `aFileThatCannotBeReadDoesNotHideTheOthers` | Its line has the reason; it does not count for the size |
 | `ofAFolderWithNothingToReadThereIsNoSize` | Only how many files there are |
@@ -70,18 +71,47 @@ The reply of `build`, for an AI that has only named the design.
 | `anErrorKeepsItsCode` | Its reason and its hint name `build_design` |
 | `whenAnotherBuildingIsRememberedTheStepsLeadToThisOne` | How to remember this one instead |
 | `whatIsWrongWithTheBlocksIsForTheUser` | An unknown block: with the lines of the part |
+| `whatIsWrongInADesignOfItsOwnTheAiCorrects` | The same in a file that it has written: with `write_design` |
 | `whenThePlaceIsTooFarAwayThePlayerComesCloser` | The error of `build` stays as it is, and says nothing about the file |
 | `aPlaceOutsideTheWorldIsAMatterOfTheNumbers` | The hint is about x, y and z and not about the file |
 
+## OwnDesignTest
+
+A design that the AI wants to save.
+
+| Test | What it checks |
+|---|---|
+| `aNameHasSmallLettersDigitsAndTheEnding` | Up to 32 of them |
+| `anyOtherNameIsRefused` | Capitals, spaces, other scripts, a missing ending, one that is too long, and paths that lead elsewhere |
+| `theReplySaysHowLargeItIs` | Its parts, blocks and box, and whether it has replaced another one |
+| `anotherOneWithThisNameStays` | The hint has both ways to go on |
+| `whatCannotBeReadAgainIsRefusedWithItsLine` | A line without a place, a wrong heading, and a part without blocks |
+
+## DesignWriterTest
+
+The files of the AI, in a real folder.
+
+| Test | What it checks |
+|---|---|
+| `theFileHasWhatTheAiHasWritten` | Word for word, and `read_design` finds it |
+| `oneThatIsThereIsOnlyReplacedWhenTheAiSaysSo` | Without `replace` it stays as it is |
+| `theDesignsOfTheUserStayAsTheyAre` | One with the same name in the other folder |
+| `aLinkIsReplacedAndNotFollowed` | What it leads to stays as it is |
+| `whatIsRefusedWritesNothing` | Not even the folder |
+| `whenTheFileCannotBeWrittenTheErrorSaysSo` | It does not tell where the folder is on this computer |
+
 ## DesignFolderTest
 
-The files of the user, in a real folder.
+The files of the user and of the AI, in real folders.
 
 | Test | What it checks |
 |---|---|
 | `theFolderIsMadeSoThatTheUserFindsIt` | Reading makes nothing, and what is there already stays |
 | `whenTheFolderCannotBeMadeTheGameGoesOn` | A file with its name stays as it is |
 | `filesAndFoldersAreListedInTheOrderOfTheirNames` | Also with the ending in capitals |
+| `theDesignsOfTheAiAreListedWithThoseOfTheUser` | In the order of their names, each marked |
+| `ofTwoWithTheSameNameThatOfTheAiCounts` | Listed once, also when that of the user is a folder; without the one of the AI, that of the user counts again |
+| `besideTheDesignsOfTheAiNothingElseIsRead` | A file that is not finished, a folder and a link |
 | `whatIsNoDesignIsPassedOver` | Other endings, hidden files, folders in a folder, and a folder that is named like a file |
 | `nothingOutsideOfTheFolderCanBeRead` | Ways with `..`, whole paths, and other ways of writing a name that there is |
 | `linksAreNotFollowed` | To a file and to a folder, also within a folder |
