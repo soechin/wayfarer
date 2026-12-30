@@ -330,6 +330,7 @@ Not attacked:
 
 ### FightMovesGameTest
 
+- On stone and on soul sand, the player slides on as the mod foresees it.
 - A creeper costs no health, whether it is killed or explodes.
 - Neither does a hoglin with 20 health, which a hit hardly pushes, with a stone sword. The fight begins when it comes.
 - When a skeleton aims with its bow from 9 blocks away, the player goes there and kills it.

@@ -22,6 +22,7 @@
 		"ServerPoseMixin",
 		"SignScreenAccessor",
 		"SlotLossesMixin",
+		"SpeedFactorInvoker",
 		"TrapDoorInvoker",
 		"UseKeyMixin"
 	],

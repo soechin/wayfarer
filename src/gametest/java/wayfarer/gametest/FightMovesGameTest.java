@@ -7,9 +7,12 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.world.Nearby;
+import wayfarer.client.world.PlayerMotion;
+import wayfarer.core.nav.Motion;
 
 import java.util.List;
 
@@ -52,6 +55,7 @@ public class FightMovesGameTest implements FabricClientGameTest {
 			// A creeper that explodes leaves the floor as it is.
 			server.runCommand("gamerule mob_griefing false");
 			widen(ctx, server);
+			foreseesHowSoulSandSlows(ctx, server);
 			backsOffFromACreeper(ctx, server, mcp);
 			keepsOffWhatIsHardlyPushed(ctx, server, mcp);
 			goesToAnArcher(ctx, server, mcp);
@@ -63,6 +67,31 @@ public class FightMovesGameTest implements FabricClientGameTest {
 			goesThroughADoorway(ctx, server, mcp);
 			knowsThatALeafIsInTheWay(ctx, server, mcp);
 		}
+	}
+
+	/** How the player will slide on, on stone and on soul sand, has to be how they do. */
+	private static void foreseesHowSoulSandSlows(ClientGameTestContext ctx, TestServerContext server) {
+		slidesAsForeseen(ctx, server);
+		server.runCommand("fill -1 " + (FEET - 1) + " -8 1 " + (FEET - 1) + " 0 soul_sand");
+		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(1, FEET - 1, 0)).is(Blocks.SOUL_SAND));
+		slidesAsForeseen(ctx, server);
+		server.runCommand("fill -1 " + (FEET - 1) + " -8 1 " + (FEET - 1) + " 0 stone");
+		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(1, FEET - 1, 0)).is(Blocks.STONE));
+	}
+
+	/** They look north. */
+	private static void slidesAsForeseen(ClientGameTestContext ctx, TestServerContext server) {
+		server.runCommand("tp @a 0.5 " + FEET + " 0.5 180 0");
+		ctx.waitTicks(5);
+		ctx.getInput().holdKey(options -> options.keyUp);
+		ctx.waitTicks(5);
+		ctx.getInput().releaseKey(options -> options.keyUp);
+		ctx.waitTick();
+		Motion before = ctx.computeOnClient(mc -> PlayerMotion.of(mc.player));
+		ctx.waitTick();
+		Motion after = ctx.computeOnClient(mc -> PlayerMotion.of(mc.player));
+		if (before.vz() > -0.005) throw new AssertionError("the player should slide on, but was " + before);
+		if (Math.abs(after.vz() - before.vz() * before.keep()) > 1e-4) throw new AssertionError("the player should keep " + before.keep() + " of " + before + ", but was " + after);
 	}
 
 	/**
