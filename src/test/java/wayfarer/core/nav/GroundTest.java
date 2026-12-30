@@ -2,6 +2,7 @@ package wayfarer.core.nav;
 
 import org.junit.jupiter.api.Test;
 import wayfarer.core.nav.Ground.Column;
+import wayfarer.core.nav.Ground.Landing;
 import wayfarer.core.nav.Ground.Side;
 
 import java.util.List;
@@ -84,33 +85,85 @@ class GroundTest {
 
 	/** From x = 3 on there is no ground. */
 	@Test
-	void whoIsThrownComesOverDangerUnlessAWallStopsThem() {
-		TestGrid edge = new TestGrid(-5, 5);
-		for (int x = -5; x < 3; x++) edge.set(x, 0, 0, Cell.SOLID).set(x, 0, 1, Cell.SOLID).set(x, 0, -1, Cell.SOLID);
-		assertEquals(0, new Ground(edge).dangerWhenThrown(FEET, 0.5, 0.5, 1, 0, 2));
-		assertEquals(1, new Ground(edge).dangerWhenThrown(FEET, 0.5, 0.5, 1, 0, 3), 1e-9);
-		assertEquals(1, new Ground(edge).dangerWhenThrown(FEET, 0.5, 0.5, 1, 0, 9), 1e-9, "farther on it is too late");
-		assertEquals(0, new Ground(edge).dangerWhenThrown(FEET, 0.5, 0.5, -1, 0, 3));
-		assertEquals(0, new Ground(edge.column(2, 1, 0, 2)).dangerWhenThrown(FEET, 0.5, 0.5, 1, 0, 3));
+	void whoIsThrownFallsOverAnEdgeUnlessAWallStopsThem() {
+		TestGrid edge = edge(3);
+		assertEquals(0, thrown(edge, 0.5, 1, 2));
+		assertEquals(Double.POSITIVE_INFINITY, thrown(edge, 0.5, 1, 3));
+		assertEquals(Double.POSITIVE_INFINITY, thrown(edge, 0.5, 1, 9));
+		assertEquals(0, thrown(edge, 0.5, -1, 3));
+		assertEquals(0, thrown(edge.column(2, 1, 0, 2), 0.5, 1, 3));
+		assertEquals(List.of(), new Ground(edge).whenThrown(FEET.up(9), 0.5, 0.5, 1, 0, 3, 0), "who is that high up falls anyway");
 	}
 
 	/** The edge is right behind them, so that only a part of the body is over it after each block. */
 	@Test
 	void whoIsThrownOverAnEdgeRightBesideThemIsOverItAltogether() {
-		TestGrid edge = new TestGrid(-5, 5);
-		for (int x = -5; x < 1; x++) edge.set(x, 0, 0, Cell.SOLID).set(x, 0, 1, Cell.SOLID).set(x, 0, -1, Cell.SOLID);
-		assertEquals(1, new Ground(edge).dangerWhenThrown(FEET, 0.2, 0.5, 1, 0, 3), 1e-9);
+		assertEquals(List.of(new Landing(1, Double.POSITIVE_INFINITY)), whole(new Ground(edge(1)).whenThrown(FEET, 0.2, 0.5, 1, 0, 3, 0).getFirst()));
+	}
+
+	/** To the north of where they come down, the ground is 6 blocks deeper. */
+	@Test
+	void whoIsThrownFallsWithAsMuchOfTheBodyAsIsOverIt() {
+		TestGrid beside = flat().set(1, 0, -1, Cell.OPEN).set(1, -6, -1, Cell.SOLID);
+		List<Landing> falls = new Ground(beside).whenThrown(FEET, 0.5, 0.15, 1, 0, 1, 0).getFirst();
+		assertEquals(1, falls.size());
+		assertEquals(0.25, falls.getFirst().likely(), 1e-9);
+		assertEquals(3, falls.getFirst().damage());
 	}
 
 	/** Water, a cobweb or a fence does not hurt, but lava and what is not known may. */
 	@Test
 	void whoIsThrownDoesNotCareAboutWhatTheyOnlyAvoid() {
 		for (Cell avoided : List.of(Cell.WATER, Cell.WATERFALL, Cell.AVOID, Cell.PORTAL)) {
-			Ground ground = new Ground(flat().set(2, 1, 0, avoided));
-			assertEquals(0, ground.dangerWhenThrown(FEET, 0.5, 0.5, 1, 0, 3));
-			assertTrue(ground.danger(new Pos(1, 1, 0), 1.8, 0.5) > 0, "but does not walk into it");
+			TestGrid grid = flat().set(2, 1, 0, avoided);
+			assertEquals(0, thrown(grid, 0.5, 1, 3));
+			assertTrue(new Ground(grid).danger(new Pos(1, 1, 0), 1.8, 0.5) > 0, "but does not walk into it");
 		}
-		for (Cell harmful : List.of(Cell.HARMFUL, Cell.UNLOADED)) assertEquals(1, new Ground(flat().set(2, 1, 0, harmful)).dangerWhenThrown(FEET, 0.5, 0.5, 1, 0, 3), 1e-9);
+		for (Cell harmful : List.of(Cell.HARMFUL, Cell.UNLOADED)) assertEquals(Double.POSITIVE_INFINITY, thrown(flat().set(2, 1, 0, harmful), 0.5, 1, 3));
+	}
+
+	/** Vanilla: the first 3 blocks from where the fall begins are free. */
+	@Test
+	void aFallCostsAsMuchAsItIsDeep() {
+		assertEquals(0, thrown(edge(1).set(1, -3, 0, Cell.SOLID), 0.5, 1, 1));
+		assertEquals(1, thrown(edge(1).set(1, -4, 0, Cell.SOLID), 0.5, 1, 1));
+		assertEquals(5, thrown(edge(1).set(1, -8, 0, Cell.SOLID), 0.5, 1, 1));
+		assertEquals(4, thrown(edge(1).set(1, -7, 0, Cell.floor(0.75)), 0.5, 1, 1), "onto a floor of less than a block");
+		assertEquals(5, thrown(edge(1).set(1, -8, 0, Cell.AVOID), 0.5, 1, 1), "onto a fence");
+		assertEquals(0, thrown(edge(1).set(1, -8, 0, Cell.WATER), 0.5, 1, 1), "into water");
+		assertEquals(Double.POSITIVE_INFINITY, thrown(edge(1).set(1, -8, 0, Cell.HARMFUL), 0.5, 1, 1), "into lava");
+		assertEquals(Double.POSITIVE_INFINITY, thrown(edge(1).set(1, -8, 0, Cell.SOLID).hurting(new Pos(1, -7, 0)), 0.5, 1, 1), "onto something else that hurts");
+		assertEquals(2, new Ground(edge(1).set(1, -3, 0, Cell.SOLID)).whenThrown(FEET, 0.5, 0.5, 1, 0, 1, 2).getFirst().getFirst().damage(), "thrown 2 blocks up first");
+	}
+
+	@Test
+	void whomNoFallHurtsCanBeThrownAnywhere() {
+		assertEquals(0, thrown(edge(1).set(1, -8, 0, Cell.SOLID).withoutFallDamage(), 0.5, 1, 1));
+	}
+
+	/** There is a hole behind a step up, on which they come down. Seen from there it is a block deeper, but they began to fall below it. */
+	@Test
+	void whoIsThrownOntoAStepFliesOnFromThere() {
+		TestGrid step = flat().set(1, 1, 0, Cell.SOLID).set(2, 0, 0, Cell.OPEN).set(2, -4, 0, Cell.SOLID);
+		assertEquals(1, thrown(step, 0.5, 1, 2));
+	}
+
+	/** Without ground to the east from there on. */
+	private static TestGrid edge(int from) {
+		TestGrid edge = new TestGrid(-5, 5);
+		for (int x = -5; x < from; x++) edge.set(x, 0, 0, Cell.SOLID).set(x, 0, 1, Cell.SOLID).set(x, 0, -1, Cell.SOLID);
+		return edge;
+	}
+
+	/** The most that it costs whoever is thrown along x from the middle of the block. */
+	private static double thrown(TestGrid grid, double z, int toX, int blocks) {
+		return new Ground(grid).whenThrown(FEET, 0.5, z, toX, 0, blocks, 0).stream().flatMap(List::stream).mapToDouble(Landing::damage).max().orElse(0);
+	}
+
+	/** All that cost the same as one. */
+	private static List<Landing> whole(List<Landing> falls) {
+		assertEquals(1, falls.stream().map(Landing::damage).distinct().count());
+		return List.of(new Landing(Math.round(falls.stream().mapToDouble(Landing::likely).sum() * 1e9) / 1e9, falls.getFirst().damage()));
 	}
 
 	@Test

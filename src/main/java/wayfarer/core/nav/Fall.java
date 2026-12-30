@@ -25,7 +25,12 @@ public final class Fall {
 	 * @param safe their {@code Attributes.SAFE_FALL_DISTANCE}
 	 */
 	public static boolean hurts(double blocks, double safe) {
-		return blocks + 1.0E-6 - safe >= 1;
+		return damage(blocks, safe) > 0;
+	}
+
+	/** The health that such a fall costs. Vanilla: {@code LivingEntity.calculateFallDamage}, without boots or a floor that make it less. */
+	static double damage(double blocks, double safe) {
+		return Math.max(0, Math.floor(blocks + 1.0E-6 - safe));
 	}
 
 	/** Whether coming down that many blocks onto {@code ground} can destroy a crop. */

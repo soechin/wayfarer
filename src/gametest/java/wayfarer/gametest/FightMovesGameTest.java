@@ -65,9 +65,10 @@ public class FightMovesGameTest implements FabricClientGameTest {
 			hidesFromAnArcherItCannotGetTo(ctx, server, mcp);
 			leavesWhatLiesBeforeAnArcher(ctx, server, mcp);
 			waitsOnlyOnceForWhatDoesNotCome(ctx, server, mcp);
-			getsDownToWhatIsBelow(ctx, server, mcp, 7, 12);
+			getsDownToWhatIsBelow(ctx, server, mcp, "husk", 2, 7, 12);
 			// The husk is below the floor on which the player stands, and there is only one row of blocks to land on.
-			getsDownToWhatIsBelow(ctx, server, mcp, 2, 7);
+			getsDownToWhatIsBelow(ctx, server, mcp, "husk", 2, 2, 7);
+			getsDownToAHoglinOnALedge(ctx, server, mcp);
 			walksOutOfVines(ctx, server, mcp);
 			walksOffALadder(ctx, server, mcp);
 			getsAwayFromAnAngryPiglin(ctx, server, mcp);
@@ -226,27 +227,40 @@ public class FightMovesGameTest implements FabricClientGameTest {
 	}
 
 	/**
-	 * The husk is 3 blocks below the floor, which ends at z=7, too deep to hit it from there. A fall of 3 blocks does not hurt.
+	 * It is 3 blocks below the floor, which ends at z=7, too deep to hit it from there. A fall of 3 blocks does not hurt.
 	 *
-	 * @param from the lower floor goes from this z
-	 * @param to   to this one, and the husk is in the middle
+	 * @param kind what waits there and does not move
+	 * @param wide how far the lower floor goes to both sides of the middle
+	 * @param from it goes from this z
+	 * @param to   to this one, and it is in the middle
 	 */
-	private static void getsDownToWhatIsBelow(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, int from, int to) {
-		String floor = "fill -2 " + (FEET - 4) + " " + from + " 2 " + (FEET - 4) + " " + to + " ";
+	private static void getsDownToWhatIsBelow(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String kind, int wide, int from, int to) {
+		String floor = "fill " + -wide + " " + (FEET - 4) + " " + from + " " + wide + " " + (FEET - 4) + " " + to + " ";
 		BlockPos below = new BlockPos(0, FEET - 3, (from + to) / 2);
 		server.runCommand(floor + "stone");
-		ctx.waitFor(mc -> !mc.level.isEmptyBlock(below.below()) && !mc.level.isEmptyBlock(new BlockPos(2, FEET - 4, to)));
+		ctx.waitFor(mc -> !mc.level.isEmptyBlock(below.below()) && !mc.level.isEmptyBlock(new BlockPos(wide, FEET - 4, to)));
 		begin(ctx, server, mcp, List.of("stone_sword"));
 		standAt(ctx, server, 0.5, FEET, 6.5);
 		server.runCommand("attribute @p knockback_resistance base set 1");
-		summon(ctx, server, "husk", below, "NoAI:1b,IsBaby:0b");
-		server.runCommand("damage @p 1 mob_attack by @e[type=husk,limit=1]");
-		checkFight(ctx, mcp, "- attacked by=husk killed=husk with=stone_sword health=19");
+		// In the overworld a hoglin would turn into a zoglin (vanilla, Hoglin.customServerAiStep).
+		summon(ctx, server, kind, below, "NoAI:1b,IsBaby:0b,Health:20f,IsImmuneToZombification:1b");
+		server.runCommand("damage @p 1 mob_attack by @e[type=" + kind + ",limit=1]");
+		checkFight(ctx, mcp, "- attacked by=" + kind + " killed=" + kind + " with=stone_sword health=19");
 		server.runCommand("attribute @p knockback_resistance base reset");
 		removeMobs(ctx, server);
 		GotoDriver.teleport(ctx, server, 0, FEET, 0);
 		server.runCommand(floor + "air");
 		ctx.waitFor(mc -> mc.level.isEmptyBlock(below.below()));
+	}
+
+	/** It could throw them off the ledge in any direction, onto ground 5 blocks below that. This costs some health, but does not kill them. */
+	private static void getsDownToAHoglinOnALedge(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		String ground = "fill -6 " + (FEET - 9) + " 2 6 " + (FEET - 9) + " 14 ";
+		server.runCommand(ground + "stone");
+		ctx.waitFor(mc -> !mc.level.isEmptyBlock(new BlockPos(-6, FEET - 9, 2)) && !mc.level.isEmptyBlock(new BlockPos(6, FEET - 9, 14)));
+		getsDownToWhatIsBelow(ctx, server, mcp, "hoglin", 0, 7, 9);
+		server.runCommand(ground + "air");
+		ctx.waitFor(mc -> mc.level.isEmptyBlock(new BlockPos(6, FEET - 9, 14)));
 	}
 
 	/** They hang down to the ground on which the player stands, who does not climb. */

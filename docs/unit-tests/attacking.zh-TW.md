@@ -258,7 +258,7 @@
 | `whatHardlyEverLandsCostsLittleAndDoesNotCover` | 很少打中的只算一點點，之後那一下照算 |
 | `onlyWhatHitsThemAnewThrowsThem` | 10 刻內接著挨的那一下不會把人打飛 |
 | `theyDieAsLikelyAsWhatIsLeftIsLost` | 失去剩下全部血量的機會有多大，就是死掉的機會 |
-| `aFallCostsAllOrNothing` | 被打飛有三成機會掉下去，就是三成機會會死，而不是少三成的血 |
+| `aFallIsTheirEndAsLikelyAsItCostsAllThatIsLeft` | 被打飛有三成機會摔死，就是三成機會會死，而不是少三成的血 |
 
 ## FacingTest
 
@@ -279,9 +279,11 @@
 
 | 測試 | 檢查什麼 |
 |---|---|
-| `aBlowFromTheOtherSideThrowsThemOverTheEdge` | 會把人打下深洞的攻擊，算失去全部血量 |
+| `aBlowFromTheOtherSideThrowsThemOverTheEdge` | 會把人打進無底洞的攻擊，算失去全部血量 |
 | `itDependsOnWhereTheyAreThen` | 看打中的時候人在哪裡 |
-| `inAnyDirectionItCostsWhatItDoesOnAverage` | 可能往任何方向飛時，取各方向的平均 |
+| `inAnyDirectionItIsAsLikelyAsThereAreWaysToIt` | 可能往任何方向飛時，有多少方向會掉下去，就有多大機會掉下去 |
+| `costsAsMuchAsItIsDeep` | 摔傷和原版一樣，看從被打飛的最高點往下有多深 |
+| `reckonsWithTheWorstOnTheWay` | 中間有窄台可能落腳時，後面更深的地方照樣算進去 |
 | `aRavagerThrowsThemFarther` | 劫毀獸會把人打得比其他生物遠 |
 | `behindAShieldItDependsOnTheMobToo` | 盾牌擋下的攻擊還會不會把人打飛，要看是哪種生物：不會、往任何方向飛一點，或被頂得很遠 |
 | `waterAndFencesAreNoFall` | 掉進水裡或撞到柵欄不會損血，掉進熔岩算失去全部血量 |
@@ -424,6 +426,7 @@
 | `jumpsOntoAStep` | 會跳上階梯 |
 | `getsDownToWhatTheyReachOnlyFromBelow` | 從上面幾乎搆不到、往下跳的途中才搆得到的生物，會跳下去打 |
 | `doesNotGetDownToWhereABlowThrowsThemIntoTheDeep` | 生物在很窄的平台上、會把玩家打落深處時，不下去打 |
+| `getsDownToWhereABlowThrowsThemOnlyALittleDeeper` | 窄台旁邊的地面只再低 5 格時，會下去打 |
 | `whoHasWaitedLongEnoughGoesTheShortestWay` | 目的地有生物時會停在牠搆不到的地方，等夠久之後就直接過去 |
 | `whoHasWaitedLongEnoughDoesNotWaitForAHitToGoOnAfterIt` | 等夠久之後，不會還在等一下永遠打不到的攻擊（例如隔著地板）才肯走 |
 | `waitsForWhatIsPushedFarEnoughAway` | 打中的殭屍離得夠遠時站著等 |

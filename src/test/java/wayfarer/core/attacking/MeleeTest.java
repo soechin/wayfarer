@@ -205,13 +205,14 @@ class MeleeTest {
 	@Test
 	void whatHurlsThePlayerOverADropDoesSoBehindAShieldToo() {
 		Ground edge = new Ground((_, y, z) -> y == 0 && z >= 0 ? Cell.SOLID : Cell.OPEN);
-		assertEquals(List.of(20.0), atTheEdge(edge, Hurl.AS_USUAL).stream().map(Blow::fall).toList());
+		assertEquals(1, atTheEdge(edge, Hurl.AS_USUAL).size());
+		assertEquals(20, Falls.cost(atTheEdge(edge, Hurl.AS_USUAL).getFirst().falls()), 1e-9);
 		List<Blow> hurled = atTheEdge(edge, Hurl.ANYWHERE);
 		assertEquals(2, hurled.size());
-		assertEquals(20, hurled.getFirst().fall(), 1e-9);
+		assertEquals(20, Falls.cost(hurled.getFirst().falls()), 1e-9);
 		assertFalse(hurled.getLast().stops());
 		assertEquals(0, hurled.getLast().damage(), "the shield stops the rest");
-		double fall = hurled.getLast().fall();
+		double fall = Falls.cost(hurled.getLast().falls());
 		assertTrue(fall > 5 && fall < 15, "in any direction, but was " + fall);
 		assertEquals(1, atTheEdge(Fights.FLAT, Hurl.ANYWHERE).size(), "nothing is lost by it");
 	}
@@ -222,7 +223,8 @@ class MeleeTest {
 		Ground edge = new Ground((_, y, z) -> y == 0 && z >= -6 ? Cell.SOLID : Cell.OPEN);
 		assertEquals(1, atTheEdge(edge, Hurl.ANYWHERE).size(), "a hoglin does not throw them that far");
 		List<Blow> blows = atTheEdge(edge, Hurl.FAR);
-		assertEquals(List.of(0.0, 20.0), blows.stream().map(Blow::fall).toList());
+		assertEquals(List.of(), blows.getFirst().falls());
+		assertEquals(20, Falls.cost(blows.getLast().falls()), 1e-9);
 		assertEquals(List.of(1.0, 0.5), blows.stream().map(Blow::likely).toList());
 		assertEquals(List.of(true, false), blows.stream().map(Blow::stops).toList());
 	}

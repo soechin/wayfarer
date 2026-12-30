@@ -258,7 +258,7 @@ What one blow costs, and several in a row.
 | `whatHardlyEverLandsCostsLittleAndDoesNotCover` | What hardly ever lands costs as little, and the next blow counts |
 | `onlyWhatHitsThemAnewThrowsThem` | A blow within 10 ticks after another one does not throw the player |
 | `theyDieAsLikelyAsWhatIsLeftIsLost` | The player dies as likely as all that is left is lost |
-| `aFallCostsAllOrNothing` | A blow that throws the player over an edge one time in three is the end of them one time in three, not a third of their health |
+| `aFallIsTheirEndAsLikelyAsItCostsAllThatIsLeft` | A blow that throws the player to their death one time in three is the end of them one time in three, not a third of their health |
 
 ## FacingTest
 
@@ -279,9 +279,11 @@ What it costs to be thrown.
 
 | Test | What it checks |
 |---|---|
-| `aBlowFromTheOtherSideThrowsThemOverTheEdge` | A blow that throws the player over a deep drop costs all of their health |
+| `aBlowFromTheOtherSideThrowsThemOverTheEdge` | A blow that throws the player over a drop without ground costs all of their health |
 | `itDependsOnWhereTheyAreThen` | What counts is where they are when it lands |
-| `inAnyDirectionItCostsWhatItDoesOnAverage` | To be thrown in any direction costs the average of all of them |
+| `inAnyDirectionItIsAsLikelyAsThereAreWaysToIt` | To be thrown in any direction leads over the edge as often as there are ways to it |
+| `costsAsMuchAsItIsDeep` | A fall costs as much as in vanilla, by how deep it is from the highest point of the throw |
+| `reckonsWithTheWorstOnTheWay` | A ledge on which they could land does not hide the drop behind it |
 | `aRavagerThrowsThemFarther` | A blow of a ravager throws the player farther than others |
 | `behindAShieldItDependsOnTheMobToo` | A blow that a shield stops still throws the player: not at all, a little in any direction, or far away from the mob |
 | `waterAndFencesAreNoFall` | To be thrown into water or against a fence costs nothing, into lava all of their health |
@@ -423,7 +425,8 @@ Which way the player steps in a fight.
 | `turnsAroundToSprint` | They turn around to sprint |
 | `jumpsOntoAStep` | They jump onto a step |
 | `getsDownToWhatTheyReachOnlyFromBelow` | They go over an edge to a mob that they reach on the way down, but hardly from above |
-| `doesNotGetDownToWhereABlowThrowsThemIntoTheDeep` | They do not get down to a mob on a narrow ledge that could throw them off it |
+| `doesNotGetDownToWhereABlowThrowsThemIntoTheDeep` | They do not get down to a mob on a narrow ledge that could throw them into the deep |
+| `getsDownToWhereABlowThrowsThemOnlyALittleDeeper` | They do when the ground beside the ledge is only 5 blocks deeper |
 | `whoHasWaitedLongEnoughGoesTheShortestWay` | They keep out of the reach of a mob at the goal, but go straight there once they have waited long enough |
 | `whoHasWaitedLongEnoughDoesNotWaitForAHitToGoOnAfterIt` | And they do not wait for a hit that never comes, as through a floor, to go on after it |
 | `waitsForWhatIsPushedFarEnoughAway` | They stand while a zombie that they have hit is far enough away |

@@ -112,8 +112,13 @@ public final class Body {
 	 * @param boost what an effect adds to the speed at the start, see {@code LivingEntity.getJumpBoostPower}
 	 */
 	public static double jumpHeight(double boost) {
+		return rise(JUMP_STRENGTH + boost);
+	}
+
+	/** The same for a body that begins to rise at that speed, whatever pushed it. */
+	public static double rise(double up) {
 		double y = 0;
-		for (double speed = JUMP_STRENGTH + boost; speed > 0; speed = (speed - GRAVITY) * VERTICAL_DRAG) y += speed;
+		for (double speed = up; speed > 0; speed = (speed - GRAVITY) * VERTICAL_DRAG) y += speed;
 		return y;
 	}
 }

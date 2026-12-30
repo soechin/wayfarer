@@ -4,6 +4,7 @@ import wayfarer.core.attacking.FightOdds.Attack;
 import wayfarer.core.attacking.FightOdds.Foe;
 import wayfarer.core.attacking.FightOdds.Hurl;
 import wayfarer.core.nav.Body;
+import wayfarer.core.nav.Ground.Landing;
 import wayfarer.core.nav.Stride.At;
 
 import java.util.ArrayList;
@@ -116,7 +117,7 @@ public record Melee(At at, double half, double reach, DoubleUnaryOperator mine, 
 	/**
 	 * What it does to the player on that course until the hit after the next one lands, or as far as the path goes when the player does not hit it.
 	 *
-	 * @param falls   what it costs to be thrown
+	 * @param falls   where they are thrown
 	 * @param landing when the next hit on it lands, or later than the path goes
 	 * @param kills   whether that kills it
 	 */
@@ -132,9 +133,9 @@ public record Melee(At at, double half, double reach, DoubleUnaryOperator mine, 
 			if (t < soonest(next) || damage() == 0 || room(mob, player, t) >= 0) continue;
 			double likely = t >= next ? 1 : EARLY;
 			Hurl hurl = foe.strikes().hurl();
-			blows.add(new Blow(t, toward, 0, damage(), falls.cost(hurl, t, toward), likely, foe.blocked()));
-			double hurled = foe.blocked() ? falls.behindShield(hurl, t, toward) : 0;
-			if (hurled > 0) blows.add(new Blow(t, toward, 0, 0, hurled, likely * Falls.often(hurl), false));
+			blows.add(new Blow(t, toward, 0, damage(), falls.thrown(hurl, t, toward), likely, foe.blocked()));
+			List<Landing> hurled = foe.blocked() ? falls.behindShield(hurl, t, toward) : List.of();
+			if (!hurled.isEmpty()) blows.add(new Blow(t, toward, 0, 0, hurled, likely * Falls.often(hurl), false));
 			if (t >= next) next = t + foe.every();
 		}
 		return blows;

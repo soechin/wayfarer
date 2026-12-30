@@ -36,6 +36,15 @@ class FallTest {
 		assertTrue(Fall.hurts(6, 5));
 	}
 
+	/** Vanilla: a health for each whole block beyond the first 3. */
+	@Test
+	void costsAHealthForEachBlockBeyondWhatIsSafe() {
+		assertEquals(0, Fall.damage(3.99, Body.SAFE_FALL_DISTANCE));
+		assertEquals(1, Fall.damage(4, Body.SAFE_FALL_DISTANCE));
+		assertEquals(7, Fall.damage(10.9, Body.SAFE_FALL_DISTANCE));
+		assertEquals(0, Fall.damage(-2, Body.SAFE_FALL_DISTANCE));
+	}
+
 	@Test
 	void aFallOntoStairsIsAsDeepAsToTheirLowerHalf() {
 		grid.set(0, -3, 0, Cell.stairs(1, 0));

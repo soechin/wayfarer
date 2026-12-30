@@ -32,7 +32,7 @@ public record Blast(int mob, int in, DoubleUnaryOperator cost) {
 		if (tick > path.ticks() || dead < tick || IntStream.range(0, tick).anyMatch(t -> far(path, creeper, t) > AWAY)) return List.of();
 		Pursuit there = creeper.get(tick);
 		At player = path.at(tick);
-		return List.of(new Blow(tick, Blow.toward(there.x() - player.x(), there.z() - player.z()), 0, cost.applyAsDouble(far(path, creeper, tick)), 0, 1, true));
+		return List.of(new Blow(tick, Blow.toward(there.x() - player.x(), there.z() - player.z()), 0, cost.applyAsDouble(far(path, creeper, tick)), List.of(), 1, true));
 	}
 
 	/**

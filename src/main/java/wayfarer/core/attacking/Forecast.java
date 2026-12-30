@@ -39,7 +39,7 @@ final class Forecast {
 		shots = around.dueShots().stream().map(shot -> {
 			double toward = Blow.toward(shot.x() - now.x(), shot.z() - now.z());
 			int tick = Math.max(1, shot.until(now));
-			return new Blow(tick, toward, ARROW_WIDE, shot.damage(), falls.cost(tick, toward), shot.chance(path), true);
+			return new Blow(tick, toward, ARROW_WIDE, shot.damage(), falls.thrown(tick, toward), shot.chance(path), true);
 		}).toList();
 	}
 

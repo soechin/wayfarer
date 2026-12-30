@@ -47,7 +47,7 @@ The player keeps moving, by the same rule against every kind of mob. In each gam
 1. Not to slide into lava, fire or a deep drop.
 2. Not to die. A small risk, below about 1 in 20, counts as none.
 3. When they have waited for a second without getting on: to hit something within the next one, or else to go to where they want to be the shortest way.
-4. To lose the least health until the end of the fight: what lands in that time, less what their hits save later. A blow that would throw them into lava, fire or a deep drop counts as all of their health.
+4. To lose the least health until the end of the fight: what lands in that time, less what their hits save later. When a blow would throw them over a drop, the fall counts as well, by how deep it is: lava, fire or a drop without a floor in sight costs all of their health.
 5. To hit as soon as possible, but not to let a creeper explode for that, because it takes the blocks with it.
 6. To keep the mobs farther away than they reach, and a creeper that swells as far as possible.
 7. To get to where they want to be: at the mob, or behind something.
@@ -68,7 +68,7 @@ For all of that:
 - They walk through [open doors](goto.md#doors), and out of a doorway in which they stand, but open none.
 - They sprint only when they are not too hungry for it, as in vanilla.
 - In water, and up on a ladder or a vine, they do not step aside, turn to the nearest mob or archer, and hit and block as on the ground. They slide down the ladder to the floor meanwhile. Where it ends so high that the fall would hurt, they hold on.
-- They work out how high up they are at each moment, too: how far they reach from there, and whether a mob that stays where it is can strike them there. So they get down to one that they do not reach from above, where the fall does not hurt and a blow down there would not throw them into the deep.
+- They work out how high up they are at each moment, too: how far they reach from there, and whether a mob that stays where it is can strike them there. So they get down to one that they do not reach from above, where the fall does not hurt and a blow down there would not throw them to their death.
 - A mob that is after them but does not get nearer, because it stands or goes to and fro, does not count as coming, so they go to it.
 - A mob that is after them is waited for, for at most 10 seconds. Archers count within 16 blocks, others when they can be there within 3 seconds: a zombie from about 10 blocks away.
 - A player who leans out over a drop that would hurt them, or that has no floor to land on, as to place a block there, first steps back.
@@ -344,6 +344,7 @@ Not attacked:
 - With a sword and a shield, they kill two husks that come down a stairway where there is no room to step back. The shield stops blows meanwhile.
 - When a husk that does not move hurts a player who stands in the doorway of an open door, they leave the doorway on either side, go to it and kill it.
 - They drop down to a husk 3 blocks below the floor on which they stand, and kill it, also when it is under that floor and there is only one row of blocks to land on.
+- So they do to a hoglin on a narrow ledge, when the ground beside that is 5 blocks deeper.
 - With vines around them that hang down to the floor, they walk out of these to a husk, and kill it.
 - So they do from the foot of a ladder.
 - They go through an open door to a husk that does not move, with the hinge on either side.

@@ -124,13 +124,27 @@ class FootworkTest {
 	@Test
 	void doesNotGetDownToWhereABlowThrowsThemIntoTheDeep() {
 		Ground ledge = new Ground((x, y, z) -> y == 0 && z <= 0 || y == -3 && x == 0 && z > 0 && z <= 2 ? Cell.SOLID : Cell.OPEN);
-		Foe hurler = new Foe(8, 0, 0.6, true, 0, new Strikes(Attack.HITS, 3, 20, false, Hurl.ANYWHERE));
-		Melee below = new Melee(new At(0.5, 1.9), 0.7, 1.83, higher -> higher > -1 ? 0 : 3, higher -> higher < -1.6, 0, 0, Melee.NOT_SENT, false, 3, hurler);
-		Around around = new Around(List.of(below), List.of(), List.of(), new Goal(0.5, 1.5, 0.2), false, Fights.me(Footwork.UNGUARDED), 0);
+		Around around = hurlerBelow();
 		Choice choice = choose(ledge, around);
 		assertEquals(0, choice.outlook().dies(), "but was " + choice);
 		Outlook down = Footwork.outlook(ledge, FEET, standing(), new Step(Keys.FORWARD, 0, false, false), around);
 		assertTrue(down.dies() > 0, "but was " + down);
+	}
+
+	/** The same with ground 5 blocks below the ledge, where a fall costs some health, but does not kill them. */
+	@Test
+	void getsDownToWhereABlowThrowsThemOnlyALittleDeeper() {
+		Ground ledge = new Ground((x, y, z) -> y == 0 && z <= 0 || y == -3 && x == 0 && z > 0 && z <= 2 || y == -8 ? Cell.SOLID : Cell.OPEN);
+		Choice choice = choose(ledge, hurlerBelow());
+		assertEquals(0, choice.outlook().far(), "but was " + choice);
+		assertTrue(choice.outlook().dies() < 0.01, "but was " + choice);
+	}
+
+	/** It throws whoever it strikes anywhere, and they have waited long enough. */
+	private static Around hurlerBelow() {
+		Foe hurler = new Foe(8, 0, 0.6, true, 0, new Strikes(Attack.HITS, 3, 20, false, Hurl.ANYWHERE));
+		Melee below = new Melee(new At(0.5, 1.9), 0.7, 1.83, higher -> higher > -1 ? 0 : 3, higher -> higher < -1.6, 0, 0, Melee.NOT_SENT, false, 3, hurler);
+		return new Around(List.of(below), List.of(), List.of(), new Goal(0.5, 1.5, 0.2), false, Fights.me(Footwork.UNGUARDED), 0);
 	}
 
 	/** The zombie stands where they want to be, and they do not reach it before it reaches them. */

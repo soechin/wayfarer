@@ -115,6 +115,7 @@ Which falls straight down are safe when the floor goes away.
 |---|---|
 | `lessThanFourBlocksDownIsSafe` | 3.75 blocks are safe, 4 are not |
 | `whoCanFallFartherIsHurtFromFartherUp` | A player who can fall 5 blocks unhurt is hurt from 6 on, and not from 4 |
+| `costsAHealthForEachBlockBeyondWhatIsSafe` | A fall costs a health for each whole block beyond the first 3 |
 | `aFallOntoStairsIsAsDeepAsToTheirLowerHalf` | Onto stairs the lower half counts, 4 blocks down it is refused |
 | `withoutAnyFloorItIsTooDeep` | The same reason when there is no floor within that distance |
 | `whatIsNotToBeWalkedOnIsNotToBeFallenOnto` | Water, blocks without a flat top, doors, harmful blocks and unloaded ones are refused by name |
@@ -181,9 +182,13 @@ What is around a player who walks freely, not from block to block.
 | `isAvoidedWhenItDoesNotHurt` | Water and the like are kept away from, although they do not hurt |
 | `findsThePlaceBelowOneInTheAir` | For a player in the air, the place below counts |
 | `followsTheFeetFromBlockToBlock` | Where the feet are after going on to the next block, unless a wall or a deep drop is there |
-| `whoIsThrownComesOverDangerUnlessAWallStopsThem` | Whether a body that is thrown comes over danger, unless a wall stops it |
+| `whoIsThrownFallsOverAnEdgeUnlessAWallStopsThem` | Whether a body that is thrown falls over an edge, unless a wall stops it |
 | `whoIsThrownOverAnEdgeRightBesideThemIsOverItAltogether` | Who is thrown over an edge right beside them is over it altogether |
+| `whoIsThrownFallsWithAsMuchOfTheBodyAsIsOverIt` | Of a drop beside the way counts as much as the body is over it |
 | `whoIsThrownDoesNotCareAboutWhatTheyOnlyAvoid` | Water does not matter to who is thrown, but lava and what is not loaded do |
+| `aFallCostsAsMuchAsItIsDeep` | A fall costs a health for each block beyond 3, nothing in water, and all in lava |
+| `whomNoFallHurtsCanBeThrownAnywhere` | It costs nothing in creative mode |
+| `whoIsThrownOntoAStepFliesOnFromThere` | Behind a step up they fall from where they were thrown |
 | `theBodyTouchesWhatIsWithinHalfItsWidth` | The body touches what is within 0.3 blocks |
 | `theBodyRunsIntoWhatIsHigherThanItsFeet` | It runs into a block unless its feet are high enough |
 | `theBodyLandsOnTheHighestFloorBelowIt` | It lands on the highest floor below it |

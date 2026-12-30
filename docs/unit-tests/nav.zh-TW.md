@@ -115,6 +115,7 @@
 |---|---|
 | `lessThanFourBlocksDownIsSafe` | 掉 3.75 格安全，4 格不行 |
 | `whoCanFallFartherIsHurtFromFartherUp` | 掉 5 格也不會受傷的玩家，從 6 格起才會受傷，4 格不會 |
+| `costsAHealthForEachBlockBeyondWhatIsSafe` | 超過前 3 格後，每掉一整格扣一滴血 |
 | `aFallOntoStairsIsAsDeepAsToTheirLowerHalf` | 掉到階梯上時算到較低的那半邊，那裡有 4 格深就拒絕 |
 | `withoutAnyFloorItIsTooDeep` | 這個距離內沒有地面，也是同樣的原因 |
 | `whatIsNotToBeWalkedOnIsNotToBeFallenOnto` | 水、頂面不平的方塊、門、有害或還沒載入的方塊都拒絕，原因會寫出是什麼 |
@@ -181,9 +182,13 @@
 | `isAvoidedWhenItDoesNotHurt` | 水之類的雖然不會受傷，也不走進去 |
 | `findsThePlaceBelowOneInTheAir` | 在空中時看下方落腳的地方 |
 | `followsTheFeetFromBlockToBlock` | 走到下一格後腳在哪裡；那裡是牆或太深時就沒有 |
-| `whoIsThrownComesOverDangerUnlessAWallStopsThem` | 被打飛的人會不會飛到危險的地方；有牆擋住就不會 |
+| `whoIsThrownFallsOverAnEdgeUnlessAWallStopsThem` | 被打飛的人會不會掉出邊緣；有牆擋住就不會 |
 | `whoIsThrownOverAnEdgeRightBesideThemIsOverItAltogether` | 邊緣就在旁邊時，被打飛就算整個人都掉下去 |
+| `whoIsThrownFallsWithAsMuchOfTheBodyAsIsOverIt` | 旁邊有落差時，身體有多少在那上面就算多少 |
 | `whoIsThrownDoesNotCareAboutWhatTheyOnlyAvoid` | 被打飛時掉進水裡沒關係，熔岩和沒載入的地方才算 |
+| `aFallCostsAsMuchAsItIsDeep` | 超過 3 格後每多一格扣一滴血；掉進水裡不扣，掉進熔岩算全部 |
+| `whomNoFallHurtsCanBeThrownAnywhere` | 創造模式不會摔傷 |
+| `whoIsThrownOntoAStepFliesOnFromThere` | 飛過一格高的台階再掉下去時，從被打飛的高度算起 |
 | `theBodyTouchesWhatIsWithinHalfItsWidth` | 身體碰得到 0.3 格內的東西 |
 | `theBodyRunsIntoWhatIsHigherThanItsFeet` | 腳不夠高時會撞到方塊 |
 | `theBodyLandsOnTheHighestFloorBelowIt` | 會落在下方最高的地面上 |

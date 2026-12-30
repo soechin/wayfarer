@@ -17,6 +17,7 @@ class BodyTest {
 	void aJumpBoostRaisesTheJump() {
 		assertEquals(1.836, Body.jumpHeight(0.1), 1e-3, "Jump Boost I");
 		assertEquals(2.517, Body.jumpHeight(0.2), 1e-3, "Jump Boost II");
+		assertEquals(1.153, Body.rise(0.4), 1e-3, "after a blow");
 	}
 
 	@Test

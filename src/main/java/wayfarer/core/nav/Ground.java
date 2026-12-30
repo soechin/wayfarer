@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.Predicate;
 
 /** What a player gets to who moves freely, rather than along a route: the columns of blocks around them. */
@@ -40,6 +39,15 @@ public final class Ground {
 		}
 	}
 
+	/**
+	 * A place where a body that is thrown can come down, and be hurt by that.
+	 *
+	 * @param likely which part of the body is over it, from 0 to 1
+	 * @param damage the health that the fall costs, without end where something hurts or no floor is known
+	 */
+	public record Landing(double likely, double damage) {
+	}
+
 	private record Way(Pos from, int x, int z) {
 	}
 
@@ -50,6 +58,11 @@ public final class Ground {
 	 * 0.18 blocks (derived: at 45 degrees, half of the 0.35 blocks along x and z between two samples). A fight looks again every tick.
 	 */
 	private static final double SAMPLE = 0.5;
+	/**
+	 * How far down a floor is looked for. Derived: a fall from there costs all of the 20 health that a player has as a rule (vanilla, {@code
+	 * Attributes.MAX_HEALTH}).
+	 */
+	private static final int DEEPEST = 20 + Body.MAX_DROP;
 
 	private static final Column WALL = new Column(Side.WALL, null, Double.POSITIVE_INFINITY, Gap.WHOLE);
 	private static final Column AVOIDED = new Column(Side.AVOIDED, null, Double.NEGATIVE_INFINITY, Gap.WHOLE);
@@ -58,6 +71,7 @@ public final class Ground {
 	private final Grid grid;
 	private final boolean andBack;
 	private final Map<Way, Column> known = new HashMap<>();
+	private final Map<Way, Double> bottoms = new HashMap<>();
 
 	public Ground(Grid grid) {
 		this(grid, false);
@@ -215,40 +229,79 @@ public final class Ground {
 
 	/** Which part of that body is over danger or something else that they do not go into, from 0 to 1. */
 	double danger(Pos feet, double x, double z) {
-		return over(feet, x, z, Set.of(Side.AVOIDED, Side.DANGER));
-	}
-
-	/** Which part of that body is over columns like these, from 0 to 1. */
-	private double over(Pos feet, double x, double z, Set<Side> sides) {
 		double area = 0;
 		for (int cx = first(x); cx <= last(x); cx++) {
 			for (int cz = first(z); cz <= last(z); cz++) {
-				if (sides.contains(column(feet, cx, cz).side())) area += overlap(x, cx) * overlap(z, cz);
+				Side side = column(feet, cx, cz).side();
+				if (side == Side.AVOIDED || side == Side.DANGER) area += overlap(x, cx) * overlap(z, cz);
 			}
 		}
 		return area;
 	}
 
 	/**
-	 * Which part of a body that is thrown from there comes over danger at most, from 0 to 1, and all of it when its middle does. A wall stops it, and
-	 * so do water and a fence. Above a deep drop it is too late.
+	 * Where a body that is thrown from there can come down and be hurt, for each block of the way where it can. It flies over what is lower. A wall stops it, and so do
+	 * water and a fence. What is lower than the place below its middle counts as well, for the part of the body that is over it.
 	 *
 	 * @param feet   where the feet are, also in the air
 	 * @param toX    how far it is thrown along x for each block
 	 * @param toZ    the same along z
 	 * @param blocks how far it is thrown
+	 * @param up     how high it is thrown
 	 */
-	public double dangerWhenThrown(Pos feet, double x, double z, double toX, double toZ, int blocks) {
+	public List<List<Landing>> whenThrown(Pos feet, double x, double z, double toX, double toZ, int blocks, double up) {
+		List<List<Landing>> way = new ArrayList<>();
 		Pos at = below(feet);
-		double danger = 0;
-		for (int far = 1; far <= blocks && at != null; far++) {
+		if (at == null) return way;
+		double top = Math.max(feet.y(), column(at, at.x(), at.z()).floor()) + up;
+		for (int far = 1; far <= blocks; far++) {
 			double byX = x + far * toX;
 			double byZ = z + far * toZ;
 			Column under = column(at, (int) Math.floor(byX), (int) Math.floor(byZ));
-			danger = Math.max(danger, under.side() == Side.DANGER ? 1 : over(at, byX, byZ, Set.of(Side.DANGER)));
-			at = under.feet();
+			List<Landing> landings = landings(at, byX, byZ, top, damage(at, under, (int) Math.floor(byX), (int) Math.floor(byZ), top));
+			if (!landings.isEmpty()) way.add(landings);
+			if (under.side() == Side.WALL || under.side() == Side.AVOIDED) break;
+			if (under.side() == Side.CLIMB) at = under.feet();
 		}
-		return danger;
+		return way;
+	}
+
+	/** @param least what it costs where the middle of the body is */
+	private List<Landing> landings(Pos feet, double x, double z, double top, double least) {
+		List<Landing> landings = List.of();
+		for (int cx = first(x); cx <= last(x); cx++) {
+			for (int cz = first(z); cz <= last(z); cz++) {
+				double damage = Math.max(least, damage(feet, column(feet, cx, cz), cx, cz, top));
+				if (damage == 0) continue;
+				if (landings.isEmpty()) landings = new ArrayList<>();
+				landings.add(new Landing(overlap(x, cx) * overlap(z, cz), damage));
+			}
+		}
+		return landings;
+	}
+
+	/** What it costs to fall into that column from the height {@code top}. */
+	private double damage(Pos feet, Column column, int x, int z, double top) {
+		double floor = switch (column.side()) {
+			case FREE, CLIMB, WALL -> column.floor();
+			case AVOIDED -> Double.POSITIVE_INFINITY;
+			case DANGER -> bottoms.computeIfAbsent(new Way(feet, x, z), way -> bottom(way.from(), x, z));
+		};
+		return Fall.damage(top - floor, grid.mostDrop());
+	}
+
+	/** How high the floor is in a column of danger; without end below them where something hurts or there is none, and without end above where nobody is hurt. */
+	private double bottom(Pos feet, int x, int z) {
+		for (int y = feet.y() + 1; y >= feet.y() - DEEPEST; y--) {
+			Pos pos = new Pos(x, y, z);
+			Cell cell = grid.cell(pos);
+			if (isHarmful(cell) || grid.hurts(pos)) return Double.NEGATIVE_INFINITY;
+			if (cell.top() > 0) return y + cell.top();
+			if (cell.kind() == Cell.Kind.AVOID) return y + 1;
+			// Vanilla: water and a cobweb end a fall without harm (Entity.resetFallDistance).
+			if (!cell.hasRoom()) return Double.POSITIVE_INFINITY;
+		}
+		return Double.NEGATIVE_INFINITY;
 	}
 
 	/** Where the feet of a body are that goes on to there from the block beside it, also in the air, or null when it does not get there. */
