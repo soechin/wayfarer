@@ -71,7 +71,7 @@ public class BowFightGameTest implements FabricClientGameTest {
 			shootsAGhast(ctx, server, mcp);
 			fightsWhatComesBesideByHand(ctx, server, mcp);
 			goesOnWithoutTheBowWhenItBreaks(ctx, server, mcp);
-			shootsUntilTheArrowsAreGone(ctx, server, mcp);
+			leavesWhatNothingHurts(ctx, server, mcp);
 			fightsWhatComesDownByHand(ctx, server, mcp);
 			hitsWhatMoves(ctx, server, mcp);
 			stepsAsideFromArrows(ctx, server, mcp);
@@ -133,12 +133,12 @@ public class BowFightGameTest implements FabricClientGameTest {
 	}
 
 	/** Nothing hurts the husk, as where a server does not allow it. */
-	private static void shootsUntilTheArrowsAreGone(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		begin(ctx, server, mcp, List.of("stone_sword", "bow", "arrow 8"));
+	private static void leavesWhatNothingHurts(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		begin(ctx, server, mcp, ARMED);
 		summon(ctx, server, "husk", TOP, "NoAI:1b,IsBaby:0b,Invulnerable:1b");
 		checkAttack(ctx, mcp, "husk", "ERR NOT_KILLED \\| no husk has come into reach \\| .*");
 		int left = server.computeOnServer(s -> count(player(s), "arrow"));
-		if (left > 0) throw new AssertionError("the player should go on until the arrows are gone, but has " + left + " left");
+		if (left != 17) throw new AssertionError("the player should stop after 3 arrows, but has " + left + " of 20 left");
 		removeMobs(ctx, server);
 	}
 

@@ -31,6 +31,15 @@ How an arrow flies.
 | `movesOnAndThenGetsSlowerAndFalls` | In each tick it moves on first, and then gets slower and falls faster |
 | `getsMuchSlowerInWater` | In water it gets much slower |
 
+## MissesTest
+
+When it is no use to shoot at something any more.
+
+| Test | What it checks |
+|---|---|
+| `severalArrowsInARowWithoutAnEffectAreEnough` | After 3 arrows in a row without an effect, for each target by itself |
+| `oneThatHurtsItStartsThatAnew` | An arrow that hurts it starts the count anew |
+
 ## MotionTest
 
 How a mob moves, although the client shows it in jumps.

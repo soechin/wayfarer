@@ -34,8 +34,11 @@ public final class FightProgress {
 	 * cannot reach them.
 	 */
 	static final int COMING = 10 * WaitLimits.SECOND;
-	/** Design choice: a hit can miss when the mob moves at that moment, but not so often in a row. Cost: 5 seconds against a mob that nothing hurts. */
-	static final int MOST_WITHOUT_EFFECT = 5;
+	/**
+	 * Design choice: simply a small number. Cost: 3 seconds against a mob that nothing hurts, and the player leaves one that moves away from so many hits in a
+	 * row, although they could hurt it.
+	 */
+	static final int MOST_WITHOUT_EFFECT = 3;
 	/**
 	 * Design choice: a mob that takes longer has far more health than the weapon is good for. Cost: such a fight needs another call. Only for a fight
 	 * that the AI has asked for and waits for.

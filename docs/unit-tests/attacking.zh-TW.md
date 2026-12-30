@@ -39,7 +39,7 @@
 | `theNextHitWaitsForTheAnswerToTheLast` | 點擊後，等生物出現受傷反應才再打 |
 | `theAnswerCanComeBeforeTheNextTick` | 反應可能在下一刻就到 |
 | `withoutAnAnswerItIsTriedAgain` | 一秒內沒反應就再試 |
-| `severalHitsWithoutAnEffectEndIt` | 連續 5 下沒反應就停止 |
+| `severalHitsWithoutAnEffectEndIt` | 連續 3 下沒反應就停止 |
 | `onlyHitsInARowCount` | 有一下打中，就重新算 |
 | `somethingThatStaysInTheWayEndsIt` | 3 秒都無法點擊就停止 |
 | `aClickInBetweenStartsThatWaitAnew` | 中間有點擊成功，就重新算 |

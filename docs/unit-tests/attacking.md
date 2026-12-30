@@ -39,7 +39,7 @@ When to hit again, and when to give a fight up.
 | `theNextHitWaitsForTheAnswerToTheLast` | After a click, the next one waits until the mob shows that it is hurt |
 | `theAnswerCanComeBeforeTheNextTick` | That can be in the very next tick |
 | `withoutAnAnswerItIsTriedAgain` | Without a reaction for a second, it is tried again |
-| `severalHitsWithoutAnEffectEndIt` | 5 hits in a row without a reaction end the fight |
+| `severalHitsWithoutAnEffectEndIt` | 3 hits in a row without a reaction end the fight |
 | `onlyHitsInARowCount` | A hit that works starts that count anew |
 | `somethingThatStaysInTheWayEndsIt` | When no click is possible for 3 seconds, it ends |
 | `aClickInBetweenStartsThatWaitAnew` | A click in between starts that wait anew |

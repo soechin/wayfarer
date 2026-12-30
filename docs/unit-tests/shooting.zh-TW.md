@@ -31,6 +31,15 @@
 | `movesOnAndThenGetsSlowerAndFalls` | 每個 tick 先前進，再變慢，並且越掉越快 |
 | `getsMuchSlowerInWater` | 在水裡會慢很多 |
 
+## MissesTest
+
+什麼時候再射也沒有用。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `severalArrowsInARowWithoutAnEffectAreEnough` | 連續 3 支箭都沒有效果就夠了，每個目標分開算 |
+| `oneThatHurtsItStartsThatAnew` | 有一支傷到牠，就重新算起 |
+
 ## MotionTest
 
 生物怎麼移動，即使用戶端看到的是一跳一跳的。
