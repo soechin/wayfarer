@@ -23,6 +23,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import wayfarer.client.control.SentLook;
 import wayfarer.client.control.UseKey;
 import wayfarer.client.world.BlockChanges;
 
@@ -175,6 +176,7 @@ public abstract class UseKeyMixin implements UseKey {
 		if (wayfarer$hand != null) hitResult = BlockHitResult.miss(player.getEyePosition(), Direction.UP, player.blockPosition());
 		BlockChanges changes = (BlockChanges) level;
 		int before = changes.wayfarer$lastSent();
+		SentLook.sendAsItIs(player);
 		// Vanilla does nothing while the player is breaking a block.
 		wayfarer$pressing = true;
 		startUseItem();

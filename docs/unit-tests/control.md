@@ -190,3 +190,15 @@ What the AI is told of what the player does by themselves, here of fights that i
 | `whoeverWaitsGoesOnAfterTheLongestTime` | It lasts no longer than the longest time, also when the fight goes on |
 | `whoeverWaitsGoesOnWhenTheCallIsCancelledOrTheWorldIsLeft` | It ends when the AI cancels the call, or the player leaves the world |
 | `anotherWorldBeginsAnew` | After leaving the world, nothing of it is told or refused |
+
+## StareTest
+
+How far down the player looks instead, so that they look no calm enderman in the eyes.
+
+| Test | What it checks |
+|---|---|
+| `aLookThatMeetsNoEyesStaysAsItIs` | Without endermen, with one 5 blocks ahead on level ground, and with one to the side or behind, the look stays |
+| `aLookAheadGoesBelowTheEyesOfOneFarAway` | At 20, 30 and 64 blocks on level ground, it goes down by at most 3 degrees, and that is enough for vanilla |
+| `aLookRightIntoTheEyesGoesAsFarAsItHasTo` | At 2, 10 and 40 blocks, it goes at most about a degree farther than it has to |
+| `theLookGoesUpWhenThatIsNearer` | When another enderman is lower, and from straight down; from straight up it goes down |
+| `whereAllLooksMeetSomeItStays` | With eyes at every height, the look stays as it was wanted |

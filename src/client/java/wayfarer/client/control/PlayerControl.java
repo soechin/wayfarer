@@ -76,6 +76,11 @@ public final class PlayerControl {
 		return active == null ? null : active.action();
 	}
 
+	/** Whether the player does something for the AI or by themselves, or waits until it has thought, and nobody plays by hand. */
+	boolean hasPlayer(Minecraft mc) {
+		return active != null || isLeftToTheAi(mc);
+	}
+
 	/** Why no action can start now, or null if the player is alive in a world and free. */
 	public ToolResult unavailable() {
 		endIfCancelled();

@@ -190,3 +190,15 @@ AI 是不是正在玩，思考時也算。
 | `whoeverWaitsGoesOnAfterTheLongestTime` | 還沒打完，也不會等超過上限 |
 | `whoeverWaitsGoesOnWhenTheCallIsCancelledOrTheWorldIsLeft` | AI 取消呼叫，或玩家離開世界時，就不再等 |
 | `anotherWorldBeginsAnew` | 離開世界後，之前的都不說，也不拒絕 |
+
+## StareTest
+
+玩家要改看多低，才不會盯著平靜的終界使者的眼睛。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aLookThatMeetsNoEyesStaysAsItIs` | 沒有終界使者、平地上前方 5 格有一隻，或牠在旁邊、後面時，視線不變 |
+| `aLookAheadGoesBelowTheEyesOfOneFarAway` | 平地上距離 20、30、64 格時，最多往下 3 度，而且照原版的規則已經夠了 |
+| `aLookRightIntoTheEyesGoesAsFarAsItHasTo` | 距離 2、10、40 格時，最多比需要的多偏約 1 度 |
+| `theLookGoesUpWhenThatIsNearer` | 下面還有另一隻時，以及原本看正下方時，會往上；原本看正上方時往下 |
+| `whereAllLooksMeetSomeItStays` | 每個高度都有眼睛時，視線照原本要的 |

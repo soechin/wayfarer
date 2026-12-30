@@ -17,6 +17,7 @@
 		"FurnaceMenuAccessor",
 		"LostFocusMixin",
 		"MouseLookMixin",
+		"SentLookMixin",
 		"ServerPoseMixin",
 		"SignScreenAccessor",
 		"SlotLossesMixin",

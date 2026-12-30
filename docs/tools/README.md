@@ -406,6 +406,21 @@ For the AI it is like [fighting back](#fighting-back), with the same error `ERR 
 - It needs the same as fighting back: the AI [is there](#when-the-ai-is-there), is not paused, and nobody plays by hand. It does nothing for a player who rides or flies, or in creative mode.
 - [DragonGameTest](attack.md#dragongametest) checks it.
 
+## Calm endermen
+
+An enderman gets angry when a player looks it in the eyes for a quarter of a second, from up to 64 blocks away. On level ground, looking straight ahead is enough from about 17 blocks away on.
+
+So when the player would look a calm one in the eyes, the server is told of a look a little lower or higher. On the screen nothing changes, and the player still walks, digs and fights where they look there. This holds during every action and while the AI thinks.
+
+The server gets the look as it is:
+
+- While the player plays by hand or has paused the AI.
+- While the player rides something, which the AI does not do by itself.
+- While the player draws a bow or uses another item that goes by the look, and when they click to place a block. For so long a calm enderman may notice.
+- When no other look is free of the eyes of all endermen.
+
+An enderman that is angry already is not taken into account.
+
 ## Blocks in creative mode
 
 In creative mode the tools that place blocks take every block that they need by themselves, as a player does from the inventory of that mode. So the AI can build with an empty inventory. That holds for [place_block](place_block.md), [build](build.md) and [build_design](build_design.md) with their helper blocks, [make_path](make_path.md), [level_ground](level_ground.md), and what [mine](mine.md) and [tear_down](tear_down.md) place to stand on or to mend a floor.
@@ -628,6 +643,12 @@ The see-through blocks are not checked, nor are the frames around blocks to use.
 - A player who falls 30 blocks onto the edge of stone, of leaves and of a fence while the AI thinks keeps all of their health, carries the bucket of water again, leaves no water behind, and is moved by the keyboard. So does one who is eating, and the meal succeeds.
 - After 3 blocks, and in water, they still have their pickaxe in hand.
 - Without water, and in the nether with it, a fall of 10 blocks costs 7 health, and the pickaxe is still in hand.
+
+### EndermanGameTest
+
+- An enderman stays calm when the player walks toward it with `goto`, looks it in the eyes while the AI thinks, and does so while eating. The player goes on looking there on the screen.
+- With endermen at every height behind the target, `shoot` still hits it, and `place_block` still turns a dispenser as wanted.
+- While the AI is paused, an enderman that the player looks in the eyes gets angry.
 
 ### GetSurroundingsGameTest
 
