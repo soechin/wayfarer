@@ -109,7 +109,9 @@ public class EndermanGameTest implements FabricClientGameTest {
 		server.runCommand("setblock 0 " + (FEET + 2) + " 30 chorus_flower");
 		ctx.waitFor(mc -> !mc.level.isEmptyBlock(flower));
 		crowd(ctx, server, 34, -20, 8);
+		NextArrows.flyStraight();
 		String reply = mcp.call(ctx, "shoot", target(flower));
+		NextArrows.leaveToChance();
 		if (!reply.startsWith("OK hit=chorus_flower ")) throw new AssertionError("in front of endermen: " + reply);
 		server.runCommand("fill 0 " + (FEET + 1) + " 30 0 " + (FEET + 2) + " 30 air");
 		end(ctx, server);
