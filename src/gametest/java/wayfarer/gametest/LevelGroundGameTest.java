@@ -61,6 +61,7 @@ public class LevelGroundGameTest implements FabricClientGameTest {
 			climbsAHillToDigItFromTheTop(ctx, server, mcp);
 			climbsAroundWhatCarriesAChest(ctx, server, mcp);
 			beginsNoPoleFromBelow(ctx, server, mcp);
+			digsAPoleFromAHighPillar(ctx, server, mcp);
 			leavesAWayOutOfAPit(ctx, server, mcp);
 			digAsUsual(ctx, server);
 			leavesWhatIsBuiltAndWhatCarriesIt(ctx, server, mcp);
@@ -68,6 +69,7 @@ public class LevelGroundGameTest implements FabricClientGameTest {
 			leavesStoneWithoutAPickaxe(ctx, server, mcp);
 			knowsATreeUntilItIsGone(ctx, server, mcp);
 			fillsHolesBeforeAnythingFallsIn(ctx, server, mcp);
+			digsAHighWallInSeveralCalls(ctx, server, mcp);
 			leavesWhatHoldsWaterBack(ctx, server, mcp);
 			leavesWhatHoldsLavaBack(ctx, server, mcp);
 			digsWhatFalls(ctx, server, mcp);
@@ -175,6 +177,42 @@ public class LevelGroundGameTest implements FabricClientGameTest {
 		checkStart("ERR NOT_LEVELED | nothing was dug or placed, and 12 blocks are left, such as dirt at=0,262,0 why=\"no open way leads to a place from which you see and reach it; ", reply,
 			"a pole of dirt");
 		checkThere(server, "after a pole of dirt", "dirt at=0,251..262,0");
+	}
+
+	/** With no block more than it takes to get at its top. */
+	private static void digsAPoleFromAHighPillar(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -4, 0);
+		fill(ctx, server, new BlockPos(0, FEET, 0), new BlockPos(0, FEET + 11, 0), "dirt");
+		carry(ctx, server, 0, List.of("iron_shovel", "dirt 6"));
+		checkStart("OK dug=12 placed=0 pos=", mcp.call(ctx, "level_ground", area(-1, -1, 1, 1, Y, 12)), "a pole of dirt with dirt");
+		checkThere(server, "after a pole of dirt with dirt");
+		expectCarried(ctx, server, "dirt 18, iron_shovel 1", "after a pole of dirt with dirt");
+	}
+
+	/** By hand, that takes longer than one call. After each, the player walks away from there, no helper block is left, and none of the wall is up in the air. */
+	private static void digsAHighWallInSeveralCalls(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -4);
+		fill(ctx, server, new BlockPos(-4, FEET, 0), new BlockPos(4, FEET + 10, 0), "dirt");
+		carry(ctx, server, 0, List.of("dirt 5"));
+		JsonObject area = area(-4, -1, 4, 1, Y, 11);
+		int calls = 0;
+		String reply;
+		do {
+			String when = "call " + ++calls + " for a high wall";
+			reply = mcp.call(ctx, "level_ground", area);
+			if (!reply.matches("(?s)OK dug=\\d+ placed=0 (left=\\d+ stopped=time_up )?pos=.*")) throw new AssertionError(when + ": " + reply);
+			expectOnlyAWallFromTheGround(server, when);
+			check("OK pos=0,251,-4", mcp.call(ctx, "goto", GotoDriver.target(0, FEET, -4)), "away after " + when);
+		} while (reply.contains(" left=") && calls < 4);
+		checkThere(server, "after a high wall");
+		expectCarried(ctx, server, "dirt 104", "after a high wall");
+	}
+
+	private static void expectOnlyAWallFromTheGround(TestServerContext server, String when) {
+		List<String> wrong = server.computeOnServer(s -> BlockPos.betweenClosedStream(-BuildScene.SIDE, FEET, -BuildScene.SIDE, BuildScene.SIDE, FEET + 18, BuildScene.SIDE)
+			.filter(pos -> !s.overworld().isEmptyBlock(pos) && (pos.getZ() != 0 || !s.overworld().getBlockState(pos).is(Blocks.DIRT) || s.overworld().isEmptyBlock(pos.below())))
+			.map(BlockScene::text).toList());
+		if (!wrong.isEmpty()) throw new AssertionError(when + ": helper blocks, or a part of the wall up in the air: " + wrong);
 	}
 
 	/** The planks lie on the highest layer of the area. */
@@ -421,8 +459,7 @@ public class LevelGroundGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("iron_pickaxe"));
 		String reply = mcp.call(ctx, "level_ground", area(-1, -1, 1, 1, Y - 9, 3));
 		check("ERR NOT_LEVELED | nothing was dug or placed, and 27 blocks are left, such as stone n=9 at=-1..1,244,-1..1 why=\"no open way leads to a place from which "
-			+ "you see and reach it; you carry too few helper blocks, which are blocks such as dirt\"; you are at 0,251,6 | hint=when it is too high to reach from the ground, get 3 blocks such as dirt or cobblestone, otherwise "
-			+ "call goto to a place beside it (or make_path when goto finds no way)" + AGAIN, reply, "a room without a way in");
+			+ "you see and reach it\"; you are at 0,251,6 | hint=call goto to a place beside it (or make_path when goto finds no way)" + AGAIN, reply, "a room without a way in");
 	}
 
 	private static void tellsThatItIsFlatAlready(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

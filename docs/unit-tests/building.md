@@ -283,6 +283,19 @@ How a player who was stopped in the middle of a building gets down from it.
 | `whatHoldsASlabIsNoWayDown` | With something on it, a pillar is taken away as any other helper block, because the player would stay up on that |
 | `thoseOnTopOfEachOtherAreToldFromTheLowestOn` | A pillar on the roof to which another one leads: both, in the order in which they were put up |
 
+## PillarHeightsTest
+
+How many helper blocks a player has to stand on to get at a block that is out of reach.
+
+| Test | What it checks |
+|---|---|
+| `itTellsHowManyBlocksItTakesOnlyWhenTheyAreTooFew` | One block fewer than it takes, and as many |
+| `itIsEnoughForAllForWhichTheyAreTooFew` | The highest block counts also for a lower one, so that the player goes for more only once |
+| `whereAPillarDoesNotHelpNoneIsAskedFor` | What is too far to a side, below a ceiling, or where nobody can stand |
+| `thePlaceWithTheLowestPillarCounts` | A place that is higher up takes fewer blocks, whichever is looked at first |
+| `ofAColumnTheBlockCountsThatIsInReachFirst` | A player who gets at a lower block of a column first needs no higher pillar for its top |
+| `whatIsReachedFromLowerDownIsNotLookedForAgain` | It looks for each block only up to the height from which the player gets at it |
+
 ## WaysOutTest
 
 Which ways a building leaves open.
@@ -312,6 +325,7 @@ When one call begins with no further block.
 | `theLastTickIsTold` | The tick at which everything has to be over is told |
 | `noBlockIsBegunLate` | After 2 minutes no block is begun |
 | `whatWouldTakeTooLongEndsTheCall` | What does not fit into the time that is left is not begun, and nothing after it |
+| `whatIsHalfDoneIsFinishedWhenTheTimeIsUp` | When nothing new is begun any more, there is still time for that until the very end of the call |
 | `severalFailuresInARowEndIt` | It stops after three failures in the same place |
 | `aBlockThatWorksMakesUpForThem` | A success in between starts the count again |
 | `failuresFarApartAreNoRow` | Failures more than 5 blocks apart, to the side or in height, do not add up |
@@ -385,6 +399,8 @@ How high the blocks reach that lie on top of each other and are still to be dug.
 | `aColumnWhoseTopIsOutOfReachIsNotBegunFromBelow` | A column that ends up to 5 above the feet can be begun, a higher one cannot |
 | `whatIsAboveAGapIsNoPartOfTheColumn` | What is below the gap can be begun, although the blocks above it are too high |
 | `aBlockCarriesTheOneRightOnTopOfIt` | Not the highest one, nor one that is not to be dug |
+| `theTopOfAColumnIsItsHighestBlock` | From its lowest block and from the highest one; a block that is in none is its own |
+| `whatIsAboveAGapIsLeftInTheAir` | The blocks right on top of each other above the gap, but not those above the next one |
 | `itKnowsWhichBlocksAreLeft` | Which ones are among them, and whether there are any |
 
 ## LevelRulesTest
@@ -407,7 +423,7 @@ What `level_ground` digs and fills, and why it leaves some blocks where they are
 | `holesInTheFloorAreFilledAlsoThoseWithWater` | Air, short grass and water are filled, lava is not |
 | `holesComeFirstWithEnoughBlocksForThem` | With a block for each hole, or with 8 for more of them |
 | `aFloorThatIsThereStaysAsItIs` | Stone and planks; a flower in the floor is dug first |
-| `whatIsOutOfReachTellsWhetherHelperBlocksAreMissing` | How high the player could stand, and that they carry too few blocks for more |
+| `whatIsOutOfReachTellsHowManyHelperBlocksItTakes` | How high the player could stand, and how many blocks a pillar takes when they carry too few for it |
 | `aHoleBelowWaterTellsThatTheWaterIsInTheWay` | A hole in the floor of a pond that is too wide to reach across |
 | `whatIsInFrontOfABlockIsNamed` | A painting that stays, and a mob that has not gone away |
 | `theNextStepFitsTheReason` | Each reason has its own next step; other reasons have the usual one |

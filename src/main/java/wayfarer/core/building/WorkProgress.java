@@ -54,6 +54,11 @@ public final class WorkProgress {
 		return time.hasTimeFor(ticks);
 	}
 
+	/** The same for something that is not to be left half done, so that it is still begun when the time is up. */
+	public boolean hasTimeToFinish(int ticks) {
+		return time.ticks() + ticks <= MAX_TICKS;
+	}
+
 	/** Takes note of something that went wrong at {@code place} which should not have. */
 	public void failed(Pos place) {
 		boolean near = failed != null && Math.hypot(place.distance(failed), place.y() - failed.y()) <= NEAR;

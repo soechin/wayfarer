@@ -137,7 +137,7 @@ final class Helpers {
 	 */
 	boolean goHigher(Collection<Pos> places) {
 		int lowest = places.stream().mapToInt(Pos::y).min().orElse(player.getBlockY());
-		int most = Math.min(wayUp(), plot.box().y2() + 1 - lowest);
+		int most = Math.min(wayUp(), ofUse(lowest));
 		if (most <= highest) return false;
 		highest = most;
 		return true;
@@ -145,8 +145,13 @@ final class Helpers {
 
 	/** How many a pillar has at most over which the player gets onto the building: as many as they had for it, when there is time to go up and down on it. */
 	int wayUp() {
+		return Math.min(many, inTime());
+	}
+
+	/** How many there is time for to go up and down on, whether they have as many or not. */
+	private int inTime() {
 		int each = RAISE + (blocks.all() == 0 ? 0 : pillar.breaking(BlockSurroundings.pos(player.blockPosition())));
-		return Math.min(many, WorkProgress.PILLAR_TICKS / each);
+		return WorkProgress.PILLAR_TICKS / each;
 	}
 
 	/** How many they have when they are down from the pillar. */
@@ -186,8 +191,9 @@ final class Helpers {
 	List<Pos> takeWaysDown(Set<Pos> blocks) {
 		if (blocks.isEmpty()) return List.of();
 		Grid grid = Walking.around(player).remembered();
-		left.addAll(WaysDown.pillars(grid, blocks, Walking.place(player, grid)));
-		return left.stream().flatMap(List::stream).toList();
+		List<List<Pos>> pillars = WaysDown.pillars(grid, blocks, Walking.place(player, grid));
+		left.addAll(pillars);
+		return pillars.stream().flatMap(List::stream).toList();
 	}
 
 	/** Takes note of where the player stands now, and of what somebody else has taken away. */
@@ -297,6 +303,16 @@ final class Helpers {
 	/** Whether they can stand there on so many more, and take these away again. */
 	boolean fit(Grid grid, Pos place, int higher) {
 		return most(grid, place, higher) == higher;
+	}
+
+	/** How high a pillar can be there that is of use for the work, whether they have as many blocks or not, or -1 when they cannot even stand there. */
+	int room(Grid grid, Pos place) {
+		return most(grid, place, Math.max(0, Math.min(inTime(), ofUse(place.y()))));
+	}
+
+	/** On how many blocks a player who stands that high without them is on top of all of the work. More are of no use. */
+	private int ofUse(int feet) {
+		return plot.box().y2() + 1 - feet;
 	}
 
 	/** On how many more they can do so, up to {@code highest}, or -1 when they cannot even stand there. */

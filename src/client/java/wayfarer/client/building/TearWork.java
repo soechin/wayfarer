@@ -6,7 +6,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 import wayfarer.client.breaking.Breaking;
-import wayfarer.client.breaking.Tools;
 import wayfarer.client.road.NaturalDigging;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
@@ -27,9 +26,11 @@ import wayfarer.core.road.NaturalBlocks;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -49,14 +50,17 @@ final class TearWork extends DigWork {
 	private final Set<Pos> gone = new HashSet<>();
 
 	/**
-	 * @param lying as for {@link DigWork}
-	 * @param tell  is told all places from which blocks were taken, again and again
+	 * @param lying    as for {@link DigWork}
+	 * @param standing the same
+	 * @param tell     is told all places from which blocks were taken, again and again
 	 */
-	TearWork(LocalPlayer player, TearSite site, Set<Integer> lying, Consumer<Set<Pos>> tell) {
-		super(player, site, ErrorCode.NOT_TORN_DOWN, lying);
+	TearWork(LocalPlayer player, TearSite site, Set<Integer> lying, LeftHelpers standing, Consumer<Set<Pos>> tell) {
+		super(player, site, ErrorCode.NOT_TORN_DOWN, lying, standing);
 		this.site = site;
 		this.tell = tell;
-		wayDown = helpers.takeWaysDown(site.helpers());
+		Set<Pos> named = site.helpers();
+		wayDown = helpers.takeWaysDown(named);
+		helpers.takeOver(before.entrySet().stream().filter(block -> !named.contains(block.getKey())).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)));
 		left = lookAgain();
 	}
 
@@ -116,7 +120,7 @@ final class TearWork extends DigWork {
 			stop = Stop.INVENTORY_FULL;
 			return true;
 		}
-		if (!progress.hasTimeFor(Tools.ticks(player, site.state(pos), at).orElse(0) + helpers.ticks())) return true;
+		if (!hasTimeFor(pos)) return true;
 		// What falls is not gone, but lies farther down.
 		List<Pos> named = with.stream().filter(other -> other.equals(pos) || todo.go().contains(other) && !BlockSurroundings.falls(site.state(other))).toList();
 		return begin(look, pos, Breaking.ready(player, at), () -> {
@@ -163,6 +167,7 @@ final class TearWork extends DigWork {
 			forgetReach();
 			return true;
 		}
+		if (goHigher(look, _ -> true)) return true;
 		end();
 		return false;
 	}
@@ -198,18 +203,20 @@ final class TearWork extends DigWork {
 
 	/** @param look for the reasons, or null when nobody can look around any more */
 	private TearReport report(Look look) {
-		tellWhatLies();
 		lookAgain();
+		lookHigher(look);
 		List<BlockLines.Block> all = new ArrayList<>();
 		todo.go().forEach(pos -> all.add(new BlockLines.Block(pos, site.there(pos), why(pos, look, TearRules.lastWay(), other -> whyOutOfReach(other, look)))));
 		all.addAll(todo.stay());
 		List<Pos> still = onWayDown();
 		still.forEach(pos -> all.add(new BlockLines.Block(pos, site.there(pos), null)));
-		return new TearReport(done(), all, helpers.told().stream().filter(helper -> !still.contains(helper.pos())).toList());
+		List<BlockLines.Block> there = helpers.told().stream().filter(helper -> !still.contains(helper.pos())).toList();
+		leaves(there);
+		return new TearReport(done(), all, there);
 	}
 
 	private String whyOutOfReach(Pos pos, Look look) {
 		if (pos.equals(under(look)) && !TearRules.mayBreakUnderFeet(look.blocks, pos)) return TearRules.holdsYou();
-		return columns.carries(pos) ? LevelRules.carriesOthers() : LevelRules.outOfReach(helpers.most());
+		return columns.carries(pos) ? LevelRules.carriesOthers() : outOfReach(pos);
 	}
 }

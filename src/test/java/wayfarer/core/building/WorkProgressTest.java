@@ -46,6 +46,14 @@ class WorkProgressTest {
 	}
 
 	@Test
+	void whatIsHalfDoneIsFinishedWhenTheTimeIsUp() {
+		assertFalse(progress.hasTimeFor(WorkProgress.MAX_TICKS + 1));
+		assertTrue(progress.hasTimeToFinish(WorkProgress.MAX_TICKS));
+		progress.tick();
+		assertFalse(progress.hasTimeToFinish(WorkProgress.MAX_TICKS));
+	}
+
+	@Test
 	void severalFailuresInARowEndIt() {
 		fail(RoadProgress.MAX_FAILURES - 1);
 		assertNull(progress.stop(null));

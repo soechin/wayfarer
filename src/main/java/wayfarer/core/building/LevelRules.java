@@ -2,10 +2,11 @@ package wayfarer.core.building;
 
 import wayfarer.core.breaking.ToolChoice;
 import wayfarer.core.road.FloorBlocks;
-import wayfarer.core.road.HelperBlocks;
 import wayfarer.core.road.NaturalBlocks;
 
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** What {@code level_ground} digs and fills, and why it leaves some blocks where they are. */
 public final class LevelRules {
@@ -32,7 +33,8 @@ public final class LevelRules {
 	private static final String WEARS_OUT = "the only tool with which it drops anything is about to break";
 	private static final String LAST_WAY_OUT = "it is a step of the last way out of the area";
 	private static final String LEAVES = "it is out of reach, and leaves go by themselves when no log is near them";
-	private static final String NO_HELPERS = "; you carry too few helper blocks, which are blocks such as dirt";
+	/** With how many helper blocks a player would reach it, and how many they carry. */
+	private static final Pattern TOO_FEW = Pattern.compile("; it takes a pillar of (\\d+) blocks? such as dirt, and you carry (\\d+)$");
 	private static final String IT_TAKES = "; it takes a ";
 	/** What may be built and stands above the area, with where that is. */
 	private static final String ABOVE_AREA = " above the area";
@@ -185,10 +187,12 @@ public final class LevelRules {
 	/**
 	 * Why a place stays as it is that the player gets at from nowhere.
 	 *
-	 * @param higher on how many helper blocks they can stand with what they carry
+	 * @param higher  on how many helper blocks they can stand with what they carry
+	 * @param lacking how many it takes when these are too few, as {@link PillarHeights#lacking} tells it, or 0 when more of them do not help
+	 * @param carried how many they carry
 	 */
-	public static String outOfReach(int higher) {
-		return BuildRules.noWay(higher) + (higher < HelperBlocks.MAX_PILLAR ? NO_HELPERS : "");
+	public static String outOfReach(int higher, int lacking, int carried) {
+		return BuildRules.noWay(higher) + (lacking == 0 ? "" : "; it takes a pillar of " + lacking + (lacking == 1 ? " block" : " blocks") + " such as dirt, and you carry " + carried);
 	}
 
 	/** Why a block stays below one that the player gets at from nowhere. */
@@ -267,14 +271,15 @@ public final class LevelRules {
 	static String getPast(String why, String tool) {
 		String again = "call " + tool + " again with the same arguments";
 		if (why.endsWith(STAYS_IN_FRONT)) return "go on with something else; when that has gone away, " + again;
-		return why.endsWith(IN_FRONT) ? BuildRules.goTo("a place on another side of it") + ", or get 3 blocks such as dirt to get at it from above, then " + again + OR_LEAVE_IT : null;
+		return why.endsWith(IN_FRONT) ? BuildRules.goTo("a place on another side of it") + ", or get as many blocks such as dirt as it is above the ground, to get at it from above, then " + again + OR_LEAVE_IT : null;
 	}
 
 	/** What to do about a place that the player gets at from nowhere, after {@link #outOfReach}. */
 	static String getThere(String why) {
-		String road = BuildRules.goTo("a place beside it");
-		return why.endsWith(NO_HELPERS) ? "when it is too high to reach from the ground, get " + HelperBlocks.MAX_PILLAR + " blocks such as dirt or cobblestone, otherwise "
-			+ road : road;
+		Matcher few = TOO_FEW.matcher(why);
+		if (!few.find()) return BuildRules.goTo("a place beside it");
+		int more = Integer.parseInt(few.group(1)) - Integer.parseInt(few.group(2));
+		return "get " + more + " more " + (more == 1 ? "block" : "blocks") + " such as dirt or cobblestone to stand on";
 	}
 
 	/** The next step when there is nothing to fill the holes with. */

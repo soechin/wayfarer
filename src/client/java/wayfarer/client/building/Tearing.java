@@ -14,6 +14,7 @@ import wayfarer.core.building.TearRules;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.result.ToolResult;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -23,10 +24,13 @@ import java.util.function.Consumer;
 /** Takes down what somebody has placed, one {@link TearWork} at a time. Client thread only. */
 public final class Tearing {
 	private final PlayerControl control;
+	private final LeftHelpers standing;
 	private final LeftItems left = new LeftItems();
 
-	public Tearing(PlayerControl control) {
+	/** @param standing what this tool and the others that dig have left */
+	public Tearing(PlayerControl control, LeftHelpers standing) {
 		this.control = control;
+		this.standing = standing;
 	}
 
 	/**
@@ -49,10 +53,12 @@ public final class Tearing {
 		if (unknown != null) return Ready.answered(unknown);
 		ToolResult outside = Plot.outsideWorld(player, "the box around all blocks", list.box());
 		if (outside != null) return Ready.answered(outside);
-		TearSite site = new TearSite(player, list, natural, helpers);
+		Map<Pos, String> placed = new HashMap<>(helpers);
+		placed.putAll(standing.at(player, list.box()));
+		TearSite site = new TearSite(player, list, natural, placed);
 		List<Pos> go = List.copyOf(site.look(_ -> false).go());
 		ToolResult tooMany = TearRules.tooMany(go.size());
 		if (tooMany != null) return Ready.answered(tooMany);
-		return Building.from(player, Walking.around(player).withoutDoorways(), go, "tear_down", new TearWork(player, site, left.in(player.level()), tell));
+		return Building.from(player, Walking.around(player).withoutDoorways(), go, "tear_down", new TearWork(player, site, left.in(player.level()), standing, tell));
 	}
 }

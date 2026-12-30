@@ -6,6 +6,7 @@ import wayfarer.core.nav.Pos;
 import java.util.List;
 import java.util.stream.IntStream;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -37,6 +38,21 @@ class ColumnsTest {
 		assertTrue(columns.carries(LOW));
 		assertFalse(columns.carries(LOW.up(1)));
 		assertFalse(columns.carries(LOW.down(1)), "it is none of them");
+	}
+
+	@Test
+	void theTopOfAColumnIsItsHighestBlock() {
+		Columns columns = new Columns(pole(3));
+		assertEquals(LOW.up(2), columns.top(LOW));
+		assertEquals(LOW.up(2), columns.top(LOW.up(2)));
+		assertEquals(LOW.up(4), columns.top(LOW.up(4)), "it is none of them");
+	}
+
+	@Test
+	void whatIsAboveAGapIsLeftInTheAir() {
+		Columns columns = new Columns(List.of(LOW, LOW.up(2), LOW.up(3), LOW.up(5)));
+		assertEquals(List.of(LOW.up(2), LOW.up(3)), columns.above(LOW.up(1)));
+		assertEquals(List.of(), columns.above(LOW.up(5)));
 	}
 
 	@Test

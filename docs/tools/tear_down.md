@@ -71,8 +71,8 @@ Each of these is listed under `left`, and the others are taken down all the same
 | What would drop nothing, because the player carries no tool that is good enough, or only one that is about to break and worth a repair | Craft the tool that the reason names, or repair the one |
 | The light in the frame of a nether portal, when only that is named | Name the `obsidian` of the frame: the light goes with it |
 | What is behind something that is no block, from wherever the player can stand: something that does not go away, such as a painting on another block or an armor stand, or a mob that has stayed there | Make a way to another side of it. When it was a mob, call it again later |
-| What no open way leads to | Go beside it with `goto`, or with `make_path` when `goto` finds no way, or get 3 blocks to stand on |
-| A pillar or a wall whose top is out of reach, all of it, so that nothing is left in the air | Make a way up beside the highest block |
+| What no open way leads to | Go beside it with `goto`, or with `make_path` when `goto` finds no way |
+| What is too high for the blocks that the player carries [to stand on](#how-high-it-gets), such as the top of a wall, with all that is below it, so that nothing is left in the air | Get as many more as the hint says. The reason tells how many it takes in all |
 | The last way down or out of a hole, and what the player stands on when there is no floor right below it | Go to the ground beside the lowest of them |
 | What the game has not loaded | Go there with `goto` |
 
@@ -83,8 +83,8 @@ For the safety of the player, [the rules of break_block](break_block.md#what-it-
 Like [make_path](make_path.md), it does one small thing at a time and then looks at the world as it is by then:
 
 1. What only holds on to something else comes first, such as torches, carpets and doors. So a house whose door is named is open before anything else is done. It opens no door itself.
-2. Then it takes what is in sight and reach, the highest first, and of these the nearest. It begins with nothing that is more than 5 layers below the highest block that is left.
-3. When there is none, the player goes to where they get at the most for the time that the way takes. For what is higher they stand on up to 3 [helper blocks](build.md#helper-blocks), from which they reach a block 8 higher than their feet on the ground, and take these away again.
+2. Then it takes what is in sight and reach, the highest first, and of these the nearest. It begins with nothing that is more than 5 layers below the highest block that is left, and with no block that carries others from where the highest of these is out of reach.
+3. When there is none, the player goes to where they get at the most for the time that the way takes. For what is higher they stand on up to 3 [helper blocks](build.md#helper-blocks), and take these away again. What is still out of reach when everything else is done, they get at from on top of a [higher pillar](#how-high-it-gets).
 4. What the player walks on goes last, and from its far end: a bridge or a stairway is taken down in such a way that nothing of it is left where they do not get any more.
 5. On top of a pillar or a wall, they take away the block under their feet and come down with it, one block at a time, if they get away from where it ends. When one of the pillars that `build` has left for its next call is the way down, such as from a roof, the player walks onto its top for that after everything else is done, instead of taking it away from beside it.
 6. When nothing more is to be done, it picks up what lies around. An item frame or a painting comes off up to 5 seconds after the block that it hangs on, and the player waits for that. In work that takes several calls, it does so as soon as something has lain there for as long as a call takes, because items vanish after 5 minutes.
@@ -93,11 +93,21 @@ Something that may go away, such as a mob in front of a block, is tried again as
 
 While it works, other calls of `tear_down`, `build` and `level_ground` are answered with `BUSY`.
 
+## How high it gets
+
+With a way up, such as stairs, there is no limit. Without one, the player stands on a pillar of helper blocks beside the work, takes down what is in reach from there, the highest first, and comes down by taking the pillar away block by block. The player gets back what drops: dirt always, but cobblestone only with a pickaxe.
+
+- From a pillar they reach blocks that begin up to 5 above their feet. A column is only begun when its top is no higher than that. So what stands on the ground and is 6 high takes no pillar, and everything that is higher takes one block more for each layer: 5 for a wall 11 high, 14 for one 20 high.
+- The pillar is as high as the blocks that the player carries, but no higher than they get up and down on in half of the time of a call. That is about 40 blocks such as dirt, and 7 of cobblestone for a player without a pickaxe.
+- With too few blocks for the top, none of the column is taken down, and the reason says how many it takes: `it takes a pillar of 6 blocks such as dirt, and you carry 4`.
+- When the time is up, the player still takes down what would be left in the air above a gap that they have just made, takes the pillar away and comes down before the call answers. The next call stands on a new one.
+- When something ends the call at once, such as the player who pauses the AI, the pillar stays with the player on it, and the error names it. The next call of `tear_down` or `level_ground` there goes on from it, and takes it away as if it were its own.
+
 ## When it stops
 
 | `stopped` | When |
 |---|---|
-| `time_up` | After 2 minutes it begins with no further block, but still takes its helper blocks away and picks up what lies there. It answers after 140 seconds at the latest |
+| `time_up` | After 2 minutes it begins with no further block, but still takes down what would be left in the air above a gap, takes its helper blocks away and picks up what lies there. It answers after 140 seconds at the latest |
 | `inventory_full` | There is no room for what the next block drops. So nothing has to stay behind. Glass drops nothing and needs no room; for a block that drops something else than itself, such as a bookshelf, it wants two free slots. In creative mode it needs no room, because blocks drop nothing there |
 | `stuck` | Three things in a row went wrong in the same place, such as blocks that the server puts back |
 
@@ -110,7 +120,8 @@ How much one call takes down, measured with iron tools:
 | A hut of 13 by 13 blocks and 6 high, of cobblestone | 528 | 4, with about 146 in each full one |
 | A house of two storeys, 11 by 11 blocks and 9 high, with a fence on the roof | 645 | 6, with 69 to 135 in each full one, about 110 on average |
 | Walls of 9 by 9 blocks with a gable roof of stairs | 247 | 3, with about 116 in each full one |
-| A wall 8 high and 9 long, from the ground | 72 | 1, in 81 seconds |
+| A wall of cobblestone, 8 high and 9 long, from the ground | 72 | 1, in 87 seconds |
+| A wall of dirt, 11 high and 9 long, from the ground with 5 blocks to stand on | 99 | 1, in 82 seconds; by hand 2, with 78 in the first one |
 
 ## On the screen
 
@@ -128,7 +139,7 @@ How much one call takes down, measured with iron tools:
 - What falls outside while the player is shut in, because a closed door is not named, can vanish before they get there.
 - What lay there before the call is not picked up on purpose, such as what the AI has thrown away. The player still picks it up when they walk over it.
 - It does not watch out for mobs.
-- When something ends the call at once, its helper blocks stay. The error names them.
+- When something ends the call at once, its helper blocks stay. The error names them, and the next call there takes them away. It no longer knows of them after the player was in another dimension or has left the world; then `tear_down` takes them down when they are named.
 
 ## Errors
 
@@ -154,7 +165,7 @@ How much one call takes down, measured with iron tools:
 
 ### TearDownGameTest
 
-On a stone floor at y=250. After each scene the whole place is compared: what was to go is gone, and nothing else is changed. The house, the bridge, the pole, the tower and the block high up are taken down with haste, because how long digging takes is not checked there.
+On a stone floor at y=250. After each scene the whole place is compared: what was to go is gone, and nothing else is changed. The house, the bridge, the pole, the tower, the high wall and the block high up are taken down with haste, because how long digging takes is not checked there.
 
 - A house of 9 by 9 blocks on grass, with a closed door, windows, torches inside and outside, carpets, a bed, a crafting table, a furnace with coal in it and a chest with 5 diamonds in it. The list has one box around all of it for each kind, and the ground: all 298 blocks go, and the furnace, the chest with the diamonds and the grass stay, each with its reason. The player carries everything that has dropped.
 - A bridge of 13 blocks between two hills that are too high to come down from, with the player in the middle: all of it goes.
@@ -167,7 +178,9 @@ On a stone floor at y=250. After each scene the whole place is compared: what wa
 - A villager in front of blocks at the end of a tunnel: when it stays, they are left with the reason. When it goes away while the player waits, they go.
 - Sand on planks, both named: the sand falls and is dug where it lies then, and counts once.
 - Cobblestone, snow, a cobweb and planks without any tool: the planks go, and each of the others names the tool that it takes.
-- A tower of 12 blocks, from the ground: all of it stays, with the reason and the next step. With natural steps beside it, all of the tower goes and the steps stay.
+- A tower of 12 blocks, from the ground, with 4 blocks to stand on: all of it stays, the reason says that it takes 6, and the next step is to get 2 more. With natural steps beside it, all of the tower goes and the steps stay.
+- A wall of dirt, 9 long and 11 high, from the ground, with just the 5 blocks that it takes: all 99 blocks go in one call, the player is back on the ground, and carries them and the 5.
+- A tower of 12 blocks, and pressing B while the player stands on 6 helper blocks beside it: the error names them. The next call takes the rest of the tower down, and the player comes down with every block.
 - A block 8 above the ground: the player gets it from on top of helper blocks, none of which is left.
 - Planks that appear on two blocks, at the far end of a niche, while the player takes others down: they have both at the end.
 - A wall of logs with planks on it: the planks go, and the logs stay with the reason. With `natural=true` the logs go, too.

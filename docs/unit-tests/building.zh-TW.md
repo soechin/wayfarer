@@ -283,6 +283,19 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `whatHoldsASlabIsNoWayDown` | 上面已經放了東西的柱子，和其他墊腳方塊一樣收掉，因為玩家會留在那樣東西上下不來 |
 | `thoseOnTopOfEachOtherAreToldFromTheLowestOn` | 屋頂上還有一根柱子時，兩根都算，照搭起來的順序 |
 
+## PillarHeightsTest
+
+要搆到一塊搆不到的方塊，玩家得墊幾塊方塊。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `itTellsHowManyBlocksItTakesOnlyWhenTheyAreTooFew` | 比要用的少一塊，以及剛好夠 |
+| `itIsEnoughForAllForWhichTheyAreTooFew` | 比較低的方塊也照最高的那一塊算，這樣玩家只要去拿一次 |
+| `whereAPillarDoesNotHelpNoneIsAskedFor` | 太旁邊的、在天花板下面的，或沒有地方可以站的 |
+| `thePlaceWithTheLowestPillarCounts` | 站在比較高的地方就少墊幾塊，不管先看哪一個地方 |
+| `ofAColumnTheBlockCountsThatIsInReachFirst` | 一排裡先搆得到比較低的那一塊時，不必為了頂端墊得更高 |
+| `whatIsReachedFromLowerDownIsNotLookedForAgain` | 每塊方塊只找到玩家搆得到它的高度為止 |
+
 ## WaysOutTest
 
 建築留下哪些通路。
@@ -312,6 +325,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `theLastTickIsTold` | 全部都要結束的那一刻會說出來 |
 | `noBlockIsBegunLate` | 2 分鐘後不再開始放 |
 | `whatWouldTakeTooLongEndsTheCall` | 剩下的時間不夠做的事不會開始，之後的也不會 |
+| `whatIsHalfDoneIsFinishedWhenTheTimeIsUp` | 不再開始新的之後，做到一半的還是有時間做完，直到呼叫真的結束 |
 | `severalFailuresInARowEndIt` | 在同一個地方連續失敗三次就停下 |
 | `aBlockThatWorksMakesUpForThem` | 中間成功一次就重新算 |
 | `failuresFarApartAreNoRow` | 相隔超過 5 格的失敗不會加在一起，左右和高低都一樣 |
@@ -385,6 +399,8 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `aColumnWhoseTopIsOutOfReachIsNotBegunFromBelow` | 頂端比腳高 5 格以內的可以開始挖，更高的不行 |
 | `whatIsAboveAGapIsNoPartOfTheColumn` | 中間隔著空格時，上面的太高，下面的還是可以開始挖 |
 | `aBlockCarriesTheOneRightOnTopOfIt` | 最高的那一塊，以及不必挖的，都不算 |
+| `theTopOfAColumnIsItsHighestBlock` | 從最低和最高的那一塊問都一樣；不在任何一排裡的，頂端就是它自己 |
+| `whatIsAboveAGapIsLeftInTheAir` | 空格上方一塊疊一塊的那幾塊，再隔一個空格的不算 |
 | `itKnowsWhichBlocksAreLeft` | 哪些方塊算在內，以及還有沒有剩 |
 
 ## LevelRulesTest
@@ -407,7 +423,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `holesInTheFloorAreFilledAlsoThoseWithWater` | 空的、矮草和水都會填，熔岩不會 |
 | `holesComeFirstWithEnoughBlocksForThem` | 身上的方塊夠填每一個洞，或洞更多但至少有 8 塊 |
 | `aFloorThatIsThereStaysAsItIs` | 石頭和木板都留著；地板裡的花會先挖掉 |
-| `whatIsOutOfReachTellsWhetherHelperBlocksAreMissing` | 玩家最高能站多高，以及身上的方塊不夠再墊高 |
+| `whatIsOutOfReachTellsHowManyHelperBlocksItTakes` | 玩家最高能站多高，以及身上的方塊不夠時，要墊幾塊 |
 | `aHoleBelowWaterTellsThatTheWaterIsInTheWay` | 池塘太寬、搆不到的池底有洞 |
 | `whatIsInFrontOfABlockIsNamed` | 不會離開的畫，以及一直沒走開的生物 |
 | `theNextStepFitsTheReason` | 每種原因有自己的下一步；其他原因用一般的提示 |

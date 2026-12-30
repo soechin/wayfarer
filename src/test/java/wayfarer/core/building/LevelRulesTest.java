@@ -144,11 +144,12 @@ class LevelRulesTest {
 	}
 
 	@Test
-	void whatIsOutOfReachTellsWhetherHelperBlocksAreMissing() {
+	void whatIsOutOfReachTellsHowManyHelperBlocksItTakes() {
 		String way = "no open way leads to a place from which you see and reach it";
-		assertEquals(way + ", also not on a pillar of 3 blocks", LevelRules.outOfReach(3));
-		assertEquals(way + ", also not on a pillar of 1 block; you carry too few helper blocks, which are blocks such as dirt", LevelRules.outOfReach(1));
-		assertEquals(way + "; you carry too few helper blocks, which are blocks such as dirt", LevelRules.outOfReach(0));
+		assertEquals(way + ", also not on a pillar of 12 blocks", LevelRules.outOfReach(12, 0, 64));
+		assertEquals(way, LevelRules.outOfReach(0, 0, 0));
+		assertEquals(way + ", also not on a pillar of 1 block; it takes a pillar of 5 blocks such as dirt, and you carry 1", LevelRules.outOfReach(1, 5, 1));
+		assertEquals(way + "; it takes a pillar of 1 block such as dirt, and you carry 0", LevelRules.outOfReach(0, 1, 0));
 	}
 
 	@Test
@@ -171,15 +172,15 @@ class LevelRulesTest {
 		assertHint("repair that tool, or craft another one like it" + AGAIN + ", or leave it there", LevelRules.wrongTool(Outcome.WEARS_OUT, "iron_pickaxe"));
 		assertHint(fluid, LevelRules.below("water"));
 		assertHint("call goto to a place beside the highest one (or make_path when goto finds no way)" + AGAIN, LevelRules.carriesOthers());
-		assertHint("call goto to a place on another side of it (or make_path when goto finds no way), or get 3 blocks such as dirt to get at it from above" + AGAIN + ", or leave it there",
+		assertHint("call goto to a place on another side of it (or make_path when goto finds no way), or get as many blocks such as dirt as it is above the ground, to get at it from above" + AGAIN + ", or leave it there",
 			LevelRules.inFront("painting at 1,64,0", false));
 		assertHint("go on with something else; when that has gone away, call level_ground again with the same arguments", LevelRules.inFront("villager at 1,64,0", true));
 		assertHint("leave it there to get out over it, or dig stairs into the ground beside the area with break_block" + AGAIN, LevelRules.lastWayOut());
 		assertHint("go on with something else; when they are still there some minutes later, call level_ground again with the same arguments", LevelRules.leaves());
 		assertHint("place a block next to it with place_block" + AGAIN, LevelRules.touchesNothing());
-		assertHint("call goto to a place beside it (or make_path when goto finds no way)" + AGAIN, LevelRules.outOfReach(3));
-		assertHint("when it is too high to reach from the ground, get 3 blocks such as dirt or cobblestone, otherwise call goto to a place beside it (or make_path when goto finds no way)" + AGAIN,
-			LevelRules.outOfReach(2));
+		assertHint("call goto to a place beside it (or make_path when goto finds no way)" + AGAIN, LevelRules.outOfReach(3, 0, 3));
+		assertHint("get 10 more blocks such as dirt or cobblestone to stand on" + AGAIN, LevelRules.outOfReach(2, 12, 2));
+		assertHint("get 1 more block such as dirt or cobblestone to stand on" + AGAIN, LevelRules.outOfReach(0, 1, 0));
 		assertNull(LevelRules.hint(LevelRules.inTheWay()));
 		assertEquals("something is in the way of the block for the floor, such as a mob", LevelRules.inTheWay());
 	}

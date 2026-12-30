@@ -7,6 +7,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import wayfarer.client.breaking.Tools;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Ready;
 import wayfarer.client.control.SmallThings;
@@ -16,10 +17,12 @@ import wayfarer.client.road.Gathering;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Obstacle;
 import wayfarer.client.world.Sight;
+import wayfarer.core.building.BlockLines;
 import wayfarer.core.building.Columns;
 import wayfarer.core.building.DigOrder;
 import wayfarer.core.building.DugItems;
 import wayfarer.core.building.LevelRules;
+import wayfarer.core.building.PillarHeights;
 import wayfarer.core.building.Stop;
 import wayfarer.core.building.WorkProgress;
 import wayfarer.core.control.WaitLimits;
@@ -37,12 +40,14 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -70,6 +75,9 @@ abstract class DigWork implements Action {
 	final Moving moving;
 	final Gathering gathering;
 	private final Set<Integer> lying;
+	private final LeftHelpers standing;
+	/** The helper blocks of an earlier call that this one has taken over, each with its id. */
+	final Map<Pos, String> before;
 	private final Access access;
 	/** The blocks that are dug next. */
 	private List<Pos> next = List.of();
@@ -78,11 +86,17 @@ abstract class DigWork implements Action {
 	/** Whether nothing more can be done, so that only what is there for the work is still to be taken away, and what lies around to be picked up. */
 	private boolean over;
 	/** What the player got at from nowhere, until something else is done. */
-	private final Set<Pos> outOfReach = new HashSet<>();
+	private final Map<Pos, Task> outOfReach = new LinkedHashMap<>();
+	/** How high a pillar has to be for these, or null as long as that does not matter. */
+	private PillarHeights heights;
 	/** What the player gets away over, so that it stays. */
 	final Set<Pos> steps = new HashSet<>();
 	/** What is still to be dug, as it was at the last look. */
 	Columns columns = new Columns(List.of());
+	/** Where the player has dug blocks out from below others that are to go, too. */
+	private final Set<Pos> gaps = new HashSet<>();
+	/** What is in the air above these, as it was at the last look. */
+	private Set<Pos> inTheAir = Set.of();
 	/** What is no block, stands or hangs around the work and does not go away by itself, such as a painting. */
 	private List<Entity> things = List.of();
 	/** Which of these is in front of a block, as far as the player has looked since something else was done. */
@@ -102,10 +116,11 @@ abstract class DigWork implements Action {
 	int left;
 
 	/**
-	 * @param error what it is when something ends the work at once
-	 * @param lying the numbers of the items that an earlier call has left there, see {@link Gathering#leaveOthers}; at the end it is those that this one leaves
+	 * @param error    what it is when something ends the work at once
+	 * @param lying    the numbers of the items that an earlier call has left there, see {@link Gathering#leaveOthers}; at the end it is those that this one leaves
+	 * @param standing the same for helper blocks
 	 */
-	DigWork(LocalPlayer player, Plot plot, ErrorCode error, Set<Integer> lying) {
+	DigWork(LocalPlayer player, Plot plot, ErrorCode error, Set<Integer> lying, LeftHelpers standing) {
 		this.player = player;
 		this.plot = plot;
 		this.error = error;
@@ -113,9 +128,14 @@ abstract class DigWork implements Action {
 		stands = new Stands(player, helpers, false, null);
 		moving = new Moving(player, doing, helpers, stands, progress);
 		Box box = plot.box();
-		gathering = new Gathering(player, _ -> true, List.of(new Pos(box.x1(), box.y1(), box.z1()), new Pos(box.x2(), box.y2(), box.z2())));
+		// The player also breaks the helper blocks on which they stand beside the work. Measured with 96 walls 11 high: that is far enough for what drops from
+		// high up as well, of which one block in 2400 comes to lie farther from the wall than the items of a block do otherwise, up to 4.2 blocks.
+		int reach = (int) Math.ceil(player.blockInteractionRange());
+		gathering = new Gathering(player, _ -> true, List.of(new Pos(box.x1() - reach, box.y1(), box.z1() - reach), new Pos(box.x2() + reach, box.y2(), box.z2() + reach)));
 		gathering.leaveOthers(lying);
 		this.lying = lying;
+		this.standing = standing;
+		before = standing.at(player, box);
 		access = new Access(player, _ -> false);
 	}
 
@@ -198,13 +218,18 @@ abstract class DigWork implements Action {
 		left = lookAgain();
 		things = Obstacle.lasting(player, around(plot.box()));
 		helpers.leave(List.of());
-		progress.hasTimeFor(helpers.ticks());
+		gaps.removeIf(gap -> plot.isSolid(gap) || !columns.has(gap.up(1)));
+		inTheAir = gaps.stream().flatMap(gap -> columns.above(gap).stream()).collect(Collectors.toSet());
+		int toFinish = helpers.ticks() + inTheAir.stream().mapToInt(this::ticks).sum();
+		progress.hasTimeFor(toFinish);
 		Look look = look();
 		if (look.grid.swims(look.place)) return ashore(look);
 		if (moving.comesDown()) return null;
 		List<Task> tasks = tasks();
 		if (stop == null) stop = progress.stop(null);
 		over |= stop != null;
+		// They get at what is in the air from where they have dug the gap below it.
+		if (stop == Stop.TIME_UP && progress.hasTimeToFinish(toFinish) && act(look, reachable(open(inTheAir.stream().map(Task::digging)).toList()))) return null;
 		if (!over && !helpers.hold(look.place) && save(look)) return null;
 		Reachable reachable = reachable(tasks);
 		if (!over && (act(look, reachable) || doBesides(look))) return null;
@@ -230,6 +255,18 @@ abstract class DigWork implements Action {
 		return around;
 	}
 
+	/** How many ticks it takes about to dig that block. */
+	private int ticks(Pos pos) {
+		BlockPos at = BlockSurroundings.at(pos);
+		return Tools.ticks(player, player.level().getBlockState(at), at).orElse(0);
+	}
+
+	/** Whether there is time to dig that block and for what has to be done after it. What is in the air above a gap is dug also when the time is up. */
+	final boolean hasTimeFor(Pos pos) {
+		int ticks = ticks(pos) + helpers.ticks();
+		return inTheAir.contains(pos) ? progress.hasTimeToFinish(ticks) : progress.hasTimeFor(ticks);
+	}
+
 	/** Begins to swim to the shore from which the place seems soonest reached; answers the reply when the player gets to none. */
 	private ToolResult ashore(Look look) {
 		if (stop == null) stop = progress.stop(null);
@@ -239,7 +276,7 @@ abstract class DigWork implements Action {
 
 	/** Those of these that can be tried now. */
 	final Stream<Task> open(Stream<Task> all) {
-		return all.filter(task -> isOpen(task.pos()) && !outOfReach.contains(task.pos()) && progress.isDue(task.pos()));
+		return all.filter(task -> isOpen(task.pos()) && !outOfReach.containsKey(task.pos()) && progress.isDue(task.pos()));
 	}
 
 	final boolean isOpen(Pos pos) {
@@ -315,8 +352,13 @@ abstract class DigWork implements Action {
 	private boolean may(Look look, Task task, Pos place, int higher) {
 		Pos pos = task.pos();
 		if (!attempts.mayTry(pos, place.up(higher)) || !mayFrom(place.y(), higher, task) || task.digs() && !DigOrder.mayDigFrom(place, pos)) return false;
-		if (task.digs() && (!hidden.mayTry(pos, place.up(higher)) || !things.isEmpty() && isHidden(pos, access.eyes(look.blocks, place, higher)))) return false;
-		if (!look.closes(pos) || keepsWay(look, helpers.foot(place), pos)) return true;
+		// The place can be on top of the pillar on which the player stands, or where that one has its foot.
+		Pos foot = helpers.foot(place);
+		Vec3 eyes = access.eyes(look.ground, foot, place.y() + higher - foot.y());
+		// Whoever is too far to a side for the top of a column goes there first. Otherwise its upper part would be in the air until they do.
+		if (task.digs() && columns.carries(pos) && !access.reaches(eyes, columns.top(pos))) return false;
+		if (task.digs() && (!hidden.mayTry(pos, place.up(higher)) || !things.isEmpty() && isHidden(pos, eyes))) return false;
+		if (!look.closes(pos) || keepsWay(look, foot, pos)) return true;
 		steps.add(pos);
 		return false;
 	}
@@ -359,6 +401,7 @@ abstract class DigWork implements Action {
 	/** Takes note that the block there is dug or placed. */
 	void worked(Pos block) {
 		hanging = 0;
+		gaps.add(block);
 		moving.worked(block);
 		arrived = true;
 		hasChanged();
@@ -375,10 +418,29 @@ abstract class DigWork implements Action {
 		return moving.go(look, reachable, Stage.ANY, (task, place, higher) -> may(look, task, place, higher), arrived, highest, _ -> false);
 	}
 
-	/** Takes note that the player gets at none of these from anywhere, so that others come next; answers whether there are any. */
+	/** Takes note that the player gets at none of these from anywhere, so that others come next, once all helper blocks are back; answers whether there are any. */
 	final boolean leave(List<Task> tasks) {
-		tasks.forEach(task -> outOfReach.add(task.pos()));
+		// With the last ones back they may get at it. Whoever counted without them would try the same again and again.
+		if (!tasks.isEmpty() && helpers.areComing()) return true;
+		helpers.tried();
+		tasks.forEach(task -> outOfReach.put(task.pos(), task));
 		return !tasks.isEmpty();
+	}
+
+	/**
+	 * The last resort for what was out of reach, because the player gets at more from the work itself: from now on they stand on as high a pillar as it takes.
+	 * Among what has dropped there can be blocks for one. Answers whether there is something to try once more, or to pick up before that.
+	 *
+	 * @param isWorthIt whether a block is worth a high pillar
+	 */
+	final boolean goHigher(Look look, Predicate<Pos> isWorthIt) {
+		if (outOfReach.values().stream().filter(Task::digs).map(Task::pos).noneMatch(pos -> isOpen(pos) && isWorthIt.test(pos))) return false;
+		if (helpers.areComing()) return true;
+		boolean higher = helpers.goHigher(look.region().ticks().keySet());
+		if (!higher && gather(look)) return true;
+		if (!higher && !helpers.haveMore()) return false;
+		forgetReach();
+		return true;
 	}
 
 	/** Whether the player got at some from nowhere, and something was done since, so that they can be in reach now. */
@@ -408,9 +470,9 @@ abstract class DigWork implements Action {
 		over = true;
 	}
 
-	/** Waits for what has dropped or still comes off, or goes to where it lies; answers whether there is anything to do for it. */
+	/** Waits for what has dropped, also of the helper blocks, or still comes off, or goes to where it lies; answers whether there is anything to do for it. */
 	final boolean gather(Look look) {
-		if (gathering.waits() || comesOff()) return true;
+		if (helpers.areComing() || gathering.waits() || comesOff()) return true;
 		ItemEntity item = gathering.next();
 		if (item == null) return false;
 		if (!goFor(look, item)) gathering.findsNoWay(item);
@@ -462,10 +524,31 @@ abstract class DigWork implements Action {
 		return true;
 	}
 
-	/** Takes note of what this call leaves lying around, for the next one. */
-	final void tellWhatLies() {
+	/**
+	 * Takes note of what this call leaves, for the next one.
+	 *
+	 * @param there the helper blocks that it has not taken away
+	 */
+	final void leaves(List<BlockLines.Block> there) {
 		lying.clear();
 		lying.addAll(gathering.numbers());
+		standing.keep(before.keySet().stream().filter(block -> !plot.isSolid(block)).toList(), there);
+	}
+
+	/**
+	 * Looks how high a pillar has to be for what was out of reach, when the player could carry too few blocks for it. To be asked before {@link #why}.
+	 *
+	 * @param look null when nobody can look around any more
+	 */
+	final void lookHigher(Look look) {
+		if (look == null || stop != null) return;
+		List<Task> high = outOfReach.values().stream().filter(task -> task.digs() && isOpen(task.pos()) && plot.isSolid(task.pos())).toList();
+		if (!high.isEmpty()) heights = stands.heights(look, reachable(high), columns, (task, place, higher) -> may(look, task, place, higher));
+	}
+
+	/** Why a block stays that the player got at from nowhere, and that carries no other. */
+	final String outOfReach(Pos pos) {
+		return LevelRules.outOfReach(helpers.most(), heights == null ? 0 : heights.lacking(pos, helpers.own()), helpers.own());
 	}
 
 	/**

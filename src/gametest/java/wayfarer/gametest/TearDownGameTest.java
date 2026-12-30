@@ -60,6 +60,7 @@ public class TearDownGameTest implements FabricClientGameTest {
 			takesDownABridgeFromItsFarEnd(ctx, server, mcp);
 			comesDownWithThePoleUnderTheirFeet(ctx, server, mcp);
 			takesDownATowerOnlyFromWhereItsTopIsInReach(ctx, server, mcp);
+			takesDownAWallFromAHighPillar(ctx, server, mcp);
 			takesTheHelperBlocksAwayAgain(ctx, server, mcp);
 			comesDownFromASlab(ctx, server, mcp);
 			leavesAWayOutOfATrench(ctx, server, mcp);
@@ -80,6 +81,7 @@ public class TearDownGameTest implements FabricClientGameTest {
 			stopsBeforeAnythingIsLeftBehind(ctx, server, mcp);
 			needsNoRoomInCreativeMode(ctx, server, mcp);
 			goesOnAfterAPause(ctx, server, mcp);
+			comesDownFromAHighPillarAfterAPause(ctx, server, mcp);
 			tellsThatTheBuildingIsStillRemembered(ctx, server, mcp);
 			tellsThatNothingOfItStands(ctx, server, mcp);
 		}
@@ -151,15 +153,16 @@ public class TearDownGameTest implements FabricClientGameTest {
 		expectCarried(ctx, server, "cobblestone 12, iron_pickaxe 1", "after a pole");
 	}
 
-	/** From the ground, its lower part would be in reach. The way up stays, because it is natural. */
+	/** From the ground, its lower part would be in reach, and it takes 6 blocks to get at its top. The way up stays, because it is natural. */
 	private static void takesDownATowerOnlyFromWhereItsTopIsInReach(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, -9, 3);
 		fill(ctx, server, new BlockPos(0, FEET, 0), new BlockPos(0, FEET + 11, 0), "cobblestone");
-		carry(ctx, server, 0, List.of("iron_pickaxe", "dirt 8"));
+		carry(ctx, server, 0, List.of("iron_pickaxe", "dirt 4"));
 		JsonObject tower = blocks("cobblestone at=0,251..262,0");
 		String reply = mcp.call(ctx, "tear_down", tower);
 		checkStart("ERR NOT_TORN_DOWN | nothing was taken down, and 12 blocks are left, such as cobblestone at=0,262,0 why=\"no open way leads to a place from which you see "
-			+ "and reach it, also not on a pillar of 3 blocks\"", reply, "a tower without a way up");
+			+ "and reach it, also not on a pillar of 4 blocks; it takes a pillar of 6 blocks such as dirt, and you carry 4\"", reply, "a tower without a way up");
+		checkEnd(" | hint=get 2 more blocks such as dirt or cobblestone to stand on" + AGAIN, reply, "a tower without a way up");
 		checkThere(server, "after a tower without a way up", "cobblestone at=0,251..262,0");
 		StringBuilder steps = new StringBuilder("stone at=");
 		for (int height = 1; height <= 7; height++) {
@@ -168,6 +171,37 @@ public class TearDownGameTest implements FabricClientGameTest {
 		}
 		checkStart("OK broke=12 pos=", mcp.call(ctx, "tear_down", tower), "a tower with a way up");
 		checkThere(server, "after a tower with a way up", steps.toString());
+	}
+
+	/** With no block more than it takes to get at its top. What it is made of drops in front of it. */
+	private static void takesDownAWallFromAHighPillar(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -4);
+		fill(ctx, server, new BlockPos(-4, FEET, 0), new BlockPos(4, FEET + 10, 0), "dirt");
+		carry(ctx, server, 0, List.of("iron_shovel", "dirt 5"));
+		String reply = mcp.call(ctx, "tear_down", natural("dirt at=-4..4,251..261,0"));
+		checkStart("OK broke=99 pos=", reply, "a high wall");
+		if (!reply.matches("(?s)OK broke=99 pos=-?\\d+,251,.*")) throw new AssertionError("a high wall: the player should be back on the ground: " + reply);
+		checkThere(server, "after a high wall");
+		expectCarried(ctx, server, "dirt 104, iron_shovel 1", "after a high wall");
+	}
+
+	/** The next call takes over the pillar on which the player stands. */
+	private static void comesDownFromAHighPillarAfterAPause(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -4, 0);
+		fill(ctx, server, new BlockPos(0, FEET, 0), new BlockPos(0, FEET + 11, 0), "oak_planks");
+		carry(ctx, server, 0, List.of("iron_axe", "dirt 6"));
+		JsonObject tower = blocks("oak_planks at=0,251..262,0");
+		var tearing = mcp.send("tear_down", tower);
+		ctx.waitFor(mc -> mc.level.isEmptyBlock(new BlockPos(0, FEET + 11, 0)), 1200);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		String paused = mcp.await(ctx, "tear_down", tearing);
+		checkStart("ERR PAUSED | the user paused you while taking down blocks at 0,251..262,0; so far broke=", paused, "pausing on a high pillar");
+		if (!paused.contains("dirt n=6 at=")) throw new AssertionError("pausing on a high pillar: it should name the pillar of 6 blocks: " + paused);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.waitTick();
+		checkStart("OK broke=", mcp.call(ctx, "tear_down", tower), "down from a high pillar");
+		checkThere(server, "down from a high pillar");
+		expectCarried(ctx, server, "dirt 6, iron_axe 1, oak_planks 12", "down from a high pillar");
 	}
 
 	/** As high as the hand gets from on top of three helper blocks. */

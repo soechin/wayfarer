@@ -1,7 +1,9 @@
 package wayfarer.client.building;
 
 import net.minecraft.client.player.LocalPlayer;
+import wayfarer.core.building.Columns;
 import wayfarer.core.building.InVain;
+import wayfarer.core.building.PillarHeights;
 import wayfarer.core.building.StandChoice;
 import wayfarer.core.building.Vicinity;
 import wayfarer.core.nav.Grid;
@@ -394,6 +396,18 @@ final class Stands {
 	/** What the player would lean out over an edge there for. */
 	List<Pos> whatOverEdge(Grid grid, Reachable tasks, May may, Pos place) {
 		return tasks.overEdge(grid, place, task -> mayOverEdge(task.pos(), place) && may.place(task, place, 0)).map(Task::pos).toList();
+	}
+
+	/**
+	 * How high a pillar has to be from which each of these can be done, however few blocks the player carries.
+	 *
+	 * @param columns those in which the blocks are
+	 */
+	PillarHeights heights(Look look, Reachable tasks, Columns columns, May may) {
+		Vicinity near = near(tasks);
+		List<Pos> places = look.region().ticks().keySet().stream().filter(place -> near.has(place) && !isNoPillar(place)).toList();
+		return new PillarHeights(places, place -> helpers.room(look.grid, place), columns::top, (place, higher, isAsked) -> tasks.from(look.grid, place, higher,
+			task -> isAsked.test(task.pos()) && may.place(task, place, higher)).map(Task::pos));
 	}
 
 	/** How many more helper blocks the player needs under their feet where they stand, or 0 when that does not help. */

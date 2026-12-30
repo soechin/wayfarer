@@ -64,10 +64,10 @@ Each of these is listed under `left`, and the others are dug all the same:
 | The ground below something like that which stands right on top of the area | Name a smaller `height`, so that a layer of ground stays under it |
 | Water and lava above the floor, holes in the floor that are out of reach below them, lava in the floor, and every block beside water or lava, because it would flow out | Place a block into it with `place_block` |
 | Stone and ore that would drop nothing, because no pickaxe that the player carries is good enough, or because the only good one is about to break and worth a repair. Snow is dug with anything | Craft the pickaxe that the reason names, or repair the one |
-| The ground below a block that is out of reach, so that nothing is left in the air | Go to a place beside the highest block with `goto`, or with `make_path` when `goto` finds no way |
+| What is too high for the blocks that the player carries [to stand on](tear_down.md#how-high-it-gets), with all that is below it, so that nothing is left in the air | Get as many more as the hint says. The reason tells how many it takes in all |
 | What is behind something that is no block, from wherever the player can stand: something that does not go away, such as a painting or an armor stand, or a mob that has stayed there | Make a way to another side of it. When it was a mob, call it again later |
 | The last steps of the way out of a pit | Dig stairs into the ground beside the area |
-| What no open way leads to | Go beside it with `goto`, or with `make_path` when `goto` finds no way, or get 3 blocks to stand on |
+| What no open way leads to | Go beside it with `goto`, or with `make_path` when `goto` finds no way |
 | Leaves that are out of reach | Call it again some minutes later when they are still there. They go by themselves when no log is near them |
 | What the game has not loaded | Go there with `goto` |
 
@@ -84,7 +84,7 @@ Like [make_path](make_path.md), it does one small thing at a time and then looks
 3. It puts up a torch when it stands on the floor of the area and it is dark there, in the same places as [make_path](make_path.md#light).
 4. When nothing more is to be done, it picks up what lies around. Without a block for the holes, it does that before it fills them. In work that takes several calls, it does so as soon as something has lain there for as long as a call takes, because items vanish after 5 minutes.
 
-A hill is dug from the top down, the highest layer that is left together with the 5 below it, which is as much as the player reaches from the floor. A part of a hill that is higher than that is not begun from below. When it cannot be walked up, the player digs a way up into it, inside the area, or stands on up to 3 [helper blocks](build.md#helper-blocks). They stand on these for the upper part of a tree, too.
+A hill is dug from the top down, the highest layer that is left together with the 5 below it, which is as much as the player reaches from the floor. A part of a hill that is higher than that is not begun from below, and no block that carries others is dug from where the highest of these is out of reach. When it cannot be walked up, the player digs a way up into it, inside the area, or stands on up to 3 [helper blocks](build.md#helper-blocks). They stand on these for the upper part of a tree, too. What is still out of reach when everything else is done, such as a wall of dirt without a way up, they dig from on top of a higher pillar and come down over it, with the limits that [tear_down](tear_down.md#how-high-it-gets) has. For leaves that go by themselves they stand on no more than 3.
 
 Something that may go away, such as a mob in a hole or in front of a block, is tried again as with [build](build.md#how-it-works). A player in the air [comes down first](goto.md#in-the-air), and one who is pushed into water swims ashore and goes on.
 
@@ -94,7 +94,7 @@ While it works, other calls of `level_ground`, `build` and `tear_down` are answe
 
 | `stopped` | When |
 |---|---|
-| `time_up` | After 2 minutes it begins with no further block, but still takes its helper blocks away and picks up what lies there. It answers after 140 seconds at the latest |
+| `time_up` | After 2 minutes it begins with no further block, but still digs what would be left in the air above a gap, takes its helper blocks away and picks up what lies there. It answers after 140 seconds at the latest |
 | `inventory_full` | There is no room for what the next block drops. So nothing has to stay behind. In creative mode it needs no room, because blocks drop nothing there |
 | `no_blocks` | Holes are left, and the player carries nothing to fill them with |
 | `stuck` | Three things in a row went wrong in the same place, such as blocks that the server puts back |
@@ -121,10 +121,10 @@ A slope of 13 by 13 blocks and up to 3 high, 273 blocks of dirt, took two calls 
 - When a call ends early, a part of a hill can be gone while the rest still stands.
 - A block right above water in the floor stays until that water is filled. When there are blocks all around it, the player does not see the water, and both stay.
 - A tree on the edge is felled as far as it stands inside the area. Leaves outside stay until they decay.
-- Of a tree that is higher than the player gets on helper blocks, the upper part stays.
+- Of a tree that is higher than the player gets with the blocks that they carry, the upper part stays.
 - What lay there before the call is not picked up on purpose, such as what the AI has thrown away. The player still picks it up when they walk over it.
 - It does not watch out for mobs.
-- When something ends the call at once, its helper blocks stay. The error names them.
+- When something ends the call at once, its helper blocks stay. The error names them, and the next call of `level_ground` or `tear_down` there takes them away. It no longer knows of them after the player was in another dimension or has left the world.
 
 ## Errors
 
@@ -157,7 +157,8 @@ On a floor or a rock at y=250. After each area that gets flat, every block on th
 - Holes in the floor beside dirt, with no block to fill them: the player digs the dirt first and fills them with it.
 - A room of 7 by 7 by 3 in rock, from a tunnel: exactly these 147 blocks are gone, `above=49`, and no place on its floor is dark.
 - A hill 8 high with steep sides, without a block to stand on: the player gets up and digs all of it. The same with a chest on top in the middle: the chest stays with the 8 blocks below it, and the way up goes around them.
-- A pole of dirt 12 high, without a block to stand on: nothing of it is dug, although its lower half is in reach.
+- A pole of dirt 12 high, without a block to stand on: nothing of it is dug, although its lower half is in reach. With just the 6 blocks that it takes, all of it goes, and the player carries these again.
+- A wall of dirt, 9 long and 11 high, by hand, with just the 5 blocks to stand on that it takes, which needs more than one call: after each, `goto` brings the player away over the ground, no helper block is left, and no part of the wall is up in the air. In the end all of it is gone.
 - A wall of planks, a chest on two blocks of dirt, a torch on a wall of dirt, a log without leaves, and iron ore without a pickaxe: all of them stay with what carries them, each with its exact reason.
 - Planks right on top of the area: the ground below them stays, and the next step is a smaller `height`.
 - Stone, snow and dirt without any tool: the stone stays and names the pickaxe that it takes, and the others are dug.
@@ -177,7 +178,6 @@ On a floor or a rock at y=250. After each area that gets flat, every block on th
 ### Not checked in the game
 
 - A mob that attacks. Every action ends in the same way then; [README](README.md#tests-of-shared-rules) says where that is checked.
-- `stopped=time_up`, because a call takes 2 minutes until then. `WorkProgressTest` and `LevelReportTest` check it, and the scene with the pause checks that the same call goes on.
 - `stopped=stuck`, a tool that is about to break, and what is not loaded. They are rules of `WorkProgressTest` and `LevelRulesTest`.
 - Items that are picked up early so that they do not vanish, because that takes minutes, too. The rule is in `DugItemsTest`.
 - That no hole deeper than one step comes to be in front of the player. The rule is in `DigOrderTest`.

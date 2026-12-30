@@ -4,7 +4,6 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import wayfarer.client.breaking.Tools;
 import wayfarer.client.control.Ready;
 import wayfarer.client.placing.Placing;
 import wayfarer.client.road.NaturalDigging;
@@ -30,6 +29,7 @@ import wayfarer.core.placing.WantedBlock;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.road.FloorBlocks;
+import wayfarer.core.road.HelperBlocks;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -62,10 +62,14 @@ final class LevelWork extends DigWork {
 	private int placed;
 	private final Set<String> with = new LinkedHashSet<>();
 
-	/** @param lying as for {@link DigWork} */
-	LevelWork(LocalPlayer player, Terrain terrain, Set<Integer> lying) {
-		super(player, terrain, ErrorCode.NOT_LEVELED, lying);
+	/**
+	 * @param lying    as for {@link DigWork}
+	 * @param standing the same
+	 */
+	LevelWork(LocalPlayer player, Terrain terrain, Set<Integer> lying, LeftHelpers standing) {
+		super(player, terrain, ErrorCode.NOT_LEVELED, lying, standing);
 		this.terrain = terrain;
+		helpers.takeOver(before);
 		// Higher up, one would stand on a block that is dug next.
 		torches = new Torches(player, terrain::isOnTheFloor);
 		left = lookAgain();
@@ -152,7 +156,7 @@ final class LevelWork extends DigWork {
 			return false;
 		}
 		if (!hasRoomFor(state)) return true;
-		if (!progress.hasTimeFor(Tools.ticks(player, state, at).orElse(0) + helpers.ticks())) return true;
+		if (!hasTimeFor(pos)) return true;
 		return begin(look, pos, NaturalDigging.ready(player, at, NaturalDigging::isNatural), () -> dug++);
 	}
 
@@ -198,9 +202,12 @@ final class LevelWork extends DigWork {
 	boolean goOn(Look look, List<Task> tasks, Reachable reachable) {
 		// What is behind leaves can be in reach now that some of them are gone.
 		if (isWorthAnotherTry() && tasks.stream().allMatch(task -> terrain.isLeaves(task.pos()))) return tryAgain();
-		if (go(look, reachable, 0) || moving.clear(look, _ -> false) || road(look, tasks) || go(look, reachable, helpers.growth())) return true;
+		// Nobody puts up a high pillar for what goes by itself.
+		int highest = tasks.stream().allMatch(task -> terrain.goesByItself(task.pos())) ? Math.min(helpers.growth(), HelperBlocks.MAX_PILLAR) : helpers.growth();
+		if (go(look, reachable, 0) || moving.clear(look, _ -> false) || road(look, tasks) || go(look, reachable, highest)) return true;
 		// What is below can be in reach although the highest layers are not, and what is dug there can open a way to these.
 		if (leave(tasks) || waitsFor(Stream.concat(todo.fill().stream(), todo.dig().stream())) || tryAgain()) return true;
+		if (goHigher(look, pos -> !terrain.goesByItself(pos))) return true;
 		if (carriedBlocks() == 0 && todo.fill().stream().anyMatch(this::isOpen)) {
 			// Among what lies around there can be blocks for the holes.
 			if (gather(look)) return true;
@@ -267,8 +274,8 @@ final class LevelWork extends DigWork {
 
 	/** @param look for the reasons, or null when nobody can look around any more */
 	private LevelReport report(Look look) {
-		tellWhatLies();
 		lookAgain();
+		lookHigher(look);
 		List<BlockLines.Block> all = new ArrayList<>();
 		Map<Boolean, List<Pos>> dig = todo.dig().stream().filter(pos -> !helpers.has(pos)).collect(Collectors.partitioningBy(terrain::isLeaves));
 		dig.get(false).forEach(pos -> all.add(new BlockLines.Block(pos, terrain.there(pos), why(pos, true, look))));
@@ -276,6 +283,7 @@ final class LevelWork extends DigWork {
 		todo.stay().stream().filter(block -> !helpers.has(block.pos())).forEach(all::add);
 		// The next step is that for the first one, and for leaves there is hardly any.
 		dig.get(true).forEach(pos -> all.add(new BlockLines.Block(pos, terrain.there(pos), why(pos, true, look))));
+		leaves(helpers.told());
 		return new LevelReport(dug, placed, List.copyOf(with), all, helpers.told());
 	}
 
@@ -286,7 +294,7 @@ final class LevelWork extends DigWork {
 			if (columns.carries(pos)) return LevelRules.carriesOthers();
 			String fluid = digs ? null : terrain.fluidOn(pos);
 			if (fluid != null) return LevelRules.below(fluid);
-			return digs || Hold.touches(pos, terrain::isSolid) ? LevelRules.outOfReach(helpers.most()) : LevelRules.touchesNothing();
+			return digs || Hold.touches(pos, terrain::isSolid) ? outOfReach(pos) : LevelRules.touchesNothing();
 		});
 	}
 }

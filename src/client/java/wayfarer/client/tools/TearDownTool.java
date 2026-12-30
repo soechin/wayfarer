@@ -3,6 +3,7 @@ package wayfarer.client.tools;
 import com.google.gson.JsonObject;
 import net.minecraft.client.Minecraft;
 import wayfarer.client.ClientThread;
+import wayfarer.client.building.LeftHelpers;
 import wayfarer.client.building.Tearing;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.world.WorldNotes;
@@ -34,8 +35,9 @@ public final class TearDownTool {
 	private TearDownTool() {
 	}
 
-	public static void register(ToolRegistry registry, PlayerControl control) {
-		Tearing tearing = new Tearing(control);
+	/** @param left the helper blocks that this tool and the others that dig have left */
+	public static void register(ToolRegistry registry, PlayerControl control, LeftHelpers left) {
+		Tearing tearing = new Tearing(control, left);
 		JsonObject props = new JsonObject();
 		props.add("blocks", Args.textSchema("the blocks to take down, one line for each kind, such as cobblestone at=10..12,64..66,-5 and in the next line "
 			+ "oak_planks at=10..18,68,-5..3. A position is x,y,z, each a number or a range from..to, and ; stands between positions. An n= as in the reply "
@@ -54,8 +56,10 @@ public final class TearDownTool {
 				+ "The reply comes when it is done, or after about " + WorkProgress.MAX_TICKS / WaitLimits.SECOND / 60 + " minutes, in which it takes down about 120 blocks with "
 				+ "iron tools: broke= is how many blocks it has taken down, left= how many still stand, with a line under left for each kind that says where and why=. "
 				+ "none_there=true means that none of them stands there any more. Call it again with the same blocks to go on. stopped=inventory_full means "
-				+ "that you have to put things into a chest or drop some first. helper_blocks are blocks to stand on that it could not take away any more: "
-				+ "remove them with break_block.",
+				+ "that you have to put things into a chest or drop some first. To reach what is high up, it stands on a pillar of blocks that you carry, such as "
+				+ "dirt, as high as it has to be, and takes it away again; when you carry too few, why= says how many it takes. helper_blocks are those that it "
+				+ "could not take away any more: remove them with break_block. When an error names them, the next call there takes them away and brings "
+				+ "you down from them.",
 			ToolRegistry.Hints.BREAK, Args.schema(props, "natural"), (args, cancelled) -> {
 				TearList.Reading written = TearList.read(Args.text(args, "blocks"));
 				if (written.refusal() != null) return written.refusal();

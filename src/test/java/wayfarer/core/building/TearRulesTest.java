@@ -120,7 +120,8 @@ class TearRulesTest {
 		assertHint("call goto to a place beside the highest one (or make_path when goto finds no way)" + AGAIN, LevelRules.carriesOthers());
 		assertHint("call goto to a place on the ground beside the lowest of them (or make_path when goto finds no way)" + AGAIN + ", or leave it there", TearRules.lastWay());
 		assertHint("call goto to a place on the ground beside the lowest of them (or make_path when goto finds no way)" + AGAIN + ", or leave it there", TearRules.holdsYou());
-		assertHint("call goto to a place beside it (or make_path when goto finds no way)" + AGAIN, LevelRules.outOfReach(3));
+		assertHint("call goto to a place beside it (or make_path when goto finds no way)" + AGAIN, LevelRules.outOfReach(3, 0, 3));
+		assertHint("get 3 more blocks such as dirt or cobblestone to stand on" + AGAIN, LevelRules.outOfReach(3, 6, 3));
 		assertNull(TearRules.hint("the server put stone at 1,64,0 back"));
 	}
 

@@ -46,7 +46,7 @@ final class TearSite extends Plot {
 
 	private final TearList list;
 	private final boolean natural;
-	/** The helper blocks that a call of {@code build} has left, each with its id. Whatever they are made of, the world has not made them. */
+	/** The helper blocks that an earlier call has left, each with its id. Whatever they are made of, the world has not made them. */
 	private final Map<Pos, String> placed;
 	private final Box box;
 	/** The blocks to take away at the last look. */
@@ -56,7 +56,7 @@ final class TearSite extends Plot {
 
 	/**
 	 * @param natural whether what the world itself makes goes as well
-	 * @param placed  the helper blocks that a call of {@code build} has left, each with its id
+	 * @param placed  the helper blocks that an earlier call has left, each with its id
 	 */
 	TearSite(LocalPlayer player, TearList list, boolean natural, Map<Pos, String> placed) {
 		super(player);
@@ -108,12 +108,12 @@ final class TearSite extends Plot {
 		return todo;
 	}
 
-	/** Whether a helper block of a building is there. */
+	/** Whether one of these is there. */
 	private boolean isPlaced(Pos place) {
 		return there(place).equals(placed.get(place));
 	}
 
-	/** Those of the helper blocks of a building that are to go. */
+	/** Those of them that are to go. */
 	Set<Pos> helpers() {
 		return go.stream().filter(this::isPlaced).collect(Collectors.toSet());
 	}

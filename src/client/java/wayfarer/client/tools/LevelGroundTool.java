@@ -1,6 +1,7 @@
 package wayfarer.client.tools;
 
 import com.google.gson.JsonObject;
+import wayfarer.client.building.LeftHelpers;
 import wayfarer.client.building.Leveling;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.core.building.LevelArea;
@@ -8,7 +9,6 @@ import wayfarer.core.building.WorkProgress;
 import wayfarer.core.control.WaitLimits;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.road.FloorBlocks;
-import wayfarer.core.road.HelperBlocks;
 import wayfarer.mcp.Args;
 import wayfarer.mcp.ToolRegistry;
 
@@ -17,8 +17,9 @@ public final class LevelGroundTool {
 	private LevelGroundTool() {
 	}
 
-	public static void register(ToolRegistry registry, PlayerControl control) {
-		Leveling leveling = new Leveling(control);
+	/** @param left the helper blocks that this tool and the others that dig have left */
+	public static void register(ToolRegistry registry, PlayerControl control, LeftHelpers left) {
+		Leveling leveling = new Leveling(control, left);
 		JsonObject props = new JsonObject();
 		props.add("x1", Args.integerSchema("x of one corner of the area, such as 10; east is +x. The area is at most " + LevelArea.MAX_SIDE + " by " + LevelArea.MAX_SIDE));
 		props.add("z1", Args.integerSchema("z of that corner, such as -8; south is +z, north is -z"));
@@ -41,9 +42,10 @@ public final class LevelGroundTool {
 				+ "iron pickaxe: dug= and placed= are how many blocks it has dug and placed, left= how many are still to do; "
 				+ "call it again with the same arguments to go on. The lines under left say where those are and why= they stay. above= is how many natural "
 				+ "blocks lie right on top of the area: the ceiling of a room, or the rest of a hill for which height was too small. stopped=inventory_full "
-				+ "means that you have to put things into a chest or drop some first. To reach higher, it stands on up to " + HelperBlocks.MAX_PILLAR
-				+ " blocks that you carry, such as dirt, and takes them away again. helper_blocks are those that it could not take away any more: "
-				+ "remove them with break_block.",
+				+ "means that you have to put things into a chest or drop some first. To reach higher, it stands on a pillar of "
+				+ "blocks that you carry, such as dirt, as high as it has to be, and takes it away again; when you carry too few, why= says how many it takes. "
+				+ "helper_blocks are those that it could not take away any more: remove them with break_block. When an error names them, the next call there "
+				+ "takes them away and brings you down from them.",
 			ToolRegistry.Hints.BREAK, Args.schema(props), (args, cancelled) -> {
 				int x1 = Args.integer(args, "x1");
 				int z1 = Args.integer(args, "z1");

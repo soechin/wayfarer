@@ -19,13 +19,16 @@ import java.util.stream.Stream;
 /** Makes the ground of an area flat, one {@link LevelWork} at a time. Client thread only. */
 public final class Leveling {
 	private final PlayerControl control;
+	private final LeftHelpers helpers;
 	private final LeftItems left = new LeftItems();
 	/** Where the last call was, and with it what is known of there. */
 	private WeakReference<Level> world = new WeakReference<>(null);
 	private GrownTrees trees;
 
-	public Leveling(PlayerControl control) {
+	/** @param helpers what this tool and the others that dig have left */
+	public Leveling(PlayerControl control, LeftHelpers helpers) {
 		this.control = control;
+		this.helpers = helpers;
 	}
 
 	/**
@@ -52,6 +55,6 @@ public final class Leveling {
 		ToolResult tooMuch = LevelArea.tooMuch(todo.size());
 		if (tooMuch != null) return Ready.answered(tooMuch);
 		List<Pos> places = Stream.concat(todo.dig().stream(), todo.fill().stream()).toList();
-		return Building.from(player, Walking.around(player).withoutDoorways(), places, "level_ground", new LevelWork(player, terrain, left.in(player.level())));
+		return Building.from(player, Walking.around(player).withoutDoorways(), places, "level_ground", new LevelWork(player, terrain, left.in(player.level()), helpers));
 	}
 }
