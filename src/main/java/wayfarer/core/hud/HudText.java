@@ -51,6 +51,8 @@ public enum HudText {
 	MAKING_PATH,
 	/** With the block. */
 	MINING,
+	/** With the animal. */
+	PENNING,
 	/** With the item, such as a block or seeds. */
 	PLACING,
 	/** With the item. */

@@ -89,7 +89,7 @@ The stages of a world that begins from nothing, and the first thing in each that
 | Plant trees again | ✅ | [place_block](tools/place_block.md#planting) | |
 | Hunt animals | ✅ | [attack](tools/attack.md#hunting) | |
 | Shear, milk and breed animals | ✅ | [use](tools/use.md#on-an-animal) | |
-| Lead animals into a pen, with food or on a lead | ⬜ | | |
+| Lead animals into a pen, with food or on a lead | 🟡 | [pen_animal](tools/pen_animal.md) | Only on a lead, one at a time, and none that is wider than a gate, such as a horse |
 | Tame wolves, cats, horses and the like | ⬜ | | |
 | Take honey and honeycomb | ⬜ | | |
 | Fish | ✅ | [fish](tools/fish.md) | |

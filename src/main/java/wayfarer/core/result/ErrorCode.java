@@ -103,6 +103,11 @@ public enum ErrorCode {
 	/** barter stopped before piglins had taken as many ingots as it was asked for; the reason says how many, and what they threw. */
 	NOT_BARTERED("call barter again; when that fails too, go to another piglin"),
 	/**
+	 * pen_animal stopped before the animal was in the pen and the gate was closed; the reason says where the animal is, whether it is still on the lead, and
+	 * how the gate is.
+	 */
+	NOT_PENNED("call pen_animal again with the same arguments: it goes on from there"),
+	/**
 	 * The file with the notes of the world, the one with its unfinished building, or a design of the user cannot be read or is damaged; the reason says
 	 * which. Or read_text stopped before the server had told what is in the book on a lectern.
 	 */

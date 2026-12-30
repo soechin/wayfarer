@@ -28,6 +28,7 @@ The pages follow the packages of the tests. They say in one line what each test 
 | [Dropping items](dropping.md) | `core/dropping` |
 | [Using items](using.md) | `core/using` |
 | [Switching blocks](switching.md) | `core/switching` |
+| [Leading animals into a pen](penning.md) | `core/penning` |
 | [Fishing](fishing.md) | `core/fishing` |
 | [Attacking](attacking.md) | `core/attacking` |
 | [Shooting](shooting.md) | `core/shooting` |

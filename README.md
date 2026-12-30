@@ -44,6 +44,7 @@ You watch in the same game, and can stop the AI at any time.
 | [switch_block](docs/tools/switch_block.md) | Opens and closes doors, trapdoors and fence gates, switches levers, presses buttons, and sets repeaters and the like within reach |
 | [fish](docs/tools/fish.md) | Fishes from the shore with a rod that the player carries |
 | [barter](docs/tools/barter.md) | Gives gold ingots to a piglin and tells what it throws for them |
+| [pen_animal](docs/tools/pen_animal.md) | Brings an animal into a pen on a lead, closes the gate, and tells who got out meanwhile |
 | [attack](docs/tools/attack.md) | Fights monsters that come near and goes after animals, for example for defense, food or a drop, with the bow where there is no way to them, and lets end crystals explode by hand; warns first when a fight would likely kill the player |
 | [shoot](docs/tools/shoot.md) | Shoots with the bow at end crystals and at blocks such as targets and buttons |
 | [enter_portal](docs/tools/enter_portal.md) | Goes through an open nether or end portal to the other dimension |
@@ -133,7 +134,7 @@ Any MCP client that supports HTTP can connect. When the game starts, it writes `
 
 - The server can only be reached from the same computer.
 - Only one AI can be connected at a time. A new one takes the place of the last.
-- `mine` can take 55 seconds, and `goto`, `sail`, `make_path`, `build`, `build_design`, `level_ground`, `tear_down`, `enter_portal`, `fish` and `barter` can take 140. Set the time limit for tool calls high enough; the launch script uses 155 seconds. Claude Code also puts a call into the background after 120 seconds, unless `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS` says otherwise; the launch script sets it to the same 155 seconds.
+- `mine` can take 55 seconds, and `goto`, `sail`, `make_path`, `build`, `build_design`, `level_ground`, `tear_down`, `enter_portal`, `fish`, `barter` and `pen_animal` can take 140. Set the time limit for tool calls high enough; the launch script uses 155 seconds. Claude Code also puts a call into the background after 120 seconds, unless `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS` says otherwise; the launch script sets it to the same 155 seconds.
 
 ## Development
 

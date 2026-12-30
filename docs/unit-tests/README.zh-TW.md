@@ -28,6 +28,7 @@
 | [丟東西](dropping.zh-TW.md) | `core/dropping` |
 | [使用物品](using.zh-TW.md) | `core/using` |
 | [切換方塊](switching.zh-TW.md) | `core/switching` |
+| [牽動物進圍欄](penning.zh-TW.md) | `core/penning` |
 | [釣魚](fishing.zh-TW.md) | `core/fishing` |
 | [攻擊](attacking.zh-TW.md) | `core/attacking` |
 | [射擊](shooting.zh-TW.md) | `core/shooting` |

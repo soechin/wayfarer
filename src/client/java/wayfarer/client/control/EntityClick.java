@@ -33,11 +33,16 @@ public final class EntityClick implements Click {
 	@Override
 	public void click() {
 		Vec3 aim = MobSight.of(player, mob).aim();
-		int harmless = Carried.slot(player, stack -> !changesMobs(stack));
+		int harmless = harmless(player);
 		if (aim == null || harmless < 0 || Hand.busyToOpen(player) != null || !Hand.hold(player, harmless)) return;
 		player.lookAt(EntityAnchorArgument.Anchor.EYES, aim);
 		((UseKey) Minecraft.getInstance()).wayfarer$use(mob);
 		pressed = true;
+	}
+
+	/** A slot with something, or nothing, that a click on a mob does not use, or a negative number when there is none. */
+	public static int harmless(LocalPlayer player) {
+		return Carried.slot(player, stack -> !changesMobs(stack));
 	}
 
 	/**

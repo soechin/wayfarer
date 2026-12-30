@@ -47,6 +47,7 @@ import wayfarer.client.tools.LevelGroundTool;
 import wayfarer.client.tools.MakePathTool;
 import wayfarer.client.tools.MineTool;
 import wayfarer.client.tools.NotesTools;
+import wayfarer.client.tools.PenAnimalTool;
 import wayfarer.client.tools.PlaceBlockTool;
 import wayfarer.client.tools.ReadTextTool;
 import wayfarer.client.tools.RespawnTool;
@@ -188,6 +189,7 @@ public class WayfarerClient implements ClientModInitializer {
 		SwitchBlockTool.register(registry, player);
 		FishTool.register(registry, player);
 		BarterTool.register(registry, player);
+		PenAnimalTool.register(registry, player);
 		AttackTool.register(registry, player, attackers);
 		ShootTool.register(registry, player);
 		SailTool.register(registry, player, attackers::isUnderFire);

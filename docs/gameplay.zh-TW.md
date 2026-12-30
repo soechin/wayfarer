@@ -89,7 +89,7 @@
 | 補種樹苗 | ✅ | [place_block](tools/place_block.zh-TW.md#種植) | |
 | 獵動物 | ✅ | [attack](tools/attack.zh-TW.md#打獵) | |
 | 剪羊毛、擠奶、繁殖動物 | ✅ | [use](tools/use.zh-TW.md#用在動物上) | |
-| 用食物或拴繩把動物帶進柵欄 | ⬜ | | |
+| 用食物或拴繩把動物帶進柵欄 | 🟡 | [pen_animal](tools/pen_animal.zh-TW.md) | 只能用拴繩，一次一隻；比柵欄門寬的動物不行，例如馬 |
 | 馴服狼、貓、馬之類的 | ⬜ | | |
 | 採蜂蜜和蜂巢 | ⬜ | | |
 | 釣魚 | ✅ | [fish](tools/fish.zh-TW.md) | |

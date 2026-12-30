@@ -44,6 +44,7 @@
 | [switch_block](docs/tools/switch_block.zh-TW.md) | 開關搆得到的門、地板門和柵欄門，切換控制桿，按下按鈕，設定中繼器之類的方塊 |
 | [fish](docs/tools/fish.zh-TW.md) | 用玩家帶著的釣竿在岸邊釣魚 |
 | [barter](docs/tools/barter.zh-TW.md) | 把金錠給豬布林，回傳牠丟出什麼 |
+| [pen_animal](docs/tools/pen_animal.zh-TW.md) | 用拴繩把一隻動物牽進圍欄、關上柵欄門，並說有沒有動物跑出去 |
 | [attack](docs/tools/attack.zh-TW.md) | 打靠近的怪物，或去獵動物，例如為了自衛、食物或掉落物；走不過去的用弓射；也能爬上柱子徒手炸掉終界水晶；很可能會打死玩家時會先警告 |
 | [shoot](docs/tools/shoot.zh-TW.md) | 用弓射終界水晶，以及標靶、按鈕之類的方塊 |
 | [enter_portal](docs/tools/enter_portal.zh-TW.md) | 穿過打開的地獄或終界傳送門，到另一個維度 |
@@ -133,7 +134,7 @@ AI 要想幾秒才能回應，所以在它玩的時候，玩家被怪物攻擊�
 
 - 只有同一台電腦能連上伺服器。
 - 一次只能有一個 AI 連線，新的會取代舊的。
-- `mine` 最多要 55 秒，`goto`、`sail`、`make_path`、`build`、`build_design`、`level_ground`、`tear_down`、`enter_portal`、`fish` 和 `barter` 最多要 140 秒。工具呼叫的時間上限要設得夠長，啟動腳本用的是 155 秒。Claude Code 還會在 120 秒後把呼叫移到背景，除非 `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS` 另外設定；啟動腳本把它也設成 155 秒。
+- `mine` 最多要 55 秒，`goto`、`sail`、`make_path`、`build`、`build_design`、`level_ground`、`tear_down`、`enter_portal`、`fish`、`barter` 和 `pen_animal` 最多要 140 秒。工具呼叫的時間上限要設得夠長，啟動腳本用的是 155 秒。Claude Code 還會在 120 秒後把呼叫移到背景，除非 `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS` 另外設定；啟動腳本把它也設成 155 秒。
 
 ## 開發
 
