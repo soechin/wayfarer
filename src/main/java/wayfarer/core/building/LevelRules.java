@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
 /** What {@code level_ground} digs and fills, and why it leaves some blocks where they are. */
 public final class LevelRules {
 	/** Vanilla: what the client answers where it knows no blocks ({@code EmptyLevelChunk.getBlockState}). */
-	static final String UNKNOWN = "void_air";
+	public static final String UNKNOWN = "void_air";
 	private static final String LAVA = "lava";
 	/**
 	 * Design choice: with fewer blocks than this, and not enough for all holes, the player digs on until they have more. Otherwise they would walk to a hole
@@ -21,7 +21,7 @@ public final class LevelRules {
 	/** The floor stays as it is below them, and so do they. Those that the player puts up for the work are among them. */
 	private static final Set<String> LIGHTS = Set.of("torch", "soul_torch", "copper_torch");
 
-	static final String NOT_LOADED = "the game does not know from here what is there";
+	public static final String NOT_LOADED = "the game does not know from here what is there";
 	private static final String NOT_NATURAL = "it is not natural, so somebody may have built it";
 	private static final String NO_TREE = "no leaves grow on it, so it may be a part of a building";
 	private static final String STANDS_ON_IT = " stands on it, which somebody may have built";

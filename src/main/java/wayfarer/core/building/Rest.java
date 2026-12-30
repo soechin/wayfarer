@@ -16,19 +16,19 @@ import java.util.function.UnaryOperator;
  * @param whole the next step after a stop that concerns everything that is left, or null after any other
  * @param hints tells the next step for a reason why a block stays, or null when there is no special one
  */
-record Rest(List<BlockLines.Block> left, Stop stop, ErrorCode code, String whole, UnaryOperator<String> hints) {
+public record Rest(List<BlockLines.Block> left, Stop stop, ErrorCode code, String whole, UnaryOperator<String> hints) {
 	/** How many there are, or null for none. */
-	Integer count() {
+	public Integer count() {
 		return left.isEmpty() ? null : left.size();
 	}
 
 	/** Why the call has ended too early, or null. */
-	String stopped() {
+	public String stopped() {
 		return left.isEmpty() || stop == null ? null : stop.word();
 	}
 
 	/** The next step: for all of it after a stop that concerns it all, otherwise for the first block that something keeps there. Null when none is left. */
-	String next() {
+	public String next() {
 		if (left.isEmpty()) return null;
 		if (whole != null) return whole;
 		String hint = why() == null ? null : hints.apply(why());
@@ -46,7 +46,7 @@ record Rest(List<BlockLines.Block> left, Stop stop, ErrorCode code, String whole
 	 * @param nothing what was not done, such as {@code nothing was dug}
 	 * @param pos     where the player is
 	 */
-	ToolResult nothing(String nothing, String pos, List<BlockLines.Block> helpers) {
+	public ToolResult nothing(String nothing, String pos, List<BlockLines.Block> helpers) {
 		String kept = whole == null ? why() : null;
 		String why = stop == null ? ": none of them was reached" : ": " + stop.reason();
 		if (kept != null) {
