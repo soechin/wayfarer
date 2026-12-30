@@ -7,7 +7,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.Property;
 import wayfarer.core.observe.NearbyList;
 
 import java.util.ArrayList;
@@ -55,12 +54,6 @@ public final class NotableBlocks {
 
 	private static boolean notable(BlockState state) {
 		return SINGLE.contains(state.getBlock()) || Containers.is(state) || GROUPS.stream().anyMatch(state::is)
-			|| CROPS.contains(state.getBlock()) && ripe(state);
-	}
-
-	/** Vanilla: a crop grows until its {@code age} is the highest that this kind has ({@code CropBlock.isMaxAge} and {@code MAX_AGE} of the others). */
-	private static boolean ripe(BlockState state) {
-		Property<?> age = state.getBlock().getStateDefinition().getProperty("age");
-		return state.getValue(age).equals(age.getPossibleValues().getLast());
+			|| CROPS.contains(state.getBlock()) && Ripeness.isRipe(state);
 	}
 }
