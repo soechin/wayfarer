@@ -90,7 +90,9 @@ An animal that does not hit back runs away from the first hit, and does not come
 - On the ways that [goto](goto.md) takes, through open doors, too, with the same rules for danger. They look for a new way at most once a second, when it has moved.
 - They hit it with the full charge, which takes the fewest hits.
 - One that was hit comes first, then grown ones, then young ones, which drop nothing. Of these, the nearest.
-- One that they find no way to within 3 tries is left for the next, also when they come past it. It is likely in a fence.
+- When there is no way to it, but it could walk to them, as from a ledge below, they go as near as they get, and hit it from there if they reach it.
+- One that could not walk to them either is likely in a fence, so they do not go near it for that.
+- One that they do not get to within 3 tries is left for the next, also when they come past it.
 - They stay after it however far it runs, and give up after 30 seconds. The reply says where it is by then, and where they are.
 - When a mob attacks meanwhile, they fight it first. If it cannot come, they go on with an animal that is in reach.
 
@@ -311,6 +313,7 @@ Killed, with the reply as expected:
 - A cow that is 5 blocks away, and not the calf next to the player. The player has got its meat, stays there, and the reply says where that is.
 - A cow that is free, although one in a fence is nearer.
 - A cow that is 32 blocks away, and goes 3 blocks farther once the player is on the way.
+- A cow on a ledge below the floor, to which there is no way, but which could walk to the player.
 - A frog that is 5 blocks away.
 - A cow in reach, although a husk in a cage nearby has hurt the player during the fight, or was after them already before it.
 - A cow behind a wall with an open door in it.

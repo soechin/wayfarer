@@ -116,6 +116,13 @@ public final class Walking {
 		return Ready.to(along(player, grid, goal, start, route.steps(), false));
 	}
 
+	/** For a goal to which there is no way: a walk to the nearest place to it, in a straight line, or null for a player who gets no nearer or cannot walk. */
+	public static Action closer(LocalPlayer player, Grid grid, Goal goal) {
+		Pos start = place(player, grid);
+		Pos nearest = PathFinder.search(grid, start, goal, PathFinder.MAX_VISITED).nearest();
+		return nearest == null || nearest.equals(start) ? null : to(player, grid, Goal.at(nearest), null).action();
+	}
+
 	/** Why the player cannot walk at all now, or not that far from {@code start}, their {@link #place}, or null. */
 	public static ToolResult unable(LocalPlayer player, Pos start, Goal goal) {
 		ToolResult unable = unable(player);

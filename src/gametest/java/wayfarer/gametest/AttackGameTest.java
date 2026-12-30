@@ -64,6 +64,7 @@ public class AttackGameTest implements FabricClientGameTest {
 			raisesTheShield(ctx, server, mcp);
 			goesAfterAnAnimal(ctx, server, mcp);
 			staysAfterAnAnimalThatGoesFartherAway(ctx, server, mcp);
+			hitsAnAnimalOnALedge(ctx, server, mcp);
 			goesAfterAnAnimalThatHurtsOnlyItsPrey(ctx, server, mcp);
 			goesOnWithAnAnimalBesideAMobThatCannotCome(ctx, server, mcp);
 			sparesWhatStandsBesideTheMob(ctx, server, mcp);
@@ -166,6 +167,24 @@ public class AttackGameTest implements FabricClientGameTest {
 		server.runCommand("tp @e[type=cow,limit=1] 0.5 " + FEET + " " + (then.getZ() + 0.5));
 		checkWon("OK killed=cow pos=" + text(then) + " with=stone_sword health=20", mcp.await(ctx, "attack", hunt), "on a cow that goes farther away");
 		reset(ctx, server);
+	}
+
+	/**
+	 * The cow is on a ledge 2 blocks below the edge of the floor. A block at the height of the head keeps the player from the only place from which they could
+	 * drop to it. The cow could jump down on the other side and walk up to them over the steps.
+	 */
+	private static void hitsAnAnimalOnALedge(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("stone_sword"));
+		BlockPos cow = new BlockPos(1, FEET - 2, 7);
+		List<BlockPos> steps = List.of(cow.below(), new BlockPos(1, FEET - 5, 8), new BlockPos(1, FEET - 4, 9), new BlockPos(2, FEET - 3, 9),
+			new BlockPos(3, FEET - 2, 9), new BlockPos(3, FEET - 1, 8), new BlockPos(3, FEET - 1, 7));
+		for (BlockPos step : steps) place(ctx, server, step, "stone");
+		place(ctx, server, new BlockPos(1, FEET + 1, 6), "stone");
+		summon(ctx, server, "cow", cow, "NoAI:1b");
+		checkWon("OK killed=cow pos=" + text(cow) + " with=stone_sword health=20", attack(ctx, mcp, "cow", false), "on a cow on a ledge");
+		reset(ctx, server);
+		for (BlockPos step : steps) place(ctx, server, step, "air");
+		clear(ctx, server);
 	}
 
 	/** Vanilla: a frog has an attack damage of 10, but eats only slimes and magma cubes. */

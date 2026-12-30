@@ -10,7 +10,10 @@ import wayfarer.client.nav.Walking;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.MobSight;
 import wayfarer.core.attacking.HuntProgress;
+import wayfarer.core.attacking.Pen;
 import wayfarer.core.nav.Goal;
+import wayfarer.core.nav.Grid;
+import wayfarer.core.nav.Pos;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
@@ -71,8 +74,12 @@ final class Hunt {
 
 	private void look(Mob prey) {
 		end = prey.blockPosition();
-		Ready ready = Walking.to(player, Walking.around(player), new Goal(end.getX(), end.getY(), end.getZ()), TO_OTHERS);
+		Grid grid = Walking.around(player);
+		Pos at = BlockSurroundings.pos(end);
+		Ready ready = Walking.to(player, grid, Goal.at(at), TO_OTHERS);
 		walk = ready.action();
+		// From there they may reach it, as from the edge above a ledge, and it may come out of where it is.
+		if (walk == null && !Pen.shutsIn(grid, at, Walking.place(player, grid))) walk = Walking.closer(player, grid, Goal.at(at));
 		if (!progress.isCutOff(walk != null)) return;
 		cutOff.add(prey);
 		if (noWay == null) noWay = ready.answer();

@@ -426,6 +426,18 @@ When the player looks for a new way to an animal, and when they let it go.
 | `onlyTheTimeEndsIt` | It is let go after 30 seconds, and not before, however far it runs |
 | `withoutAWaySeveralTimesInARowItIsLeftForAnother` | Without a way 3 times in a row it is left for another, which gets as many tries |
 
+## PenTest
+
+Whether an animal to which there is no way may be in the fence of somebody.
+
+| Test | What it checks |
+|---|---|
+| `aFenceShutsItIn` | An animal in a closed fence is shut in |
+| `anOpenGateDoesNot` | With a gap in the fence it is not |
+| `aLedgeFromWhichItCanJumpDownDoesNot` | Nor is one on a ledge that is too high for the player, from which it can jump down |
+| `whereAPlayerHasNoRoomItIsAboutThePlaceBesideIt` | Under a low ceiling, it depends on whether there is a way from the place beside it |
+| `withFencesRightAroundItItIsShutIn` | With a fence on each side and no such place, it is shut in |
+
 ## LootTest
 
 What the mobs of a fight have dropped and still lies there.

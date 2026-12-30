@@ -426,6 +426,18 @@
 | `onlyTheTimeEndsIt` | 不管跑多遠，追了 30 秒才放棄 |
 | `withoutAWaySeveralTimesInARowItIsLeftForAnother` | 連續 3 次找不到路就換一隻，新的那隻也有 3 次機會 |
 
+## PenTest
+
+走不到的動物，是不是可能被關在別人的圍欄裡。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aFenceShutsItIn` | 在關著的圍欄裡，算被關住 |
+| `anOpenGateDoesNot` | 圍欄有缺口就不算 |
+| `aLedgeFromWhichItCanJumpDownDoesNot` | 在玩家上不去的高台上，但牠跳得下來，也不算 |
+| `whereAPlayerHasNoRoomItIsAboutThePlaceBesideIt` | 頭上太矮、玩家站不進去時，看牠旁邊那一格有沒有路 |
+| `withFencesRightAroundItItIsShutIn` | 四面都是圍欄、旁邊沒有這種位置時，算被關住 |
+
 ## LootTest
 
 戰鬥中生物掉了什麼、還在地上的有哪些。
