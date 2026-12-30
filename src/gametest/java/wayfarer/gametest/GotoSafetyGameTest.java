@@ -10,6 +10,7 @@ import net.minecraft.world.food.FoodConstants;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 import wayfarer.client.control.WalkInput;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Walker;
@@ -101,6 +102,7 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 			refusesWhenThePlayerDoesNotComeDown(ctx, server, mcp);
 			refusesWhenThePlayerCannotWalk(ctx, server, mcp);
 			dropsFromAnyHeightInCreativeMode(ctx, server, mcp);
+			comesDownWhenThePlayerFlies(ctx, server, mcp);
 			endsWhenThePlayerDies(ctx, server, mcp);
 		}
 	}
@@ -550,6 +552,36 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 		checkStart("ERR NO_PATH | ", mcp.call(ctx, "goto", target(LENGTH, bottom + 1, TOWER_ROW)), "down a tower in survival mode");
 		gameMode(ctx, server, GameType.CREATIVE);
 		arrivesAndStays(ctx, mcp, LENGTH, bottom + 1, TOWER_ROW, "down a tower in creative mode");
+	}
+
+	private static void comesDownWhenThePlayerFlies(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		gameMode(ctx, server, GameType.CREATIVE);
+		for (double above : new double[] {0.3, 6}) {
+			fly(ctx, server, FEET + above);
+			arrivesAndStays(ctx, mcp, LENGTH, FEET, STONE_ROW, "flying " + above + " blocks above the floor");
+		}
+		server.runCommand("fill -1 " + Y + " " + (STONE_ROW - 1) + " 1 " + Y + " " + (STONE_ROW + 1) + " lava");
+		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(0, Y, STONE_ROW)).is(Blocks.LAVA));
+		fly(ctx, server, FEET + 6);
+		check("ERR NO_PATH | you are not standing on a floor goto can walk on, with room above it; under you is air"
+			+ " | hint=call it again; when that fails too, ask the user to bring you down to the ground", mcp.call(ctx, "goto", target(LENGTH, FEET, STONE_ROW)), "flying above lava");
+		double y = ctx.computeOnClient(mc -> mc.player.getY());
+		if (y != FEET + 6) throw new AssertionError("above lava the player should go on flying, but is at y=" + y);
+		server.runCommand("fill -1 " + Y + " " + (STONE_ROW - 1) + " 1 " + Y + " " + (STONE_ROW + 1) + " air");
+		row(server, "stone", 0, LENGTH, STONE_ROW);
+	}
+
+	/** Lets the player fly in one place above the beginning of the row, as after pressing jump twice. */
+	private static void fly(ClientGameTestContext ctx, TestServerContext server, double y) {
+		server.runCommand("tp @a 0.5 " + (y + 1) + " " + (STONE_ROW + 0.5));
+		ctx.waitFor(mc -> mc.player.getX() == 0.5 && mc.player.getZ() == STONE_ROW + 0.5 && mc.player.getY() > FEET && !mc.player.onGround());
+		ctx.runOnClient(mc -> {
+			mc.player.setPos(0.5, y, STONE_ROW + 0.5);
+			mc.player.setDeltaMovement(Vec3.ZERO);
+			mc.player.getAbilities().flying = true;
+			mc.player.onUpdateAbilities();
+		});
+		ctx.waitTicks(2);
 	}
 
 	private static void checkUnhurt(ClientGameTestContext ctx, String when) {

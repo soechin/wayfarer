@@ -2,6 +2,9 @@ package wayfarer.client.nav;
 
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.WalkInput;
 import wayfarer.client.world.PlayerMotion;
@@ -17,8 +20,8 @@ import wayfarer.core.nav.Walker;
 import wayfarer.core.result.ToolResult;
 
 /**
- * Lets a player in the air come down, and gets one out of a bubble column, because nobody can tell yet where their way begins. The reply then says
- * no more than that, so what they are to do needs another start from there, see {@link #isDown}.
+ * Lets a player in the air come down, also one who flies, and gets one out of a bubble column, because nobody can tell yet where their way begins. The
+ * reply then says no more than that, so what they are to do needs another start from there, see {@link #isDown}.
  */
 public final class Landing implements Action {
 	/** The reply when they are down. It is not for the AI. */
@@ -50,14 +53,41 @@ public final class Landing implements Action {
 
 	/**
 	 * Whether the player is in the air, too high above the floor to walk and beside or above the water rather than in it, or a bubble column holds
-	 * them, unless they stand where they can walk off.
+	 * them, unless they stand where they can walk off. Who flies is in the air wherever they are, because they step on nothing.
 	 */
 	public static boolean isNeeded(LocalPlayer player) {
+		if (canStopFlying(player)) return true;
 		Grid grid = Walking.around(player);
 		Pos place = Walking.place(player, grid);
 		boolean stands = grid.standable(place);
 		boolean inAir = !player.onGround() && !grid.swims(place) && !stands;
 		return inAir || !(player.onGround() && stands) && Bubbles.hold(grid, PlayerMotion.of(player));
+	}
+
+	/**
+	 * Ends the flight of a player who comes down on something then, or into water. Vanilla: no fall hurts who may fly ({@code Player.causeFallDamage}), but
+	 * the void does, and in lava they would have to get out first.
+	 */
+	public static void stopFlying(LocalPlayer player) {
+		if (!canStopFlying(player) || !comesDown(player, player.level())) return;
+		player.getAbilities().flying = false;
+		player.onUpdateAbilities();
+	}
+
+	/** Vanilla: a spectator always flies ({@code LocalPlayer.aiStep}). */
+	private static boolean canStopFlying(LocalPlayer player) {
+		return player.getAbilities().flying && !player.isSpectator();
+	}
+
+	/** Whether there is something below the player that holds them, or water, before any lava. The game knows nothing of what is not loaded. */
+	private static boolean comesDown(LocalPlayer player, Level level) {
+		AABB body = player.getBoundingBox();
+		for (double y = body.minY; y > level.getMinY(); y--) {
+			AABB next = body.setMinY(y - 1).setMaxY(y);
+			if (level.getBlockStates(next).anyMatch(state -> state.is(Blocks.LAVA))) return false;
+			if (level.containsAnyLiquid(next) || level.getBlockCollisions(player, next).iterator().hasNext()) return true;
+		}
+		return false;
 	}
 
 	/** Whether that is the reply after which the player has only come down. On any thread. */
@@ -92,6 +122,7 @@ public final class Landing implements Action {
 
 	@Override
 	public ToolResult tick() {
+		stopFlying(player);
 		if (!isNeeded(player)) return DOWN;
 		if (++ticks >= MAX_TICKS) return Walking.notStanding(player, "");
 		Grid grid = Walking.around(player);

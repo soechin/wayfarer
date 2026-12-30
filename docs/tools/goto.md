@@ -156,7 +156,9 @@ It ends with `NO_PATH` when there is no such shore. The hint then says how to ma
 
 A player in the air, such as one that a waterfall has just thrown off, comes down first, and the route begins where they land. With a part of the body still in the waterfall, they dive beside it.
 
-Who has not come down after 3 seconds, such as a player who flies, gets the `NO_PATH` error that they are not standing on a floor. The same goes for one who is still in a bubble column by then, as in a water elevator that goes farther than 42 blocks up or 18 down (derived); the next call goes on from there. So the hint is to call it again, and to ask the player only when that fails too.
+A player who flies in creative mode, such as one whom the user has just moved, ends that and comes down as well. Above lava, the void and what is not loaded they stay in the air.
+
+Who has not come down after 3 seconds gets the `NO_PATH` error that they are not standing on a floor. The same goes for one who is still in a bubble column by then, as in a water elevator that goes farther than 42 blocks up or 18 down (derived); the next call goes on from there. So the hint is to call it again, and to ask the player only when that fails too.
 
 ### Without a height
 
@@ -408,7 +410,6 @@ The player sees a line along the way and a mark at the target, see [On the scree
 - An armadillo rolls up when the player sprints within 7 blocks of it (vanilla `Armadillo.isScaredBy`). [use](use.md) then says that it unrolls some seconds later.
 - Under ice there is no shore, and the hint does not help: `break_block` breaks no ice over water.
 - With Slowness VI, as from a strong potion of the Turtle Master, a block takes 46 ticks (measured), and a step may take 50. So before a turn, and between reaching the target block and being inside it with the whole body, the walk can end as `STUCK`. The same `goto` then goes on from there.
-- A player flying in creative mode never lands on a step, so the walk ends as `STUCK`.
 - After a push off the block in front of a doorway, the walk ends as `STUCK`, because no straight way leads back to the door.
 - Through two doors right behind each other with the leaves on opposite sides, the player brushes the leaves. On ice they can get stuck there: in 6 of 4,000 simulated walks.
 - When the second of two doors right behind each other does not open and there is no other way, the player stays in the doorway of the first one, and that stays open. The error says so.
@@ -577,6 +578,7 @@ Errors:
 - Riding and spectator mode give `NO_PATH`, and so does a player who rises for 3 seconds instead of coming down, with the hint to call it again.
 - A player who hangs in a cobweb above the ground gets the `NO_PATH` error that names it. After `break_block` there, the same goto arrives.
 - From the top of a tower of 90 blocks there is no way down in survival mode. In creative mode the player drops to the foot of it, and walks on to the target.
+- A player who flies a little above the floor or 6 blocks above it comes down and walks to the target. Above lava they stay in the air and get the `NO_PATH` error.
 - When the player dies during a walk, the reply is `DEAD`, and so is the reply to the next goto.
 
 Keyboard:
