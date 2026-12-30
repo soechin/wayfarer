@@ -45,6 +45,8 @@ public final class Dodging implements Aside {
 	private final Attackers attackers;
 	/** Null while nothing threatens the player. It knows the player and with them their whole world, so none is kept longer. */
 	private Moves moves;
+	/** Where they were to go back to the last time, see {@link Moves#places}. */
+	private List<Goal> last = List.of();
 
 	public Dodging(Attackers attackers) {
 		this.attackers = attackers;
@@ -60,8 +62,9 @@ public final class Dodging implements Aside {
 			moves = null;
 			return Taken.NO;
 		}
-		if (moves == null) moves = new Moves(player);
+		if (moves == null) moves = new Moves(player, last);
 		Taken taken = moves.next(attackers.notFought(player), during);
+		last = moves.back;
 		if (moves.isOver()) moves = null;
 		return taken;
 	}
@@ -86,12 +89,13 @@ public final class Dodging implements Aside {
 		private final SteppingDown down = new SteppingDown();
 		private final Dodge dodge = new Dodge();
 		/** Where they can go on with what they are doing: where they stand, or on a walk the step that they have reached last and the next one. */
-		private List<Goal> back = List.of();
+		private List<Goal> back;
 		private boolean over;
 		private boolean steppingDown;
 
-		Moves(LocalPlayer player) {
+		Moves(LocalPlayer player, List<Goal> back) {
 			this.player = player;
+			this.back = back;
 			harm = new Harm(player);
 			shield = new Shield(player);
 			steps = new Steps(player, shield);
@@ -157,7 +161,7 @@ public final class Dodging implements Aside {
 		private List<Goal> places(Action during, Motion motion) {
 			Way way = during == null ? null : during.way();
 			if (way == null || way.ahead().isEmpty()) {
-				// They come back only roughly, which must not add up from arrow to arrow.
+				// They come back only roughly, which must not add up from arrow to arrow, also when nothing threatens them in between.
 				return back.size() == 1 && isBack(motion) ? back : List.of(new Goal(player.getX(), player.getZ(), Body.HALF_WIDTH));
 			}
 			return way.ahead().stream().limit(2).map(spot -> new Goal(spot.x(), spot.z(), Body.HALF_WIDTH)).toList();
