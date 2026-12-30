@@ -8,7 +8,8 @@ import java.util.Comparator;
  *
  * @param danger  how much more of the body slides over a drop or into lava or water
  * @param dies    how likely the player loses all of their health
- * @param idle    whether they get on too late, or not at all, although they have waited long enough, see {@link Patience}
+ * @param late    0 as long as they may still wait or when they hit something in time, see {@link Patience}. Whoever has waited long enough and does not hit
+ *                anything soon goes to where they want to be the shortest way: this is how far that still is then, and without end when they do not get on.
  * @param loss    the health that it likely costs until then
  * @param saved   the health that their hits save in the rest of the fight
  * @param landing in how many ticks their next hit lands
@@ -16,7 +17,7 @@ import java.util.Comparator;
  *                from a creeper that swells
  * @param far     how near the player gets to where they want to be, because they can let go of the keys there
  */
-public record Outlook(double danger, double dies, boolean idle, double loss, double saved, int landing, double room, double far) implements Comparable<Outlook> {
+public record Outlook(double danger, double dies, double late, double loss, double saved, int landing, double room, double far) implements Comparable<Outlook> {
 	/** Rounding must not make a way better than another one. */
 	private static final double EPSILON = 1e-6;
 	/**
@@ -25,12 +26,20 @@ public record Outlook(double danger, double dies, boolean idle, double loss, dou
 	 */
 	private static final double RISK = 0.1;
 	private static final Comparator<Outlook> ORDER = Comparator.comparingLong((Outlook one) -> rounded(one.danger)).thenComparingLong(one -> Math.round(one.dies / RISK))
-		.thenComparing(Outlook::idle).thenComparingLong(one -> rounded(one.loss - one.saved)).thenComparingInt(Outlook::landing)
+		.thenComparingLong(one -> rounded(one.late)).thenComparingLong(one -> rounded(one.loss - one.saved)).thenComparingInt(Outlook::landing)
 		.thenComparingLong(one -> -rounded(one.room)).thenComparingLong(one -> rounded(one.far));
 
-	/** The best that can come of it when the player goes the same way until they hit, and then another one: that nothing hurts them any more. */
+	/**
+	 * The best that can come of it when the player goes the same way until they hit, and then another one: that nothing hurts them any more. When that hit comes
+	 * too late, so does all that comes after it.
+	 */
 	Outlook atBest() {
-		return new Outlook(danger, 0, false, 0, saved, landing, 0, 0);
+		return new Outlook(danger, 0, late, 0, saved, landing, 0, 0);
+	}
+
+	/** The same when the player goes this way only after a hit that comes that late. */
+	Outlook after(double late) {
+		return new Outlook(danger, dies, late, loss, saved, landing, room, far);
 	}
 
 	private static long rounded(double value) {

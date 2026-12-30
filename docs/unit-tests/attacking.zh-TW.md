@@ -424,6 +424,8 @@
 | `jumpsOntoAStep` | 會跳上階梯 |
 | `getsDownToWhatTheyReachOnlyFromBelow` | 從上面幾乎搆不到、往下跳的途中才搆得到的生物，會跳下去打 |
 | `doesNotGetDownToWhereABlowThrowsThemIntoTheDeep` | 生物在很窄的平台上、會把玩家打落深處時，不下去打 |
+| `whoHasWaitedLongEnoughGoesTheShortestWay` | 目的地有生物時會停在牠搆不到的地方，等夠久之後就直接過去 |
+| `whoHasWaitedLongEnoughDoesNotWaitForAHitToGoOnAfterIt` | 等夠久之後，不會還在等一下永遠打不到的攻擊（例如隔著地板）才肯走 |
 | `waitsForWhatIsPushedFarEnoughAway` | 打中的殭屍離得夠遠時站著等 |
 | `goesBackFromWhatIsHardlyPushed` | 打中豬布獸後往後退 |
 | `waitsForWhatIsHardlyPushedBecauseTheyCanStepBackAfterTheHit` | 還沒打中豬布獸之前不會先退，因為打中後再退也來得及 |
@@ -473,6 +475,21 @@
 | `aLedgeFromWhichItCanJumpDownDoesNot` | 在玩家上不去的高台上，但牠跳得下來，也不算 |
 | `whereAPlayerHasNoRoomItIsAboutThePlaceBesideIt` | 頭上太矮、玩家站不進去時，看牠旁邊那一格有沒有路 |
 | `withFencesRightAroundItItIsShutIn` | 四面都是圍欄、旁邊沒有這種位置時，算被關住 |
+
+## ApproachTest
+
+是真的在靠近，還是只是在動。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whoeverIsNearerThanEverBeforeComes` | 比之前任何時候都近，才算靠近 |
+| `whoeverStandsOrGoesAwayDoesNot` | 站著或走遠都不算 |
+| `whoeverGoesBackAndForthDoesNot` | 退後再走回來也不算 |
+| `whoeverComesBackAfterAWhileDoes` | 走開之後又回來，只要比前一小段時間都近，就算靠近 |
+| `whoeverStandsDoesNotWhereverTheOtherGoes` | 自己站著、對方走過來，不算自己在靠近 |
+| `whoeverFollowsComes` | 對方走開、自己追過去，離對方現在的位置更近時算靠近 |
+| `whoeverWasThrownAwayComesAgainFromThere` | 被打飛之後，從落點重新算 |
+| `whoeverAHitDoesNotMoveDoesNotCome` | 挨打但沒有被推動，不算靠近 |
 
 ## DragonProgressTest
 

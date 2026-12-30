@@ -424,6 +424,8 @@ Which way the player steps in a fight.
 | `jumpsOntoAStep` | They jump onto a step |
 | `getsDownToWhatTheyReachOnlyFromBelow` | They go over an edge to a mob that they reach on the way down, but hardly from above |
 | `doesNotGetDownToWhereABlowThrowsThemIntoTheDeep` | They do not get down to a mob on a narrow ledge that could throw them off it |
+| `whoHasWaitedLongEnoughGoesTheShortestWay` | They keep out of the reach of a mob at the goal, but go straight there once they have waited long enough |
+| `whoHasWaitedLongEnoughDoesNotWaitForAHitToGoOnAfterIt` | And they do not wait for a hit that never comes, as through a floor, to go on after it |
 | `waitsForWhatIsPushedFarEnoughAway` | They stand while a zombie that they have hit is far enough away |
 | `goesBackFromWhatIsHardlyPushed` | They go back from a hoglin that they have hit |
 | `waitsForWhatIsHardlyPushedBecauseTheyCanStepBackAfterTheHit` | They do not go back from a hoglin before the hit, because they can do so after it |
@@ -473,6 +475,21 @@ Whether an animal to which there is no way may be in the fence of somebody.
 | `aLedgeFromWhichItCanJumpDownDoesNot` | Nor is one on a ledge that is too high for the player, from which it can jump down |
 | `whereAPlayerHasNoRoomItIsAboutThePlaceBesideIt` | Under a low ceiling, it depends on whether there is a way from the place beside it |
 | `withFencesRightAroundItItIsShutIn` | With a fence on each side and no such place, it is shut in |
+
+## ApproachTest
+
+Whether somebody comes, or only moves.
+
+| Test | What it checks |
+|---|---|
+| `whoeverIsNearerThanEverBeforeComes` | Whoever is nearer than ever before comes |
+| `whoeverStandsOrGoesAwayDoesNot` | Whoever stands or goes away does not |
+| `whoeverGoesBackAndForthDoesNot` | Nor does whoever only makes up for what they went back |
+| `whoeverComesBackAfterAWhileDoes` | Who has gone away and comes back does, once they are nearer than in the last ticks |
+| `whoeverStandsDoesNotWhereverTheOtherGoes` | Nor whoever stands while the other one comes to them |
+| `whoeverFollowsComes` | Whoever goes after somebody who goes away comes when they get nearer to where that one is now |
+| `whoeverWasThrownAwayComesAgainFromThere` | After a blow, it counts from where that has thrown them |
+| `whoeverAHitDoesNotMoveDoesNotCome` | A blow that does not move them does not make them come |
 
 ## DragonProgressTest
 

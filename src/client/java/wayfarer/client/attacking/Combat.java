@@ -19,6 +19,7 @@ import wayfarer.client.attacking.Steps.Fighter;
 import wayfarer.client.world.Health;
 import wayfarer.client.world.MobSight;
 import wayfarer.client.world.Nearby;
+import wayfarer.core.attacking.Approach;
 import wayfarer.core.attacking.AttackRules;
 import wayfarer.core.attacking.AttackRules.Candidate;
 import wayfarer.core.attacking.AttackRules.Trait;
@@ -35,6 +36,7 @@ import wayfarer.core.control.WaitLimits;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Ground;
 import wayfarer.core.nav.Pos;
+import wayfarer.core.nav.Stride.At;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.shooting.Aim;
 
@@ -108,8 +110,10 @@ final class Combat {
 	/** How many ticks ago that was. */
 	private int sinceClick;
 	private final Patience patience = new Patience();
-	/** How far it was in the last tick to where the player goes. */
-	private double far;
+	/** How the player gets to where they go. */
+	private final Approach approach = new Approach(Approach.EVER);
+	/** The mob to which that was in the last tick, or null. */
+	private Mob goesTo;
 	/** The kinds of those that the player has killed, one for each. */
 	private final List<EntityType<?>> killed = new ArrayList<>();
 	/** Where the last one of the wanted kind died, or null. */
@@ -298,16 +302,14 @@ final class Combat {
 			.filter(mob -> !leaves && (stays || !MobFacts.shoots(mob)) && player.hasLineOfSight(mob)).findFirst().orElse(null));
 		if (next != null) player.lookAt(EntityAnchorArgument.Anchor.EYES, next.getBoundingBox().getCenter());
 		else if (goal != null) player.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3(goal.x(), player.getEyeY(), goal.z()));
-		double before = goal == null ? 0 : Math.hypot(goal.x() - player.getX(), goal.z() - player.getZ());
+		boolean nearer = goal != null && approach.comes(new At(player.getX(), player.getZ()), new At(goal.x(), goal.z()), player.hurtTime > 0 || course.mob() != goesTo);
+		goesTo = course.mob();
 		Set<Mob> calm = mobs.stream().filter(this::isCalm).collect(Collectors.toSet());
 		Choice choice = steps.choose(mobs, ground, place, goal, leaves,
 			new Fighter(progress.mayHit() ? null : clicked, sinceClick, open.keySet(), calm, harm.hurt(player), patience.within()));
 		steps.take(choice.step());
 		if (choice.hit() == Choice.NOBODY) {
-			// A mob that comes nearer by itself does not get the player on.
-			boolean goes = !choice.step().stands() && before < far;
-			far = before;
-			patience.tick(goes || goal == null && !choice.could());
+			patience.tick(nearer && !choice.step().stands() || goal == null && !choice.could());
 			return false;
 		}
 		Mob mob = mobs.get(choice.hit());

@@ -13,6 +13,7 @@ import wayfarer.client.control.WalkInput;
 import wayfarer.client.world.Health;
 import wayfarer.client.world.MobSight;
 import wayfarer.client.world.PlayerMotion;
+import wayfarer.core.attacking.Approach;
 import wayfarer.core.attacking.Fireball;
 import wayfarer.core.attacking.Blast;
 import wayfarer.core.attacking.FightOdds;
@@ -62,8 +63,8 @@ final class Steps {
 	 */
 	private static final double SHOTS_WITHIN = 20;
 	/**
-	 * Design choice: a mob that has not moved for this long does not come, such as one in a pit, so the player goes to it. Cost: when it does come
-	 * then, they are too near for the first blow.
+	 * Design choice: a mob that has not come nearer for this long does not come, such as one in a pit or one that has lost interest, so the player goes to it.
+	 * Cost: when it does come then, they are too near for the first blow.
 	 */
 	private static final int STANDS = WaitLimits.SECOND / 2;
 	/** Vanilla: how near a creeper begins to swell ({@code SwellGoal.canUse}). */
@@ -94,8 +95,8 @@ final class Steps {
 	private final Shield shield;
 	private final WalkInput input = new WalkInput();
 	private boolean stands = true;
-	/** Where each mob was shown in the last tick, and for how many it has been there. */
-	private final Map<Mob, Vec3> places = new HashMap<>();
+	/** How each mob comes to the player, and for how many ticks it has not. */
+	private final Map<Mob, Approach> approaches = new HashMap<>();
 	private final Map<Mob, Integer> still = new HashMap<>();
 	/** For how many ticks each crossbow has been loaded, as far as the player has seen it. */
 	private final Map<Mob, Integer> loaded = new HashMap<>();
@@ -125,9 +126,12 @@ final class Steps {
 
 	/** Takes note of what these mobs do; to be called in every tick. */
 	void watch(List<Mob> mobs) {
-		for (Mob mob : mobs) still.merge(mob, 0, (before, _) -> mob.position().equals(places.get(mob)) ? before + 1 : 0);
-		for (Mob mob : mobs) places.put(mob, mob.position());
+		for (Mob mob : mobs) still.put(mob, comes(mob) ? 0 : still.get(mob) + 1);
 		for (Mob mob : mobs) loaded.put(mob, Shot.loadedFor(loaded.get(mob), CrossbowItem.isCharged(mob.getMainHandItem()), LOADED));
+	}
+
+	private boolean comes(Mob mob) {
+		return approaches.computeIfAbsent(mob, _ -> new Approach(STANDS)).comes(new At(mob.getX(), mob.getZ()), new At(player.getX(), player.getZ()), mob.hurtTime > 0);
 	}
 
 	/**

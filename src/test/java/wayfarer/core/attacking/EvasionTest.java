@@ -57,6 +57,6 @@ class EvasionTest {
 	}
 
 	private static Choice choice(Step step, double loss) {
-		return new Choice(step, Choice.NOBODY, false, new Outlook(0, 0, false, loss, 0, 0, 0, 0));
+		return new Choice(step, Choice.NOBODY, false, new Outlook(0, 0, 0, loss, 0, 0, 0, 0));
 	}
 }

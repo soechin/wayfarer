@@ -81,6 +81,6 @@ class DodgeTest {
 	}
 
 	private static Outlook loss(double loss) {
-		return new Outlook(0, 0, false, loss, 0, 0, 0, 0);
+		return new Outlook(0, 0, 0, loss, 0, 0, 0, 0);
 	}
 }

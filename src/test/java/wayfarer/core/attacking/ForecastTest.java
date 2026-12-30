@@ -11,7 +11,6 @@ import wayfarer.core.nav.Ground;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static wayfarer.core.attacking.Fights.CHARGED;
 import static wayfarer.core.attacking.Fights.FEET;
@@ -86,18 +85,18 @@ class ForecastTest {
 
 	@Test
 	void whoHasWaitedLongEnoughHasToGetOn() {
-		assertFalse(of(around(List.of(at(2)), List.of(), List.of(), null, false, 0)).idle());
-		assertTrue(presses(STANDING, null, Hits.none(List.of(at(2)))).idle());
-		assertFalse(presses(STANDING, null, new Hits(0, new int[] {2}, new boolean[1], 0)).idle(), "they hit it");
-		assertTrue(presses(STANDING, new Goal(0, 9, 1), Hits.none(List.of(at(2)))).idle());
-		assertFalse(presses(path(0.2, 20), new Goal(0, 9, 1), Hits.none(List.of(at(2)))).idle(), "they go on");
+		assertEquals(0, of(around(List.of(at(2)), List.of(), List.of(), null, false, 0)).late());
+		assertEquals(Double.POSITIVE_INFINITY, presses(STANDING, null, Hits.none(List.of(at(2)))).late());
+		assertEquals(0, presses(STANDING, null, new Hits(0, new int[] {2}, new boolean[1], 0)).late(), "they hit it");
+		assertEquals(Double.POSITIVE_INFINITY, presses(STANDING, new Goal(0, 9, 1), Hits.none(List.of(at(2)))).late());
+		assertEquals(4, presses(path(0.2, 20), new Goal(0, 9, 1), Hits.none(List.of(at(2)))).late(), 1e-9, "they go on, and this far is left");
 	}
 
 	@Test
 	void aHitThatComesTooLateDoesNotGetThemOn() {
 		Hits later = new Hits(Hits.NOBODY, new int[] {5 + 2}, new boolean[1], 0);
-		assertFalse(within(5, STANDING, null, later).idle());
-		assertTrue(within(4, STANDING, null, later).idle());
+		assertEquals(0, within(5, STANDING, null, later).late());
+		assertEquals(Double.POSITIVE_INFINITY, within(4, STANDING, null, later).late());
 	}
 
 	/** It explodes 3 blocks away from a player who stands, and leaves alone one who goes. */

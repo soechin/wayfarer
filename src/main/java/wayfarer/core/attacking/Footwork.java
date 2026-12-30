@@ -187,7 +187,7 @@ public final class Footwork {
 				Stride.Result way = Stride.of(ground, place, m, step.yaw(), List.of(new Leg(step.keys(), step.sprints(), click), new Leg(then, false, TICKS)));
 				Forecast forecast = forecast(ground, place, m, way, around);
 				Hits hits = Hits.soon(around, forecast.path(), forecast.walks());
-				Plan turned = new Plan(step, hits, forecast.outlook(way.danger(), hits, _ -> 0));
+				Plan turned = new Plan(step, hits, forecast.outlook(way.danger(), hits, _ -> 0).after(plan.outlook().late()));
 				if (Plan.ORDER.compare(turned, best) < 0) best = turned;
 			}
 		}

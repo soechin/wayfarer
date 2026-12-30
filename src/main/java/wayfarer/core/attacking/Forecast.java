@@ -79,13 +79,14 @@ final class Forecast {
 		double loss = tolls.stream().mapToDouble(Toll::loss).average().orElseThrow();
 		double dies = tolls.stream().mapToDouble(Toll::dies).average().orElseThrow();
 		double far = far(path.after().stream());
-		if (around.leaves()) return new Outlook(danger, dies, false, loss, 0, 0, room(hits), far);
+		if (around.leaves()) return new Outlook(danger, dies, 0, loss, 0, 0, room(hits), far);
 		boolean stays = around.goal() == null || far >= far(Stream.of(path.now()));
 		// Design choice: to let a creeper explode is not worth any hit, also when it does not hurt, because it takes the blocks with it. Cost: the player
 		// gets away from it although they could hit another mob meanwhile.
 		boolean explodes = around.blasts().stream().anyMatch(blast -> !blast(blast, hits, 0).isEmpty());
 		int landing = explodes ? Hits.NEVER : hits.next(around.mobs());
-		return new Outlook(danger, dies, stays && landing > around.within() + Melee.UNTIL_HIT, loss, hits.saved(), landing, room(hits), far);
+		double late = landing <= around.within() + Melee.UNTIL_HIT ? 0 : stays ? Double.POSITIVE_INFINITY : far;
+		return new Outlook(danger, dies, late, loss, hits.saved(), landing, room(hits), far);
 	}
 
 	private double room(Hits hits) {

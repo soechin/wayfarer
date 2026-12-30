@@ -65,6 +65,9 @@ public class FightMovesGameTest implements FabricClientGameTest {
 			hidesFromAnArcherItCannotGetTo(ctx, server, mcp);
 			leavesWhatLiesBeforeAnArcher(ctx, server, mcp);
 			waitsOnlyOnceForWhatDoesNotCome(ctx, server, mcp);
+			getsDownToWhatIsBelow(ctx, server, mcp, 7, 12);
+			// The husk is below the floor on which the player stands, and there is only one row of blocks to land on.
+			getsDownToWhatIsBelow(ctx, server, mcp, 2, 7);
 			walksOutOfVines(ctx, server, mcp);
 			walksOffALadder(ctx, server, mcp);
 			getsAwayFromAnAngryPiglin(ctx, server, mcp);
@@ -220,6 +223,30 @@ public class FightMovesGameTest implements FabricClientGameTest {
 		checkFight(ctx, mcp, "- attacked by=husk killed=husk with=stone_sword health=20");
 		removeMobs(ctx, server);
 		place(ctx, server, beyond.below(), "air");
+	}
+
+	/**
+	 * The husk is 3 blocks below the floor, which ends at z=7, too deep to hit it from there. A fall of 3 blocks does not hurt.
+	 *
+	 * @param from the lower floor goes from this z
+	 * @param to   to this one, and the husk is in the middle
+	 */
+	private static void getsDownToWhatIsBelow(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, int from, int to) {
+		String floor = "fill -2 " + (FEET - 4) + " " + from + " 2 " + (FEET - 4) + " " + to + " ";
+		BlockPos below = new BlockPos(0, FEET - 3, (from + to) / 2);
+		server.runCommand(floor + "stone");
+		ctx.waitFor(mc -> !mc.level.isEmptyBlock(below.below()) && !mc.level.isEmptyBlock(new BlockPos(2, FEET - 4, to)));
+		begin(ctx, server, mcp, List.of("stone_sword"));
+		standAt(ctx, server, 0.5, FEET, 6.5);
+		server.runCommand("attribute @p knockback_resistance base set 1");
+		summon(ctx, server, "husk", below, "NoAI:1b,IsBaby:0b");
+		server.runCommand("damage @p 1 mob_attack by @e[type=husk,limit=1]");
+		checkFight(ctx, mcp, "- attacked by=husk killed=husk with=stone_sword health=19");
+		server.runCommand("attribute @p knockback_resistance base reset");
+		removeMobs(ctx, server);
+		GotoDriver.teleport(ctx, server, 0, FEET, 0);
+		server.runCommand(floor + "air");
+		ctx.waitFor(mc -> mc.level.isEmptyBlock(below.below()));
 	}
 
 	/** They hang down to the ground on which the player stands, who does not climb. */

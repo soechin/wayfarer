@@ -133,6 +133,28 @@ class FootworkTest {
 		assertTrue(down.dies() > 0, "but was " + down);
 	}
 
+	/** The zombie stands where they want to be, and they do not reach it before it reaches them. */
+	@Test
+	void whoHasWaitedLongEnoughGoesTheShortestWay() {
+		Melee inTheWay = new Melee(new At(0.5, 3.5), 0.3, 1.43, _ -> 1, _ -> true, 0, 0, Melee.NOT_SENT, false, 3, ZOMBIE.standing());
+		Goal goal = new Goal(0.5, 3.5, 1);
+		assertTrue(choose(FLAT, new Around(List.of(inTheWay), List.of(), List.of(), goal, false, Fights.me(Footwork.UNGUARDED), Patience.ANY_TIME)).outlook().far() > 0);
+		Choice choice = choose(FLAT, new Around(List.of(inTheWay), List.of(), List.of(), goal, false, Fights.me(Footwork.UNGUARDED), 0));
+		assertEquals(0, choice.outlook().late(), "but was " + choice);
+		assertTrue(leads(choice.step()).z() > 0.9, "but was " + choice);
+	}
+
+	/** The floor on which they stand is between them and the zombie, so the hit that seems to be next never comes. They have to go around. */
+	@Test
+	void whoHasWaitedLongEnoughDoesNotWaitForAHitToGoOnAfterIt() {
+		Melee hidden = new Melee(new At(0.5, 0), 0.3, 1.43, _ -> 1, _ -> false, 0, 0, Melee.NOT_SENT, false, 3, ZOMBIE.standing());
+		Around around = new Around(List.of(hidden), List.of(), List.of(), new Goal(0.5, 2.5, 0.2), false, Fights.me(Footwork.UNGUARDED), 0);
+		for (int yaw = 0; yaw < 360; yaw += 5) {
+			Choice choice = Footwork.best(FLAT, FEET, standing(), yaw, true, around);
+			assertTrue(leads(choice.step()).z() > 0.5, "looks to " + yaw + " but was " + choice);
+		}
+	}
+
 	@Test
 	void waitsForWhatIsPushedFarEnoughAway() {
 		assertEquals(Step.NONE, best(around(southern(1.9, 10))));
