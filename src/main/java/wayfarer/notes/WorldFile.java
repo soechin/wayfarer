@@ -100,10 +100,6 @@ abstract class WorldFile<T> {
 		}
 	}
 
-	/**
-	 * Replaces the file in one step, so that after a crash there is either the old one or the new one. {@code SYNC} is what vanilla writes the
-	 * files of a world with ({@code NbtIo.SYNC_OUTPUT_OPTIONS}): otherwise the new name could be on the disk before the text is.
-	 */
 	final void save(T content) throws IOException {
 		// Not the place itself: when the save folder of a world is gone, the world has been deleted.
 		Path made = world.place();
@@ -111,9 +107,16 @@ abstract class WorldFile<T> {
 			made = made.resolve(part);
 			if (!Files.isDirectory(made)) Files.createDirectory(made);
 		}
-		Path unfinished = folder.resolve(name + ENDING + ".tmp");
-		Files.writeString(unfinished, GSON.toJson(json(content)), StandardOpenOption.SYNC, StandardOpenOption.WRITE, StandardOpenOption.CREATE,
-			StandardOpenOption.TRUNCATE_EXISTING);
+		replace(file, GSON.toJson(json(content)));
+	}
+
+	/**
+	 * Replaces the file in one step, so that after a crash there is either the old one or the new one. {@code SYNC} is what vanilla writes the
+	 * files of a world with ({@code NbtIo.SYNC_OUTPUT_OPTIONS}): otherwise the new name could be on the disk before the text is.
+	 */
+	static void replace(Path file, String text) throws IOException {
+		Path unfinished = file.resolveSibling(file.getFileName() + ".tmp");
+		Files.writeString(unfinished, text, StandardOpenOption.SYNC, StandardOpenOption.WRITE, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
 		Files.move(unfinished, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
 	}
 
