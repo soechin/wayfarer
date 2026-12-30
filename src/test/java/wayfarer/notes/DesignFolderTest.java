@@ -87,6 +87,14 @@ class DesignFolderTest {
 	}
 
 	@Test
+	void aDesignOfTheAiThatCannotBeReadIsNoMatterForTheUser() throws Exception {
+		put("../saved_designs/hut.txt", "# build 2\n" + STONE);
+		String expected = "ERR NOT_READ | the design \"hut.txt\" cannot be read: line 1: this is the heading of build 2, and build 1 comes next | hint=call write_design ";
+		assertTrue(designs.read("hut.txt", null).text().startsWith(expected), designs.read("hut.txt", null).text());
+		assertRefused(expected, "hut.txt", 1);
+	}
+
+	@Test
 	void besideTheDesignsOfTheAiNothingElseIsRead() throws Exception {
 		put("house.txt", STONE);
 		put("../saved_designs/hut.txt.tmp", STONE);
@@ -210,7 +218,7 @@ class DesignFolderTest {
 	}
 
 	private void put(String name, String text) throws IOException {
-		Path file = folder.resolve(name);
+		Path file = folder.resolve(name).normalize();
 		Files.createDirectories(file.getParent());
 		Files.writeString(file, text);
 	}

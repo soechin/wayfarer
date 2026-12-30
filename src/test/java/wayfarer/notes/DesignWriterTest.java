@@ -55,6 +55,22 @@ class DesignWriterTest {
 	}
 
 	@Test
+	void theAiDeletesItsOwnDesignsAndNoOthers() throws Exception {
+		Path users = Files.createDirectories(game.resolve("wayfarer/designs")).resolve("a.txt");
+		Files.writeString(users, STONE);
+		String none = "ERR INVALID_ARGUMENT | there is no saved design \"a.txt\" | hint=call read_design to see which there are: those with saved=true";
+		assertEquals(none, writer.remove("a.txt").text(), "that of the user is none");
+		writer.write("a.txt", GLASS, false);
+		writer.write("b.txt", GLASS, false);
+		assertEquals("OK design=\"a.txt\" removed=true", writer.remove("a.txt").text());
+		assertEquals(none, writer.remove("a.txt").text(), "it is gone");
+		assertEquals(List.of("b.txt"), files());
+		assertEquals(STONE, Files.readString(users));
+		assertTrue(writer.remove("../designs/a.txt").text().startsWith("ERR INVALID_ARGUMENT | the name of a design "));
+		assertTrue(Files.exists(users));
+	}
+
+	@Test
 	void aLinkIsReplacedAndNotFollowed() throws Exception {
 		Path elsewhere = Files.writeString(game.resolve("elsewhere.txt"), STONE);
 		Files.createDirectories(folder);
@@ -78,6 +94,13 @@ class DesignWriterTest {
 		Files.writeString(folder, "a file");
 		assertEquals("ERR NOT_SAVED | the file with the design cannot be written (FileAlreadyExistsException)"
 			+ " | hint=call write_design again; when that fails too, go on without saving it", writer.write("a.txt", STONE, false).text());
+	}
+
+	@Test
+	void whenTheFileCannotBeDeletedTheErrorSaysSo() throws Exception {
+		Files.createDirectories(folder.resolve("a.txt/inside"));
+		assertEquals("ERR NOT_SAVED | the file with the design cannot be deleted (DirectoryNotEmptyException)"
+			+ " | hint=call write_design again; when that fails too, go on and leave it there", writer.remove("a.txt").text());
 	}
 
 	private List<String> files() throws IOException {

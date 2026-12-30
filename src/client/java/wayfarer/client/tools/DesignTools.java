@@ -36,18 +36,28 @@ public final class DesignTools {
 		props.add("blocks", Args.textSchema("the whole design: one line for each kind of block, in the form that build takes in blocks=, such as cobblestone at=0..8,0..5,0..8. "
 			+ "Positions can count from any point. When a corner of the building is at 0,0,0, the x, y and z of build_design are where that corner comes. A line that begins "
 			+ "with # says something about the design, such as # A hut. Its door is in the north. The lines # build 1, # build 2 and so on divide a design into parts: write "
-			+ "all blocks below such a line then"));
-		props.add("replace", Args.flagSchema("true to write it in the place of a saved design with the same name"));
+			+ "all blocks below such a line then. With remove=true, leave blocks out"));
+		props.add("replace", Args.flagSchema("true to write it in the place of a saved design with the same name, which is gone then"));
+		props.add("remove", Args.flagSchema("true, with only design, to delete the saved design with this name for good"));
 		registry.register("write_design",
 			"Saves a design of your own in a file, so that build_design can build it again: at another place, in another world, after a restart, or in the same place to put "
-				+ "back what is missing. It places nothing. The file goes into the folder " + OwnDesign.FOLDER + " of the game, where the user can read and change it, and "
-				+ "read_design shows it with saved=true. A call of build_design builds one part of a file, and places at most " + BuildRules.MAX_LEFT + " blocks by hand: divide a "
-				+ "larger design into parts, in the order in which they are to be built. When there is a saved design with this name already, the call is refused, and with "
-				+ "replace=true the new one takes its place. When the user has a design with the same name in " + Designs.FOLDER + ", theirs stays there, and read_design and "
-				+ "build_design take the saved one. Whether the game has these blocks, and whether one needs a direction, build_design says; with only_count=true it says so "
-				+ "without placing anything. In the reply parts= is how many parts the design has, blocks= how many blocks, and at= the box that they take up. replaced=true "
-				+ "means that another one had this name before.",
-			ToolRegistry.Hints.NOTE, Args.schema(props, "replace"), args -> writer.write(Args.text(args, "design"), Args.text(args, "blocks"), Args.flag(args, "replace")));
+				+ "back what is missing. It places nothing. With remove=true it deletes a saved design that is not needed any more. These designs are yours to look "
+				+ "after. They are in the folder " + OwnDesign.FOLDER + " of the game, the same for all worlds, and read_design shows them with saved=true. A call of "
+				+ "build_design builds one part of a file, and places at most " + BuildRules.MAX_LEFT + " blocks by hand: divide a larger design into parts, in the order in "
+				+ "which they are to be built. When there is a saved design with this name already, which can be one of another building, the call is refused, and with "
+				+ "replace=true the new one takes its place. When the user has a design with the same name in " + Designs.FOLDER + ", theirs stays there, and read_design "
+				+ "and build_design take the saved one. Whether the game has these blocks, and whether one needs a direction, build_design says; with only_count=true it "
+				+ "says so without placing anything. In the reply parts= is how many parts the design has, blocks= how many blocks, and at= the box that they take up. "
+				+ "replaced=true means that another one had this name before, and removed=true that the design is deleted.",
+			ToolRegistry.Hints.NOTE, Args.schema(props, "blocks", "replace", "remove"), args -> {
+				String name = Args.text(args, "design");
+				String blocks = Args.optionalText(args, "blocks");
+				boolean replace = Args.flag(args, "replace");
+				boolean remove = Args.flag(args, "remove");
+				ToolResult refused = OwnDesign.arguments(blocks != null, replace, remove);
+				if (refused != null) return refused;
+				return remove ? writer.remove(name) : writer.write(name, blocks, replace);
+			});
 	}
 
 	private static void registerReading(ToolRegistry registry, DesignFolder folder) {
@@ -64,8 +74,8 @@ public final class DesignTools {
 				+ "of that part, in the form that build takes: there you see where the walls, windows, doors and furniture go. In a reply parts= is how many parts "
 				+ "there are, blocks= how many blocks, at= the box that they take up, kinds= the blocks of which there are the most, with their number, and "
 				+ "more_kinds= how many kinds there are besides. about= is what the file says of itself. All positions are those in the file: build_design adds "
-				+ "its x, y and z to them. unreadable= says what is wrong with a file: tell the user, who can change it. cut=true means that there is more than "
-				+ "the reply has.",
+				+ "its x, y and z to them. unreadable= says what is wrong with a file: with saved=true, write it again or remove it with "
+				+ "write_design; otherwise tell the user, who can change it. cut=true means that there is more than the reply has.",
 			ToolRegistry.Hints.READ, Args.schema(props, "design", "part"), args -> folder.read(Args.optionalText(args, "design"), Args.optionalInteger(args, "part")));
 	}
 
@@ -79,15 +89,15 @@ public final class DesignTools {
 		props.add("z", Args.integerSchema("z in the world where the point 0,0,0 of the file comes, added to each z in the file; south is +z"));
 		props.add("only_count", Args.flagSchema("true to place nothing and only be told how many blocks the part takes"));
 		registry.register("build_design",
-			"Builds one part of a design in a file, which the user has put into the folder " + Designs.FOLDER + " or you have saved with write_design. Call "
-				+ "read_design first: it gives the names of the designs, their parts, and the box that each takes up. You give the name, the part and the place, and the blocks come from the file. The files of one folder "
-				+ "belong together: with the same x, y and z for all of them, each comes to its place beside the others. Write these three numbers down with "
-				+ "write_note, together with the name and with what is finished, so that you can go on after a restart. Build the parts of a file in their order, "
-				+ "because the later ones stand on the earlier ones. It builds in the same way as build does, and build says how that is: which blocks to carry, "
-				+ "what it digs and what not, and what built=, already_there=, left=, stopped=, hint= and the other keys of the reply mean. A call takes about 2 "
-				+ "minutes at most. While left= is there, call it again with the same arguments: blocks that are there already count as done. A part that is not "
-				+ "finished is remembered as the unfinished building, and build without arguments goes on with it, too. The positions in the reply are those in "
-				+ "the world. The line design at the end says which part of which file this was, and when it is finished, its hint= names the next part.",
+			"Builds one part of a design in a file, which the user has put into the folder " + Designs.FOLDER + " or you have saved with write_design. Call read_design first: it "
+				+ "gives the names of the designs, their parts, and the box that each takes up. You give the name, the part and the place, and the blocks come from "
+				+ "the file. The files of one folder belong together: with the same x, y and z for all of them, each comes to its place beside the others. Write "
+				+ "these three numbers down with write_note, together with the name and with what is finished, so that you can go on after a restart. Build the parts "
+				+ "of a file in their order, because the later ones stand on the earlier ones. It builds in the same way as build does, and build says how that is: "
+				+ "which blocks to carry, what it digs and what not, and what built=, already_there=, left=, stopped=, hint= and the other keys of the reply mean. A "
+				+ "call takes about 2 minutes at most. While left= is there, call it again with the same arguments: blocks that are there already count as done. A "
+				+ "part that is not finished is remembered as the unfinished building, and build without arguments goes on with it, too. The positions in the reply "
+				+ "are those in the world. The line design at the end says which part of which file this was, and when it is finished, its hint= names the next part.",
 			ToolRegistry.Hints.PLACE, Args.schema(props, "part", "only_count"), (args, cancelled) -> {
 				String name = Args.text(args, "design");
 				DesignFolder.Found found = folder.find(name, Args.optionalInteger(args, "part"));
@@ -106,7 +116,7 @@ public final class DesignTools {
 		try {
 			design = found.part().design().moved(x, y, z);
 		} catch (Unreadable e) {
-			return e.error(name);
+			return e.error(name, found.saved());
 		}
 		if (design == null) return reply.tooFar();
 		return BuildingSite.alone("building", () -> {

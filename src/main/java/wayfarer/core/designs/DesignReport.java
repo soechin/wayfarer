@@ -87,13 +87,17 @@ public final class DesignReport {
 		return listed(first.quote("hint", "give build_design the same x, y and z for all of these files, so that they fit together"), files.stream().map(Listed::line).toList());
 	}
 
-	/** The parts of a file. */
-	public static ToolResult file(String name, DesignFile file) {
+	/**
+	 * The parts of a file.
+	 *
+	 * @param saved whether the AI has written it itself
+	 */
+	public static ToolResult file(String name, boolean saved, DesignFile file) {
 		List<Blueprint> designs;
 		try {
 			designs = file.designs();
 		} catch (Unreadable e) {
-			return e.error(name);
+			return e.error(name, saved);
 		}
 		Kv first = size(Kv.of("OK").quote("design", name).put("parts", designs.size()), designs).quote("about", cut(file.about(), MAX_ABOUT));
 		return listed(first, IntStream.range(0, designs.size()).mapToObj(i -> line(file.parts().get(i), designs.get(i))).toList());
@@ -107,13 +111,17 @@ public final class DesignReport {
 			.quote("about", cut(part.about(), ABOUT_IN_LIST)).toString();
 	}
 
-	/** Which block goes where in one part. */
-	public static ToolResult part(String name, DesignFile file, DesignPart part) {
+	/**
+	 * Which block goes where in one part.
+	 *
+	 * @param saved whether the AI has written the file itself
+	 */
+	public static ToolResult part(String name, boolean saved, DesignFile file, DesignPart part) {
 		Blueprint design;
 		try {
 			design = part.design();
 		} catch (Unreadable e) {
-			return e.error(name);
+			return e.error(name, saved);
 		}
 		List<String> lines = new ArrayList<>();
 		int left = MAX_TEXT;

@@ -86,7 +86,8 @@ public class BuildDesignGameTest implements FabricClientGameTest {
 		check("ERR INVALID_ARGUMENT | part 1 in lines 1 to 2 of \"wall.txt\": there is no block foo | hint=call write_design with the corrected design and replace=true:"
 			+ " write the id of the block, as inspect_area and get_status tell it", mcp.call(ctx, "build_design", design(name, null)), "an unknown block in a saved design");
 		String wall = "# A low wall\ncobblestone at=100..102,0,50";
-		check("ERR INVALID_ARGUMENT | there is a saved design \"wall.txt\" already | hint=give another name, or replace=true to write this one in its place",
+		check("ERR INVALID_ARGUMENT | there is a saved design \"wall.txt\" already | hint=give another name; or, when that one is not needed any more, give"
+			+ " replace=true to write this one in its place",
 			save(ctx, mcp, name, wall, false), "the same name again");
 		check("OK design=\"wall.txt\" parts=1 blocks=3 at=100..102,0,50 replaced=true" + hint, save(ctx, mcp, name, wall, true), "saving it again");
 		if (!Files.isRegularFile(folder.resolveSibling("saved_designs").resolve(name))) throw new AssertionError("the design should be in wayfarer/saved_designs");
@@ -100,6 +101,14 @@ public class BuildDesignGameTest implements FabricClientGameTest {
 		beside.addProperty("z", Z + 1);
 		checkPart(3, end, mcp.call(ctx, "build_design", beside), "the same wall in another place");
 		checkThere(server, "two walls out of a saved design", "cobblestone at=-2..0,251,2..3");
+		JsonObject removing = new JsonObject();
+		removing.addProperty("design", name);
+		check("ERR INVALID_ARGUMENT | missing blocks | hint=give the whole design as blocks, or remove=true to delete the saved design", mcp.call(ctx, "write_design", removing),
+			"without blocks");
+		removing.addProperty("remove", true);
+		check("OK design=\"wall.txt\" removed=true", mcp.call(ctx, "write_design", removing), "deleting the saved design");
+		all = mcp.call(ctx, "read_design");
+		if (!all.contains("\n- file design=\"wall.txt\" parts=1 blocks=1 at=100,0,50")) throw new AssertionError("the design of the user should count again: <" + all + ">");
 	}
 
 	private static String save(ClientGameTestContext ctx, McpTestClient mcp, String name, String blocks, boolean replace) {

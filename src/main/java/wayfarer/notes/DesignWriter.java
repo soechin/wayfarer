@@ -13,8 +13,8 @@ import java.nio.file.LinkOption;
 import java.nio.file.Path;
 
 /**
- * Writes the designs of the AI, each into a file of its own, where {@link DesignFolder} finds them. The folder is the same for all worlds, and nothing else
- * is written: the folder of the user stays as it is. It waits for the disk, so it is not for the client thread.
+ * Writes and deletes the designs of the AI, each a file of its own, where {@link DesignFolder} finds them. The folder is the same for all worlds, and nothing
+ * else is changed: the folder of the user stays as it is. It waits for the disk, so it is not for the client thread.
  */
 public final class DesignWriter {
 	private static final Logger LOG = LoggerFactory.getLogger("wayfarer");
@@ -29,8 +29,7 @@ public final class DesignWriter {
 	}
 
 	/**
-	 * Writes the text as it is, for {@code write_design}, so that the user finds in the file what the AI has written. It fits into one that can be read again
-	 * ({@link DesignFolder#MAX_BYTES}), because it came in a request that is no larger.
+	 * Writes the text as it is. It fits into a file that can be read again ({@link DesignFolder#MAX_BYTES}), because it came in a request that is no larger.
 	 *
 	 * @param replace whether it may take the place of a file that is there
 	 */
@@ -51,11 +50,28 @@ public final class DesignWriter {
 				Files.createDirectories(folder);
 				WorldFile.replace(file, text + "\n");
 			} catch (IOException e) {
-				LOG.warn("Could not write a design of the AI", e);
-				return ToolResult.error(ErrorCode.NOT_SAVED, "the file with the design cannot be written (" + e.getClass().getSimpleName() + ")",
-					"call write_design again; when that fails too, go on without saving it");
+				return failed("written", e, "without saving it");
 			}
 			return design.written(isThere);
 		}
+	}
+
+	/** Deletes the one with this name for good. A design of the user stays, whatever it is called. */
+	public ToolResult remove(String name) {
+		ToolResult refused = OwnDesign.nameRefusal(name);
+		if (refused != null) return refused;
+		synchronized (ONE_AT_A_TIME) {
+			try {
+				return Files.deleteIfExists(folder.resolve(name)) ? OwnDesign.removed(name) : OwnDesign.absent(name);
+			} catch (IOException e) {
+				return failed("deleted", e, "and leave it there");
+			}
+		}
+	}
+
+	private static ToolResult failed(String done, IOException why, String otherwise) {
+		LOG.warn("A design of the AI could not be {}", done, why);
+		return ToolResult.error(ErrorCode.NOT_SAVED, "the file with the design cannot be " + done + " (" + why.getClass().getSimpleName() + ")",
+			"call write_design again; when that fails too, go on " + otherwise);
 	}
 }

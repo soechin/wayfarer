@@ -81,21 +81,30 @@ class DesignReportTest {
 		assertEquals("""
 			OK design="house.txt" parts=2 blocks=11 at=0..2,0..2,0..2 about="A hut with a 'door'."
 			- part n=1 blocks=9 at=0..2,0,0..2 kinds=stone:9 about="the floor"
-			- part n=2 blocks=2 at=0..1,1..2,0..1 kinds=glass:1,oak_door:1""", DesignReport.file("house.txt", DesignFile.read(HOUSE)).text());
+			- part n=2 blocks=2 at=0..1,1..2,0..1 kinds=glass:1,oak_door:1""", DesignReport.file("house.txt", false, DesignFile.read(HOUSE)).text());
 	}
 
 	@Test
 	void ofManyKindsThoseWithTheMostBlocksAreNamed() throws Exception {
 		String text = "a at=0,0,0 b at=0..2,1,0 c at=0,2,0 d[x=y] at=0,3,0 d[x=z] at=1,3,0 e at=0,4,0 f at=0,5,0";
-		assertTrue(DesignReport.file("x.txt", DesignFile.read(text)).text().endsWith(" kinds=b:3,d:2,a:1,c:1,e:1 more_kinds=1"));
-		assertTrue(DesignReport.file("x.txt", DesignFile.read(text.replace(" f at=0,5,0", ""))).text().endsWith(" kinds=b:3,d:2,a:1,c:1,e:1"));
+		assertTrue(DesignReport.file("x.txt", false, DesignFile.read(text)).text().endsWith(" kinds=b:3,d:2,a:1,c:1,e:1 more_kinds=1"));
+		assertTrue(DesignReport.file("x.txt", false, DesignFile.read(text.replace(" f at=0,5,0", ""))).text().endsWith(" kinds=b:3,d:2,a:1,c:1,e:1"));
 	}
 
 	@Test
 	void aFileWithAPartThatCannotBeReadIsRefused() throws Exception {
 		assertEquals("ERR NOT_READ | the design \"x.txt\" cannot be read: line 4: glass has no at= behind it"
 			+ " | hint=tell the user, who can change the file: write where it goes, such as glass at=10..18,64,-5",
-			DesignReport.file("x.txt", DesignFile.read("# build 1\nstone at=0,0,0\n# build 2\nglass")).text());
+			DesignReport.file("x.txt", false, DesignFile.read("# build 1\nstone at=0,0,0\n# build 2\nglass")).text());
+	}
+
+	@Test
+	void whatIsWrongInADesignOfItsOwnTheAiCorrects() throws Exception {
+		String expected = "ERR NOT_READ | the design \"x.txt\" cannot be read: line 1: glass has no at= behind it"
+			+ " | hint=call write_design with the corrected design and replace=true: write where it goes, such as glass at=10..18,64,-5";
+		DesignFile file = DesignFile.read("glass");
+		assertEquals(expected, DesignReport.file("x.txt", true, file).text());
+		assertEquals(expected, DesignReport.part("x.txt", true, file, file.parts().getFirst()).text());
 	}
 
 	@Test
@@ -104,18 +113,18 @@ class DesignReportTest {
 		assertEquals("""
 			OK design="house.txt" part=1 parts=2 blocks=9 at=0..2,0,0..2 about="the floor"
 			blocks
-			- stone at=0..2,0,0..2""", DesignReport.part("house.txt", file, file.parts().getFirst()).text());
+			- stone at=0..2,0,0..2""", DesignReport.part("house.txt", false, file, file.parts().getFirst()).text());
 		assertEquals("""
 			OK design="house.txt" part=2 parts=2 blocks=2 at=0..1,1..2,0..1
 			blocks
 			- glass at=0,1,0
-			- oak_door[facing=east] at=1,1,1""", DesignReport.part("house.txt", file, file.parts().getLast()).text());
+			- oak_door[facing=east] at=1,1,1""", DesignReport.part("house.txt", false, file, file.parts().getLast()).text());
 	}
 
 	@Test
 	void aPartThatCannotBeReadIsRefused() throws Exception {
 		DesignFile file = DesignFile.read("# build 1\nglass");
-		assertTrue(DesignReport.part("x.txt", file, file.parts().getFirst()).text().startsWith("ERR NOT_READ | the design \"x.txt\" cannot be read: line 2: glass has no at="));
+		assertTrue(DesignReport.part("x.txt", false, file, file.parts().getFirst()).text().startsWith("ERR NOT_READ | the design \"x.txt\" cannot be read: line 2: glass has no at="));
 	}
 
 	@Test
@@ -123,7 +132,7 @@ class DesignReportTest {
 		// Each line has 2,000 positions of 6 characters.
 		String line = " at=" + IntStream.range(0, 2_000).mapToObj(_ -> "1,2,3").collect(Collectors.joining(";"));
 		DesignFile file = DesignFile.read("a" + line + "\nb" + line + "\nc" + line);
-		String told = DesignReport.part("x.txt", file, file.parts().getFirst()).text();
+		String told = DesignReport.part("x.txt", false, file, file.parts().getFirst()).text();
 		assertTrue(told.startsWith("OK design=\"x.txt\" part=1 parts=1 blocks=1 at=1,2,3 cut=true\nblocks\n- a at="), told.substring(0, 100));
 		assertEquals(4, told.lines().count());
 	}
@@ -132,13 +141,13 @@ class DesignReportTest {
 	void whatALongTextSaysOfADesignIsCut() throws Exception {
 		String about = "\uD83C\uDFE0".repeat(2_001);
 		DesignFile file = DesignFile.read("# " + about + "\nstone at=0,0,0");
-		assertTrue(DesignReport.file("x.txt", file).text().lines().findFirst().orElseThrow().endsWith(" about=\"" + "\uD83C\uDFE0".repeat(2_000) + "...\""));
+		assertTrue(DesignReport.file("x.txt", false, file).text().lines().findFirst().orElseThrow().endsWith(" about=\"" + "\uD83C\uDFE0".repeat(2_000) + "...\""));
 		String listed = DesignReport.folder("y", List.of(Listed.of("y/x.txt", false, "# " + about + "\nstone at=0,0,0"))).text();
 		assertTrue(listed.endsWith(" about=\"" + "\uD83C\uDFE0".repeat(100) + "...\""), listed);
 	}
 
 	@Test
 	void whatCannotBeSeenSaysNothing() throws Exception {
-		assertFalse(DesignReport.file("x.txt", DesignFile.read("# \u200B\nstone at=0,0,0")).text().contains("about"));
+		assertFalse(DesignReport.file("x.txt", false, DesignFile.read("# \u200B\nstone at=0,0,0")).text().contains("about"));
 	}
 }

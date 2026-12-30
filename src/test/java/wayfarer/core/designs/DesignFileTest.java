@@ -94,11 +94,11 @@ class DesignFileTest {
 	@Test
 	void withoutAHintTheUserIsOnlyTold() {
 		assertEquals("ERR NOT_READ | the design \"house.txt\" cannot be read: it is damaged | hint=tell the user, who can change the file",
-			new Unreadable("it is damaged", null).error("house.txt").text());
+			new Unreadable("it is damaged", null).error("house.txt", false).text());
 	}
 
 	private static void assertUnreadable(String reason, String hint, String text) {
 		assertEquals("ERR NOT_READ | the design \"house.txt\" cannot be read: " + reason + " | hint=" + hint,
-			assertThrows(Unreadable.class, () -> DesignFile.read(text)).error("house.txt").text());
+			assertThrows(Unreadable.class, () -> DesignFile.read(text)).error("house.txt", false).text());
 	}
 }

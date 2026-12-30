@@ -34,8 +34,27 @@ class OwnDesignTest {
 
 	@Test
 	void anotherOneWithThisNameStays() throws Exception {
-		assertEquals("ERR INVALID_ARGUMENT | there is a saved design \"hut.txt\" already | hint=give another name, or replace=true to write this one in its place",
+		assertEquals("ERR INVALID_ARGUMENT | there is a saved design \"hut.txt\" already | hint=give another name; or, when that one is not needed any more, give"
+			+ " replace=true to write this one in its place",
 			OwnDesign.read("hut.txt", HUT).taken().text());
+	}
+
+	@Test
+	void aDesignIsWrittenOrDeletedAndNotBoth() {
+		assertNull(OwnDesign.arguments(true, false, false));
+		assertNull(OwnDesign.arguments(true, true, false));
+		assertNull(OwnDesign.arguments(false, false, true));
+		String both = "ERR INVALID_ARGUMENT | remove=true deletes a design, and blocks and replace are for writing one"
+			+ " | hint=call write_design with only design and remove=true to delete it, or leave remove out";
+		assertEquals(both, OwnDesign.arguments(true, false, true).text());
+		assertEquals(both, OwnDesign.arguments(false, true, true).text());
+	}
+
+	@Test
+	void withoutBlocksNothingIsDeletedByMistake() {
+		String missing = "ERR INVALID_ARGUMENT | missing blocks | hint=give the whole design as blocks, or remove=true to delete the saved design";
+		assertEquals(missing, OwnDesign.arguments(false, false, false).text());
+		assertEquals(missing, OwnDesign.arguments(false, true, false).text());
 	}
 
 	@Test

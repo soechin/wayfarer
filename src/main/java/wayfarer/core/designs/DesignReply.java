@@ -40,12 +40,7 @@ public record DesignReply(String name, DesignPart part, int parts, boolean saved
 		boolean isAboutFile = reply.code() == ErrorCode.INVALID_ARGUMENT && !reply.reason().endsWith(PathFinder.TOO_FAR);
 		if (!isAboutFile) return new ToolResult(false, forFile(reply.text()), reply.code(), forFile(reply.reason()));
 		if (reply.reason().endsWith(OUTSIDE)) return outside(reply.reason());
-		return ToolResult.error(reply.code(), part.where() + " of \"" + name + "\": " + reply.reason(), saved ? forWriter(reply.hint()) : Unreadable.forUser(reply.hint()));
-	}
-
-	/** The next step when something is wrong with a file that the AI can write again. */
-	private static String forWriter(String hint) {
-		return "call write_design with the corrected design and replace=true" + (hint == null ? "" : ": " + hint);
+		return ToolResult.error(reply.code(), part.where() + " of \"" + name + "\": " + reply.reason(), Unreadable.nextStep(saved, reply.hint()));
 	}
 
 	private static ToolResult outside(String reason) {

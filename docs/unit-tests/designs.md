@@ -50,6 +50,7 @@ The replies of `read_design`.
 | `thePartsOfAFileAreListedWithWhatTheyAreMadeOf` | Each with its blocks, its box, its kinds and what is written about it |
 | `ofManyKindsThoseWithTheMostBlocksAreNamed` | Five, however they stand, and how many more there are |
 | `aFileWithAPartThatCannotBeReadIsRefused` | With the line and what the user can do |
+| `whatIsWrongInADesignOfItsOwnTheAiCorrects` | The hint leads to `write_design`, and not to the user |
 | `aPartIsToldBlockByBlock` | In the form that `build` takes |
 | `aPartThatCannotBeReadIsRefused` | The same for a single part |
 | `ofAVeryLongPartOnlyTheFirstLinesAreTold` | Whole lines up to 30,000 characters, with `cut=true` |
@@ -85,6 +86,8 @@ A design that the AI wants to save.
 | `anyOtherNameIsRefused` | Capitals, spaces, other scripts, a missing ending, one that is too long, and paths that lead elsewhere |
 | `theReplySaysHowLargeItIs` | Its parts, blocks and box, and whether it has replaced another one |
 | `anotherOneWithThisNameStays` | The hint has both ways to go on |
+| `aDesignIsWrittenOrDeletedAndNotBoth` | `remove` together with `blocks` or `replace` is refused |
+| `withoutBlocksNothingIsDeletedByMistake` | The hint has both ways to go on |
 | `whatCannotBeReadAgainIsRefusedWithItsLine` | A line without a place, a wrong heading, and a part without blocks |
 
 ## DesignWriterTest
@@ -96,9 +99,11 @@ The files of the AI, in a real folder.
 | `theFileHasWhatTheAiHasWritten` | Word for word, and `read_design` finds it |
 | `oneThatIsThereIsOnlyReplacedWhenTheAiSaysSo` | Without `replace` it stays as it is |
 | `theDesignsOfTheUserStayAsTheyAre` | One with the same name in the other folder |
+| `theAiDeletesItsOwnDesignsAndNoOthers` | One that there is not, one of the user, and a path that leads to it are refused |
 | `aLinkIsReplacedAndNotFollowed` | What it leads to stays as it is |
 | `whatIsRefusedWritesNothing` | Not even the folder |
 | `whenTheFileCannotBeWrittenTheErrorSaysSo` | It does not tell where the folder is on this computer |
+| `whenTheFileCannotBeDeletedTheErrorSaysSo` | The same |
 
 ## DesignFolderTest
 
@@ -111,6 +116,7 @@ The files of the user and of the AI, in real folders.
 | `filesAndFoldersAreListedInTheOrderOfTheirNames` | Also with the ending in capitals |
 | `theDesignsOfTheAiAreListedWithThoseOfTheUser` | In the order of their names, each marked |
 | `ofTwoWithTheSameNameThatOfTheAiCounts` | Listed once, also when that of the user is a folder; without the one of the AI, that of the user counts again |
+| `aDesignOfTheAiThatCannotBeReadIsNoMatterForTheUser` | To look at and to build: the hint leads to `write_design` |
 | `besideTheDesignsOfTheAiNothingElseIsRead` | A file that is not finished, a folder and a link |
 | `whatIsNoDesignIsPassedOver` | Other endings, hidden files, folders in a folder, and a folder that is named like a file |
 | `nothingOutsideOfTheFolderCanBeRead` | Ways with `..`, whole paths, and other ways of writing a name that there is |

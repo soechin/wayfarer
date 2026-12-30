@@ -68,4 +68,4 @@ design file="school/24-tea-house.txt" part=1 parts=4 hint="this part is finished
 - 先蓋牆和屋頂，再裝門：兩段都蓋完，第一段會提示第二段；最後地板上的東西和檔案寫的一樣，沒有多的。蓋之前和之後都用 `only_count` 問過。
 - 方塊不夠：下一步寫的是 `build_design`，`get_status` 有這棟建築和它在世界裡的位置。同樣的呼叫會接著蓋，不帶參數的 `build` 也會，並把它蓋完。之後就不再記住。
 - 紅石機關分三段施工。先蓋框架和紅石燈，再裝拉桿與兩塊石製壓力板，最後裝鐵門。確認拉桿能讓紅石燈亮起和熄滅，玩家站上任一側的壓力板時鐵門會開啟，離開後會關閉。
-- AI 存一份跟使用者同名的設計：沒有的方塊會請它回去用 `write_design`；同一個名稱再存一次，沒有寫 `replace=true` 就會拒絕；`read_design` 會標上 `saved=true`。裡面的牆在兩個地方各蓋一次。
+- AI 存一份跟使用者同名的設計：沒有的方塊會請它回去用 `write_design`；同一個名稱再存一次，沒有寫 `replace=true` 就會拒絕；`read_design` 會標上 `saved=true`。裡面的牆在兩個地方各蓋一次。只是沒寫 `blocks` 不會刪除；寫 `remove=true` 才會刪掉，之後就再用使用者的那份。

@@ -14,9 +14,13 @@ public final class Unreadable extends Exception {
 		this.hint = hint;
 	}
 
-	/** The error for a call that needs the file. */
-	public ToolResult error(String name) {
-		return ToolResult.error(ErrorCode.NOT_READ, "the design \"" + name + "\" cannot be read: " + getMessage(), forUser(hint));
+	/**
+	 * The error for a call that needs the file.
+	 *
+	 * @param saved whether it is one of the AI
+	 */
+	public ToolResult error(String name, boolean saved) {
+		return ToolResult.error(ErrorCode.NOT_READ, "the design \"" + name + "\" cannot be read: " + getMessage(), nextStep(saved, hint));
 	}
 
 	/** The error for a call that wants to write the file: whoever has written the text can correct it. */
@@ -24,8 +28,13 @@ public final class Unreadable extends Exception {
 		return ToolResult.error(ErrorCode.INVALID_ARGUMENT, getMessage(), hint);
 	}
 
-	/** The next step when something is wrong with a file that the user has made or changed. */
-	static String forUser(String hint) {
-		return "tell the user, who can change the file" + (hint == null ? "" : ": " + hint);
+	/**
+	 * The next step when something is wrong with a file. The AI looks after its own ones, and cannot change those of the user.
+	 *
+	 * @param saved whether it is one of the AI
+	 * @param hint  what whoever writes the file can do about it, or null
+	 */
+	static String nextStep(boolean saved, String hint) {
+		return (saved ? "call write_design with the corrected design and replace=true" : "tell the user, who can change the file") + (hint == null ? "" : ": " + hint);
 	}
 }

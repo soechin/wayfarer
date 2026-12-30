@@ -107,7 +107,7 @@ public enum ErrorCode {
 	 * which. Or read_text stopped before the server had told what is in the book on a lectern.
 	 */
 	NOT_READ("call it again; when that fails too, go on without it"),
-	/** write_note or write_design could not write the file; what was there before is still there. */
+	/** write_note or write_design could not write or delete the file; what was there before is still there. */
 	NOT_SAVED("call write_note again; when that fails too, go on without the note"),
 	/** write_text stopped before the server had confirmed the text; the reason says when it may be there. */
 	NOT_WRITTEN("call read_text to see what is there now"),

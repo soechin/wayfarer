@@ -104,7 +104,7 @@ The name that the AI gives is only compared with the names of the files that are
   - There is no design with that name. The hint has the names that there are.
   - There is no such part, or `part` stands without a file.
 - `NOT_READ`
-  - The file cannot be read as a design. The reason names the line, or the lines of the part when it is about several. The hint says what the user can do.
+  - The file cannot be read as a design. The reason names the line, or the lines of the part when it is about several. The hint says what the user can do, or, for a design of the AI, that it writes it again with `write_design`.
   - The folder cannot be read.
 - `PAUSED`: while the AI is paused.
 

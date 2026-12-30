@@ -50,6 +50,7 @@
 | `thePartsOfAFileAreListedWithWhatTheyAreMadeOf` | 每一段的方塊數、範圍、種類和說明 |
 | `ofManyKindsThoseWithTheMostBlocksAreNamed` | 列五種，不管怎麼擺都算同一種，並說還有幾種 |
 | `aFileWithAPartThatCannotBeReadIsRefused` | 寫出是哪一行，以及使用者可以怎麼改 |
+| `whatIsWrongInADesignOfItsOwnTheAiCorrects` | 提示請 AI 用 `write_design`，不是告訴使用者 |
 | `aPartIsToldBlockByBlock` | 寫法跟 `build` 的一樣 |
 | `aPartThatCannotBeReadIsRefused` | 只看一段時也一樣 |
 | `ofAVeryLongPartOnlyTheFirstLinesAreTold` | 最多 30,000 個字元，只列完整的行，並寫 `cut=true` |
@@ -85,6 +86,8 @@ AI 想存的設計。
 | `anyOtherNameIsRefused` | 大寫、空白、其他文字、少了副檔名、太長，以及通往別處的路徑 |
 | `theReplySaysHowLargeItIs` | 幾段、幾塊、占的範圍，以及有沒有取代另一份 |
 | `anotherOneWithThisNameStays` | 提示寫出兩種做法 |
+| `aDesignIsWrittenOrDeletedAndNotBoth` | `remove` 和 `blocks` 或 `replace` 一起寫會拒絕 |
+| `withoutBlocksNothingIsDeletedByMistake` | 提示寫出兩種做法 |
 | `whatCannotBeReadAgainIsRefusedWithItsLine` | 沒寫位置的行、錯的標題，以及沒有方塊的一段 |
 
 ## DesignWriterTest
@@ -96,9 +99,11 @@ AI 的檔案，用真的資料夾檢查。
 | `theFileHasWhatTheAiHasWritten` | 一字不差，而且 `read_design` 找得到 |
 | `oneThatIsThereIsOnlyReplacedWhenTheAiSaysSo` | 沒有寫 `replace` 就維持原樣 |
 | `theDesignsOfTheUserStayAsTheyAre` | 另一個資料夾裡有同名的設計 |
+| `theAiDeletesItsOwnDesignsAndNoOthers` | 沒有存過的、使用者的，以及通往使用者檔案的路徑，都會拒絕 |
 | `aLinkIsReplacedAndNotFollowed` | 連結指向的檔案不變 |
 | `whatIsRefusedWritesNothing` | 連資料夾都不會建立 |
 | `whenTheFileCannotBeWrittenTheErrorSaysSo` | 不會透露資料夾在這台電腦的哪裡 |
+| `whenTheFileCannotBeDeletedTheErrorSaysSo` | 同上 |
 
 ## DesignFolderTest
 
@@ -111,6 +116,7 @@ AI 的檔案，用真的資料夾檢查。
 | `filesAndFoldersAreListedInTheOrderOfTheirNames` | 副檔名是大寫也可以 |
 | `theDesignsOfTheAiAreListedWithThoseOfTheUser` | 照名稱排在一起，AI 的會標出來 |
 | `ofTwoWithTheSameNameThatOfTheAiCounts` | 只列一次，使用者的是資料夾時也一樣；AI 的那份不在了，就再用使用者的 |
+| `aDesignOfTheAiThatCannotBeReadIsNoMatterForTheUser` | 查看和蓋都一樣：提示請 AI 用 `write_design` |
 | `besideTheDesignsOfTheAiNothingElseIsRead` | 沒寫完的檔案、資料夾和連結 |
 | `whatIsNoDesignIsPassedOver` | 其他副檔名、隱藏檔、資料夾裡的資料夾，以及名稱像檔案的資料夾 |
 | `nothingOutsideOfTheFolderCanBeRead` | 含有 `..` 的路徑、完整的路徑，以及現有名稱的其他寫法 |

@@ -97,14 +97,20 @@ public final class DesignFolder {
 			if (name == null) return DesignReport.all(content.names(), listed(content, content.names().files()));
 			List<String> inside = content.names().folders().get(name);
 			if (inside != null) return DesignReport.folder(name, listed(content, inside));
-			DesignFile file = DesignFile.read(text(content.files().get(name)));
-			if (part == null) return DesignReport.file(name, file);
-			ToolResult noPart = Designs.partRefusal(name, part, file.parts().size());
-			return noPart != null ? noPart : DesignReport.part(name, file, file.parts().get(part - 1));
-		} catch (Unreadable e) {
-			return e.error(name);
+			return read(name, part, content.files().get(name), content.saved().contains(name));
 		} catch (IOException e) {
 			return unreadable(e);
+		}
+	}
+
+	private static ToolResult read(String name, Integer part, Path path, boolean saved) throws IOException {
+		try {
+			DesignFile file = DesignFile.read(text(path));
+			if (part == null) return DesignReport.file(name, saved, file);
+			ToolResult noPart = Designs.partRefusal(name, part, file.parts().size());
+			return noPart != null ? noPart : DesignReport.part(name, saved, file, file.parts().get(part - 1));
+		} catch (Unreadable e) {
+			return e.error(name, saved);
 		}
 	}
 
@@ -117,14 +123,19 @@ public final class DesignFolder {
 		try {
 			Content content = content();
 			ToolResult refused = content.names().refusal(name);
-			if (refused != null) return Found.none(refused);
-			List<DesignPart> parts = DesignFile.read(text(content.files().get(name))).parts();
-			ToolResult noPart = Designs.partRefusal(name, part, parts.size());
-			return noPart != null ? Found.none(noPart) : new Found(null, parts.get(part == null ? 0 : part - 1), parts.size(), content.saved().contains(name));
-		} catch (Unreadable e) {
-			return Found.none(e.error(name));
+			return refused != null ? Found.none(refused) : find(name, part, content.files().get(name), content.saved().contains(name));
 		} catch (IOException e) {
 			return Found.none(unreadable(e));
+		}
+	}
+
+	private static Found find(String name, Integer part, Path path, boolean saved) throws IOException {
+		try {
+			List<DesignPart> parts = DesignFile.read(text(path)).parts();
+			ToolResult noPart = Designs.partRefusal(name, part, parts.size());
+			return noPart != null ? Found.none(noPart) : new Found(null, parts.get(part == null ? 0 : part - 1), parts.size(), saved);
+		} catch (Unreadable e) {
+			return Found.none(e.error(name, saved));
 		}
 	}
 

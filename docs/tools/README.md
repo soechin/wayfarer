@@ -16,7 +16,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [make_path](make_path.md) | Gets to a block position however far away: digs through natural blocks where walking does not get there, places blocks over gaps, water and lava, and puts up torches in the dark; answers when it arrives, after a part of a long way, or when there is no way |
 | [place_block](place_block.md) | Places one block the player carries within reach; answers when it is there, or why it cannot be placed |
 | [build](build.md) | Places all blocks of a design that the AI writes, such as a house, a wall or a portal frame, goes around it by itself and remembers what is not finished; answers when it is done, or after a part of it, with what is left, why, and what is missing |
-| [write_design](write_design.md) | Saves a design of the AI in a file, to build it again at another time or in another place; answers with how large it is, or why it cannot be saved |
+| [write_design](write_design.md) | Saves a design of the AI in a file, to build it again at another time or in another place, or deletes one; answers with how large it is, or why it cannot be saved |
 | [read_design](read_design.md) | Which designs there are in files, of the user and of the AI, how large they are, which parts they have, and which block goes where in one part |
 | [build_design](build_design.md) | Places all blocks of one part of such a design, at the place that the AI names; answers as `build` does, and says which part comes next |
 | [level_ground](level_ground.md) | Makes the ground of an area flat or hollows out a room: digs what is natural above the floor and fills the holes in it, walks around by itself, and puts up torches in the dark; answers when it is done, or after a part of it, with what is left and why |
@@ -95,7 +95,7 @@ ERR CODE | reason | hint=next step
 | `NOT_CAUGHT` | fish stopped before it had caught as many as wanted. The reason says what was caught so far | call fish again; when that fails too, fish from another place on the shore |
 | `NOT_BARTERED` | barter stopped before piglins had taken as many ingots as wanted. The reason says how many they took, and what they threw | call barter again; when that fails too, go to another piglin |
 | `NOT_READ` | The file with the notes, the one with the unfinished building, or a design cannot be read or is damaged; the reason says which. Or read_text stopped before the server had told what is in the book on a lectern | call it again; when that fails too, go on without it |
-| `NOT_SAVED` | write_note or write_design could not write the file; what was there before is still there | call write_note again; when that fails too, go on without the note. For write_design: call it again; when that fails too, go on without saving it |
+| `NOT_SAVED` | write_note or write_design could not write or delete the file; what was there before is still there | call write_note again; when that fails too, go on without the note. For write_design: call it again; when that fails too, go on without saving it |
 | `NOT_WRITTEN` | write_text stopped before the server had confirmed the text; the reason says when it may be there | call read_text to see what is there now |
 | `BUSY` | An action such as goto was called while another one was still running | call it again when the other call has answered |
 | `TIMEOUT` | The game did not answer in time. When it is only paused by a menu, the reason also says what the action has done before | call it again |

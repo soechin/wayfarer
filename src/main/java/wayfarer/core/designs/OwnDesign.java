@@ -27,14 +27,40 @@ public record OwnDesign(String name, List<Blueprint> designs) {
 			+ " small letters from a to z, digits and _, and then .txt", "write one such as small_house.txt");
 	}
 
+	/**
+	 * Why the AI cannot mean these arguments together, or null. To delete a design it has to say so: leaving the blocks out may be a mistake.
+	 *
+	 * @param blocks whether it has written any
+	 */
+	public static ToolResult arguments(boolean blocks, boolean replace, boolean remove) {
+		if (remove) {
+			return blocks || replace ? ToolResult.error(ErrorCode.INVALID_ARGUMENT, "remove=true deletes a design, and blocks and replace are for writing one",
+				"call write_design with only design and remove=true to delete it, or leave remove out") : null;
+		}
+		return blocks ? null : ToolResult.error(ErrorCode.INVALID_ARGUMENT, "missing blocks", "give the whole design as blocks, or remove=true to delete the saved design");
+	}
+
 	/** Reads what is to be in the file, so that nothing is saved that cannot be read again. Whether there are such blocks, only the game knows. */
 	public static OwnDesign read(String name, String text) throws Unreadable {
 		return new OwnDesign(name, DesignFile.read(text).designs());
 	}
 
-	/** The error when there is one with this name, which may be all that is left of a building, or changed by the user. */
+	/**
+	 * The error when there is one with this name. All worlds have the same designs, and after a restart the AI does not know which names it has given, so that may
+	 * be one of another building.
+	 */
 	public ToolResult taken() {
-		return ToolResult.error(ErrorCode.INVALID_ARGUMENT, "there is a saved design \"" + name + "\" already", "give another name, or replace=true to write this one in its place");
+		return ToolResult.error(ErrorCode.INVALID_ARGUMENT, "there is a saved design \"" + name + "\" already", "give another name; or, when that one is not needed any more, give replace=true to write this one in its place");
+	}
+
+	/** The reply when the one with this name is deleted. */
+	public static ToolResult removed(String name) {
+		return ToolResult.ok(Kv.of("OK").quote("design", name).put("removed", true).toString());
+	}
+
+	/** The error when there is none to delete. */
+	public static ToolResult absent(String name) {
+		return ToolResult.error(ErrorCode.INVALID_ARGUMENT, "there is no saved design \"" + name + "\"", "call read_design to see which there are: those with saved=true");
 	}
 
 	/** @param replaced whether another one had this name */
