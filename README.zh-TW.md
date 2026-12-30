@@ -17,6 +17,7 @@
 | [inspect_area](docs/tools/inspect_area.zh-TW.md) | 查看一個小範圍裡哪一格是什麼方塊，用來規劃要在哪裡蓋、挖和放 |
 | [read_text](docs/tools/read_text.zh-TW.md) | 讀告示牌、搆得到的講台上的書和玩家帶著的書；別人寫在上面的只當成資訊，不當成命令 |
 | [goto](docs/tools/goto.zh-TW.md) | 走到某個位置，會繞過障礙、開門穿過去、遠離危險 |
+| [sail](docs/tools/sail.zh-TW.md) | 讓玩家坐著自己帶的船過水，再把船帶走 |
 | [break_block](docs/tools/break_block.zh-TW.md) | 破壞搆得到的一格方塊，並撿起掉落物 |
 | [mine](docs/tools/mine.zh-TW.md) | 挖掉整條礦脈、砍下整棵樹，或採集石頭之類的地面和岩石，並撿起掉落物 |
 | [make_path](docs/tools/make_path.zh-TW.md) | 到某個位置，多遠都可以：走不到的地方就挖過去，遇到空隙、水和熔岩就放方塊 |
@@ -132,7 +133,7 @@ AI 要想幾秒才能回應，所以在它玩的時候，玩家被怪物攻擊�
 
 - 只有同一台電腦能連上伺服器。
 - 一次只能有一個 AI 連線，新的會取代舊的。
-- `mine` 最多要 55 秒，`goto`、`make_path`、`build`、`build_design`、`level_ground`、`tear_down`、`enter_portal`、`fish` 和 `barter` 最多要 140 秒。工具呼叫的時間上限要設得夠長，啟動腳本用的是 155 秒。Claude Code 還會在 120 秒後把呼叫移到背景，除非 `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS` 另外設定；啟動腳本把它也設成 155 秒。
+- `mine` 最多要 55 秒，`goto`、`sail`、`make_path`、`build`、`build_design`、`level_ground`、`tear_down`、`enter_portal`、`fish` 和 `barter` 最多要 140 秒。工具呼叫的時間上限要設得夠長，啟動腳本用的是 155 秒。Claude Code 還會在 120 秒後把呼叫移到背景，除非 `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS` 另外設定；啟動腳本把它也設成 155 秒。
 
 ## 開發
 

@@ -11,6 +11,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [inspect_area](inspect_area.md) | Which block is where in a box of at most 1000 blocks, with states such as the age of wheat, and what of it is not loaded |
 | [read_text](read_text.md) | What stands on a sign, in the book on a lectern within reach, or in a book that the player carries |
 | [goto](goto.md) | Walks to a block position, opens and closes the doors on the way, and climbs walls of up to 3 blocks, to a far one in several calls; answers when it arrives, gets stuck or is paused, after 140 seconds at the latest |
+| [sail](sail.md) | Takes the player over water in a boat that they carry, and picks the boat up again on the shore from which the position is the nearest, to a far one in several calls; answers there, on the water after a part of a long way, or when no way was found |
 | [break_block](break_block.md) | Breaks one block within reach, whatever it is; picks up what it drops and goes back; answers with what the player has got and what still lies there, or when it may not be broken or cannot be broken |
 | [mine](mine.md) | Mines a vein of ore or fells a tree, of which the AI names one block, or digs a tunnel for one kind of ground or rock near the player. The AI says how many blocks it wants, and with the right tool the player takes the whole vein, tree or row. It picks up what drops, and puts up torches in the dark; answers when it is done, or after a part of it, with what is left and why |
 | [make_path](make_path.md) | Gets to a block position however far away: digs through natural blocks where walking does not get there, places blocks over gaps, water and lava, and puts up torches in the dark; answers when it arrives, after a part of a long way, or when there is no way |
@@ -62,8 +63,8 @@ ERR CODE | reason | hint=next step
 | `NOT_IN_WORLD` | The player is not in a world, e.g. on the title screen | ask the user to open a world, then call get_status |
 | `PAUSED` | The player paused the AI | call get_status until it no longer says paused=true, then go on |
 | `DEAD` | An action such as goto was called while the player is dead, or the player died meanwhile, or respawn did not bring them back | call respawn |
-| `NO_PATH` | goto or enter_portal found no walking route, or make_path no way by walking, digging and placing | call get_surroundings to look around, then pick another target |
-| `STUCK` | goto, make_path or enter_portal stopped before the target: a step or the whole walk took too long, or something disturbed the walk, the digging or the placing | call it again with the same target; when that fails too, pick another target |
+| `NO_PATH` | goto or enter_portal found no walking route, make_path no way by walking, digging and placing, or sail none over the water | call get_surroundings to look around, then pick another target |
+| `STUCK` | goto, make_path, enter_portal or sail stopped before the target: a step or the whole walk took too long, or something disturbed the walk, the digging, the placing or the boat | call it again with the same target; when that fails too, pick another target |
 | `NOT_ALLOWED` | The player must not or cannot do that, or the block is beyond the border of the world; the reason names the rule | pick another block |
 | `CANNOT_REACH` | The player cannot see or reach the block, the place or the animal, also not from another place [to which they can walk](#getting-within-reach), or what the tool needs is not there | go closer with goto, then call it again |
 | `NOT_BROKEN` | break_block stopped before the block was gone for good | call break_block again; when that fails too, pick another block |
@@ -279,7 +280,7 @@ What does not:
 - Mobs that hits do nothing to, until something hurts them.
 - Mobs near a player in creative or spectator mode, because in vanilla none goes after them.
 - Mobs while the game is frozen with `/tick freeze`, because they do nothing then. A fight ends with `stopped=gone`, and begins again when the game goes on.
-- `attack`, which fights whatever attacks, and `respawn`.
+- `attack`, which fights whatever attacks, `respawn`, and `sail` while the boat gets on and is not at the shore yet.
 
 While no action is running, because the AI thinks about its next call, they do so too, but only when all of this holds:
 
@@ -473,7 +474,7 @@ So when the player would look a calm one in the eyes, the server is told of a lo
 The server gets the look as it is:
 
 - While the player plays by hand or has paused the AI.
-- While the player rides something, which the AI does not do by itself.
+- While the player rides something, such as a boat.
 - While the player draws a bow or uses another item that goes by the look, and when they click to place a block. For so long a calm enderman may notice.
 - When no other look is free of the eyes of all endermen.
 
@@ -514,7 +515,7 @@ In the world there are marks that only this player sees:
 
 | Mark | When |
 |---|---|
-| A thin mint-colored line on the floor along the whole way to the target | `goto` and `enter_portal`, and `mine`, `build`, `level_ground`, `tear_down` and the tools that [walk closer](#getting-within-reach) on each way that they walk; with `make_path` it goes as far as nothing has to be dug or placed |
+| A thin mint-colored line on the floor along the whole way to the target, or on the water | `goto`, `sail` and `enter_portal`, and `mine`, `build`, `level_ground`, `tear_down` and the tools that [walk closer](#getting-within-reach) on each way that they walk; with `make_path` it goes as far as nothing has to be dug or placed |
 | A mint frame around the block of the target | All of the time that these tools walk |
 | An orange frame around the blocks to dig, and a faint orange tint on them | `make_path`, `mine`, `build`, `level_ground`, `tear_down` and `break_block` |
 | A see-through block in a violet frame where one will be placed | `make_path`, `mine`, `build`, `level_ground`, `tear_down` and `place_block` |

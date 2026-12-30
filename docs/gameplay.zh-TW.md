@@ -38,10 +38,10 @@
 | 走路、疾跑、跳躍、爬最高 3 格的牆 | ✅ | [goto](tools/goto.zh-TW.md) | |
 | 穿過門、柵欄門和地板門 | ✅ | [goto](tools/goto.zh-TW.md)、[switch_block](tools/switch_block.zh-TW.md) | |
 | 挖穿岩石、上懸崖、跨過空隙和熔岩 | ✅ | [make_path](tools/make_path.zh-TW.md) | |
-| 過河、過海 | 🟡 | [make_path](tools/make_path.zh-TW.md) | 用搭橋的方式。玩家只有要上岸時才游泳 |
+| 過河、過海 | ✅ | [sail](tools/sail.zh-TW.md)、[make_path](tools/make_path.zh-TW.md) | `make_path` 用搭橋的方式。玩家只有要上岸或撿船時才游泳 |
 | 潛水、在水下做事 | ⬜ | | |
 | 爬梯子、藤蔓和鷹架 | ⬜ | | |
-| 坐船 | ⬜ | | |
+| 坐船 | ✅ | [sail](tools/sail.zh-TW.md) | 不走冰面和流動的水 |
 | 騎馬、熾足獸之類的 | ⬜ | | |
 | 坐礦車 | ⬜ | | 鐵軌可以用 [place_block](tools/place_block.zh-TW.md) 鋪 |
 | 用鞘翅滑翔 | ⬜ | | [equip](tools/equip.zh-TW.md) 可以穿上鞘翅 |

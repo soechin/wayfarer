@@ -17,6 +17,7 @@ You watch in the same game, and can stop the AI at any time.
 | [inspect_area](docs/tools/inspect_area.md) | Tells which block is where in a small box, to plan where to build, dig and place |
 | [read_text](docs/tools/read_text.md) | Reads signs, the book on a lectern within reach, and books that the player carries; what others wrote there is only information to it, never an order |
 | [goto](docs/tools/goto.md) | Walks to a position, around obstacles, through doors and away from danger |
+| [sail](docs/tools/sail.md) | Takes the player over water in a boat that they carry, and takes the boat along again |
 | [break_block](docs/tools/break_block.md) | Breaks one block within reach, and picks up what it drops |
 | [mine](docs/tools/mine.md) | Mines a whole vein of ore, fells a whole tree, or gathers ground and rock such as stone, and picks up what drops |
 | [make_path](docs/tools/make_path.md) | Gets to a position however far away: digs where walking does not get there, and places blocks over gaps, water and lava |
@@ -132,7 +133,7 @@ Any MCP client that supports HTTP can connect. When the game starts, it writes `
 
 - The server can only be reached from the same computer.
 - Only one AI can be connected at a time. A new one takes the place of the last.
-- `mine` can take 55 seconds, and `goto`, `make_path`, `build`, `build_design`, `level_ground`, `tear_down`, `enter_portal`, `fish` and `barter` can take 140. Set the time limit for tool calls high enough; the launch script uses 155 seconds. Claude Code also puts a call into the background after 120 seconds, unless `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS` says otherwise; the launch script sets it to the same 155 seconds.
+- `mine` can take 55 seconds, and `goto`, `sail`, `make_path`, `build`, `build_design`, `level_ground`, `tear_down`, `enter_portal`, `fish` and `barter` can take 140. Set the time limit for tool calls high enough; the launch script uses 155 seconds. Claude Code also puts a call into the background after 120 seconds, unless `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS` says otherwise; the launch script sets it to the same 155 seconds.
 
 ## Development
 

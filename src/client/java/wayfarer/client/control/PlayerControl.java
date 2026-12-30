@@ -147,8 +147,9 @@ public final class PlayerControl {
 	/** The same for one in which the player sneaks, which gets them off what they ride. */
 	public ToolResult unavailableToSneakAnd(String change) {
 		ToolResult unavailable = unavailableTo(change);
-		if (unavailable != null || !Minecraft.getInstance().player.isPassenger()) return unavailable;
-		return ToolResult.error(ErrorCode.NOT_ALLOWED, "you are riding something, and would get off to " + change + " a block", ASK_USER);
+		LocalPlayer player = Minecraft.getInstance().player;
+		if (unavailable != null || !player.isPassenger()) return unavailable;
+		return ToolResult.error(ErrorCode.NOT_ALLOWED, Riding.doing(player) + ", and would get off to " + change + " a block", Riding.hint(player));
 	}
 
 	/**

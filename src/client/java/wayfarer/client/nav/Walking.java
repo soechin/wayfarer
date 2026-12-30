@@ -6,6 +6,7 @@ import net.minecraft.world.food.FoodConstants;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.Ready;
+import wayfarer.client.control.Riding;
 import wayfarer.client.control.WalkInput;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.LevelGrid;
@@ -134,7 +135,7 @@ public final class Walking {
 	/** Why the player cannot walk at all now, wherever to, or null. */
 	public static ToolResult unable(LocalPlayer player) {
 		if (player.isSpectator()) return ToolResult.error(ErrorCode.NO_PATH, "you are in spectator mode", PlayerControl.ASK_USER);
-		return player.isPassenger() ? ToolResult.error(ErrorCode.NO_PATH, "you are riding something", PlayerControl.ASK_USER) : null;
+		return player.isPassenger() ? ToolResult.error(ErrorCode.NO_PATH, Riding.doing(player), Riding.hint(player)) : null;
 	}
 
 	/** The answer to a goal that the border of the world keeps the player from, or null. */

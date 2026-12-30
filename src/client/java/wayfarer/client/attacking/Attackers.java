@@ -88,6 +88,11 @@ public final class Attackers {
 			.filter(mob -> MobFacts.shoots(mob) || !MobFacts.mayFight(mob) || unbeaten.isInVain(mob)).toList();
 	}
 
+	/** Whether there is any of these, so that the player had better not stay here. */
+	public boolean isUnderFire(LocalPlayer player) {
+		return !notFought(player).isEmpty();
+	}
+
 	/** Takes note of how a fight with them went. */
 	void fought(Defense defense) {
 		unbeaten.outOfReach(defense.outOfReach(), ticks);

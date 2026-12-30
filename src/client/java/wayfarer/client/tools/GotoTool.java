@@ -34,7 +34,7 @@ public final class GotoTool {
 				+ " of them under your feet and digs them away again from the top. The wall and the ground stay as they are, and the blocks are used up. "
 				+ "On open, level ground it sprints while food in get_status is above " + FoodConstants.HEAL_LEVEL + ", which uses up food; otherwise it walks. "
 				+ "To get somewhere, call goto first. When the way leads through rock or earth, up a cliff of " + (Lift.MOST + Body.CLIMB + 1) + " blocks "
-				+ "or more, or over water, lava or a gap, call make_path with the same target: it digs and places blocks. "
+				+ "or more, or over water, lava or a gap, call make_path with the same target: it digs and places blocks. When you carry a boat, call sail for the way over water instead. "
 				+ "When a wall that somebody has built is in the way, such as one of planks or cobblestone, goto finds the door in it by itself; "
 				+ "when there is none, make an opening 2 blocks high with break_block. To go into a portal, call enter_portal. "
 				+ "Choose a place where you can stand: on stairs or on a block with a flat top, with 2 blocks of room for your body. For something such as a chest, "

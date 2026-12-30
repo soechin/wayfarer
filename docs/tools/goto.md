@@ -456,7 +456,7 @@ The player sees a line along the way and a mark at the target, see [On the scree
   - There is no route. The reason then names the doors that [did not open](#opening-doors) and the walls that the player [did not get up](#climbing-walls).
   - The player cannot walk out of the area they are in.
   - The search limit was reached.
-  - The player is riding something or is a spectator.
+  - The player is riding something or is a spectator. In a boat the hint is to go ashore with [sail](sail.md).
 - `STUCK`: the reason says where the player stopped, and which door they have left open and which [blocks](#climbing-walls) they have left.
   - A step took more than 2.5 seconds.
   - Something moved the player off the route, to where no level way leads back.

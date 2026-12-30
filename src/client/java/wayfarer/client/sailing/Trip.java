@@ -1,0 +1,232 @@
+package wayfarer.client.sailing;
+
+import net.minecraft.client.player.ClientInput;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import wayfarer.client.control.Action;
+import wayfarer.client.control.Ready;
+import wayfarer.client.control.SmallThings;
+import wayfarer.client.nav.Walking;
+import wayfarer.client.road.PickingUp;
+import wayfarer.client.world.BlockSurroundings;
+import wayfarer.core.control.WaitLimits;
+import wayfarer.core.hud.HudText;
+import wayfarer.core.hud.Phrase;
+import wayfarer.core.nav.Goal;
+import wayfarer.core.nav.Grid;
+import wayfarer.core.nav.Pos;
+import wayfarer.core.nav.Way;
+import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.ToolResult;
+import wayfarer.core.sailing.SailReport;
+import wayfarer.core.sailing.Voyage;
+
+import java.util.function.Consumer;
+
+/**
+ * One call to sail: to the water, onto it, over it, out of the boat, and the boat along again, or the part of it that is still to do for a player who sits in one. A
+ * player who does not get to a shore in this call stays in the boat. Client thread only.
+ */
+final class Trip implements Action {
+	private final LocalPlayer player;
+	private final WaysOver ways;
+	private final OwnBoat own;
+	private final SmallThings doing = new SmallThings();
+	/** What comes next, or null while something goes on. */
+	private Runnable next;
+	private ToolResult reply;
+	/** The boat that they get into or sit in, or null as long as they carry it. */
+	private AbstractBoat boat;
+	private Rowing rowing;
+	/** Set once they take it along, or null. */
+	private TakingBoat taking;
+	/** Where they stand when they begin to take it along, or null when they do that from the water. */
+	private Pos shore;
+	private int ticks;
+
+	private Trip(LocalPlayer player, WaysOver ways, OwnBoat own) {
+		this.player = player;
+		this.ways = ways;
+		this.own = own;
+	}
+
+	/** For a player who sits in a boat, or whose own boat floats beside where that way begins. */
+	static Trip in(LocalPlayer player, WaysOver ways, OwnBoat own, AbstractBoat boat, Voyage voyage) {
+		Trip trip = new Trip(player, ways, own);
+		trip.boat = boat;
+		trip.next = player.getVehicle() == boat ? () -> trip.row(voyage) : () -> trip.walk(voyage.start().from(), () -> trip.board(voyage));
+		return trip;
+	}
+
+	/** For one who carries a boat. */
+	static Trip with(LocalPlayer player, WaysOver ways, OwnBoat own, Launching launching, Voyage voyage) {
+		Trip trip = new Trip(player, ways, own);
+		trip.next = () -> trip.walk(voyage.start().from(), () -> trip.launch(launching, voyage));
+		return trip;
+	}
+
+	/** For one whose boat is on no water. They get out of it and take it along. */
+	static Trip out(LocalPlayer player, WaysOver ways, OwnBoat own, AbstractBoat boat) {
+		Trip trip = new Trip(player, ways, own);
+		trip.boat = boat;
+		trip.next = () -> trip.getOut(null);
+		return trip;
+	}
+
+	/** For one on land who only takes their own boat along. @param beside the place from which they reach it */
+	static Trip back(LocalPlayer player, WaysOver ways, OwnBoat own, AbstractBoat boat, Pos beside) {
+		Trip trip = new Trip(player, ways, own);
+		trip.boat = boat;
+		trip.next = () -> trip.walk(beside, trip::landed);
+		return trip;
+	}
+
+	private void walk(Pos to, Runnable then) {
+		Grid grid = Walking.around(player);
+		// Who swims does it where they are, see WaysOver.
+		if (grid.swims(Walking.place(player, grid))) next = then;
+		else begin(Walking.to(player, grid, Goal.at(to), null), then);
+	}
+
+	private void launch(Launching launching, Voyage voyage) {
+		begin(Ready.to(launching), () -> {
+			boat = launching.boat();
+			own.put(boat);
+			board(voyage);
+		});
+	}
+
+	private void board(Voyage voyage) {
+		begin(Ready.to(new Boarding(player, boat)), () -> row(voyage));
+	}
+
+	private void row(Voyage voyage) {
+		rowing = new Rowing(player, boat, ways, voyage, ticks);
+		begin(Ready.to(rowing), () -> {
+			Float yaw = rowing.yawAshore();
+			int left = rowing.isThere() ? 0 : left();
+			rowing = null;
+			if (yaw != null) getOut(yaw);
+			else reply = ToolResult.ok(SailReport.afloat(here(), left, Boats.id(boat)));
+		});
+	}
+
+	private void getOut(Float yaw) {
+		begin(Ready.to(new GettingOut(player, boat, yaw)), this::landed);
+	}
+
+	/** Takes the boat along, unless it has to stay. */
+	private void landed() {
+		Grid grid = Walking.around(player);
+		Pos place = Walking.place(player, grid);
+		if (grid.standable(place)) shore = place;
+		String why = Boats.whyLeft(player, boat, own.is(boat));
+		if (why != null) {
+			reply = told(why, "");
+			return;
+		}
+		taking = new TakingBoat(player, boat);
+		doing.begin(Ready.to(PickingUp.andStay(player, taking)), this::taken);
+	}
+
+	private void taken(ToolResult result) {
+		String text = result.ok() ? result.text() : "";
+		int sections = text.indexOf('\n');
+		String more = sections < 0 ? "" : text.substring(sections);
+		String why = result.ok() ? null : result.reason();
+		// They have swum to the boat, or stand on the edge of the shore. However that ends, the reply says where they are.
+		doing.begin(shore == null ? Ready.answered(result) : Walking.to(player, Walking.around(player), Goal.at(shore), null), _ -> reply = told(why, more));
+	}
+
+	/** @param why why they have left the boat there, or null when it is gone */
+	private ToolResult told(String why, String more) {
+		return ToolResult.ok(SailReport.ashore(here(), left(), why == null ? null : Boats.name(boat), why) + more);
+	}
+
+	/** Begins with one part of it. When that does not work, the call ends. */
+	private void begin(Ready ready, Runnable then) {
+		Consumer<ToolResult> ended = result -> {
+			if (result.ok()) next = then;
+			else reply = result;
+		};
+		doing.begin(ready, ended);
+	}
+
+	private String here() {
+		return BlockSurroundings.text(player.blockPosition());
+	}
+
+	private int left() {
+		return ways.goal().steps(BlockSurroundings.pos(player.blockPosition()));
+	}
+
+	@Override
+	public String doing() {
+		return "sailing to " + Walking.text(ways.goal());
+	}
+
+	@Override
+	public Phrase title() {
+		return HudText.SAILING.of(Walking.text(ways.goal()));
+	}
+
+	@Override
+	public Goal toward() {
+		return ways.goal();
+	}
+
+	@Override
+	public Way way() {
+		return doing.running() == null ? null : doing.running().way();
+	}
+
+	@Override
+	public ClientInput input() {
+		return doing.input();
+	}
+
+	@Override
+	public int maxTicks() {
+		return WaitLimits.LONGEST_CALL;
+	}
+
+	@Override
+	public void afterAnAside() {
+		if (doing.running() != null) doing.running().afterAnAside();
+	}
+
+	/**
+	 * Who rows away is out of reach sooner than they could fight: a boat goes 8 blocks a second, and no mob in the water is as fast. Cost: an arrow can still hit them
+	 * on the way. Vanilla: nobody raises a shield while they row ({@code LocalPlayer.isHandsBusy}), and to stop for each arrow would keep them in reach for longer.
+	 */
+	@Override
+	public boolean outlasts(Interruption why) {
+		return why == Interruption.ATTACKED && rowing != null && rowing.getsAway();
+	}
+
+	@Override
+	public ToolResult tick() {
+		ticks++;
+		if (next == null) {
+			doing.goOn();
+		} else {
+			Runnable now = next;
+			next = null;
+			now.run();
+		}
+		return reply;
+	}
+
+	@Override
+	public ToolResult interrupted(Interruption why) {
+		return why.reply(doing(), ErrorCode.STUCK).adding("; you are at " + here() + boatNow());
+	}
+
+	/** Where the boat is, for the end of an error. */
+	private String boatNow() {
+		String dropped = taking == null ? null : taking.dropped();
+		if (dropped != null) return ", and your " + Boats.id(boat) + " is an item at " + dropped + " that you have not picked up yet";
+		if (boat == null || boat.isRemoved()) return "";
+		return player.getVehicle() == boat ? ", in the " + Boats.id(boat) : ", and your " + Boats.name(boat) + " stays on the water until you call sail again";
+	}
+}

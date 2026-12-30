@@ -36,6 +36,7 @@
 | [睡覺](sleeping.zh-TW.md) | `core/sleeping` |
 | [重生](respawning.zh-TW.md) | `core/respawning` |
 | [穿過傳送門](portal.zh-TW.md) | `core/portal` |
+| [坐船](sailing.zh-TW.md) | `core/sailing` |
 | [筆記](notes.zh-TW.md) | `core/notes`、`notes` |
 | [告示牌和書](writing.zh-TW.md) | `core/writing` |
 | [觀察](observe.zh-TW.md) | `core/observe` |

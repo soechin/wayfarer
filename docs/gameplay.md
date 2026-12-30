@@ -38,10 +38,10 @@ The stages of a world that begins from nothing, and the first thing in each that
 | Walk, sprint, jump, climb walls of up to 3 blocks | ✅ | [goto](tools/goto.md) | |
 | Go through doors, gates and trapdoors | ✅ | [goto](tools/goto.md), [switch_block](tools/switch_block.md) | |
 | Get through rock, up cliffs, over gaps and lava | ✅ | [make_path](tools/make_path.md) | |
-| Cross a river or a sea | 🟡 | [make_path](tools/make_path.md) | It builds a bridge. The player swims only to get ashore |
+| Cross a river or a sea | ✅ | [sail](tools/sail.md), [make_path](tools/make_path.md) | `make_path` builds a bridge. The player swims only to get ashore or after their boat |
 | Dive, and work under water | ⬜ | | |
 | Climb ladders, vines and scaffolding | ⬜ | | |
-| Go by boat | ⬜ | | |
+| Go by boat | ✅ | [sail](tools/sail.md) | Not on ice or flowing water |
 | Ride a horse, a strider and the like | ⬜ | | |
 | Go by minecart | ⬜ | | [place_block](tools/place_block.md) lays the rails |
 | Glide with an elytra | ⬜ | | [equip](tools/equip.md) puts it on |

@@ -73,6 +73,7 @@ While the player [fights back by themselves](README.md#fighting-back), the AI ca
 | `xp` | Points since that level, of those that lead to the next one, e.g. `14/31` | The client's experience |
 | `mode` | `survival`, `creative`, `adventure` or `spectator` | The client's game mode. In `creative`, tools [take the blocks that they place by themselves](README.md#blocks-in-creative-mode) |
 | `difficulty` | `peaceful`, `easy`, `normal` or `hard`. Mobs hit harder the higher it is; hunger alone can kill only on `hard` | The client level's difficulty |
+| `riding` | What the player sits in or on, such as `oak_boat` or `pig`. Left out when there is nothing. In a boat, [sail](sail.md#while-the-player-sits-in-a-boat) goes on from there | The client's player |
 | `frozen` | `true` while the world stands still after the command `/tick freeze`: water, crops, redstone, furnaces, mobs, dropped items, weather and the time of day. Only players still move. Left out otherwise | The client level's `TickRateManager`, which the server keeps up to date |
 
 ## Unfinished building

@@ -73,6 +73,7 @@ items free=36
 | `xp` | 升到這一級之後拿到的點數，和到下一級總共需要的點數，例如 `14/31` | 客戶端的經驗值 |
 | `mode` | `survival`、`creative`、`adventure` 或 `spectator` | 客戶端的遊戲模式。`creative` 時，工具會[自己拿要放的方塊](README.zh-TW.md#創造模式的方塊) |
 | `difficulty` | `peaceful`、`easy`、`normal` 或 `hard`。越高時生物打得越痛；只有 `hard` 會餓死 | 客戶端世界的難度 |
+| `riding` | 玩家坐著或騎著什麼，例如 `oak_boat` 或 `pig`。沒有時省略。坐在船上時，用 [sail](sail.zh-TW.md#玩家坐在船上時) 從那裡繼續 | 客戶端的玩家 |
 | `frozen` | 有人下了 `/tick freeze`，世界停住時是 `true`：水、作物、紅石、熔爐、生物、掉落物、天氣和時段都不動，只有玩家還會動。沒停住就省略 | 客戶端世界的 `TickRateManager`，由伺服器更新 |
 
 ## 沒蓋完的建築

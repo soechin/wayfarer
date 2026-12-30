@@ -4,6 +4,7 @@ import wayfarer.client.ClientThread;
 import wayfarer.client.escaping.Escaping;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.Effects;
+import wayfarer.client.world.MobSight;
 import wayfarer.client.world.WorldNotes;
 import wayfarer.core.building.Remembered;
 import wayfarer.core.control.Control;
@@ -51,7 +52,7 @@ public final class GetStatusTool {
 				+ "- attacked: by= is the kinds of mobs that attacked, killed= what you killed, died= what died of something else, got= what "
 				+ "you have picked up meanwhile and after that, and drops= what still lies at pos= and others=, because you have no room for it, did not get there and back, or something was still after you. fighting=true means that the fight goes on, so "
 				+ "call get_status again. fought=false means that you do not fight this mob by yourself, and that what you were doing went on; when it "
-				+ "keeps hurting you, go away from it with goto. stopped= is why the fight ended otherwise, for example got_away when it would have "
+				+ "keeps hurting you, go away from it with goto, or with sail in a boat. stopped= is why the fight ended otherwise, such as got_away when it would have "
 				+ "killed you, or out_of_reach when the mob is still there. with=dragon_breath means that you were in the breath of the ender_dragon: "
 				+ "out=, escaping= and stopped= mean the same as for in_lava.\n"
 				+ "- in_lava: out=true means that you are out, at pos=, and stopped= is why you are not. escaping=true means that you are still on "
@@ -65,12 +66,12 @@ public final class GetStatusTool {
 				+ "With mode=creative, the tools that place blocks take every block that they need by themselves, also when you carry none. "
 				+ "difficulty= is peaceful, easy, normal or hard: mobs hit harder the higher it is, and hunger alone kills you only on hard. Only "
 				+ "when there is something to tell, air= is how many seconds of air you have left under water, level= your experience level, xp= how "
-				+ "many points of the next one you have, frozen=true means that nothing but players moves until somebody ends that with the command "
-				+ "/tick unfreeze, and effects has a line for each, for example poison, with level= when it is stronger than "
+				+ "many points of the next one you have, riding= is what you sit in or on, frozen=true means that "
+				+ "nothing but players moves until somebody runs /tick unfreeze, and effects has a line for each, such as poison, with level= when it is stronger than "
 				+ "usual and left= how long it lasts.\n"
 				+ "unfinished_build is a building that you have begun with build: at= is the box around it, dim= the dimension, and missing= what you "
-				+ "still have to get for it, left out when you carry enough. To go on, call build without blocks. unreadable=true means that its file "
-				+ "cannot be read: call build without blocks, which says what to do.\n"
+				+ "still have to get for it, left out when you carry enough. To go on, call build without blocks. It also says what to do with unreadable=true, "
+				+ "for a file that cannot be read.\n"
 				+ "The items: free= is the number of empty inventory slots. Each kind has a line: n= is how many when there is more than one, uses= "
 				+ "how often it can still be used before it breaks, kind= which potion it is, enchantments= what is on it with the levels, "
 				+ "in_hand=true, offhand=true or worn=true where you have it, and name= what somebody has called it, with _ for spaces and signs: "
@@ -101,6 +102,7 @@ public final class GetStatusTool {
 		condition(player).addTo(kv)
 			.put("mode", mc.gameMode == null ? null : mc.gameMode.getPlayerMode().getName())
 			.put("difficulty", mc.level.getDifficulty().getSerializedName())
+			.put("riding", player.getVehicle() == null ? null : MobSight.id(player.getVehicle().getType()))
 			.put("frozen", mc.level.tickRateManager().isFrozen() ? true : null);
 		return ToolResult.ok(kv + "\n" + building(player, building) + effects(player) + items(player));
 	}

@@ -33,6 +33,8 @@
 			"wayfarer.gametest.GotoOpensDoorsGameTest",
 			"wayfarer.gametest.GotoSafetyGameTest",
 			"wayfarer.gametest.WaterGameTest",
+			"wayfarer.gametest.SailGameTest",
+			"wayfarer.gametest.SailStopsGameTest",
 			"wayfarer.gametest.LavaGameTest",
 			"wayfarer.gametest.GotoMazeGameTest",
 			"wayfarer.gametest.LanguageGameTest",

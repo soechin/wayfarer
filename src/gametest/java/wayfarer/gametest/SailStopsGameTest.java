@@ -1,0 +1,191 @@
+package wayfarer.gametest;
+
+import com.google.gson.JsonObject;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.item.ItemEntity;
+import wayfarer.client.PauseControls;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+import static wayfarer.gametest.BlockScene.FEET;
+import static wayfarer.gametest.BlockScene.Y;
+import static wayfarer.gametest.BlockScene.carry;
+import static wayfarer.gametest.GotoDriver.target;
+import static wayfarer.gametest.GotoDriver.teleport;
+import static wayfarer.gametest.SailScene.check;
+import static wayfarer.gametest.SailScene.checkAshore;
+import static wayfarer.gametest.SailScene.checkRides;
+import static wayfarer.gametest.SailScene.draw;
+import static wayfarer.gametest.SailScene.river;
+import static wayfarer.gametest.SailScene.sails;
+import static wayfarer.gametest.SailScene.sit;
+
+/** When {@code sail} refuses or ends on the way, what a player in a boat does against a mob, and what other tools say to them. */
+public class SailStopsGameTest implements FabricClientGameTest {
+	private static final String IN_A_BOAT = "you sit in a boat | hint=call sail with x and z of a place on land, which takes you ashore, then call it again";
+
+	@Override
+	public void runTest(ClientGameTestContext ctx) {
+		McpTestClient mcp;
+		try {
+			mcp = McpTestClient.connect();
+		} catch (Exception e) {
+			throw new AssertionError("cannot connect to the MCP server", e);
+		}
+		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+			var server = world.getServer();
+			server.runCommand("gamemode survival @a");
+			MobScene.allowMonsters(server);
+			MobScene.dropLoot(server, false);
+			server.runCommand("gamerule natural_health_regeneration false");
+			refusesWithoutABoatOrWater(ctx, server, mcp);
+			refusesWithoutAShore(ctx, server, mcp);
+			stopsWhenPaused(ctx, server, mcp);
+			takesItsBoatAlongLater(ctx, server, mcp);
+			saysWhereItsBoatIs(ctx, server, mcp);
+			stopsWhenTheBoatIsGone(ctx, server, mcp);
+			rowsOnWhenAMobHits(ctx, server, mcp);
+		}
+	}
+
+	private static void refusesWithoutABoatOrWater(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		draw(ctx, server, river(12));
+		teleport(ctx, server, 7, FEET, 0);
+		carry(ctx, server, 0, List.of("stick"));
+		check("ERR NO_ITEM | you carry no boat | hint=call craft for one, such as oak_boat, then call it again", mcp.call(ctx, "sail", target(7, 19)), "without a boat");
+		// Somebody else's.
+		server.runCommand("summon oak_boat 7 " + (Y + 0.6) + " 5");
+		ctx.waitFor(mc -> !SailScene.boats(mc.level.entitiesForRendering()).isEmpty());
+		check("ERR NO_ITEM | you carry no boat | hint=call craft for one, such as oak_boat, then call it again", mcp.call(ctx, "sail", target(7, 19)),
+			"with a boat that is not the player's");
+		draw(ctx, server, Collections.nCopies(8, "########"));
+		teleport(ctx, server, 2, FEET, 2);
+		carry(ctx, server, 0, List.of("oak_boat"));
+		check("ERR NO_PATH | no water was found that you can walk to and that carries a boat: it needs still water 2 blocks wide, with a place to stand beside it that is at most"
+			+ " 1 block higher and where nothing such as sugar_cane is in front of you | hint=call goto to a place beside such water, then call it again", mcp.call(ctx, "sail", target(7, 7)), "without water");
+	}
+
+	private static void refusesWithoutAShore(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		List<String> rows = new ArrayList<>(Collections.nCopies(12, "H~~~~~~~~~H"));
+		rows.addFirst("HHHHHHHHHHH");
+		rows.addLast("HHHHHHHHHHH");
+		draw(ctx, server, rows);
+		teleport(ctx, server, 5, FEET + 1, 0);
+		carry(ctx, server, 0, List.of("oak_boat", "stone_pickaxe"));
+		check("ERR NO_PATH | no way over the water was found that takes you nearer to x=5 z=13 than you are and is quicker than to walk | hint=call goto with the same target",
+			mcp.call(ctx, "sail", target(5, 13)), "from a high bank to a high bank");
+		sit(ctx, server, "oak_boat", 5, 11, "");
+		check("ERR NO_PATH | you sit in a boat, and no shore was found where you can get out of it: the ground there has to be at most as high as the water, with 2 blocks of"
+			+ " room above it | hint=break_block the top of a bank within your reach, down to the height of the water, then call it again; when none is within your reach, call it with x and z"
+			+ " of water beside one first", mcp.call(ctx, "sail", target(5, 13)),
+			"in a basin");
+		String broken = mcp.call(ctx, "break_block", BlockScene.target(new BlockPos(5, FEET, 13)));
+		if (!broken.startsWith("OK broke=stone")) throw new AssertionError("the top of the bank should break from the boat: " + broken);
+		check("OK pos=5," + FEET + ",13\ngot\n- oak_boat n=1", mcp.call(ctx, "sail", target(5, 13)), "after lowering the bank");
+	}
+
+	private static void stopsWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		draw(ctx, server, river(25));
+		teleport(ctx, server, 7, FEET, 2);
+		carry(ctx, server, 0, List.of("oak_boat"));
+		var sailing = mcp.send("sail", target(7, 32));
+		ctx.waitFor(mc -> mc.player.isPassenger() && mc.player.getZ() > 8);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		String reply = mcp.await(ctx, "sail", sailing);
+		GotoDriver.checkKeyboard(ctx, "after a pause in a boat");
+		// The boat goes along the edge between two rows of blocks.
+		if (!reply.matches("ERR PAUSED \\| the user paused you while sailing to x=7 z=32; you are at [67]," + Y + ",\\d+, in the oak_boat \\| hint=call get_status until .*")) {
+			throw new AssertionError("a pause on the way: " + reply);
+		}
+		checkRides(ctx, true, "after a pause");
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.waitTick();
+		check("ERR NO_PATH | " + IN_A_BOAT, mcp.call(ctx, "goto", target(7, 32)), "goto from the boat");
+		check("ERR NOT_ALLOWED | " + IN_A_BOAT.replace(" |", ", and would get off to place a block |"),
+			mcp.call(ctx, "place_block", placing(ctx)), "place_block from the boat");
+		sails(ctx, mcp, target(7, 32), 28, "oak_boat", "after a pause");
+	}
+
+	private static JsonObject placing(ClientGameTestContext ctx) {
+		BlockPos beside = ctx.computeOnClient(mc -> mc.player.blockPosition()).offset(2, 0, 0);
+		var args = BlockScene.target(beside);
+		args.addProperty("block", "oak_planks");
+		return args;
+	}
+
+	/** A pause right after they have got out. */
+	private static void takesItsBoatAlongLater(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		draw(ctx, server, river(12));
+		teleport(ctx, server, 7, FEET, 2);
+		carry(ctx, server, 0, List.of("oak_boat"));
+		var sailing = mcp.send("sail", target(7, 19));
+		ctx.waitFor(mc -> mc.player.isPassenger());
+		ctx.waitFor(mc -> !mc.player.isPassenger());
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		String reply = mcp.await(ctx, "sail", sailing);
+		// Its middle is where two rows of blocks of water meet.
+		if (!reply.matches("ERR PAUSED \\| .*, and your oak_boat at \\d,\\d+,1[34] stays on the water until you call sail again \\| hint=.*")) throw new AssertionError("a pause on the shore: " + reply);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.waitTick();
+		sails(ctx, mcp, target(7, 19), 15, "oak_boat", "after a pause on the shore");
+	}
+
+	/** Broken but not picked up yet when the pause comes, and out of reach in the middle of the river. */
+	private static void saysWhereItsBoatIs(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		draw(ctx, server, river(12));
+		teleport(ctx, server, 7, FEET, 2);
+		carry(ctx, server, 0, List.of("oak_boat"));
+		var sailing = mcp.send("sail", target(7, 19));
+		ctx.waitFor(mc -> mc.player.isPassenger());
+		ctx.waitFor(mc -> !mc.level.getEntitiesOfClass(ItemEntity.class, mc.player.getBoundingBox().inflate(8)).isEmpty());
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		String reply = mcp.await(ctx, "sail", sailing);
+		if (!reply.matches("ERR PAUSED \\| .*, and your oak_boat is an item at \\d,\\d+,1[2-5] that you have not picked up yet \\| hint=.*")) throw new AssertionError("a pause before the boat is picked up: " + reply);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.waitTick();
+
+		draw(ctx, server, river(25));
+		teleport(ctx, server, 7, FEET, 2);
+		carry(ctx, server, 0, List.of("oak_boat"));
+		sailing = mcp.send("sail", target(7, 32));
+		ctx.waitFor(mc -> mc.player.isPassenger() && mc.player.getZ() > 8);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		mcp.await(ctx, "sail", sailing);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		server.runCommand("ride @p dismount");
+		teleport(ctx, server, 7, FEET, 0);
+		String at = ctx.computeOnClient(mc -> BlockScene.text(SailScene.boats(mc.level.entitiesForRendering()).getFirst().blockPosition()));
+		check("ERR NO_ITEM | you carry no boat, and your oak_boat at " + at + " is of no use: you do not get to it from here | hint=when there is land right beside that boat, call goto"
+			+ " there, then call it again; when there is none, call craft for one, such as oak_boat, then call it again", mcp.call(ctx, "sail", target(7, 32)), "with the boat in the middle of the river");
+	}
+
+	private static void stopsWhenTheBoatIsGone(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		draw(ctx, server, river(25));
+		teleport(ctx, server, 7, FEET, 2);
+		carry(ctx, server, 0, List.of("oak_boat"));
+		var sailing = mcp.send("sail", target(7, 32));
+		ctx.waitFor(mc -> mc.player.isPassenger() && mc.player.getZ() > 8);
+		server.runCommand("kill @e[type=oak_boat]");
+		String reply = mcp.await(ctx, "sail", sailing);
+		if (!reply.matches("ERR STUCK \\| your boat is gone, such as broken; you are at [67]," + Y + ",\\d+ \\| hint=call goto, which swims to the shore when you are in the water")) {
+			throw new AssertionError("without the boat: " + reply);
+		}
+	}
+
+	private static void rowsOnWhenAMobHits(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		draw(ctx, server, river(25));
+		teleport(ctx, server, 7, FEET, 2);
+		carry(ctx, server, 0, List.of("oak_boat"));
+		var sailing = mcp.send("sail", target(7, 32));
+		ctx.waitFor(mc -> mc.player.isPassenger() && mc.player.getZ() > 8);
+		MobScene.summon(ctx, server, "husk", new BlockPos(1, Y, 9), "NoAI:1b");
+		server.runCommand("damage @p 1 mob_attack by @e[type=husk,limit=1]");
+		checkAshore(ctx, "oak_boat", 28, target(7, 32), mcp.await(ctx, "sail", sailing), "with a mob on the way");
+	}
+}

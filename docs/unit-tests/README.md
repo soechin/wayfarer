@@ -36,6 +36,7 @@ The pages follow the packages of the tests. They say in one line what each test 
 | [Sleeping](sleeping.md) | `core/sleeping` |
 | [Respawning](respawning.md) | `core/respawning` |
 | [Going through portals](portal.md) | `core/portal` |
+| [Going by boat](sailing.md) | `core/sailing` |
 | [Notes](notes.md) | `core/notes`, `notes` |
 | [Signs and books](writing.md) | `core/writing` |
 | [Observation](observe.md) | `core/observe` |
