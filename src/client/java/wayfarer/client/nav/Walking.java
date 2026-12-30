@@ -95,8 +95,8 @@ public final class Walking {
 	private static final String COME_DOWN = "call it again; when that fails too, ask the user to bring you down to the ground";
 	/** The hint in lava without a shore. With one, the player gets out by themselves. */
 	public static final String LOWER_THE_EDGE = "lower the edge to the height of the lava with break_block, then call get_status until it says that you are out";
-	/** The hint when the target is right but too far for one walk. */
-	private static final String GO_PART_WAY = "call goto to a place on the way there first, then call it again";
+	/** The hint of a tool that does not walk that far by itself, or does not know the blocks there. */
+	private static final String COME_NEARER = "call goto to a place beside it, then call it again";
 
 	private Walking() {
 	}
@@ -120,7 +120,7 @@ public final class Walking {
 		ToolResult unable = unable(player);
 		if (unable != null) return unable;
 		return !PathFinder.tooFar(start, goal) ? beyondBorder(player, goal) : ToolResult.error(ErrorCode.INVALID_ARGUMENT, text(goal) + " is "
-			+ (int) Math.ceil(Math.hypot(goal.x() - start.x(), goal.z() - start.z())) + PathFinder.TOO_FAR, GO_PART_WAY);
+			+ (int) Math.ceil(Math.hypot(goal.x() - start.x(), goal.z() - start.z())) + PathFinder.TOO_FAR, COME_NEARER);
 	}
 
 	/** Why the player cannot walk at all now, wherever to, or null. */
@@ -248,7 +248,7 @@ public final class Walking {
 		return switch (result.failure()) {
 			case START_NOT_STANDABLE -> notStanding(player, "");
 			case NO_SHORE -> noShore("");
-			case GOAL_NOT_LOADED -> ToolResult.error(ErrorCode.NO_PATH, text(goal) + " is not loaded yet, so its blocks are unknown", GO_PART_WAY);
+			case GOAL_NOT_LOADED -> ToolResult.error(ErrorCode.NO_PATH, text(goal) + " is not loaded yet, so its blocks are unknown", COME_NEARER);
 			case GOAL_NOT_STANDABLE -> wrongHeight(player, start, goal, find, otherwise);
 			case NO_ROUTE -> ToolResult.error(ErrorCode.NO_PATH, noRoute + " in the loaded area; the nearest place you can reach is "
 				+ text(result.nearest()), otherwise);

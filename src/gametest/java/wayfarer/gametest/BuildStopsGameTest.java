@@ -138,7 +138,7 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 	private static void finishesWhatIsWiderThanTheView(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		String wide = "oak_planks at=-1..1,251,0;" + (FAR - 1) + ".." + (FAR + 1) + ",251,0";
 		String unseen = (FAR - 1) + ".." + (FAR + 1) + ",251,0 why=\"it is too far away for the game to know what is there\"";
-		String hint = " hint=\"call goto toward it, at most 64 blocks with each call, until you are next to it, then call build again with the same arguments\"";
+		String hint = " hint=\"call goto to a place beside it, then call build again with the same arguments\"";
 		build(ctx, server, 0, -3);
 		// So that the server can change what is out of sight.
 		server.runCommand("forceload add 0 0");

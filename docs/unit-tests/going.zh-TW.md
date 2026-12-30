@@ -37,6 +37,7 @@
 | 測試 | 檢查什麼 |
 |---|---|
 | `aDoorIsOpenedFromThePlaceBeforeIt` | 找得出路上的門，並從門口前一格打開 |
+| `aPartOfItHasOnlyTheDoorsAndWallsUpToItsEnd` | 路線的一段只留下終點以前的位置、門和牆，也知道還剩多少 |
 | `fromItsDoorwayWhenThePlayerSetsOutThere` | 從門口出發時，就在門口裡面開門 |
 | `aPressurePlateOpensADoorByItselfAndCanBeOnBothSides` | 門前有壓力板時不用點門，也會記下從門後打不打得開 |
 | `aDoorWhoseLeafIsNotInTheWayStaysClosed` | 從沒有門板的那一側離開門口時，不用開門 |
@@ -77,6 +78,23 @@
 | `theBlocksHaveToBeEnoughForAllWalls` | 兩道牆各要一塊；只有一塊時完全不爬 |
 | `aWallThatThePlayerDidNotGetUpIsClimbedFromSomewhereElse` | 沒爬上去之後，路線改從別的位置往上爬，錯誤會寫出原因 |
 
+## PartWayTest
+
+目標很遠時，一次呼叫走到哪裡停。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatIsNearEnoughIsReachedInOneCallAndTheRestInParts` | 64 格外一次走到；再遠 40 格時，第一次走 64 格、還剩 40 步，第二次走到 |
+| `thePlaceToStopIsOneWhereNothingHappensToThePlayer` | 不停在門口、會傷人的東西旁邊或水裡 |
+| `theWayGoesOnToTheNextPlaceToStop` | 64 格外剛好是門口時，過了門才停；門後就是目標時也一樣 |
+| `whereTheWayLeadsAwayAtFirstEachCallStillEndsNearerToTheGoal` | 繞過很長的牆時，每次停下都比出發時離目標更近，最多三次就走到 |
+| `towardWhatIsNotLoadedItLeadsAsNearAsIsKnown` | 走到已載入範圍的邊緣，有沒有填高度都一樣，但不超過 64 格；已經在邊緣時就沒有路 |
+| `whereNobodyKnowsTheWayItEndsAtTheLastPlaceToStop` | 邊緣上都是會傷人的東西時，停在它前面 |
+| `whoCannotGetOutOrHasNoShoreHearsThat` | 在封閉的坑裡或大海中時，原因和目標很近時一樣 |
+| `atTheSearchLimitOnlyAFarGoalIsApproached` | 搜尋到了上限時，會往很遠的目標靠近，64 格以內的則不會 |
+| `whatIsKnownToHaveNoWayIsNotApproached` | 所有位置都試過時，不管目標多遠，都是沒有路 |
+| `aDoorThatStaysClosedOnTheWayThereIsNamed` | 往還沒載入的目標走時，不會打開上面有火把的門，錯誤會寫出是哪扇門 |
+
 ## JourneyTest
 
 玩家下一步做什麼，以及哪些門還開著、哪些方塊還留著。
@@ -84,6 +102,7 @@
 | 測試 | 檢查什麼 |
 |---|---|
 | `withoutADoorItIsOneWalk` | 沒有門時，一次走到底 |
+| `onAPartOfTheWayTheReplySaysHowMuchIsLeftAndHowToGoOn` | 走完一段時，回傳會有 `left`，提示是再呼叫一次 |
 | `opensADoorAndClosesItFromTheFirstPlaceBehindIt` | 走到門前、開門、穿過去、關門，再繼續走 |
 | `leavesADoorThatSomebodyElseHasOpened` | 走到時已經打開的門不會去關，錯誤也不會提到 |
 | `waitsForAPressurePlateAndLeavesTheDoorToIt` | 玩家在壓力板上等門打開，過了之後不去關 |

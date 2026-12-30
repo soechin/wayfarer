@@ -286,6 +286,7 @@
 | `withoutAHeightTheNearestPlaceIsMeasuredHorizontally` | 目標旁邊那段台階的頂端，比台階底端近 |
 | `givesUpAfterTheSearchLimit` | 搜尋到上限時，原因是到了上限，不會寫成沒有路 |
 | `tooFarIsMeasuredHorizontally` | 剛好在距離上限的目標可以，高度差再大也行；再遠一點就不行 |
+| `theStepsToAGoalCountTheHeightOnlyWhenItIsNamed` | 還剩幾步：往旁邊要走的步數；有填高度、而且高度差更大時，算高度差 |
 | `whoeverIsInWaterSwimsToTheShoreFromWhichTheyGetToTheGoal` | 從河裡出發，目標在比較遠的那一岸時，路線會往那一岸 |
 | `whoeverIsInAWaterfallGetsUpOrDownItToTheGoal` | 從瀑布中間出發，目標在底下就往下，在上面就往上 |
 | `whoeverStandsDoesNotGoIntoWater` | 從岸上沒有路可以過河 |

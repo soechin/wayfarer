@@ -263,7 +263,7 @@ How long it takes, measured with a player who digs away helper blocks at once:
   - `blocks` cannot be read; the reason names the word.
   - It names [what it refuses](#what-it-refuses), or too many blocks.
   - `forget` stands with another argument.
-  - The nearest block that is still to be placed is more than 64 blocks away, as far as `goto` goes. The hint says how to get closer.
+  - The nearest block that is still to be placed is more than 64 blocks away. The hint is to come closer with `goto`.
   - Without `blocks`, no building is remembered.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world meanwhile.
 - `NOT_ALLOWED`: the player is in adventure or spectator mode, or rides something.

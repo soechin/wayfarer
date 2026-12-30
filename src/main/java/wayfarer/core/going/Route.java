@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -20,8 +21,9 @@ import java.util.stream.Stream;
  * @param doors    in the order in which the player comes to them
  * @param doorways which of the places are in a doorway, by their index, whether that door has to be opened or not
  * @param climbs   in the order in which the player comes to them
+ * @param left     about how many steps it still is from the end to where the player wants to go, or 0 when the end is there
  */
-public record Route(List<Pos> places, List<Passage> doors, Set<Integer> doorways, List<Climb> climbs) {
+public record Route(List<Pos> places, List<Passage> doors, Set<Integer> doorways, List<Climb> climbs, int left) {
 	/**
 	 * A wall on the way.
 	 *
@@ -61,7 +63,13 @@ public record Route(List<Pos> places, List<Passage> doors, Set<Integer> doorways
 			int blocks = after == null || world.swims(place) ? 0 : Moves.lift(world.place(place), world.place(after));
 			if (blocks > 0) climbs.add(new Climb(i, blocks));
 		}
-		return new Route(places, doors, doorways, climbs);
+		return new Route(places, doors, doorways, climbs, 0);
+	}
+
+	/** Only the way up to the place with that index, which is in no doorway, for a player who still has so many steps to go from there. */
+	Route upTo(int index, int left) {
+		return new Route(places.subList(0, index + 1), doors.stream().filter(door -> door.doorway() < index).toList(),
+			doorways.stream().filter(doorway -> doorway < index).collect(Collectors.toSet()), climbs.stream().filter(climb -> climb.foot() < index).toList(), left);
 	}
 
 	/** How many blocks the player needs for all walls together. */

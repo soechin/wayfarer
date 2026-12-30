@@ -25,6 +25,8 @@ import java.util.stream.Stream;
  * and each new route has one less that is open to them; and at the latest when the time for a call is over.
  */
 public final class Journey {
+	private static final String GO_ON = "call goto again with the same target to go on from there";
+
 	/** What the player does next. */
 	public sealed interface Next {
 		/** Walk from one place along the others, or only to the middle of that place when there are none. */
@@ -210,13 +212,19 @@ public final class Journey {
 	}
 
 	/**
-	 * The reply at the end, for a player who is there.
+	 * The reply at the end, for a player who is there, or as far on the way as one call takes them.
 	 *
 	 * @param closed whether the player sees that a door is not open any more, because somebody else has closed or broken it since
 	 */
 	public ToolResult arrived(String pos, Predicate<Door> closed) {
-		return ToolResult.ok(Kv.of("OK").put("pos", pos).put("left_open", texts(leftOpen.stream().filter(closed.negate())))
-			.put("one_way", texts(oneWay.stream())).put("left_blocks", leftBlocks.isEmpty() ? null : blocks(";")));
+		return ToolResult.ok(Kv.of("OK").put("pos", pos).put("left", isThere() ? null : route.left())
+			.put("left_open", texts(leftOpen.stream().filter(closed.negate()))).put("one_way", texts(oneWay.stream()))
+			.put("left_blocks", leftBlocks.isEmpty() ? null : blocks(";")).quote("hint", isThere() ? null : GO_ON));
+	}
+
+	/** Whether the route leads all the way to where the player wants to go. */
+	private boolean isThere() {
+		return route.left() == 0;
 	}
 
 	private String blocks(String between) {
@@ -264,6 +272,6 @@ public final class Journey {
 	public ToolResult tooLate(String target, String pos) {
 		return search.withReasons(ToolResult.error(ErrorCode.STUCK, "still on the way to " + target + " after "
 			+ WaitLimits.LONGEST_CALL / WaitLimits.SECOND + " seconds, the most that a call takes; stopped at " + pos,
-			"call goto again with the same target to go on from there"));
+			GO_ON));
 	}
 }

@@ -18,8 +18,8 @@ import wayfarer.client.world.Imagined;
 import wayfarer.client.world.LevelGrid;
 import wayfarer.core.going.Approach;
 import wayfarer.core.going.Journey;
+import wayfarer.core.going.PartWay;
 import wayfarer.core.going.RouteSearch;
-import wayfarer.core.nav.Danger;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.PathFinder;
@@ -169,14 +169,13 @@ public final class Approaching {
 		}
 
 		/**
-		 * Whether to walk to that place, because the tool does what it is for there. Not to one beside something that hurts, and not into a doorway, where the
-		 * player would be in the way of the door.
+		 * Whether to walk to that place, because the tool does what it is for there, and the player {@link PartWay#mayStop}.
 		 */
 		private boolean fits(Grid grid, Pos place) {
 			Vec3 feet = Access.feet(grid, place);
 			Vec3 eyes = feet.add(0, player.getEyeHeight(), 0);
 			Vec3 next = at.stream().map(pos -> Vec3.atCenterOf(BlockSurroundings.at(pos))).min(Comparator.comparing(eyes::distanceToSqr)).orElseThrow();
-			if (!next.closerThan(eyes, near) || grid.isDoorway(place) || Danger.isBesideHarm(grid, place)) return false;
+			if (!next.closerThan(eyes, near) || !PartWay.mayStop(grid, place)) return false;
 			Hindrance there = ENDS.stream().map(end -> Imagined.ask(player, feet.add(end), hindrance)).filter(Objects::nonNull).findFirst().orElse(null);
 			if (there != null && !there.tooFar()) note(there.reply());
 			return there == null;

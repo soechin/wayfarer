@@ -25,14 +25,15 @@ public final class Going {
 	}
 
 	/**
-	 * Finds a route to {@code goal} and starts to walk it until {@code cancelled} is done. For a player in the air it
+	 * Finds a route to {@code goal}, or a part of one when that is far away, and starts to walk it until {@code cancelled} is done. For a player in the air it
 	 * starts a {@link Landing} instead, because how long the walk takes is only known from there. Client thread only.
 	 */
 	public Started start(Goal goal, Future<?> cancelled) {
 		ToolResult unavailable = control.unavailable();
 		if (unavailable != null) return Started.answered(unavailable);
 		LocalPlayer player = Minecraft.getInstance().player;
-		ToolResult unable = Walking.unable(player, Walking.place(player, Walking.around(player)), goal);
+		ToolResult unable = Walking.unable(player);
+		if (unable == null) unable = Walking.beyondBorder(player, goal);
 		if (unable != null) return Started.answered(unable);
 		if (Landing.isNeeded(player)) return control.start(player, landing(player, goal), cancelled);
 		RouteSearch search = new RouteSearch();

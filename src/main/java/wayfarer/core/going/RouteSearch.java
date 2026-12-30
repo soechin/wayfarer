@@ -45,7 +45,25 @@ public final class RouteSearch {
 		return find(world, closed, lift, start, doors -> PathFinder.find(doors, start, doors.nearestPlace(goal)), doors -> doors.at(doors.nearestPlace(goal)));
 	}
 
-	/** The same for a target that is not one certain place, and for a player who climbs no walls. */
+	/**
+	 * The same for a goal that can be too far away for one call, or not loaded yet: the way ends before it then, see {@link PartWay}. Where the way to the goal is
+	 * found, it is a part of that one, so it does not lead into a dead end. Otherwise it leads to the nearest place to the goal that was found, which can be one.
+	 */
+	public Found findPart(Grid world, Function<Pos, Door> closed, Lift lift, Pos start, Goal goal) {
+		boolean far = PathFinder.tooFar(start, goal);
+		Found found = find(world, closed, lift, start, goal);
+		if (found.route() != null) return far ? new Found(new PartWay(world, found.route(), goal).ofWhole(), found.result(), null) : found;
+		if (found.result().failure() == PathFinder.Failure.GOAL_NOT_LOADED) {
+			found = find(world, closed, lift, start, doors -> PathFinder.searchAfloat(doors, start, goal, PathFinder.MAX_VISITED), _ -> null);
+		} else if (!far || found.result().failure() != PathFinder.Failure.TOO_FAR_TO_SEARCH) return found;
+		Pos nearest = found.result().nearest();
+		if (nearest == null) return found;
+		Found way = find(world, closed, lift, start, Goal.at(nearest));
+		Route part = way.route() == null ? null : new PartWay(world, way.route(), goal).ofKnown();
+		return part == null ? found : new Found(part, way.result(), null);
+	}
+
+	/** The same as {@link #find} for a target that is not one certain place, and for a player who climbs no walls. */
 	public Found find(Grid world, Function<Pos, Door> closed, Pos start, PathFinder.Target target) {
 		return find(world, closed, Lift.NONE, start, doors -> PathFinder.searchAfloat(doors, start, target, PathFinder.MAX_VISITED), _ -> null);
 	}

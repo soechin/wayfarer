@@ -366,6 +366,14 @@ class PathFinderTest {
 		assertTrue(PathFinder.tooFar(from, new Goal(12 + PathFinder.MAX_DISTANCE, 1, -4)));
 	}
 
+	@Test
+	void theStepsToAGoalCountTheHeightOnlyWhenItIsNamed() {
+		Pos from = new Pos(12, 1, -5);
+		assertEquals(5, new Goal(10, 1, -8).steps(from));
+		assertEquals(50, new Goal(10, 51, -8).steps(from));
+		assertEquals(5, new Goal(10, null, -8).steps(from));
+	}
+
 	/** Flat ground with a pit to the south of the straight way east. */
 	private static TestGrid besideAPit(int depth) {
 		TestGrid g = TestGrid.flat(-5, 5, 0);

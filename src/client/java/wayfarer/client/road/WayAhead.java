@@ -35,6 +35,7 @@ import java.util.stream.Stream;
  * @param none  the answer in that case; otherwise null
  */
 public record WayAhead(Route route, ToolResult none) {
+	/** The way to a goal, or a part of it when that is far away. */
 	public static WayAhead find(LocalPlayer player, Goal goal, RouteSearch search) {
 		LevelGrid blocks = new LevelGrid(player);
 		Grid grid = Walking.around(player, blocks);
@@ -42,7 +43,7 @@ public record WayAhead(Route route, ToolResult none) {
 		Function<Pos, Door> doors = closedDoors(player.level(), blocks);
 		Lift lift = Lifting.of(player, grid);
 		Function<Goal, RouteSearch.Found> find = end -> search.find(grid, doors, lift, start, end);
-		RouteSearch.Found found = find.apply(goal);
+		RouteSearch.Found found = search.findPart(grid, doors, lift, start, goal);
 		if (found.route() != null) return new WayAhead(found.route(), null);
 		return new WayAhead(null, search.withReasons(none(player, start, goal, found, find, search.otherwise(goal))));
 	}

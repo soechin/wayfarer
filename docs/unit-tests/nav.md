@@ -286,6 +286,7 @@ Which routes there are and which one is chosen.
 | `withoutAHeightTheNearestPlaceIsMeasuredHorizontally` | The top of a stairway next to the target is nearer than its foot |
 | `givesUpAfterTheSearchLimit` | A search that reaches its limit says so instead of claiming there is no route |
 | `tooFarIsMeasuredHorizontally` | A target exactly at the distance limit is allowed however high it is; a little farther is not |
+| `theStepsToAGoalCountTheHeightOnlyWhenItIsNamed` | How many steps are left: those to the sides, or the difference in height when that is more and a height is given |
 | `whoeverIsInWaterSwimsToTheShoreFromWhichTheyGetToTheGoal` | From a river it leads to the farther shore when the target is on that side |
 | `whoeverIsInAWaterfallGetsUpOrDownItToTheGoal` | From the middle of a waterfall it leads down to a target at the foot, and up to one on top |
 | `whoeverStandsDoesNotGoIntoWater` | From a shore there is no route over the river |

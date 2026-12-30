@@ -30,9 +30,9 @@ public record Trip(Pos origin, Pos target, int closest) {
 		return new Trip(origin, target, Math.min(closest, left(place)));
 	}
 
-	/** Derived: the fewest steps from {@code place} to the target, as each goes one block to a side and at most one up or down. */
+	/** The fewest {@link Pos#steps} from {@code place} to the target. */
 	public int left(Pos place) {
-		return Math.max(place.stepsToColumn(target), Math.abs(target.y() - place.y()));
+		return place.steps(target);
 	}
 
 	/** For how many ticks it counts to get from {@code place} to the target, while nobody knows yet what there is to dig and to place. */

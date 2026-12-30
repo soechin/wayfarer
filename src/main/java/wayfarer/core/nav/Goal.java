@@ -11,6 +11,11 @@ public record Goal(int x, Integer y, int z) implements PathFinder.Target {
 		return new Goal(p.x(), p.y(), p.z());
 	}
 
+	/** About how many steps it is from {@code p}: the fewest {@link Pos#steps}, although a drop can be deeper; without a height, only those to the sides. */
+	public int steps(Pos p) {
+		return p.steps(new Pos(x, y == null ? p.y() : y, z));
+	}
+
 	@Override
 	public boolean reachedAt(Pos p) {
 		return p.x() == x && p.z() == z && (y == null || p.y() == y);

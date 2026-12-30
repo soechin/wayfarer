@@ -141,7 +141,7 @@ class BuildRulesTest {
 
 	@Test
 	void whatIsOutOfSightHasANextStep() {
-		assertHint("call goto toward it, at most 64 blocks with each call, until you are next to it, then call build again with the same arguments",
+		assertHint("call goto to a place beside it, then call build again with the same arguments",
 			"it is too far away for the game to know what is there", BuildRules.outOfSight());
 	}
 

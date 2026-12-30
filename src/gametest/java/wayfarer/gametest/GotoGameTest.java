@@ -29,8 +29,8 @@ import static wayfarer.gametest.GotoDriver.teleport;
 
 /**
  * {@code goto} on a stone platform high in the air: it walks around a wall and up a one-block step to the target,
- * refuses targets it cannot use, stops when the player pauses the AI, handing the keyboard back, and ends when the player
- * changes dimension or leaves the world. The wall runs north to south through the middle, with the start and the step on
+ * refuses targets it cannot use, goes to a far one in parts, stops when the player pauses the AI, handing the keyboard back,
+ * and ends when the player changes dimension or leaves the world. The wall runs north to south through the middle, with the start and the step on
  * either side; the paused walk uses a row clear of it.
  */
 public class GotoGameTest implements FabricClientGameTest {
@@ -63,6 +63,11 @@ public class GotoGameTest implements FabricClientGameTest {
 	/** The walk is under way, and far from its end, after this many blocks. */
 	private static final int PAUSE_AFTER = 2;
 	private static final int LONG_WALK = 20;
+	/** The end of a row of blocks that is longer than one call goes. */
+	private static final int BEYOND = 10;
+	private static final int FAR_X = ROW_END + PathFinder.MAX_DISTANCE + BEYOND;
+	private static final String GO_ON = " hint=\"call goto again with the same target to go on from there\"";
+	private static final int CHUNK = 16;
 	/** In the open air above the platform, where nobody can stand. */
 	private static final int AIR_Y = Y + 10;
 	/** Far beyond the largest vanilla render distance (32 chunks, 512 blocks), so never loaded. */
@@ -107,12 +112,6 @@ public class GotoGameTest implements FabricClientGameTest {
 			String wallAtAnyHeight = "ERR NO_PATH | no walking route to x=" + X + " z=" + Z + " at any height: you cannot walk out of the area you"
 				+ " are in; the nearest place you can reach is " + (X + 1) + "," + FEET + "," + Z + " | hint=";
 			check(wallAtAnyHeight + MAKE_PATH, mcp.call(ctx, "goto", target(X, AIR_Y, Z)), "for a target in the air above the wall");
-			// 64.4 blocks away, which must not read as 64.
-			int far = X + SIDE + PathFinder.MAX_DISTANCE;
-			int aside = Z + 7;
-			check("ERR INVALID_ARGUMENT | " + far + "," + FEET + "," + aside + " is " + (PathFinder.MAX_DISTANCE + 1)
-				+ " blocks away; goto goes at most " + PathFinder.MAX_DISTANCE + " | hint=call goto to a place on the way there first, then call it again",
-				mcp.call(ctx, "goto", target(far, FEET, aside)), "for a target too far away");
 			check("OK pos=" + (X - SIDE) + "," + FEET + "," + Z, mcp.call(ctx, "goto", target(X - SIDE, Z)), "back down, without a height");
 
 			straightAcross(ctx, server, mcp);
@@ -174,13 +173,9 @@ public class GotoGameTest implements FabricClientGameTest {
 			givesUpAfterTheSearchLimit(ctx, server, mcp);
 			teleport(ctx, server, ROW_END, FEET, FREE_ROW);
 
-			// At the smallest render distance, 2 chunks, a target as far away as goto allows is not loaded.
-			int edge = ROW_END + PathFinder.MAX_DISTANCE;
-			server.runCommand("fill " + ROW_END + " " + Y + " " + FREE_ROW + " " + edge + " " + Y + " " + FREE_ROW + " stone");
-			ctx.runOnClient(mc -> mc.options.renderDistance().set(2));
-			ctx.waitFor(mc -> new LevelGrid(mc.player).cell(edge, FEET, FREE_ROW) == Cell.UNLOADED);
-			check("ERR NO_PATH | " + edge + "," + FEET + "," + FREE_ROW + " is not loaded yet, so its blocks are unknown"
-				+ " | hint=call goto to a place on the way there first, then call it again", mcp.call(ctx, "goto", target(edge, FEET, FREE_ROW)), "for a target that is not loaded");
+			goesALongWayInParts(ctx, server, mcp);
+			teleport(ctx, server, ROW_END, FEET, FREE_ROW);
+			ctx.waitFor(mc -> new LevelGrid(mc.player).cell(X, FEET, Z) == Cell.SOLID && new LevelGrid(mc.player).cell(FAR_X, FEET, FREE_ROW) == Cell.UNLOADED);
 			check(noRoute + " in the loaded area" + nearest + " | hint=" + MAKE_PATH,
 				mcp.call(ctx, "goto", target(X, wallTop, Z)), "for the top of the wall, with a way into the area that is not loaded");
 
@@ -198,6 +193,33 @@ public class GotoGameTest implements FabricClientGameTest {
 		}
 		check("ERR NOT_IN_WORLD | left the world while walking | hint=ask the user to open a world, then call get_status", mcp.await(ctx, "goto", left),
 			"when the player leaves the world");
+	}
+
+	/** Along a row of blocks, once where all of it is loaded and once with the smallest render distance, 2 chunks. */
+	private static void goesALongWayInParts(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		server.runCommand("fill " + ROW_END + " " + Y + " " + FREE_ROW + " " + FAR_X + " " + Y + " " + FREE_ROW + " stone");
+		ctx.waitFor(mc -> new LevelGrid(mc.player).cell(FAR_X, Y, FREE_ROW) == Cell.SOLID);
+		check("OK pos=" + (ROW_END + PathFinder.MAX_DISTANCE) + "," + FEET + "," + FREE_ROW + " left=" + BEYOND + GO_ON, mcp.call(ctx, "goto", target(FAR_X, FEET, FREE_ROW)),
+			"on the way to a target too far away for one call");
+		check("OK pos=" + FAR_X + "," + FEET + "," + FREE_ROW, mcp.call(ctx, "goto", target(FAR_X, FEET, FREE_ROW)), "for the rest of the way");
+
+		teleport(ctx, server, ROW_END, FEET, FREE_ROW);
+		ctx.runOnClient(mc -> mc.options.renderDistance().set(2));
+		ctx.waitFor(mc -> new LevelGrid(mc.player).cell(FAR_X, FEET, FREE_ROW) == Cell.UNLOADED);
+		int calls = 0;
+		int at = ROW_END;
+		while (at < FAR_X) {
+			// What is ahead comes from the server while the player walks, and a test is much faster than an AI.
+			int ahead = Math.min(FAR_X, at + CHUNK);
+			ctx.waitFor(mc -> new LevelGrid(mc.player).cell(ahead, Y, FREE_ROW) == Cell.SOLID);
+			String reply = mcp.call(ctx, "goto", target(FAR_X, FEET, FREE_ROW));
+			int now = ctx.computeOnClient(mc -> mc.player.getBlockX());
+			if (now <= at) throw new AssertionError("goto should get nearer to what is not loaded, but went from x=" + at + " to " + now + ": " + reply);
+			check("OK pos=" + now + "," + FEET + "," + FREE_ROW + (now == FAR_X ? "" : " left=" + (FAR_X - now) + GO_ON), reply, "toward a target that is not loaded");
+			at = now;
+			calls++;
+		}
+		if (calls < 2) throw new AssertionError("a target that is not loaded should take more than one call");
 	}
 
 	/** Stairs with water in them are avoided, an inner corner is high on every side, and upside down they are like a full block, with water or without. */

@@ -32,6 +32,11 @@ public record Pos(int x, int y, int z) {
 		return Math.abs(other.x - x) + Math.abs(other.z - z);
 	}
 
+	/** Derived: the fewest steps it takes to get to the other, as each goes one block to a side and at most one up or down. */
+	public int steps(Pos other) {
+		return Math.max(stepsToColumn(other), Math.abs(other.y - y));
+	}
+
 	/** Whether the way from the neighbor {@code before} over this block to the neighbor {@code after} is straight, seen from above. */
 	public boolean straightOn(Pos before, Pos after) {
 		return after.x - x == x - before.x && after.z - z == z - before.z;

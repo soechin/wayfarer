@@ -196,7 +196,7 @@ public class BuildDesignGameTest implements FabricClientGameTest {
 		}
 		JsonObject far = design(NAME, 1);
 		far.addProperty("x", X + 80);
-		check("ERR INVALID_ARGUMENT | 78,251,2 is 79 blocks away; goto goes at most 64 | hint=call goto to a place on the way there first, then call it again",
+		check("ERR INVALID_ARGUMENT | 78,251,2 is 79 blocks away, and this tool walks at most 64 | hint=call goto to a place beside it, then call it again",
 			mcp.call(ctx, "build_design", far), "too far away");
 		check("ERR INVALID_ARGUMENT | part 1 in lines 1 to 2 of \"wrong.txt\": there is no block foo"
 			+ " | hint=tell the user, who can change the file: write the id of the block, as inspect_area and get_status tell it", mcp.call(ctx, "build_design", design("wrong.txt", 1)),

@@ -37,6 +37,7 @@ A route with the doors and the walls to climb on it.
 | Test | What it checks |
 |---|---|
 | `aDoorIsOpenedFromThePlaceBeforeIt` | The door is found on the route, and is opened from the place before its doorway |
+| `aPartOfItHasOnlyTheDoorsAndWallsUpToItsEnd` | A part of a route keeps the places, doors and walls up to its end, and knows how much is left |
 | `fromItsDoorwayWhenThePlayerSetsOutThere` | A player who sets out in the doorway opens it from there |
 | `aPressurePlateOpensADoorByItselfAndCanBeOnBothSides` | A door with a pressure plate in front needs no click, and it is told whether it opens from behind as well |
 | `aDoorWhoseLeafIsNotInTheWayStaysClosed` | A player who leaves the doorway past the leaf need not open the door |
@@ -77,6 +78,23 @@ Which way is chosen when there are doors or walls to climb, and what an error sa
 | `theBlocksHaveToBeEnoughForAllWalls` | Two walls take a block each; with only one there is no climb at all |
 | `aWallThatThePlayerDidNotGetUpIsClimbedFromSomewhereElse` | After a climb that failed, the route leads up from another place, and the error says why |
 
+## PartWayTest
+
+Where one call ends on the way to a far target.
+
+| Test | What it checks |
+|---|---|
+| `whatIsNearEnoughIsReachedInOneCallAndTheRestInParts` | 64 blocks away it is one call; 40 blocks farther the first ends after 64 with 40 steps left, and the second at the target |
+| `thePlaceToStopIsOneWhereNothingHappensToThePlayer` | No stop in a doorway, beside something that hurts or in water |
+| `theWayGoesOnToTheNextPlaceToStop` | With a doorway 64 blocks away the call ends right behind it, also when that is the target |
+| `whereTheWayLeadsAwayAtFirstEachCallStillEndsNearerToTheGoal` | Around a long wall, each call ends nearer to the target than it began, and at most three get there |
+| `towardWhatIsNotLoadedItLeadsAsNearAsIsKnown` | To the edge of what is loaded, with and without a height, but no farther than 64 blocks; from the edge there is no route |
+| `whereNobodyKnowsTheWayItEndsAtTheLastPlaceToStop` | When what hurts lies along that edge, the player stops before it |
+| `whoCannotGetOutOrHasNoShoreHearsThat` | From a closed pit and from the open sea the reason is the same as for a near target |
+| `atTheSearchLimitOnlyAFarGoalIsApproached` | When the search stops at its limit, a far target is approached, and one within 64 blocks is not |
+| `whatIsKnownToHaveNoWayIsNotApproached` | When all places were tried, there is no route, however far the target is |
+| `aDoorThatStaysClosedOnTheWayThereIsNamed` | A door with a torch on it is not opened on the way to a target that is not loaded, and the error names it |
+
 ## JourneyTest
 
 What the player does next on the way, and which doors and blocks they have left.
@@ -84,6 +102,7 @@ What the player does next on the way, and which doors and blocks they have left.
 | Test | What it checks |
 |---|---|
 | `withoutADoorItIsOneWalk` | Without a door it is one walk to the end |
+| `onAPartOfTheWayTheReplySaysHowMuchIsLeftAndHowToGoOn` | At the end of a part the reply has `left` and the hint to call it again |
 | `opensADoorAndClosesItFromTheFirstPlaceBehindIt` | Walk up to the door, open it, walk through, close it, and go on |
 | `leavesADoorThatSomebodyElseHasOpened` | A door that was open when the player came is not closed, and no error tells of it |
 | `waitsForAPressurePlateAndLeavesTheDoorToIt` | The player waits on the plate until the door is open, and does not close it behind them |

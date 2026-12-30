@@ -1,6 +1,6 @@
 # goto
 
-Walks the player to a block position, through doors that it opens and closes, and answers when the walk ends.
+Walks the player to a block position, through doors that it opens and closes, and answers when the walk ends. A [far target](#far-targets) takes several calls.
 
 ## Arguments
 
@@ -39,6 +39,12 @@ OK pos=15,252,-5 left_blocks=12,64,-5
 
 `left_blocks` is only there when the player has [climbed a wall](#climbing-walls) and could not take away a block that they had placed for it. Several are separated by `;`.
 
+```
+OK pos=79,252,-5 left=36 hint="call goto again with the same target to go on from there"
+```
+
+`left` is only there when the player has gone [a part of the way](#far-targets) to a far target, and `pos` is where they are now. It is about how many steps are still to go: the fewest it can take, one block to a side each, as in [make_path](make_path.md).
+
 ## The route
 
 A* over places to stand, choosing the route with the fewest game ticks, except that it keeps away from danger (below). Among routes that take equally long, it keeps near the straight line to the target.
@@ -47,8 +53,20 @@ A place to stand is a floor with room for the body above it (the player is 1.8 t
 
 ### Limits
 
-- The target is at most 64 blocks away horizontally.
+- One call goes about 64 blocks far, in a straight line seen from above. A detour does not count.
 - The search tries at most 25,000 places.
+
+### Far targets
+
+When the target is more than 64 blocks away, or is not loaded yet, a call can end on the way there. The next one with the same target looks for the way again and goes on.
+
+- **When the way to the target is found**, the player goes along it, so they do not walk into a dead end. The call ends at the first place that is 64 blocks from where it began.
+- **When it is not found**, because the target is not loaded or the search stopped at its limit, the player goes toward the place nearest to the target that they can get to, also at most about 64 blocks. That can be a dead end. From there more of the world is loaded, and the next call looks for a way out of it as well.
+- **Each call ends nearer to the target than it began**, so that two of them do not lead back and forth. Where the way leads away from the target at first, the walk is longer than 64 blocks for that.
+- **The player does not stop** in a doorway, in water or beside something that hurts. They go on to the next place, or stop before it when the way from there is not known.
+- **When no such place is nearer to the target**, the player does not move, and the error says that there is [no route](#no-route) or [no way out](#no-way-out).
+
+A target at most 64 blocks away that is loaded is reached in one call or not at all.
 
 ### Moves
 
@@ -377,7 +395,7 @@ While a singleplayer game is paused (the pause menu), the walk waits.
 
 The tool answers the AI only when the walk is over. The walk is over when:
 
-- the player has come to rest with the whole body in the target
+- the player has come to rest with the whole body in the target, or in the place where [this part of the way](#far-targets) ends
 - a step takes more than 50 ticks (2.5 seconds)
 - a check on the way fails
 - 140 seconds are over, so that the AI gets its answer. The same `goto` then goes on from there
@@ -421,12 +439,11 @@ The player sees a line along the way and a mark at the target, see [On the scree
 
 - `INVALID_ARGUMENT`
   - An argument is missing or not a whole number.
-  - The target is more than 64 blocks away.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world while walking.
 - `NO_PATH`
   - The player is not in a place to stand, and does not [come down](#in-the-air) to one. The reason then names the block under them, as `get_surroundings` does, or the cobweb in which they hang. For one who stands on something like a fence, the hint is to break it with [break_block](break_block.md), or to place a block right above it when it has to stay, such as a chest; the user is asked only when neither helps. [In lava](README.md#without-a-shore) it is to lower the edge.
   - The player is in water without a [shore](#out-of-water) to swim to.
-  - The target is not loaded yet.
+  - The target is [far away or not loaded yet](#far-targets), and the player gets no nearer.
   - The target is not a place to stand. The hint then names the height there that can be walked to.
   - The target is beyond the border of the world.
   - The target is a closed door.
@@ -475,13 +492,16 @@ Targets that cannot be walked to:
 
 - In the air above the player, and above a place behind the wall: the exact error, which names the height to stand at.
 - Above the wall, which cannot be climbed: the error says that there is no route at any height.
-- 64.4 blocks away: the exact error, with the distance rounded up.
-- 64 blocks away at the smallest render distance, where it is not loaded: the exact error.
 - From a fence: the error says that the player is not standing on a floor, and names the fence. Once the fence is broken, as the hint says, the same `goto` arrives.
 - From a chest: the same error. With dirt placed right above the chest, as the hint says for it, `goto` arrives, and the chest is still there.
 - The top of the wall: the error names the nearest place and says that the player cannot walk out of the area. It no longer says the latter once a row of blocks leads into an area that is not loaded.
 - The wall without `y`: the error says that there is no route at any height.
 - The top of a pillar on open ground: the exact error, which says that the search limit was reached and names the nearest place. From beside the pillar, which is that place, the hint is `make_path` at once.
+
+Far targets, along a row of blocks 74 blocks long:
+
+- When all of it is loaded, the first call ends after exactly 64 blocks with `left=10` and the hint, and the second one arrives.
+- At the smallest render distance, where the target is not loaded, each call ends nearer to it with the right `left`, and the last one arrives. It takes more than one.
 
 Pausing and cancelling:
 

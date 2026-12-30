@@ -1,6 +1,5 @@
 package wayfarer.core.building;
 
-import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.placing.CarriedBlocks;
 import wayfarer.core.placing.WantedBlock;
@@ -265,7 +264,7 @@ public final class BuildRules {
 			return "name a block there that fills its place, or take the water away first: call use with bucket, or name blocks that keep it out; then call build again";
 		}
 		if (why.equals(CLOSES)) return MISSING;
-		if (why.equals(OUT_OF_SIGHT)) return "call goto toward it, at most " + PathFinder.MAX_DISTANCE + " blocks with each call, until you are next to it, then call build again with the same arguments";
+		if (why.equals(OUT_OF_SIGHT)) return "call goto to a place beside it, then call build again with the same arguments";
 		if (why.startsWith(BEHIND_DOOR)) return "call goto to " + why.substring(BEHIND_DOOR.length()) + ", then call build again with the same arguments";
 		String get = "get as many blocks such as dirt or cobblestone as the highest of these places is above the ground, and " + MAX_ROW
 			+ " more, besides what the building takes, as helper blocks";

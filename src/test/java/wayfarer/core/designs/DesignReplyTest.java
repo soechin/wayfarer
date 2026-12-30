@@ -111,7 +111,7 @@ class DesignReplyTest {
 
 	@Test
 	void whenThePlaceIsTooFarAwayThePlayerComesCloser() {
-		ToolResult far = ToolResult.error(ErrorCode.INVALID_ARGUMENT, "78,64,2 is 79" + PathFinder.TOO_FAR, "call goto to a place on the way there first, then call it again");
+		ToolResult far = ToolResult.error(ErrorCode.INVALID_ARGUMENT, "78,64,2 is 79" + PathFinder.TOO_FAR, "call goto to a place beside it, then call it again");
 		assertEquals(far, reply(1).told(far, false));
 	}
 

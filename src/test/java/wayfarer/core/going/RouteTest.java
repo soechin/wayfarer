@@ -18,8 +18,12 @@ class RouteTest {
 
 	/** From north to south through the middle. */
 	private static Route route(DoorScene scene, int from, int to) {
+		return route(scene, from, to, 1);
+	}
+
+	private static Route route(DoorScene scene, int from, int to, int height) {
 		Pos start = new Pos(0, 1, from);
-		return scene.find(new RouteSearch(), start, new Pos(0, 1, to)).route();
+		return scene.find(new RouteSearch(), start, new Pos(0, height, to)).route();
 	}
 
 	@Test
@@ -29,6 +33,21 @@ class RouteTest {
 		assertEquals(List.of(new Route.Passage(DOOR, 2, false, false)), route.doors());
 		assertEquals(1, route.doors().getFirst().from());
 		assertEquals(Set.of(2), route.doorways());
+	}
+
+	@Test
+	void aPartOfItHasOnlyTheDoorsAndWallsUpToItsEnd() {
+		Door next = DoorScene.door(0, 2);
+		Route route = route(DoorScene.of(DOOR, next).plateau(4, 2).carrying(9), -2, 6, 3);
+		assertEquals(List.of(2, 4), route.doors().stream().map(Route.Passage::doorway).toList());
+		assertEquals(List.of(new Route.Climb(5, 1)), route.climbs());
+		Route part = route.upTo(3, 7);
+		assertEquals(route.places().subList(0, 4), part.places());
+		assertEquals(route.doors().subList(0, 1), part.doors());
+		assertEquals(Set.of(2), part.doorways());
+		assertEquals(List.of(), part.climbs());
+		assertEquals(7, part.left());
+		assertEquals(route.climbs(), route.upTo(6, 7).climbs());
 	}
 
 	@Test
