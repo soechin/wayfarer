@@ -118,7 +118,7 @@ Then comes one line per kind, with the item id (without `minecraft:`):
 | `enchantments` | What it is enchanted with, each with its level; curses are among them. For an enchanted book, what an anvil can take from it |
 | `name` | What somebody has called it, see [below](#names) |
 | `in_hand` | `true` when some of them are in the main hand |
-| `offhand` | `true` for what is in the off hand, such as a shield |
+| `offhand` | `true` for what is in the off hand, such as a shield or a totem of undying |
 | `worn` | `true` for armor and other things the player wears |
 
 - Tools that wore out more or less, and items with other enchantments, names or kinds of potion have a line each.

@@ -117,7 +117,7 @@ The stages of a world that begins from nothing, and the first thing in each that
 | What a player does | | With | Note |
 |---|---|---|---|
 | Wear armor and a shield | ✅ | [equip](tools/equip.md) | |
-| Hold something else in the off hand, such as a totem | ⬜ | | |
+| Hold something else in the off hand, such as a totem | ✅ | [equip](tools/equip.md#the-off-hand) | |
 | Pick up what lies around, also after dying | ✅ | [get_surroundings](tools/get_surroundings.md#drops), [goto](tools/goto.md), [respawn](tools/respawn.md) | |
 | Throw things away or to somebody | ✅ | [drop](tools/drop.md) | |
 | Use chests, barrels, shulker boxes and ender chests | ✅ | [chest](tools/chest.md) | |

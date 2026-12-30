@@ -40,7 +40,7 @@
 | [smith](docs/tools/smith.zh-TW.md) | 用搆得到的鍛造台把玩家帶著的鑽石裝備升級成獄髓，或在盔甲上加紋飾；會先說會做出什麼 |
 | [cut_stone](docs/tools/cut_stone.zh-TW.md) | 用搆得到的切石機把玩家帶著的石頭、磚塊、銅、混凝土、冰磚這類方塊切成階梯、半磚、牆等等，或列出可以做成什麼 |
 | [trade](docs/tools/trade.zh-TW.md) | 和搆得到的村民或流浪商人買賣，或列出他們的交易項目、價錢和還能交易幾次 |
-| [equip](docs/tools/equip.zh-TW.md) | 穿上玩家帶著的裝備、拿起盾牌，或把它們收起來 |
+| [equip](docs/tools/equip.zh-TW.md) | 穿上玩家帶著的裝備、把盾牌或其他東西拿到非慣用手，或把它們收起來 |
 | [drop](docs/tools/drop.zh-TW.md) | 丟掉物品，空出物品欄 |
 | [use](docs/tools/use.zh-TW.md) | 用桶子舀水和熔岩、倒水和熔岩，也能做出黑曜石；還能用瓶子裝水、點火、點亮地獄傳送門、用骨粉催熟、放終界之眼、犁地、剝樹皮、替銅上蠟、雕南瓜、用堆肥桶做骨粉、丟出終界之眼找要塞，以及剪羊毛、擠奶和餵動物 |
 | [switch_block](docs/tools/switch_block.zh-TW.md) | 開關搆得到的門、地板門和柵欄門，切換控制桿，按下按鈕，設定中繼器之類的方塊 |

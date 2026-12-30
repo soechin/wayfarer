@@ -117,7 +117,7 @@
 | 玩家會做的事 | | 用什麼 | 備註 |
 |---|---|---|---|
 | 穿盔甲、拿盾牌 | ✅ | [equip](tools/equip.zh-TW.md) | |
-| 副手拿別的東西，例如不死圖騰 | ⬜ | | |
+| 副手拿別的東西，例如不死圖騰 | ✅ | [equip](tools/equip.zh-TW.md#非慣用手) | |
 | 撿起地上的東西，包括死亡時掉的 | ✅ | [get_surroundings](tools/get_surroundings.zh-TW.md#掉落物)、[goto](tools/goto.zh-TW.md)、[respawn](tools/respawn.zh-TW.md) | |
 | 丟掉東西，或丟給別人 | ✅ | [drop](tools/drop.zh-TW.md) | |
 | 用儲物箱、木桶、界伏盒和終界箱 | ✅ | [chest](tools/chest.zh-TW.md) | |

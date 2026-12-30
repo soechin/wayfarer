@@ -33,7 +33,7 @@ OK dropped=cobblestone n=80 pos=10,251,3 left=58 free=34
 - It takes as many as asked for, or none when the player carries fewer.
 - Small stacks go first, because that empties the most slots.
 - Of several tools or enchanted books, the one with the fewest enchantments goes first, then the most worn one.
-- What the player wears or has in the off hand stays. [equip](equip.md) takes off armor.
+- What the player wears or has in the off hand stays. [equip](equip.md) takes off armor, and takes back what is in the off hand.
 
 ### Which way
 

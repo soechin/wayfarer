@@ -34,7 +34,7 @@ import static wayfarer.gametest.BlockScene.isItem;
 import static wayfarer.gametest.BlockScene.player;
 import static wayfarer.gametest.GotoDriver.checkKeyboard;
 
-/** equip puts on and takes off what the player wears, loses nothing, and says so when the server does not do it. */
+/** equip puts on and takes off what the player wears, and changes what is in the off hand; it loses nothing, and says so when the server does not do it. */
 public class EquipGameTest implements FabricClientGameTest {
 	private static final String AGAIN = " | hint=call get_status to see what you wear; when it is not there, call equip again";
 	private static final String CURSED = "iron_helmet[enchantments={binding_curse:1}]";
@@ -62,6 +62,9 @@ public class EquipGameTest implements FabricClientGameTest {
 			leavesCursedThingsAlone(ctx, server, mcp);
 			putsOnOneOfAStack(ctx, server, mcp);
 			takesAShieldInTheOffHand(ctx, server, mcp);
+			holdsATotemInPlaceOfAShield(ctx, server, mcp);
+			holdsAStackInTheOffHand(ctx, server, mcp);
+			takesArmorOutOfTheOffHandWithoutPuttingItOn(ctx, server, mcp);
 			saysWhatCannotBeWorn(ctx, server, mcp);
 			waitsForAScreen(ctx, server, mcp);
 			saysWhenTheServerDoesNotDoIt(ctx, server, mcp);
@@ -181,6 +184,70 @@ public class EquipGameTest implements FabricClientGameTest {
 		expectCarried(ctx, server, "shield 1, torch 5", "after taking off the shield");
 	}
 
+	/** With a full inventory, so that there is room for nothing but what comes in its place. */
+	private static void holdsATotemInPlaceOfAShield(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		List<String> items = new ArrayList<>(Collections.nCopies(Inventory.INVENTORY_SIZE, "stone_pickaxe"));
+		items.set(Inventory.INVENTORY_SIZE - 1, "totem_of_undying");
+		carry(ctx, server, 0, items);
+		holdInOffHand(ctx, server, "shield[damage=36]");
+		// The first success since the inventory became full also tells of that.
+		check("OK worn=totem_of_undying took_off=shield\nevents\n- inventory_full", inOffHand(ctx, mcp, "totem_of_undying", false), "with a shield in the off hand");
+		expectCarried(ctx, server, "shield 1, stone_pickaxe 35", "with a totem in the off hand");
+		check("OK worn=totem_of_undying", inOffHand(ctx, mcp, "totem_of_undying", false), "with a totem in the off hand already");
+
+		check("ERR NOT_EQUIPPED | there is no room for totem_of_undying in the inventory | hint=make room with drop, then call it again",
+			inOffHand(ctx, mcp, "totem_of_undying", true), "without room for the totem");
+		check("OK worn=shield uses=300 took_off=totem_of_undying", equip(ctx, mcp, "shield"), "with a totem in the off hand");
+		expectCarried(ctx, server, "stone_pickaxe 35, totem_of_undying 1", "with the shield in the off hand again");
+
+		check("ERR NO_ITEM | you have no totem_of_undying in your off hand, but shield | hint=go on without taking it back, or name what is there",
+			inOffHand(ctx, mcp, "totem_of_undying", true), "with the totem in the inventory");
+		check("ERR NO_ITEM | you carry no torch | hint=name something that you carry; get_status lists it", inOffHand(ctx, mcp, "torch", false), "without torches");
+		awaitOffHand(ctx, "shield");
+		expectCarried(ctx, server, "stone_pickaxe 35, totem_of_undying 1", "after what cannot be done");
+	}
+
+	/** Back in the inventory, it goes to the others of its kind. */
+	private static void holdsAStackInTheOffHand(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("torch 10", "torch 40"));
+		holdInOffHand(ctx, server, "air");
+		check("OK worn=torch n=40", inOffHand(ctx, mcp, "torch", false), "with torches");
+		expectCarried(ctx, server, "torch 10", "with torches in the off hand");
+		String status = mcp.call(ctx, "get_status");
+		if (!status.contains("\n- torch n=40 offhand=true")) throw new AssertionError("get_status should say what is in the off hand: " + status);
+		check("OK took_off=torch n=40", takeOff(ctx, mcp, "torch"), "with torches in the off hand");
+		expectCarried(ctx, server, "torch 50", "after taking back the torches");
+		boolean one = server.computeOnServer(s -> player(s).getOffhandItem().isEmpty() && player(s).getInventory().getItem(0).getCount() == 50);
+		if (!one) throw new AssertionError("equip should put the torches from the off hand to the other ones");
+	}
+
+	/** With this curse, it would never come off again. */
+	private static void takesArmorOutOfTheOffHandWithoutPuttingItOn(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("iron_helmet[damage=5]"));
+		holdInOffHand(ctx, server, CURSED);
+		check("OK took_off=iron_helmet uses=165", takeOff(ctx, mcp, "iron_helmet"), "with a cursed helmet in the off hand");
+		expectWorn(ctx, server, "", "with a cursed helmet in the off hand");
+		expectCarried(ctx, server, "iron_helmet 2", "with a cursed helmet in the off hand");
+
+		carry(ctx, server, 0, List.of());
+		wear(ctx, server, "iron_helmet[damage=5]");
+		holdInOffHand(ctx, server, CURSED);
+		check("OK took_off=iron_helmet uses=165", inOffHand(ctx, mcp, "iron_helmet", true), "with one on the head and one in the off hand");
+		expectWorn(ctx, server, "iron_helmet", "with one on the head and one in the off hand");
+	}
+
+	private static void holdInOffHand(ClientGameTestContext ctx, TestServerContext server, String item) {
+		server.runCommand("item replace entity @a weapon.offhand with " + item);
+		awaitOffHand(ctx, item);
+	}
+
+	private static String inOffHand(ClientGameTestContext ctx, McpTestClient mcp, String item, boolean takeOff) {
+		JsonObject o = arguments(item);
+		o.addProperty("off_hand", true);
+		if (takeOff) o.addProperty("take_off", true);
+		return mcp.call(ctx, "equip", o);
+	}
+
 	private static void awaitOffHand(ClientGameTestContext ctx, String item) {
 		ctx.waitFor(mc -> isItem(mc.player.getOffhandItem(), item));
 	}
@@ -189,7 +256,7 @@ public class EquipGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("shield", "iron_boots", "iron_horse_armor"));
 		for (String item : List.of("iron_horse_armor", "stick")) {
 			check("ERR INVALID_ARGUMENT | " + item + " cannot be worn"
-				+ " | hint=name something to wear, such as armor or a shield; for tools, weapons and blocks no call is needed: break_block, attack and place_block take them in hand by themselves", equip(ctx, mcp, item),
+				+ " | hint=name something to wear, such as armor or a shield; to put it into your off hand, call equip with off_hand=true; for tools, weapons and blocks no call is needed: break_block, attack and place_block take them in hand by themselves", equip(ctx, mcp, item),
 				"with " + item);
 		}
 		check("ERR NO_ITEM | you carry no iron_helmet; you carry to wear: shield, iron_boots | hint=name one of these, or get it first, for example with craft",

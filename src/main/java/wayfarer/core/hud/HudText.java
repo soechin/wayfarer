@@ -57,6 +57,8 @@ public enum HudText {
 	/** With the item, such as a block or seeds. */
 	PLACING,
 	/** With the item. */
+	PUTTING_IN_OFF_HAND,
+	/** With the item. */
 	PUTTING_ON,
 	READING_BOOK,
 	RESPAWNING,
@@ -67,6 +69,8 @@ public enum HudText {
 	SLEEPING,
 	/** With the block. */
 	SWITCHING,
+	/** With the item. */
+	TAKING_FROM_OFF_HAND,
 	/** With the item. */
 	TAKING_OFF,
 	TEARING_DOWN,

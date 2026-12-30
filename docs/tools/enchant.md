@@ -53,7 +53,7 @@ OK item=iron_sword level=10 lapis=3 enchantments=sharpness:1,unbreaking:1
 
 - One that can be enchanted and is not enchanted yet. Of several, the least worn one.
 - One book out of a stack. To enchant it, there has to be a free slot, unless it is the only one.
-- What the player wears or has in the off hand stays. [equip](equip.md) takes off armor, and a shield from the off hand.
+- What the player wears or has in the off hand stays. [equip](equip.md) takes off armor, and takes back what is in the off hand.
 - It goes back to where it was. If something else lies there by then, it goes to another free slot.
 
 ### The offers

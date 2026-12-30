@@ -106,6 +106,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 			fightsWhileTheAiThinks(ctx, server, mcp);
 			fightsBehindAScreen(ctx, server, mcp);
 			lowersTheShieldBehindAScreen(ctx, server, mcp);
+			leavesTheOffHandAloneWithoutAShield(ctx, server, mcp);
 			picksUpWhatAMobHasDropped(ctx, server, mcp);
 			tellsOfAMobThatDiesByItself(ctx, server, mcp);
 			turnsToTheMobOnALadder(ctx, server, mcp);
@@ -394,6 +395,25 @@ public class DefenseGameTest implements FabricClientGameTest {
 		if (ctx.computeOnClient(mc -> mc.player.isUsingItem())) throw new AssertionError("the shield should be down after the fight");
 		checkEnd("attacked by=husk stopped=no_effect with=none health=19", mcp.call(ctx, "get_status"), "a fight with a shield behind the chat");
 		ctx.runOnClient(mc -> mc.gui.setScreen(null));
+		reset(ctx, server);
+	}
+
+	/** One can eat a golden apple at any time, so whoever took it for a shield would. */
+	private static void leavesTheOffHandAloneWithoutAShield(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of());
+		server.runCommand("item replace entity @a weapon.offhand with golden_apple");
+		ctx.waitFor(mc -> mc.player.getOffhandItem().is(Items.GOLDEN_APPLE));
+		mcp.call(ctx, "get_status");
+		summon(ctx, server, "husk", FLOOR, "NoAI:1b,Invulnerable:1b");
+		hurt(ctx, server, "husk");
+		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
+		for (int t = 0; !ctx.computeOnClient(mc -> mc.player.input instanceof KeyboardInput); t++) {
+			if (t > FIGHT_TICKS) throw new AssertionError("the fight should end");
+			if (ctx.computeOnClient(mc -> mc.player.isUsingItem())) throw new AssertionError("the player should not use what is in the off hand");
+			ctx.waitTick();
+		}
+		checkEnd("attacked by=husk stopped=no_effect with=none health=19", mcp.call(ctx, "get_status"), "a fight with a golden apple in the off hand");
+		server.runCommand("item replace entity @a weapon.offhand with air");
 		reset(ctx, server);
 	}
 

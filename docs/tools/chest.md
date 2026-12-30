@@ -84,7 +84,7 @@ ERR NOT_ALLOWED | the chest at 12,64,-5 has room for only 4 of 10 cobblestone, 0
 - With `count`, small stacks go first, because that empties the most slots.
 - Of several tools, weapons or enchanted books, the plainest and then the most worn one goes in first, as with [drop](drop.md#which-ones). The best one comes out first: the one with the most enchantments, then the least worn.
 - They go to where the same item lies already, and then into empty slots.
-- What the player wears or has in the off hand stays. [equip](equip.md) takes off armor.
+- What the player wears or has in the off hand stays. [equip](equip.md) takes off armor, and takes back what is in the off hand.
 
 ### What it does not open
 

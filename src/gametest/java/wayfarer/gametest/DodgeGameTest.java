@@ -70,7 +70,7 @@ public class DodgeGameTest implements FabricClientGameTest {
 			ctx.waitFor(mc -> !mc.level.isEmptyBlock(TOP.below()));
 			summon(ctx, server, "skeleton", TOP, "NoAI:1b,equipment:{mainhand:{id:bow}}");
 			tellTheAi(ctx, server, mcp);
-			whileTheAiThinks(ctx, server);
+			for (String offHand : List.of("golden_apple", "air")) whileTheAiThinks(ctx, server, offHand);
 			downFromAFence(ctx, server);
 			whileTheyBreakABlock(ctx, server, mcp);
 			tellsWhyABlockDoesNotBreak(ctx, server, mcp);
@@ -91,14 +91,17 @@ public class DodgeGameTest implements FabricClientGameTest {
 		if (!told.endsWith("\n- attacked by=skeleton stopped=out_of_reach with=none health=19")) throw new AssertionError("a look after the fight: " + told);
 	}
 
-	/** They step aside from every arrow, and are back in the end. */
-	private static void whileTheAiThinks(ClientGameTestContext ctx, TestServerContext server) {
+	/** They step aside from every arrow, and are back in the end. What is in the off hand and no shield, they do not raise: one can eat the apple at any time. */
+	private static void whileTheAiThinks(ClientGameTestContext ctx, TestServerContext server, String offHand) {
+		server.runCommand("item replace entity @p weapon.offhand with " + offHand);
+		ctx.waitFor(mc -> BlockScene.isItem(mc.player.getOffhandItem(), offHand));
 		begin(ctx, server);
 		double farthest = 0;
 		for (int t = 0; t <= 3 * EVERY; t++) {
 			shoot(server, t);
 			ctx.waitTick();
 			farthest = Math.max(farthest, fromTheStart(ctx));
+			if (ctx.computeOnClient(mc -> mc.player.isUsingItem())) throw new AssertionError("the player should not use the " + offHand + " in the off hand");
 		}
 		expectNotHurt(ctx, "while the AI thinks");
 		if (farthest < 0.5) throw new AssertionError("the player should have stepped aside, but went only " + farthest + " blocks");

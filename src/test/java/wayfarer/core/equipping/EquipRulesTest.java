@@ -19,6 +19,9 @@ class EquipRulesTest {
 	private static final Piece CURSED_HELMET = new Piece("iron_helmet", 1, 165, false, 0, true);
 	private static final Piece PUMPKINS = new Piece("carved_pumpkin", 5, null, false, 0, false);
 
+	private static final Piece SHIELD = piece("shield", 336);
+	private static final Piece TOTEM = piece("totem_of_undying", null);
+
 	private static Piece piece(String id, Integer uses) {
 		return new Piece(id, 1, uses, false, 0, false);
 	}
@@ -29,6 +32,10 @@ class EquipRulesTest {
 
 	private static Piece enchanted(int uses, int enchantments) {
 		return new Piece("iron_helmet", 1, uses, false, enchantments, false);
+	}
+
+	private static Piece torches(int count) {
+		return new Piece("torch", count, null, false, 0, false);
 	}
 
 	private static String answer(String item, List<Piece> carried, Piece worn) {
@@ -134,5 +141,52 @@ class EquipRulesTest {
 	@Test
 	void theReplyNamesWhatWasTakenOffForIt() {
 		assertEquals("OK worn=iron_helmet uses=100 took_off=leather_helmet", EquipRules.wears(HELMET, "leather_helmet").text());
+		assertEquals("OK worn=torch n=5 took_off=shield", EquipRules.wears(torches(5), "shield").text());
+	}
+
+	@Test
+	void theReplyToTakingOffTellsHowManyThereAre() {
+		assertEquals("OK took_off=shield uses=336", EquipRules.tookOff(SHIELD).text());
+		assertEquals("OK took_off=torch n=5", EquipRules.tookOff(torches(5)).text());
+	}
+
+	@Test
+	void anythingGoesIntoTheOffHand() {
+		assertEquals(new Choice(null, 1), EquipRules.hold("totem_of_undying", List.of(BOOTS, TOTEM), null));
+		assertEquals(new Choice(null, 0), EquipRules.hold("totem_of_undying", List.of(TOTEM), SHIELD));
+		assertEquals(new Choice(null, 0), EquipRules.hold("torch", List.of(torches(5)), SHIELD), "a stack is no obstacle there");
+	}
+
+	@Test
+	void ofSeveralStacksTheLargestGoesIntoTheOffHand() {
+		assertEquals(1, EquipRules.hold("torch", List.of(torches(5), torches(40), torches(40)), null).piece());
+		Piece worn = new Piece("shield", 1, 20, false, 0, false);
+		assertEquals(1, EquipRules.hold("shield", List.of(worn, SHIELD), null).piece(), "but the better one before that");
+	}
+
+	@Test
+	void whatIsInTheOffHandIsChangedOnlyForABetterOne() {
+		assertEquals("OK worn=torch n=5", EquipRules.hold("torch", List.of(torches(40)), torches(5)).answer().text());
+		assertEquals("OK worn=totem_of_undying", EquipRules.hold("totem_of_undying", List.of(), TOTEM).answer().text());
+		assertEquals(0, EquipRules.hold("shield", List.of(SHIELD), piece("shield", 335)).piece());
+	}
+
+	@Test
+	void whatIsNotCarriedDoesNotGetIntoTheOffHand() {
+		assertEquals("ERR NO_ITEM | you carry no totem_of_undying | hint=name something that you carry; get_status lists it",
+			EquipRules.hold("totem_of_undying", List.of(BOOTS), SHIELD).answer().text());
+	}
+
+	@Test
+	void whatIsInTheOffHandCanBeTakenBack() {
+		assertNull(EquipRules.takeBack("totem_of_undying", TOTEM));
+		assertNull(EquipRules.takeOff("totem_of_undying", List.of(BOOTS, TOTEM)));
+	}
+
+	@Test
+	void whatIsNotInTheOffHandCannotBeTakenBack() {
+		String hint = " | hint=go on without taking it back, or name what is there";
+		assertEquals("ERR NO_ITEM | you have no shield in your off hand, which is empty" + hint, EquipRules.takeBack("shield", null).text());
+		assertEquals("ERR NO_ITEM | you have no shield in your off hand, but totem_of_undying" + hint, EquipRules.takeBack("shield", TOTEM).text());
 	}
 }

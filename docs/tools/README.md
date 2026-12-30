@@ -34,7 +34,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [smith](smith.md) | Upgrades diamond gear that the player carries to netherite, or puts a trim on armor, at a smithing table within reach; without `apply` only tells what would come out |
 | [cut_stone](cut_stone.md) | Cuts blocks of stone, bricks, copper, concrete, packed ice and the like that the player carries at a stonecutter within reach, all that was ordered or nothing, or lists what can be made of them; answers when the server has confirmed it, or why nothing was cut |
 | [trade](trade.md) | Buys from and sells to a villager or wandering trader within reach, all that was ordered or nothing, or lists what they offer; answers when the server has confirmed it, or why nothing was traded |
-| [equip](equip.md) | Puts on armor that the player carries, takes a shield in the off hand, or takes them off; answers when the server has done it, or why it cannot be done |
+| [equip](equip.md) | Puts on armor that the player carries, puts a shield or anything else into the off hand, or takes them off; answers when the server has done it, or why it cannot be done |
 | [drop](drop.md) | Throws away items to where the player does not pick them up again; answers when the server has done it, or why it cannot be done |
 | [use](use.md) | Takes water or lava with a bucket or pours it, fills bottles, lights fire, a campfire, candles or a nether portal, uses bone meal and ender eyes, throws one to find a stronghold, changes blocks with hoes, axes, shovels, shears and honeycomb, fills and empties composters, cooks on a campfire, takes honey and honeycomb, and shears, milks, feeds and tames animals; answers when the server has confirmed it, or why it cannot be done |
 | [switch_block](switch_block.md) | Opens and closes doors, trapdoors and fence gates, switches levers, presses buttons, and sets repeaters, comparators and daylight detectors within reach; answers with the state that the server has confirmed, or why it cannot be done |
@@ -707,6 +707,7 @@ The see-through blocks are not checked, nor are the frames around blocks to use.
 - Up on a ladder, the player turns to a husk behind them. When it hits them there, they slide down to the floor, but hold on where the ladder ends 4 blocks above it.
 - The player also kills a husk that attacks while the inventory is open, with the sword in the hotbar and not the better one outside it, and with the chat open, with the better one. The screen stays open.
 - When a fight with a shield ends behind the chat, the shield is down.
+- With a golden apple in the off hand, they fight without ever using it.
 - They do nothing while paused, while a key to walk is held, and 30 seconds after the last call of an AI that keeps no connection open.
 - During a fight, every tool that is not an action succeeds and tells of it, and `read_text` at a lectern ends with `ERR ATTACKED`. After the fight, `inspect_area` tells how it went, and so does `respawn` when the player has died. After either, `goto` works.
 - When the player gets to the nether during a fight, the event says `stopped=other_dimension` and nothing of what lies where a mob has died.
@@ -715,7 +716,7 @@ The see-through blocks are not checked, nor are the frames around blocks to use.
 
 A skeleton on a pillar shoots every 2 seconds, always right at the player, and there is no way to it. The first arrow begins a fight that ends with `stopped=out_of_reach`. After that no arrow hits the player:
 
-- While the AI thinks, they step aside from each, and are back at the end.
+- While the AI thinks, they step aside from each, and are back at the end. With a golden apple in the off hand, they do not use it.
 - On a fence, they step down from it.
 - [break_block](break_block.md) with a stone pickaxe succeeds. With a bare hand, the reply says why the block does not break.
 - [goto](goto.md) across the way of the arrows and right into them gets to its target.

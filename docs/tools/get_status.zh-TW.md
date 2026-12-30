@@ -118,7 +118,7 @@ unfinished_build at=0..19,64..74,0..14 dim=minecraft:overworld missing=oak_plank
 | `enchantments` | 有哪些附魔、各是幾級，詛咒也算。附魔書寫的是鐵砧能從它身上拿到的附魔 |
 | `name` | 有人替它取的名稱，見[下面](#名稱) |
 | `in_hand` | 其中有一些在慣用手時是 `true` |
-| `offhand` | 非慣用手拿的是 `true`，例如盾牌 |
+| `offhand` | 非慣用手拿的是 `true`，例如盾牌或不死圖騰 |
 | `worn` | 穿戴中的裝備是 `true` |
 
 - 磨損程度不同的工具各列一行，附魔、名稱或藥水種類不同的物品也是。

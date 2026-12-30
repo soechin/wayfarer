@@ -33,7 +33,7 @@ public final class ChestTool {
 				+ "ender chests. Every chest is yours to use without asking, whoever has placed it: decide yourself what you put in, what you take "
 				+ "out and whether you break it. " + ReachText.of("chest") + "With only the position it lists what "
 				+ "is in it. put and take move everything that you name, or nothing; the error then says how many there are or fit. put takes the "
-				+ "items out of your inventory; to put in what you wear, or a shield in the off hand, take it off with equip first. Of several tools "
+				+ "items out of your inventory; to put in what you wear or have in your off hand, take it off with equip first. Of several tools "
 				+ "or weapons of a kind, put moves the plainest and most worn one first, and take the best one. Every ender_chest has the same in it, "
 				+ "which only you see. A shulker_box keeps what is in it when you break it. Opening a trapped_chest gives a redstone signal, which "
 				+ "can set off a trap. The reply has chest_free= the empty slots in "

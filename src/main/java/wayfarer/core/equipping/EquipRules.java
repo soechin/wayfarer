@@ -10,15 +10,15 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-/** Which of the things to wear that the player carries they put on, and what they may not put on or take off. */
+/** Which of the things that the player carries they put on or take in the off hand, and what they may not put on or take off. */
 public final class EquipRules {
 	/**
-	 * A stack of something to wear.
+	 * A stack of something to wear, or to hold in the off hand.
 	 *
 	 * @param uses         how often it can still be used before it breaks, or null if it does not wear out
 	 * @param precious     whether it is made of diamond or netherite
 	 * @param enchantments how many enchantments it has, without curses
-	 * @param cursed       whether it cannot be taken off once it is worn
+	 * @param cursed       whether it cannot be taken off once it is worn. Vanilla: that holds only on the body ({@code ArmorSlot.mayPickup})
 	 */
 	public record Piece(String id, int count, Integer uses, boolean precious, int enchantments, boolean cursed) {
 		/**
@@ -28,6 +28,8 @@ public final class EquipRules {
 		 */
 		private static final Comparator<Piece> BEST_FIRST = Comparator.comparing(Piece::toRepair)
 			.thenComparing(Piece::enchantments, Comparator.reverseOrder()).thenComparing(Piece::lasts, Comparator.reverseOrder());
+		/** Of equally good stacks the largest first. On the body there is only one of an item, so there it does not matter. */
+		private static final Comparator<Piece> MOST_FIRST = BEST_FIRST.thenComparing(Piece::count, Comparator.reverseOrder());
 
 		private boolean toRepair() {
 			return Durability.toRepair(precious, enchantments > 0, lasts());
@@ -81,7 +83,22 @@ public final class EquipRules {
 	}
 
 	/**
-	 * Whether the item that {@link #putOn} chose is on. Of the same item, it is another one only when it is better, because what is worn
+	 * The same for the off hand, which holds anything, and a whole stack of it. What is there already is changed only for a better one, too, not for a larger
+	 * stack.
+	 *
+	 * @param carried everything in the inventory
+	 * @param held    what is in the off hand, or null
+	 */
+	public static Choice hold(String item, List<Piece> carried, Piece held) {
+		int best = IntStream.range(0, carried.size()).filter(i -> carried.get(i).id().equals(item))
+			.boxed().min(Comparator.comparing(carried::get, Piece.MOST_FIRST)).orElse(-1);
+		if (held != null && held.id().equals(item) && (best < 0 || !carried.get(best).isBetterThan(held))) return new Choice(wears(held, null), -1);
+		return best >= 0 ? new Choice(null, best) : new Choice(ToolResult.error(ErrorCode.NO_ITEM, "you carry no " + item,
+			"name something that you carry; get_status lists it"), -1);
+	}
+
+	/**
+	 * Whether the item that {@link #putOn} or {@link #hold} chose is on. Of the same item, it is another one only when it is better, because what is worn
 	 * only gets worse meanwhile.
 	 *
 	 * @param before what the player wore there when it was chosen, or null
@@ -94,7 +111,7 @@ public final class EquipRules {
 	/**
 	 * Why the item cannot be taken off, or null.
 	 *
-	 * @param worn everything the player wears
+	 * @param worn everything the player wears, and what is in the off hand
 	 */
 	public static ToolResult takeOff(String item, List<Piece> worn) {
 		for (Piece piece : worn) {
@@ -105,12 +122,33 @@ public final class EquipRules {
 	}
 
 	/**
-	 * The reply when the player wears the piece.
+	 * Why the item cannot be taken back from the off hand, or null.
 	 *
-	 * @param tookOff the id of what they wore before in its place, or null
+	 * @param held what is there, or null
+	 */
+	public static ToolResult takeBack(String item, Piece held) {
+		if (held != null && held.id().equals(item)) return null;
+		return ToolResult.error(ErrorCode.NO_ITEM, "you have no " + item + " in your off hand, " + (held == null ? "which is empty" : "but " + held.id()),
+			"go on without taking it back, or name what is there");
+	}
+
+	/**
+	 * The reply when the player wears the piece, or has it in the off hand.
+	 *
+	 * @param piece   as it is there
+	 * @param tookOff the id of what they had there before, or null
 	 */
 	public static ToolResult wears(Piece piece, String tookOff) {
-		return ToolResult.ok(Kv.of("OK").put("worn", piece.id()).put("uses", piece.uses()).put("took_off", tookOff));
+		return ToolResult.ok(amount(Kv.of("OK").put("worn", piece.id()), piece).put("took_off", tookOff));
+	}
+
+	/** The reply when the piece is back in the inventory. */
+	public static ToolResult tookOff(Piece piece) {
+		return ToolResult.ok(amount(Kv.of("OK").put("took_off", piece.id()), piece));
+	}
+
+	private static Kv amount(Kv kv, Piece piece) {
+		return kv.put("n", piece.count() > 1 ? piece.count() : null).put("uses", piece.uses());
 	}
 
 	private static ToolResult missing(String item, List<Piece> carried) {
