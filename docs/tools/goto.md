@@ -590,6 +590,7 @@ Keyboard:
 In a deep river between two banks at y=250. What the player does in water by themselves is in the [tests of shared rules](README.md#watergametest).
 
 - From the middle of the river to the east bank and to the west bank, also where the other one is nearer. The whole reply is as expected, the player stands in the target, and keyboard input is back.
+- The same in creative mode, after 40, 44, 48 and 52 ticks in the water: the player never takes off. When they do so with the jump key, they come down and get there as well.
 - From one bank to the other: the exact `NO_PATH` error, and the player does not go into the water.
 - From 7 blocks below the surface, with `goto` and with `make_path`.
 - Pausing in the middle of the river stops with `ERR PAUSED` and gives the keyboard back.

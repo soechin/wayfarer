@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import wayfarer.client.PauseControls;
 
@@ -14,6 +15,7 @@ import java.util.List;
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.Y;
 import static wayfarer.gametest.BlockScene.carry;
+import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.text;
 import static wayfarer.gametest.GotoDriver.check;
@@ -53,6 +55,7 @@ public class WaterGameTest implements FabricClientGameTest {
 			staysAtTheSurface(ctx, server, mcp);
 			leavesTheKeyboardToThePlayer(ctx, server, mcp);
 			swimsToTheShoreOnTheSideOfTheTarget(ctx, server, mcp);
+			swimsToTheShoreInCreativeMode(ctx, server, mcp);
 			makesAPathFromTheBottom(ctx, server, mcp);
 			stopsWhenPaused(ctx, server, mcp);
 			getsOutOfABubbleColumn(ctx, server, mcp);
@@ -100,6 +103,33 @@ public class WaterGameTest implements FabricClientGameTest {
 		}
 		check("ERR NO_PATH | no walking route to " + text(EAST_BANK) + ": you cannot walk out of the area you are in; the nearest place you can reach is "
 			+ text(new BlockPos(-RIVER_HALF_WIDTH - 1, FEET, 0)) + " | hint=call make_path with the same target, which digs and places blocks", mcp.call(ctx, "goto", target(EAST_BANK)), "over the river");
+	}
+
+	/**
+	 * Who may fly takes off only when they press jump twice themselves, and not because the player has just pressed it to stay at the surface. The walks
+	 * begin at different heights there: up and down takes 13 ticks (measured), and in 6 of them in a row a walk took off.
+	 */
+	private static void swimsToTheShoreInCreativeMode(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		gameMode(ctx, server, GameType.CREATIVE);
+		for (int thinks : new int[] {40, 44, 48, 52}) {
+			into(ctx, server, 0, Y, 0);
+			ctx.waitTicks(thinks);
+			arrives(ctx, mcp, "goto", EAST_BANK, "in creative mode, after " + thinks + " ticks in the water");
+		}
+		into(ctx, server, 3, Y, 0);
+		mcp.call(ctx, "get_status");
+		// The first can come while jump is pressed for them already.
+		for (int press = 0; press < 3 && !flies(ctx); press++) {
+			ctx.getInput().holdKeyFor(options -> options.keyJump, 2);
+			ctx.waitTicks(2);
+		}
+		if (!flies(ctx)) throw new AssertionError("the player should take off from the water with the jump key");
+		arrives(ctx, mcp, "goto", EAST_BANK, "flying above the river");
+		gameMode(ctx, server, GameType.SURVIVAL);
+	}
+
+	private static boolean flies(ClientGameTestContext ctx) {
+		return ctx.computeOnClient(mc -> mc.player.getAbilities().flying);
 	}
 
 	private static void makesAPathFromTheBottom(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

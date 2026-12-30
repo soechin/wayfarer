@@ -307,7 +307,7 @@ A player who presses nothing sinks 1 block in 2 seconds (measured), and does not
 - While the AI thinks, as long as it [is there](#when-the-ai-is-there).
 - During an action in which the player does not walk, such as eating or crafting, and in a fight.
 
-It is left to whoever sits at the keyboard as soon as they press a key to walk or sneak, so they can dive. While paused, nobody swims for the player. It does nothing for a player who rides or flies, and under a ceiling it does not help.
+It is left to whoever sits at the keyboard as soon as they press a key to walk or sneak, so they can dive. After a press of jump it is left to them for 7 ticks more, so that they can press it twice to fly in creative mode. What the AI presses never makes them take off. While paused, nobody swims for the player. It does nothing for a player who rides or flies, and under a ceiling it does not help.
 
 To get out of the water there are [goto](goto.md#out-of-water) and [make_path](make_path.md). For lava, see below.
 

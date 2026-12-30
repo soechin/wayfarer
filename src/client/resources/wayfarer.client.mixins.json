@@ -15,6 +15,7 @@
 		"FishingHookAccessor",
 		"FoeOutlineMixin",
 		"FurnaceMenuAccessor",
+		"JumpTimeAccessor",
 		"LostFocusMixin",
 		"MouseLookMixin",
 		"SentLookMixin",

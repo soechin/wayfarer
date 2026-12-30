@@ -5,6 +5,7 @@ import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.level.GameType;
+import wayfarer.client.mixin.JumpTimeAccessor;
 import wayfarer.core.control.Control;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
@@ -21,6 +22,9 @@ import java.util.concurrent.Future;
 public final class PlayerControl {
 	/** The next step when only the user can change what the reason of an error names, for its hint. */
 	public static final String ASK_USER = "ask the user to change that, then call it again";
+
+	/** Vanilla: in so many ticks after a press of jump, another one takes a player off who may fly ({@code LocalPlayer.aiStep}). */
+	private static final int TAKES_OFF = 7;
 
 	/**
 	 * How a call to start an action went.
@@ -56,6 +60,10 @@ public final class PlayerControl {
 	private ClientInput given;
 	/** Set while an {@link Aside} has taken their keys, or null. */
 	private Rest rest;
+	/** Whether the keys were not only those of the keyboard in the last tick. */
+	private boolean pressed;
+	/** For how many ticks the player may still press jump again to take off. */
+	private int takesOff;
 
 	/**
 	 * Does nothing by itself until somebody calls {@link #tick}.
@@ -184,16 +192,30 @@ public final class PlayerControl {
 	 */
 	public void tick(Minecraft mc) {
 		act(mc);
-		if (active == null && mc.player != null) keepAfloat(mc);
+		if (mc.player == null) return;
+		if (active == null) keepAfloat(mc);
+		boolean presses = active != null || rest != null || mc.player.input instanceof AfloatInput;
+		if (presses || pressed) forgetJump(mc.player);
+		pressed = presses;
+	}
+
+	/**
+	 * Only one who presses the key twice themselves means to take off. Measured: without this, 6 of 12 walks out of water in creative mode took off,
+	 * because the player had just pressed jump there to stay at the surface.
+	 */
+	private static void forgetJump(LocalPlayer player) {
+		((JumpTimeAccessor) player).wayfarer$setJumpTriggerTime(0);
 	}
 
 	/**
 	 * Presses jump for a player who would sink while the AI thinks. Measured: they sink a block in 40 ticks, and do not come up again by themselves.
-	 * One who sneaks wants to dive.
+	 * One who sneaks wants to dive, and one who has just pressed jump may do so again to take off.
 	 */
 	private void keepAfloat(Minecraft mc) {
 		ClientInput input = mc.player.input;
-		boolean sinks = RestInput.sinks(mc.player) && isLeftToTheAi(mc) && !AfloatInput.without(input).keyPresses.shift();
+		Input keys = AfloatInput.without(input).keyPresses;
+		takesOff = keys.jump() ? TAKES_OFF : Math.max(0, takesOff - 1);
+		boolean sinks = RestInput.sinks(mc.player) && isLeftToTheAi(mc) && !keys.shift() && takesOff == 0;
 		mc.player.input = sinks ? AfloatInput.with(input) : AfloatInput.without(input);
 	}
 
