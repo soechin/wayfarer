@@ -15,9 +15,10 @@ public final class MineProgress {
 	public static final int MAX_TICKS = 55 * WaitLimits.SECOND;
 	/**
 	 * Design choice: no further block is begun then. That leaves 13 seconds to get down from a pillar and to pick up what lies around, less what the
-	 * block takes that was begun right before. Derived: to take away {@link HelperBlocks#MAX_PILLAR} logs by hand takes 9 (vanilla: 3 each), and about a
-	 * second more with the pauses between them ({@code Digging.NEXT_BLOCK}). Cost: a call that needs none of that ends sooner than it has to, and a
-	 * player who digs by hand can be left on the pillar, because a last log takes 3 of the 13 seconds.
+	 * block takes that was begun right before, such as 3 for a log by hand. Derived: with a wooden pickaxe, to take away {@link HelperBlocks#MAX_PILLAR} blocks
+	 * of cobbled deepslate, the slowest that a pillar can be made of, takes 8 (vanilla: hardness 3.5 in {@code Blocks} and speed 2 in {@code ToolMaterial}, so
+	 * 53 ticks each), and about a second more with the pauses between them ({@code Digging.NEXT_BLOCK}). Dirt by hand takes 3 in all. Cost: a call that needs
+	 * none of that ends sooner than it has to, and a player with cobblestone but no pickaxe can be left on the pillar, because each block takes them 10 seconds.
 	 */
 	static final int LAST_BLOCK = 42 * WaitLimits.SECOND;
 

@@ -20,8 +20,10 @@ import wayfarer.core.road.HelperBlocks;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** The blocks that the player places under their own feet to get at what is higher, and takes away again. Client thread only. */
 public final class Pillar {
@@ -37,6 +39,8 @@ public final class Pillar {
 	private final HelperBlocks blocks;
 	/** Those that are there, the highest last. */
 	private final Deque<Pos> placed = new ArrayDeque<>();
+	/** The ids of all that it was made of so far, also of what is taken away again. */
+	private final Set<String> used = new HashSet<>();
 
 	public Pillar(LocalPlayer player, HelperBlocks blocks) {
 		this.player = player;
@@ -104,7 +108,14 @@ public final class Pillar {
 
 	/** Placing one more where the player stands, or anywhere else, to place another block against it. Asks {@link #growth} or {@link #carried} first. */
 	public Ready raise(Pos place) {
-		return Placing.ready(player, BlockSurroundings.at(place), new WantedBlock(material(place), Map.of()));
+		String id = material(place);
+		used.add(id);
+		return Placing.ready(player, BlockSurroundings.at(place), new WantedBlock(id, Map.of()));
+	}
+
+	/** Whether the player has placed any of the block with this id for it. */
+	public boolean isMadeOf(String id) {
+		return used.contains(id);
 	}
 
 	/** How many ticks it takes to take away the one that comes next, when it is placed there. Asks {@link #growth} first, too. */

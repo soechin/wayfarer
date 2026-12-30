@@ -6,8 +6,11 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.stats.Stats;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -47,7 +50,7 @@ import static wayfarer.gametest.RockScene.rock;
 import static wayfarer.gametest.RockScene.tunnel;
 
 /**
- * {@code mine} on a rock high in the air: it takes a vein that goes on behind stone, one deep below the player, one at the end of a dark tunnel, which gets torches, one near a tunnel, from which it digs, and a tree higher than the player reaches, all of it with the right tool and no log more than asked for without one; steps closer to what lies in a slot;
+ * {@code mine} on a rock high in the air: it takes a vein that goes on behind stone, one deep below the player, one at the end of a dark tunnel, which gets torches, one near a tunnel, from which it digs, and a tree higher than the player reaches, all of it with the right tool and dirt to stand on, never on its logs, and no log more than asked for without a tool; steps closer to what lies in a slot;
  * walks down no further than a jump goes up; does not begin in a doorway, nor go on in one; gets out of water that something has pushed the player into; digs nothing with a pickaxe that is not good enough; leaves ore beside or above lava; goes on in a second call when the time is up, also on the way there; stops when the
  * inventory is full or the tool is gone; leaves alone what players have built; and stops when paused.
  */
@@ -60,7 +63,8 @@ public class MineGameTest implements FabricClientGameTest {
 	private static final String GROWN = "oak_leaves[persistent=false,distance=1]";
 	private static final Pattern LEFT = Pattern.compile("\nleft\n- \\w+(?: n=\\d+)? pos=(-?\\d+),(-?\\d+),(-?\\d+)");
 	/**
-	 * Measured: the high tree takes 316 ticks. It took 934 when the player placed logs and dug them again, on and on, and had them all in the end, too.
+	 * Measured: the high tree takes 324 to 339 ticks. It took 934 when the player placed blocks (logs at that time) and dug them again, on and on, and had all
+	 * logs in the end, too.
 	 * Design choice: about twice as long as it takes. Cost: a player who is a little slow is not noticed.
 	 */
 	private static final int HIGH_TREE_TICKS = 600;
@@ -94,6 +98,7 @@ public class MineGameTest implements FabricClientGameTest {
 			lightsTheWayToAVein(ctx, server, mcp);
 			beginsTheWayInATunnelNearTheOre(ctx, server, mcp);
 			fellsATreeHigherThanThePlayerReaches(ctx, server, mcp);
+			leavesTheTopOfATreeWithoutBlocksToStandOn(ctx, server, mcp);
 			takesNoLogMoreThanAskedForByHand(ctx, server, mcp);
 			stepsCloserToWhatLiesInASlot(ctx, server, mcp);
 			walksDownAsFarAsAJumpGoesUp(ctx, server, mcp);
@@ -232,21 +237,57 @@ public class MineGameTest implements FabricClientGameTest {
 		if (dug >= 2 * deep) throw new AssertionError("the way to the ore should begin at the end of the tunnel, but " + dug + " blocks of stone are gone");
 	}
 
-	/** Nine logs, of which seven are in reach from the ground. Without other blocks, the player stands on the logs, and takes them away again. */
+	/** Nine logs, of which seven are in reach from the ground. The player stands on dirt for the others, and takes it away again. */
 	private static void fellsATreeHigherThanThePlayerReaches(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		rock(server);
 		int height = 9;
 		tree(ctx, server, height, 1);
 		teleport(ctx, server, 0, FEET, -2);
-		carry(ctx, server, 0, List.of("iron_axe"));
+		carry(ctx, server, 0, List.of("iron_axe", "dirt 3"));
+		int logs = placed(server, Items.OAK_LOG);
+		int dirt = placed(server, Items.DIRT);
 		long start = time(ctx);
 		checkAll(mine(ctx, mcp, TRUNK), "oak_log", height, "oak_log", "a high tree");
 		long ticks = time(ctx) - start;
 		if (ticks > HIGH_TREE_TICKS) throw new AssertionError("a high tree should be felled within " + HIGH_TREE_TICKS + " ticks, but took " + ticks);
 		checkCount(server, Blocks.OAK_LOG, 0, "logs after felling a tree");
 		checkHas(server, "oak_log", height, "a high tree");
+		checkCount(server, Blocks.DIRT, 0, "dirt after felling a tree");
+		checkHas(server, "dirt", 3, "a high tree");
+		if (placed(server, Items.DIRT) == dirt) throw new AssertionError("the player should have stood on dirt");
+		checkPlacedNoLog(server, logs, "a high tree");
 		int y = ctx.computeOnClient(mc -> mc.player.getBlockY());
 		if (y != FEET) throw new AssertionError("after felling a tree the player should be on the ground, but is at y=" + y);
+	}
+
+	/** With nothing to stand on but the logs, which stay in the inventory. The next call gets the upper ones, once the player carries dirt. */
+	private static void leavesTheTopOfATreeWithoutBlocksToStandOn(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		rock(server);
+		int height = 9;
+		tree(ctx, server, height, 1);
+		teleport(ctx, server, 0, FEET, -2);
+		carry(ctx, server, 0, List.of("iron_axe"));
+		int logs = placed(server, Items.OAK_LOG);
+		String answer = mine(ctx, mcp, TRUNK);
+		BlockPos high = TRUNK.above(height - 2);
+		String expected = "OK mined=oak_log n=7 left=2 pos=\\S+\ngot\n(?s:.*)- oak_log n=7(?s:.*)\nleft\n- oak_log n=2 pos=" + text(high) + " others=" + text(high.above())
+			+ " why=\"no place to walk to was found from which you see and reach it, and you carry too few blocks to stand on; with 3 blocks such as dirt in the inventory, mine gets higher\"";
+		if (!answer.matches(expected)) throw new AssertionError("mine a high tree without blocks to stand on: expected <" + expected + "> but was <" + answer + ">");
+		for (BlockPos log : List.of(high, high.above())) expectOnServer(server, log, "oak_log", "out of reach");
+		checkPlacedNoLog(server, logs, "without blocks to stand on");
+		carry(ctx, server, 0, List.of("iron_axe", "dirt 3"));
+		checkAll(mine(ctx, mcp, high), "oak_log", 2, "oak_log", "the top of a tree");
+		checkHas(server, "dirt", 3, "the top of a tree");
+	}
+
+	/** How many of the item the player has placed so far, as the server counts them. */
+	private static int placed(TestServerContext server, Item item) {
+		return server.computeOnServer(s -> BlockScene.player(s).getStats().getValue(Stats.ITEM_USED.get(item)));
+	}
+
+	private static void checkPlacedNoLog(TestServerContext server, int before, String when) {
+		int more = placed(server, Items.OAK_LOG) - before;
+		if (more > 0) throw new AssertionError(when + ": the player should not stand on logs, but has placed " + more);
 	}
 
 	/** The lower ones, so that what is left is still a tree. */
@@ -293,8 +334,7 @@ public class MineGameTest implements FabricClientGameTest {
 	/** From soul sand onto stone it is 1.875 blocks down, although the feet are only one block lower then. */
 	private static void walksDownNoFurtherThanAJumpGoesUp(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		BlockPos log = logBelowALedge(ctx, server, "soul_sand", 0.875, 2, "stone");
-		check("ERR NOT_MINED | could not mine any oak_log: no place to walk to was found from which you see and reach it, and you carry no block to stand on, such as"
-			+ " cobblestone; you are at " + text(new BlockPos(0, Y, 0)) + PICK_ANOTHER, mine(ctx, mcp, log), "a log 1.875 blocks below");
+		check("ERR NOT_MINED | could not mine any oak_log: no place to walk to was found from which you see and reach it, also not on a pillar of 3 blocks; you are at " + text(new BlockPos(0, Y, 0)) + PICK_ANOTHER, mine(ctx, mcp, log), "a log 1.875 blocks below");
 		expectOnServer(server, log, "oak_log", "1.875 blocks below");
 	}
 

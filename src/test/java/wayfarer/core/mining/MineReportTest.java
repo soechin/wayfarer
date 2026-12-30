@@ -100,6 +100,13 @@ class MineReportTest {
 	}
 
 	@Test
+	void whenOnlyBlocksToStandOnAreMissingTheNextStepIsToGetThem() {
+		List<Left> left = List.of(new Left(new Pos(0, 9, 0), "it is too high", Outlook.HIGHER));
+		assertEquals("ERR NOT_MINED | could not mine any iron_ore: it is too high; you are at 1,2,3 | hint=get 3 blocks such as dirt, then call mine again with the"
+			+ " same x, y, z and count", new MineReport(IRON, 1, left).told(1, null, SCENE).text());
+	}
+
+	@Test
 	void anErrorTellsHowManyAreMined() {
 		ToolResult paused = ToolResult.error(ErrorCode.PAUSED, "the user paused you while mining iron_ore at 0,9,0");
 		assertEquals("the user paused you while mining iron_ore at 0,9,0; mined 1 of 2 iron_ore so far",

@@ -1,9 +1,11 @@
 package wayfarer.core.mining;
 
 import org.junit.jupiter.api.Test;
+import wayfarer.core.road.FloorBlocks;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MineRulesTest {
 	private static final Lode IRON = Lode.of("iron_ore");
@@ -54,8 +56,9 @@ class MineRulesTest {
 
 	@Test
 	void aLogOutOfReachStaysAndTheReasonTellsWhetherBlocksWouldHelp() {
-		assertEquals("no place to walk to was found from which you see and reach it, also not on a pillar of 3 blocks", MineRules.tooHigh(true));
-		assertEquals("no place to walk to was found from which you see and reach it, and you carry no block to stand on, such as cobblestone",
-			MineRules.tooHigh(false));
+		assertEquals("no place to walk to was found from which you see and reach it, also not on a pillar of 3 blocks", MineRules.tooHigh(false));
+		assertEquals("no place to walk to was found from which you see and reach it, and you carry too few blocks to stand on; with 3 blocks such as dirt in the"
+			+ " inventory, mine gets higher", MineRules.tooHigh(true));
+		assertTrue(FloorBlocks.ALL.contains("dirt"), "what the reason names has to be one that the player stands on");
 	}
 }

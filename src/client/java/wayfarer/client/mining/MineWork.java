@@ -4,6 +4,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.breaking.Breaking;
 import wayfarer.client.breaking.Tools;
@@ -20,6 +21,7 @@ import wayfarer.client.road.Torches;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.ItemFlight;
+import wayfarer.client.world.ItemsAround;
 import wayfarer.client.world.Names;
 import wayfarer.client.world.PlayerMotion;
 import wayfarer.core.breaking.BreakRules;
@@ -37,12 +39,13 @@ import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Region;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
-import wayfarer.core.road.FloorBlocks;
 import wayfarer.core.road.HelperBlocks;
 
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -62,12 +65,14 @@ final class MineWork extends MiningSteps {
 	private final int count;
 	/** Whether the player has the right tool for the next block. */
 	private boolean tool = true;
-	/** The blocks that another call would leave for the same reason. */
-	private final Set<Pos> hopeless = new HashSet<>();
+	/** What comes of another call for the blocks that were given up, where that is known. */
+	private final Map<Pos, MineReport.Outlook> outlooks = new HashMap<>();
 	private final InTheWay inTheWay;
 	private final Access access;
 	private final Gathering gathering;
 	private final Pillar pillar;
+	/** Around all blocks of the vein or the tree, and of the pillars. */
+	private AABB area;
 	private final Torches torches;
 	/** Where to begin a pillar, or null. */
 	private Pos base;
@@ -85,7 +90,7 @@ final class MineWork extends MiningSteps {
 
 	/**
 	 * @param count how many blocks the AI wants
-	 * @param ended is told at the end which blocks are still there, those that the player has put back for a pillar as well
+	 * @param ended is told at the end which blocks are still there
 	 */
 	MineWork(LocalPlayer player, Lode lode, List<Pos> vein, int count, Consumer<List<Pos>> ended) {
 		super(player);
@@ -99,10 +104,16 @@ final class MineWork extends MiningSteps {
 		inTheWay = new InTheWay(player, lode);
 		access = new Access(player, this::mayDig);
 		holes = new Holes(player, access);
-		gathering = new Gathering(player, lode::gives, vein);
-		pillar = new Pillar(player, new HelperBlocks(Stream.concat(FloorBlocks.ALL.stream(), Stream.of(lode.drop())).toList(),
-			id -> Carried.toPlace(player, Carried.item(id))));
+		pillar = Pillar.of(player);
+		area = vein.stream().map(pos -> new AABB(BlockSurroundings.at(pos))).reduce(AABB::minmax).orElseThrow();
+		gathering = new Gathering(player, () -> ItemsAround.area(area), this::isToPickUp);
 		torches = new Torches(player);
+	}
+
+	/** What the vein or the tree drops, and what the player has placed to stand on. */
+	private boolean isToPickUp(ItemEntity item) {
+		String id = Carried.id(item.getItem().getItem());
+		return lode.gives(id) || pillar.isMadeOf(id);
 	}
 
 	/** Whether the inventory has room for what one block drops. */
@@ -185,7 +196,7 @@ final class MineWork extends MiningSteps {
 	}
 
 	private List<Pos> left() {
-		return vein.stream().filter(pos -> !pillar.has(pos)).filter(this::isOfLode).toList();
+		return vein.stream().filter(this::isOfLode).toList();
 	}
 
 	private boolean isOfLode(Pos pos) {
@@ -205,7 +216,7 @@ final class MineWork extends MiningSteps {
 		String never = never(block);
 		if (never != null) {
 			attempts.giveUp(block, never);
-			hopeless.add(block);
+			outlooks.put(block, MineReport.Outlook.SAME);
 			return true;
 		}
 		BlockPos dig = target.dig();
@@ -270,7 +281,7 @@ final class MineWork extends MiningSteps {
 
 	/** Goes one block up on the pillar when that brings another log into reach, otherwise down. */
 	private boolean climb(Grid grid, Pos place, List<Pos> open) {
-		if (stop == null && height(grid, place, open) > 0) {
+		if (stop == null && height(grid, place, open, pillar.growth()) > 0) {
 			raise(place);
 			return true;
 		}
@@ -280,6 +291,7 @@ final class MineWork extends MiningSteps {
 		begin(pillar.lower(), result -> {
 			if (result.ok()) {
 				pillar.lowered();
+				gathering.expect();
 			} else {
 				progress.failed();
 				pillar.leave();
@@ -292,6 +304,7 @@ final class MineWork extends MiningSteps {
 		begin(pillar.raise(place), result -> {
 			if (result.ok()) {
 				pillar.raised(place);
+				area = area.minmax(new AABB(BlockSurroundings.at(place)));
 				progress.worked();
 			} else {
 				done.add(place);
@@ -300,10 +313,9 @@ final class MineWork extends MiningSteps {
 		});
 	}
 
-	/** How many blocks the player needs under their feet there to get at one of the logs, or 0 if that does not help. */
-	private int height(Grid grid, Pos place, List<Pos> open) {
+	/** How many blocks the player needs under their feet there to get at one of the logs, or 0 if {@code most} do not help. */
+	private int height(Grid grid, Pos place, List<Pos> open, int most) {
 		if (!lode.tree()) return 0;
-		int most = pillar.growth();
 		for (int blocks = 1; blocks <= most && !done.contains(place.up(blocks - 1)) && pillar.fits(grid, place, blocks); blocks++) {
 			if (within(grid, place, open, player.blockInteractionRange(), blocks) != null) return blocks;
 		}
@@ -413,13 +425,17 @@ final class MineWork extends MiningSteps {
 		if (walkTo(grid, place, nearest, p -> within(grid, p, open, Access.BESIDE, 0))
 			|| walkTo(grid, place, nearest, p -> within(grid, p, open, player.blockInteractionRange(), 0))) return true;
 		if (lode.tree()) {
-			PathFinder.Result route = access.way(grid, place, nearest, p -> height(grid, p, open) > 0);
+			PathFinder.Result route = access.way(grid, place, nearest, p -> height(grid, p, open, pillar.growth()) > 0);
 			if (route.found()) {
 				base = end(place, route.steps());
 				walk(grid, place, route.steps());
 			} else {
-				open.forEach(block -> attempts.giveUp(block, MineRules.tooHigh(pillar.growth() > 0)));
-				hopeless.addAll(open);
+				boolean blocks = pillar.growth() < HelperBlocks.MAX_PILLAR
+					&& access.way(grid, place, nearest, p -> height(grid, p, open, HelperBlocks.MAX_PILLAR) > 0).found();
+				open.forEach(block -> {
+					attempts.giveUp(block, MineRules.tooHigh(blocks));
+					outlooks.put(block, blocks ? MineReport.Outlook.HIGHER : MineReport.Outlook.SAME);
+				});
 			}
 			return true;
 		}
@@ -434,7 +450,9 @@ final class MineWork extends MiningSteps {
 			given.forEach(block -> attempts.giveUp(block, result.reason()));
 			// From a doorway no way begins at all, and that changes as soon as the player is out of it.
 			Grid now = around(player);
-			if (result.code() == ErrorCode.NO_PATH && now.standable(Walking.place(player, now))) hopeless.addAll(given);
+			if (result.code() == ErrorCode.NO_PATH && now.standable(Walking.place(player, now))) {
+				given.forEach(block -> outlooks.put(block, MineReport.Outlook.SAME));
+			}
 		});
 		return true;
 	}
@@ -480,12 +498,12 @@ final class MineWork extends MiningSteps {
 
 	/** Ends the work: what is gone by now does not belong to it any more, whatever somebody places there later. */
 	private MineReport end() {
-		ended.accept(vein.stream().filter(this::isOfLode).toList());
-		return new MineReport(lode, vein.size(), left().stream().map(block -> new MineReport.Left(block, attempts.why(block), outlook(block))).toList());
+		List<Pos> left = left();
+		ended.accept(left);
+		return new MineReport(lode, vein.size(), left.stream().map(block -> new MineReport.Left(block, attempts.why(block), outlook(block))).toList());
 	}
 
 	private MineReport.Outlook outlook(Pos block) {
-		if (attempts.isOpen(block)) return MineReport.Outlook.OPEN;
-		return hopeless.contains(block) ? MineReport.Outlook.SAME : MineReport.Outlook.UNSURE;
+		return attempts.isOpen(block) ? MineReport.Outlook.OPEN : outlooks.getOrDefault(block, MineReport.Outlook.UNSURE);
 	}
 }

@@ -26,6 +26,8 @@ public record MineReport(Lode lode, int all, List<Left> left) {
 	private static final String GO_ON = "call mine again with the same x, y, z and count; it goes on from where you are now";
 	private static final String PICK_ANOTHER = "pick another block; from here, another call for this one ends in the same way";
 
+	private static final String GET_BLOCKS = "get " + MineRules.PILLAR + ", then call mine again with the same x, y, z and count";
+
 	/** @param why what keeps it there, or null if it was not its turn yet */
 	public record Left(Pos pos, String why, Outlook outlook) {
 	}
@@ -37,7 +39,9 @@ public record MineReport(Lode lode, int all, List<Left> left) {
 		/** It was given up after some tries, and another one may do it. */
 		UNSURE,
 		/** The same would keep it there, such as lava beside it, or that no way leads to it. */
-		SAME
+		SAME,
+		/** It is a log for which the player carries too few blocks to stand on. */
+		HIGHER
 	}
 
 	/**
@@ -83,7 +87,11 @@ public record MineReport(Lode lode, int all, List<Left> left) {
 		}
 		Left kept = left.stream().filter(block -> block.why() != null).findFirst().orElse(null);
 		String why = kept != null ? kept.why() : stop == null ? "it was not reached" : stop.reason();
-		return ToolResult.error(ErrorCode.NOT_MINED, none + why + here, kept != null && kept.outlook() == Outlook.SAME ? PICK_ANOTHER : null);
+		return ToolResult.error(ErrorCode.NOT_MINED, none + why + here, kept == null ? null : switch (kept.outlook()) {
+			case SAME -> PICK_ANOTHER;
+			case HIGHER -> GET_BLOCKS;
+			case OPEN, UNSURE -> null;
+		});
 	}
 
 	/** The error with what was done before it. */

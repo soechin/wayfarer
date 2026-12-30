@@ -41,7 +41,7 @@ public final class MineTool {
 				+ "iron_ore and deepslate_iron_ore are one kind. To ore it digs its own way through natural blocks, from the cave, tunnel or ground from which it is "
 				+ "there soonest; to a tree it walks. When something else lies in between, such as a gap, water, lava or a building, call goto to a place beside it first, and make_path when goto finds no way. "
 				+ "For the upper logs of a tree it stands on up to " + HelperBlocks.MAX_PILLAR + " "
-				+ "blocks that you carry (" + String.join(", ", FloorBlocks.ALL) + " or its logs) and takes them away again; those that are higher still stay. "
+				+ "blocks that you carry (" + String.join(", ", FloorBlocks.ALL) + ") and takes them away again. The logs that it does not reach in this way stay. "
 				+ "Where it digs a hole into a floor to get at ore, it puts such a block back.\n"
 				+ "For ground or rock, give block, such as stone, dirt, sand, gravel or clay; stone drops cobblestone, and dirt includes grass_block. It digs a "
 				+ "tunnel " + Tunnel.SIDE + " wide and " + Tunnel.SIDE + " high, row after row in one direction. It begins at a wall within " + GatherRules.NEAR
@@ -53,8 +53,8 @@ public final class MineTool {
 				+ "has put up. The lines under got are what has come into your "
 				+ "inventory, those under left where the other blocks are and why= they stay, such as lava beside them, and those under drops what "
 				+ "still lies there: go to it with goto. When it has ended early, stopped= says why. For time_up, call it again to go on, for a vein or tree with "
-				+ "one of the blocks under left. For no_more, call it for another vein or tree. For none_near, call goto with nearest=, then call it again. For "
-				+ "inventory_full, make room with drop or chest first, and for no_tool or tool_wears_out, "
+				+ "one of the blocks under left. For no_more, call it for another vein or tree, or, when why= says that you carry too few blocks to stand on, get "
+				+ "some and call it again. For none_near, call goto with nearest=, then call it again. For inventory_full, make room with drop or chest first, and for no_tool or tool_wears_out, "
 				+ "craft a new tool first. For stuck, choose another vein, tree or place.",
 			ToolRegistry.Hints.BREAK, Args.schema(props, "x", "y", "z", "block"), (args, cancelled) -> {
 				int count = Args.integer(args, "count");

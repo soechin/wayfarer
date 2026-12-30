@@ -119,7 +119,8 @@ It goes around doors, open or not, and does not begin in a doorway. It does not 
 
 From the ground the player reaches the first 7 logs of a trunk. For more, they place up to 3 blocks under their own feet, and take them away again afterward.
 
-- They use what `make_path` places ([the same list](make_path.md#what-it-places)), or the logs that they have just got: of these, what they can take away the soonest.
+- They use what `make_path` places ([the same list](make_path.md#what-it-places)), such as dirt or cobblestone: of what they carry, that which they can take away the soonest. They pick it up again.
+- They never stand on the logs of the tree. Without enough other blocks they take the logs that they reach, and the rest is listed under `left`, where `why` says that they carry too few blocks to stand on. With 3 blocks such as dirt in the inventory, the next call for one of these logs takes them, also when the leaves are gone by then, unless there was another vein or tree in between. The player does not get the dirt by themselves.
 - It places none where vines or other plants grow that one can climb, because a player hangs in them instead of jumping.
 - The pillar is not higher, because a fall of 3 blocks does not hurt. So of a tree with more than 10 logs above each other, such as a large jungle tree or spruce, the rest is left.
 
@@ -164,7 +165,7 @@ A mob that attacks the player, lava that they get into, and the player who pause
 - Without a block to place, or when the time runs out, a hole stays where it has dug a floor. [make_path](make_path.md) leads out then.
 - A hole stays when something is in the way of the block, such as a mob in it, which takes 3 seconds to find out, or when it is out of sight from three places. After three holes in a row with something in the way, it mends no more in that call. So this costs about 9 seconds, or more where others in between can be mended.
 - A drop can roll away or fall deep. After 3 tries it is left, and listed under `drops`. The same goes for one to which there is still no way when the last block is mined.
-- When the time is over on top of the pillar, or something ends the call there, its blocks stay. The player can walk down from it.
+- When the time is over on top of the pillar, or something ends the call there, its blocks stay. The player can walk down from it. That is most likely with cobblestone but no pickaxe, because each block takes 10 seconds then, and drops nothing.
 - A vein to which two ways in a row could not be dug is left.
 - Adult piglins within 16 blocks attack the player who breaks gold ore, also in the Nether, see [break_block](break_block.md#limits).
 - It does not watch out for mobs.
@@ -187,6 +188,7 @@ A mob that attacks the player, lava that they get into, and the player who pause
   - The player was pushed into water, and there is [no shore](goto.md#out-of-water).
 - `NOT_MINED`
   - Not a single block could be mined; the reason says why.
+    - When only blocks to stand on were missing, the hint is to get 3 and to call it again.
     - When only the time was over on the way there, it says how far the nearest one is, and the hint is to call it again for the same block: it goes on from where the player is.
     - When another call would end in the same way, as with lava beside the block or no way to it, the hint is to pick another block.
   - No ground or rock of that kind can be dug near here; the hint is where to go.
@@ -207,10 +209,11 @@ On a rock at y=250. Where nothing else is said, `count` is 1, so that all the ot
 - Five blocks of coal ore in the floor of a cave, each with a tiny armor stand in it that keeps other blocks out: all are mined, the holes stay, and it takes at most 35 seconds instead of the whole time of a call.
 - Coal ore at the end of a dark tunnel 18 blocks long, with 5 torches: it puts up exactly 2, one of them in the middle of the walk, says so, and no place in the tunnel is without light.
 - Coal ore 10 blocks deep, near the end of old stairs that begin on the other side of the rock: the way to it begins there, so that less stone is dug than on a way from above.
-- A tree of 9 logs in a crown, with nothing but an axe: all logs are gone, also those of the pillar, the player has them, and stands on the ground. It takes at most 30 seconds, so that nobody places logs and digs them again for nothing.
+- A tree of 9 logs in a crown, with an axe and 3 blocks of dirt: all logs are gone, the player has them and all of the dirt, has stood on dirt and never on a log, and is on the ground. It takes at most 30 seconds, so that nobody places blocks and digs them again for nothing.
+- The same tree with nothing but an axe: 7 logs are gone, the upper two are left with the exact reason, and no log was placed at any time. With dirt, the next call takes these two.
 - 2 of 4 logs by hand: exactly the lower two are gone, and the others are listed under `left`.
 - A log, and another one that lies in a gap one block high, against the wall at the back: the player has both.
-- A log on soul sand 1.125 blocks below the stone that the player stands on: it is felled. One on stone 1.875 blocks below soul sand: the exact error, and the log stays.
+- A log on soul sand 1.125 blocks below the stone that the player stands on: it is felled. One on stone 1.875 blocks below soul sand: the exact error, which does not ask for blocks to stand on, because they do not help there, and the log stays.
 - From an open doorway: the exact error, and the ore stays. The same when the player gets into the doorway on the way to the ore.
 - When the player is moved into a pool in the middle of a tree of 4 logs, they swim ashore, and all logs are gone at the end. With an edge one block higher than the water: the `NO_PATH` error with the number of logs so far.
 - Iron ore with a wooden pickaxe: the exact error, and the ore stays.

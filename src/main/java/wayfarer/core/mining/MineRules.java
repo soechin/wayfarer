@@ -4,11 +4,13 @@ import wayfarer.core.items.Room;
 import wayfarer.core.observe.Durability;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
-import wayfarer.core.road.FloorBlocks;
 import wayfarer.core.road.HelperBlocks;
 
 /** What {@code mine} refuses before the first block, so that no ore is wasted and no building taken for a tree. */
 public final class MineRules {
+	/** What the AI is told to get for a pillar. Dirt of all {@link wayfarer.core.road.FloorBlocks}, because it is near every tree and gone the soonest without a tool. */
+	static final String PILLAR = HelperBlocks.MAX_PILLAR + " blocks such as dirt";
+
 	private MineRules() {
 	}
 
@@ -60,13 +62,14 @@ public final class MineRules {
 	}
 
 	/**
-	 * Why a log stays that the player gets at from nowhere.
+	 * Why a log stays that the player gets at from nowhere. Design choice: the logs of the tree are nothing to stand on, because nobody fells a tree by putting
+	 * it up again. Cost: the AI has to get other blocks for the upper ones.
 	 *
-	 * @param blocks whether they carry any for a pillar
+	 * @param blocks whether the player would get at one with more blocks for a pillar than they carry
 	 */
 	public static String tooHigh(boolean blocks) {
-		return "no place to walk to was found from which you see and reach it" + (blocks ? ", also not on a pillar of " + HelperBlocks.MAX_PILLAR + " blocks"
-			: ", and you carry no block to stand on, such as " + FloorBlocks.ALL.getFirst());
+		return "no place to walk to was found from which you see and reach it, " + (blocks ? "and you carry too few blocks to stand on; with " + PILLAR
+			+ " in the inventory, mine gets higher" : "also not on a pillar of " + HelperBlocks.MAX_PILLAR + " blocks");
 	}
 
 	/** The answer when the inventory has no room for what a single one drops. */
