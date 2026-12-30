@@ -36,6 +36,12 @@ import java.util.stream.Stream;
  * {@link Defending}, which fights those that they get to. Client thread only.
  */
 public final class Dodging implements Aside {
+	/**
+	 * Derived: a walk of 4.3 blocks a second (vanilla) takes them so far in the time that {@link Dodge} gives them to get back. So whoever is farther away does not
+	 * try, such as after a teleport.
+	 */
+	private static final double FARTHEST = 4.3;
+
 	private final Attackers attackers;
 	/** Null while nothing threatens the player. It knows the player and with them their whole world, so none is kept longer. */
 	private Moves moves;
@@ -49,7 +55,7 @@ public final class Dodging implements Aside {
 
 	@Override
 	public Taken takes(LocalPlayer player, Action during) {
-		if (moves != null && moves.player != player) moves = null;
+		if (moves != null && (moves.player != player || moves.isTooFar())) moves = null;
 		if (!isPossible(player) || during != null && during.outlasts(Action.Interruption.ATTACKED)) {
 			moves = null;
 			return Taken.NO;
@@ -97,6 +103,11 @@ public final class Dodging implements Aside {
 
 		boolean isOver() {
 			return over;
+		}
+
+		/** Whether they are so far from where they were that they do not get back. */
+		boolean isTooFar() {
+			return dodge.isAway() && back.stream().allMatch(goal -> Math.hypot(goal.x() - player.getX(), goal.z() - player.getZ()) > FARTHEST);
 		}
 
 		Taken next(List<Mob> mobs, Action during) {

@@ -11,7 +11,9 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.skeleton.Skeleton;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
@@ -212,6 +214,10 @@ public class DodgeGameTest implements FabricClientGameTest {
 	private static void begin(ClientGameTestContext ctx, TestServerContext server) {
 		server.runOnServer(s -> near(s).forEach(LivingEntity::stopUsingItem));
 		server.runCommand("kill @e[type=arrow]");
+		// Whoever still sees something come steps aside after the teleport, too, and gets back only roughly.
+		AABB all = new AABB(TOP).inflate(30);
+		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(Arrow.class, all).isEmpty() && mc.level.getEntitiesOfClass(Skeleton.class, all).stream().noneMatch(LivingEntity::isUsingItem));
+		ctx.waitFor(mc -> mc.player.input instanceof KeyboardInput && mc.player.getDeltaMovement().horizontalDistance() == 0);
 		standAt(ctx, server, 0.5, FEET, 0.5);
 		server.runCommand("effect give @a instant_health 1 5 true");
 		ctx.waitFor(mc -> mc.player.getHealth() == mc.player.getMaxHealth());
