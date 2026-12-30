@@ -49,8 +49,12 @@ public final class Gathering {
 	private final List<ItemList.Item> before;
 	/** Items that are no matter of this work, by their numbers. */
 	private final Set<Integer> others = new HashSet<>();
+	/** Those that the player has seen there, by their numbers. They belong to this work wherever they get to, as when something that falls pushes them away. */
+	private final Set<Integer> own = new HashSet<>();
 	/** How often the player has gone for each item. */
 	private final Map<Integer, Integer> tries = new HashMap<>();
+	/** Those that stay where they are, by their numbers. */
+	private final Set<Integer> left = new HashSet<>();
 	/** Those to which no way led since the last block was gone, by their numbers. */
 	private final Set<Integer> outOfReach = new HashSet<>();
 	/** Those that count as lying although they still move: they float, or did not come to rest in the time for that. */
@@ -89,6 +93,7 @@ public final class Gathering {
 	 */
 	public void leaveOthers(Set<Integer> known) {
 		around().stream().map(ItemEntity::getId).filter(id -> !known.contains(id)).forEach(others::add);
+		own.removeAll(others);
 	}
 
 	/** The numbers of those that still lie there. */
@@ -133,11 +138,11 @@ public final class Gathering {
 			return true;
 		}
 		wanted().filter(item -> ItemFlight.of(item).floats(player.level())).forEach(this::settles);
-		boolean coming = wanted().anyMatch(item -> !lies(item) || ItemFlight.comesTo(player, item));
+		boolean coming = wanted().anyMatch(item -> !lies(item)) || coming().findAny().isPresent();
 		waited = coming ? waited + 1 : 0;
 		if (waited <= (wanted().anyMatch(ItemEntity::isInWater) ? COMES_UP : Drops.MAX_TICKS)) return coming;
 		// What has not come by now does not, and what still moves does not come to rest.
-		wanted().filter(item -> ItemFlight.comesTo(player, item)).toList().forEach(this::giveUp);
+		coming().toList().forEach(this::giveUp);
 		wanted().forEach(this::settles);
 		return false;
 	}
@@ -160,13 +165,14 @@ public final class Gathering {
 	/** Takes note that something below it is gone, so that it falls in a moment, or else can be tried as often again. */
 	public void isFreer(ItemEntity item) {
 		tries.remove(item.getId());
+		left.remove(item.getId());
 		settled.remove(item.getId());
 		expect();
 	}
 
 	/** Leaves the item where it is. */
 	public void giveUp(ItemEntity item) {
-		tries.put(item.getId(), MAX_TRIES);
+		left.add(item.getId());
 	}
 
 	/** Takes note that no way leads to the item, so that the player looks for one again only when another block is gone. */
@@ -188,13 +194,23 @@ public final class Gathering {
 		return settled.contains(item.getId()) || ItemFlight.of(item).lies() && !item.isInWater();
 	}
 
+	/** What the player still goes for. */
 	private Stream<ItemEntity> wanted() {
-		return around().stream().filter(item -> tries.getOrDefault(item.getId(), 0) < MAX_TRIES && !isOutOfReach(item.getId()))
-			.filter(item -> Carried.tooMuch(player, Stream.of(item.getItem().copy())) == null);
+		return fitting().filter(item -> tries.getOrDefault(item.getId(), 0) < MAX_TRIES && !isOutOfReach(item.getId()));
+	}
+
+	/** What comes to the player where they are, also when they have gone for it for the last time. */
+	private Stream<ItemEntity> coming() {
+		return fitting().filter(item -> ItemFlight.comesTo(player, item));
+	}
+
+	private Stream<ItemEntity> fitting() {
+		return around().stream().filter(item -> !left.contains(item.getId()) && Carried.tooMuch(player, Stream.of(item.getItem().copy())) == null);
 	}
 
 	private List<ItemEntity> around() {
-		return player.level().getEntitiesOfClass(ItemEntity.class, area.get(), item -> !others.contains(item.getId()) && which.test(item));
+		player.level().getEntitiesOfClass(ItemEntity.class, area.get(), item -> !others.contains(item.getId()) && which.test(item)).forEach(item -> own.add(item.getId()));
+		return own.stream().map(player.level()::getEntity).filter(ItemEntity.class::isInstance).map(ItemEntity.class::cast).filter(Predicate.not(ItemEntity::isRemoved)).toList();
 	}
 
 	/** One line for each kind of item of which the player has more than at first, whatever it came from. */

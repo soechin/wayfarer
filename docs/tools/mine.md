@@ -239,6 +239,7 @@ On the same rock, with `block`.
 - Stone below a cave with walls of planks: three stairs lead through its floor, the rest of the floor stays, and `goto` leads to the other end of the cave.
 - Dirt without a shovel: 4 blocks are exactly 4, and the 5 of the next call finish the row that was begun.
 - A heap of 27 blocks of sand: all of it is mined, with `stopped=none_near`; sand that lay there before stays.
+- The first of two blocks of dirt is moved 8 blocks away as soon as it drops: the player fetches it.
 - Dirt with grass blocks on top of it, wider than one tunnel: all of both is taken, and all that dropped is picked up.
 - Four blocks of dirt, three of which are beside water, lava or planks: only the free one is mined.
 - Two layers of gravel in the floor of stone: at least 40 of 50 are mined, no stone is gone, and `goto` leads out.

@@ -10,7 +10,6 @@ import net.minecraft.world.phys.Vec3;
 import wayfarer.client.control.Action;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.ItemFlight;
-import wayfarer.client.world.PlayerMotion;
 import wayfarer.client.world.Sight;
 import wayfarer.core.nav.Body;
 import wayfarer.core.nav.Closer;
@@ -107,6 +106,6 @@ public final class Access {
 
 	/** What to do at the end of that way when the item has not come yet: a step closer to it. Null for a player who still has to walk there. */
 	public Action closer(Pos place, PathFinder.Result way, ItemEntity item) {
-		return way.steps().isEmpty() && PlayerMotion.of(player).isInside(place) ? new StepCloser(player, place, item) : null;
+		return way.steps().isEmpty() ? new StepCloser(player, place, item) : null;
 	}
 }

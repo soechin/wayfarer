@@ -6,8 +6,10 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 
 import java.util.List;
 
@@ -56,6 +58,7 @@ public class GatherGameTest implements FabricClientGameTest {
 			keepsTheFloorOfACave(ctx, server, mcp);
 			takesNoBlockMoreThanAskedForByHand(ctx, server, mcp);
 			takesAllOfAHeapThatFalls(ctx, server, mcp);
+			fetchesWhatIsPushedAway(ctx, server, mcp);
 			takesTheGrassWithTheDirt(ctx, server, mcp);
 			leavesWhatIsBesideWaterLavaAndPlanks(ctx, server, mcp);
 			leavesAWayOutOfTheFloor(ctx, server, mcp);
@@ -155,6 +158,20 @@ public class GatherGameTest implements FabricClientGameTest {
 		checkHas(server, "sand", 27, "a heap of sand, without what lay there before");
 	}
 
+	/** What falls onto a drop can push it farther than any rolls by itself. */
+	private static void fetchesWhatIsPushedAway(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		rock(server);
+		BlockPos heap = new BlockPos(0, FEET, 3);
+		fill(server, heap.west(), heap.offset(1, 2, 3), "dirt");
+		start(ctx, server, 0, "wooden_pickaxe");
+		var mining = mcp.send("mine", args("dirt", 2));
+		ctx.waitFor(mc -> !mc.level.getEntitiesOfClass(ItemEntity.class, new AABB(heap).inflate(3)).isEmpty());
+		// The player looks for it in the next tick.
+		ctx.waitTicks(2);
+		server.runCommand("tp @e[type=item] 0.5 " + FEET + " " + (heap.getZ() - 8));
+		check("OK mined=dirt n=2", mcp.await(ctx, "mine", mining), "dirt that is pushed away", "dirt n=2");
+	}
+
 	/** Two layers, wider than one tunnel. */
 	private static void takesTheGrassWithTheDirt(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		rock(server);
@@ -235,10 +252,14 @@ public class GatherGameTest implements FabricClientGameTest {
 	}
 
 	private static String mine(ClientGameTestContext ctx, McpTestClient mcp, String block, int count) {
+		return mcp.call(ctx, "mine", args(block, count));
+	}
+
+	private static JsonObject args(String block, int count) {
 		JsonObject args = new JsonObject();
 		args.addProperty("count", count);
 		args.addProperty("block", block);
-		return mcp.call(ctx, "mine", args);
+		return args;
 	}
 
 	/** Where the player ends depends on the way. */

@@ -19,8 +19,8 @@ import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
 /**
- * The last bit of the way to an item that does not come to the player from where a walk has ended: they sneak toward it without leaving the place, until it
- * comes to them or they are as close as they get. Client thread only.
+ * The last bit of the way to an item that does not come to the player from where a walk has ended: they sneak toward it without leaving the place, until they
+ * have it or are as close as they get. An animal beside them can push them away again meanwhile. Client thread only.
  */
 final class StepCloser implements Action {
 	private final LocalPlayer player;
@@ -56,16 +56,17 @@ final class StepCloser implements Action {
 		return WaitLimits.BLOCKED;
 	}
 
-	/** {@inheritDoc} It also ends when the time is up, as for a player whom something holds back. */
+	/** {@inheritDoc} It also ends when the time is up, as for a player whom something holds back or who has no room for the item. */
 	@Override
 	public ToolResult tick() {
 		Motion motion = PlayerMotion.of(player);
-		boolean over = ItemFlight.comesTo(player, item) || Closer.isThere(motion, place, item.getX(), item.getZ()) || ++ticks >= maxTicks();
+		boolean comes = ItemFlight.comesTo(player, item);
+		boolean over = item.isRemoved() || !comes && Closer.isThere(motion, place, item.getX(), item.getZ()) || ++ticks >= maxTicks();
 		if (over) return ToolResult.ok("OK");
 		float yaw = Closer.yaw(motion, place, item.getX(), item.getZ());
 		if (!Float.isNaN(yaw)) player.setYRot(yaw);
 		// Before they sneak, one tick would take them farther than there is room for.
-		input.walk(Float.isNaN(yaw) || !player.isShiftKeyDown() ? Keys.NONE : Keys.FORWARD);
+		input.walk(comes || Float.isNaN(yaw) || !player.isShiftKeyDown() ? Keys.NONE : Keys.FORWARD);
 		return null;
 	}
 
