@@ -53,6 +53,15 @@ public final class Tools {
 		return ToolChoice.outcome(slots(player, state, pos), player.getInventory().getSelectedSlot());
 	}
 
+	/**
+	 * Whether the best tool for the block is one that is made for it, as an axe is for logs, or none is needed, as in creative mode. Blocks that drop something
+	 * all the same are broken without one as well, but much slower.
+	 */
+	public static boolean isMadeFor(LocalPlayer player, BlockState state, BlockPos pos) {
+		Tool tool = best(player, state, pos);
+		return player.hasInfiniteMaterials() || tool != null && player.getInventory().getItem(tool.slot()).isCorrectToolForDrops(state);
+	}
+
 	/** Id of the simplest tool that is made for the block, so that it drops something, or null if there is none. */
 	public static String needed(BlockState state) {
 		return NEEDED.stream().filter(tool -> new ItemStack(tool).isCorrectToolForDrops(state)).findFirst().map(Carried::id).orElse(null);

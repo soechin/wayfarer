@@ -20,7 +20,7 @@ class GatherRulesTest {
 	@Test
 	void oreAndTreesTakeThePlaceOfABlock() {
 		assertEquals("ERR NOT_ALLOWED | mine takes iron_ore as a whole vein or tree, and needs the place of one block of it | hint=call find_blocks with"
-			+ " blocks=iron_ore, then call mine with the x, y and z of one of them", GatherRules.refusal("iron_ore").text());
+			+ " blocks=iron_ore, then call mine with the x, y and z of one of them and count", GatherRules.refusal("iron_ore").text());
 		assertEquals("mine takes oak_log as a whole vein or tree, and needs the place of one block of it", GatherRules.refusal("oak_log").reason());
 	}
 

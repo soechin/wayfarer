@@ -25,6 +25,7 @@ import wayfarer.client.world.PlayerMotion;
 import wayfarer.core.breaking.BreakRules;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
+import wayfarer.core.mining.Amount;
 import wayfarer.core.mining.Lode;
 import wayfarer.core.mining.MineReport;
 import wayfarer.core.mining.MineRules;
@@ -49,7 +50,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-/** Mining a vein or felling a tree. Besides the {@link MiningSteps}, the player places blocks under their feet, puts up torches and digs roads for it. */
+/** Mining a vein or felling a tree, as much of it as {@link Amount} says. Besides the {@link MiningSteps}, the player places blocks under their feet, puts up torches and digs roads for it. */
 final class MineWork extends MiningSteps {
 	/** Design choice: a vein to which two roads were not found is left. Cost: a third one could have led to another part of it. */
 	private static final int MAX_ROADS = 2;
@@ -58,6 +59,9 @@ final class MineWork extends MiningSteps {
 	private final Phrase name;
 	/** All blocks that there were at first, the named one first. */
 	private final List<Pos> vein;
+	private final int count;
+	/** Whether the player has the right tool for the next block. */
+	private boolean tool = true;
 	/** The blocks that another call would leave for the same reason. */
 	private final Set<Pos> hopeless = new HashSet<>();
 	private final InTheWay inTheWay;
@@ -79,11 +83,15 @@ final class MineWork extends MiningSteps {
 	private int failedRoads;
 	private final Consumer<List<Pos>> ended;
 
-	/** @param ended is told at the end which blocks are still there, those that the player has put back for a pillar as well */
-	MineWork(LocalPlayer player, Lode lode, List<Pos> vein, Consumer<List<Pos>> ended) {
+	/**
+	 * @param count how many blocks the AI wants
+	 * @param ended is told at the end which blocks are still there, those that the player has put back for a pillar as well
+	 */
+	MineWork(LocalPlayer player, Lode lode, List<Pos> vein, int count, Consumer<List<Pos>> ended) {
 		super(player);
 		this.lode = lode;
 		this.vein = vein;
+		this.count = count;
 		this.ended = ended;
 		name = Names.of(player.level().getBlockState(BlockSurroundings.at(vein.getFirst())));
 		Grid grid = around(player);
@@ -114,7 +122,11 @@ final class MineWork extends MiningSteps {
 
 	@Override
 	public String howFar() {
-		return vein.size() - left().size() + "/" + vein.size();
+		return mined() + "/" + (tool ? vein.size() : Math.min(count, vein.size()));
+	}
+
+	private int mined() {
+		return vein.size() - left().size();
 	}
 
 	@Override
@@ -125,9 +137,7 @@ final class MineWork extends MiningSteps {
 	@Override
 	boolean goOn(Grid grid, Pos place) {
 		if (!pillar.holds(place)) pillar.leave();
-		List<Pos> open = left().stream().filter(attempts::isOpen)
-			.sorted(Comparator.comparingDouble(pos -> BlockSurroundings.at(pos).distToCenterSqr(player.getEyePosition())))
-			.toList();
+		List<Pos> open = open();
 		if (stop == null && !open.isEmpty()) stop = stop(open.getFirst());
 		return light(place)
 			|| stop == null && dig(grid, place, open)
@@ -135,6 +145,18 @@ final class MineWork extends MiningSteps {
 			|| fetch(grid, place)
 			|| mend(grid, place, stop == null ? open : List.of())
 			|| stop == null && !open.isEmpty() && approach(grid, place, open);
+	}
+
+	/** What is to be dug yet, in the order in which the player does it, or nothing when there is enough. */
+	private List<Pos> open() {
+		List<Pos> open = left().stream().filter(attempts::isOpen).toList();
+		if (open.isEmpty()) return open;
+		BlockPos any = BlockSurroundings.at(open.getFirst());
+		tool = Tools.isMadeFor(player, player.level().getBlockState(any), any);
+		if (!Amount.goesOn(mined(), count, tool, true)) return List.of();
+		Comparator<Pos> nearest = Comparator.comparingDouble(pos -> BlockSurroundings.at(pos).distToCenterSqr(player.getEyePosition()));
+		// Of a tree that the player does not fell as a whole, the upper part stays below its leaves, so that it is a tree for the next call as well.
+		return open.stream().sorted(lode.tree() && !tool ? Comparator.comparingInt(Pos::y).thenComparing(nearest) : nearest).toList();
 	}
 
 	@Override
@@ -448,7 +470,7 @@ final class MineWork extends MiningSteps {
 
 	@Override
 	ToolResult report() {
-		return end().told(stop, new MineReport.Scene(BlockSurroundings.pos(player.blockPosition()), torches.placed(), gathering.got(), gathering.lying()));
+		return end().told(count, stop, new MineReport.Scene(BlockSurroundings.pos(player.blockPosition()), torches.placed(), gathering.got(), gathering.lying()));
 	}
 
 	@Override

@@ -4,6 +4,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import wayfarer.core.nav.Pos;
 
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 /**
@@ -16,6 +17,13 @@ import java.util.function.Predicate;
  * @param torches what to light it with. More than one road can be made in one call
  * @param enough  whether the player has got far enough already, so that the road ends there and not at its target. Asked between two of the
  *                small things that make a road
+ * @param dug     is told each block that is gone
  */
-public record RoadAim(String tool, boolean places, Predicate<BlockState> natural, Predicate<Pos> kept, Torches torches, BooleanSupplier enough) {
+public record RoadAim(String tool, boolean places, Predicate<BlockState> natural, Predicate<Pos> kept, Torches torches, BooleanSupplier enough,
+		Consumer<BlockState> dug) {
+	/** One for which it does not matter what is dug. */
+	public RoadAim(String tool, boolean places, Predicate<BlockState> natural, Predicate<Pos> kept, Torches torches, BooleanSupplier enough) {
+		this(tool, places, natural, kept, torches, enough, _ -> {
+		});
+	}
 }

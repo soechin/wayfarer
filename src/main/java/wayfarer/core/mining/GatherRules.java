@@ -11,15 +11,14 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * What {@code mine} gathers around the player when the AI names no place but a kind of block: what the ground and the rock are made of. It digs no pits, and
- * what has something beside it that may be built stays. Cost: what players build of these kinds alone, such as a wall of sandstone, counts as natural.
+ * What {@code mine} digs a {@link Tunnel} for when the AI names no place but a kind of block: what the ground and the rock are made of. What has something
+ * beside it that may be built stays. Cost: what players build of these kinds alone, such as a wall of sandstone, counts as natural.
  */
 public final class GatherRules {
-	/** Design choice: one call gathers one stack (vanilla: {@code Item.DEFAULT_MAX_STACK_SIZE}), so that the AI needs no number. Cost: for a few blocks it takes too many. */
-	public static final int MOST = 64;
 	/**
-	 * Design choice: how many blocks from where the call began the player goes for them, so that they stay near what the AI has planned around that place.
-	 * Derived: that far takes 4 seconds to walk (4.63 ticks for a block), a tenth of the time for one call. Cost: for what is farther away the AI goes first.
+	 * Design choice: how many blocks from where they are the player goes to begin a tunnel, and how many stairs they dig down to it, so that it is near what
+	 * the AI has planned around that place. Derived: that far takes 4 seconds to walk (4.63 ticks for a block), a tenth of the time for one call. Cost: for
+	 * what is farther away the AI goes first.
 	 */
 	public static final int NEAR = 16;
 	/** Vanilla (loot tables of the blocks): these drop nothing without silk touch, and powder snow never does. */
@@ -36,7 +35,7 @@ public final class GatherRules {
 		if (KINDS.contains(id)) return null;
 		if (Lode.of(id) != null) {
 			return refused("mine takes " + id + " as a whole vein or tree, and needs the place of one block of it",
-				"call find_blocks with blocks=" + id + ", then call mine with the x, y and z of one of them");
+				"call find_blocks with blocks=" + id + ", then call mine with the x, y and z of one of them and count");
 		}
 		Optional<String> from = KINDS.stream().filter(kind -> FloorBlocks.like(kind).equals(id)).findFirst();
 		return refused("without x, y and z, mine takes only what the ground and the rock are made of and what drops something, such as stone, dirt, sand, gravel and clay, not "

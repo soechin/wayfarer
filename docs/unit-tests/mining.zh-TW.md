@@ -29,7 +29,7 @@
 
 | 測試 | 檢查什麼 |
 |---|---|
-| `onlyOresAndLogsAreMined` | 用位置指定石頭會被拒絕，提示寫出只給 `block` 的呼叫方式，以及 `break_block` |
+| `onlyOresAndLogsAreMined` | 用位置指定石頭會被拒絕，提示寫出給 `block` 和 `count` 的呼叫方式，以及 `break_block` |
 | `logsWithoutLeavesAreLeftAlone` | 沒有樹葉的原木會被拒絕，因為可能是建築 |
 | `oreIsNotWastedAndTheToolItNeedsIsNamed` | 帶的東西都挖不出礦石的掉落物時拒絕；知道要用哪種鎬子時會寫出來 |
 | `aGoodToolThatIsAboutToBreakIsKept` | 只剩值得修的工具挖得出來時拒絕 |
@@ -37,6 +37,17 @@
 | `nobodyMinesInWater` | 在水裡時拒絕 |
 | `whatWouldFallIntoLavaStays` | 熔岩上方的礦石要留著，其他的不用 |
 | `aLogOutOfReachStaysAndTheReasonTellsWhetherBlocksWouldHelp` | 原木太高時，原因會寫出玩家有沒有帶可以墊腳的方塊 |
+
+## AmountTest
+
+一次呼叫挖幾塊。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `oneStackIsTheMost` | 可以要 1 到 64 塊；其他數字的錯誤會寫出這個範圍 |
+| `itGoesOnUntilThereAreEnough` | 還不夠時就繼續，有沒有對的工具都一樣 |
+| `withTheRightToolWhatWasBegunIsFinished` | 有對的工具時，礦脈、樹或那一排剩下的也會挖完，之後就不再挖 |
+| `withoutItNotOneBlockMoreIsTaken` | 沒有對的工具時，剛好挖到要的數量就停 |
 
 ## WayInTest
 
@@ -48,6 +59,38 @@
 | `itBeginsWhereThePlayerIsWhenAWalkBringsThemNoNearer` | 礦石就在正下方時，留在原地 |
 | `aLongWalkForOneBlockLessIsNotWorthIt` | 走過去比多挖那幾步快時，才走到比較近的地方 |
 | `whoCanWalkNowhereBeginsWhereTheyAre` | 哪裡都走不到時，從原地開始 |
+
+## TunnelTest
+
+隧道的形狀，以及要不要繼續挖。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aRowIsThreeWideAndThreeHigh` | 下一排在正前方，寬 3 格，從地板往上高 3 格 |
+| `theNextRowIsStraightAheadAndAtTheSameHeight` | 挖完一排，隧道往同一個方向前進一格 |
+| `itCanLeadInFourDirectionsAndBeginBelowStairs` | 從一個位置可以往四個方向挖，也可以從階梯底下開始 |
+| `itGoesOnThroughALittleOfSomethingElse` | 大部分是那種方塊的一排會挖，而且只有那種方塊才算數 |
+| `itEndsWhereMostOfTheRowIsSomethingElse` | 大部分是別的方塊時不挖 |
+| `itEndsWhereSomethingHasToStay` | 有一塊必須留著時不挖，挖到一半也一樣 |
+| `itEndsWhereAPartOfTheFloorIsMissing` | 地板不完整時不挖 |
+| `itDoesNotTakeAwayTheFloorOfACave` | 一排的上面兩層是山洞的地板時，不開始挖；只有最下面一層是，或地板底下還留著一層頂時，可以挖 |
+| `itEndsWhereThereIsNothingToDig` | 全是空氣時算挖完了，不再挖 |
+| `aRowThatWasBegunIsFinishedWhateverIsLeftOfIt` | 挖到一半的一排會挖完，剩下的是別的方塊也一樣 |
+| `theKindIsCountedWhetherItMayBeDugOrNot` | 先數一排裡有幾塊那種方塊，再看其他條件 |
+| `aStairNeedsAFloorAndRoomToComeDown` | 一階階梯要有地板，上面三格也不能有必須留著的方塊 |
+
+## FaceTest
+
+隧道從哪裡開始。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `onFlatGroundStairsLeadStraightDownToAWholeRow` | 在平地上，從三階階梯底下開始，那裡的一排是完整的 |
+| `aWallIsBetterWhenThePlayerIsThereSooner` | 走到牆邊比挖階梯快時，從牆上開始；否則從階梯底下 |
+| `aWholeRowIsWorthMoreThanANearOne` | 完整的一排就算比較深，也優先於比較近但不完整的 |
+| `withoutAWholeRowTheOneThatBringsTheMostIsTaken` | 沒有完整的一排時，選那種方塊最多的 |
+| `stairsEndWhereSomethingHasToStay` | 階梯不會穿過必須留著的方塊 |
+| `thereIsNoneWhereNothingOfTheKindMayBeDug` | 沒有那種方塊，或都不能挖時，就沒有這樣的地方 |
 
 ## MineProgressTest
 
@@ -72,6 +115,8 @@
 |---|---|
 | `allOfItIsMined` | 全部挖掉時，沒有 `left` 也沒有 `stopped` |
 | `whatIsLeftIsListedByReason` | 留下的方塊按原因分行 |
+| `whenThereAreTooFewItSaysWhy` | 不到要的數量，又沒有可以再挖的時，`stopped` 是 `no_more` |
+| `whenThereAreEnoughWhatIsLeftNeedsNoReason` | 數量夠了時，有 `left`，沒有 `stopped` |
 | `theTorchesAreCounted` | 有插火把時才有 `torches` |
 | `onlyTheFirstOfManyPlacesAreListed` | 最多列 6 個位置；`got none=true`、`stopped` 和 `drops` 在該出現時才有 |
 | `withoutASingleBlockItIsAnErrorWithWhatKeptIt` | 一塊都沒挖到時，錯誤寫出第一個有原因的方塊為什麼留下；都沒有原因時，寫出為什麼結束 |
@@ -81,7 +126,7 @@
 
 ## GatherRulesTest
 
-AI 沒有指定位置時，會採集哪些地面和岩石。
+AI 沒有指定位置時，會為哪些地面和岩石挖隧道。
 
 | 測試 | 檢查什麼 |
 |---|---|
@@ -93,12 +138,12 @@ AI 沒有指定位置時，會採集哪些地面和岩石。
 
 ## GatherReportTest
 
-採集地面或岩石之後，回傳內容怎麼寫。
+挖地面或岩石之後，回傳內容怎麼寫。
 
 | 測試 | 檢查什麼 |
 |---|---|
-| `aWholeStackNeedsNoReason` | 挖滿 64 塊時沒有 `stopped` |
-| `whatLiesThereIsListedAndSoIsThatNothingCameIn` | `drops`、`got none=true` 和 `stopped` 在該出現時才有 |
-| `whenThereAreTooFewItTellsWhereToGoForMore` | 找得到時，`nearest` 和 `dist` 寫出旁邊還有這種方塊的最近位置 |
+| `enoughNeedNoReason` | 挖到要的數量或更多時，沒有 `stopped` |
+| `whatLiesThereIsListedAndSoIsThatNothingCameIn` | `drops`、`got none=true`、`torches` 和 `stopped` 在該出現時才有 |
+| `whenThereAreTooFewItTellsWhereToGoForMore` | 找得到時，`nearest` 和 `dist` 寫出還可以挖這種方塊的最近位置 |
 | `withoutASingleBlockItIsAnErrorWithTheNextStep` | 一塊都沒挖到時，錯誤寫出最近的位置和怎麼過去，或寫沒有這種地方；其他情況寫為什麼結束 |
 | `anErrorTellsHowManyAreMined` | 暫停的錯誤會寫出挖了幾塊 |

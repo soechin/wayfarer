@@ -11,7 +11,7 @@ class MineRulesTest {
 	@Test
 	void onlyOresAndLogsAreMined() {
 		assertEquals("ERR NOT_ALLOWED | with x, y and z, mine takes only ores and the logs of trees, not stone at 1,2,3 | hint=to gather ground"
-			+ " or rock such as stone, call mine with only block; to break this one block, call break_block; to find ores and logs, call find_blocks", MineRules.notLode("stone at 1,2,3").text());
+			+ " or rock such as stone, call mine with block and count; to break this one block, call break_block; to find ores and logs, call find_blocks", MineRules.notLode("stone at 1,2,3").text());
 	}
 
 	@Test

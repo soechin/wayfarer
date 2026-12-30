@@ -13,8 +13,10 @@ public enum Stop {
 	TOOL_WEARS_OUT("the only tool with which it drops anything is about to break"),
 	/** One thing after another went wrong, as on a server that allows no digging. */
 	STUCK("one thing after another went wrong"),
-	/** Of the ground or the rock, see {@link GatherRules}. */
-	NONE_NEAR("none within " + GatherRules.NEAR + " blocks is as high as your feet or higher, and free of water, lava and what may be built beside it");
+	/** Of the vein or the tree. */
+	NO_MORE("nothing more of it can be mined"),
+	/** Of the ground or the rock, see {@link Face}. */
+	NONE_NEAR("no place to dig it was found within " + GatherRules.NEAR + " blocks, where what is beside water, lava or something that may be built has to stay");
 
 	private final String reason;
 

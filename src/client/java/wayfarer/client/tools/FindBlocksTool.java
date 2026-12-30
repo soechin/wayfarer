@@ -42,7 +42,7 @@ public final class FindBlocksTool {
 		registry.register("find_blocks",
 			"Finds the nearest blocks of any kinds that you name, up to " + BlockSearch.RADIUS + " blocks away in every direction, also those hidden in rock or behind "
 				+ "other blocks. Call it first whenever you look for a block, for example ore, logs, sugar_cane, a chest or a nether_portal. Then, for ore and "
-				+ "trees, call mine with the pos= of the reply. For ground or rock such as stone, dirt or sand, call mine with block= right away, without this search. For any other block, go beside it with goto, or with make_path when it is in rock. "
+				+ "trees, call mine with the pos= of the reply and count=. For ground or rock such as stone, dirt or sand, call mine with block= and count= right away, without this search. For any other block, go beside it with goto, or with make_path when it is in rock. "
 				+ "The reply has one line per kind, nearest first: n= is how many there are, pos=, dir= and dist= are the position, compass direction and distance "
 				+ "of the nearest one, and others= the positions of the next nearest. Water and lava count only as sources, which a bucket can take. "
 				+ "not_found blocks= names the kinds of which there is none here: go to another place or another height with goto, and "

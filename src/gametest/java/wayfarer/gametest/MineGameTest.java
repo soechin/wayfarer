@@ -1,5 +1,6 @@
 package wayfarer.gametest;
 
+import com.google.gson.JsonObject;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -46,7 +47,7 @@ import static wayfarer.gametest.RockScene.rock;
 import static wayfarer.gametest.RockScene.tunnel;
 
 /**
- * {@code mine} on a rock high in the air: it takes a vein that goes on behind stone, one deep below the player, one at the end of a dark tunnel, which gets torches, one near a tunnel, from which it digs, and a tree higher than the player reaches; steps closer to what lies in a slot;
+ * {@code mine} on a rock high in the air: it takes a vein that goes on behind stone, one deep below the player, one at the end of a dark tunnel, which gets torches, one near a tunnel, from which it digs, and a tree higher than the player reaches, all of it with the right tool and no log more than asked for without one; steps closer to what lies in a slot;
  * walks down no further than a jump goes up; does not begin in a doorway, nor go on in one; gets out of water that something has pushed the player into; digs nothing with a pickaxe that is not good enough; leaves ore beside or above lava; goes on in a second call when the time is up, also on the way there; stops when the
  * inventory is full or the tool is gone; leaves alone what players have built; and stops when paused.
  */
@@ -93,6 +94,7 @@ public class MineGameTest implements FabricClientGameTest {
 			lightsTheWayToAVein(ctx, server, mcp);
 			beginsTheWayInATunnelNearTheOre(ctx, server, mcp);
 			fellsATreeHigherThanThePlayerReaches(ctx, server, mcp);
+			takesNoLogMoreThanAskedForByHand(ctx, server, mcp);
 			stepsCloserToWhatLiesInASlot(ctx, server, mcp);
 			walksDownAsFarAsAJumpGoesUp(ctx, server, mcp);
 			walksDownNoFurtherThanAJumpGoesUp(ctx, server, mcp);
@@ -247,6 +249,19 @@ public class MineGameTest implements FabricClientGameTest {
 		if (y != FEET) throw new AssertionError("after felling a tree the player should be on the ground, but is at y=" + y);
 	}
 
+	/** The lower ones, so that what is left is still a tree. */
+	private static void takesNoLogMoreThanAskedForByHand(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		rock(server);
+		int height = 4;
+		tree(ctx, server, height, 1);
+		teleport(ctx, server, 0, FEET, 0);
+		carry(ctx, server, 0, List.of());
+		String answer = mine(ctx, mcp, TRUNK, 2);
+		String expected = "OK mined=oak_log n=2 left=2 pos=\\S+\ngot\n- oak_log n=2\nleft\n- oak_log n=2 pos=" + text(TRUNK.above(2)) + " others=" + text(TRUNK.above(3));
+		if (!answer.matches(expected)) throw new AssertionError("mine two logs by hand: expected <" + expected + "> but was <" + answer + ">");
+		checkCount(server, Blocks.OAK_LOG, height - 2, "logs after taking two by hand");
+	}
+
 	/**
 	 * A log lies under a ceiling one block high, against the wall at the back. It comes only to a player who goes farther into the place in front than they
 	 * have to for standing there.
@@ -302,7 +317,7 @@ public class MineGameTest implements FabricClientGameTest {
 		BlockPos doorway = new BlockPos(0, FEET, -4);
 		placeDoor(ctx, server, doorway, "oak_door", "facing=south,open=true");
 		carry(ctx, server, 0, List.of("stone_pickaxe"));
-		var mining = mcp.send("mine", target(ore));
+		var mining = mcp.send("mine", args(ore, 1));
 		ctx.waitFor(mc -> mc.player.getX() > 1);
 		teleport(ctx, server, doorway.getX(), doorway.getY(), doorway.getZ());
 		check("ERR NOT_MINED | could not mine any iron_ore: you are in a doorway, and mine leads around doors; you are at " + text(doorway)
@@ -332,7 +347,7 @@ public class MineGameTest implements FabricClientGameTest {
 		tree(ctx, server, 4, 1);
 		teleport(ctx, server, 0, FEET, 0);
 		carry(ctx, server, 0, List.of("iron_axe"));
-		var mining = mcp.send("mine", target(TRUNK));
+		var mining = mcp.send("mine", args(TRUNK, 1));
 		ctx.waitFor(mc -> mc.gameMode.isDestroying());
 		server.runCommand("tp @a -3.5 " + (surface - 1) + " 1.5");
 		return mcp.await(ctx, "mine", mining);
@@ -385,11 +400,11 @@ public class MineGameTest implements FabricClientGameTest {
 		tree(ctx, server, height, 2);
 		teleport(ctx, server, 0, FEET, 3);
 		carry(ctx, server, 0, List.of());
-		String first = mine(ctx, mcp, TRUNK);
+		String first = mine(ctx, mcp, TRUNK, 4 * height);
 		if (!first.contains(" stopped=time_up ")) throw new AssertionError("many logs by hand should take two calls, but the first said <" + first + ">");
 		int gone = 4 * height - RockScene.count(server, Blocks.OAK_LOG);
 		if (!first.startsWith("OK mined=oak_log n=" + gone + " left=" + (4 * height - gone) + " ")) throw new AssertionError(gone + " logs are gone, but the reply was <" + first + ">");
-		checkAll(mine(ctx, mcp, left(first)), "oak_log", 4 * height - gone, "oak_log", "the rest of a tree");
+		checkAll(mine(ctx, mcp, left(first), 4 * height - gone), "oak_log", 4 * height - gone, "oak_log", "the rest of a tree");
 		checkCount(server, Blocks.OAK_LOG, 0, "logs after the second call");
 		checkHas(server, "oak_log", 4 * height, "in two calls");
 	}
@@ -409,7 +424,7 @@ public class MineGameTest implements FabricClientGameTest {
 		BlockPos here = ctx.computeOnClient(mc -> mc.player.blockPosition());
 		check("ERR NOT_MINED | could not mine any coal_ore: the time for one call is over; you are at " + text(here) + ", and the nearest coal_ore is "
 			+ Math.round(Math.sqrt(here.distSqr(ore))) + " blocks away at " + text(ore)
-			+ " | hint=call mine again with the same x, y and z; it goes on from where you are now", first, "far away");
+			+ " | hint=call mine again with the same x, y, z and count; it goes on from where you are now", first, "far away");
 		if (here.getY() == FEET) throw new AssertionError("the player should be on the way down, but is at " + text(here));
 		checkAll(mine(ctx, mcp, ore), "coal_ore", 1, "coal", "in the second call");
 	}
@@ -461,7 +476,7 @@ public class MineGameTest implements FabricClientGameTest {
 		wall(ctx, server);
 		for (int x = 0; x <= 2; x++) placeAsGenerated(ctx, server, ORE.east(x), "iron_ore");
 		carry(ctx, server, 0, List.of("stone_pickaxe[damage=129]", "wooden_pickaxe"));
-		String answer = mine(ctx, mcp, ORE);
+		String answer = mine(ctx, mcp, ORE, 3);
 		if (!answer.startsWith("OK mined=iron_ore n=2 left=1 stopped=no_tool ")) throw new AssertionError("with a pickaxe for two blocks: " + answer);
 		checkCount(server, Blocks.IRON_ORE, 1, "ore without a stone pickaxe");
 	}
@@ -486,7 +501,7 @@ public class MineGameTest implements FabricClientGameTest {
 		check(NO_TREE, mine(ctx, mcp, TRUNK), "at a wall of logs");
 		checkCount(server, Blocks.OAK_LOG, 15, "logs of a building");
 		BlockPos stone = new BlockPos(0, Y, 2);
-		check("ERR NOT_ALLOWED | with x, y and z, mine takes only ores and the logs of trees, not stone at " + text(stone) + " | hint=to gather ground or rock such as stone, call mine with only block; to break this one block, call break_block;"
+		check("ERR NOT_ALLOWED | with x, y and z, mine takes only ores and the logs of trees, not stone at " + text(stone) + " | hint=to gather ground or rock such as stone, call mine with block and count; to break this one block, call break_block;"
 			+ " to find ores and logs, call find_blocks", mine(ctx, mcp, stone), "at a stone");
 	}
 
@@ -495,7 +510,7 @@ public class MineGameTest implements FabricClientGameTest {
 		placeAsGenerated(ctx, server, ORE, "iron_ore");
 		placeAsGenerated(ctx, server, ORE.east(), "iron_ore");
 		carry(ctx, server, 0, List.of("stone_pickaxe"));
-		var mining = mcp.send("mine", target(ORE));
+		var mining = mcp.send("mine", args(ORE, 1));
 		ctx.waitFor(mc -> mc.gameMode.isDestroying());
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		check("ERR PAUSED | the user paused you while mining iron_ore at " + text(ORE) + "; mined 0 of 2 iron_ore so far | hint="
@@ -548,8 +563,19 @@ public class MineGameTest implements FabricClientGameTest {
 		return ctx.computeOnClient(mc -> mc.level.getGameTime());
 	}
 
+	/** Asks for one block, so that with the right tool all the others come from rounding that up. */
 	private static String mine(ClientGameTestContext ctx, McpTestClient mcp, BlockPos pos) {
-		return mcp.call(ctx, "mine", target(pos));
+		return mine(ctx, mcp, pos, 1);
+	}
+
+	private static String mine(ClientGameTestContext ctx, McpTestClient mcp, BlockPos pos, int count) {
+		return mcp.call(ctx, "mine", args(pos, count));
+	}
+
+	private static JsonObject args(BlockPos pos, int count) {
+		JsonObject args = target(pos);
+		args.addProperty("count", count);
+		return args;
 	}
 
 	/** The first block that the reply says is left. */

@@ -15,7 +15,7 @@ public final class MineRules {
 	/** The answer to a block that is neither an ore nor a log. */
 	public static ToolResult notLode(String block) {
 		return ToolResult.error(ErrorCode.NOT_ALLOWED, "with x, y and z, mine takes only ores and the logs of trees, not " + block,
-			"to gather ground or rock such as stone, call mine with only block; to break this one block, call break_block; to find ores and logs, call find_blocks");
+			"to gather ground or rock such as stone, call mine with block and count; to break this one block, call break_block; to find ores and logs, call find_blocks");
 	}
 
 	/**

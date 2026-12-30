@@ -16,9 +16,11 @@ import wayfarer.client.road.Trees;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Names;
 import wayfarer.core.hud.HudText;
+import wayfarer.core.mining.Amount;
 import wayfarer.core.mining.GatherRules;
 import wayfarer.core.mining.Lode;
 import wayfarer.core.mining.MineRules;
+import wayfarer.core.mining.Tunnel;
 import wayfarer.core.mining.Vein;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Goal;
@@ -27,17 +29,22 @@ import wayfarer.core.nav.Pos;
 import wayfarer.core.observe.BlockIds;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
+import wayfarer.core.road.FloorBlocks;
 
 import java.lang.ref.WeakReference;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.Future;
 
-/** Mines whole veins, fells whole trees and gathers ground and rock, one {@link MiningSteps work} at a time. Client thread only. */
+/** Mines veins, fells trees and digs tunnels into ground and rock, one {@link MiningSteps work} at a time. Client thread only. */
 public final class Mining {
 	private final PlayerControl control;
 	/** What was left of the last vein or tree when its work ended. These blocks need not be connected any more, but still belong together. */
 	private List<Pos> last = List.of();
-	/** Where that was. */
+	/** The tunnel with which the next call goes on, for each kind of ground and rock by what that drops, see {@link FloorBlocks#like}. */
+	private final Map<String, Tunnel> tunnels = new HashMap<>();
+	/** Where all that was. */
 	private WeakReference<Level> world = new WeakReference<>(null);
 
 	public Mining(PlayerControl control) {
@@ -47,15 +54,17 @@ public final class Mining {
 	/**
 	 * Checks whether the player can mine what is connected with the block at {@code pos}, and starts until {@code cancelled} is done. For a player in the
 	 * air it starts a {@link Landing} instead, because what they reach depends on where they come down.
+	 *
+	 * @param count how many blocks the AI wants, see {@link Amount}
 	 */
-	public Started start(BlockPos pos, Future<?> cancelled) {
+	public Started start(BlockPos pos, int count, Future<?> cancelled) {
 		ToolResult unavailable = control.unavailableToSneakAnd("break");
 		if (unavailable != null) return Started.answered(unavailable);
 		LocalPlayer player = Minecraft.getInstance().player;
-		return control.start(player, ready(player, pos), cancelled);
+		return control.start(player, ready(player, pos, count), cancelled);
 	}
 
-	private Ready ready(LocalPlayer player, BlockPos pos) {
+	private Ready ready(LocalPlayer player, BlockPos pos, int count) {
 		Pos start = BlockSurroundings.pos(pos);
 		Grid grid = MiningSteps.around(player);
 		Pos place = Walking.place(player, grid);
@@ -72,26 +81,27 @@ public final class Mining {
 		}
 		if (grid.swims(place)) return Ready.answered(MineRules.inWater());
 		if (!grid.standable(place)) return Ready.answered(Walking.noStart(player, "mine", ""));
-		boolean goesOn = world.refersTo(player.level()) && last.contains(start);
+		forgetOtherWorlds(player.level());
+		boolean goesOn = last.contains(start);
 		List<Pos> vein = Vein.around(start, goesOn ? last : List.of(), at -> lode.has(BlockSurroundings.id(player.level().getBlockState(BlockSurroundings.at(at)))));
 		if (lode.tree() && !goesOn && vein.stream().noneMatch(at -> Trees.hasLeaves(player.level(), BlockSurroundings.at(at)))) return Ready.answered(MineRules.noTree(lode.name()));
-		MineWork work = new MineWork(player, lode, vein, left -> last = left);
+		MineWork work = new MineWork(player, lode, vein, count, left -> last = left);
 		return switch (Tools.outcome(player, state, pos)) {
 			case NO_DROP -> Ready.answered(MineRules.noTool(lode.name(), Tools.needed(state)));
 			case WEARS_OUT -> Ready.answered(MineRules.wornOut(lode.name()));
-			case DROPS -> work.hasRoom() ? begin(player, work) : Ready.answered(MineRules.noRoom(lode.drop()));
+			case DROPS -> work.hasRoom() ? begin(work) : Ready.answered(MineRules.noRoom(lode.drop()));
 		};
 	}
 
-	/** The same for gathering the kind of block with this id around the player, see {@link GatherWork}. */
-	public Started gather(String id, Future<?> cancelled) {
+	/** The same for the kind of ground or rock with this id, see {@link TunnelWork}. */
+	public Started gather(String id, int count, Future<?> cancelled) {
 		ToolResult unavailable = control.unavailableTo("break");
 		if (unavailable != null) return Started.answered(unavailable);
 		LocalPlayer player = Minecraft.getInstance().player;
-		return control.start(player, readyToGather(player, id), cancelled);
+		return control.start(player, readyToGather(player, id, count), cancelled);
 	}
 
-	private static Ready readyToGather(LocalPlayer player, String id) {
+	private Ready readyToGather(LocalPlayer player, String id, int count) {
 		Block kind = BlockSurroundings.block(id);
 		ToolResult unknown = BlockIds.refusal(List.of(new BlockIds.Asked(id, kind != null, false)));
 		if (unknown != null) return Ready.answered(unknown);
@@ -104,7 +114,9 @@ public final class Mining {
 		Pos place = Walking.place(player, grid);
 		if (grid.swims(place)) return Ready.answered(MineRules.inWater());
 		if (!grid.standable(place)) return Ready.answered(Walking.noStart(player, "mine", ""));
-		GatherWork work = new GatherWork(player, kind, place);
+		forgetOtherWorlds(player.level());
+		String drop = FloorBlocks.like(name);
+		TunnelWork work = new TunnelWork(player, kind, count, tunnels.get(drop), end -> tunnels.put(drop, end));
 		return switch (Tools.outcome(player, state, player.blockPosition())) {
 			case NO_DROP -> Ready.answered(MineRules.noTool(name, Tools.needed(state)));
 			case WEARS_OUT -> Ready.answered(MineRules.wornOut(name));
@@ -112,8 +124,14 @@ public final class Mining {
 		};
 	}
 
-	private Ready begin(LocalPlayer player, MineWork work) {
-		world = new WeakReference<>(player.level());
+	private void forgetOtherWorlds(Level level) {
+		if (world.refersTo(level)) return;
+		world = new WeakReference<>(level);
+		last = List.of();
+		tunnels.clear();
+	}
+
+	private Ready begin(MineWork work) {
 		last = List.of();
 		return Ready.to(work);
 	}

@@ -29,7 +29,7 @@ What is refused before the first block or left where it is, and what the errors 
 
 | Test | What it checks |
 |---|---|
-| `onlyOresAndLogsAreMined` | A stone at a position is refused, and the hint names the call with only `block`, and `break_block` |
+| `onlyOresAndLogsAreMined` | A stone at a position is refused, and the hint names the call with `block` and `count`, and `break_block` |
 | `logsWithoutLeavesAreLeftAlone` | Logs without leaves are refused as a possible building |
 | `oreIsNotWastedAndTheToolItNeedsIsNamed` | When nothing carried makes the ore drop, it is refused, and the error names the pickaxe if one is known |
 | `aGoodToolThatIsAboutToBreakIsKept` | When the only tool that does is worth a repair, it is refused |
@@ -37,6 +37,17 @@ What is refused before the first block or left where it is, and what the errors 
 | `nobodyMinesInWater` | In water it is refused |
 | `whatWouldFallIntoLavaStays` | Ore above lava has to stay, and other ore does not |
 | `aLogOutOfReachStaysAndTheReasonTellsWhetherBlocksWouldHelp` | For a log that is too high, the reason says whether the player carried anything to stand on |
+
+## AmountTest
+
+How many blocks one call takes.
+
+| Test | What it checks |
+|---|---|
+| `oneStackIsTheMost` | 1 to 64 blocks can be asked for, and the error for others names these limits |
+| `itGoesOnUntilThereAreEnough` | As long as there are fewer than asked for it goes on, with the right tool or without it |
+| `withTheRightToolWhatWasBegunIsFinished` | With the right tool the rest of a vein, a tree or a row is taken as well, and nothing after it |
+| `withoutItNotOneBlockMoreIsTaken` | Without it, it stops at exactly the number |
 
 ## WayInTest
 
@@ -48,6 +59,38 @@ Where the way to ore begins.
 | `itBeginsWhereThePlayerIsWhenAWalkBringsThemNoNearer` | Right above the ore they stay where they are |
 | `aLongWalkForOneBlockLessIsNotWorthIt` | They walk to a nearer place only when that is faster than to dig the steps that it saves |
 | `whoCanWalkNowhereBeginsWhereTheyAre` | Without any place to walk to, it begins where they are |
+
+## TunnelTest
+
+The shape of a tunnel, and whether it goes on.
+
+| Test | What it checks |
+|---|---|
+| `aRowIsThreeWideAndThreeHigh` | The next row is straight ahead, 3 wide and 3 high from the floor up |
+| `theNextRowIsStraightAheadAndAtTheSameHeight` | After a row the tunnel ends one block farther in the same direction |
+| `itCanLeadInFourDirectionsAndBeginBelowStairs` | From one place it can lead in four directions, also from the foot of stairs |
+| `itGoesOnThroughALittleOfSomethingElse` | A row that is mostly of the kind is dug, and only what is of the kind counts |
+| `itEndsWhereMostOfTheRowIsSomethingElse` | One that is mostly something else is not |
+| `itEndsWhereSomethingHasToStay` | One with a block that has to stay is not dug, not even when it was begun |
+| `itEndsWhereAPartOfTheFloorIsMissing` | One without a whole floor is not dug |
+| `itDoesNotTakeAwayTheFloorOfACave` | A row whose upper blocks are the floor of a cave is not begun; one whose lowest blocks are, or with a roof below that floor, is |
+| `itEndsWhereThereIsNothingToDig` | One that is all air is through, and not dug |
+| `aRowThatWasBegunIsFinishedWhateverIsLeftOfIt` | What is left of a begun row is dug, although it is something else |
+| `theKindIsCountedWhetherItMayBeDugOrNot` | The blocks of the kind in a row are counted before anything else is looked at |
+| `aStairNeedsAFloorAndRoomToComeDown` | A stair needs a floor, and nothing that has to stay in the three blocks above it |
+
+## FaceTest
+
+Where a tunnel begins.
+
+| Test | What it checks |
+|---|---|
+| `onFlatGroundStairsLeadStraightDownToAWholeRow` | On flat ground it begins at the foot of three stairs, where the row is whole |
+| `aWallIsBetterWhenThePlayerIsThereSooner` | It begins in a wall when the walk there is shorter than the stairs take, otherwise at their foot |
+| `aWholeRowIsWorthMoreThanANearOne` | A whole row farther down goes before a part of one that is nearer |
+| `withoutAWholeRowTheOneThatBringsTheMostIsTaken` | Where no whole row is, the one with the most blocks of the kind is taken |
+| `stairsEndWhereSomethingHasToStay` | No stairs lead through what has to stay |
+| `thereIsNoneWhereNothingOfTheKindMayBeDug` | Where nothing of the kind is, or none of it may be dug, there is no place |
 
 ## MineProgressTest
 
@@ -72,6 +115,8 @@ What the reply says.
 |---|---|
 | `allOfItIsMined` | When all is mined, neither `left` nor `stopped` is there |
 | `whatIsLeftIsListedByReason` | Blocks that are left are in one line for each reason |
+| `whenThereAreTooFewItSaysWhy` | With fewer than asked for, `stopped` is `no_more` when nothing more could be mined |
+| `whenThereAreEnoughWhatIsLeftNeedsNoReason` | With enough, `left` is there without `stopped` |
 | `theTorchesAreCounted` | `torches` is there when any were put up |
 | `onlyTheFirstOfManyPlacesAreListed` | At most 6 places are listed; `got none=true`, `stopped` and `drops` are there when they apply |
 | `withoutASingleBlockItIsAnErrorWithWhatKeptIt` | When nothing is mined, the error names what kept the first block with a reason there, or else why the call ended |
@@ -81,7 +126,7 @@ What the reply says.
 
 ## GatherRulesTest
 
-Which kinds of ground and rock are gathered when the AI names no place.
+Which kinds of ground and rock a tunnel is dug for when the AI names no place.
 
 | Test | What it checks |
 |---|---|
@@ -93,12 +138,12 @@ Which kinds of ground and rock are gathered when the AI names no place.
 
 ## GatherReportTest
 
-What the reply says after gathering ground or rock.
+What the reply says after digging for ground or rock.
 
 | Test | What it checks |
 |---|---|
-| `aWholeStackNeedsNoReason` | After 64 blocks `stopped` is not there |
-| `whatLiesThereIsListedAndSoIsThatNothingCameIn` | `drops`, `got none=true` and `stopped` are there when they apply |
-| `whenThereAreTooFewItTellsWhereToGoForMore` | `nearest` and `dist` tell of the nearest place beside more, if one was found |
+| `enoughNeedNoReason` | With as many blocks as asked for, or more, `stopped` is not there |
+| `whatLiesThereIsListedAndSoIsThatNothingCameIn` | `drops`, `got none=true`, `torches` and `stopped` are there when they apply |
+| `whenThereAreTooFewItTellsWhereToGoForMore` | `nearest` and `dist` tell of the nearest place to dig more, if one was found |
 | `withoutASingleBlockItIsAnErrorWithTheNextStep` | When nothing is mined, the error names the nearest place and the call that leads there, or that there is none, or else why the call ended |
 | `anErrorTellsHowManyAreMined` | The error of a pause says how many blocks are mined |

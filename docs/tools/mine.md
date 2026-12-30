@@ -1,8 +1,8 @@
 # mine
 
-Mines a whole vein of ore, or fells a whole tree. The AI names one block; the player digs it and all blocks of the same kind that are connected with it, and picks up what drops.
+Mines a vein of ore, or fells a tree. The AI names one block and how many it wants; the player digs that block and those of the same kind that are connected with it, and picks up what drops.
 
-It also gathers what the ground and the rock are made of, such as stone or dirt: for that the AI names only the kind of block, see [below](#ground-and-rock).
+It also gets what the ground and the rock are made of, such as stone or dirt: for that the AI names the kind of block instead, and the player digs a tunnel, see [below](#ground-and-rock).
 
 [break_block](break_block.md) breaks one block, whatever it is. This tool never wastes ore.
 
@@ -11,7 +11,15 @@ It also gathers what the ground and the rock are made of, such as stone or dirt:
 | Name | Meaning |
 |---|---|
 | `x`, `y`, `z` | Whole numbers: any block of the vein or log of the tree, at most 64 blocks away, seen from above. [find_blocks](find_blocks.md) tells where they are, also those hidden in the rock |
-| `block` | Instead of these three: the id of a kind of ground or rock to gather around the player, such as `stone` |
+| `block` | Instead of these three: the id of a kind of ground or rock to dig for, such as `stone` |
+| `count` | Always: how many blocks the AI wants, 1 to 64 |
+
+### How many it takes
+
+- **With the right tool, `count` is rounded up to a whole**: the whole vein, however far away it is, the whole tree, or whole rows of a tunnel, and all of the stairs down to it. So no half tree is left, and a tunnel stays even.
+- **Without it, exactly `count`**, whatever it is: logs without an axe, or dirt, sand and gravel without a shovel. Of a tree it takes the lowest logs first then, so that what is left still has its leaves, and is a tree for the next call as well.
+- The right tool is one that is made for the block, of any material. It is looked up before each block, so when the only axe breaks, the rest counts as without one. In creative mode everything counts as with the right tool.
+- Ore and rock that would drop nothing are [refused](#what-it-refuses) in any case.
 
 ## Reply
 
@@ -31,13 +39,13 @@ drops
 |---|---|
 | `mined` | What it is; ore in deepslate is called the same as in stone |
 | `n` | How many blocks of it are mined |
-| `left` | How many are still there; left out when there are none |
-| `stopped` | Why the call ended before it had tried them all, see [below](#when-it-stops); left out when it tried them all |
+| `left` | How many of the vein or the tree are still there; left out when there are none |
+| `stopped` | Why the call ended before it had tried them all, or why there are fewer than `count`, see [below](#when-it-stops); otherwise left out |
 | `pos` | Where the player is now |
 | `torches` | How many torches the player has put up; left out when there were none |
 
 - `got` lists what came into the inventory, whatever it came from, such as cobblestone from the way or saplings from the leaves. When nothing did, the line is `got none=true`.
-- `left` lists the blocks that are still there, those with the same reason in one line, with at most 6 positions. `why` is what kept them there; without it, it was not their turn yet.
+- `left` lists the blocks that are still there, those with the same reason in one line, with at most 6 positions. `why` is what kept them there; without it, it was not their turn yet, or there were enough.
 - `drops` lists what the blocks dropped and still lies there, because the player did not get to it or had no room for it.
 - When not a single block was mined, the reply is an error with the reason.
 
@@ -45,21 +53,26 @@ To go on after `stopped=time_up`, the AI calls it again with one of the blocks u
 
 ## Ground and rock
 
-With only `block`, the player gathers up to 64 blocks around the place where the call began:
+With `block`, the player digs a tunnel, 3 blocks wide and 3 high, row after row in one direction:
 
 ```
-OK mined=stone n=23 stopped=none_near pos=12,64,-5 nearest=30,66,-12 dist=20
+OK mined=stone n=23 stopped=none_near pos=12,64,-5 torches=1 nearest=30,66,-12 dist=20
 got
 - cobblestone n=23
 ```
 
 - **Kinds**: the [natural blocks](make_path.md#what-it-digs) that the ground and the rock are made of, such as stone, deepslate, dirt, sand, gravel, clay and netherrack. Kinds that drop the same count as one: `dirt` takes grass blocks, podzol and mycelium, too. The ones that drop nothing without silk touch, such as packed ice, are refused.
-- **Which blocks**: those within 16 blocks of where the call began that are as high as the player's feet or higher. So it digs no pits, and the floor stays whole.
-- **What stays**: blocks with water or lava on any side, and blocks beside something that is not natural, such as planks, because they may be a part of a building. The [rules of break_block](break_block.md#what-it-leaves-alone) hold as well.
-- **How**: it digs what it sees and reaches, the nearest first, picks up what drops, and walks to the nearest place beside more of it. It only walks: it digs nothing else in front, places no blocks and puts up no torches.
-- **`stopped=none_near`**: there are fewer than 64 such blocks. `nearest` is the nearest place farther away that the player can walk to and that is beside more, and `dist` how far it is from the player. To go on, the AI calls `goto` with it, and then this tool again. Without `nearest`, no way was found to any.
-- The other values of `stopped` are [the same](#when-it-stops). `left` and `torches` are never there. After 64 blocks, `stopped` is left out.
+- **Where it begins**: at the end of the tunnel that the last call for that kind has dug, when a way of at most 64 blocks leads there. Otherwise where a whole row is of the kind, right in front of a place within 16 blocks, as at a hillside or in a cave, or at the foot of up to 16 stairs that lead straight down from there, whichever the player gets to sooner. Where no whole row is, as in a thin layer, it begins with the one that brings the most.
+- **Which way it goes**: straight on, always at the same height, as long as more than half of what is to dig in the next row is of the kind. Where it ends, the next one begins in the same way, mostly in a wall of the first, so that it all stays one mine.
+- **What else is in a row**: other natural blocks are dug as well and picked up, but do not count. Blocks of the kind on the stairs do count.
+- **What stays**: the floor. A row is dug as a whole or not at all, so the tunnel ends in front of one with a block in it that has to stay: one with water or lava on any side, one beside something that is not natural, such as planks, because that may be a part of a building, one that would drop nothing with what the player carries, and those that the [rules of break_block](break_block.md#what-it-leaves-alone) keep. It ends in front of a gap in the floor, too, and where it would take away the floor of a cave or of an earlier tunnel above it: then it begins one block deeper, below that floor.
+- **How**: it digs only what is right beside the player, so that the drops come to them, and picks up the rest before the next row. It places no blocks, but puts up torches where it is dark, as on [the way to ore](#how-it-works).
+- **The stairs** are [a path](make_path.md) 1 wide and 2 high, and stay open: `goto` leads out again.
+- **`stopped=none_near`**: no such place is left within 16 blocks. `nearest` is the nearest place farther away that the player can walk to and that is beside more, or one stair above it, and `dist` how far it is from the player. To go on, the AI calls `goto` with it, and then this tool again. Without `nearest`, none was found.
+- The other values of `stopped` are [the same](#when-it-stops). `left` is never there.
 - When there is not a single block to take, the reply is the error `NOT_MINED` with the nearest place and the call that leads there.
+
+The mod remembers the end of a tunnel for each kind until the player leaves the world or the dimension. After that, the next call begins where it finds the best place, which is the old tunnel when the player is in it.
 
 ## What belongs together
 
@@ -75,7 +88,7 @@ Before the first block:
 - **Ore that would drop nothing**, because no pickaxe that the player carries is good enough. The error names the simplest one that is.
 - **Ore for which there is only a tool that is about to break and worth a repair**: one of diamond or netherite, or with an enchantment, with 10 uses or fewer left.
 - **Logs on which no leaves have grown**, because they may be a part of a house. Leaves that a player has placed do not count. This is wrong for a tree that lies on the ground; `break_block` takes those.
-- Anything that is no ore and no log. With only `block`: anything that is no [ground or rock](#ground-and-rock); for cobblestone, the hint names stone.
+- Anything that is no ore and no log. With `block`: anything that is no [ground or rock](#ground-and-rock); for cobblestone, the hint names stone.
 - When there is no room in the inventory for what it drops, or the player is in water.
 
 ## How it works
@@ -125,6 +138,8 @@ What is in the way is dug only when it is [natural](make_path.md#what-it-digs), 
 | `stopped` | When |
 |---|---|
 | `time_up` | After 42 seconds it begins with no further block, but still gets down from its pillar and picks up what lies there. It answers after 55 seconds at the latest, because Claude Code waits 60 for a tool when nobody has told it otherwise |
+| `no_more` | There are fewer than `count`, and nothing more of the vein or the tree can be mined |
+| `none_near` | There are fewer than `count`, and [no place to dig more](#ground-and-rock) is near |
 | `inventory_full` | There is no room for one more of what drops. In creative mode it needs no room, because blocks drop nothing there |
 | `no_tool` | The last pickaxe that is good enough has broken |
 | `tool_wears_out` | Only a tool is left that is about to break and worth a repair |
@@ -134,14 +149,16 @@ A mob that attacks the player, lava that they get into, and the player who pause
 
 ## On the screen
 
-`AI: mining Iron Ore (3/7)`: how many blocks are gone, and how many there were; for ground and rock, the second number is always 64. In the world, the [marks](README.md#on-the-screen) are those of walking, digging and placing.
+`AI: mining Iron Ore (3/7)`: how many blocks are gone, and how many the vein or the tree has. For ground and rock, and without the right tool, the second number is `count`, so that with the right tool the first one can get higher for ground and rock. In the world, the [marks](README.md#on-the-screen) are those of walking, digging and placing.
 
 ## Limits
 
-- What lay there before and is of the same kind is picked up as well, but not when it gathers ground and rock.
-- What a player has built of ground and rock alone, such as a wall of sandstone, is gathered like the natural blocks.
-- On flat ground it finds nothing to gather, because all of it is lower than the feet. [level_ground](level_ground.md) digs lower.
-- When it looks for ground or rock and finds none near, that search can hold up the game for up to 0.3 seconds (measured in natural terrain).
+- What lay there before and is of the same kind is picked up as well, but not when it digs for ground and rock.
+- What a player has built of ground and rock alone, such as a wall of sandstone, is dug like the natural blocks.
+- A tunnel has no roof of its own: on flat ground its first row reaches up to the surface, so that it is a trench there, open to the sky. Below a layer of something else, such as stone below dirt, that layer is its roof.
+- Sand and gravel above a tunnel fall into it, and are dug again.
+- What drops in a row at the side of a cliff can fall out of it.
+- When it looks for ground or rock and finds none near, that search can hold up the game for up to half a second (measured in natural terrain: 0.45 seconds).
 - What other blocks drop that are in the way comes along only by chance.
 - Whether a drop falls into lava is looked up straight below the block only.
 - Without a block to place, or when the time runs out, a hole stays where it has dug a floor. [make_path](make_path.md) leads out then.
@@ -155,7 +172,7 @@ A mob that attacks the player, lava that they get into, and the player who pause
 
 ## Errors
 
-- `INVALID_ARGUMENT`: an argument is missing or not a whole number, or the block is more than 64 blocks away; or `block` is no id of a block, or is there together with `x`, `y` or `z`.
+- `INVALID_ARGUMENT`: an argument is missing or not a whole number, `count` is not from 1 to 64, or the block is more than 64 blocks away; or `block` is no id of a block, or is there together with `x`, `y` or `z`.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world meanwhile.
 - `NOT_ALLOWED`
   - The block is no ore and no log, or no leaves grow on it.
@@ -172,7 +189,7 @@ A mob that attacks the player, lava that they get into, and the player who pause
   - Not a single block could be mined; the reason says why.
     - When only the time was over on the way there, it says how far the nearest one is, and the hint is to call it again for the same block: it goes on from where the player is.
     - When another call would end in the same way, as with lava beside the block or no way to it, the hint is to pick another block.
-  - No ground or rock of that kind can be gathered here; the hint is where to go.
+  - No ground or rock of that kind can be dug near here; the hint is where to go.
   - There is no room in the inventory.
   - The player respawned or changed dimension, or the AI cancelled the call.
 - `PAUSED`, `ATTACKED`, `IN_LAVA`, `DEAD`, `BUSY`, `TIMEOUT`: as for [every tool](README.md#replies).
@@ -181,7 +198,7 @@ A mob that attacks the player, lava that they get into, and the player who pause
 
 ### MineGameTest
 
-On a rock at y=250.
+On a rock at y=250. Where nothing else is said, `count` is 1, so that all the other blocks are there because it was rounded up.
 
 - A vein of four blocks that touch only at edges and corners, one of which shows in a wall while two are in deepslate behind it: all are mined, and the player has what they dropped.
 - A vein 6 blocks below the player: afterward `goto` brings them up again.
@@ -191,6 +208,7 @@ On a rock at y=250.
 - Coal ore at the end of a dark tunnel 18 blocks long, with 5 torches: it puts up exactly 2, one of them in the middle of the walk, says so, and no place in the tunnel is without light.
 - Coal ore 10 blocks deep, near the end of old stairs that begin on the other side of the rock: the way to it begins there, so that less stone is dug than on a way from above.
 - A tree of 9 logs in a crown, with nothing but an axe: all logs are gone, also those of the pillar, the player has them, and stands on the ground. It takes at most 30 seconds, so that nobody places logs and digs them again for nothing.
+- 2 of 4 logs by hand: exactly the lower two are gone, and the others are listed under `left`.
 - A log, and another one that lies in a gap one block high, against the wall at the back: the player has both.
 - A log on soul sand 1.125 blocks below the stone that the player stands on: it is felled. One on stone 1.875 blocks below soul sand: the exact error, and the log stays.
 - From an open doorway: the exact error, and the ore stays. The same when the player gets into the doorway on the way to the ore.
@@ -203,23 +221,26 @@ On a rock at y=250.
 - Logs without leaves in the very places of a tree that it has just felled are refused, and stay.
 - With room for two more raw iron, it stops after two blocks. The next call is refused, and the ore stays.
 - In creative mode with a full inventory: both blocks of ore are mined.
-- With a stone pickaxe that lasts for two blocks and a wooden one, it stops after two.
+- 3 blocks of ore with a stone pickaxe that lasts for two and a wooden one: it stops after two.
 - With only a diamond pickaxe that is about to break, it refuses.
 - A wall of logs with leaves that a player has placed, and a stone, are refused.
 - Pressing B while it digs stops it: the ore stays, and the keyboard input is back.
 
 ### GatherGameTest
 
-On the same rock, with only `block`.
+On the same rock, with `block`.
 
-- A hill of 100 blocks of stone on a floor of stone: exactly 64 are mined, the player has them, and the floor has no hole.
-- A block of stone that the player sees only through a window, and that drops into a closed passage: they have it at the end, because two other blocks that they mine later open the passage.
+- 20 blocks of stone in a hill: exactly the 27 of three rows are gone, 3 wide and 3 high. The next call, for one block and from another place at the hill, goes on with the fourth row, and nothing beside the tunnel is gone.
+- Stone below flat ground: the first call, for one block, digs the three stairs, and the second one a row at their foot. `goto` then leads up again.
+- 18 blocks of stone from a dark chamber: two rows, one torch, and the reply says so.
+- Stone below a cave with walls of planks: three stairs lead through its floor, the rest of the floor stays, and `goto` leads to the other end of the cave.
+- Dirt without a shovel: 4 blocks are exactly 4, and the 5 of the next call finish the row that was begun.
 - A heap of 27 blocks of sand: all of it is mined, with `stopped=none_near`; sand that lay there before stays.
-- Dirt with grass blocks on top of it: both are taken, and all that dropped is picked up.
+- Dirt with grass blocks on top of it, wider than one tunnel: all of both is taken, and all that dropped is picked up.
 - Four blocks of dirt, three of which are beside water, lava or planks: only the free one is mined.
-- Gravel in the floor: the exact error, and all of it stays.
+- Two layers of gravel in the floor of stone: at least 40 of 50 are mined, no stone is gone, and `goto` leads out.
 - Clay too far away: the exact error with the nearest place. After `goto` to that place, the same call mines it.
-- Iron ore, cobblestone, an unknown id, stone without a pickaxe, and `block` together with `x`, `y`, `z` are refused.
+- Iron ore, cobblestone, an unknown id, stone without a pickaxe, `block` together with `x`, `y`, `z`, a call without `count`, and one for 65 are refused.
 
 ### Not checked in the game
 

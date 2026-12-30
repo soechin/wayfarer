@@ -85,6 +85,8 @@ final class RoadWork implements Action {
 	private Action running;
 	/** The block that this is to dig or to place, or null for a walk or a torch. */
 	private Pos block;
+	/** What is there before it is dug. */
+	private BlockState toDig;
 	/** Whether it is to place it. */
 	private boolean places;
 	/** Whether it is a torch. */
@@ -192,6 +194,7 @@ final class RoadWork implements Action {
 				own.add(block);
 			} else {
 				dug++;
+				aim.dug().accept(toDig);
 			}
 		}
 		running = null;
@@ -266,6 +269,7 @@ final class RoadWork implements Action {
 	private void dig(RoadGround ground, Pos dig) {
 		BlockPos front = Sight.of(player, BlockSurroundings.at(dig)).blocker();
 		BlockPos pos = front != null && ground.isPlant(BlockSurroundings.pos(front)) ? front : BlockSurroundings.at(dig);
+		toDig = player.level().getBlockState(pos);
 		// Only here it shows whether something is on the block. In the search it would take too long to look around each one.
 		begin(NaturalDigging.ready(player, pos, aim.natural()), dig, false);
 	}

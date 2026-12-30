@@ -75,7 +75,7 @@ public final class Gathering {
 	 * @param area  where to look for it, asked anew each time
 	 * @param which which items to pick up
 	 */
-	Gathering(LocalPlayer player, Supplier<AABB> area, Predicate<ItemEntity> which) {
+	public Gathering(LocalPlayer player, Supplier<AABB> area, Predicate<ItemEntity> which) {
 		this.player = player;
 		this.area = area;
 		this.which = which;

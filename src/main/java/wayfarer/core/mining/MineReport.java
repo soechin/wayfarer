@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
  */
 public record MineReport(Lode lode, int all, List<Left> left) {
 	/** The way that is dug by then stays, and the next call begins at its end. */
-	private static final String GO_ON = "call mine again with the same x, y and z; it goes on from where you are now";
+	private static final String GO_ON = "call mine again with the same x, y, z and count; it goes on from where you are now";
 	private static final String PICK_ANOTHER = "pick another block; from here, another call for this one ends in the same way";
 
 	/** @param why what keeps it there, or null if it was not its turn yet */
@@ -55,11 +55,16 @@ public record MineReport(Lode lode, int all, List<Left> left) {
 		return all - left.size();
 	}
 
-	/** @param stop why no further block was begun, or null if there was nothing more to do */
-	public ToolResult told(Stop stop, Scene scene) {
+	/**
+	 * @param count how many the AI wanted
+	 * @param stop  why no further block was begun, or null if there was nothing more to do
+	 */
+	public ToolResult told(int count, Stop stop, Scene scene) {
 		if (mined() == 0) return nothing(stop, scene.pos());
+		Stop tooFew = mined() < count ? Stop.NO_MORE : null;
+		Stop why = left.isEmpty() || stop == null ? tooFew : stop;
 		StringBuilder text = new StringBuilder(Kv.of("OK").put("mined", lode.name()).put("n", mined()).put("left", left.isEmpty() ? null : left.size())
-			.put("stopped", left.isEmpty() || stop == null ? null : stop.word()).put("pos", text(scene.pos())).put("torches", scene.torches()).toString());
+			.put("stopped", why == null ? null : why.word()).put("pos", text(scene.pos())).put("torches", scene.torches()).toString());
 		text.append('\n').append(Section.of(Kv.of("got").put("none", scene.got().isEmpty() ? true : null), scene.got()));
 		if (!left.isEmpty()) text.append('\n').append(Section.of(Kv.of("left"), leftLines()));
 		if (!scene.lying().isEmpty()) text.append('\n').append(Section.of(Kv.of("drops"), scene.lying()));
