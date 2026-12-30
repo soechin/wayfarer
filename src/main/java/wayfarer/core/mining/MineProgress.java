@@ -2,12 +2,12 @@ package wayfarer.core.mining;
 
 import wayfarer.core.breaking.ToolChoice;
 import wayfarer.core.control.WaitLimits;
+import wayfarer.core.road.CallProgress;
 import wayfarer.core.road.CallTime;
 import wayfarer.core.road.HelperBlocks;
-import wayfarer.core.road.RoadProgress;
 
 /** How far one call to mine has come, and when it has to end although some blocks are left. */
-public final class MineProgress {
+public final class MineProgress extends CallProgress {
 	/**
 	 * Design choice: what is still going on then is stopped, because the reply has to come before the AI gives up waiting for it, which Claude
 	 * Code does after 60 seconds when nobody has told it otherwise. Cost: a large tree takes several calls.
@@ -22,32 +22,8 @@ public final class MineProgress {
 	 */
 	static final int LAST_BLOCK = 42 * WaitLimits.SECOND;
 
-	private final CallTime time = new CallTime(LAST_BLOCK, MAX_TICKS);
-	private int failures;
-
-	/** Counts one more game tick; whether it is the last one there is. */
-	public boolean tick() {
-		return time.tick();
-	}
-
-	/** Whether there is time for something that takes so many ticks. If not, nothing is begun any more. */
-	public boolean hasTimeFor(int more) {
-		return time.hasTimeFor(more);
-	}
-
-	/** Takes note of something that went wrong which should not have. */
-	public void failed() {
-		failures++;
-	}
-
-	/** Takes note of a block that is dug or placed, which makes up for what went wrong before. A walk does not: it only leads to the next try. */
-	public void worked() {
-		failures = 0;
-	}
-
-	/** Whether one thing after another went wrong. */
-	public boolean isStuck() {
-		return failures >= RoadProgress.MAX_FAILURES;
+	public MineProgress() {
+		super(new CallTime(LAST_BLOCK, MAX_TICKS));
 	}
 
 	/**

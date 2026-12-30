@@ -266,6 +266,15 @@
 | `whatWouldTakeLongerThanAllIsNotBegunAndNothingAfterIt` | 剩下的時間不夠做完的事不會開始，之後的也不會 |
 | `theLastTickIsTold` | 只有全部的最後一個 tick 會說是最後；也會算經過了幾個 tick |
 
+## CallProgressTest
+
+由許多小事組成的一次呼叫做到哪裡了。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `itTakesItsTimeFromTheCall` | 會說哪個 tick 是最後一個、剩下的時間夠不夠做一件事，跟 `CallTime` 一樣 |
+| `itIsStuckWhenOneThingAfterAnotherGoesWrong` | 連續失敗三次就算卡住；中間成功一次就重新算 |
+
 ## RoadProgressTest
 
 還沒到目標時，什麼時候該結束，以及路是不是本來就能走。

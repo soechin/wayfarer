@@ -3,7 +3,6 @@ package wayfarer.client.mining;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Pose;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -119,19 +118,19 @@ final class TunnelWork extends MiningSteps {
 	}
 
 	@Override
-	Pos middle() {
+	protected Pos middle() {
 		return tunnel == null ? BlockSurroundings.pos(player.blockPosition()) : tunnel.end();
 	}
 
 	@Override
-	boolean goOn(Grid grid, Pos place) {
+	protected boolean goOn(Grid grid, Pos place) {
 		Rock rock = new NaturalRock(player, grid, kinds, pos -> trail.contains(pos) || !attempts.isOpen(pos));
 		if (tunnel != null && tunnel.begun() && tunnel.isThrough(rock)) tunnel = tunnel.next();
 		if (tunnel != null && !tunnel.goesOn(rock)) tunnel = null;
 		boolean more = stop == null && !isEnough(tunnel != null && tunnel.begun());
 		if (more) stop = progress.stop(Tools.outcome(player, kind.defaultBlockState(), player.blockPosition()), hasRoom());
 		more &= stop == null;
-		return more && (light(place) || dig(rock, place)) || fetch(grid, place) || more && approach(rock, grid, place);
+		return more && (light(place) || dig(rock, place)) || fetch(grid, place, access, gathering) || more && approach(rock, grid, place);
 	}
 
 	/** @param begun whether something is left of what the player has begun with */
@@ -198,21 +197,6 @@ final class TunnelWork extends MiningSteps {
 		return tunnel.row().stream().filter(pos -> pos.distance(place) <= Access.BESIDE && rock.spot(pos) != Rock.Spot.FREE && attempts.mayTry(pos, place))
 			.sorted(Comparator.comparingDouble(pos -> BlockSurroundings.at(pos).distToCenterSqr(eye)))
 			.filter(pos -> access.toDig(eye, pos, place.down(1)) != null);
-	}
-
-	/** Waits for what has dropped, or goes to where it lies; answers whether there is anything to do for it. */
-	private boolean fetch(Grid grid, Pos place) {
-		if (gathering.waits()) return true;
-		ItemEntity item = gathering.next();
-		if (item == null) return false;
-		PathFinder.Result route = access.way(grid, place, item);
-		if (route.found()) {
-			gathering.goesFor(item);
-			goFor(grid, place, route, access, item);
-		} else {
-			gathering.findsNoWay(item);
-		}
-		return true;
 	}
 
 	/** Goes to where the player digs the next row, or to where a tunnel can begin; answers whether there is such a place. */
@@ -284,12 +268,12 @@ final class TunnelWork extends MiningSteps {
 	}
 
 	@Override
-	ToolResult report() {
+	protected ToolResult report() {
 		return end().told(stop, new MineReport.Scene(BlockSurroundings.pos(player.blockPosition()), torches.placed(), gathering.got(), gathering.lying()), beyond);
 	}
 
 	@Override
-	ToolResult addTo(ToolResult error) {
+	protected ToolResult addTo(ToolResult error) {
 		return end().addTo(error);
 	}
 

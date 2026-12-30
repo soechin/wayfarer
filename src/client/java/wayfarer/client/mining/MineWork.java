@@ -141,12 +141,12 @@ final class MineWork extends MiningSteps {
 	}
 
 	@Override
-	Pos middle() {
+	protected Pos middle() {
 		return vein.getFirst();
 	}
 
 	@Override
-	boolean goOn(Grid grid, Pos place) {
+	protected boolean goOn(Grid grid, Pos place) {
 		if (!pillar.holds(place)) pillar.leave();
 		List<Pos> open = open();
 		if (stop == null && !open.isEmpty()) stop = stop(open.getFirst());
@@ -171,7 +171,7 @@ final class MineWork extends MiningSteps {
 	}
 
 	@Override
-	void forgetAim() {
+	protected void forgetAim() {
 		super.forgetAim();
 		base = null;
 	}
@@ -189,7 +189,7 @@ final class MineWork extends MiningSteps {
 
 	/** Puts up a torch in the middle of a walk as well. Where to go is looked for anew then. */
 	@Override
-	boolean turnsAside() {
+	protected boolean turnsAside() {
 		if (!light(BlockSurroundings.pos(player.blockPosition()))) return false;
 		forgetAim();
 		return true;
@@ -487,12 +487,12 @@ final class MineWork extends MiningSteps {
 	}
 
 	@Override
-	ToolResult report() {
+	protected ToolResult report() {
 		return end().told(count, stop, new MineReport.Scene(BlockSurroundings.pos(player.blockPosition()), torches.placed(), gathering.got(), gathering.lying()));
 	}
 
 	@Override
-	ToolResult addTo(ToolResult error) {
+	protected ToolResult addTo(ToolResult error) {
 		return end().addTo(error);
 	}
 

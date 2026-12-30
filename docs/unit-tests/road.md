@@ -266,6 +266,15 @@ How long one call works.
 | `whatWouldTakeLongerThanAllIsNotBegunAndNothingAfterIt` | Something that would take longer than what is left of the call is not begun, and nothing after it |
 | `theLastTickIsTold` | Only the last tick of all is told as the last; how many have passed is counted |
 
+## CallProgressTest
+
+How far a call has come whose work is made of many small things.
+
+| Test | What it checks |
+|---|---|
+| `itTakesItsTimeFromTheCall` | It tells the last tick and whether there is time for something, as `CallTime` does |
+| `itIsStuckWhenOneThingAfterAnotherGoesWrong` | After three failures in a row it is stuck, and a success in between starts the count again |
+
 ## RoadProgressTest
 
 When a call ends before the target, and whether the way there was open.
