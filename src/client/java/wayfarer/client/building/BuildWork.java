@@ -195,8 +195,6 @@ final class BuildWork implements Action {
 	private int widest;
 	/** The blocks that part the player from others for which they lack the blocks, as far as that was looked at since something was done. */
 	private final Set<Pos> closing = new HashSet<>();
-	/** How many helper blocks they had at the least since all of it was gone through for the last time. */
-	private int fewest = Integer.MAX_VALUE;
 	/** Whether the player has done something at the building already. */
 	private boolean arrived;
 	/** The places of the stretch on which the player works, at first the one right beside them, or null when they go on to the next one. */
@@ -567,7 +565,7 @@ final class BuildWork implements Action {
 	 * the building finishes it first, but for what is in the way of others.
 	 */
 	private boolean goOn(Look look, Tasks tasks) {
-		fewest = Math.min(fewest, helpers.own());
+		helpers.tried();
 		if (!look.place.equals(idle.place()) || !tasks.all().equals(idle.tasks())) idle = new Idle(look.place, tasks.all());
 		if (goOn(look, tasks, stretch == null ? EnumSet.allOf(Stage.class) : ON_A_STRETCH)) return true;
 		if (stretch != null) {
@@ -631,11 +629,10 @@ final class BuildWork implements Action {
 			return true;
 		}
 		if (helpers.areComing()) return true;
-		if (changed || !crowded.isEmpty() || helpers.own() > fewest) {
+		if (changed || !crowded.isEmpty() || helpers.haveMore()) {
 			// What could not be done before can be possible with all that has come since, or when a mob has gone.
 			changed = false;
 			crowded.clear();
-			fewest = Integer.MAX_VALUE;
 			moving.forget();
 			return again();
 		}

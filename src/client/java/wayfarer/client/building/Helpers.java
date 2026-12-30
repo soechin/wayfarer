@@ -78,6 +78,8 @@ final class Helpers {
 	private int taken = -COMING;
 	/** On how many of them the player stands at most to place something, or to dig it. */
 	private int highest = HelperBlocks.MAX_PILLAR;
+	/** How many they had at the least while all of the work was tried for the last time. */
+	private int fewest = Integer.MAX_VALUE;
 
 	Helpers(LocalPlayer player, Plot plot) {
 		this.player = player;
@@ -98,6 +100,17 @@ final class Helpers {
 	/** Forgets to which of them there was no way, to try all of it once more. */
 	void forget() {
 		away.clear();
+		fewest = Integer.MAX_VALUE;
+	}
+
+	/** Takes note that the player looks for what they can do with as many as they have now. */
+	void tried() {
+		fewest = Math.min(fewest, own());
+	}
+
+	/** Whether they have more by now than when they did so, so that they can get at more. */
+	boolean haveMore() {
+		return own() > fewest;
 	}
 
 	/** Leaves to the building what it still takes from now on. */
