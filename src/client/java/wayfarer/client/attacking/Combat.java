@@ -25,11 +25,14 @@ import wayfarer.client.world.Nearby;
 import wayfarer.core.attacking.AttackRules;
 import wayfarer.core.attacking.AttackRules.Candidate;
 import wayfarer.core.attacking.AttackRules.Trait;
+import wayfarer.core.attacking.Evasion;
 import wayfarer.core.attacking.FightOdds;
 import wayfarer.core.attacking.FightProgress;
 import wayfarer.core.attacking.FightProgress.Click;
 import wayfarer.core.attacking.Footwork.Choice;
 import wayfarer.core.attacking.Footwork.Goal;
+import wayfarer.core.attacking.Footwork.Step;
+import wayfarer.core.attacking.Hurt;
 import wayfarer.core.attacking.Loot;
 import wayfarer.core.attacking.Patience;
 import wayfarer.core.breaking.Drops;
@@ -91,6 +94,7 @@ final class Combat {
 	private final Steps steps;
 	private final Shield shield;
 	private final Archery archery;
+	private final Evasion evasion = new Evasion();
 	private boolean steppingBack;
 	/** Those that the player has hit, and when they did so last, in game time. */
 	private final Map<Mob, Long> struck = new HashMap<>();
@@ -292,10 +296,16 @@ final class Combat {
 	private boolean step(List<Mob> threats, Found found) {
 		Grid grid = Walking.around(player);
 		Pos place = Walking.place(player, grid);
-		course.tick(threats, grid, place, archery);
+		course.tick(threats, grid, place, archery, evasion.isHeldUp());
 		if (course.target() != null && found.mob() == null && !archery.isTooLate(threats)) {
-			shoot(course.target());
-			return true;
+			Step aside = evades(threats, new Ground(grid), place);
+			if (aside == null) {
+				shoot(course.target());
+				return true;
+			}
+			archery.lower();
+			steps.take(aside);
+			return false;
 		}
 		archery.lower();
 		boolean stays = player.isInWater() || player.onClimbable();
@@ -331,11 +341,18 @@ final class Combat {
 		return false;
 	}
 
-	/** Cost: while they draw the bow, the player neither steps out of the way of arrows nor stands behind the shield. */
+	/** The step to take instead of going on with the bow, because something is shot at the player, or null. */
+	private Step evades(List<Mob> threats, Ground ground, Pos place) {
+		Hurt hurt = harm.hurt(player);
+		return evasion.next(archery.isBusy() ? steps.aside(threats, ground, place, hurt, false, archery.ticksLeft() + 1) : null,
+			steps.aside(threats, ground, place, hurt, false, 0), Shield.isReady(player) ? steps.aside(threats, ground, place, hurt, true, 0) : null);
+	}
+
 	private void shoot(Mob mob) {
 		shield.lower();
 		if (!archery.shoot(mob)) return;
 		hasShot = true;
+		evasion.shot();
 		struck.put(mob, player.level().getGameTime());
 	}
 
@@ -348,7 +365,7 @@ final class Combat {
 		Grid grid = Walking.around(player);
 		Pos place = Walking.place(player, grid);
 		course.tick(player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(Aim.FARTHEST), mob -> mob.isAlive() && mob.getType() == wanted
-			&& MobFacts.spared(mob) == null && MobFacts.hitsBack(mob) && player.hasLineOfSight(mob)), grid, place, archery);
+			&& MobFacts.spared(mob) == null && MobFacts.hitsBack(mob) && player.hasLineOfSight(mob)), grid, place, archery, false);
 		return course.target() != null && !Course.hasLongWay(grid, place, course.target()) && angry.add(course.target());
 	}
 

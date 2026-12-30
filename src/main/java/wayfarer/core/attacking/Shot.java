@@ -4,6 +4,7 @@ import wayfarer.core.nav.Body;
 import wayfarer.core.nav.Stride;
 import wayfarer.core.nav.Stride.At;
 
+import java.util.Optional;
 import java.util.stream.IntStream;
 
 /**
@@ -45,6 +46,20 @@ public record Shot(double x, double z, double vx, double vz, int age, int in, in
 	public static int loadedFor(Integer before, boolean loaded, int enough) {
 		if (!loaded) return 0;
 		return before == null ? enough : before + 1;
+	}
+
+	/**
+	 * The same so many ticks later, when the player has stayed there and it is shot as soon as it can be, or nothing when it has got to them by then.
+	 */
+	public Optional<Shot> after(At player, int ticks) {
+		if (ticks > 0 && until(player) <= ticks) return Optional.empty();
+		if (!isComing()) return Optional.of(flying(x + ticks * vx, z + ticks * vz, vx, vz, age + ticks, damage));
+		if (ticks <= in) return Optional.of(coming(x, z, in - ticks, within, spread, damage));
+		double far = player.distance(x, z);
+		double toX = (player.x() - x) / far * SPEED;
+		double toZ = (player.z() - z) / far * SPEED;
+		int flown = ticks - in;
+		return Optional.of(flying(x + flown * toX, z + flown * toZ, toX, toZ, flown, damage));
 	}
 
 	/** How likely it hits a player who goes along this path. */

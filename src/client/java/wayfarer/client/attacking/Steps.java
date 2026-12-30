@@ -26,6 +26,7 @@ import wayfarer.core.attacking.Footwork.Me;
 import wayfarer.core.attacking.Footwork.Step;
 import wayfarer.core.attacking.Hurt;
 import wayfarer.core.attacking.Melee;
+import wayfarer.core.attacking.Patience;
 import wayfarer.core.attacking.Shot;
 import wayfarer.core.attacking.Weapon.Charge;
 import wayfarer.core.control.WaitLimits;
@@ -39,7 +40,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -139,7 +142,27 @@ final class Steps {
 		Charge charge = mobs.isEmpty() ? NO_WEAPON : Weapons.charge(player, mobs.getFirst());
 		Me now = new Me(shield.untilUp(), me.sent() == null ? 0 : 1, charge, Health.left(player), me.hurt());
 		return Footwork.best(ground == null ? NO_GROUND : ground, place, PlayerMotion.of(player), player.getYRot(),
-			me.sent() == null && player.getFoodData().hasEnoughFood(), new Around(near, blasts, shots(mobs), goal, leaves, now, me.within()));
+			me.sent() == null && player.getFoodData().hasEnoughFood(), new Around(near, blasts, shots(mobs, _ -> true), goal, leaves, now, me.within()));
+	}
+
+	/**
+	 * What is best now against what is shot at a player who shoots themselves. It leaves out what they do not step aside from: what can be hit, such as the
+	 * fireball of a ghast, because {@link HittingBack} sends that back, and with a shield any other fireball, because one that misses sets fire to the ground
+	 * and {@link Blocking} stops it.
+	 *
+	 * @param shield whether with their shield
+	 * @param after  in how many ticks they begin with it, and stand there until then
+	 * @return null when something hits them before that
+	 */
+	Choice aside(List<Mob> archers, Ground ground, Pos place, Hurt hurt, boolean shield, int after) {
+		At here = new At(player.getX(), player.getZ());
+		boolean blocks = Shield.isReady(player);
+		List<Optional<Shot>> shots = shots(archers, one -> !one.isPickable() && !(blocks && one instanceof AbstractHurtingProjectile)).stream()
+			.map(shot -> shot.after(here, after)).toList();
+		if (after > 0 && shots.stream().anyMatch(Optional::isEmpty)) return null;
+		Me now = new Me(shield ? this.shield.untilUp() : Footwork.UNGUARDED, 0, NO_WEAPON, Health.left(player), hurt);
+		return Footwork.best(ground, place, PlayerMotion.of(player), player.getYRot(), player.getFoodData().hasEnoughFood(),
+			new Around(List.of(), List.of(), shots.stream().flatMap(Optional::stream).toList(), null, false, now, Patience.ANY_TIME));
 	}
 
 	/** Takes that step. */
@@ -172,12 +195,13 @@ final class Steps {
 			mob == me.sent() ? Math.max(0, Melee.UNTIL_HIT - me.since()) : Melee.NOT_SENT, me.open().contains(mob), worth, stays ? foe.standing() : foe);
 	}
 
-	private List<Shot> shots(List<Mob> mobs) {
+	/** @param flying which of those in the air count */
+	private List<Shot> shots(List<Mob> mobs, Predicate<Projectile> flying) {
 		Stream<Shot> coming = mobs.stream().filter(mob -> untilShot(mob) < DRAWN && player.hasLineOfSight(mob))
 			.map(mob -> Shot.coming(mob.getX(), mob.getZ(), untilShot(mob), loaded.get(mob) == 0 ? 0 : LOADED, MobFacts.difficulty(player).spread(),
 				MobFacts.shot(player, mob, mob)));
 		List<Shot> shots = new ArrayList<>(coming.toList());
-		for (Projectile one : player.level().getEntitiesOfClass(Projectile.class, player.getBoundingBox().inflate(SHOTS_WITHIN), one -> one.getOwner() != player)) {
+		for (Projectile one : player.level().getEntitiesOfClass(Projectile.class, player.getBoundingBox().inflate(SHOTS_WITHIN), one -> one.getOwner() != player && flying.test(one))) {
 			Vec3 v = steady(one);
 			if (v.length() > FLIES) shots.add(Shot.flying(one.getX(), one.getZ(), v.x, v.z, one.tickCount, MobFacts.shot(player, one, one.getOwner())));
 		}

@@ -96,11 +96,14 @@ final class Course {
 	 *
 	 * @param mobs    those that are after the player
 	 * @param archery how the player shoots from here
+	 * @param heldUp  whether what is shot at them leaves them no time for that
 	 */
-	void tick(List<Mob> mobs, Grid grid, Pos place, Archery archery) {
+	void tick(List<Mob> mobs, Grid grid, Pos place, Archery archery, boolean heldUp) {
 		sinceLook++;
 		// Whoever changes their mind in the middle of a shot never gets to shoot.
-		if (target() != null && archery.isBusy() || sinceLook <= BETWEEN_LOOKS && (mob == null || mob.isAlive()) && (target == null || target.isAlive())) return;
+		if (target() != null && archery.isBusy()) return;
+		boolean gone = mob != null && !mob.isAlive() || target != null && !target.isAlive();
+		if (sinceLook <= BETWEEN_LOOKS && !gone && !(heldUp && target != null)) return;
 		// Whoever is in the air finds no way to anywhere, and looks again as soon as they stand.
 		boolean stands = grid.standable(place);
 		sinceLook = stands ? 0 : BETWEEN_LOOKS;
@@ -122,13 +125,19 @@ final class Course {
 		if (far != null) {
 			double cost = archery.cost(seen);
 			if (!mayLeave || cost < Health.left(player)) {
-				target = far;
+				// Whoever cannot hide shoots all the same.
+				if (!mayLeave || !heldUp || !hides(seen, grid, place)) target = far;
 				return;
 			}
 			tooMuch = cost;
 		}
-		if (!seen.isEmpty() && find(grid, place, Refuge.hidden(p -> seen.stream().anyMatch(archer -> sees(archer, p))))) return;
+		if (hides(seen, grid, place)) return;
 		nowhere = !goToOneOf(others, grid, place) && !seen.isEmpty();
+	}
+
+	/** Whether there is a place where none of these archers sees the player, who then goes there. */
+	private boolean hides(List<Mob> archers, Grid grid, Pos place) {
+		return !archers.isEmpty() && find(grid, place, Refuge.hidden(p -> archers.stream().anyMatch(archer -> sees(archer, p))));
 	}
 
 	private boolean isTooDangerous(List<Mob> mobs) {

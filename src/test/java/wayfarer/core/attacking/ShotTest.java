@@ -83,6 +83,29 @@ class ShotTest {
 	}
 
 	@Test
+	void oneInTheAirIsNearerLater() {
+		assertEquals(Shot.flying(0, 8 - 3 * 1.6, 0, -1.6, 12, 4), flying(0).after(new At(0, 0), 3).orElseThrow());
+	}
+
+	@Test
+	void anArcherShootsLaterAtWhereThePlayerStands() {
+		At here = new At(0, 0);
+		Shot coming = Shot.coming(0, 8, 3, 20, 0.103, 4);
+		assertEquals(coming, coming.after(here, 0).orElseThrow());
+		assertEquals(Shot.coming(0, 8, 0, 20, 0.103, 4), coming.after(here, 3).orElseThrow());
+		assertEquals(Shot.flying(0, 8 - 2 * 1.6, 0, -1.6, 2, 4), coming.after(here, 5).orElseThrow(), "it is in the air by then");
+	}
+
+	@Test
+	void oneThatHasGotToThePlayerByThenIsNoneToGetAwayFrom() {
+		At here = new At(0, 0);
+		assertTrue(flying(0).after(here, 3).isPresent());
+		assertTrue(flying(0).after(here, 4).isEmpty());
+		Shot beside = Shot.flying(0, 1, 0, -1.6, 9, 4);
+		assertEquals(beside, beside.after(here, 0).orElseThrow(), "but now it still matters");
+	}
+
+	@Test
 	void aCrossbowThatIsLoadedAtFirstSightCanShootAtOnce() {
 		assertEquals(19, Shot.loadedFor(null, true, 19));
 		assertEquals(0, Shot.loadedFor(null, false, 19));

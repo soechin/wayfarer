@@ -2,7 +2,7 @@ package wayfarer.core.shooting;
 
 import java.util.List;
 
-/** What it costs the player to stand still and to shoot back at archers, one after the other. */
+/** What it costs the player to shoot back at archers, one after the other. */
 public final class Duel {
 	/**
 	 * Vanilla: a skeleton shoots once in 40 ticks on normal difficulty ({@code AbstractSkeleton.NORMAL_ATTACK_INTERVAL}), a ghast in 60 ({@code
@@ -22,8 +22,8 @@ public final class Duel {
 	}
 
 	/**
-	 * How much health that could cost. Design choice: every shot hits, and one more than there can be, because it depends on chance. Cost: the player hides from
-	 * some that they would have beaten.
+	 * How much health that could cost. Design choice: every shot hits, and one more than there can be, because it depends on chance and on the room that there is
+	 * to step aside. Cost: the player hides from some that they would have beaten.
 	 *
 	 * @param archers in the order in which the player kills them
 	 * @param ticks   how long one arrow takes the player

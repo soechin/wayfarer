@@ -7,8 +7,15 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Blaze;
+import net.minecraft.world.entity.monster.skeleton.Skeleton;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -33,6 +40,8 @@ public class BowFightGameTest implements FabricClientGameTest {
 	private static final List<String> ARMED = List.of("stone_sword", "bow", "arrow 20");
 	/** Longer than any of this takes. */
 	private static final int LONG = 600;
+	/** Vanilla: how long a skeleton draws its bow ({@code RangedBowAttackGoal.tick}). */
+	private static final int DRAW = 20;
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
@@ -64,6 +73,9 @@ public class BowFightGameTest implements FabricClientGameTest {
 			goesOnWithoutTheBowWhenItBreaks(ctx, server, mcp);
 			fightsWhatComesDownByHand(ctx, server, mcp);
 			hitsWhatMoves(ctx, server, mcp);
+			stepsAsideFromArrows(ctx, server, mcp);
+			raisesTheShieldWhereThereIsNoRoom(ctx, server, mcp);
+			hidesWhenItNeverGetsToShoot(ctx, server, mcp);
 			sendsTheAiTheLongWayRound(ctx, server, mcp);
 		}
 	}
@@ -239,6 +251,122 @@ public class BowFightGameTest implements FabricClientGameTest {
 		// Vanilla: a blaze has 20 health, and an arrow takes 6 or more.
 		if (shot > 4) throw new AssertionError("a blaze that flies " + how + " took " + shot + " arrows, so " + (shot - 4) + " or more have missed");
 		removeMobs(ctx, server);
+	}
+
+	private static void stepsAsideFromArrows(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		begin(ctx, server, mcp, ARMED);
+		winsAgainstAnArcher(ctx, server, mcp, false);
+	}
+
+	/** They stand in a hole of one block. */
+	private static void raisesTheShieldWhereThereIsNoRoom(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		begin(ctx, server, mcp, ARMED);
+		server.runCommand("item replace entity @p weapon.offhand with shield");
+		server.runCommand("fill -1 " + FEET + " -1 1 " + FEET + " 1 stone");
+		server.runCommand("setblock 0 " + FEET + " 0 air");
+		ctx.waitFor(mc -> mc.player.getOffhandItem().is(Items.SHIELD) && !mc.level.isEmptyBlock(new BlockPos(1, FEET, 1)) && mc.level.isEmptyBlock(new BlockPos(0, FEET, 0)));
+		winsAgainstAnArcher(ctx, server, mcp, true);
+		server.runCommand("item replace entity @p weapon.offhand with air");
+		server.runCommand("fill -1 " + FEET + " -1 1 " + FEET + " 1 air");
+		ctx.waitFor(mc -> mc.player.getOffhandItem().isEmpty() && mc.level.isEmptyBlock(new BlockPos(1, FEET, 1)));
+	}
+
+	/**
+	 * It outlives so many arrows that it shoots several times meanwhile. It begins to draw its bow a tick later in the draw of the player each time, so that
+	 * the player has to stop before they shoot, as they do, and right after it.
+	 */
+	private static void winsAgainstAnArcher(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, boolean blocks) {
+		summon(ctx, server, "skeleton", TOP, "NoAI:1b,Health:100f,attributes:[{id:max_health,base:100}],equipment:{mainhand:{id:bow}}");
+		JsonObject args = new JsonObject();
+		args.addProperty("entity", "skeleton");
+		args.addProperty("anyway", true);
+		var fight = mcp.send("attack", args);
+		int shot = 0;
+		int drawn = 0;
+		int blocked = 0;
+		boolean raised = false;
+		while (!fight.isDone()) {
+			int bow = ctx.computeOnClient(mc -> mc.player.getUseItem().is(Items.BOW) ? mc.player.getTicksUsingItem() : 0);
+			if (drawn > 0 && ++drawn > DRAW) {
+				server.runOnServer(s -> archers(s).forEach(archer -> loose(archer, player(s))));
+				drawn = 0;
+				shot++;
+			} else if (drawn == 0 && bow == 4 + shot) {
+				server.runOnServer(s -> archers(s).forEach(archer -> archer.startUsingItem(InteractionHand.MAIN_HAND)));
+				drawn = 1;
+			}
+			blocked = ctx.computeOnClient(mc -> mc.player.isBlocking()) ? blocked + 1 : 0;
+			raised |= blocked > 0;
+			// The server hears of it a tick later.
+			if (blocked > 2 && !server.computeOnServer(s -> player(s).isBlocking())) {
+				throw new AssertionError("the shield is up for the player, but not for the server, with " + shot + " arrows shot at them");
+			}
+			ctx.waitTick();
+		}
+		String reply = mcp.await(ctx, "attack", fight);
+		if (!reply.matches("(?s)OK killed=skeleton .* with=bow health=20\\b.*")) {
+			throw new AssertionError("the player should kill the skeleton without being hit by any of its " + shot + " arrows: " + reply);
+		}
+		if (shot < 6) throw new AssertionError("the skeleton should shoot several times, but has shot " + shot + " arrows");
+		if (raised != blocks) throw new AssertionError(blocks ? "the player should raise the shield" : "the player has no shield to raise");
+		removeMobs(ctx, server);
+	}
+
+	/** Two skeletons shoot so fast that there is never the time to draw the bow. A wall is beside the player. */
+	private static void hidesWhenItNeverGetsToShoot(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		begin(ctx, server, mcp, ARMED);
+		server.runCommand("attribute @p max_health base set 100");
+		server.runCommand("effect give @a instant_health 1 5 true");
+		server.runCommand("fill 5 " + FEET + " -1 9 " + (FEET + 3) + " -1 stone");
+		server.runCommand("fill 1 " + FEET + " -9 1 " + (FEET + 4) + " -9 stone");
+		ctx.waitFor(mc -> mc.player.getHealth() == 100 && !mc.level.isEmptyBlock(new BlockPos(9, FEET + 3, -1)) && !mc.level.isEmptyBlock(TOP.east().below()));
+		for (BlockPos top : List.of(TOP, TOP.east())) summon(ctx, server, "skeleton", top, "NoAI:1b,equipment:{mainhand:{id:bow}}");
+		int t = 0;
+		for (; t < DRAW; t++) {
+			shootInTurn(server, t);
+			ctx.waitTick();
+		}
+		server.runCommand("damage @p 1 arrow by @e[type=skeleton,limit=1]");
+		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
+		for (; !ctx.computeOnClient(mc -> mc.player.input instanceof KeyboardInput); t++) {
+			if (t > LONG) throw new AssertionError("the player should hide");
+			shootInTurn(server, t);
+			ctx.waitTick();
+		}
+		String told = mcp.call(ctx, "get_status");
+		if (!told.contains("\n- attacked by=skeleton stopped=out_of_reach ")) throw new AssertionError("a look after the fight should tell that they have hidden, but told " + told);
+		expectArrows(server, 20, "while an arrow comes every half a second");
+		server.runCommand("attribute @p max_health base reset");
+		removeMobs(ctx, server);
+		server.runCommand("fill 5 " + FEET + " -1 9 " + (FEET + 3) + " -1 air");
+		server.runCommand("fill 1 " + FEET + " -9 1 " + (FEET + 4) + " -9 air");
+		ctx.waitFor(mc -> mc.level.isEmptyBlock(new BlockPos(9, FEET + 3, -1)) && mc.level.isEmptyBlock(TOP.east().below()));
+	}
+
+	/** Has the skeletons, which have no will of their own, draw their bows and shoot one after the other, each as soon as it has shot. */
+	private static void shootInTurn(TestServerContext server, int tick) {
+		server.runOnServer(s -> {
+			List<Skeleton> archers = archers(s);
+			for (int i = 0; i < archers.size(); i++) {
+				if ((tick + i * DRAW / archers.size()) % DRAW != 0) continue;
+				if (archers.get(i).isUsingItem()) loose(archers.get(i), player(s));
+				archers.get(i).startUsingItem(InteractionHand.MAIN_HAND);
+			}
+		});
+	}
+
+	private static List<Skeleton> archers(MinecraftServer server) {
+		return server.overworld().getEntitiesOfClass(Skeleton.class, new AABB(TOP).inflate(3), Mob::isAlive);
+	}
+
+	/** Shoots at where the player stands. Vanilla: {@code AbstractSkeleton.performRangedAttack}, but without straying. */
+	private static void loose(Skeleton archer, Player player) {
+		archer.stopUsingItem();
+		Arrow arrow = new Arrow(archer.level(), archer, new ItemStack(Items.ARROW), null);
+		double x = player.getX() - archer.getX();
+		double z = player.getZ() - archer.getZ();
+		arrow.shoot(x, player.getY(1 / 3.0) - arrow.getY() + 0.2 * Math.hypot(x, z), z, 1.6F, 0);
+		archer.level().addFreshEntity(arrow);
 	}
 
 	private static void begin(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, List<String> items) {

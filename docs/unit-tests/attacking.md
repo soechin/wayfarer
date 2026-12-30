@@ -193,6 +193,9 @@ Whether an arrow hits.
 | `mostStrayByLittle` | Arrows stray to both sides, and mostly by little, as in vanilla |
 | `oneThatWasJustShotIsNarrower` | One that was just shot hits less far beside it, as in vanilla |
 | `tellsWhenItIsAtThePlayer` | In how many ticks it is at the player |
+| `oneInTheAirIsNearerLater` | Where one in the air is some ticks later |
+| `anArcherShootsLaterAtWhereThePlayerStands` | One about to be shot is nearer to that later, or in the air on its way to where the player stands |
+| `oneThatHasGotToThePlayerByThenIsNoneToGetAwayFrom` | One that has got to the player by then is none to get away from any more |
 | `aCrossbowThatIsLoadedAtFirstSightCanShootAtOnce` | A crossbow that is loaded when the player first sees it can shoot at once; one that they have seen being loaded needs its time |
 
 ## SeenBlowsTest
@@ -346,6 +349,18 @@ Which of two ways to go on is better.
 | `aSmallRiskIsAsGoodAsNone` | A small risk to die is as good as none |
 | `nothingIsBetterThanAtBest` | No way after a hit turns out better than the best that is reckoned for it |
 | `roundingDoesNotMatter` | Rounding makes no way better |
+
+## EvasionTest
+
+What the player does when they are shot at while they shoot with the bow.
+
+| Test | What it checks |
+|---|---|
+| `goesOnWithTheBowWhenNothingComes` | They go on with the bow when nothing comes |
+| `stepsAsideFromAnArrow` | They step aside from an arrow rather than to take the shield |
+| `shootsFirstWhenThereIsTimeToStepAsideAfterwards` | They shoot first when they can still step aside after that |
+| `takesTheShieldWhereThereIsNoRoom` | They take the shield where to step aside does not help, if they have one, and it is up in time |
+| `shootsWhateverComesAfterTheyHaveWaitedForLong` | After 5 seconds without a shot they are held up, and shoot the next arrow whatever comes |
 
 ## PatienceTest
 

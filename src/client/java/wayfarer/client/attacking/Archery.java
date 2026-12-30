@@ -56,6 +56,11 @@ final class Archery {
 		return bow.isBusy();
 	}
 
+	/** In how many ticks the bow is fully drawn. */
+	int ticksLeft() {
+		return bow.ticksLeft();
+	}
+
 	/**
 	 * Whether one of these mobs will be at close quarters before the next arrow flies if it goes on as it moves now, or is a creeper that is about to explode.
 	 * Cost: one that flies about and suddenly swoops down is noticed only then.

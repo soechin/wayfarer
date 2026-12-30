@@ -193,6 +193,9 @@
 | `mostStrayByLittle` | 箭會往兩邊偏，大多只偏一點，和原版一樣 |
 | `oneThatWasJustShotIsNarrower` | 剛射出的箭，旁邊能射中的範圍比較窄，和原版一樣 |
 | `tellsWhenItIsAtThePlayer` | 再過幾刻會飛到玩家身邊 |
+| `oneInTheAirIsNearerLater` | 飛行中的過幾刻之後會在哪裡 |
+| `anArcherShootsLaterAtWhereThePlayerStands` | 即將射出的，過幾刻之後更接近射出，或已經飛向玩家站的地方 |
+| `oneThatHasGotToThePlayerByThenIsNoneToGetAwayFrom` | 到那時已經飛到玩家身上的，就來不及閃了 |
 | `aCrossbowThatIsLoadedAtFirstSightCanShootAtOnce` | 第一次看到時弩就已經上好弦的，隨時會射；看著它上弦的，還要等一段時間 |
 
 ## SeenBlowsTest
@@ -346,6 +349,18 @@
 | `aSmallRiskIsAsGoodAsNone` | 死掉的機會很小時當作沒有 |
 | `nothingIsBetterThanAtBest` | 打中後不管怎麼走，都不會比事先算的最好結果更好 |
 | `roundingDoesNotMatter` | 計算誤差不會影響選擇 |
+
+## EvasionTest
+
+拿弓射的時候有東西射過來，要怎麼做。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `goesOnWithTheBowWhenNothingComes` | 沒有東西飛來時繼續拉弓 |
+| `stepsAsideFromAnArrow` | 有箭飛來時閃開，不先舉盾 |
+| `shootsFirstWhenThereIsTimeToStepAsideAfterwards` | 射完再閃也來得及時，先射 |
+| `takesTheShieldWhereThereIsNoRoom` | 閃了也沒用時舉盾，前提是有盾，而且來得及舉起來 |
+| `shootsWhateverComesAfterTheyHaveWaitedForLong` | 5 秒都沒射箭就算一直沒機會，下一支箭不管有什麼飛過來都射 |
 
 ## PatienceTest
 

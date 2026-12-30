@@ -102,18 +102,37 @@ The player fights by hand wherever they can. They take a bow only for a mob that
 
 - They need a bow and any kind of arrow, and have to see the mob. It can be up to 64 blocks away.
 - They also shoot at one of the kind that was asked for when it is calm or has not seen them, if there is no way to any that they see. To such a one a long way around counts as well, and the answer is `CANNOT_REACH`. In a fight only a way counts that they find within about 20 blocks.
-- They stand still, draw the bow fully and aim where the mob will be when the arrow gets there, by how it has moved in the last ticks. That takes a little more than a second for each arrow. Meanwhile they neither step aside nor hold the shield.
+- They stand still, draw the bow fully and aim where the mob will be when the arrow gets there, by how it has moved in the last ticks. That takes a little more than a second for each arrow.
+- When an arrow or the like is about to hit them, they put the bow down and step out of its way, and then draw it anew. When they can shoot first and still step aside after that, they do. Where there is no room, as in a trench, they stand behind the shield in their off hand, if they have one. What can be hit back, such as the fireball of a ghast, [they hit back](README.md#fireballs). With a shield, they stop other fireballs with it, because one that misses sets fire to the ground.
+- When that has kept them from shooting for 5 seconds, as several archers at once can, they hide. Where there is nothing to hide behind, or with `anyway=true`, they shoot their next arrow whatever comes.
 - When something comes nearer so fast that it would be in reach before the arrow flies, they put the bow down and fight that by hand.
 - After each arrow they look again. One that has come down to them, or to which there is a way now, they fight by hand.
 - In water and on a ladder they do not shoot, because nobody knows from there where there is a way.
 - They shoot only when the arrow meets nothing else on its way that must not be hit: a player, [what is spared](#what-it-does-not-hit), or a mob of another kind that is not after them. An arrow that would end in a decorated pot, a chorus flower or TNT is not shot either.
-- They shoot only when their health lasts until all archers that see them are dead: each hits with every shot, one in 2 seconds, and one shot is added. Otherwise they hide, or the answer to the call is `NOT_ALLOWED`. `anyway=true` shoots all the same.
+- They shoot only when their health lasts until all archers that see them are dead: as if each hit with every shot, one in 2 seconds, and with one shot more. Most of these miss a player who steps aside, so that is rather too careful. Otherwise they hide, or the answer to the call is `NOT_ALLOWED`. `anyway=true` shoots all the same.
 - After 5 arrows in a row that have not hurt it they leave it.
 - Not shot are those that an arrow does not hurt: endermen, breezes, a closed shulker, and a wither with half of its health or less.
 - A bow that is enchanted and about to break is spared.
 - The arrows stay where they are, but those near the player are picked up in vanilla when they walk over them.
 
 Measured in the game, with mobs that flew as they liked, on open ground and without a delay of the network. 6 of each kind were shot, and all were killed. Of the arrows hit: 12 of 12 at ghasts, 18 of 18 at blazes, 11 of 13 at vexes, and 16 of 27 at phantoms.
+
+Measured with archers on a pillar 5 to 9 blocks away, which had 60 health and stayed there, 6 fights of each kind. This is how much health a fight cost a player who stood still, as they did before, and one who steps aside:
+
+| | Standing still | Now |
+|---|---|---|
+| Skeleton, stray, bogged, parched | 6 to 11 | 0 |
+| Skeleton on hard | 26 | 0 |
+| Drowned with a trident | 23 | 0 |
+| Pillager, piglin with a crossbow | 7 and 3 | 1 |
+| Blaze, without a shield | 9 | 0 |
+| Witch, whose potions splash, in 24 fights | 6 | 4 |
+| Skeleton, on a ledge above a drop | 10, fell in 6 of 6 | 0, fell in 0 of 6 |
+| Skeleton, in a trench one block wide | 8 | 9 without a shield, 2 with one |
+| Two skeletons | 15 | 1 |
+| Two skeletons on hard | 37 | 2 |
+
+In the trench it was 12 fights. A single one took up to twice as long to kill as when standing still, and a skeleton a fifth longer. Of the two skeletons, both were dead after 40 seconds in 2 of 6 fights, and on hard in none: the player hid from them for almost half of that time.
 
 For blocks and for end crystals from afar, there is [shoot](shoot.md).
 
@@ -335,6 +354,8 @@ With a stone sword, a bow and 20 arrows:
 - When the bow breaks with an arrow, the fight goes on without it.
 - When a skeleton comes down from its pillar after the first arrow, they kill it with the sword.
 - For a calm husk on a pillar to which a long way around leads over a bridge, the answer is `CANNOT_REACH`. No arrow is gone.
+- A skeleton on a pillar shoots straight at where the player stands, each time at a later moment of their own draw. They kill it with the bow and lose no health: on open ground they step aside, and in a hole of one block they raise the shield. When they see it raised, the server does as well, also right after a shot.
+- When two skeletons shoot so fast that there is never the time for an arrow, they go behind a wall. No arrow is gone, and the event says `stopped=out_of_reach`.
 - Clay pigeons: blazes without a will of their own, which the server moves the same way each time. They fly across at 3 and at 6 blocks a second, toward the player, and up and away. Each is killed with at most 4 arrows, which is as many as a blaze needs.
 
 ### DragonGameTest
