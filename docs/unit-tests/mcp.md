@@ -15,6 +15,7 @@ Registering tools and running them.
 | `anArgumentThatTheToolDoesNotKnowIsRefusedWithoutRunningTheHandler` | `cout` instead of `count`: the reason names it and those that there are, and the tool does not run |
 | `badArgumentsAreInvalidArguments` | A bad argument becomes `INVALID_ARGUMENT` |
 | `thePlayerIsToldOfAFailureUnlessTheAiCancelledTheCall` | An error is shown to the player, but neither a success nor the error of a call that the AI cancelled |
+| `theNewsHearsWhenACallBeginsAndEndsWhateverComesOfIt` | The news hears when a call begins and ends, also when it is refused |
 | `newsWaitsForASuccessAndEndsIt` | An error has no events; the next success ends with them, and the one after has none |
 | `newsWaitsWhenNobodyReadsTheSuccess` | A success of a call that the AI has cancelled has no events; the next success ends with them |
 | `timeoutsBecomeTimeoutErrors` | A timeout becomes `TIMEOUT`, with its message or a standard one |

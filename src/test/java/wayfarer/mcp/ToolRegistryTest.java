@@ -5,11 +5,14 @@ import com.google.gson.JsonObject;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.observe.DayTime;
 import wayfarer.core.observe.Sky;
+import wayfarer.core.observe.News;
 import wayfarer.core.observe.SkyNews;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeoutException;
 
@@ -131,6 +134,35 @@ class ToolRegistryTest {
 		assertNull(control.notice().text());
 		call("goto");
 		assertEquals(HudText.FAILED.of(HudText.tool("goto"), HudText.error(ErrorCode.STUCK)), control.notice().text());
+	}
+
+	@Test
+	void theNewsHearsWhenACallBeginsAndEndsWhateverComesOfIt() {
+		List<String> heard = new ArrayList<>();
+		ToolRegistry other = new ToolRegistry(control, new News() {
+			@Override
+			public void callBegins() {
+				heard.add("begins");
+			}
+
+			@Override
+			public void callEnds() {
+				heard.add("ends");
+			}
+
+			@Override
+			public List<String> take() {
+				return List.of();
+			}
+		});
+		other.register("act", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> {
+			heard.add("acts");
+			return ToolResult.ok("OK");
+		});
+		other.call("act", new JsonObject(), new CompletableFuture<>());
+		control.togglePause();
+		other.call("act", new JsonObject(), new CompletableFuture<>());
+		assertEquals(List.of("begins", "acts", "ends", "begins", "ends"), heard);
 	}
 
 	@Test

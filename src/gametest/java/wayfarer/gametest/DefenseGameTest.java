@@ -125,6 +125,9 @@ public class DefenseGameTest implements FabricClientGameTest {
 			"a call after the fight");
 		String told = mcp.call(ctx, "get_status");
 		if (!told.matches("(?s).*\n- attacked by=husk killed=husk with=stone_sword health=\\S+")) throw new AssertionError("a look after the fight: " + told);
+		check("ERR ATTACKED | you have been attacked by husk, and this call was sent before you knew how that went"
+			+ " | hint=read the events in the replies before this one, decide what to do now, and call again what you still need",
+			mcp.callNext(ctx, "goto", target(TARGET)), "a call that was sent together with the look");
 		check("OK pos=" + text(TARGET), mcp.call(ctx, "goto", target(TARGET)), "a call after that");
 		reset(ctx, server);
 	}

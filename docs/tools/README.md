@@ -86,8 +86,8 @@ ERR CODE | reason | hint=next step
 | `NOT_DROPPED` | drop stopped before the server confirmed that the items are thrown away | call get_status to see what you carry; when it is still there, call drop again |
 | `NOT_USED` | use stopped before the server confirmed that something has changed | call use again; when that fails too, pick another place |
 | `NOT_SWITCHED` | switch_block stopped before the server confirmed the state that the block was to get | call switch_block again and give state, so that it stays when it has changed already |
-| `ATTACKED` | A mob attacked the player during an action, so that they [fight back by themselves](#fighting-back) or [get out of dragon's breath](#dragons-breath), or did so since the AI looked last | call get_status until it no longer says fighting=true, then call get_surroundings and go on |
-| `IN_LAVA` | The player got into lava during an action, so that they [get out by themselves](#out-of-lava), or was in lava since the AI looked last | call get_status until it says that you are out, then call get_surroundings and go on |
+| `ATTACKED` | A mob attacked the player during an action, so that they [fight back by themselves](#fighting-back) or [get out of dragon's breath](#dragons-breath), or did so since the AI looked last, or the call was sent before the AI knew how that went | call get_status until it no longer says fighting=true, then call get_surroundings and go on |
+| `IN_LAVA` | The player got into lava during an action, so that they [get out by themselves](#out-of-lava), or was in lava since the AI looked last, or the call was sent before the AI knew how that went | call get_status until it says that you are out, then call get_surroundings and go on |
 | `NOT_KILLED` | attack stopped before a mob was dead | call get_surroundings to see what is around you |
 | `NOT_HIT` | shoot stopped before an arrow had hit | call shoot again; when that fails too, shoot from another place |
 | `NOT_EATEN` | eat stopped before the server confirmed that something was eaten or drunk | call eat again |
@@ -239,7 +239,9 @@ After 30 seconds it ends wherever they are. `you` in the first line is the block
 A mob kills the player within seconds, and the AI needs that long to answer. So when a mob attacks, the player fights back by themselves, in the same way as with [attack](attack.md#how-it-fights):
 
 1. A running action ends with `ERR ATTACKED`, and the fight begins in the same game tick.
-2. Every other action answers `ERR ATTACKED` too, until the AI has been told how the fight went. Calls that it has sent already come from before the fight.
+2. Every other action answers `ERR ATTACKED` too, until the AI has been told how the fight went and has thought about it. Calls that it has sent already come from before the fight, also those that it has sent together with the one that tells it, so none of them is carried out.
+   - No call says which others it was sent with. So the AI has thought when 0.8 seconds have passed since the last answer. Claude Code took at least 0.88 seconds in 1071 answers. About 1 in 20 of the calls sent together came later than that, because they were still being written, and those can start an action.
+   - After 10 seconds an action can start in any case.
 3. What is not an action still works, during the fight as well: [get_status](get_status.md), [get_surroundings](get_surroundings.md), [find_blocks](find_blocks.md), [find_mobs](find_mobs.md), [inspect_area](inspect_area.md), [write_design](write_design.md), [read_design](read_design.md), [read_notes](read_notes.md), [write_note](write_note.md), and [read_text](read_text.md) at a sign or in a book that the player carries, but not at a lectern. So does [respawn](respawn.md) when the player has died.
 4. `get_status` [waits until the fight is over](get_status.md#during-a-fight-or-in-lava), because the AI can do nothing else meanwhile. The others answer at once.
 5. The next success tells how the fight went, whichever of these it is:
@@ -660,7 +662,7 @@ The see-through blocks are not checked, nor are the frames around blocks to use.
 
 ### DefenseGameTest
 
-- When a husk comes while the player breaks a block, `break_block` ends with `ERR ATTACKED`, and so does a `goto` during and after the fight. `get_surroundings` tells of the fight while it goes on, and `get_status` of how it went. After that, `goto` works.
+- When a husk comes while the player breaks a block, `break_block` ends with `ERR ATTACKED`, and so does a `goto` during and after the fight. `get_surroundings` tells of the fight while it goes on, and `get_status` of how it went. A `goto` that was sent together with it is still `ERR ATTACKED`, and the next one works.
 - Pressing B ends the fight at once and gives the keyboard back.
 - Neither a cactus nor an iron golem that hurts the player ends `break_block`. Its reply ends with the event of the golem, with `fought=false`.
 - When an iron golem hurts the player and an angry husk is in reach, they kill the husk. The next `get_status` ends with both events.

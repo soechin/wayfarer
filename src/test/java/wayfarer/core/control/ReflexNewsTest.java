@@ -1,6 +1,7 @@
 package wayfarer.core.control;
 
 import org.junit.jupiter.api.Test;
+import wayfarer.core.result.ErrorCode;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -24,7 +25,8 @@ class ReflexNewsTest {
 	/** Seconds: far more than another thread needs to go on. */
 	private static final long SOON = 10;
 
-	private final ReflexNews news = new ReflexNews();
+	private long now;
+	private final ReflexNews news = new ReflexNews(() -> now);
 
 	@Test
 	void withoutAnAttackNothingIsToldOrRefused() {
@@ -56,8 +58,38 @@ class ReflexNewsTest {
 		assertFalse(news.goesOn());
 		assertEquals("ERR ATTACKED | you have been attacked by zombie | hint=call get_status to see how it went, then go on", news.refusal().text());
 		assertEquals(List.of(KILLED), news.take());
+		think();
 		assertNull(news.refusal());
 		assertEquals(List.of(), news.take());
+	}
+
+	/** The AI has sent several calls together, and the first of them has told it how the fight went. */
+	@Test
+	void whatWasSentBeforeTheAiKnewStartsNoAction() {
+		news.callBegins();
+		news.begin(Reaction.fight("zombie"));
+		news.over(KILLED);
+		news.take();
+		news.callEnds();
+		for (int i = 0; i < 3; i++) {
+			news.callBegins();
+			assertEquals("ERR ATTACKED | you have been attacked by zombie, and this call was sent before you knew how that went"
+				+ " | hint=read the events in the replies before this one, decide what to do now, and call again what you still need", news.refusal().text());
+			news.callEnds();
+		}
+		think();
+		assertNull(news.refusal());
+	}
+
+	@Test
+	void anAiThatIsAlwaysFastIsNotRefusedForever() {
+		news.begin(Reaction.fight("zombie"));
+		news.over(KILLED);
+		news.take();
+		now += ReflexNews.LONGEST_MS - 1;
+		assertEquals(ErrorCode.ATTACKED, news.refusal().code());
+		now++;
+		assertNull(news.refusal());
 	}
 
 	@Test
@@ -150,7 +182,15 @@ class ReflexNewsTest {
 		assertFalse(news.goesOn());
 		assertEquals("ERR IN_LAVA | you have been in lava | hint=call get_status to see how it went, then go on", news.refusal().text());
 		assertEquals(List.of("in_lava out=true"), news.take());
+		think();
 		assertNull(news.refusal());
+	}
+
+	/** The next call comes after the AI has read the answers. */
+	private void think() {
+		now += Thinking.PAUSE_MS;
+		news.callBegins();
+		news.callEnds();
 	}
 
 	/** Waits on another thread, as a call does; true when it is over. */

@@ -91,6 +91,12 @@ public final class McpTestClient {
 		if (call != null) call.event = event;
 	}
 
+	/** Whether the AI has thought before the call that this thread runs. */
+	public static boolean hasThought() {
+		Call call = RUNS.get();
+		return call == null || call.thought;
+	}
+
 	/** Calls that begin from now on give up after so many milliseconds at the latest, and not after the minutes that some have; null for as long as usual. */
 	static void giveUpAfter(Long ms) {
 		patience = ms == null ? Long.MAX_VALUE : ms;
@@ -103,11 +109,20 @@ public final class McpTestClient {
 
 	/** Sends a tool call without waiting for the reply, so the test can act in the game while the tool runs. */
 	public CompletableFuture<HttpResponse<String>> send(String tool, JsonObject args) {
+		return send(tool, args, true);
+	}
+
+	/** Like {@link #call(ClientGameTestContext, String, JsonObject)}, for a call that the AI has sent together with the one before, whose reply it had not read. */
+	public String callNext(ClientGameTestContext ctx, String tool, JsonObject args) {
+		return await(ctx, tool, send(tool, args, false));
+	}
+
+	private CompletableFuture<HttpResponse<String>> send(String tool, JsonObject args, boolean thought) {
 		JsonObject params = new JsonObject();
 		params.addProperty("name", tool);
 		params.add("arguments", args);
 		JsonObject request = request("tools/call", params);
-		Call call = new Call();
+		Call call = new Call(thought);
 		sent = call;
 		CompletableFuture.runAsync(() -> {
 			try {
@@ -179,6 +194,12 @@ public final class McpTestClient {
 	private static final class Call extends CompletableFuture<HttpResponse<String>> {
 		/** What it waits for in the game, or has waited for last; null before that. */
 		private volatile Future<?> event;
+		/** Whether the AI has read the replies before it. */
+		private final boolean thought;
+
+		Call(boolean thought) {
+			this.thought = thought;
+		}
 
 		/** Waits until it needs the game, or is answered, which some are without the game. */
 		void arrive() {

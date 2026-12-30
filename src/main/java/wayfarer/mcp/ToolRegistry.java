@@ -159,13 +159,22 @@ public final class ToolRegistry {
 		synchronized (this) {
 			t = tools.get(name);
 		}
-		ToolResult refused = control.admit(name);
+		news.forEach(News::callBegins);
+		try {
+			return answer(t, args, cancelled);
+		} finally {
+			news.forEach(News::callEnds);
+		}
+	}
+
+	private ToolResult answer(Tool t, JsonObject args, CompletionStage<Void> cancelled) {
+		ToolResult refused = control.admit(t.name());
 		if (refused != null) return refused;
 		ToolResult result = run(t, args, cancelled);
 		// Nobody reads it, and a call that the AI has cancelled itself has not failed.
 		if (cancelled.toCompletableFuture().isDone()) return result;
 		if (result.ok()) return withNews(result);
-		control.notice().failed(name, result.code());
+		control.notice().failed(t.name(), result.code());
 		return result;
 	}
 

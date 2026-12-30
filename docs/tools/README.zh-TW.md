@@ -86,8 +86,8 @@ ERR CODE | 原因 | hint=下一步
 | `NOT_DROPPED` | 伺服器還沒確認東西丟掉了，drop 就停了 | 呼叫 get_status 看看身上有什麼；還在就再呼叫一次 drop |
 | `NOT_USED` | 伺服器還沒確認有東西改變，use 就停了 | 再呼叫一次 use；又失敗就換個位置 |
 | `NOT_SWITCHED` | 伺服器還沒確認方塊變成想要的狀態，switch_block 就停了 | 再呼叫一次 switch_block，並給 state，這樣已經切換好的會保持不變 |
-| `ATTACKED` | 動作進行中有生物攻擊玩家，玩家正在[自己還手](#自己還手)或[離開龍之吐息](#龍之吐息)；或上次查看之後發生過這種事 | 一直呼叫 get_status，到沒有 fighting=true 為止，再呼叫 get_surroundings，然後繼續 |
-| `IN_LAVA` | 動作進行中玩家碰到熔岩，正在[自己離開](#離開熔岩)；或上次查看之後發生過這種事 | 一直呼叫 get_status，到它說已經離開熔岩為止，再呼叫 get_surroundings，然後繼續 |
+| `ATTACKED` | 動作進行中有生物攻擊玩家，玩家正在[自己還手](#自己還手)或[離開龍之吐息](#龍之吐息)；或上次查看之後發生過這種事；或呼叫是在 AI 得知結果之前送出的 | 一直呼叫 get_status，到沒有 fighting=true 為止，再呼叫 get_surroundings，然後繼續 |
+| `IN_LAVA` | 動作進行中玩家碰到熔岩，正在[自己離開](#離開熔岩)；或上次查看之後發生過這種事；或呼叫是在 AI 得知結果之前送出的 | 一直呼叫 get_status，到它說已經離開熔岩為止，再呼叫 get_surroundings，然後繼續 |
 | `NOT_KILLED` | 還沒殺死生物，attack 就停了 | 呼叫 get_surroundings 看看附近有什麼 |
 | `NOT_HIT` | 還沒有箭射中，shoot 就停了 | 再呼叫一次 shoot；又失敗就換個地方射 |
 | `NOT_EATEN` | 伺服器還沒確認吃完或喝完，eat 就停了 | 再呼叫一次 eat |
@@ -239,7 +239,9 @@ drops
 生物幾秒內就能打死玩家，AI 光是回應就要這麼久。所以被生物攻擊時，玩家會自己還手，打法和 [attack](attack.zh-TW.md#怎麼打) 一樣：
 
 1. 正在執行的動作以 `ERR ATTACKED` 結束，同一刻就開打。
-2. 在 AI 得知結果之前，其他動作也都回傳 `ERR ATTACKED`，因為已經送出的呼叫是開打前決定的。
+2. 在 AI 得知結果、想過之前，其他動作也都回傳 `ERR ATTACKED`。已經送出的呼叫是開打前決定的，和得知結果的那個呼叫一起送出的也是，所以全部不執行。
+   - 呼叫本身不會說它和哪些是一起送出的，所以距離上一個回覆超過 0.8 秒就算 AI 想過了。Claude Code 在 1071 次回覆中，最快也要 0.88 秒。一起送出的呼叫裡，大約 20 個有 1 個因為還在寫而晚於 0.8 秒，這種仍然可能執行。
+   - 過了 10 秒，不管怎樣都可以開始動作。
 3. 不算動作的工具照常可以用，戰鬥中也一樣：[get_status](get_status.zh-TW.md)、[get_surroundings](get_surroundings.zh-TW.md)、[find_blocks](find_blocks.zh-TW.md)、[find_mobs](find_mobs.zh-TW.md)、[inspect_area](inspect_area.zh-TW.md)、[write_design](write_design.zh-TW.md)、[read_design](read_design.zh-TW.md)、[read_notes](read_notes.zh-TW.md)、[write_note](write_note.zh-TW.md)，以及用 [read_text](read_text.zh-TW.md) 讀告示牌或身上的書，但不包括講台上的書。玩家死亡之後，[respawn](respawn.zh-TW.md) 也可以用。
 4. `get_status` 會[等戰鬥結束才回傳](get_status.zh-TW.md#戰鬥中或在熔岩裡)，因為這時 AI 做不了別的事。其他的馬上回傳。
 5. 其中任何一個下一次成功時，都會說明戰鬥的結果：
@@ -660,7 +662,7 @@ AI 結束連線或重新連上來時也一樣：舊連線還在做的事一律�
 
 ### DefenseGameTest
 
-- 玩家挖方塊時有屍殼過來，`break_block` 以 `ERR ATTACKED` 結束；戰鬥中和打完後呼叫 `goto` 也一樣。戰鬥中 `get_surroundings` 會說正在打，打完後 `get_status` 會說結果，之後 `goto` 就能用。
+- 玩家挖方塊時有屍殼過來，`break_block` 以 `ERR ATTACKED` 結束；戰鬥中和打完後呼叫 `goto` 也一樣。戰鬥中 `get_surroundings` 會說正在打，打完後 `get_status` 會說結果。和它一起送出的 `goto` 仍然是 `ERR ATTACKED`，再下一個就能用。
 - 按 B 會立刻停止戰鬥，玩家可以重新用鍵盤控制。
 - 仙人掌和鐵傀儡打傷玩家時，`break_block` 都不會中斷；回傳內容最後有鐵傀儡的事件，寫著 `fought=false`。
 - 鐵傀儡打傷玩家、旁邊又有生氣的屍殼時，玩家會殺死屍殼；下一次 `get_status` 最後有這兩個事件。

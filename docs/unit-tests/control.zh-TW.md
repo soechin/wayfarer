@@ -180,6 +180,8 @@ AI 是不是正在玩，思考時也算。
 | `duringAFightNoActionStarts` | 戰鬥中拒絕所有動作，原因會寫是哪些生物 |
 | `aFightThatGoesOnIsToldEachTime` | 還沒打完時，每次都說 |
 | `afterAFightNoActionStartsUntilTheAiHasBeenTold` | 打完後，說明結果之前都拒絕動作；結果只說一次 |
+| `whatWasSentBeforeTheAiKnewStartsNoAction` | 和得知結果的呼叫一起送出的動作全部拒絕，AI 想過之後的第一個就可以 |
+| `anAiThatIsAlwaysFastIsNotRefusedForever` | 得知結果 10 秒後，不管怎樣都可以開始動作 |
 | `aSecondFightIsToldWithTheFirst` | 上一場的結果和正在打的這場一起說 |
 | `theWayOutOfLavaIsToldInTheSameWay` | 離開熔岩和戰鬥一樣會說明、會拒絕動作，但錯誤不同 |
 | `theWayOutOfDragonsBreathIsToldAsAnAttack` | 離開龍之吐息也一樣，錯誤和戰鬥相同 |
@@ -190,6 +192,16 @@ AI 是不是正在玩，思考時也算。
 | `whoeverWaitsGoesOnAfterTheLongestTime` | 還沒打完，也不會等超過上限 |
 | `whoeverWaitsGoesOnWhenTheCallIsCancelledOrTheWorldIsLeft` | AI 取消呼叫，或玩家離開世界時，就不再等 |
 | `anotherWorldBeginsAnew` | 離開世界後，之前的都不說，也不拒絕 |
+
+## ThinkingTest
+
+哪些呼叫是 AI 一起送出的，哪些是想過之後才送出的。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aCallLongAfterTheLastAnswerComesAfterAThought` | 上一個回覆的 0.8 秒之後才來的，是想過的 |
+| `aCallRightAfterTheLastAnswerWasSentBeforeIt` | 更早來的是之前就送出的，不管上一個執行了多久 |
+| `aCallWhileAnotherRunsWasSentTogetherWithIt` | 另一個還在執行時來的，是一起送出的 |
 
 ## StareTest
 

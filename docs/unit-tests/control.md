@@ -180,6 +180,8 @@ What the AI is told of what the player does by themselves, here of fights that i
 | `duringAFightNoActionStarts` | During a fight every action is refused, and the reason names the mobs |
 | `aFightThatGoesOnIsToldEachTime` | A fight that is not over is told again each time |
 | `afterAFightNoActionStartsUntilTheAiHasBeenTold` | After it, actions are refused until the news has been told, once |
+| `whatWasSentBeforeTheAiKnewStartsNoAction` | Every action that was sent together with the call that told the news is refused, and the first one after a thought is not |
+| `anAiThatIsAlwaysFastIsNotRefusedForever` | 10 seconds after the news an action can start in any case |
 | `aSecondFightIsToldWithTheFirst` | How the last fight went is told together with one that goes on |
 | `theWayOutOfLavaIsToldInTheSameWay` | Getting out of lava is told and refused like a fight, with its own error |
 | `theWayOutOfDragonsBreathIsToldAsAnAttack` | Getting out of dragon's breath is told and refused with the error of a fight |
@@ -190,6 +192,16 @@ What the AI is told of what the player does by themselves, here of fights that i
 | `whoeverWaitsGoesOnAfterTheLongestTime` | It lasts no longer than the longest time, also when the fight goes on |
 | `whoeverWaitsGoesOnWhenTheCallIsCancelledOrTheWorldIsLeft` | It ends when the AI cancels the call, or the player leaves the world |
 | `anotherWorldBeginsAnew` | After leaving the world, nothing of it is told or refused |
+
+## ThinkingTest
+
+Which calls the AI has sent together, and which after it has thought.
+
+| Test | What it checks |
+|---|---|
+| `aCallLongAfterTheLastAnswerComesAfterAThought` | A call 0.8 seconds after the last answer comes after a thought |
+| `aCallRightAfterTheLastAnswerWasSentBeforeIt` | A call sooner than that was sent before it, however long the one before has taken |
+| `aCallWhileAnotherRunsWasSentTogetherWithIt` | A call while another one runs was sent together with it |
 
 ## StareTest
 
