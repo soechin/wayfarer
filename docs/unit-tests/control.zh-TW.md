@@ -182,6 +182,7 @@ AI 是不是正在玩，思考時也算。
 | `afterAFightNoActionStartsUntilTheAiHasBeenTold` | 打完後，說明結果之前都拒絕動作；結果只說一次 |
 | `whatWasSentBeforeTheAiKnewStartsNoAction` | 和得知結果的呼叫一起送出的動作全部拒絕，AI 想過之後的第一個就可以 |
 | `anAiThatIsAlwaysFastIsNotRefusedForever` | 得知結果 10 秒後，不管怎樣都可以開始動作 |
+| `whatIsSentAtOnceIsRefusedByTheRealClockToo` | 用電腦真正的時鐘時，得知消息後馬上送到的呼叫一樣會拒絕 |
 | `aSecondFightIsToldWithTheFirst` | 上一場的結果和正在打的這場一起說 |
 | `theWayOutOfLavaIsToldInTheSameWay` | 離開熔岩和戰鬥一樣會說明、會拒絕動作，但錯誤不同 |
 | `theWayOutOfDragonsBreathIsToldAsAnAttack` | 離開龍之吐息也一樣，錯誤和戰鬥相同 |

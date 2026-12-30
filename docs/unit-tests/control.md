@@ -182,6 +182,7 @@ What the AI is told of what the player does by themselves, here of fights that i
 | `afterAFightNoActionStartsUntilTheAiHasBeenTold` | After it, actions are refused until the news has been told, once |
 | `whatWasSentBeforeTheAiKnewStartsNoAction` | Every action that was sent together with the call that told the news is refused, and the first one after a thought is not |
 | `anAiThatIsAlwaysFastIsNotRefusedForever` | 10 seconds after the news an action can start in any case |
+| `whatIsSentAtOnceIsRefusedByTheRealClockToo` | A call right after the news is refused with the clock of the computer, too |
 | `aSecondFightIsToldWithTheFirst` | How the last fight went is told together with one that goes on |
 | `theWayOutOfLavaIsToldInTheSameWay` | Getting out of lava is told and refused like a fight, with its own error |
 | `theWayOutOfDragonsBreathIsToldAsAnAttack` | Getting out of dragon's breath is told and refused with the error of a fight |

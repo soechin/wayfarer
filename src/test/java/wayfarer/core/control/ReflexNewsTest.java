@@ -93,6 +93,16 @@ class ReflexNewsTest {
 	}
 
 	@Test
+	void whatIsSentAtOnceIsRefusedByTheRealClockToo() {
+		ReflexNews real = new ReflexNews();
+		real.begin(Reaction.fight("zombie"));
+		real.over(KILLED);
+		real.take();
+		real.callBegins();
+		assertEquals(ErrorCode.ATTACKED, real.refusal().code());
+	}
+
+	@Test
 	void aSecondFightIsToldWithTheFirst() {
 		news.begin(Reaction.fight("zombie"));
 		news.over(KILLED);
