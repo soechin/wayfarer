@@ -141,6 +141,18 @@ public abstract class UseKeyMixin implements UseKey {
 		return true;
 	}
 
+	/**
+	 * Tells the server to stop using what the client no longer uses although the AI has not let go of it. Vanilla: the news that the use before this one has
+	 * ended ends this one, too, for the client ({@code LocalPlayer.onSyncedDataUpdated}). The server goes on, and begins nothing else meanwhile: measured, a
+	 * shield that was raised right after a shot with the bow blocked nothing. When it has ended there as well, that changes nothing.
+	 */
+	@Unique
+	private void wayfarer$endUse() {
+		if (!wayfarer$begun || player.isUsingItem()) return;
+		wayfarer$begun = false;
+		player.cancelUsingItem();
+	}
+
 	@Override
 	public boolean wayfarer$hasBegun() {
 		return wayfarer$begun && player.isUsingItem();
@@ -170,6 +182,7 @@ public abstract class UseKeyMixin implements UseKey {
 	@SuppressWarnings("unused") // Mixin calls it
 	@Inject(method = "handleKeybinds", at = @At("TAIL"))
 	private void wayfarer$pressUse(CallbackInfo ci) {
+		wayfarer$endUse();
 		if (wayfarer$hand == null && !wayfarer$looksAtClicked() && !wayfarer$looksAtClickedEntity() || player.isUsingItem()) return;
 		HitResult crosshair = hitResult;
 		// Vanilla goes on to the item in hand when the crosshair meets nothing.
