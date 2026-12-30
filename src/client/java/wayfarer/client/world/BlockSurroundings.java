@@ -325,6 +325,13 @@ public final class BlockSurroundings {
 		return state.getBlock() instanceof LiquidBlock && state.getFluidState().isSource();
 	}
 
+	/**
+	 * Whether the water there carries along what floats in it. Vanilla: a source does so, too, with lower water beside it ({@code FlowingFluid.getFlow}).
+	 */
+	public static boolean flows(BlockGetter level, BlockPos water) {
+		return level.getFluidState(water).getFlow(level, water).lengthSqr() > 0;
+	}
+
 	/** Whether there is only air, water or lava: the crosshair goes through them. */
 	public static boolean nothing(Level level, BlockPos pos) {
 		return level.getBlockState(pos).getShape(level, pos).isEmpty();
