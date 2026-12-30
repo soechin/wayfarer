@@ -12,8 +12,6 @@ import wayfarer.core.building.WaysOut;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.observe.Box;
-import wayfarer.core.result.ErrorCode;
-import wayfarer.core.result.ToolResult;
 
 import java.util.Map;
 import java.util.Set;
@@ -25,16 +23,6 @@ abstract class Plot {
 
 	Plot(LocalPlayer player) {
 		this.player = player;
-	}
-
-	/**
-	 * The error when a part of the box is where the world has no blocks, or null.
-	 *
-	 * @param what what the AI has named that takes up the box
-	 */
-	static ToolResult outsideWorld(LocalPlayer player, String what, Box box) {
-		if (Stream.of(new BlockPos(box.x1(), box.y1(), box.z1()), new BlockPos(box.x2(), box.y2(), box.z2())).allMatch(player.level()::isInWorldBounds)) return null;
-		return ToolResult.error(ErrorCode.INVALID_ARGUMENT, what + " reaches outside the world");
 	}
 
 	/** What the work takes up. */

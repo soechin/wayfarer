@@ -7,6 +7,7 @@ import wayfarer.client.nav.Walking;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.control.Ready;
+import wayfarer.client.road.Worksite;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
 import wayfarer.core.building.TearList;
@@ -51,7 +52,7 @@ public final class Tearing {
 	private Ready ready(LocalPlayer player, TearList list, boolean natural, Map<Pos, String> helpers, Consumer<Set<Pos>> tell) {
 		ToolResult unknown = TearRules.unknown(list.ids().stream().filter(id -> BlockSurroundings.block(id) == null && !(Carried.item(id) instanceof BlockItem)).toList());
 		if (unknown != null) return Ready.answered(unknown);
-		ToolResult outside = Plot.outsideWorld(player, "the box around all blocks", list.box());
+		ToolResult outside = Worksite.outsideWorld(player, "the box around all blocks", list.box());
 		if (outside != null) return Ready.answered(outside);
 		Map<Pos, String> placed = new HashMap<>(helpers);
 		placed.putAll(standing.at(player, list.box()));
@@ -59,6 +60,6 @@ public final class Tearing {
 		List<Pos> go = List.copyOf(site.look(_ -> false).go());
 		ToolResult tooMany = TearRules.tooMany(go.size());
 		if (tooMany != null) return Ready.answered(tooMany);
-		return Building.from(player, Walking.around(player).withoutDoorways(), go, "tear_down", new TearWork(player, site, left.in(player.level()), standing, tell));
+		return Worksite.ready(player, Walking.around(player).withoutDoorways(), go, "tear_down", new TearWork(player, site, left.in(player.level()), standing, tell));
 	}
 }

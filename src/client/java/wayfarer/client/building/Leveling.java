@@ -7,6 +7,7 @@ import wayfarer.client.nav.Walking;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.control.Ready;
+import wayfarer.client.road.Worksite;
 import wayfarer.core.building.LevelArea;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.result.ToolResult;
@@ -43,7 +44,7 @@ public final class Leveling {
 	}
 
 	private Ready ready(LocalPlayer player, LevelArea area) {
-		ToolResult outside = Plot.outsideWorld(player, "the area", area.all());
+		ToolResult outside = Worksite.outsideWorld(player, "the area", area.all());
 		if (outside != null) return Ready.answered(outside);
 		if (!world.refersTo(player.level())) {
 			world = new WeakReference<>(player.level());
@@ -55,6 +56,6 @@ public final class Leveling {
 		ToolResult tooMuch = LevelArea.tooMuch(todo.size());
 		if (tooMuch != null) return Ready.answered(tooMuch);
 		List<Pos> places = Stream.concat(todo.dig().stream(), todo.fill().stream()).toList();
-		return Building.from(player, Walking.around(player).withoutDoorways(), places, "level_ground", new LevelWork(player, terrain, left.in(player.level()), helpers));
+		return Worksite.ready(player, Walking.around(player).withoutDoorways(), places, "level_ground", new LevelWork(player, terrain, left.in(player.level()), helpers));
 	}
 }
