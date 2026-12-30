@@ -451,6 +451,7 @@ final class Combat {
 		if (mob.hurtTime > 0) traits.add(Trait.RECOVERING);
 		if (mob.isBaby()) traits.add(Trait.YOUNG);
 		if (cutOff) traits.add(Trait.CUT_OFF);
+		if (mob == foe) traits.add(Trait.HUNTED);
 		return traits;
 	}
 

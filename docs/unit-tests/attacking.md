@@ -27,6 +27,8 @@ Which mob is hit, and what the AI is told when it is none.
 | `theFightWithOneThatHitsBackIsNot` | A mob that hits back is fought before the player goes after an animal |
 | `oneThatThePlayerHasFoundNoWayToIsPassedOver` | An animal without a way to it is neither followed nor hit in passing |
 | `whatHitsBackIsFarAwayOrSparedIsNoPrey` | The player does not go after mobs that hit back, that are too far away or that are spared |
+| `theOneThatIsHuntedStaysPreyHoweverFarAwayItIs` | The player stays after an animal that gets more than 32 blocks away, but does not set out for one that is so far away |
+| `saysHowFarAwayAnAnimalMayBe` | When the nearest animal is too far away, the reason says how far away it may be |
 | `theFightGoesOnWhileOneIsAfterThePlayer` | After a kill the fight goes on while an angry one, or one that was hit, is around |
 | `theFightIsOverWhenNoneIsAfterThePlayer` | Animals, calm mobs and spared ones do not keep it going |
 
@@ -421,8 +423,7 @@ When the player looks for a new way to an animal, and when they let it go.
 | `whenTheAnimalHasMovedANewWayIsLookedForButNotTooOften` | When the animal has moved, a new way is looked for once a second |
 | `whenItHasHardlyMovedTheWayIsStillGood` | When it has moved at most 2 blocks, it is not |
 | `afterTheWalkANewWayIsLookedFor` | At the end of the way, a new one is looked for |
-| `anAnimalThatIsTooFarAwayIsLeftAlone` | More than 16 blocks from the start it is let go |
-| `itEndsWithinTheMostTicks` | So it is after 30 seconds |
+| `onlyTheTimeEndsIt` | It is let go after 30 seconds, and not before, however far it runs |
 | `withoutAWaySeveralTimesInARowItIsLeftForAnother` | Without a way 3 times in a row it is left for another, which gets as many tries |
 
 ## LootTest

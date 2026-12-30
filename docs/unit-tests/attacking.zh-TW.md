@@ -27,6 +27,8 @@
 | `theFightWithOneThatHitsBackIsNot` | 先打會還手的，再去追動物 |
 | `oneThatThePlayerHasFoundNoWayToIsPassedOver` | 找不到路的動物不追，經過時也不打 |
 | `whatHitsBackIsFarAwayOrSparedIsNoPrey` | 會還手的、太遠的和不能打的都不追 |
+| `theOneThatIsHuntedStaysPreyHoweverFarAwayItIs` | 已經在追的動物跑到 32 格外也繼續追，但不會去追一開始就這麼遠的 |
+| `saysHowFarAwayAnAnimalMayBe` | 最近的動物太遠時，原因會寫最遠可以多遠 |
 | `theFightGoesOnWhileOneIsAfterThePlayer` | 殺死一隻後，附近還有生氣的或打過的，就繼續打 |
 | `theFightIsOverWhenNoneIsAfterThePlayer` | 動物、沒生氣的和不能打的，不會讓戰鬥繼續 |
 
@@ -421,8 +423,7 @@
 | `whenTheAnimalHasMovedANewWayIsLookedForButNotTooOften` | 動物移動後，每秒重新找一次路 |
 | `whenItHasHardlyMovedTheWayIsStillGood` | 移動不超過 2 格時不用重找 |
 | `afterTheWalkANewWayIsLookedFor` | 走到底之後重新找路 |
-| `anAnimalThatIsTooFarAwayIsLeftAlone` | 離起點超過 16 格就放棄 |
-| `itEndsWithinTheMostTicks` | 追了 30 秒也放棄 |
+| `onlyTheTimeEndsIt` | 不管跑多遠，追了 30 秒才放棄 |
 | `withoutAWaySeveralTimesInARowItIsLeftForAnother` | 連續 3 次找不到路就換一隻，新的那隻也有 3 次機會 |
 
 ## LootTest

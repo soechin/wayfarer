@@ -35,8 +35,17 @@ public record SeenMob(String pos, double distance, boolean inSight, String block
 			return ToolResult.error(ErrorCode.CANNOT_REACH, blocker + " is in front of the " + kind + " at " + pos,
 				NextStep.from("a place from which nothing is between you and it"));
 		}
-		// Rounded up, so that it never looks as if it were in reach.
+		return tooFar(kind, purpose, "you reach " + reach + " blocks from your eyes");
+	}
+
+	/**
+	 * What to say when it is too far away.
+	 *
+	 * @param limit how far away it may be, as a sentence
+	 */
+	public ToolResult tooFar(String kind, String purpose, String limit) {
+		// Rounded up, so that it never looks as if it were near enough.
 		return ToolResult.error(ErrorCode.CANNOT_REACH, "the next " + kind + " " + purpose + " is at " + pos + ", " + Math.ceil(distance * 10) / 10
-			+ " blocks away; you reach " + reach + " blocks from your eyes");
+			+ " blocks away; " + limit);
 	}
 }

@@ -47,7 +47,9 @@ public final class AttackRules {
 		/** It is not grown up. */
 		YOUNG,
 		/** The player has found no way to it. */
-		CUT_OFF
+		CUT_OFF,
+		/** The player hits it or goes after it already. */
+		HUNTED
 	}
 
 	/**
@@ -75,8 +77,12 @@ public final class AttackRules {
 
 		/** Whether the player goes after it. One that hits back is safer to wait for. */
 		private boolean isPrey() {
-			return isFair() && traits.contains(Trait.WANTED) && !traits.contains(Trait.HITS_BACK) && !traits.contains(Trait.CUT_OFF)
-				&& distance() <= HuntProgress.FARTHEST;
+			return isFair() && traits.contains(Trait.WANTED) && !traits.contains(Trait.HITS_BACK) && !traits.contains(Trait.CUT_OFF) && !isTooFar();
+		}
+
+		/** Whether it is too far away to set out for it. How long they stay after it then, {@link HuntProgress} says. */
+		private boolean isTooFar() {
+			return !traits.contains(Trait.HUNTED) && distance() > HuntProgress.FARTHEST;
 		}
 
 		/** Whether the player rather goes after that one than hits this one, which is in reach. */
@@ -110,6 +116,8 @@ public final class AttackRules {
 	public record Choice(ToolResult refused, int mob, int prey) {
 	}
 
+	private static final String TO_ATTACK = "to attack";
+
 	private AttackRules() {
 	}
 
@@ -140,7 +148,9 @@ public final class AttackRules {
 		List<Candidate> fair = wanted.stream().filter(Candidate::isFair).toList();
 		if (fair.isEmpty()) return allSpared(kind, wanted);
 		if (fair.stream().anyMatch(mob -> mob.isInReach() || mob.comes())) return null;
-		return fair.stream().min(Comparator.comparing(Candidate::distance)).orElseThrow().mob().outOfReach(kind, "to attack", reach);
+		Candidate next = fair.stream().min(Comparator.comparing(Candidate::distance)).orElseThrow();
+		return next.traits().contains(Trait.HITS_BACK) || !next.isTooFar() ? next.mob().outOfReach(kind, TO_ATTACK, reach)
+			: next.mob().tooFar(kind, TO_ATTACK, "attack goes after one that is at most " + HuntProgress.FARTHEST + " blocks away");
 	}
 
 	private static ToolResult allSpared(String kind, List<Candidate> mobs) {

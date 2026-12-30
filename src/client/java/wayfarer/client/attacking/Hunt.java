@@ -4,7 +4,6 @@ import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.phys.Vec3;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Ready;
 import wayfarer.client.nav.Walking;
@@ -29,7 +28,6 @@ final class Hunt {
 		+ " then call attack again";
 
 	private final LocalPlayer player;
-	private final Vec3 start;
 	private final HuntProgress progress = new HuntProgress();
 	private final Set<Mob> cutOff = new HashSet<>();
 	/** Why there is no way to the first of these, which was the nearest, or null. */
@@ -40,7 +38,6 @@ final class Hunt {
 
 	Hunt(LocalPlayer player) {
 		this.player = player;
-		start = player.position();
 	}
 
 	/** Those that the player has found no way to. */
@@ -65,7 +62,7 @@ final class Hunt {
 
 	/** Goes on toward the animal; answers why the hunt is over, or null. */
 	ToolResult tick(Mob prey) {
-		HuntProgress.State state = progress.tick(walk != null, walk == null ? 0 : Math.sqrt(prey.blockPosition().distSqr(end)), prey.position().distanceTo(start));
+		HuntProgress.State state = progress.tick(walk != null, walk == null ? 0 : Math.sqrt(prey.blockPosition().distSqr(end)));
 		if (state == HuntProgress.State.GOT_AWAY) return noWay != null ? noWay : gotAway(prey);
 		if (state == HuntProgress.State.LOOK_AGAIN) look(prey);
 		if (walk != null && walk.tick() != null) walk = null;
@@ -81,8 +78,8 @@ final class Hunt {
 		if (noWay == null) noWay = ready.answer();
 	}
 
-	private static ToolResult gotAway(Mob prey) {
-		return ToolResult.error(ErrorCode.NOT_KILLED, "the " + MobSight.id(prey.getType()) + " got away; it is at " + BlockSurroundings.text(prey.blockPosition()),
-			"go to it with goto, then call attack again");
+	private ToolResult gotAway(Mob prey) {
+		return ToolResult.error(ErrorCode.NOT_KILLED, "the " + MobSight.id(prey.getType()) + " got away; it is at " + BlockSurroundings.text(prey.blockPosition())
+			+ ", and you are at " + BlockSurroundings.text(player.blockPosition()), "call attack again to go on after it");
 	}
 }

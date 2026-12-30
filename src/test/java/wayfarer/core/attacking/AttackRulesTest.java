@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static wayfarer.core.attacking.AttackRules.Trait.ANGRY;
 import static wayfarer.core.attacking.AttackRules.Trait.CUT_OFF;
 import static wayfarer.core.attacking.AttackRules.Trait.HITS_BACK;
+import static wayfarer.core.attacking.AttackRules.Trait.HUNTED;
 import static wayfarer.core.attacking.AttackRules.Trait.RECOVERING;
 import static wayfarer.core.attacking.AttackRules.Trait.STRUCK;
 import static wayfarer.core.attacking.AttackRules.Trait.WANTED;
@@ -137,6 +138,19 @@ class AttackRulesTest {
 	@Test
 	void whatHitsBackIsFarAwayOrSparedIsNoPrey() {
 		assertPrey(-1, far(5, null, WANTED, HITS_BACK), far(HuntProgress.FARTHEST + 0.1, null, WANTED), spared(5, Spared.NAMED));
+	}
+
+	@Test
+	void theOneThatIsHuntedStaysPreyHoweverFarAwayItIs() {
+		assertPrey(0, far(HuntProgress.FARTHEST + 1, null, WANTED, HUNTED), far(HuntProgress.FARTHEST + 0.1, null, WANTED));
+		// Another one is not begun with from so far away.
+		assertPrey(-1, far(HuntProgress.FARTHEST + 1, null, WANTED, HUNTED, CUT_OFF), far(HuntProgress.FARTHEST + 0.1, null, WANTED));
+	}
+
+	@Test
+	void saysHowFarAwayAnAnimalMayBe() {
+		assertEquals("ERR CANNOT_REACH | the next zombie to attack is at 1,2,3, 32.1 blocks away; attack goes after one that is at most 32 blocks away"
+			+ " | hint=go closer with goto, then call it again", refused(far(HuntProgress.FARTHEST + 0.1, null, WANTED)));
 	}
 
 	@Test

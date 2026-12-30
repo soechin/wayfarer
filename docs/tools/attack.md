@@ -85,16 +85,14 @@ With a shield in the off hand, where [equip](equip.md) puts it, the player raise
 
 ### Hunting
 
-An animal that does not hit back runs away from the first hit, and does not come by itself. That includes those that only hunt others, such as a fox or a frog. So the player goes after it:
+An animal that does not hit back runs away from the first hit, and does not come by itself. That includes those that only hunt others, such as a fox or a frog. So the player goes after it, when it is at most 32 blocks away, as far as other tools [walk](README.md#getting-within-reach) to something:
 
 - On the ways that [goto](goto.md) takes, through open doors, too, with the same rules for danger. They look for a new way at most once a second, when it has moved.
 - They hit it with the full charge, which takes the fewest hits.
 - One that was hit comes first, then grown ones, then young ones, which drop nothing. Of these, the nearest.
 - One that they find no way to within 3 tries is left for the next, also when they come past it. It is likely in a fence.
-- It ends when the animal is more than 16 blocks away from where they began, or after 30 seconds. The reply says where it is.
+- They stay after it however far it runs, and give up after 30 seconds. The reply says where it is by then, and where they are.
 - When a mob attacks meanwhile, they fight it first. If it cannot come, they go on with an animal that is in reach.
-
-Measured in the game with 48 cows, sheep, pigs and chickens on open ground, 8 blocks away at first. One call killed 22 of 24 with a stone sword and 17 of 24 with a bare hand. The others got away.
 
 ### The bow
 
@@ -269,7 +267,7 @@ During a fight the player works that out again every second, with the health tha
 - `CANNOT_REACH`
   - There is none of the kind near the player.
   - There is no [end crystal](#end-crystals), no room beside it, or it is too far away for one call.
-  - It is out of reach and not after the player, unless it is an [animal to go after](#hunting).
+  - It is out of reach and not after the player. An [animal to go after](#hunting) is more than 32 blocks away.
   - Something is in front of it.
   - There is no way to where the [ender dragon](#the-ender-dragon) lands. The reason says where that is.
 - `NO_PATH`: there is no way to the animals, for the reasons of [goto](goto.md). It names the place of the nearest. When no way was found, the hint leads to others, as [in a fence](#what-it-does-not-hit). For an end crystal, it names where the way up begins.
@@ -285,7 +283,7 @@ During a fight the player works that out again every second, with the health tha
   - An arrow or the like hurt the player, who gets neither to the archer nor behind something, and cannot shoot back.
   - The player got away, because the fight would have killed them.
   - The creeper blew up.
-  - The animal got away.
+  - The animal got away: it was not dead after 30 seconds.
   - 3 hits in a row did nothing.
   - The [ender dragon](#the-ender-dragon) is still alive, but the player has fought for long enough or has too little health for more, or it is out of sight.
   - The player was moved off the way up to an [end crystal](#end-crystals), it exploded before they hit it, or it did not explode.
@@ -312,6 +310,7 @@ Killed, with the reply as expected:
 - A zombie that comes from 5 blocks away, with a bare hand and without losing any health.
 - A cow that is 5 blocks away, and not the calf next to the player. The player has got its meat, stays there, and the reply says where that is.
 - A cow that is free, although one in a fence is nearer.
+- A cow that is 32 blocks away, and goes 3 blocks farther once the player is on the way.
 - A frog that is 5 blocks away.
 - A cow in reach, although a husk in a cage nearby has hurt the player during the fight, or was after them already before it.
 - A cow behind a wall with an open door in it.
@@ -401,6 +400,6 @@ Not exploded:
 
 - The whole fight with a dragon that does as it likes, and the end crystals while it flies around, because that depends on chance.
 - How often an arrow hits a mob that moves as it likes. That depends on chance.
-- Animals that run away. In the scenarios they stand still.
+- Animals that move as they like. In the scenarios they stand still, or go to a certain place.
 - How much health a fight against an archer or several mobs costs. That depends on chance.
 - The other reasons for `NOT_KILLED`, which the unit tests check. Pausing and leaving the world work as for every action, and `PlayerControlGameTest` checks that.

@@ -10,6 +10,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
+import wayfarer.core.attacking.HuntProgress;
 import wayfarer.core.result.NextStep;
 
 import java.util.List;
@@ -62,6 +63,7 @@ public class AttackGameTest implements FabricClientGameTest {
 			keepsAZombieOffWithABareHand(ctx, server, mcp);
 			raisesTheShield(ctx, server, mcp);
 			goesAfterAnAnimal(ctx, server, mcp);
+			staysAfterAnAnimalThatGoesFartherAway(ctx, server, mcp);
 			goesAfterAnAnimalThatHurtsOnlyItsPrey(ctx, server, mcp);
 			goesOnWithAnAnimalBesideAMobThatCannotCome(ctx, server, mcp);
 			sparesWhatStandsBesideTheMob(ctx, server, mcp);
@@ -148,6 +150,22 @@ public class AttackGameTest implements FabricClientGameTest {
 		reset(ctx, server);
 		clear(ctx, server);
 		GotoDriver.teleport(ctx, server, 0, FEET, 0);
+	}
+
+	/** From just near enough to farther away than where the player would set out for it. */
+	private static void staysAfterAnAnimalThatGoesFartherAway(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("stone_sword"));
+		GotoDriver.teleport(ctx, server, 0, FEET, 6);
+		BlockPos first = new BlockPos(0, FEET, 6 - HuntProgress.FARTHEST);
+		BlockPos then = first.north(3);
+		summon(ctx, server, "cow", first, "NoAI:1b");
+		JsonObject args = new JsonObject();
+		args.addProperty("entity", "cow");
+		var hunt = mcp.send("attack", args);
+		ctx.waitFor(mc -> mc.player.getZ() < 6.4);
+		server.runCommand("tp @e[type=cow,limit=1] 0.5 " + FEET + " " + (then.getZ() + 0.5));
+		checkWon("OK killed=cow pos=" + text(then) + " with=stone_sword health=20", mcp.await(ctx, "attack", hunt), "on a cow that goes farther away");
+		reset(ctx, server);
 	}
 
 	/** Vanilla: a frog has an attack damage of 10, but eats only slimes and magma cubes. */

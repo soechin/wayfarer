@@ -6,49 +6,42 @@ import wayfarer.core.control.WaitLimits;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class HuntProgressTest {
-	private static final double NEAR = 5;
-
 	private final HuntProgress progress = new HuntProgress();
 
 	@Test
 	void aWayIsLookedForAtOnce() {
-		assertEquals(State.LOOK_AGAIN, progress.tick(false, 0, NEAR));
-		assertEquals(State.GO_ON, progress.tick(true, 0, NEAR));
+		assertEquals(State.LOOK_AGAIN, progress.tick(false, 0));
+		assertEquals(State.GO_ON, progress.tick(true, 0));
 	}
 
 	@Test
 	void whenTheAnimalHasMovedANewWayIsLookedForButNotTooOften() {
-		progress.tick(false, 0, NEAR);
-		for (int i = 0; i < WaitLimits.SECOND; i++) assertEquals(State.GO_ON, progress.tick(true, 3, NEAR));
-		assertEquals(State.LOOK_AGAIN, progress.tick(true, 3, NEAR));
+		progress.tick(false, 0);
+		for (int i = 0; i < WaitLimits.SECOND; i++) assertEquals(State.GO_ON, progress.tick(true, 3));
+		assertEquals(State.LOOK_AGAIN, progress.tick(true, 3));
 	}
 
 	@Test
 	void whenItHasHardlyMovedTheWayIsStillGood() {
-		progress.tick(false, 0, NEAR);
-		for (int i = 0; i < 2 * WaitLimits.SECOND; i++) assertEquals(State.GO_ON, progress.tick(true, 2, NEAR));
+		progress.tick(false, 0);
+		for (int i = 0; i < 2 * WaitLimits.SECOND; i++) assertEquals(State.GO_ON, progress.tick(true, 2));
 	}
 
 	@Test
 	void afterTheWalkANewWayIsLookedFor() {
-		progress.tick(false, 0, NEAR);
-		for (int i = 0; i < WaitLimits.SECOND; i++) assertEquals(State.GO_ON, progress.tick(false, 0, NEAR));
-		assertEquals(State.LOOK_AGAIN, progress.tick(false, 0, NEAR));
+		progress.tick(false, 0);
+		for (int i = 0; i < WaitLimits.SECOND; i++) assertEquals(State.GO_ON, progress.tick(false, 0));
+		assertEquals(State.LOOK_AGAIN, progress.tick(false, 0));
 	}
 
 	@Test
-	void anAnimalThatIsTooFarAwayIsLeftAlone() {
-		assertEquals(State.LOOK_AGAIN, progress.tick(false, 0, HuntProgress.FARTHEST));
-		assertEquals(State.GOT_AWAY, progress.tick(true, 0, HuntProgress.FARTHEST + 0.1));
-	}
-
-	@Test
-	void itEndsWithinTheMostTicks() {
-		for (int i = 0; i < HuntProgress.MAX_TICKS; i++) progress.tick(true, 0, NEAR);
-		assertEquals(State.GOT_AWAY, progress.tick(true, 0, NEAR));
+	void onlyTheTimeEndsIt() {
+		for (int i = 0; i < HuntProgress.MAX_TICKS; i++) assertNotEquals(State.GOT_AWAY, progress.tick(true, 2 * HuntProgress.FARTHEST));
+		assertEquals(State.GOT_AWAY, progress.tick(true, 0));
 	}
 
 	@Test

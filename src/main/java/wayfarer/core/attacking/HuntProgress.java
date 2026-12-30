@@ -1,7 +1,7 @@
 package wayfarer.core.attacking;
 
 import wayfarer.core.control.WaitLimits;
-import wayfarer.core.observe.NearbyList;
+import wayfarer.core.going.Approach;
 
 /** Follows a player who goes after an animal, one game tick at a time, and tells when to find a new way to it and when to let it go. */
 public final class HuntProgress {
@@ -10,16 +10,17 @@ public final class HuntProgress {
 		GO_ON,
 		/** Find a way to where the animal is now. */
 		LOOK_AGAIN,
-		/** It has taken too long, or the animal is too far away from where it began. */
+		/** It has taken too long. */
 		GOT_AWAY
 	}
 
+	/** Design choice: how many blocks away an animal is at most for the player to set out, the same as for any other thing that a tool walks to. Cost: see there. */
+	public static final int FARTHEST = Approach.MOST_BLOCKS;
 	/**
-	 * Design choice: as far as the AI is told of other mobs, so that the player stays where it knows its way around. Cost: an animal that runs
-	 * farther needs another call. Measured: of 48 cows, sheep, pigs and chickens on open ground, 8 blocks away at first, 9 did.
+	 * Design choice: only the time says when to give up. If it were how far away the animal is, one that is just near enough would be let go at its next step,
+	 * although the player walks up to it meanwhile. It is enough to walk four times as far as {@link #FARTHEST} (derived: 32 blocks in 7.4 seconds), so for
+	 * detours and for an animal that runs away, too. Cost: the AI waits this long for one that keeps running, and the player ends up away from where they were.
 	 */
-	public static final int FARTHEST = NearbyList.RADIUS;
-	/** Design choice: enough to walk four times across all of where it may be (derived: 32 blocks in 7.4 seconds). Cost: the AI waits this long for one that keeps running. */
 	static final int MAX_TICKS = 30 * WaitLimits.SECOND;
 	/** Design choice: to look for a way takes a part of a tick, and the reach makes up for what an animal walks meanwhile. Cost: detours. */
 	private static final int BETWEEN_LOOKS = WaitLimits.SECOND;
@@ -35,13 +36,12 @@ public final class HuntProgress {
 	/**
 	 * What to do in this tick, in which the animal is out of reach.
 	 *
-	 * @param walking   whether the player is on the way to it
-	 * @param moved     how far it is from where that way leads
-	 * @param fromStart how far it is from where the player was at the start
+	 * @param walking whether the player is on the way to it
+	 * @param moved   how far it is from where it was when they looked for that way
 	 */
-	public State tick(boolean walking, double moved, double fromStart) {
+	public State tick(boolean walking, double moved) {
 		sinceLook++;
-		if (++ticks > MAX_TICKS || fromStart > FARTHEST) return State.GOT_AWAY;
+		if (++ticks > MAX_TICKS) return State.GOT_AWAY;
 		if (sinceLook <= BETWEEN_LOOKS || walking && moved <= MOVED) return State.GO_ON;
 		sinceLook = 0;
 		return State.LOOK_AGAIN;
