@@ -67,7 +67,7 @@ For all of that:
 
 - They walk through [open doors](goto.md#doors), and out of a doorway in which they stand, but open none.
 - They sprint only when they are not too hungry for it, as in vanilla.
-- In water and on a ladder they stay where they are, turn to the nearest mob or archer, and hit and block as on the ground.
+- In water, and up on a ladder or a vine, they stay where they are, turn to the nearest mob or archer, and hit and block as on the ground.
 - A mob that is after them is waited for, for at most 10 seconds. Archers count within 16 blocks, others when they can be there within 3 seconds: a zombie from about 10 blocks away.
 - A player who leans out over a drop that would hurt them, or that has no floor to land on, as to place a block there, first steps back.
 - While the player uses an item, it waits, for at most 3 seconds. An [open screen](README.md#while-a-screen-is-open) does not matter.
@@ -340,7 +340,9 @@ Not attacked:
 - They get more than 16 blocks away from an angry zombified piglin whose blow would kill them, although it does not look angry for a moment. The event says `stopped=got_away`.
 - With a sword and a shield, they kill two husks that come down a stairway where there is no room to step back. The shield stops blows meanwhile.
 - When a husk that does not move hurts a player who stands in the doorway of an open door, they leave the doorway on either side, go to it and kill it.
-- They go through an open door to such a husk, with the hinge on either side.
+- With vines around them that hang down to the floor, they walk out of these to a husk, and kill it.
+- So they do from the foot of a ladder.
+- They go through an open door to a husk that does not move, with the hinge on either side.
 - Behind a closed door they do not try to walk through it. The event says `stopped=out_of_reach`.
 
 ### BowFightGameTest

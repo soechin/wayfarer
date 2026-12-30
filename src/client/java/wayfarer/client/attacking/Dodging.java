@@ -128,7 +128,7 @@ public final class Dodging implements Aside {
 			if (over) return Taken.NO;
 
 			// From a mob beside them they would step aside again and again, so while they are doing something only the shield helps against it.
-			boolean stays = player.isInWater() || player.onClimbable() || player.input.keyPresses.shift() || during != null && struck;
+			boolean stays = Steps.hangs(player) || player.input.keyPresses.shift() || during != null && struck;
 			var grid = Walking.around(player);
 			Ground ground = stays ? Steps.NO_GROUND : Ground.andBack(grid);
 			Pos place = Walking.place(player, grid);

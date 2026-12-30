@@ -303,7 +303,7 @@ A mob that the player does not fight, see [above](#fighting-back), can still hur
 
 - When neither helps, they go on, because to stop would be no better.
 - Against the blow of a mob beside them they raise the shield during an action, but do not step aside, because it would follow them.
-- In water, on a ladder and while they sneak, they only raise the shield.
+- In water, up on a ladder and while they sneak, they only raise the shield.
 - On something that is no floor, such as a fence, they [step down](goto.md#from-something-that-is-no-floor), and stay down.
 - In the air, as over a gap, in lava, in bed and while they ride, they go on.
 - To put blocks in the way is up to the AI.
@@ -680,7 +680,7 @@ The see-through blocks are not checked, nor are the frames around blocks to use.
 - After a `get_status`, the player kills a husk that attacks, and the next `goto` ends with `ERR ATTACKED`.
 - After the fight with a husk that held an iron ingot, the event says where that lies, and nothing of a stick that was there before.
 - When a husk that attacked is killed by a command, the event says `died=husk` and not `killed`, but `killed=husk` when the player had hit it shortly before.
-- On a ladder, the player turns to a husk behind them.
+- Up on a ladder, the player turns to a husk behind them.
 - The player also kills a husk that attacks while the inventory is open, with the sword in the hotbar and not the better one outside it, and with the chat open, with the better one. The screen stays open.
 - When a fight with a shield ends behind the chat, the shield is down.
 - They do nothing while paused, while a key to walk is held, and 30 seconds after the last call of an AI that keeps no connection open.

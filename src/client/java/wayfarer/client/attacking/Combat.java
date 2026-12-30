@@ -300,7 +300,7 @@ final class Combat {
 	}
 
 	/**
-	 * Does what is best now. In water and on a ladder the player stays where they are. They look at the body of the mob that they can hit or that is
+	 * Does what is best now. In water and up a ladder the player stays where they are. They look at the body of the mob that they can hit or that is
 	 * next, or else where they go. Vanilla: an enderman does not come as long as they look into its eyes ({@code EndermanFreezeWhenLookedAt}).
 	 *
 	 * @return whether they stand and shoot, with both hands on the bow
@@ -320,7 +320,7 @@ final class Combat {
 			return false;
 		}
 		archery.lower();
-		boolean stays = player.isInWater() || player.onClimbable();
+		boolean stays = Steps.hangs(player);
 		boolean leaves = course.isLeaving() && !stays;
 		Ground ground = stays ? null : new Ground(grid);
 		Goal goal = stays ? null : course.goal(ground, place);

@@ -437,17 +437,21 @@ public class DefenseGameTest implements FabricClientGameTest {
 		reset(ctx, server);
 	}
 
-	/** There they do not step anywhere, but a shield stops only what comes from the front. The husk is out of reach behind them. */
+	/** Above the ground they do not step anywhere, but a shield stops only what comes from the front. The husk is out of reach behind them. */
 	private static void turnsToTheMobOnALadder(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of());
-		server.runCommand("setblock 1 " + FEET + " 0 stone");
-		server.runCommand("setblock 0 " + FEET + " 0 ladder[facing=west]");
+		// Whoever does nothing slides down, for about 30 ticks from up there.
+		int top = FEET + 5;
+		server.runCommand("fill 1 " + FEET + " 0 1 " + top + " 0 stone");
+		server.runCommand("fill 0 " + FEET + " 0 0 " + top + " 0 ladder[facing=west]");
 		ctx.waitFor(mc -> mc.player.onClimbable());
-		ctx.runOnClient(mc -> mc.player.setYRot(180));
 		mcp.call(ctx, "get_status");
 		summon(ctx, server, "husk", AWAY, "NoAI:1b");
+		server.runCommand("tp @a 0.5 " + top + " 0.5 180 0");
+		ctx.waitFor(mc -> mc.player.getY() > FEET + 1);
 		hurt(ctx, server, "husk");
 		ctx.waitFor(mc -> Math.abs(Mth.wrapDegrees(mc.player.getYRot())) < 10);
+		if (ctx.computeOnClient(mc -> mc.player.onGround())) throw new AssertionError("the player should have turned while they climb");
 		reset(ctx, server);
 		awaitKeyboard(ctx);
 		mcp.call(ctx, "get_status");

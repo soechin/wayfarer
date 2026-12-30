@@ -22,7 +22,7 @@ public final class SteppingDown {
 
 	/** Whether the player stands on such a thing and gets down from it. */
 	public static boolean isNeeded(LocalPlayer player) {
-		if (!player.onGround() || player.isInWater() || player.onClimbable()) return false;
+		if (!player.onGround() || player.isInWater()) return false;
 		Grid grid = Walking.around(player);
 		return !grid.standable(Walking.place(player, grid)) && StepDown.from(grid, PlayerMotion.of(player)) != null;
 	}

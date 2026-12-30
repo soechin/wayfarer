@@ -62,6 +62,8 @@ public class FightMovesGameTest implements FabricClientGameTest {
 			getsDownFromAStalagmite(ctx, server, mcp);
 			hidesFromAnArcherItCannotGetTo(ctx, server, mcp);
 			waitsOnlyOnceForWhatDoesNotCome(ctx, server, mcp);
+			walksOutOfVines(ctx, server, mcp);
+			walksOffALadder(ctx, server, mcp);
 			getsAwayFromAnAngryPiglin(ctx, server, mcp);
 			fightsBehindTheShieldOnAStairway(ctx, server, mcp);
 			fightsInADoorway(ctx, server, mcp);
@@ -185,6 +187,24 @@ public class FightMovesGameTest implements FabricClientGameTest {
 		checkFight(ctx, mcp, "- attacked by=husk killed=husk with=stone_sword health=20");
 		removeMobs(ctx, server);
 		place(ctx, server, beyond.below(), "air");
+	}
+
+	/** They hang down to the ground on which the player stands, who does not climb. */
+	private static void walksOutOfVines(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		server.runCommand("setblock 0 " + (FEET + 2) + " 0 stone");
+		server.runCommand("setblock 0 " + (FEET + 1) + " 0 weeping_vines_plant");
+		server.runCommand("setblock 0 " + FEET + " 0 weeping_vines");
+		ctx.waitFor(mc -> mc.player.onClimbable());
+		fightAHusk(ctx, server, mcp, -4, "- attacked by=husk killed=husk with=stone_sword health=19");
+	}
+
+	/** They stand at the foot of it, and the husk is behind the block at which it hangs. */
+	private static void walksOffALadder(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		GotoDriver.teleport(ctx, server, 0, FEET, 0);
+		server.runCommand("setblock 0 " + FEET + " -1 stone");
+		server.runCommand("setblock 0 " + FEET + " 0 ladder[facing=south]");
+		ctx.waitFor(mc -> mc.player.onClimbable());
+		fightAHusk(ctx, server, mcp, -4, "- attacked by=husk killed=husk with=stone_sword health=19");
 	}
 
 	/**

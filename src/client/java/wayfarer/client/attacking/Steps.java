@@ -88,7 +88,7 @@ final class Steps {
 	record Fighter(Mob sent, int since, Set<Mob> open, Set<Mob> calm, Hurt hurt, int within) {
 	}
 
-	/** For a player who swims or climbs: there the rules for steps do not hold, and as if there was no ground around them, they stay where they are. */
+	/** For a player who {@link #hangs}: there the rules for steps do not hold, and as if there was no ground around them, they stay where they are. */
 	static final Ground NO_GROUND = new Ground((_, _, _) -> Cell.AVOID);
 
 	private final LocalPlayer player;
@@ -104,6 +104,11 @@ final class Steps {
 	Steps(LocalPlayer player, Shield shield) {
 		this.player = player;
 		this.shield = shield;
+	}
+
+	/** Whether the player swims, or climbs above the ground. Whoever stands on the ground walks out of a vine or off a ladder as from anywhere. */
+	static boolean hangs(LocalPlayer player) {
+		return player.isInWater() || player.onClimbable() && !player.onGround();
 	}
 
 	/** Presses the keys for it. */
