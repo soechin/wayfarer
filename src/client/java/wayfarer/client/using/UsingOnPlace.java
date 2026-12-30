@@ -16,7 +16,6 @@ import wayfarer.client.control.UseKey;
 import wayfarer.client.world.BlockChanges;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
-import wayfarer.client.world.ItemsAround;
 import wayfarer.client.world.Names;
 import wayfarer.core.control.ClickProgress;
 import wayfarer.core.hud.HudText;
@@ -85,7 +84,7 @@ final class UsingOnPlace implements Dropping {
 
 	@Override
 	public AABB area() {
-		return last != null && use.drops(all()) ? ItemsAround.area(new AABB(pos)) : null;
+		return last != null && use.drops(all()) ? use.area(pos) : null;
 	}
 
 	@Override

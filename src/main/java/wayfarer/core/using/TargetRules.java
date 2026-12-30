@@ -10,7 +10,7 @@ import java.util.Map;
 public final class TargetRules {
 	/**
 	 * What the items do that make another block of one, by the last word of their ids, to tell the AI what they are for. Vanilla:
-	 * {@code data/minecraft/block_transformer}, {@code CampfireBlock} and {@code PumpkinBlock}. Cost: a data pack can change the first,
+	 * {@code data/minecraft/block_transformer}, {@code CampfireBlock}, {@code PumpkinBlock} and {@code BeehiveBlock}. Cost: a data pack can change the first,
 	 * which this does not show.
 	 */
 	private static final Map<String, String> TRANSFORMS = Map.of(
@@ -18,7 +18,7 @@ public final class TargetRules {
 		"axe", "use it on another block: an axe strips logs and wood, and takes wax or one step of rust off copper",
 		"shovel", "use it on another block: a shovel makes dirt_path of grass_block, dirt, coarse_dirt, rooted_dirt, podzol and mycelium, and puts out a campfire"
 			+ " that burns",
-		"shears", "use it on something else: shears carve a pumpkin, and take the wool of a sheep",
+		"shears", "use it on something else: shears carve a pumpkin, take the wool of a sheep, and take honeycomb out of a full beehive or bee_nest",
 		"honeycomb", "use it on another block: honeycomb waxes copper that has no wax yet");
 
 	private TargetRules() {

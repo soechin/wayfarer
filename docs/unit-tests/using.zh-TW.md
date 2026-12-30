@@ -184,6 +184,17 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `nothingCooksWithoutAFire` | 沒有燒著的也不行，提示會說要先點燃 |
 | `aFullOneTakesNoMore` | 放滿的也不行，提示會說多久以後有位置 |
 
+## HoneyRulesTest
+
+什麼時候能從蜂箱或蜂窩拿東西。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aFullHiveInSmokeGivesHoney` | 滿了而且有煙時可以 |
+| `anotherBlockGivesNone` | 其他方塊不行，提示會說哪些可以 |
+| `oneThatIsNotFullGivesNone` | 還沒滿的也不行，原因會寫出現在多滿 |
+| `theBeesWouldAttackWithoutSmoke` | 沒有煙也不行，提示會說營火要放在哪裡 |
+
 ## TargetRulesTest
 
 物品對哪些方塊有用。

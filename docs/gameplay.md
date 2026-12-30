@@ -94,7 +94,7 @@ The stages of a world that begins from nothing, and the first thing in each that
 | Tame wolves, cats and parrots | ✅ | [use](tools/use.md#taming) | |
 | Tame horses and the like | ⬜ | | |
 | Have a tame wolf or cat sit down or get up | ⬜ | | |
-| Take honey and honeycomb | ⬜ | | |
+| Take honey and honeycomb | ✅ | [use](tools/use.md#honey-and-honeycomb) | |
 | Fish | ✅ | [fish](tools/fish.md) | |
 
 ## Building

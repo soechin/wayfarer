@@ -127,8 +127,8 @@ public class UseToolsGameTest implements FabricClientGameTest {
 		place(ctx, server, FLOOR, "pumpkin");
 		check("OK used=shears pos=" + FLOOR_TEXT + " now=carved_pumpkin[facing=north]\ngot\n- pumpkin_seeds n=4", use(ctx, mcp, "shears", FLOOR), "on a pumpkin");
 		expectOnServer(server, FLOOR, "carved_pumpkin", "after shears");
-		check("ERR NOT_ALLOWED | shears does nothing to carved_pumpkin at " + FLOOR_TEXT + " | hint=use it on something else: shears carve a pumpkin, and take the"
-			+ " wool of a sheep",
+		check("ERR NOT_ALLOWED | shears does nothing to carved_pumpkin at " + FLOOR_TEXT + " | hint=use it on something else: shears carve a pumpkin, take the wool"
+			+ " of a sheep, and take honeycomb out of a full beehive or bee_nest",
 			use(ctx, mcp, "shears", FLOOR), "on a carved pumpkin");
 		clear(ctx, server);
 	}

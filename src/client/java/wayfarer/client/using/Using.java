@@ -105,6 +105,7 @@ public final class Using {
 	private static Use use(LocalPlayer player, Item item, BlockState there) {
 		if (Composting.isAt(there)) return new Composting(item);
 		if (Lighting.isFor(item, there)) return new Lighting();
+		if (Harvesting.isFor(item, there)) return new Harvesting(item);
 		if (Cooking.isFor(player, item, there)) return new Cooking(item);
 		if (item == Items.SHEARS || Reacting.reacts(item, there)) return new Reacting(item);
 		return item instanceof BucketItem bucket ? new Bucket(bucket) : item == Items.GLASS_BOTTLE ? new Bottle() : item == Items.BONE_MEAL ? new BoneMeal()

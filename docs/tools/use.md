@@ -21,6 +21,7 @@ Give either all of `x`, `y` and `z`, or `entity`, or none of them [to throw an `
 | `water_bucket` | where the water is to be | Pours it, and is a `bucket` afterwards |
 | `lava_bucket` | where the lava is to be | The same, but only [where it becomes obsidian](#where-lava-may-be-poured) |
 | `glass_bottle` | the water to take | Fills it, and is a `potion` afterwards, which is a bottle of water. The water stays |
+| `glass_bottle` | a `beehive` or `bee_nest` that is full | [Takes honey](#honey-and-honeycomb), and is a `honey_bottle` afterwards |
 | `flint_and_steel` | where the fire is to be, or an empty place in the frame of a nether portal | Lights a fire, but only [where it does not spread](#where-fire-may-be-lit), or [the portal](#lighting-a-nether-portal) |
 | `flint_and_steel` | a campfire, a candle, or a cake with a candle | [Lights it](#campfires-and-candles) |
 | `bone_meal` | the crop, sapling or other plant, or a `grass_block` | [Makes it grow](#growing-with-bone-meal) |
@@ -29,6 +30,7 @@ Give either all of `x`, `y` and `z`, or `entity`, or none of them [to throw an `
 | an axe | a log or wood; copper with rust or wax | Strips it; takes off the wax, or one step of the rust |
 | a shovel | `grass_block`, `dirt`, `coarse_dirt`, `rooted_dirt`, `podzol` or `mycelium`; a campfire that burns | Makes a `dirt_path` of it; puts it out |
 | `shears` | a `pumpkin` | Carves it into a `carved_pumpkin`, which has the face on the side toward the player, and gives 4 `pumpkin_seeds` |
+| `shears` | a `beehive` or `bee_nest` that is full | [Takes honeycomb](#honey-and-honeycomb) |
 | a plant, such as `wheat_seeds` | a `composter` | [Fills it](#making-bone-meal) |
 | raw food, such as `beef` | a `campfire` or `soul_campfire` that burns | [Cooks it](#cooking-on-a-campfire) |
 | any item | a `composter` that is full | Takes the `bone_meal` out; the item itself is not used |
@@ -69,7 +71,7 @@ OK used=ender_eye dir=n toward=-173,64,-984 eye=-3,71,-11 left=11
 | `used` | The item that was used |
 | `n` | Only with `count` and for [taming](#taming): how often it was used; left out when that is once |
 | `on` | The kind of animal. `pos` is where it stood when the server confirmed it |
-| `now` | Only for a place: what was at `pos` when the server confirmed it: `air`, `water`, `obsidian`, `fire`, `nether_portal`. Except for buckets, bottles, fire and food on a campfire with its properties: `wheat[age=5]`. Between other sources, water that was taken is back soon after |
+| `now` | Only for a place: what was at `pos` when the server confirmed it: `air`, `water`, `obsidian`, `fire`, `nether_portal`. Except for buckets, water in bottles, fire and food on a campfire with its properties: `wheat[age=5]`. Between other sources, water that was taken is back soon after |
 | `carry` | What a bucket or a bottle has become; left out when the player does not carry it, as in creative mode, where a full bucket stays full |
 | `changed` | Only for `bone_meal` and a composter, and only as `changed=false`: the block is as it was, though the [bone meal](#growing-with-bone-meal) or the [plant](#making-bone-meal) is used up |
 | `opened` | Only for `ender_eye`, and only as `opened=end_portal`: the portal is open |
@@ -151,7 +153,7 @@ OK used=honeycomb pos=12,64,-5 now=waxed_exposed_copper left=4
 - The ground changes only with nothing but air above it, so grass and snow have to go first. Only `rooted_dirt` becomes `dirt` in any case, and the player gets `hanging_roots`.
 - A hoe and a shovel do nothing to the bottom of the ground. Only a hoe on `rooted_dirt` works from any side.
 - To plant, place the seeds on top of the `farmland` with [place_block](place_block.md#planting). Farmland dries out and turns back into dirt after a while without a plant, unless there is water at most 4 blocks away to each side, at its height or one above. Whoever jumps or falls on it can turn it into dirt, too.
-- The player sneaks, and stands up only for a pumpkin, a composter, and a campfire that is put out or cooked on, which do nothing for a player who sneaks.
+- The player sneaks, and stands up only for a pumpkin, a composter, a beehive or bee nest, and a campfire that is put out or cooked on, which do nothing for a player who sneaks.
 - Doors, chests and other things of copper change, too. They are not opened.
 - A tool wears out by one use each time.
 
@@ -182,6 +184,20 @@ OK used=beef n=3 pos=12,64,-3 now=campfire cooking=3 done_in=30s left=5
 - To pick up what lies in the campfire, go to the place beside it with [goto](goto.md). It never walks into the campfire itself, because that would burn the player.
 - Without fire nothing cooks, so on a campfire that does not burn it is refused. [Light it](#campfires-and-candles) first.
 - Unlike in a furnace, it takes no fuel. When the campfire is broken, what lies on it drops.
+
+## Honey and honeycomb
+
+```
+OK used=glass_bottle pos=12,66,-3 now=bee_nest[facing=north,honey_level=0] carry=honey_bottle left=2
+OK used=shears pos=12,66,-3 now=beehive[facing=north,honey_level=0]
+got
+- honeycomb n=3
+```
+
+- Only a `beehive` or `bee_nest` with `honey_level=5` gives anything: one bottle of honey, or 3 honeycomb. It is empty afterwards, and bees fill it again with what they bring from flowers.
+- Without smoke, all bees in it and near it would attack. So a campfire has to burn below it, at most 5 blocks down. Between them there may be air and what leaves the middle open, or one block right on top of the campfire (vanilla `CampfireBlock.isSmokeyPos`). Otherwise it is refused, also when no bees live there, because the server does not tell that.
+- The campfire can be [lit](#campfires-and-candles) with `flint_and_steel`; one that a player places burns already.
+- Honeycomb flies out of a free side of the hive, up to 9 blocks far when it falls from high up. The player [picks it up](README.md#picking-up-what-drops). Measured above a campfire, with bees in hives up to 3 blocks above the ground: they got all of it in 59 of 60 cases, and once it lay on top of a hive out of reach. No bee became angry.
 
 ## Finding a stronghold
 
@@ -391,7 +407,7 @@ They are lit with their own position, and may stand beside something that burns,
 
 - Nothing is clicked on that would stay as it is.
 - Signs are not waxed.
-- Shears do not cut plants that grow, such as vines, and take no honeycomb out of a beehive.
+- Shears do not cut plants that grow, such as vines.
 
 ### Animals
 
@@ -428,6 +444,7 @@ They are lit with their own position, and may stand beside something that burns,
   - One of the rules above for pouring, for fire, or for bone meal and ender eyes.
   - The tool or the honeycomb does nothing to the block now. The hint says what it is for, or the reason names what lies on the ground.
   - The composter does not take the item.
+  - The beehive or bee nest is not full, or no campfire burns below it.
   - The place to cook on is no campfire, does not burn, or is full.
   - An ender eye is to be thrown in the nether or in the end.
   - The item does nothing to any animal of the kind now; the reason counts them.
@@ -498,6 +515,13 @@ On the same platform.
 - `NOT_USED`: a campfire in which a villager stands. It does not burn afterwards.
 - Three pieces of beef and, with `count=3`, the one potato for which there is still room. They cook until they are done, and `get_surroundings` lists them at the campfire.
 - `NOT_ALLOWED`: another potato on the full campfire, and beef on a campfire that does not burn and on stone. Nothing is used up.
+
+### HoneyGameTest
+
+On the same platform, with more floor around it. No bees live in the hives.
+
+- A bottle takes the honey out of a full bee nest on a soul campfire, and shears the honeycomb out of a full beehive on a campfire. The player has got it, and the hive is empty.
+- `NOT_ALLOWED`: a beehive with `honey_level=4`, and a full one above a campfire that does not burn, which stays full.
 
 ### UseOnBlockGameTest
 

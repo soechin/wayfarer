@@ -22,6 +22,12 @@ public final class ItemsAround {
 	 * {@link Drops#MAX_TICKS} it comes 2.8 blocks far. Up it comes less.
 	 */
 	private static final double SIDE = 3;
+	/**
+	 * Derived: the same for one that starts in a full block that stays there. It is pushed out to the nearest free side with at most 0.3 blocks a tick (vanilla
+	 * {@code Entity.moveTowardsClosestSpace}), and comes 8.3 blocks far from there. Measured: honeycomb that fell off a platform beside the beehive was 6.6
+	 * blocks away after 47 ticks.
+	 */
+	private static final double PUSHED = 9;
 	/** Derived: how far it falls in that time, with 0.04 more speed a tick (vanilla {@code ItemEntity.getDefaultGravity}). */
 	private static final double DOWN = 26;
 
@@ -50,7 +56,16 @@ public final class ItemsAround {
 
 	/** Where the items of blocks can get that break in these places. */
 	public static AABB area(AABB places) {
-		return places.inflate(SIDE).expandTowards(0, SIDE - DOWN, 0);
+		return area(places, SIDE);
+	}
+
+	/** Where the items can get that a full block at {@code pos} drops while it stays there. */
+	public static AABB areaOutOf(BlockPos pos) {
+		return area(new AABB(pos), PUSHED);
+	}
+
+	private static AABB area(AABB places, double side) {
+		return places.inflate(side, SIDE, side).expandTowards(0, SIDE - DOWN, 0);
 	}
 
 	/** Whether nothing else comes off or down with the block. */

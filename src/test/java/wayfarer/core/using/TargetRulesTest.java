@@ -14,7 +14,7 @@ class TargetRulesTest {
 			TargetRules.transform("stone_hoe", "stone at 1,2,3", null, false).text());
 		assertEquals("ERR NOT_ALLOWED | honeycomb does nothing to stone at 1,2,3 | hint=use it on another block: honeycomb waxes copper that has no wax yet",
 			TargetRules.transform("honeycomb", "stone at 1,2,3", null, false).text());
-		assertEquals("ERR NOT_ALLOWED | shears does nothing to stone at 1,2,3 | hint=use it on something else: shears carve a pumpkin, and take the wool of a sheep",
+		assertEquals("ERR NOT_ALLOWED | shears does nothing to stone at 1,2,3 | hint=use it on something else: shears carve a pumpkin, take the wool of a sheep, and take honeycomb out of a full beehive or bee_nest",
 			TargetRules.transform("shears", "stone at 1,2,3", null, false).text());
 	}
 

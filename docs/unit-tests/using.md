@@ -184,6 +184,17 @@ When food can be cooked on a campfire.
 | `nothingCooksWithoutAFire` | Nor on one that does not burn; the hint says to light it |
 | `aFullOneTakesNoMore` | Nor on a full one; the hint says after how long there is room again |
 
+## HoneyRulesTest
+
+When something can be taken out of a beehive or a bee nest.
+
+| Test | What it checks |
+|---|---|
+| `aFullHiveInSmokeGivesHoney` | Out of a full one with smoke it can |
+| `anotherBlockGivesNone` | Out of another block it cannot; the hint says which ones there are |
+| `oneThatIsNotFullGivesNone` | Nor out of one that is not full; the reason says how full it is |
+| `theBeesWouldAttackWithoutSmoke` | Nor without smoke; the hint says where a campfire has to be |
+
 ## TargetRulesTest
 
 Which blocks an item does something to.

@@ -3,8 +3,10 @@ package wayfarer.client.using;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.control.SneakInput;
+import wayfarer.client.world.ItemsAround;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
@@ -71,6 +73,11 @@ interface Use {
 	/** Whether something has dropped by it, from what was there before the first use to what is there after the last. */
 	default boolean drops(Result result) {
 		return false;
+	}
+
+	/** Where what has dropped by it at {@code pos} can be. */
+	default AABB area(BlockPos pos) {
+		return ItemsAround.area(new AABB(pos));
 	}
 
 	/** The answer when it has not {@link #worked}. */
