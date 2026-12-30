@@ -20,7 +20,7 @@ public final class UseTool {
 		Using using = new Using(control, PickingUp::andBack);
 		JsonObject props = new JsonObject();
 		props.add("item", Args.textSchema("id of an item that you carry: bucket, water_bucket, lava_bucket, glass_bottle, flint_and_steel, bone_meal, "
-			+ "ender_eye, honeycomb, shears, a hoe, axe or shovel such as stone_hoe, what an animal eats, such as wheat, or a plant for a composter"));
+			+ "ender_eye, honeycomb, shears, a hoe, axe or shovel such as stone_hoe, what an animal eats, such as wheat, what tames one, such as bone, or a plant for a composter"));
 		props.add("x", Args.integerSchema("block x of the position; east is +x. Leave out x, y and z for an animal and to throw an ender_eye"));
 		props.add("y", Args.integerSchema("block y; your feet are at the y of pos in get_status, and the block you stand on is one below, "
 			+ "or at that y if it is a partial one such as a slab or farmland"));
@@ -57,12 +57,14 @@ public final class UseTool {
 				+ "- bucket on a cow, mooshroom or goat: milks it.\n"
 				+ "- what it eats, such as wheat for cow and sheep, carrot for pig and wheat_seeds for chicken: feeds one. Two grown ones that were "
 				+ "fed near each other have a young one. baby=true: a young one ate, and only grows faster.\n"
+				+ "- bone on a wolf, cod or salmon on a cat, seeds on a parrot: tames it. Each one does so only by chance, so one call goes on until "
+				+ "it is tame (tamed=true) or you have none left. A wild cat runs away from you, so you stand still 8 blocks away until it comes.\n"
 				+ "ender_eye alone, only in the overworld: throws it to find the nearest stronghold. dir= is the way there, and "
 				+ "toward= a point " + EyeFlight.AHEAD + " blocks that way; the stronghold can be nearer or farther. When you have thrown eyes at two places "
 				+ "and their ways cross, the reply has stronghold=x,z, where that is, instead of toward=. near=true: the stronghold begins at most " + (int) EyeFlight.FAR_OUT + " blocks from you. eye= is where the eye lies: go there to "
 				+ "pick it up. eye=broken: one in five breaks.\n"
-				+ "The reply: now= what is at the position, carry= what the bucket or bottle has become, left= how many of the item you still have. "
-				+ "When something dropped, such as wool, you pick it up and go back: got lists what you have picked up, and drops what is left, with "
+				+ "The reply: now= what is at the position, carry= what the bucket or bottle has become, left= how many of the item you still have, "
+				+ "n= how many were used. When something dropped, such as wool, you pick it up and go back: got lists what you have picked up, and drops what is left, with "
 				+ "pos= where it lies and why=. changed=false: the "
 				+ "item is used up, but the block is as it was. On a composter, use it again. On a grass_block it is always so: look for what has "
 				+ "grown around it.",
@@ -71,7 +73,7 @@ public final class UseTool {
 				UseTarget target = new UseTarget(Args.optionalInteger(args, "x"), Args.optionalInteger(args, "y"), Args.optionalInteger(args, "z"),
 					Args.optionalText(args, "entity"));
 				Integer count = Args.optionalInteger(args, "count");
-				return ActionCall.runInReach(control, "using an item", cancelled, stop -> using.start(item, target, count, stop));
+				return ActionCall.runInReach(control, "using an item", cancelled, using.call(item, target, count));
 			});
 	}
 }

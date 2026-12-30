@@ -3,15 +3,28 @@ package wayfarer.client.using;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.Item;
 import wayfarer.client.world.Carried;
+import wayfarer.core.control.WaitLimits;
 
 /**
  * How many of the item in hand the player carried at the click.
  *
  * @param update the number of what the server had told last about the inventory
+ * @param tick   how many ticks the player had been there
  */
-record Before(LocalPlayer player, Item item, int count, int update) {
+record Before(LocalPlayer player, Item item, int count, int update, int tick) {
+	/**
+	 * Design choice: how long it takes at most until the server has shown what has come of a click, when nothing tells that it has. Estimated, and not measured, to
+	 * be longer than a round trip to a server that can be played on. Cost: in creative mode, two uses are this far apart when nothing comes of the first.
+	 */
+	private static final int ANSWERS = WaitLimits.REACTION / 2;
+
 	static Before of(LocalPlayer player, Item item) {
-		return new Before(player, item, Carried.count(player, item), player.inventoryMenu.getStateId());
+		return new Before(player, item, Carried.count(player, item), player.inventoryMenu.getStateId(), player.tickCount);
+	}
+
+	/** Whether the server has shown by now all that has come of the click. */
+	boolean isAnswered() {
+		return usedUp() && (!player.hasInfiniteMaterials() || player.tickCount - tick >= ANSWERS);
 	}
 
 	/**

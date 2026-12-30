@@ -1,6 +1,8 @@
 package wayfarer.core.using;
 
 import org.junit.jupiter.api.Test;
+import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.ToolResult;
 
 import java.util.List;
 
@@ -74,6 +76,16 @@ class UseRulesTest {
 		assertEquals("using it, after one use that the server had not confirmed yet", UseRules.soFar("using it", 0, true));
 		assertEquals("using it, after 1 use and one more that the server had not confirmed yet", UseRules.soFar("using it", 1, true));
 		assertEquals("using it, after 2 uses and one more that the server had not confirmed yet", UseRules.soFar("using it", 2, true));
+	}
+
+	@Test
+	void anErrorThatComesAfterSomeUsesSaysSo() {
+		assertNull(UseRules.confirmed(0));
+		assertEquals("the server had confirmed 1 use", UseRules.confirmed(1));
+		ToolResult error = ToolResult.error(ErrorCode.NOT_USED, "it is gone", "look for it");
+		assertEquals("ERR NOT_USED | it is gone | hint=look for it", UseRules.after(error, 0).text());
+		assertEquals("ERR NOT_USED | it is gone; before that, the server had confirmed 1 use | hint=look for it", UseRules.after(error, 1).text());
+		assertEquals("ERR NOT_USED | it is gone; before that, the server had confirmed 2 uses | hint=look for it", UseRules.after(error, 2).text());
 	}
 
 	@Test

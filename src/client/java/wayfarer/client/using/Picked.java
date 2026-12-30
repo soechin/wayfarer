@@ -60,7 +60,8 @@ record Picked<M extends LivingEntity>(M mob, Vec3 aim, ToolResult refused, List<
 		return Started.refused(hindrance(), () -> again.apply(others).hindrance());
 	}
 
-	private Hindrance hindrance() {
+	/** Why there is none to click on where the player stands, or null. */
+	Hindrance hindrance() {
 		return refused == null ? null : new Hindrance(refused, others.stream().map(LivingEntity::blockPosition).toList(), tooFar);
 	}
 }

@@ -137,6 +137,7 @@ How one call brings the player to where they reach something, and what the reply
 |---|---|
 | `allWalksOfACallTogetherHaveOneLimit` | How many blocks are left for the next walk, also for a number as large as there is |
 | `aCallSetsOutThreeTimes` | After three walks there is no further one |
+| `afterAMobThatWalksAwayLaterItSetsOutAsOftenAgain` | Once the player has arrived, three more walks are possible, but no more blocks in all |
 | `theReplyOfWhoDidNotWalkStaysAsItIs` | Without a walk nothing is added |
 | `theReplySaysWhereThePlayerHasWalkedTo` | After a walk the first line has `you`, and an error says it in its reason |
 | `whoHasOnlyComeDownToTheGroundIsSomewhereElseToo` | A player who was in the air and has come down hears it as well, and has all blocks left to walk |
@@ -150,3 +151,4 @@ How one call brings the player to where they reach something, and what the reply
 | `saysWhatElseIsInTheWayThere` | The reason and the hint when something is in front of it from everywhere near it |
 | `saysWhyThePlayerCannotWalk` | The reason when the player rides something |
 | `whatEndsTheWalkSaysThatNothingIsDone` | What ended the walk keeps its code and hint, and says that the call has done nothing else |
+| `whatEndsALaterWalkSaysWhatWasDoneBefore` | Or what it had done before that walk |

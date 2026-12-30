@@ -13,6 +13,7 @@
 | `usesItOnlyOnceOnAnAnimal` | 沒有給位置時會拒絕 |
 | `tellsHowOftenItWasUsedBeforeItEndedEarly` | 提早結束時，錯誤會說已經用了幾次；一次都沒用就不提 |
 | `tellsOfAUseThatTheServerMayStillCarryOut` | 伺服器還沒確認的那一次，也會說明 |
+| `anErrorThatComesAfterSomeUsesSaysSo` | 用過幾次之後才發生的錯誤，會說明用了幾次 |
 | `whatIsNotCarriedCannotBeUsed` | 沒有帶著就拒絕，原因列出帶著哪些能用的，每種一次 |
 | `saysWhenThereIsNothingToUse` | 沒有任何能用的時，會直接說明，提示要先去取得 |
 | `anItemItDoesNotWorkWithIsRefused` | 不能用的物品會拒絕，原因列出哪些能用 |
@@ -61,6 +62,9 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `saysWhenThereIsNone` | 沒有這種動物時，會直接說明 |
 | `countsWhyItDoesNothingToAny` | 對每一隻都沒有用時，原因會寫出各種理由有幾隻，提示會叫玩家去遠一點的地方找 |
 | `tellsWhatHelpsToKnowAboutEachReason` | 提示也會附上每種理由有用的資訊，例如羊毛什麼時候長回來 |
+| `tellsWhyAnAnimalIsNotTamed` | 已經馴服的，以及正在生氣的狼也一樣，後者會說什麼時候再呼叫一次 |
+| `saysHowAShyOneComesToThePlayer` | 離會逃走的動物太遠時，原因會說怎樣牠才會自己過來 |
+| `saysWhenNoShyOneComes` | 一隻都沒有過來時，原因會說玩家站了多久 |
 | `tellsWhyAPiglinTakesNoGold` | 豬布林也一樣：豬布林蠻兵、正在追打別人的，以及手上已經有黃金的。什麼時候再呼叫一次，寫在去找別隻之前；只是有用的資訊寫在後面 |
 | `namesAnotherOneWhenEnoughWereTried` | 試過的數量到上限時，提示會寫出一隻還沒試過的 |
 
@@ -75,6 +79,8 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `anotherAnimalIsTriedWhenNothingComesOfIt` | 沒有反應時換另一隻動物 |
 | `onlySomeAnimalsAreTried` | 試過五隻就放棄 |
 | `somethingThatStaysInTheWayEndsIt` | 太久都沒辦法點時會結束 |
+| `itGoesOnWithAnotherUse` | 完成之後可以再點下一次，並計算次數 |
+| `theWaitsBeforeAllUsesCountTogether` | 每次使用前等待的時間會加在一起算上限 |
 | `theLongestCourseEndsWithinTheMostTicks` | 最長的過程剛好用完這個動作的 tick 上限 |
 
 ## BarterRulesTest

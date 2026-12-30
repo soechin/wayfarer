@@ -34,7 +34,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [trade](trade.md) | Buys from and sells to a villager or wandering trader within reach, all that was ordered or nothing, or lists what they offer; answers when the server has confirmed it, or why nothing was traded |
 | [equip](equip.md) | Puts on armor that the player carries, takes a shield in the off hand, or takes them off; answers when the server has done it, or why it cannot be done |
 | [drop](drop.md) | Throws away items to where the player does not pick them up again; answers when the server has done it, or why it cannot be done |
-| [use](use.md) | Takes water or lava with a bucket or pours it, fills bottles, lights fire or a nether portal, uses bone meal and ender eyes, throws one to find a stronghold, changes blocks with hoes, axes, shovels, shears and honeycomb, fills and empties composters, and shears, milks and feeds animals; answers when the server has confirmed it, or why it cannot be done |
+| [use](use.md) | Takes water or lava with a bucket or pours it, fills bottles, lights fire or a nether portal, uses bone meal and ender eyes, throws one to find a stronghold, changes blocks with hoes, axes, shovels, shears and honeycomb, fills and empties composters, and shears, milks, feeds and tames animals; answers when the server has confirmed it, or why it cannot be done |
 | [switch_block](switch_block.md) | Opens and closes doors, trapdoors and fence gates, switches levers, presses buttons, and sets repeaters, comparators and daylight detectors within reach; answers with the state that the server has confirmed, or why it cannot be done |
 | [fish](fish.md) | Fishes with a rod that the player carries, from the shore where they stand, for as many catches as wanted; answers what was caught when the server has confirmed it, or what stopped it |
 | [barter](barter.md) | Gives gold ingots to a piglin within reach, one after the other; answers what it threw for them and where that lies, or what stopped it |
@@ -172,7 +172,7 @@ This holds for [break_block](break_block.md), [place_block](place_block.md), [us
 - **What does not, but would from another place near** is what the player walks for, whatever the reason: it is too far away, a block or a mob is in front of it, they see no side to place a block against or to use an item on, a block would stand another way than `block` says, or they stand before the other side of a sign.
 - **Where to**: to the nearest place, by the way there, from which the tool does its work. It works from anywhere on that block. It is none beside something that hurts, and no doorway.
 - **On which ways**: those of [goto](goto.md), also through doors and on ladders, at a walk. Nothing is dug and no block is placed for it, so the player climbs no walls, and what is in front stays where it is. Whoever is in the air comes down first.
-- **How far**: at most 32 blocks in one call, twice as far as [get_surroundings](get_surroundings.md) looks around. That takes 7 seconds. A mob can go on meanwhile, so the player sets out up to 3 times.
+- **How far**: at most 32 blocks in one call, twice as far as [get_surroundings](get_surroundings.md) looks around. That takes 7 seconds. A mob can go on meanwhile, so the player sets out up to 3 times. When it walks away after they have reached it, they set out as often again.
 - **What the reply says**: `you` is the block in which the player's feet are now. `left_open` and `one_way` are doors on the way, as with [goto](goto.md#reply). An error says it in its reason: `you walked for this call and are at 12,64,-9 now`.
 
 When there is no such place, the player does not set out, and the error is `CANNOT_REACH`. Its reason begins with what is wrong from where the player stands, such as `stone at 1,65,3 is in front of 1,64,4`, and ends with one of these:
@@ -186,7 +186,7 @@ When there is no such place, the player does not set out, and the error is `CANN
 | `from the nearest place that you can walk to, stone at 1,65,3 is in front of 1,64,4` | The player gets near it, but reaches it from nowhere there |
 | `you cannot walk to another place: ` and why | They ride something, for example |
 
-- What ends the walk is told as with `goto`, such as `PAUSED`, `ATTACKED` or `IN_LAVA`. The reason then adds `you were on the way to it, and this call has done nothing else yet`.
+- What ends the walk is told as with `goto`, such as `PAUSED`, `ATTACKED` or `IN_LAVA`. The reason then adds `you were on the way to it, and this call has done nothing else yet`, or, when the player went after an animal that walked away in between, `you were on the way to it; before that, the server had confirmed 2 uses`.
 - When the thing is not there, such as when there is no chest at the position, or the tool would refuse it anyway, such as bedrock, the player does not walk for it.
 
 [read_text](read_text.md) at a lectern does not walk. It only reads, so a client may call it at any time, also beside other tools.

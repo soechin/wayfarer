@@ -43,8 +43,6 @@ import java.util.stream.Stream;
  * unless it says otherwise.
  */
 public final class Approaching {
-	/** The reply to a walk after which the tool is to be started again. It is not for the AI. */
-	private static final ToolResult THERE = ToolResult.ok("there");
 	/** Derived: from the middle of a block its corners are 0.87 blocks away, so it is out of reach for sure when the middle is so much farther away than the hand gets. */
 	private static final double HALF = 1;
 	/** Derived: how far off the middle of a place the player is at most when the walk ends there. What works from all of these works wherever that is. */
@@ -63,12 +61,13 @@ public final class Approaching {
 
 	/** Whether that is the reply after which to {@link #start} again. On any thread. */
 	public static boolean goesOn(ToolResult reply) {
-		return reply.equals(THERE);
+		return reply.equals(Action.AGAIN);
 	}
 
 	/** Starts what the tool does until {@code cancelled} is done, or a walk to where the player can do it. */
 	public Started start(Future<?> cancelled) {
 		Started started = tool.apply(cancelled);
+		if (started.answer() == null) approach.arrived();
 		if (started.elsewhere() != null && !approach.isOver()) started = go(started.elsewhere(), cancelled);
 		return started.answer() != null ? Started.answered(told(started.answer()))
 			: new Started(null, started.done().thenApply(reply -> goesOn(reply) ? reply : told(reply)), started.maxTicks(), null);
@@ -84,11 +83,12 @@ public final class Approaching {
 		LocalPlayer player = Minecraft.getInstance().player;
 		ToolResult unable = Walking.unable(player);
 		ToolResult refused = elsewhere.here().reply();
+		String before = elsewhere.here().before();
 		if (unable != null) return Started.answered(Approach.unable(refused, unable));
 		Look look = new Look(player, elsewhere);
 		int away = look.away();
 		if (!approach.allows(away)) return Started.answered(Approach.tooFar(refused, away));
-		if (Landing.isNeededToClimb(player)) return walk(player, Going.landing(player, Goal.at(look.at.getFirst())), cancelled, reply -> approach.walked(0, reply));
+		if (Landing.isNeededToClimb(player)) return walk(player, Going.landing(player, Goal.at(look.at.getFirst())), cancelled, before, reply -> approach.walked(0, reply));
 		RouteSearch search = new RouteSearch();
 		WayAhead way = look.find(search);
 		if (way.route() == null) return Started.answered(way.none());
@@ -96,17 +96,20 @@ public final class Approaching {
 		// Not at a sprint: that would save less than 2 seconds, and scares some animals, such as armadillos (vanilla Armadillo.isScaredBy).
 		DoorWalk walk = new DoorWalk(player, end, new Journey(search, way.route()), () -> Walking.climbing(player),
 			(grid, from, steps) -> Walking.along(player, grid, end, from, steps, false), () -> look.find(search));
-		return walk(player, walk, cancelled, reply -> approach.walked(look.blocks, reply));
+		return walk(player, walk, cancelled, before, reply -> approach.walked(look.blocks, reply));
 	}
 
-	/** @param then hears of the reply when they have got there */
-	private Started walk(LocalPlayer player, Action walk, Future<?> cancelled, Consumer<ToolResult> then) {
+	/**
+	 * @param before what the call has done already, or null
+	 * @param then   hears of the reply when they have got there
+	 */
+	private Started walk(LocalPlayer player, Action walk, Future<?> cancelled, String before, Consumer<ToolResult> then) {
 		Started started = control.start(player, walk, cancelled);
-		if (started.answer() != null) return Started.answered(Approach.stopped(started.answer()));
+		if (started.answer() != null) return Started.answered(Approach.stopped(started.answer(), before));
 		return new Started(null, started.done().thenApply(reply -> {
-			if (!reply.ok()) return Approach.stopped(reply);
+			if (!reply.ok()) return Approach.stopped(reply, before);
 			then.accept(reply);
-			return THERE;
+			return Action.AGAIN;
 		}), started.maxTicks(), null);
 	}
 
@@ -132,7 +135,7 @@ public final class Approaching {
 			tooFar = elsewhere.here().tooFar();
 			hindrance = elsewhere.look();
 			at = elsewhere.here().at().stream().map(BlockSurroundings::pos).toList();
-			near = player.blockInteractionRange() + HALF;
+			near = Math.max(player.blockInteractionRange(), elsewhere.here().from()) + HALF;
 		}
 
 		/** How many blocks the way is long at least. */

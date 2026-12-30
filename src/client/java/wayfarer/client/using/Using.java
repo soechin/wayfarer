@@ -28,6 +28,7 @@ import wayfarer.core.using.UseTarget;
 
 import java.util.List;
 import java.util.concurrent.Future;
+import java.util.function.Function;
 import java.util.stream.Stream;
 
 /** Uses an item that the player carries on the world. Client thread only. */
@@ -46,15 +47,21 @@ public final class Using {
 	}
 
 	/**
-	 * Checks whether the item can be used on the target, and starts using it until {@code cancelled} is done.
+	 * What one call does, which can be started again after a walk to where the player reaches the target: checks whether the item can be used on it, and starts
+	 * using it until the call is cancelled.
 	 *
 	 * @param name  id of the item
 	 * @param count how often to use it on a position at most, or null for once
 	 */
-	public Started start(String name, UseTarget target, Integer count, Future<?> cancelled) {
+	public Function<Future<?>, Started> call(String name, UseTarget target, Integer count) {
+		AnimalUses uses = new AnimalUses();
+		return cancelled -> start(name, target, count, uses, cancelled);
+	}
+
+	private Started start(String name, UseTarget target, Integer count, AnimalUses uses, Future<?> cancelled) {
 		boolean onPlace = target.animal() == null && !target.isNothing();
 		ToolResult unavailable = onPlace ? control.unavailableToSneakAnd("change") : control.unavailableToSpectators("use items");
-		if (unavailable != null) return Started.answered(unavailable);
+		if (unavailable != null) return Started.answered(uses.after(unavailable));
 		LocalPlayer player = Minecraft.getInstance().player;
 		Item item = Carried.item(name);
 		if (item == null) return Started.answered(Carried.noItem(name));
@@ -62,9 +69,8 @@ public final class Using {
 		// What it takes depends on what is in it, not only on the item.
 		boolean onComposter = pos != null && Composting.isAt(player.level().getBlockState(pos));
 		ToolResult refused = refusal(player, item, onComposter);
-		if (refused != null) return Started.answered(refused);
-		OnAnimal onAnimal = OnAnimal.of(item);
-		List<EntityType<?>> kinds = onAnimal == null ? List.of() : onAnimal.kinds();
+		if (refused != null) return Started.answered(uses.after(refused));
+		List<EntityType<?>> kinds = OnAnimal.of(item).stream().flatMap(use -> use.kinds().stream()).toList();
 		String id = Carried.id(item);
 		ToolResult wrong = target.refusal(id, onComposter || UseRules.isOnPlaces(id) || Transforming.can(item),
 			kinds.stream().map(MobSight::id).sorted().toList(), tool(player, item));
@@ -76,9 +82,10 @@ public final class Using {
 		}
 		if (target.animal() != null) {
 			EntityType<?> kind = kinds.stream().filter(one -> MobSight.id(one).equals(target.animal())).findFirst().orElseThrow();
-			UsingOnAnimal action = new UsingOnAnimal(player, kind, item, onAnimal);
-			ToolResult impossible = onAnimal.refusal(player);
-			Started outOfReach = impossible != null ? Started.answered(impossible) : action.find().refusal(action::find);
+			OnAnimal use = OnAnimal.of(item).stream().filter(one -> one.kinds().contains(kind)).findFirst().orElseThrow();
+			UsingOnAnimal action = new UsingOnAnimal(player, kind, item, use, uses);
+			ToolResult impossible = use.refusal(player);
+			Started outOfReach = impossible != null ? Started.answered(uses.after(impossible)) : action.refusal();
 			return outOfReach != null ? outOfReach : control.start(player, then.after(player, action), cancelled);
 		}
 		Use use = use(item, player.level().getBlockState(pos));
@@ -114,7 +121,7 @@ public final class Using {
 	private static ToolResult refusal(LocalPlayer player, Item item, boolean fits) {
 		List<Item> carried = player.getInventory().getNonEquipmentItems().stream().filter(stack -> !stack.isEmpty()).map(ItemStack::getItem).toList();
 		List<String> marked = Stream.concat(Stream.of(item), carried.stream())
-			.filter(one -> OnAnimal.of(one) != null || Transforming.can(one) || fits && one == item).map(Carried::id).toList();
+			.filter(one -> !OnAnimal.of(one).isEmpty() || Transforming.can(one) || fits && one == item).map(Carried::id).toList();
 		return UseRules.refusal(Carried.id(item), carried.stream().map(Carried::id).toList(), marked, tool(player, item));
 	}
 

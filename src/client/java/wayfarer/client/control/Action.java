@@ -11,6 +11,12 @@ import java.util.Locale;
 
 /** Something the player does for the AI over several ticks, such as a walk. {@link PlayerControl} runs it on the client thread. */
 public interface Action extends Watchable {
+	/**
+	 * The reply of an action after which the tool is to be started again from where the player is then, such as when an animal has walked away from them meanwhile,
+	 * see {@code Approaching}. It is not for the AI. As an error it is no reason to pick anything up.
+	 */
+	ToolResult AGAIN = ToolResult.error(ErrorCode.CANNOT_REACH, "not all of it can be done from here");
+
 	/** Why an action ended before it was over by itself. */
 	enum Interruption {
 		LEFT_WORLD,

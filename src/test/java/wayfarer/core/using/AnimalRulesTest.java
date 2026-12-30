@@ -88,6 +88,28 @@ class AnimalRulesTest {
 	}
 
 	@Test
+	void tellsWhyAnAnimalIsNotTamed() {
+		assertEquals("ERR NOT_ALLOWED | wheat does nothing now to the cow near you (tamed already: 1); the nearest is at 1,2,3"
+			+ " | hint=go on with goto, and call get_surroundings to look for others", refused(unfit(1, Unfit.TAMED)));
+		assertEquals("ERR NOT_ALLOWED | wheat does nothing now to the cow near you (angry: 1); the nearest is at 1,2,3"
+			+ " | hint=a wolf is calm again at most 39 seconds after it has given up whom it attacks: call use again then; when that fails too, go on with goto,"
+			+ " and call get_surroundings to look for others", refused(unfit(1, Unfit.ANGRY)));
+	}
+
+	@Test
+	void saysHowAShyOneComesToThePlayer() {
+		assertEquals("ERR CANNOT_REACH | the next cat to use cod on is at 1,2,3, 12.4 blocks away; a wild one runs away from you, and comes to you when you stand"
+			+ " still at most 9 blocks away with cod in hand | hint=go closer with goto, then call it again",
+			AnimalRules.shy("cod", "cat", new SeenMob("1,2,3", 12.31, false, null), 9).text());
+	}
+
+	@Test
+	void saysWhenNoShyOneComes() {
+		assertEquals("ERR NOT_USED | no cat came near enough in 60 seconds, although you stood still with cod in hand"
+			+ " | hint=call use again, or go to another one with goto first", AnimalRules.nobodyComes("cod", "cat", 60).text());
+	}
+
+	@Test
 	void tellsWhyAPiglinTakesNoGold() {
 		String answer = "ERR NOT_ALLOWED | gold_ingot does nothing now to the piglin near you (%s); the nearest is at 1,2,3 | hint=%s";
 		String busy = "a piglin looks at gold for 6 seconds: call barter again after that; when that fails too, go on with goto, and call get_surroundings to look for others";

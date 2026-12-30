@@ -20,21 +20,28 @@ public final class Approach {
 	 */
 	public static final int MOST_BLOCKS = 2 * NearbyList.RADIUS;
 	/**
-	 * Design choice: how often a call sets out, because a mob can go on while the player comes closer. Cost: after one that keeps running away the AI has to call
-	 * again.
+	 * Design choice: how often a call sets out until the player has {@link #arrived}, because a mob can go on while they come closer. Cost: after one that keeps
+	 * running away the AI has to call again.
 	 */
 	private static final int MOST_WALKS = 3;
 	/** What stands between quotes in a reply can be anything. */
 	private static final Pattern QUOTED = Pattern.compile("\"[^\"]*\"");
 
+	/** How often they have set out since they arrived last. */
 	private int walks;
+	private boolean went;
 	private int walked;
 	/** What the walks have left behind, such as {@code left_open=1,2,3}, each with a space before it. */
 	private final StringBuilder left = new StringBuilder();
 
-	/** Whether the player has set out as often as they may in this call. */
+	/** Whether the player has set out as often as they may. */
 	public boolean isOver() {
 		return walks == MOST_WALKS;
+	}
+
+	/** Takes note that they do now what they have come for. When a mob walks away from them meanwhile, they may set out as often again. */
+	public void arrived() {
+		walks = 0;
 	}
 
 	/** Whether they may walk so many blocks more in it. */
@@ -50,6 +57,7 @@ public final class Approach {
 	 */
 	public void walked(int blocks, ToolResult reply) {
 		walks++;
+		went = true;
 		walked += blocks;
 		Arrays.stream(reply.text().split(" ")).skip(2).forEach(word -> left.append(' ').append(word));
 	}
@@ -93,9 +101,13 @@ public final class Approach {
 		return ToolResult.error(refused.code(), refused.reason() + "; " + why, hint);
 	}
 
-	/** The error of a walk that ended before the player was there. */
-	public static ToolResult stopped(ToolResult walk) {
-		return walk.adding("; you were on the way to it, and this call has done nothing else yet");
+	/**
+	 * The error of a walk that ended before the player was there.
+	 *
+	 * @param before what the call has done before that walk, such as {@code the server had confirmed 2 uses}, or null
+	 */
+	public static ToolResult stopped(ToolResult walk, String before) {
+		return walk.adding("; you were on the way to it" + (before == null ? ", and this call has done nothing else yet" : "; before that, " + before));
 	}
 
 	/**
@@ -104,7 +116,7 @@ public final class Approach {
 	 * @param you such as {@code 1,2,3}, or null when that is of no use any more
 	 */
 	public ToolResult ended(ToolResult reply, String you) {
-		if (walks == 0 || you == null) return reply;
+		if (!went || you == null) return reply;
 		if (!reply.ok()) return reply.adding("; you walked for this call and are at " + you + " now" + (left.isEmpty() ? "" : " (" + left.substring(1) + ")"));
 		String[] parts = reply.text().split("\n", 2);
 		boolean told = QUOTED.matcher(parts[0]).replaceAll("").contains(" you=");

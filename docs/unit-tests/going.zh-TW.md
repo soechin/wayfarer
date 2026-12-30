@@ -137,6 +137,7 @@
 |---|---|
 | `allWalksOfACallTogetherHaveOneLimit` | 下一次還能走幾格，數字大到極限時也算得對 |
 | `aCallSetsOutThreeTimes` | 走過三次就不再出發 |
+| `afterAMobThatWalksAwayLaterItSetsOutAsOftenAgain` | 到了以後可以再走三次，但總格數的上限不變 |
 | `theReplyOfWhoDidNotWalkStaysAsItIs` | 沒有走路時，回傳什麼都不加 |
 | `theReplySaysWhereThePlayerHasWalkedTo` | 走過以後，第一行有 `you`；出錯時寫在原因裡 |
 | `whoHasOnlyComeDownToTheGroundIsSomewhereElseToo` | 原本在空中、只是降落的玩家也會寫出來，而且還能走的格數沒有減少 |
@@ -150,3 +151,4 @@
 | `saysWhatElseIsInTheWayThere` | 在附近任何位置都被東西擋住時的原因和提示 |
 | `saysWhyThePlayerCannotWalk` | 玩家騎著東西時的原因 |
 | `whatEndsTheWalkSaysThatNothingIsDone` | 走到一半被打斷時，代碼和提示不變，並說明其他什麼都還沒做 |
+| `whatEndsALaterWalkSaysWhatWasDoneBefore` | 走這一段之前已經做了什麼的話，改成說那些 |

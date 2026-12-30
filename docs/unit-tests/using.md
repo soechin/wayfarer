@@ -13,6 +13,7 @@ Which items `use` works with, and what the AI is told about the others.
 | `usesItOnlyOnceOnAnAnimal` | It is refused without a position |
 | `tellsHowOftenItWasUsedBeforeItEndedEarly` | The error for a call that ends early says after how many uses, or nothing when there was none |
 | `tellsOfAUseThatTheServerMayStillCarryOut` | It also tells of a use that the server has not confirmed yet |
+| `anErrorThatComesAfterSomeUsesSaysSo` | An error that comes after some uses says how many there were |
 | `whatIsNotCarriedCannotBeUsed` | One they do not carry is refused, and the reason names each item to use once |
 | `saysWhenThereIsNothingToUse` | Or it says that there is none, and to get something first |
 | `anItemItDoesNotWorkWithIsRefused` | An item that it does not work with is refused, and the reason names those it works with |
@@ -61,6 +62,9 @@ Which of several animals an item is used on.
 | `saysWhenThereIsNone` | Without any of the kind, it says so |
 | `countsWhyItDoesNothingToAny` | When the item does nothing to any, the reason counts them by why, and the hint sends the player to others farther away |
 | `tellsWhatHelpsToKnowAboutEachReason` | The hint also tells what helps to know about each reason, such as when the wool comes back |
+| `tellsWhyAnAnimalIsNotTamed` | The same for one that is tame already, and for a wolf that is angry, with when to call it again |
+| `saysHowAShyOneComesToThePlayer` | Too far away from one that runs away from players, the reason says when it comes by itself |
+| `saysWhenNoShyOneComes` | When none has come, the reason says for how long the player stood still |
 | `tellsWhyAPiglinTakesNoGold` | The same for piglins: a brute, one that is after somebody, and one that holds gold already. When to call it again comes before the search for others, and what is only good to know after it |
 | `namesAnotherOneWhenEnoughWereTried` | After as many as are tried, the hint names one that was not |
 
@@ -75,6 +79,8 @@ What to do in each game tick of using an item on an animal.
 | `anotherAnimalIsTriedWhenNothingComesOfIt` | When nothing comes of it, it goes on to another animal |
 | `onlySomeAnimalsAreTried` | After five of them it gives up |
 | `somethingThatStaysInTheWayEndsIt` | It ends when no click was possible for too long |
+| `itGoesOnWithAnotherUse` | After it is done, it clicks again for the next use, and counts them |
+| `theWaitsBeforeAllUsesCountTogether` | The waits before all uses together have one limit |
 | `theLongestCourseEndsWithinTheMostTicks` | The longest course takes as many ticks as the action has at most |
 
 ## BarterRulesTest

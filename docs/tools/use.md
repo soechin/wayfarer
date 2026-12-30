@@ -39,6 +39,9 @@ Give either all of `x`, `y` and `z`, or `entity`, or none of them [to throw an `
 | `shears` | `sheep` | Takes the wool, 1 to 3 of it |
 | `bucket` | `cow`, `mooshroom`, `goat` | Milks it, and is a `milk_bucket` afterwards |
 | what the animal eats | [one of these](#what-animals-eat) | [Feeds it](#having-young) |
+| `bone` | `wolf` | [Tames it](#taming) |
+| `cod`, `salmon` | `cat` | The same |
+| seeds, such as `wheat_seeds` | `parrot` | The same |
 
 ### On neither
 
@@ -55,13 +58,14 @@ got
 - white_wool n=2
 
 OK used=wheat on=cow pos=14,64,9 left=11
+OK used=bone n=4 on=wolf pos=12,64,5 tamed=true left=7
 OK used=ender_eye dir=n toward=-173,64,-984 eye=-3,71,-11 left=11
 ```
 
 | Key | Meaning |
 |---|---|
 | `used` | The item that was used |
-| `n` | Only with `count`: how often it was used; left out when that is once |
+| `n` | Only with `count` and for [taming](#taming): how often it was used; left out when that is once |
 | `on` | The kind of animal. `pos` is where it stood when the server confirmed it |
 | `now` | Only for a place: what was at `pos` when the server confirmed it: `air`, `water`, `obsidian`, `fire`, `nether_portal`. Except for buckets and fire with its properties: `wheat[age=5]`. Between other sources, water that was taken is back soon after |
 | `carry` | What a bucket or a bottle has become; left out when the player does not carry it, as in creative mode, where a full bucket stays full |
@@ -70,6 +74,7 @@ OK used=ender_eye dir=n toward=-173,64,-984 eye=-3,71,-11 left=11
 | `dir`, `toward`, `near`, `stronghold`, `eye` | Only for an `ender_eye` that was thrown: [the way to the stronghold, and where the eye is](#finding-a-stronghold) |
 | `left` | For `bone_meal`, `ender_eye`, `glass_bottle`, `honeycomb`, food and what goes into a composter: how many the player still carries |
 | `baby` | Only for food, and only as `baby=true`: a young animal ate it. It grows faster, and has no young |
+| `tamed` | Only for [taming](#taming): whether the animal is tame. With `tamed=false`, the item is used up |
 
 When something drops, such as the wool, the player [picks it up](README.md#picking-up-what-drops) and goes back. `got` is what they have picked up, and `drops` what still lies there and why. That is so for `shears`, a full composter, a hoe on `rooted_dirt` and bone meal on a tall flower.
 
@@ -216,8 +221,8 @@ OK used=ender_eye pos=1023,30,-514 now=end_portal_frame[eye=true,facing=south] o
 With several of a kind around, the tool takes the nearest one:
 
 - that the player can see and reach, which is up to 3 blocks from their eyes. When there is none, they [walk to where they reach one](README.md#getting-within-reach);
-- to which the item does something. Sheep without wool, young ones for shears and buckets, and armadillos that are rolled up are passed over;
-- that is grown, when it is fed. A young one is fed only when no grown one eats.
+- to which the item does something. Sheep without wool, young ones for shears and buckets, armadillos that are rolled up, and wolves, cats and parrots that are tame already or angry are passed over;
+- that is grown, when it is fed or tamed. A young one gets something only when no grown one takes it.
 
 When it is none of them, the error says where the next one is and how far away, or why the item does nothing to them:
 
@@ -252,6 +257,32 @@ It looks for them as far as [get_surroundings](get_surroundings.md) does.
 | `camel` | `cactus` |
 | `sniffer` | `torchflower_seeds` |
 | `strider` | `warped_fungus` |
+
+## Taming
+
+```
+OK used=bone n=4 on=wolf pos=12,64,5 tamed=true left=7
+OK used=cod n=3 on=cat pos=10,64,-9 tamed=false left=0
+```
+
+A wolf, a cat or a parrot that is tame belongs to the player.
+
+- Each item tames the animal only by chance (vanilla): a bone and a fish in one of 3 cases, seeds in one of 10. So one call goes on until the animal is tame or the player has none left, and at most 64 times.
+- With several of a kind around, each item goes to the nearest one then. That makes no difference, because the chance is always the same.
+- When the animal walks away in between, the player goes after it, as far as one call [walks](README.md#getting-within-reach).
+- A tame wolf or cat sits down where it is, and stays there until its owner clicks on it with an empty hand. No tool does that yet.
+- One that is tame already is refused, whomever it belongs to, and so is a wolf that is angry.
+
+### Cats that run away
+
+A cat that is not tame runs away from a player who comes near, and comes by itself to one who shows it a fish and stands still (vanilla). So for a cat:
+
+- The player walks with the fish in hand, and only to 8 blocks from the cat, which notices it from 10 blocks away.
+- There they stand still until it has come, for at most 30 seconds in a call. They turn to it slowly, because it runs away from who turns fast near it.
+- When it goes on instead, they go after it.
+- In peaceful difficulty and in creative mode no cat runs away, so the player walks right up to it.
+
+Measured in a field with some trees, with animals that moved by themselves, once per animal: 46 of 48 wolves 5 to 15 blocks away were tame after one call, and the other 2 after a second one. Of 96 cats 12 to 20 blocks away, 72 were tame after one call and 95 after a second one. The call that tamed one took 4 to 18 seconds, half of them less than 10. When a call ended without that, the player had walked as far or set out as often as one call does, and the cat had run on.
 
 ## How it uses an item
 
@@ -288,7 +319,7 @@ Until the click, everything is checked again in each tick. When it is no longer 
 
 The client changes the place by itself first, and the server may undo it. So the reply comes only when the server has answered. Bone meal and plants for a composter count as used when the block has changed or the server has used one up, and a bottle only when that is so.
 
-On an animal it is confirmed when the server has shown that the sheep has no wool, or that a bucket or some food was used up.
+On an animal it is confirmed when the server has shown that the sheep has no wool, that the animal is tame, or that a bucket or some food was used up.
 
 ## What it does not do
 
@@ -340,7 +371,7 @@ Campfires, candles and tnt are not lit.
 
 ### Animals
 
-- **Tamed ones** are not fed: wolves, cats, horses and others that have to be tamed or won over first.
+- **Wolves, cats, horses** and others that have to be tamed or won over first are not fed, neither before nor after that. Of these, only wolves, cats and parrots can be [tamed](#taming): a horse is tamed by riding it.
 - **Hoglins** are not fed, because they attack.
 - **Pandas** are not fed, because they also eat bamboo when nothing comes of it, and **happy ghasts** are not, because only young ones eat.
 - **On a lead**: no shears, which would cut the lead. When the player holds the lead, nothing else either, because they would let go of it.
@@ -379,6 +410,7 @@ Campfires, candles and tnt are not lit.
 - `NOT_USED`
   - There is no room for the full bucket or bottle.
   - 5 animals did not eat, and there is another one; the hint says where.
+  - No [cat](#cats-that-run-away) came near enough in 30 seconds.
   - For 3 seconds something was in the way, the player had a [screen with items](README.md#while-a-screen-is-open) open and the item was outside the hotbar, or the player was using an item.
   - The server undid it, used up no bone meal, did not confirm the milk, or did not answer within 5 seconds.
   - The ender eye did not fly, because there is no stronghold, or it was not in sight for long enough to tell the way.
@@ -507,6 +539,18 @@ Refused:
 - `INVALID_ARGUMENT`: a wither rose and an open eyeblossom on a bee.
 - `NOT_ALLOWED`: in spectator mode.
 
+### TameGameTest
+
+On the same platform. The animals have no AI, and the test moves them. It decides with which item an animal is tame, except where it says that vanilla does.
+
+- As vanilla has it: 64 bones on a wolf, cod and salmon on a cat, and seeds on a parrot. The animal is tame on the server if and only if the reply says so, and the numbers fit what is gone.
+- A wolf that the fourth bone tames, and one that none of three does.
+- A wolf that walks 4 blocks away in between: the player goes after it, and `n` counts all bones.
+- Pressing B in between, also while the player goes after a wolf: the error says how many bones were used up.
+- `NOT_ALLOWED`: a wolf and a cat of somebody else, and an angry wolf.
+- A cat 14 blocks away, where there are monsters: the player stands still between 6 and 10 blocks from it with the cod in hand, also after it has gone on, and tames it once it is there.
+- A cat behind the player: they never turn or move so fast that it would scare a cat. It does not come, and the answer is `NOT_USED`.
+
 ### ThrowEyeGameTest
 
 On the same platform, in a flat world with structures. The test asks the server where the nearest stronghold is, about 1750 blocks away. It decides which eyes break.
@@ -527,4 +571,5 @@ On the same platform, in a flat world with structures. The test asks the server 
 
 - That the ways of ender eyes are forgotten when the player leaves the world: only the unit tests forget them.
 - A server that does not answer. That is a rule of its own in `ClickProgressTest` and `AnimalProgressTest`.
+- Whether a cat that moves by itself comes to the player. That was only [measured](#cats-that-run-away).
 - Riding, and what the player may do in each game mode. `use` and `place_block` share that, and `PlaceBlockGameTest` checks it.

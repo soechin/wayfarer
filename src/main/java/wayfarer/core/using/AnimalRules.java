@@ -21,6 +21,10 @@ public final class AnimalRules {
 		/** Vanilla: 600 game ticks after it was fed, or 6000 after it had young ({@code Animal.setInLove} and {@code finalizeSpawnChildFromBreeding}). */
 		NOT_HUNGRY("not hungry", "an animal eats again within 5 minutes after it was fed or had young"),
 		UNMOVED("no reaction", "the server may not allow it here"),
+		/** Only those that can be tamed have this one and the next. The owner does not matter: what tames an animal does nothing to one that is tamed. */
+		TAMED("tamed already", null),
+		/** Vanilla: a wolf stays angry for up to 39 seconds after it has given up whom it attacks ({@code Wolf.PERSISTENT_ANGER_TIME}). */
+		ANGRY("angry", "a wolf is calm again at most 39 seconds after it has given up whom it attacks: call use again then", true),
 		/** Only piglins have this one and the next ones. */
 		BRUTE("a piglin_brute", "a piglin_brute never barters, and attacks everybody"),
 		/** Vanilla: it stays angry for 600 ticks ({@code PiglinAi.ANGER_DURATION}). */
@@ -106,6 +110,22 @@ public final class AnimalRules {
 		Candidate next = animals.get(fit.getFirst());
 		return new Choice(next.mob().outOfReach(kind, "to use " + item + " on", reach), -1, fit.stream().filter(i -> animals.get(i).young() == next.young()).toList(),
 			next.mob().isTooFar());
+	}
+
+	/**
+	 * What to say when one that runs away from the player is so far away that it does not notice what they have in hand.
+	 *
+	 * @param near how many blocks away from it they may stand at most
+	 */
+	public static ToolResult shy(String item, String kind, SeenMob next, int near) {
+		return next.tooFar(kind, "to use " + item + " on", "a wild one runs away from you, and comes to you when you stand still at most " + near
+			+ " blocks away with " + item + " in hand");
+	}
+
+	/** What to say when such a one has noticed it, but has not come so near that the player could click on it. */
+	public static ToolResult nobodyComes(String item, String kind, int seconds) {
+		return ToolResult.error(ErrorCode.NOT_USED, "no " + kind + " came near enough in " + seconds + " seconds, although you stood still with " + item
+			+ " in hand", "call use again, or go to another one with goto first");
 	}
 
 	/**

@@ -49,6 +49,20 @@ public final class UseRules {
 		return Count.refusal("count", count, MAX_COUNT);
 	}
 
+	/** An error that comes after some uses that the server has confirmed. */
+	public static ToolResult after(ToolResult error, int done) {
+		return done == 0 ? error : error.adding("; before that, " + confirmed(done));
+	}
+
+	/** What a call has done with so many uses, or null when that is nothing. */
+	public static String confirmed(int done) {
+		return done == 0 ? null : "the server had confirmed " + uses(done);
+	}
+
+	private static String uses(int done) {
+		return done == 1 ? "1 use" : done + " uses";
+	}
+
 	/**
 	 * What the player was doing and how often it was done, for the error when it ends early.
 	 *
@@ -57,9 +71,8 @@ public final class UseRules {
 	 * @param unanswered whether the server has been told of one more, which it may carry out or not
 	 */
 	public static String soFar(String doing, int done, boolean unanswered) {
-		String uses = done == 1 ? "1 use" : done + " uses";
-		if (unanswered) return doing + ", after " + (done == 0 ? "one use" : uses + " and one more") + " that the server had not confirmed yet";
-		return done == 0 ? doing : doing + ", after " + uses;
+		if (unanswered) return doing + ", after " + (done == 0 ? "one use" : uses(done) + " and one more") + " that the server had not confirmed yet";
+		return done == 0 ? doing : doing + ", after " + uses(done);
 	}
 
 	/**

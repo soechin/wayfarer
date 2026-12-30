@@ -36,6 +36,17 @@ class ApproachTest {
 	}
 
 	@Test
+	void afterAMobThatWalksAwayLaterItSetsOutAsOftenAgain() {
+		for (int i = 0; i < 3; i++) approach.walked(1, THERE);
+		approach.arrived();
+		assertFalse(approach.isOver());
+		assertFalse(approach.allows(Approach.MOST_BLOCKS - 2), "no farther in all");
+		assertEquals("OK used=bone you=1,2,3", approach.ended(ToolResult.ok("OK used=bone"), "1,2,3").text());
+		for (int i = 0; i < 3; i++) approach.walked(1, THERE);
+		assertTrue(approach.isOver());
+	}
+
+	@Test
 	void theReplyOfWhoDidNotWalkStaysAsItIs() {
 		ToolResult reply = ToolResult.ok("OK broke=stone");
 		assertEquals(reply, approach.ended(reply, YOU));
@@ -121,6 +132,13 @@ class ApproachTest {
 	void whatEndsTheWalkSaysThatNothingIsDone() {
 		assertEquals("ERR PAUSED | the user paused you; stopped at 4,5,6; you were on the way to it, and this call has done nothing else yet"
 			+ " | hint=call get_status until it no longer says paused=true, then go on",
-			Approach.stopped(ToolResult.error(ErrorCode.PAUSED, "the user paused you; stopped at 4,5,6")).text());
+			Approach.stopped(ToolResult.error(ErrorCode.PAUSED, "the user paused you; stopped at 4,5,6"), null).text());
+	}
+
+	@Test
+	void whatEndsALaterWalkSaysWhatWasDoneBefore() {
+		assertEquals("ERR PAUSED | the user paused you; stopped at 4,5,6; you were on the way to it; before that, the server had confirmed 2 uses"
+			+ " | hint=call get_status until it no longer says paused=true, then go on",
+			Approach.stopped(ToolResult.error(ErrorCode.PAUSED, "the user paused you; stopped at 4,5,6"), "the server had confirmed 2 uses").text());
 	}
 }

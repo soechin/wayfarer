@@ -10,15 +10,15 @@ import wayfarer.core.result.ToolResult;
 import wayfarer.core.using.AnimalRules.Unfit;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 /** What the player does to an animal with one kind of item. Client thread only. */
 interface OnAnimal {
-	/** What the item does to animals, or null if it is not for any. */
-	static OnAnimal of(Item item) {
-		if (item == Items.SHEARS) return new Shearing();
-		if (item == Items.BUCKET) return new Milking();
-		Feeding feeding = new Feeding(item);
-		return feeding.kinds().isEmpty() ? null : feeding;
+	/** What the item does to animals, for each something else; empty if it is not for any. */
+	static List<OnAnimal> of(Item item) {
+		if (item == Items.SHEARS) return List.of(new Shearing());
+		if (item == Items.BUCKET) return List.of(new Milking());
+		return Stream.<OnAnimal>of(new Feeding(item), new Taming(item)).filter(use -> !use.kinds().isEmpty()).toList();
 	}
 
 	/** The kinds of animals it is for. */
@@ -35,6 +35,11 @@ interface OnAnimal {
 	/** Whether the server has let the player use it on the animal. */
 	default boolean worked(Animal animal, Before before) {
 		return before.usedUp();
+	}
+
+	/** Whether it is not all that the player wants of the animal, so that they use another one as long as they have one. */
+	default boolean goesOn(Animal animal) {
+		return false;
 	}
 
 	/** Why, when nothing has come of the click. */
