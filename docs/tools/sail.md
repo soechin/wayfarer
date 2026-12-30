@@ -99,6 +99,8 @@ Between two calls the player sits in the boat, which lies still.
 - `goto` and all other tools that walk refuse with `you sit in a boat`, and so do those that place blocks, because the player would get off. Their hint is to call `sail` with a place on land.
 - What works from where they sit works as ever, such as [break_block](break_block.md), [attack](attack.md), [eat](eat.md) and [fish](fish.md).
 - **When a mob attacks while they row**, they row on, because nothing in the water is as fast as a boat. No fight begins, unless the boat has not got any farther for 1.5 seconds, or is at the shore, where a creeper would wait for them.
+- **At any other time** they [fight back](README.md#fighting-back) against what they can hit from the boat, and stay in it. With what they cannot hit, such as a skeleton on the shore or a guardian below them, no fight begins, so that the AI can call `sail` at once. An event says `attacked by=skeleton fought=false`.
+- Against arrows they raise the [shield in their off hand](README.md#dodging) while the boat lies still, and do not step aside. While they row they go on and may be hit: in vanilla nobody uses an item with their hands on the oars, and to stop for every arrow would keep them in reach for longer.
 
 ## Errors
 
@@ -169,6 +171,8 @@ On water that is drawn for each scenario, high above the ground. In all of them 
 - `NO_ITEM` when their boat floats in the middle of the river and they do not sit in it: the reply says where it is.
 - `STUCK` when the boat is gone.
 - A mob hits them while they row: they row on and get ashore.
+- A mob hits them in the boat while the AI thinks: they kill it, and still sit in the boat.
+- Three arrows from the shore while the AI thinks: the shield takes them, and no fight begins.
 
 ### Not checked in the game
 

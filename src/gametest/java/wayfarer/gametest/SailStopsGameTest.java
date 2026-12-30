@@ -6,7 +6,10 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.zombie.Husk;
+import net.minecraft.world.item.Items;
 import wayfarer.client.PauseControls;
 
 import java.util.ArrayList;
@@ -51,6 +54,8 @@ public class SailStopsGameTest implements FabricClientGameTest {
 			saysWhereItsBoatIs(ctx, server, mcp);
 			stopsWhenTheBoatIsGone(ctx, server, mcp);
 			rowsOnWhenAMobHits(ctx, server, mcp);
+			fightsBackInTheBoat(ctx, server, mcp);
+			raisesTheShieldInTheBoat(ctx, server, mcp);
 		}
 	}
 
@@ -187,5 +192,50 @@ public class SailStopsGameTest implements FabricClientGameTest {
 		MobScene.summon(ctx, server, "husk", new BlockPos(1, Y, 9), "NoAI:1b");
 		server.runCommand("damage @p 1 mob_attack by @e[type=husk,limit=1]");
 		checkAshore(ctx, "oak_boat", 28, target(7, 32), mcp.await(ctx, "sail", sailing), "with a mob on the way");
+	}
+
+	/** While the AI thinks. */
+	private static void fightsBackInTheBoat(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		draw(ctx, server, river(12));
+		carry(ctx, server, 0, List.of("stick", "stone_sword"));
+		sit(ctx, server, "oak_boat", 7, 5, "");
+		MobScene.summon(ctx, server, "husk", new BlockPos(7, Y, 6), "NoAI:1b");
+		server.runCommand("damage @p 1 mob_attack by @e[type=husk,limit=1]");
+		ctx.waitFor(mc -> mc.player.hurtTime > 0);
+		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(Husk.class, mc.player.getBoundingBox().inflate(8)).isEmpty(), 400);
+		String told = mcp.call(ctx, "get_status");
+		if (!told.contains("\n- attacked by=husk killed=husk with=stone_sword ")) throw new AssertionError("they should have killed the husk from the boat: " + told);
+		checkRides(ctx, true, "after a fight");
+	}
+
+	/** Against the arrows of a skeleton on the shore, which has no will of its own. */
+	private static void raisesTheShieldInTheBoat(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		draw(ctx, server, river(12));
+		carry(ctx, server, 0, List.of("stick"));
+		server.runCommand("item replace entity @a weapon.offhand with shield");
+		ctx.waitFor(mc -> mc.player.getOffhandItem().is(Items.SHIELD));
+		sit(ctx, server, "oak_boat", 7, 5, "");
+		BlockPos shore = new BlockPos(7, FEET, 16);
+		MobScene.summon(ctx, server, "skeleton", shore, "NoAI:1b,equipment:{mainhand:{id:bow}}");
+		float before = ctx.computeOnClient(mc -> mc.player.getHealth());
+		for (int t = 1; t <= 3 * 40; t++) {
+			int now = t % 40;
+			server.runOnServer(s -> MobScene.archers(s, shore).forEach(archer -> {
+				if (now == 20) {
+					archer.setAggressive(true);
+					archer.startUsingItem(InteractionHand.MAIN_HAND);
+				} else if (now == 0) {
+					MobScene.loose(archer, BlockScene.player(s));
+				}
+			}));
+			ctx.waitTick();
+		}
+		ctx.waitTicks(20);
+		float after = ctx.computeOnClient(mc -> mc.player.getHealth());
+		int hits = ctx.computeOnClient(mc -> mc.player.getOffhandItem().getDamageValue());
+		if (after != before || hits == 0) throw new AssertionError("the shield should have taken the arrows, but its damage is " + hits + ", and the health went from " + before + " to " + after);
+		checkRides(ctx, true, "behind the shield");
+		String told = mcp.call(ctx, "get_status");
+		if (!told.contains("\n- attacked by=skeleton fought=false") || told.contains("fighting=")) throw new AssertionError("no fight begins with one that they cannot hit from the boat: " + told);
 	}
 }

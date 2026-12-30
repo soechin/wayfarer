@@ -72,7 +72,7 @@ public final class Dodging implements Aside {
 	/** Whoever jumps over a gap has to get to the other side, and whoever is in lava out of it. */
 	private boolean isPossible(LocalPlayer player) {
 		boolean goesOn = PlayerMotion.inTheAir(player) && (moves == null || !moves.dodge.isAway());
-		return !goesOn && !player.isSpectator() && !player.getAbilities().invulnerable && !player.isSleeping() && !player.isPassenger() && !player.isInLava();
+		return !goesOn && !player.isSpectator() && !player.getAbilities().invulnerable && !player.isSleeping() && !player.isInLava();
 	}
 
 	@Override

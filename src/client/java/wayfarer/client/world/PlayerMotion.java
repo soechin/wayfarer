@@ -12,9 +12,9 @@ public final class PlayerMotion {
 	private PlayerMotion() {
 	}
 
-	/** Whether nothing holds the player, so that they fall or are pushed farther. In lava they are in the air as well, unless they stand. */
+	/** Whether nothing holds the player, so that they fall or are pushed farther. In lava they are in the air as well, unless they stand. What they ride holds them. */
 	public static boolean inTheAir(LocalPlayer player) {
-		return !player.onGround() && !player.isInWater() && !player.onClimbable();
+		return !player.isPassenger() && !player.onGround() && !player.isInWater() && !player.onClimbable();
 	}
 
 	public static Motion of(LocalPlayer player) {

@@ -276,6 +276,7 @@ What does not:
 
 - Fire, a fall and the like. No mob is there to hit.
 - Mobs that [attack does not hit](attack.md#what-it-does-not-hit). The action goes on, and the event says `fought=false`, once for each mob. When another mob attacks at the same time, the player fights that one. The same holds for the ender dragon, with which the player fights only when the AI calls [attack](attack.md#the-ender-dragon).
+- Mobs that the player cannot hit from the boat in which they sit, or from what they ride: they stay there, so that the AI can go on at once. The event says `fought=false` as well.
 - Mobs that a fight has left alive because they were out of reach, such as an archer on a pillar or a drowned that stays in the water. The next fight with them begins as soon as they are in reach. When 10 seconds have passed, so that the AI has had the time to go on or to get away, it also begins when there is a way to them by now, or when the player can shoot them with a bow.
 - Mobs that hits do nothing to, until something hurts them.
 - Mobs near a player in creative or spectator mode, because in vanilla none goes after them.
@@ -294,6 +295,7 @@ In the fight:
 - A player who leans out over a drop that would hurt them, or that has no floor to land on, as to place a block there, first steps back.
 - One in the air lands first.
 - One on something that is no floor, such as a stalagmite, first [steps down](goto.md#from-something-that-is-no-floor).
+- One who sits in a boat or rides something else stays there.
 - When it would [kill the player](attack.md#when-the-fight-would-kill-the-player), they get away, rather toward where a `goto` was leading.
 - It is over when nothing has come into reach for 10 seconds. It has no other limit of time, unlike `attack`: a player who stops among mobs that are still after them dies before the AI can answer. The player can always stop it with B.
 
@@ -307,9 +309,9 @@ A mob that the player does not fight, see [above](#fighting-back), can still hur
 
 - When neither helps, they go on, because to stop would be no better.
 - Against the blow of a mob beside them they raise the shield during an action, but do not step aside, because it would follow them.
-- In water, up on a ladder and while they sneak, they only raise the shield.
+- In water, up on a ladder, on what they ride and while they sneak, they only raise the shield.
 - On something that is no floor, such as a fence, they [step down](goto.md#from-something-that-is-no-floor), and stay down.
-- In the air, as over a gap, in lava, in bed and while they ride, they go on.
+- In the air, as over a gap, in lava and in bed, they go on.
 - To put blocks in the way is up to the AI.
 - Vanilla makes a block whole again when the player stops hitting it. So what takes long to break does not break under steady fire, and `break_block` [says why](break_block.md#errors).
 

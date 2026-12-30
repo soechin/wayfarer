@@ -106,9 +106,9 @@ final class Steps {
 		this.shield = shield;
 	}
 
-	/** Whether the player swims, or climbs above the ground. Whoever stands on the ground walks out of a vine or off a ladder as from anywhere. */
+	/** Whether the player swims, climbs above the ground or rides something. Whoever stands on the ground walks out of a vine or off a ladder as from anywhere. */
 	static boolean hangs(LocalPlayer player) {
-		return player.isInWater() || player.onClimbable() && !player.onGround();
+		return player.isPassenger() || player.isInWater() || player.onClimbable() && !player.onGround();
 	}
 
 	/** Presses the keys for it. */
@@ -138,7 +138,7 @@ final class Steps {
 	 * What is best now.
 	 *
 	 * @param mobs   those that are after the player, the nearest first, and then what else they may hit
-	 * @param ground where they can go, or null when they swim or climb
+	 * @param ground where they can go, or null for a player who {@link #hangs}
 	 * @param goal   where to go, or null
 	 * @param leaves whether they only want to get there
 	 */

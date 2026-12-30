@@ -54,14 +54,19 @@ public final class Defending implements Reflex {
 		// A push in the air throws the player farther, and one who jumps over a gap has to get to the other side first.
 		if (attackers.isEmpty() || PlayerMotion.inTheAir(player)) return null;
 		for (Mob mob : attackers) {
-			if (!MobFacts.mayFight(mob) && told.add(mob)) news.tell(Kv.of("attacked").put("by", MobSight.id(mob.getType())).put("fought", false).toString());
+			if (!fights(player, mob) && told.add(mob)) news.tell(Kv.of("attacked").put("by", MobSight.id(mob.getType())).put("fought", false).toString());
 		}
-		List<Mob> foes = attackers.stream().filter(MobFacts::mayFight).toList();
+		List<Mob> foes = attackers.stream().filter(mob -> fights(player, mob)).toList();
 		if (foes.isEmpty()) return null;
 		Defense defense = new Defense(player, foes, toward, this.attackers);
 		by = defense.by();
 		news.begin(Reaction.fight(by));
 		return then.after(player, defense);
+	}
+
+	/** One who rides stays where they are, so they fight only what they can hit from there. To wait for another one would only keep the AI from getting away. */
+	private static boolean fights(LocalPlayer player, Mob mob) {
+		return MobFacts.mayFight(mob) && (!player.isPassenger() || MobSight.of(player, mob).aim() != null);
 	}
 
 	@Override

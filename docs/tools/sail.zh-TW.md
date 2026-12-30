@@ -99,6 +99,8 @@ OK pos=7,63,15 left_boat="oak_chest_boat at 7,62,14" why="there may be something
 - `goto` 和其他會走路的工具會拒絕，原因是 `you sit in a boat`；會放方塊的工具也一樣，因為玩家會因此下船。提示是用 `sail` 到陸地上的某個位置。
 - 坐著就能做的事照常可以做，例如 [break_block](break_block.zh-TW.md)、[attack](attack.zh-TW.md)、[eat](eat.zh-TW.md) 和 [fish](fish.zh-TW.md)。
 - **划船時被生物攻擊**，會繼續划，因為水裡沒有東西比船快。不會開打，除非船已經 1.5 秒沒有前進，或已經在岸邊，因為苦力怕可能就等在那裡。
+- **其他時候**，對從船上打得到的生物會[還手](README.zh-TW.md#自己還手)，並留在船上。打不到的，例如岸上的骷髏或船下面的深海守衛，不會開打，讓 AI 可以馬上呼叫 `sail`。事件會寫 `attacked by=skeleton fought=false`。
+- 船停著時有箭射來，會舉起[非慣用手的盾牌](README.zh-TW.md#閃躲)，不會往旁邊閃。划船時會繼續划，所以可能中箭：原版在划船時不能使用物品，而且每支箭都停下來擋，反而會在射程裡待更久。
 
 ## 錯誤
 
@@ -169,6 +171,8 @@ OK pos=7,63,15 left_boat="oak_chest_boat at 7,62,14" why="there may be something
 - 船浮在河中央、玩家沒有坐在上面時回傳 `NO_ITEM`，並寫出船在哪裡。
 - 船不見時回傳 `STUCK`。
 - 划船時被生物打到：繼續划，並上岸。
+- AI 在想的時候被生物打到：在船上打死牠，之後還坐在船上。
+- AI 在想的時候，岸上射來三支箭：用盾牌擋下，而且不會開打。
 
 ### 沒有在遊戲裡檢查
 
