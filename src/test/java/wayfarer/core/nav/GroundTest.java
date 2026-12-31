@@ -162,6 +162,7 @@ class GroundTest {
 		assertEquals(4, thrown(edge(1).set(1, -7, 0, Cell.floor(0.75)), 0.5, 1, 1), "onto a floor of less than a block");
 		assertEquals(5, thrown(edge(1).set(1, -8, 0, Cell.AVOID), 0.5, 1, 1), "onto a fence");
 		assertEquals(0, thrown(edge(1).set(1, -8, 0, Cell.WATER), 0.5, 1, 1), "into water");
+		assertEquals(0, thrown(edge(1).set(1, -8, 0, Cell.SOLID).set(1, -6, 0, Cell.climbable(0, 1)), 0.5, 1, 1), "onto a ladder");
 		assertEquals(Double.POSITIVE_INFINITY, thrown(edge(1).set(1, -8, 0, Cell.HARMFUL), 0.5, 1, 1), "into lava");
 		assertEquals(Double.POSITIVE_INFINITY, thrown(edge(1).set(1, -8, 0, Cell.SOLID).hurting(new Pos(1, -7, 0)), 0.5, 1, 1), "onto something else that hurts");
 		assertEquals(2, new Ground(edge(1).set(1, -3, 0, Cell.SOLID)).whenThrown(FEET, 0.5, 0.5, 1, 0, 1, 2).getFirst().getFirst().damage(), "thrown 2 blocks up first");

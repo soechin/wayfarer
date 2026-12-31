@@ -189,7 +189,7 @@ What is around a player who walks freely, not from block to block.
 | `whoIsThrownOverAnEdgeRightBesideThemIsOverItAltogether` | Who is thrown over an edge right beside them is over it altogether |
 | `whoIsThrownFallsWithAsMuchOfTheBodyAsIsOverIt` | Of a drop beside the way counts as much as the body is over it |
 | `whoIsThrownDoesNotCareAboutWhatTheyOnlyAvoid` | Water does not matter to who is thrown, but lava and what is not loaded do |
-| `aFallCostsAsMuchAsItIsDeep` | A fall costs a health for each block beyond 3, nothing in water, and all in lava |
+| `aFallCostsAsMuchAsItIsDeep` | A fall costs a health for each block beyond 3, nothing in water or onto a ladder, and all in lava |
 | `whomNoFallHurtsCanBeThrownAnywhere` | It costs nothing in creative mode |
 | `whoIsThrownOntoAStepFliesOnFromThere` | Behind a step up they fall from where they were thrown |
 | `theBodyTouchesWhatIsWithinHalfItsWidth` | The body touches what is within 0.3 blocks |
@@ -277,13 +277,22 @@ How the player gets as close to something as the block where they stand allows.
 
 ## DangerTest
 
-How bad it is to stand beside something, on one block over a sea of lava.
+How bad it is to stand beside something: on one block over a sea of lava, and beside a single column.
 
 | Test | What it checks |
 |---|---|
 | `whatIsBelowTheGuardsIsNoDanger` | With blocks on all four sides of the floor there is no danger, also not at the corners; without them it counts 10 times |
 | `aSideWithoutAGuardIsAsBadAsBefore` | When any one of the four is missing, it counts 10 times |
 | `guardsAreTooLowForWhatIsBesideTheBody` | Lava at the height of the feet or of the head counts 10 times all the same, and above the head it does not |
+| `guardsAreTooLowForWhatHurtsThatIsNoBlock` | The same for something beside the feet that is no block, such as the head of a dragon |
+| `lavaIsAsBadHoweverDeepItIs` | Lava beside the way counts 10 times from right under the feet down to 21 blocks below |
+| `aFallCountsByWhatItCosts` | 3 blocks count as no danger, 4 and 22 twice, 23 and the void 10 times |
+| `whoeverMayFlyIsHurtByNoFall` | For a player whom no fall hurts 23 blocks are no danger, but the void is |
+| `waterEndsAFallWithoutHarm` | A deep drop into water is no danger |
+| `whatIsNotToBeWalkedOnIsAFloorToFallOnto` | A fall onto something like a fence counts by its depth, too |
+| `whoeverStandsBesideADeepDropIsNotBesideHarm` | On a block over the void a step counts 10 times, but the player may stop there |
+| `harmIsWhatOneGetsIntoWithoutADeepFall` | For stopping, lava counts down to 4 blocks below the feet, unless a floor or water is above it |
+| `whatHurtsAndIsNoBlockIsHarmToo` | The player does not stop in or beside something that hurts and is no block, such as the head of a dragon |
 
 ## PathFinderTest
 

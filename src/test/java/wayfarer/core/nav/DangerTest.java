@@ -6,6 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DangerTest {
 	private static final Pos FEET = new Pos(0, 5, 0);
@@ -36,6 +38,73 @@ class DangerTest {
 			assertEquals(10, Danger.factor(lava(new TestGrid(-3, 3), 3).set(0, 4, 0, Cell.SOLID).set(1, 5 + up, 1, Cell.HARMFUL), FEET, GUARDS), up + " above the feet");
 		}
 		assertEquals(1, Danger.factor(lava(new TestGrid(-3, 3), 3).set(0, 4, 0, Cell.SOLID).set(1, 7, 1, Cell.HARMFUL), FEET, GUARDS), "over the head");
+	}
+
+	@Test
+	void guardsAreTooLowForWhatHurtsThatIsNoBlock() {
+		assertEquals(10, Danger.factor(pillar.hurting(FEET.offset(1, 0, 0)), FEET, GUARDS));
+	}
+
+	@Test
+	void lavaIsAsBadHoweverDeepItIs() {
+		for (int y : List.of(4, 0, -5, -17)) assertEquals(10, beside(new TestGrid(-3, 3).set(0, y, 0, Cell.HARMFUL)), "at " + y);
+	}
+
+	@Test
+	void aFallCountsByWhatItCosts() {
+		assertEquals(1, beside(floorBelow(3)));
+		assertEquals(2, beside(floorBelow(4)));
+		assertEquals(2, beside(floorBelow(22)), "leaves 1 health of 20");
+		assertEquals(10, beside(floorBelow(23)));
+		assertEquals(10, beside(new TestGrid(-3, 3)), "the void");
+	}
+
+	@Test
+	void whoeverMayFlyIsHurtByNoFall() {
+		assertEquals(1, beside(floorBelow(23).withoutFallDamage()));
+		assertEquals(10, beside(new TestGrid(-3, 3).withoutFallDamage()), "but by the void");
+	}
+
+	@Test
+	void waterEndsAFallWithoutHarm() {
+		assertEquals(1, beside(new TestGrid(-3, 3).set(0, -30, 0, Cell.SOLID).set(0, -15, 0, Cell.WATER)));
+	}
+
+	@Test
+	void whatIsNotToBeWalkedOnIsAFloorToFallOnto() {
+		assertEquals(2, beside(new TestGrid(-3, 3).set(0, 0, 0, Cell.AVOID)));
+	}
+
+	/** Like a walk that ends on a narrow bridge. */
+	@Test
+	void whoeverStandsBesideADeepDropIsNotBesideHarm() {
+		TestGrid post = new TestGrid(-3, 3).set(0, 4, 0, Cell.SOLID);
+		assertEquals(10, Danger.factor(post, FEET), "to walk there");
+		assertFalse(Danger.isBesideHarm(post, FEET));
+	}
+
+	@Test
+	void harmIsWhatOneGetsIntoWithoutADeepFall() {
+		TestGrid post = new TestGrid(-3, 3).set(0, 4, 0, Cell.SOLID);
+		assertTrue(Danger.isBesideHarm(post.set(1, 1, 1, Cell.HARMFUL), FEET), "after 3 blocks");
+		assertFalse(Danger.isBesideHarm(post.set(1, 2, 1, Cell.SOLID), FEET), "a floor above it");
+		assertFalse(Danger.isBesideHarm(post.set(1, 2, 1, Cell.WATER), FEET), "water above it");
+		assertFalse(Danger.isBesideHarm(new TestGrid(-3, 3).set(1, 0, 1, Cell.HARMFUL), FEET), "after 4 blocks");
+	}
+
+	@Test
+	void whatHurtsAndIsNoBlockIsHarmToo() {
+		for (Pos head : List.of(FEET, FEET.offset(1, 0, 0))) assertTrue(Danger.isBesideHarm(new TestGrid(-3, 3).hurting(head), FEET), head.toString());
+	}
+
+	/** For feet at the height of 5, in a column with nothing else in it. */
+	private static double beside(TestGrid grid) {
+		return Danger.beside(grid, 0, 5, 0);
+	}
+
+	/** A floor so many blocks below those feet. */
+	private static TestGrid floorBelow(int blocks) {
+		return new TestGrid(-3, 3).set(0, 4 - blocks, 0, Cell.SOLID);
 	}
 
 	private static TestGrid lava(TestGrid grid, int y) {

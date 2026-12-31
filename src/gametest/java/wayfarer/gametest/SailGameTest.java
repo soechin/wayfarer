@@ -135,7 +135,8 @@ public class SailGameTest implements FabricClientGameTest {
 
 	/** Vanilla puts no boat where a lily pad or a mob is, but one that floats already pushes lily pads away. */
 	private static void launchesWhereNothingIsInTheWay(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		draw(ctx, server, river(12));
+		// With walls at both ends of the river, so that they neither walk around it nor get out there.
+		draw(ctx, server, river(12).stream().map(row -> row.contains("~") ? row.replace('#', 'W') : row).toList());
 		// Along the bank, one block away from it and not at its eastern end, and all across the river.
 		server.runCommand("fill 1 " + FEET + " 4 10 " + FEET + " 4 lily_pad");
 		BlockPos last = new BlockPos(13, FEET, 9);

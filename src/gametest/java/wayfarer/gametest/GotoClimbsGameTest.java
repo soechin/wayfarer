@@ -79,9 +79,10 @@ public class GotoClimbsGameTest implements FabricClientGameTest {
 		checkAsBefore(server, height, when);
 	}
 
-	/** They are three blocks to the side. */
+	/** They are three blocks to the side. Beyond them the floor goes on, because beside the deep drop there a step counts so much that climbing the wall is better. */
 	private static void takesTheStairs(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		plateau(ctx, server, 2);
+		server.runCommand("fill 4 " + (FEET - 1) + " -1 4 " + (FEET - 1) + " 6 stone");
 		place(ctx, server, FOOT.east(3), "stone");
 		carry(ctx, server, 0, List.of("dirt 5"));
 		teleport(ctx, server, 0, FEET, 0);
@@ -89,6 +90,7 @@ public class GotoClimbsGameTest implements FabricClientGameTest {
 		check("OK pos=" + text(end), mcp.call(ctx, "goto", target(end)), "up a step beside a wall");
 		if (ctx.computeOnClient(mc -> count(mc.player, "dirt")) != 5) throw new AssertionError("goto should not take a block where there is a step");
 		place(ctx, server, FOOT.east(3), "air");
+		server.runCommand("fill 4 " + (FEET - 1) + " -1 4 " + (FEET - 1) + " 6 air");
 	}
 
 	/** Beside water the blocks could not be taken away again. The full side of the stairs keeps it off the shortest way. */

@@ -103,8 +103,8 @@ The player sees which blocks it is going to dig and to place, see [On the screen
 
 The road is 1 block wide on firm ground. It is 3 wide where it hangs, so that a hit does not throw the player off, on natural cliffs and ridges, too. At each place, a block goes to each of the 4 sides where the player would otherwise
 
-- get into something that hurts, such as lava, less than 5 blocks below the feet
-- fall 4 blocks or more
+- get into something that hurts, such as lava, however deep below
+- fall 4 blocks or more, unless into water
 - fall off a bridge into water
 
 There is no such block:
@@ -123,7 +123,7 @@ It takes what costs the fewest game ticks, in the time that walking takes and di
 
 | What | Counts for |
 |---|---|
-| Walking beside something that hurts, or beside a drop of 4 blocks or more | 10 times or 2 times as much, as for [goto](goto.md#keeping-away-from-danger), except above the blocks that the road places beside itself |
+| Walking beside something that hurts or a drop that kills, or beside one that only hurts | 10 times or 2 times as much, as for [goto](goto.md#keeping-away-from-danger), except above the blocks that the road places beside itself |
 | A turn | 20 ticks more, so that the road is easy to walk |
 | Digging away a floor that somebody can stand on, or placing one in the room above it | 100 ticks more, so that a road hardly ever cuts through an earlier one |
 | Being more than 4 blocks above or below the straight slope from where the call began to the target, unless that is steeper than 1 block in 2 | 2 ticks more a step for each block beyond the 4 |

@@ -195,9 +195,11 @@ The route stays one block away from danger, where there is another way that is n
 |---|---|
 | What hurts: lava, fire, soul fire, campfires, magma blocks, cactuses, sweet berry bushes, wither roses, powder snow | 10 steps |
 | The head and the neck of an [ender dragon](attack.md#the-ender-dragon) that sits | 10 steps, and 50 from where they touch the player |
-| A drop of 4 blocks or more, unless no fall hurts the player | 2 steps |
+| Lava farther below, and any drop that kills: 23 blocks or more, or the void | 10 steps |
+| A drop of 4 to 22 blocks, which hurts | 2 steps |
 
 - Where there is no other way, the player walks right past, and also past the head of that dragon.
+- What counts is how it ends for a player who slips there with all 20 health. After losing some, a shorter fall can kill, too. A fall into water does not hurt, and a player whom no fall hurts, as in creative mode, keeps away only from what hurts and from the void.
 - Other mobs are not taken into account.
 
 ### Out of water

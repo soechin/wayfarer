@@ -228,7 +228,7 @@ class ClimbTest {
 		for (int y = 1; y <= 4; y++) grid.set(0, y, 0, Cell.OPEN);
 		assertTrue(Danger.beside(grid, 0, 5, 0) > 1);
 		grid.set(0, 1, 0, LADDER).set(0, -1, 0, Cell.HARMFUL);
-		assertTrue(Danger.beside(grid, 0, 3, 0) > Danger.beside(grid, 0, 5, 0), "nor is what is below it forgotten");
+		for (int y : List.of(3, 5)) assertEquals(10, Danger.beside(grid, 0, y, 0), "nor is what is below it forgotten, from " + y);
 	}
 
 	private static TestGrid tower(Cell climbed) {

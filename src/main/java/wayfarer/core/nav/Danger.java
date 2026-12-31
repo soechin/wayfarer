@@ -9,17 +9,18 @@ import java.util.List;
  */
 public final class Danger {
 	/**
-	 * Design choice: rather walk 9 blocks more than pass one block beside something that hurts. Cost: detours around lava.
-	 * Measured together with {@link #DEEP_DROP} in the Nether, caves and mountains: 69% fewer steps beside what hurts, 64%
-	 * fewer beside a deep drop, and routes 1.8% longer.
+	 * Where whoever slips dies: in lava, however deep below it is, in the void, or by the fall. What else hurts beside the way counts the same, such as
+	 * fire or a cactus. Design choice: rather walk 9 blocks more than pass one such block. Cost: detours, and a longer search. Measured on drawn ravines, ledges
+	 * over lava and islands over the void (1,080 ways), against a rule that counted each drop 2 times: half as many steps from which a slip kills, ways 1%
+	 * longer, and of 756 ways that were found, 5 longer ones are not within {@link PathFinder#MAX_VISITED} anymore, while 1 other is.
 	 */
-	private static final double HURTS = 10;
+	private static final double DEADLY = 10;
 	/**
-	 * Design choice: less than {@link #HURTS}, because in the mountains there is a deep drop beside many ways. Measured on
+	 * Where the fall hurts, but does not kill. Design choice: less than {@link #DEADLY}, because in the mountains there is such a drop beside many ways. Measured on
 	 * a mountain, 3 instead of 2 hardly helps: 47% instead of 44% fewer steps beside danger, for longer routes. Cost: where the way around is longer by
 	 * more steps than there are beside the drop, the route goes along it, and whoever is pushed there falls.
 	 */
-	private static final double DEEP_DROP = 2;
+	private static final double HURTS = 2;
 	/**
 	 * Design choice: rather walk 50 blocks more than one where something that is no block hurts, see {@link Grid#hurts}, and still get through where there is no
 	 * other way. Derived from the head of a dragon: it takes 10 health at once, and its breath 3 a second, which are 0.7 for each block (4.63 of 20 ticks). So one
@@ -48,35 +49,41 @@ public final class Danger {
 			int x = pos.x() + side[0];
 			int z = pos.z() + side[1];
 			boolean caught = !guards.isEmpty() && (guards.contains(new Pos(x, pos.y() - 1, pos.z())) || guards.contains(new Pos(pos.x(), pos.y() - 1, z)));
-			worst = Math.max(worst, caught ? beside(grid, x, pos.y(), z, pos.y(), 1) : beside(grid, x, pos.y(), z));
-			if (worst == HURTS) break;
+			worst = Math.max(worst, !caught ? beside(grid, x, pos.y(), z) : hurts(grid, x, pos.y(), z, 0) ? DEADLY : 1);
+			if (worst == DEADLY) break;
 		}
 		return worst;
 	}
 
-	/** Whether there is something beside a player with the feet in {@code pos} that hurts whoever slips into it. */
+	/**
+	 * Whether a player who stands with the feet in {@code pos} can slip into something that hurts without a deep fall. A drop does not count, however deep it
+	 * is, so that they can stop and work on a narrow bridge or a roof: whoever stands still does not fall.
+	 */
 	public static boolean isBesideHarm(Grid grid, Pos pos) {
-		return factor(grid, pos) >= HURTS;
+		if (grid.hurts(pos)) return true;
+		for (int[] side : AROUND) {
+			if (hurts(grid, pos.x() + side[0], pos.y(), pos.z() + side[1], grid.mostDrop() + 1)) return true;
+		}
+		return false;
 	}
 
 	/**
-	 * How bad it is for a body with the feet at that height to slip into the column at x and z, where 1 is no danger: what it gets
-	 * into is the first block from the head down without room for it. What one climbs catches them on the way down, so there it is no deep drop. Design choice: the
-	 * leaf of a door in between does not count. Cost: a detour around a place whose only danger is behind a door.
+	 * How bad it is for a body with the feet at that height to slip into the column at x and z, where 1 is no danger. What counts is how it ends, see
+	 * {@link Fall#bottom}. Design choice: the leaf of a door in between does not count. Cost: a detour around a place whose only danger is behind a door.
 	 */
 	public static double beside(Grid grid, int x, int feet, int z) {
-		return beside(grid, x, feet, z, feet - grid.mostDrop() - 1, DEEP_DROP);
+		double damage = Fall.damage(feet - Fall.bottom(grid, new Pos(x, feet, z), x, z), grid.mostDrop());
+		return Fall.kills(damage) ? DEADLY : damage > 0 ? HURTS : 1;
 	}
 
-	/** @param bottomless how bad it is when there is nothing down to the height {@code lowest} */
-	private static double beside(Grid grid, int x, int feet, int z, int lowest, double bottomless) {
-		if (grid.hurts(x, feet, z)) return HURTS;
-		for (int y = feet + 1; y >= lowest; y--) {
+	/** Whether a body with the feet at that height gets into something that hurts in that column, down to so many blocks below the feet. */
+	private static boolean hurts(Grid grid, int x, int feet, int z, int down) {
+		if (grid.hurts(x, feet, z)) return true;
+		for (int y = feet + 1; y >= feet - down; y--) {
 			Cell cell = grid.cell(x, y, z);
-			if (cell.kind() == Cell.Kind.HARMFUL) return HURTS;
-			if (!cell.hasRoom() || cell.top() > 0) return 1;
-			if (cell.isClimbable()) bottomless = 1;
+			if (cell.kind() == Cell.Kind.HARMFUL) return true;
+			if (!cell.hasRoom() || cell.top() > 0) return false;
 		}
-		return bottomless;
+		return false;
 	}
 }

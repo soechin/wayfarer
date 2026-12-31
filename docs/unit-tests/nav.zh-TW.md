@@ -189,7 +189,7 @@
 | `whoIsThrownOverAnEdgeRightBesideThemIsOverItAltogether` | 邊緣就在旁邊時，被打飛就算整個人都掉下去 |
 | `whoIsThrownFallsWithAsMuchOfTheBodyAsIsOverIt` | 旁邊有落差時，身體有多少在那上面就算多少 |
 | `whoIsThrownDoesNotCareAboutWhatTheyOnlyAvoid` | 被打飛時掉進水裡沒關係，熔岩和沒載入的地方才算 |
-| `aFallCostsAsMuchAsItIsDeep` | 超過 3 格後每多一格扣一滴血；掉進水裡不扣，掉進熔岩算全部 |
+| `aFallCostsAsMuchAsItIsDeep` | 超過 3 格後每多一格扣一滴血；掉進水裡或梯子上不扣，掉進熔岩算全部 |
 | `whomNoFallHurtsCanBeThrownAnywhere` | 創造模式不會摔傷 |
 | `whoIsThrownOntoAStepFliesOnFromThere` | 飛過一格高的台階再掉下去時，從被打飛的高度算起 |
 | `theBodyTouchesWhatIsWithinHalfItsWidth` | 身體碰得到 0.3 格內的東西 |
@@ -277,13 +277,22 @@
 
 ## DangerTest
 
-站在熔岩海上的一塊方塊上，旁邊有多危險。
+旁邊有多危險：站在熔岩海上的一塊方塊上，以及旁邊只有一直排方塊的時候。
 
 | 測試 | 檢查什麼 |
 |---|---|
 | `whatIsBelowTheGuardsIsNoDanger` | 地板四邊都有方塊時沒有危險，斜角也沒有；沒有方塊時算 10 倍 |
 | `aSideWithoutAGuardIsAsBadAsBefore` | 四邊少了任何一塊，就算 10 倍 |
 | `guardsAreTooLowForWhatIsBesideTheBody` | 跟腳或頭同高的熔岩照樣算 10 倍，比頭高的不算 |
+| `guardsAreTooLowForWhatHurtsThatIsNoBlock` | 腳邊會傷人的東西不是方塊時也一樣，例如龍的頭 |
+| `lavaIsAsBadHoweverDeepItIs` | 旁邊的熔岩從腳下第 1 格到第 21 格，都算 10 倍 |
+| `aFallCountsByWhatItCosts` | 摔 3 格不算危險，4 格和 22 格算 2 倍，23 格和虛空算 10 倍 |
+| `whoeverMayFlyIsHurtByNoFall` | 摔不傷的玩家，23 格不算危險，但虛空算 |
+| `waterEndsAFallWithoutHarm` | 往下掉很深但下面是水時，不算危險 |
+| `whatIsNotToBeWalkedOnIsAFloorToFallOnto` | 摔到柵欄之類的東西上，也照深度算 |
+| `whoeverStandsBesideADeepDropIsNotBesideHarm` | 站在虛空上的一塊方塊時，走一步算 10 倍，但可以停在那裡 |
+| `harmIsWhatOneGetsIntoWithoutADeepFall` | 要不要停下來，只看腳下 4 格以內的熔岩；上面有地板或水擋著就不算 |
+| `whatHurtsAndIsNoBlockIsHarmToo` | 會傷人的東西不是方塊時（例如龍的頭），也不停在裡面或旁邊 |
 
 ## PathFinderTest
 

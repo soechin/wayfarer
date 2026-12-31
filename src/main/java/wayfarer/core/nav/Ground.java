@@ -60,12 +60,6 @@ public final class Ground {
 	 * 0.18 blocks (derived: at 45 degrees, half of the 0.35 blocks along x and z between two samples). A fight looks again every tick.
 	 */
 	private static final double SAMPLE = 0.5;
-	/**
-	 * How far down a floor is looked for. Derived: a fall from there costs all of the 20 health that a player has as a rule (vanilla, {@code
-	 * Attributes.MAX_HEALTH}).
-	 */
-	private static final int DEEPEST = 20 + Body.MAX_DROP;
-
 	private static final Column WALL = new Column(Side.WALL, null, Double.POSITIVE_INFINITY, Gap.WHOLE);
 	private static final Column AVOIDED = new Column(Side.AVOIDED, null, Double.NEGATIVE_INFINITY, Gap.WHOLE);
 	private static final Column DANGER = new Column(Side.DANGER, null, Double.NEGATIVE_INFINITY, Gap.WHOLE);
@@ -94,7 +88,7 @@ public final class Ground {
 
 	/** The same for whoever would rather be hurt by a fall than by something worse, see {@link Stride}. */
 	public static Ground withDrops(Grid grid) {
-		return new Ground(grid, false, Math.max(DEEPEST, grid.mostDrop()));
+		return new Ground(grid, false, Fall.deepest(grid));
 	}
 
 	/** The place below feet that are in the air, or null when it is too far down. */
@@ -305,18 +299,9 @@ public final class Ground {
 		return Fall.damage(top - floor, grid.mostDrop());
 	}
 
-	/** How high the floor is in a column of danger; without end below them where something hurts or there is none, and without end above where nobody is hurt. */
+	/** See {@link Fall#bottom}, but where nothing is known, there can be anything. */
 	private double bottom(Pos feet, int x, int z) {
-		for (int y = feet.y() + 1; y >= feet.y() - DEEPEST; y--) {
-			Pos pos = new Pos(x, y, z);
-			Cell cell = grid.cell(pos);
-			if (isHarmful(cell) || grid.hurts(pos)) return Double.NEGATIVE_INFINITY;
-			if (cell.top() > 0) return y + cell.top();
-			if (cell.kind() == Cell.Kind.AVOID) return y + 1;
-			// Vanilla: water and a cobweb end a fall without harm (Entity.resetFallDistance).
-			if (!cell.hasRoom()) return Double.POSITIVE_INFINITY;
-		}
-		return Double.NEGATIVE_INFINITY;
+		return isHarmful(grid.cell(x, feet.y(), z)) ? Double.NEGATIVE_INFINITY : Fall.bottom(grid, feet, x, z);
 	}
 
 	/** Where the feet of a body are that goes on to there from the block beside it, also in the air, or null when it does not get there. */

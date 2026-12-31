@@ -11,7 +11,41 @@ public final class Fall {
 	 */
 	private static final double TRAMPLES = 0.5;
 
+	/** Vanilla: the health of a player as a rule ({@code Attributes.MAX_HEALTH}). */
+	private static final int HEALTH = 20;
+
 	private Fall() {
+	}
+
+	/**
+	 * Whether a fall that costs so much health kills. Design choice: one who has all of their health, so that a way does not depend on how much is left.
+	 * Cost: whoever has lost some can die of a fall that is not counted as deadly.
+	 */
+	static boolean kills(double damage) {
+		return damage >= HEALTH;
+	}
+
+	/** How many blocks down a floor matters, as whoever falls farther dies anyway. */
+	static int deepest(Grid grid) {
+		return HEALTH + grid.mostDrop();
+	}
+
+	/**
+	 * How high the floor is onto which somebody falls who gets from {@code feet} into that column; without end below them where something hurts
+	 * or there is none, and without end above where nobody is hurt. What one climbs catches them (vanilla: {@code
+	 * LivingEntity.handleOnClimbable}), but does not keep them from what hurts below it. Cost: a ladder that ends high above the floor counts as safe, too.
+	 */
+	static double bottom(Grid grid, Pos feet, int x, int z) {
+		boolean isCaught = false;
+		for (int y = feet.y() + 1; y >= feet.y() - deepest(grid); y--) {
+			Cell cell = grid.cell(x, y, z);
+			if (cell.kind() == Cell.Kind.HARMFUL || grid.hurts(x, y, z)) return Double.NEGATIVE_INFINITY;
+			if (cell.top() > 0 || cell.kind() == Cell.Kind.AVOID) return isCaught ? Double.POSITIVE_INFINITY : y + (cell.top() > 0 ? cell.top() : 1);
+			// Vanilla: water and a cobweb end a fall without harm (Entity.resetFallDistance).
+			if (!cell.hasRoom()) return Double.POSITIVE_INFINITY;
+			isCaught |= cell.isClimbable();
+		}
+		return isCaught ? Double.POSITIVE_INFINITY : Double.NEGATIVE_INFINITY;
 	}
 
 	/** Whether a fall of that many blocks can hurt, see {@link Body#MAX_DROP}. */
