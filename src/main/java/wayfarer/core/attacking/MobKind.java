@@ -26,10 +26,16 @@ public record MobKind(String id, boolean young, int size) {
 	 * Vanilla: {@code AbstractSkeleton.meleeGoal}, {@code PolarBear.PolarBearMeleeAttackGoal}, what {@code Bee}, {@code Dolphin}, {@code Fox} and {@code Panda}
 	 * add in {@code registerGoals}, {@code WardenAi.initFightActivity}, and {@code SPEED_MODIFIER_ATTACKING} in {@code Enderman} and {@code
 	 * ZombifiedPiglin}. All others that walk at the player have a modifier of 1.
+	 *
+	 * <p>Slimes and magma cubes do not walk: they press forward only in the tick in which they jump, hardly in the air, and stand still between two jumps, for 3
+	 * to 9 ticks and 13 to 38 ({@code AbstractCubeMob.CubeMobMoveControl.tick} and {@code getJumpDelay}). Measured: with each jump a big slime got on by 2.5
+	 * blocks, and it jumped every 18 to 24 ticks. Derived from that: big ones get on by 0.12 and 0.08 blocks a tick, middle ones by 0.06 and 0.04. Design choice:
+	 * one number for all sizes, by which the big ones are a little faster than that. Cost: small ones, which do less harm, are taken to be slower than they are.
 	 */
 	private static final Map<String, Pace> PACES = Map.ofEntries(Map.entry("skeleton", SKELETON), Map.entry("stray", SKELETON), Map.entry("bogged", SKELETON),
 		Map.entry("parched", SKELETON), Map.entry("wither_skeleton", SKELETON), Map.entry("polar_bear", new Pace(1.25, 1)), Map.entry("bee", new Pace(1.4, 1)),
 		Map.entry("dolphin", new Pace(1.2, 1)), Map.entry("fox", new Pace(1.2, 1)), Map.entry("panda", new Pace(1.2, 1)), Map.entry("warden", new Pace(1.2, 1)),
+		Map.entry("slime", new Pace(0.42, 1)), Map.entry("magma_cube", new Pace(0.33, 1)),
 		Map.entry("enderman", new Pace(1, (0.3 + 0.15) / 0.3)), Map.entry("zombified_piglin", new Pace(1, (0.23 + 0.05) / 0.23)));
 
 	/**

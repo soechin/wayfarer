@@ -131,6 +131,13 @@ class MobKindTest {
 		assertEquals(0.280, Pursuit.step(0.3 * grown("warden").pace(false, true)), 0.001);
 	}
 
+	/** Between two jumps they stand still. A player who walks goes 0.216 blocks a tick. */
+	@Test
+	void slimesAndMagmaCubesAreSlowerThanTheirSpeedSays() {
+		assertEquals(0.12, Pursuit.step(0.6 * sized("slime", 4).pace(false, true)), 0.02);
+		assertEquals(0.08, Pursuit.step(0.6 * sized("magma_cube", 4).pace(false, true)), 0.01);
+	}
+
 	private static MobKind grown(String id) {
 		return new MobKind(id, false, 0);
 	}

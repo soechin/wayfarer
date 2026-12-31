@@ -101,6 +101,7 @@ What vanilla makes of a mob beyond what all of its kind have.
 | `aSkeletonWithoutABowComesFaster` | A skeleton without a bow, such as a wither skeleton, comes faster, but not one that shoots |
 | `aPolarBearComesFasterAlsoBeforeItIsAngry` | So does a polar bear, whether it is angry already or not |
 | `someGetFasterWhenTheyGetAngry` | For an enderman and a grown zombified piglin that are not angry yet, it counts how fast they are then |
+| `slimesAndMagmaCubesAreSlowerThanTheirSpeedSays` | A slime and a magma cube come as fast as measured, which is much slower than their movement speed says |
 | `aWardenComesFaster` | So does a warden, which is hardly slower than a player who sprints |
 
 ## FightOddsTest

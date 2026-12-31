@@ -101,6 +101,7 @@
 | `aSkeletonWithoutABowComesFaster` | 沒拿弓的骷髏（例如凋零骷髏）衝過來時比較快，會射箭的不算 |
 | `aPolarBearComesFasterAlsoBeforeItIsAngry` | 北極熊也比較快，不管已經生氣了沒 |
 | `someGetFasterWhenTheyGetAngry` | 終界使者和成年的殭屍化豬布林還沒生氣時，用牠們生氣後的速度計算 |
+| `slimesAndMagmaCubesAreSlowerThanTheirSpeedSays` | 史萊姆和岩漿立方怪照實測的速度過來，比牠們的速度數字慢得多 |
 | `aWardenComesFaster` | 伏守者也是，只比衝刺的玩家慢一點點 |
 
 ## FightOddsTest
