@@ -137,7 +137,7 @@ final class Course {
 		tooMuch = 0;
 		guide = null;
 		List<Mob> byDistance = mobs.stream().sorted(Comparator.comparing(player::distanceToSqr)).toList();
-		leaving = mayLeave && !mobs.isEmpty() && isTooDangerous(byDistance) && find(grid, place, Refuge.awayFrom(mobs.stream().map(Course::pos).toList(), toward));
+		leaving = mayLeave && !mobs.isEmpty() && isTooDangerous(byDistance) && find(grid, place, Refuge.awayFrom(mobs.stream().map(Course::pos).toList(), place, toward));
 		if (leaving) return;
 		List<Mob> archers = byDistance.stream().filter(MobFacts::shoots).toList();
 		if (goToOneOf(archers, grid, place)) return;

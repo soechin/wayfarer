@@ -302,7 +302,7 @@ In the fight:
 - One on a ladder, vines or the like slides down to the floor and fights there. Where it ends so high that the fall would hurt, they hold on and fight from there.
 - One on something that is no floor, such as a stalagmite, first [steps down](goto.md#from-something-that-is-no-floor).
 - One who sits in a boat or rides something else stays there.
-- When it would [kill the player](attack.md#when-the-fight-would-kill-the-player), they get away, rather toward where a `goto` was leading.
+- When it would [kill the player](attack.md#when-the-fight-would-kill-the-player), they get away, and among the ways that lead away from the mobs rather toward where a `goto` was leading.
 - It is over when nothing has come into reach for 10 seconds. It has no other limit of time, unlike `attack`: a player who stops among mobs that are still after them dies before the AI can answer. The player can always stop it with B.
 
 ## Dodging

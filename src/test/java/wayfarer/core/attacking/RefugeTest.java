@@ -1,8 +1,11 @@
 package wayfarer.core.attacking;
 
 import org.junit.jupiter.api.Test;
+import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Goal;
+import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Moves;
+import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.PathFinder.Target;
 import wayfarer.core.nav.Pos;
 
@@ -18,6 +21,7 @@ class RefugeTest {
 	/** How high it is. */
 	private static final double ZOMBIE = 1.95;
 	private static final Pos OTHER = new Pos(10, 64, 0);
+	private static final Pos START = new Pos(-3, 64, 0);
 
 	@Test
 	void besideAMobThePlayerReachesIt() {
@@ -50,7 +54,7 @@ class RefugeTest {
 
 	@Test
 	void awayIsFarFromAllOfThem() {
-		Target away = Refuge.awayFrom(List.of(MOB, OTHER), null);
+		Target away = Refuge.awayFrom(List.of(MOB, OTHER), START, null);
 		assertTrue(away.reachedAt(new Pos(-20, 64, 0)));
 		assertFalse(away.reachedAt(new Pos(-19, 64, 0)));
 		assertFalse(away.reachedAt(new Pos(29, 64, 0)), "near the other one");
@@ -59,15 +63,27 @@ class RefugeTest {
 
 	@Test
 	void theWayAwayDoesNotLeadPastThem() {
-		Target away = Refuge.awayFrom(List.of(MOB, OTHER), null);
-		assertEquals(5, away.factor(new Pos(11, 64, 0)));
-		assertEquals(1, away.factor(new Pos(5, 64, 0)));
+		Target away = Refuge.awayFrom(List.of(MOB, OTHER), START, null);
+		assertEquals(5, away.factor(new Pos(11, 64, 0)), "beside a mob");
+		assertEquals(5, away.factor(new Pos(20, 64, 0)), "behind it");
+		assertEquals(1, away.factor(new Pos(-10, 64, 0)));
+	}
+
+	/** Also when it is near, and the player was going to a place far behind it. */
+	@Test
+	void whoeverGetsAwayTurnsBackFromAMobOnTheirWay() {
+		Grid flat = (_, y, _) -> y < 64 ? Cell.SOLID : Cell.OPEN;
+		for (int far : new int[]{2, 5, 8}) {
+			Pos start = new Pos(-far, 64, 0);
+			List<Pos> way = PathFinder.search(flat, start, Refuge.awayFrom(List.of(MOB), start, new Goal(40, null, 0)), 2000).steps();
+			assertTrue(way.stream().allMatch(p -> Goal.at(MOB).distance(p) >= Goal.at(MOB).distance(start)), far + " blocks before it, they went along " + way);
+		}
 	}
 
 	@Test
 	void awayIsRatherWhereThePlayerWasGoing() {
-		assertEquals(0, Refuge.awayFrom(List.of(MOB), null).estimate(OTHER));
-		assertEquals(5 * Moves.ticks(0), Refuge.awayFrom(List.of(MOB), Goal.at(OTHER)).estimate(MOB));
+		assertEquals(0, Refuge.awayFrom(List.of(MOB), START, null).estimate(OTHER));
+		assertEquals(5 * Moves.ticks(0), Refuge.awayFrom(List.of(MOB), START, Goal.at(OTHER)).estimate(MOB));
 	}
 
 	@Test

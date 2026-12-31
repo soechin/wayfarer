@@ -240,6 +240,7 @@ Where the player goes in a fight.
 | `awayIsFarFromAllOfThem` | Away is 20 blocks from all of them |
 | `theWayAwayDoesNotLeadPastThem` | The way there does not lead past them |
 | `awayIsRatherWhereThePlayerWasGoing` | It rather leads where the player was going |
+| `whoeverGetsAwayTurnsBackFromAMobOnTheirWay` | With a mob between them and where they were going, they first go the other way |
 | `hiddenIsWhereNobodySeesThem` | Hidden is where no archer sees the player |
 | `aroundAPlaceThePlayerIsNeitherTooNearNorTooFar` | Around a place is between two distances from it, at any height, and the way there is never estimated too long |
 | `aroundAPlaceNothingHurtsWhereThePlayerStands` | They stand there only where it fits and nothing hurts them, and rather do not walk where something does |

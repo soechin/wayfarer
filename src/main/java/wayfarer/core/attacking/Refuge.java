@@ -23,7 +23,10 @@ public final class Refuge {
 	private static final double DEARER_WHEN_NEAR = 5;
 	/** Design choice: how many times as long a way out may be that hurts less. Cost: when it is longer still, they take the one that hurts. */
 	private static final double DEARER_WHERE_IT_HURTS = 5;
-	/** Design choice: how much of the way to where the AI wants to go counts. Cost: with more, the player would run past the mobs. */
+	/**
+	 * Design choice: how much of the way to where the AI wants to go counts. Cost: they go up to twice as far as they had to for it, though not past the mobs, see
+	 * {@link Away#factor}.
+	 */
 	private static final double TOWARD = 0.5;
 	/** Derived: the player reaches 3 blocks from the eyes, so a mob two blocks away can be hit when it is up to two blocks higher or lower. */
 	private static final int BESIDE = 2;
@@ -45,10 +48,11 @@ public final class Refuge {
 	/**
 	 * A place that none of the mobs is near.
 	 *
+	 * @param from   where the player is
 	 * @param toward where the player would rather be, or null
 	 */
-	public static Target awayFrom(List<Pos> mobs, Goal toward) {
-		return new Away(mobs, toward);
+	public static Target awayFrom(List<Pos> mobs, Pos from, Goal toward) {
+		return new Away(mobs, from, toward);
 	}
 
 	/** The next place at which nobody can shoot. */
@@ -135,7 +139,7 @@ public final class Refuge {
 		}
 	}
 
-	private record Away(List<Pos> mobs, Goal toward) implements Target {
+	private record Away(List<Pos> mobs, Pos from, Goal toward) implements Target {
 		private double nearest(Pos p) {
 			return mobs.stream().mapToDouble(mob -> Goal.at(mob).distance(p)).min().orElse(AWAY);
 		}
@@ -155,9 +159,10 @@ public final class Refuge {
 			return toward == null ? 0 : TOWARD * toward.distance(p) * Moves.ticks(0);
 		}
 
+		/** What is nearer to a mob than to the player lies behind it or beside it, and to get there they would have to pass it. */
 		@Override
 		public double factor(Pos p) {
-			return nearest(p) < NEAR ? DEARER_WHEN_NEAR : 1;
+			return nearest(p) < Math.max(NEAR, Goal.at(from).distance(p)) ? DEARER_WHEN_NEAR : 1;
 		}
 	}
 

@@ -240,6 +240,7 @@
 | `awayIsFarFromAllOfThem` | 離開是離每一隻都有 20 格 |
 | `theWayAwayDoesNotLeadPastThem` | 離開的路不經過牠們旁邊 |
 | `awayIsRatherWhereThePlayerWasGoing` | 盡量往原本要去的方向 |
+| `whoeverGetsAwayTurnsBackFromAMobOnTheirWay` | 生物擋在原本要去的方向時，先往反方向離開 |
 | `hiddenIsWhereNobodySeesThem` | 躲起來是弓手都看不到的地方 |
 | `aroundAPlaceThePlayerIsNeitherTooNearNorTooFar` | 在某處周圍是離它不太近也不太遠，高度不限，也不會把過去的路估得太長 |
 | `aroundAPlaceNothingHurtsWhereThePlayerStands` | 只停在適合、又不會受傷的地方，路上也盡量不經過會受傷的地方 |
