@@ -2,6 +2,7 @@ package wayfarer.client.sailing;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.minecraft.world.item.Item;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.LevelGrid;
 import wayfarer.core.going.PartWay;
@@ -47,7 +48,7 @@ record WaysOver(LocalPlayer player, Goal goal, double before, Predicate<LocalPla
 		return underFire.test(player);
 	}
 
-	/** The water as it is now for that boat, or for one that is not there yet with null. */
+	/** The water as it is now for that boat. */
 	Waters waters(AbstractBoat boat) {
 		return new BoatWaters(player, boat);
 	}
@@ -63,21 +64,25 @@ record WaysOver(LocalPlayer player, Goal goal, double before, Predicate<LocalPla
 		return Launch.afloat(Boats.read(boat), Boats.height(boat)).stream().anyMatch(start -> waters.carries(start.corner()));
 	}
 
-	/**
-	 * The way for one who walks to the water first, or launches a boat where they swim.
-	 *
-	 * @param floating the boat that they get into, or null when they put one onto the water
-	 */
+	/** The way for one who walks to the water first, or does it from where they swim, and gets into that boat there. */
 	OnFoot onFoot(Grid grid, Pos place, AbstractBoat floating) {
+		List<Pos> its = Launch.afloat(Boats.read(floating), Boats.height(floating)).stream().map(Voyage.Start::corner).toList();
+		return onFoot(grid, place, floating, its::contains);
+	}
+
+	/** The same for one who puts a boat onto the water there. */
+	OnFoot onFoot(Grid grid, Pos place, Item carried) {
+		AbstractBoat unlaunched = Boats.unlaunched(player, carried);
+		return onFoot(grid, place, unlaunched, corner -> Launching.obstacle(player, unlaunched, corner) == null);
+	}
+
+	/** @param begins on which corners that boat can be when they get into it */
+	private OnFoot onFoot(Grid grid, Pos place, AbstractBoat boat, Predicate<Pos> begins) {
 		Map<Pos, Double> walks = grid.swims(place) ? Map.of(Launch.surface(grid, place), 0.0) : Region.around(grid, place, PathFinder.MAX_VISITED).ticks();
 		Map<Pos, Double> places = new HashMap<>(walks);
 		places.keySet().removeIf(one -> !one.sameColumn(place) && !PartWay.mayStop(grid, one) || PathFinder.tooFar(place, Goal.at(one)));
-		Waters waters = waters(floating);
-		List<Voyage.Start> starts = Launch.from(places, waters).stream().filter(start -> Launching.isOpen(player, grid, start)).toList();
-		if (floating != null) {
-			List<Pos> its = Launch.afloat(Boats.read(floating), Boats.height(floating)).stream().map(Voyage.Start::corner).toList();
-			starts = starts.stream().filter(start -> its.contains(start.corner())).toList();
-		}
+		Waters waters = waters(boat);
+		List<Voyage.Start> starts = Launch.from(places, waters).stream().filter(start -> begins.test(start.corner()) && Launching.isOpen(player, grid, start)).toList();
 		Pos beside = starts.stream().filter(start -> waters.carries(start.corner())).min(Comparator.comparingDouble(Voyage.Start::ticks)).map(Voyage.Start::from).orElse(null);
 		return new OnFoot(WaterSearch.find(waters, new LevelGrid(player), starts, goal, Gain.onFoot(before, walks)), beside);
 	}

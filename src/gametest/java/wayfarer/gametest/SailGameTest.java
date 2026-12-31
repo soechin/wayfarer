@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Blocks;
 import wayfarer.core.sailing.Voyage;
 
 import java.util.ArrayList;
@@ -43,6 +44,7 @@ public class SailGameTest implements FabricClientGameTest {
 			comesOutOfABend(ctx, server, mcp);
 			takesAChestBoatAndARaft(ctx, server, mcp);
 			takesTheBoatAlongFromBehindSugarCane(ctx, server, mcp);
+			launchesWhereNothingIsInTheWay(ctx, server, mcp);
 			beginsWhereItSwims(ctx, server, mcp);
 			goesOnFromTheBoat(ctx, server, mcp);
 			comesOutFromUnderABranch(ctx, server, mcp);
@@ -128,6 +130,26 @@ public class SailGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("oak_boat"));
 		sails(ctx, mcp, target(7, 13), 9, "oak_boat", "to a shore with sugar cane");
 		sails(ctx, mcp, target(7, 0), 2, "oak_boat", "from a shore with sugar cane");
+	}
+
+	/** Vanilla puts no boat where a lily pad or a mob is, but one that floats already pushes lily pads away. */
+	private static void launchesWhereNothingIsInTheWay(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		draw(ctx, server, river(12));
+		// Along the bank, one block away from it and not at its eastern end, and all across the river.
+		server.runCommand("fill 1 " + FEET + " 4 10 " + FEET + " 4 lily_pad");
+		BlockPos last = new BlockPos(13, FEET, 9);
+		server.runCommand("fill 1 " + FEET + " 8 " + last.getX() + " " + FEET + " " + last.getZ() + " lily_pad");
+		ctx.waitFor(mc -> mc.level.getBlockState(last).is(Blocks.LILY_PAD));
+		teleport(ctx, server, 7, FEET, 0);
+		carry(ctx, server, 0, List.of("oak_boat"));
+		sails(ctx, mcp, target(7, 19), 15, "oak_boat", "between lily pads");
+
+		draw(ctx, server, river(12));
+		// Where they would come to the water the soonest.
+		MobScene.summon(ctx, server, "cow", new BlockPos(7, Y, 4), "NoAI:1b");
+		teleport(ctx, server, 7, FEET, 0);
+		carry(ctx, server, 0, List.of("oak_boat"));
+		sails(ctx, mcp, target(7, 19), 15, "oak_boat", "beside a cow in the water");
 	}
 
 	private static void beginsWhereItSwims(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

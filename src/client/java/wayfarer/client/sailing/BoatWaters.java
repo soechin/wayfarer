@@ -22,7 +22,7 @@ final class BoatWaters implements Waters {
 	/** Where something is in the way that is no block, such as another boat. */
 	private final Set<Pos> taken = new HashSet<>();
 
-	/** @param boat the one that is to go there, or null when it is not on the water yet */
+	/** @param boat the one that is to go there */
 	BoatWaters(LocalPlayer player, Entity boat) {
 		level = (ClientLevel) player.level();
 		blocks = new LevelGrid(player);

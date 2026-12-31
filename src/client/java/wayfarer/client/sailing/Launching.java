@@ -19,6 +19,7 @@ import wayfarer.client.control.UseKey;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.Names;
+import wayfarer.client.world.Obstacle;
 import wayfarer.client.world.Sight;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
@@ -47,7 +48,7 @@ final class Launching implements Action {
 	/** The boats that were there before the click, or null before that. */
 	private List<AbstractBoat> others;
 	private AbstractBoat boat;
-	/** What the last click would have met instead of the water, or null. */
+	/** What the last click would have met instead of the water, or what is where the boat would come, or null. */
 	private String obstacle;
 
 	/** @param corner where its middle is to be, see {@link wayfarer.core.sailing.Waters} */
@@ -66,6 +67,23 @@ final class Launching implements Action {
 		Pos place = start.from();
 		Vec3 eyes = new Vec3(place.x() + 0.5, Way.Spot.of(grid, place).y() + player.getEyeHeight(Pose.STANDING), place.z() + 0.5);
 		return player.level().clip(new ClipContext(eyes, surface(start.corner()), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player)).getType() == HitResult.Type.MISS;
+	}
+
+	/**
+	 * What is where that boat would come, or null. Vanilla puts none there then, not even where a lily pad is, which a boat that floats pushes away ({@code
+	 * BoatItem.use}). The player is never in the way of their own, because they put it a block away from them.
+	 *
+	 * @param unlaunched see {@link Boats#unlaunched}
+	 */
+	static String obstacle(LocalPlayer player, AbstractBoat unlaunched, Pos corner) {
+		return obstacle(player, unlaunched, surface(corner));
+	}
+
+	private static String obstacle(LocalPlayer player, AbstractBoat unlaunched, Vec3 at) {
+		unlaunched.setPos(at);
+		AABB there = unlaunched.getBoundingBox();
+		return player.level().getEntities(unlaunched, there, one -> one != player && unlaunched.canCollideWith(one)).stream().findFirst().map(Obstacle::name)
+			.orElseGet(() -> player.level().noBlockCollision(unlaunched, there) ? null : "something");
 	}
 
 	/** The one that floats there now, once this has worked. */
@@ -122,7 +140,7 @@ final class Launching implements Action {
 		if (!player.getMainHandItem().is(item) || player.isUnderWater()) return null;
 		// Vanilla: it is put wherever the look ends, also on land.
 		BlockHitResult met = Sight.met(player, ClipContext.Fluid.ANY);
-		obstacle = met.getLocation().distanceTo(to) < NEAR ? null : BlockSurroundings.name(player.level(), met.getBlockPos());
+		obstacle = met.getLocation().distanceTo(to) < NEAR ? obstacle(player, Boats.unlaunched(player, item), to) : BlockSurroundings.name(player.level(), met.getBlockPos());
 		if (obstacle != null) return null;
 		others = around();
 		key().wayfarer$useInHand();

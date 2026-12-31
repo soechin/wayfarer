@@ -49,6 +49,7 @@ public class SailStopsGameTest implements FabricClientGameTest {
 			server.runCommand("gamerule natural_health_regeneration false");
 			refusesWithoutABoatOrWater(ctx, server, mcp);
 			refusesWithoutAShore(ctx, server, mcp);
+			saysWhatIsInTheWayOfTheBoat(ctx, server, mcp);
 			stopsWhenPaused(ctx, server, mcp);
 			takesItsBoatAlongLater(ctx, server, mcp);
 			saysWhereItsBoatIs(ctx, server, mcp);
@@ -72,8 +73,9 @@ public class SailStopsGameTest implements FabricClientGameTest {
 		draw(ctx, server, Collections.nCopies(8, "########"));
 		teleport(ctx, server, 2, FEET, 2);
 		carry(ctx, server, 0, List.of("oak_boat"));
-		check("ERR NO_PATH | no water was found that you can walk to and that carries a boat: it needs still water 2 blocks wide, with a place to stand beside it that is at most"
-			+ " 1 block higher and where nothing such as sugar_cane is in front of you | hint=call goto to a place beside such water, then call it again", mcp.call(ctx, "sail", target(7, 7)), "without water");
+		check("ERR NO_PATH | no water was found that you can walk to and that carries a boat: it needs still water 2 blocks wide with nothing on it such as a"
+			+ " lily_pad or a mob, and a place to stand beside it that is at most 1 block higher and where nothing such as sugar_cane is in front of you | hint=call goto to a place beside such"
+			+ " water, then call it again", mcp.call(ctx, "sail", target(7, 7)), "without water");
 	}
 
 	private static void refusesWithoutAShore(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
@@ -93,6 +95,27 @@ public class SailStopsGameTest implements FabricClientGameTest {
 		String broken = mcp.call(ctx, "break_block", BlockScene.target(new BlockPos(5, FEET, 13)));
 		if (!broken.startsWith("OK broke=stone")) throw new AssertionError("the top of the bank should break from the boat: " + broken);
 		check("OK pos=5," + FEET + ",13\ngot\n- oak_boat n=1", mcp.call(ctx, "sail", target(5, 13)), "after lowering the bank");
+	}
+
+	/** River with more land in front of it and a wall along the bank, so that there is a way to walk to the only place from which they get to the water, at x=7 and z=7. */
+	private static List<String> behindAWall() {
+		List<String> rows = new ArrayList<>(Collections.nCopies(7, "#".repeat(15)));
+		rows.add("WWWWWWW#WWWWWWW");
+		rows.addAll(river(12).subList(3, 21));
+		return rows;
+	}
+
+	/** It gets there once they are on the way already. */
+	private static void saysWhatIsInTheWayOfTheBoat(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		draw(ctx, server, behindAWall());
+		teleport(ctx, server, 7, FEET, 0);
+		carry(ctx, server, 0, List.of("oak_boat"));
+		var sailing = mcp.send("sail", target(7, 24));
+		ctx.waitFor(mc -> mc.player.getZ() > 2);
+		BlockPos cow = new BlockPos(7, Y, 9);
+		MobScene.summon(ctx, server, "cow", cow, "NoAI:1b");
+		check("ERR STUCK | cow at " + BlockScene.text(cow) + " is in the way of putting your oak_boat onto the water | hint=call it again with the same target; when that fails"
+			+ " too, pick another target", mcp.await(ctx, "sail", sailing), "with a cow where the boat would come");
 	}
 
 	private static void stopsWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

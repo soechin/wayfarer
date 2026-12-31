@@ -82,15 +82,16 @@ public final class Sailing {
 		}
 		if (slot < 0) return Started.answered(ToolResult.error(ErrorCode.NO_ITEM, "you carry no boat" + noUse, (noUse.isEmpty() ? "" : BESIDE_IT)
 			+ "call craft for one, such as oak_boat, then call it again"));
-		WaysOver.OnFoot found = ways.onFoot(grid, place, null);
-		if (found.voyage() == null) return Started.answered(none(ways.goal(), found.beside() != null));
 		Item item = player.getInventory().getItem(slot).getItem();
+		WaysOver.OnFoot found = ways.onFoot(grid, place, item);
+		if (found.voyage() == null) return Started.answered(none(ways.goal(), found.beside() != null));
 		return control.start(player, Trip.with(player, ways, own, new Launching(player, item, found.voyage().start().corner()), found.voyage()), cancelled);
 	}
 
 	private static ToolResult none(Goal goal, boolean water) {
-		if (!water) return ToolResult.error(ErrorCode.NO_PATH, "no water was found that you can walk to and that carries a boat: it needs still water 2 blocks wide, with a place"
-			+ " to stand beside it that is at most 1 block higher and where nothing such as sugar_cane is in front of you", "call goto to a place beside such water, then call it again");
+		if (!water) return ToolResult.error(ErrorCode.NO_PATH, "no water was found that you can walk to and that carries a boat: it needs still water 2 blocks wide with nothing"
+			+ " on it such as a lily_pad or a mob, and a place to stand beside it that is at most 1 block higher and where nothing such as sugar_cane is in front of you",
+			"call goto to a place beside such water, then call it again");
 		return ToolResult.error(ErrorCode.NO_PATH, "no way over the water was found that takes you nearer to " + Walking.text(goal) + " than you are and is quicker than to walk",
 			"call goto with the same target");
 	}

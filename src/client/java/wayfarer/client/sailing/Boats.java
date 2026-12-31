@@ -2,10 +2,13 @@ package wayfarer.client.sailing;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.entity.vehicle.boat.AbstractChestBoat;
 import net.minecraft.world.item.BoatItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
@@ -22,6 +25,11 @@ final class Boats {
 
 	static boolean isBoat(ItemStack stack) {
 		return stack.getItem() instanceof BoatItem;
+	}
+
+	/** The boat that comes of that item, before it is anywhere, to ask what vanilla asks of it before it puts it onto the water ({@code BoatItem.getBoat}). */
+	static AbstractBoat unlaunched(LocalPlayer player, Item item) {
+		return (AbstractBoat) TypedEntityData.getType(item.getDefaultInstance()).create(player.level(), EntitySpawnReason.SPAWN_ITEM_USE);
 	}
 
 	/** How the rules see it: where it is and how it went in the last tick. */

@@ -43,7 +43,7 @@ OK pos=7,63,15 left_boat="oak_chest_boat at 7,62,14" why="there may be something
 
 ## How it goes
 
-1. **To the water.** The player walks there as [goto](goto.md) does, but opens no doors and does not sprint. Of all places from which they reach the water, it takes the one from which they are at the target the soonest. It is at most 64 blocks away, and no more than 30 seconds to walk. They reach the water from up to 2 blocks above it, and only from where nothing is in front of them, such as sugar cane: vanilla would put the boat down there, on land. Whoever is in the water already comes up and does all of it from there, and whoever is in the air comes down first.
+1. **To the water.** The player walks there as [goto](goto.md) does, but opens no doors and does not sprint. Of all places from which they reach the water, it takes the one from which they are at the target the soonest. It is at most 64 blocks away, and no more than 30 seconds to walk. They reach the water from up to 2 blocks above it, and only from where nothing is in front of them, such as sugar cane: vanilla would put the boat down there, on land. Nor is there anything on the water where the boat comes, such as a lily pad or a mob, because vanilla puts none there then. Whoever is in the water already comes up and does all of it from there, and whoever is in the air comes down first.
 2. **Onto the water.** They put the boat onto the water with one click and get in with another. There is never a second click for either, so there is never a second boat.
 3. **Over the water**, see [below](#the-way-over-the-water).
 4. **Ashore.** The boat pushes against the shore until it rests, and the player gets out to that side. The ground there is at most as high as the water, or lower, and has room for the body and nothing that hurts. On a bank that is one block higher than the water, vanilla would put them on top of the boat instead.
@@ -76,7 +76,7 @@ A search over the corners of blocks, choosing the way with which the player is a
 - **A boat goes on** still water that is at least 2 blocks wide each way, with 2 blocks of room above it.
 - **It keeps out of** water that flows, still water right beside lower water, which pulls a boat along as well, falls and bubble columns, of which those over magma pull a boat down, and of what is not loaded. Where one of them is near, the player rows so that the boat would come to rest before it if they let go of the keys. A boat that is in one already, such as at the edge of a current or under a low branch, they row out of it.
 - **It is only stopped by** land, ice, whatever is built, and other boats.
-- **Lily pads** it pushes away, as in vanilla. That takes time, so a way around them that is up to 4 blocks longer is taken.
+- **Lily pads** it pushes away once it floats, as in vanilla. That takes time, so a way around them that is up to 4 blocks longer is taken.
 - **To a shore that the player also gets to on foot** they go by boat only when that is quicker. Besides the way, a boat costs them about 4 seconds (measured) to put it onto the water, to turn it, to get out and to take it along.
 
 ### Rowing
@@ -114,7 +114,7 @@ Between two calls the player sits in the boat, which lies still.
 - `STUCK`
   - The boat was broken, or something took the player out of it.
   - The boat got no farther for 3 seconds, twice in a row, with another way looked for in between, or no way leads on any more.
-  - A click on the water or on the boat did nothing within 5 seconds, or none was possible for 3 seconds.
+  - A click on the water or on the boat did nothing within 5 seconds, or none was possible for 3 seconds. The reason names what was in the way, such as a mob that has got to where the boat would come.
   - The walk to the water stopped, as with `goto`.
   - The AI cancelled the call. It does not see this reply.
 - `PAUSED`: the player paused the AI. The reason says where they are, and whether they sit in the boat, it lies on the water, or it is an item that they have not picked up yet. The next call goes on from there.
@@ -151,6 +151,8 @@ On water that is drawn for each scenario, high above the ground. In all of them 
 - Out of a bend whose way leads away from the target first.
 - With a chest boat and with a raft, from a bank one block higher than the water.
 - To a shore with sugar cane, through which nobody can hit the boat, and back from there.
+- From a bank with lily pads in front of it, but for one end, and through a row of them across the river.
+- From beside a cow that is in the water where they would come to it the soonest.
 - From the water, in which the player swims, and from 5 blocks below the surface.
 - From a boat in which the player sits already. `get_status` says `riding` meanwhile.
 - From under a low branch, where no boat goes by itself.
@@ -164,6 +166,7 @@ On water that is drawn for each scenario, high above the ground. In all of them 
 
 - `NO_ITEM` without a boat, also when somebody else's lies beside the player.
 - `NO_PATH` without water.
+- `STUCK` when a cow gets to where the boat would come while they walk there: the reason names it.
 - `NO_PATH` between high banks, on foot and in the boat. After `break_block` has lowered the bank from the boat, the same call takes them ashore.
 - `PAUSED` on the water. The player stays in the boat and has the keyboard back. `goto` and `place_block` say that they sit in a boat. The same call then goes on.
 - `PAUSED` right after they have got out. The next call takes the boat along.
@@ -176,5 +179,5 @@ On water that is drawn for each scenario, high above the ground. In all of them 
 
 ### Not checked in the game
 
-- Bubble columns, falls, lily pads and what is not loaded. How the boat keeps away from them is checked by the [unit tests](../unit-tests/sailing.md), with the same calculation as in the game.
+- Bubble columns, falls and what is not loaded. How the boat keeps away from them is checked by the [unit tests](../unit-tests/sailing.md), with the same calculation as in the game.
 - A server that does not allow boats.
