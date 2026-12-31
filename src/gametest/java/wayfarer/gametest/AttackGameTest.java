@@ -14,6 +14,8 @@ import wayfarer.core.attacking.HuntProgress;
 import wayfarer.core.result.NextStep;
 
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.FLOOR;
@@ -125,9 +127,11 @@ public class AttackGameTest implements FabricClientGameTest {
 		dropLoot(server, true);
 		String killed = attack(ctx, mcp, "cow", false);
 		dropLoot(server, false);
-		// How much it drops depends on chance, and there can be leather, too. The player stays where they have picked it up.
-		String here = text(ctx.computeOnClient(mc -> mc.player.blockPosition()));
-		if (!killed.matches("OK killed=cow pos=" + text(FAR) + " with=stone_sword health=20 you=" + here + "\ngot(\n- (beef|leather) n=\\d)+") || !killed.contains("- beef ")) {
+		// How much it drops depends on chance, and there can be leather, too.
+		Matcher told = Pattern.compile("OK killed=cow pos=" + text(FAR) + " with=stone_sword health=20 you=(\\S+)\ngot(\n- (beef|leather) n=\\d)+").matcher(killed);
+		// The player stays where they have picked it up, but can still slide over the edge of a block after the reply.
+		BlockPos here = ctx.computeOnClient(mc -> mc.player.blockPosition());
+		if (!told.matches() || !killed.contains("- beef ") || BlockPos.betweenClosedStream(here.offset(-1, 0, -1), here.offset(1, 0, 1)).noneMatch(one -> text(one).equals(told.group(1)))) {
 			throw new AssertionError("attack on a cow that is 5 blocks away: " + killed);
 		}
 		reset(ctx, server);
