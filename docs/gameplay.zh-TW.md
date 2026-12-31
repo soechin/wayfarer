@@ -85,7 +85,7 @@
 
 | 玩家會做的事 | | 用什麼 | 備註 |
 |---|---|---|---|
-| 犁地、播種、收成一整塊田 | ✅ | [farm](tools/farm.zh-TW.md)；只處理一格時用 [use](tools/use.zh-TW.md)、[place_block](tools/place_block.zh-TW.md#種植)、[break_block](tools/break_block.zh-TW.md) | `farm` 照顧小麥、胡蘿蔔、馬鈴薯、甜菜根和地獄疙瘩，其他會長的東西要一格一格來 |
+| 犁地、播種、收成一整塊田 | ✅ | [farm](tools/farm.zh-TW.md)；只處理一格時用 [use](tools/use.zh-TW.md)、[place_block](tools/place_block.zh-TW.md#種植)、[break_block](tools/break_block.zh-TW.md) | `farm` 照顧小麥、胡蘿蔔、馬鈴薯、甜菜根和地獄疙瘩，要種的地方有野草也會先清掉；其他會長的東西要一格一格來 |
 | 用骨粉催熟作物和樹苗 | ✅ | [use](tools/use.zh-TW.md#用骨粉催熟) | |
 | 補種樹苗 | ✅ | [place_block](tools/place_block.zh-TW.md#種植) | |
 | 獵動物 | ✅ | [attack](tools/attack.zh-TW.md#打獵) | |

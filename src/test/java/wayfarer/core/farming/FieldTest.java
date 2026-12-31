@@ -10,6 +10,7 @@ import wayfarer.core.nav.Pos;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -21,7 +22,9 @@ class FieldTest {
 	private static final Soil GROWING = new Soil("farmland", false, "wheat", false, false, true);
 	private static final Soil FARMLAND = new Soil("farmland", false, "air", true, false, true);
 	private static final Soil DIRT = new Soil("dirt", true, "air", true, false, true);
+	private static final Soil FLOWER = new Soil("dirt", true, "poppy", false, false, true);
 	private static final Soil GRASS = new Soil("dirt", true, "short_grass", false, false, true);
+	private static final Soil GRASS_ON_FARMLAND = new Soil("farmland", false, "short_grass", false, false, true);
 	private static final Soil STONE = new Soil("stone", false, "air", true, false, true);
 	private static final Soil UNKNOWN = new Soil("void_air", false, "void_air", true, false, false);
 
@@ -77,7 +80,7 @@ class FieldTest {
 
 	@Test
 	void whatCanBeDoneIsApartFromWhatIsLeft() {
-		Field field = field(new Bag(1), RIPE, GROWING, FARMLAND, DIRT, GRASS, STONE);
+		Field field = field(new Bag(1), RIPE, GROWING, FARMLAND, DIRT, FLOWER, STONE);
 		assertEquals(List.of(ground(2)), grounds(field.todo()));
 		assertEquals(List.of(ground(0), ground(2), ground(3)), grounds(field.left()));
 	}
@@ -110,7 +113,20 @@ class FieldTest {
 
 	@Test
 	void whatStandsOnTheGroundIsNamed() {
-		assertEquals(List.of(new Block(new Pos(1, 64, 0), "short_grass", null)), field(new Bag(1), DIRT, GRASS).taken());
+		assertEquals(List.of(new Block(new Pos(1, 64, 0), "poppy", null)), field(new Bag(1), DIRT, FLOWER).taken());
+	}
+
+	@Test
+	void wildGrassGoesFirstWhereSomethingIsTilledOrPlanted() {
+		assertEquals(List.of(GRASS, GRASS_ON_FARMLAND), Stream.of(GRASS, GRASS_ON_FARMLAND, DIRT, FARMLAND, FLOWER, RIPE, GROWING)
+			.filter(soil -> new Place(ground(0), soil, FieldRules.plan(soil, null, CARROTS)).isOvergrown()).toList());
+	}
+
+	@Test
+	void groundBelowWildGrassTakesTheSameAsBareGround() {
+		Field field = field(new Bag(1), GRASS_ON_FARMLAND, GRASS);
+		assertEquals(List.of(ground(0)), grounds(field.todo()));
+		assertEquals(List.of(new Block(ground(0), "farmland", null), new Block(ground(1), "dirt", "you carry no more carrot")), field.left(_ -> null));
 	}
 
 	@Test
@@ -125,8 +141,9 @@ class FieldTest {
 	void groundWithSomethingElseOnItIsNotYetAField() {
 		assertTrue(field(new Bag(1), STONE, GROWING).isField());
 		assertTrue(field(new Bag(1), STONE, DIRT).isField());
-		assertFalse(field(new Bag(1), STONE, GRASS).isField());
-		assertFalse(field(new Bag(1), STONE, GRASS).isNothing());
+		assertTrue(field(new Bag(1), STONE, GRASS).isField());
+		assertFalse(field(new Bag(1), STONE, FLOWER).isField());
+		assertFalse(field(new Bag(1), STONE, FLOWER).isNothing());
 		assertTrue(field(new Bag(1), STONE, STONE).isNothing());
 	}
 }

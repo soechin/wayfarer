@@ -4,10 +4,20 @@ import wayfarer.core.building.LevelRules;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
+import java.util.List;
+
 /** What {@code farm} does in each place of a field, and why it leaves some of them as they are. */
 public final class FieldRules {
 	/** Design choice: a hoe would make farmland of it, but somebody has made it with a shovel to walk on. Cost: the AI tills such a place with {@code use}. */
 	private static final String PATH = "dirt_path";
+
+	/**
+	 * What gives way to a crop, although it stands on the ground. Vanilla ({@code loot_table/blocks}): of what the world lets grow on dirt and grass blocks, these
+	 * drop themselves only to shears or silk touch, so as a rule nobody has planted them or misses them. It is much less than what a road digs through
+	 * ({@code NaturalBlocks}), such as flowers, mushrooms and pumpkins, which somebody may have planted there or want to have. Cost: grass that somebody has cut
+	 * and put there to look nice goes as well.
+	 */
+	public static final List<String> WILD_GRASS = List.of("short_grass", "tall_grass", "fern", "large_fern", "short_dry_grass", "tall_dry_grass", "bush", "dead_bush");
 
 	/** Vanilla: with less, a crop on farmland does not grow ({@code CropBlock.randomTick}). It holds with one less ({@code CropBlock.hasSufficientLight}). */
 	public static final int LIGHT = 9;
@@ -26,9 +36,9 @@ public final class FieldRules {
 	public enum Work {
 		/** The crop is ripe. */
 		HARVEST,
-		/** Farmland is to be made of the ground, and then planted. */
+		/** Farmland is to be made of the ground, and then planted. {@link #WILD_GRASS} on it is broken first. */
 		TILL,
-		/** The ground is ready for the crop. */
+		/** The ground is ready for the crop, once {@link #WILD_GRASS} on it is broken. */
 		PLANT,
 		/** Nothing yet, because the crop is not ripe. */
 		GROWS,
@@ -75,7 +85,7 @@ public final class FieldRules {
 		if (crop == null) return new Plan(there.free() && there.ground().equals(Crop.FARMLAND) ? Work.EMPTY : Work.NONE, null, null);
 		boolean ready = there.ground().equals(crop.soil());
 		if (!ready && !(crop.isTilled() && there.turns() && !there.ground().equals(PATH))) return new Plan(Work.NONE, null, null);
-		if (!there.free()) return new Plan(Work.TAKEN, null, null);
+		if (!there.free() && !WILD_GRASS.contains(there.on())) return new Plan(Work.TAKEN, null, null);
 		if (crop.isTilled() && !there.light()) return stays(TOO_DARK);
 		return new Plan(ready ? Work.PLANT : Work.TILL, crop, null);
 	}

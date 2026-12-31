@@ -20,7 +20,7 @@ import java.util.Set;
 /** What a call has harvested and left undone, so that the next one goes on with it, also when something has ended the first in the middle. Client thread only. */
 final class Unfinished {
 	/**
-	 * Design choice: what appears so soon after the end of a call that was harvesting was dropped by that crop. The server may hear only then that it is broken.
+	 * Design choice: what appears so soon after the end of a call that was breaking a crop or grass was dropped by that. The server may hear only then that it is broken.
 	 * Cost: what the AI throws away as fast as that is picked up again.
 	 */
 	private static final int LATE = WaitLimits.REACTION;
@@ -63,15 +63,15 @@ final class Unfinished {
 	}
 
 	/**
-	 * @param there      the numbers of the items that the call leaves there
-	 * @param harvesting whether it ends while something may still drop from a crop
+	 * @param there    the numbers of the items that the call leaves there
+	 * @param breaking whether it ends while something may still drop from a crop or grass
 	 */
-	void end(LocalPlayer player, Set<Integer> there, boolean harvesting) {
+	void end(LocalPlayer player, Set<Integer> there, boolean breaking) {
 		// What the player was about to harvest may stand there still.
 		forgetPlanted(player.level());
 		lying.clear();
 		lying.addAll(there);
-		ended = harvesting ? player.tickCount : -1;
+		ended = breaking ? player.tickCount : -1;
 	}
 
 	private void forgetPlanted(Level level) {

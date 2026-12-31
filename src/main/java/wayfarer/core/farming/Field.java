@@ -24,6 +24,11 @@ public final class Field {
 			return plan.work() == Work.HARVEST ? ground.up(1) : ground;
 		}
 
+		/** Whether wild grass stands where the player is to till or to plant, so that they break that first. */
+		public boolean isOvergrown() {
+			return (plan.work() == Work.TILL || plan.work() == Work.PLANT) && !soil.free();
+		}
+
 		/** Whether there is something to do, with these supplies or others. */
 		private boolean isLeft() {
 			return switch (plan.work()) {

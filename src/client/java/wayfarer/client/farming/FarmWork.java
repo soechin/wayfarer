@@ -51,10 +51,11 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /**
- * Looking after a field: harvesting what is ripe, tilling and planting. The player goes over it in {@link Lanes} and does all that is right beside them from
- * one place, so that what drops comes to them. It takes as long as a call to make a road.
+ * Looking after a field: harvesting what is ripe, tilling and planting, where wild grass goes first. The player goes over it in {@link Lanes} and does all that is
+ * right beside them from one place, so that what drops comes to them. It takes as long as a call to make a road.
  */
 final class FarmWork extends SmallSteps {
 	private final CallProgress progress;
@@ -71,8 +72,8 @@ final class FarmWork extends SmallSteps {
 	private Field field;
 	/** In how many places there was something to do at first. */
 	private final int all;
-	/** Whether harvesting was the last thing that the player began to do to the field. */
-	private boolean harvesting;
+	/** Whether the last thing that the player began to do to the field was to break a crop or grass, which can drop something. */
+	private boolean breaking;
 	/** Why nothing more is begun, or null. */
 	private Stop stop;
 
@@ -185,23 +186,25 @@ final class FarmWork extends SmallSteps {
 		List<Field.Place> near = open.stream().filter(one -> isAt(one, place, feet))
 			.sorted(Comparator.comparing((Field.Place one) -> one.plan().work()).thenComparing(one -> one.ground().distance(place))).toList();
 		for (Field.Place one : near) {
-			Ready ready = ready(one);
+			Ready ready = ready(one, feet);
 			if (ready.action() == null) {
 				attempts.failed(one.ground(), place, ready.answer().reason());
 				continue;
 			}
 			wanted = null;
-			harvesting = one.plan().work() == FieldRules.Work.HARVEST;
+			boolean harvests = one.plan().work() == FieldRules.Work.HARVEST;
+			breaking = harvests || one.isOvergrown();
 			// Not only once the server has confirmed it: when something ends the work before that, the crop breaks all the same.
-			if (harvesting && wish.again()) unfinished.owed().put(one.ground(), one.plan().crop());
+			if (harvests && wish.again()) unfinished.owed().put(one.ground(), one.plan().crop());
 			begin(ready, result -> ended(one, place, result));
 			return true;
 		}
 		return false;
 	}
 
-	private Ready ready(Field.Place one) {
+	private Ready ready(Field.Place one, Vec3 feet) {
 		BlockPos ground = BlockSurroundings.at(one.ground());
+		if (one.isOvergrown()) return Breaking.ready(player, grass(one, feet));
 		return switch (one.plan().work()) {
 			case HARVEST -> Breaking.ready(player, ground.above());
 			case TILL -> Using.onPlace(player, pack::toTill, ground);
@@ -216,6 +219,10 @@ final class FarmWork extends SmallSteps {
 			return;
 		}
 		progress.worked();
+		if (one.isOvergrown()) {
+			gathering.expect();
+			return;
+		}
 		Crop crop = one.plan().crop();
 		switch (one.plan().work()) {
 			case HARVEST -> {
@@ -233,14 +240,28 @@ final class FarmWork extends SmallSteps {
 	/** Whether the player gets at it with the feet there, and is so near that what drops there comes to them. */
 	private boolean isAt(Field.Place one, Pos place, Vec3 feet) {
 		if (one.ground().distance(place) > Access.BESIDE || !attempts.mayTry(one.ground(), place) || !getsDrops(one, feet)) return false;
+		if (one.isOvergrown()) return isAbove(one, feet) && grass(one, feet) != null;
 		BlockPos block = BlockSurroundings.at(one.block());
-		if (one.plan().work() == FieldRules.Work.HARVEST) {
-			return (!wish.again() || isAbove(one, feet)) && Sight.from(player, feet.add(0, player.getEyeHeight(Pose.STANDING), 0), block).aim() != null;
-		}
+		if (one.plan().work() == FieldRules.Work.HARVEST) return (!wish.again() || isAbove(one, feet)) && sees(feet, block);
 		return !Sight.side(player, SneakInput.eyes(player, feet), block, Direction.UP).isEmpty();
 	}
 
-	/** Whether the player with the feet there gets to see the top of the ground once the crop is gone. Otherwise they could harvest it, but not plant it again. */
+	/** Whether the player who stands upright with the feet there sees that block, and reaches it. */
+	private boolean sees(Vec3 feet, BlockPos block) {
+		return Sight.from(player, feet.add(0, player.getEyeHeight(Pose.STANDING), 0), block).aim() != null;
+	}
+
+	/**
+	 * The block of the wild grass in that place that the player with the feet there sees, or null. Tall grass has two, of which one goes with the other, and who
+	 * stands in it sees only the upper one.
+	 */
+	private BlockPos grass(Field.Place one, Vec3 feet) {
+		BlockPos low = BlockSurroundings.at(one.ground()).above();
+		return Stream.of(low, low.above()).filter(pos -> BlockSurroundings.id(player.level().getBlockState(pos)).equals(one.soil().on()) && sees(feet, pos))
+			.findFirst().orElse(null);
+	}
+
+	/** Whether the player with the feet there gets to see the top of the ground once the plant on it is gone. Otherwise they could break it, but plant nothing there. */
 	private boolean isAbove(Field.Place one, Vec3 feet) {
 		return SneakInput.eyes(player, feet).y > one.ground().up(1).y();
 	}
@@ -341,7 +362,7 @@ final class FarmWork extends SmallSteps {
 
 	private FarmReport end() {
 		field = lookAt(area.ground().y1());
-		unfinished.end(player, gathering.numbers(), harvesting);
+		unfinished.end(player, gathering.numbers(), breaking);
 		return new FarmReport(done, field, field.left(attempts::why));
 	}
 }

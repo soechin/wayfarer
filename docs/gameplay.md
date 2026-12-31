@@ -85,7 +85,7 @@ The stages of a world that begins from nothing, and the first thing in each that
 
 | What a player does | | With | Note |
 |---|---|---|---|
-| Till, plant and harvest a field | ✅ | [farm](tools/farm.md); [use](tools/use.md), [place_block](tools/place_block.md#planting) and [break_block](tools/break_block.md) for a single block | `farm` looks after wheat, carrots, potatoes, beetroots and nether wart. Everything else that grows takes one call per block |
+| Till, plant and harvest a field | ✅ | [farm](tools/farm.md); [use](tools/use.md), [place_block](tools/place_block.md#planting) and [break_block](tools/break_block.md) for a single block | `farm` looks after wheat, carrots, potatoes, beetroots and nether wart, and clears wild grass away where it plants. Everything else that grows takes one call per block |
 | Make crops and trees grow with bone meal | ✅ | [use](tools/use.md#growing-with-bone-meal) | |
 | Plant trees again | ✅ | [place_block](tools/place_block.md#planting) | |
 | Hunt animals | ✅ | [attack](tools/attack.md#hunting) | |

@@ -108,8 +108,28 @@ class FieldRulesTest {
 	@Test
 	void whatStandsOnTheGroundStays() {
 		assertEquals(done(Work.TAKEN, null), FieldRules.plan(below("farmland", "melon_stem", false), null, CARROTS));
-		assertEquals(done(Work.TAKEN, null), FieldRules.plan(below("dirt", "short_grass", false), null, CARROTS));
+		assertEquals(done(Work.TAKEN, null), FieldRules.plan(below("dirt", "poppy", false), null, CARROTS));
 		assertEquals(done(Work.NONE, null), FieldRules.plan(below("stone", "torch", false), null, CARROTS));
+	}
+
+	@Test
+	void wildGrassGivesWayOnlyWhereSomethingIsPlanted() {
+		List<String> grass = List.of("short_grass", "tall_grass", "fern", "large_fern", "short_dry_grass", "tall_dry_grass", "bush", "dead_bush");
+		for (String plant : grass) {
+			assertEquals(done(Work.TILL, Crop.CARROTS), FieldRules.plan(below("dirt", plant, false), null, CARROTS), plant);
+			assertEquals(done(Work.PLANT, Crop.CARROTS), FieldRules.plan(below("farmland", plant, false), null, CARROTS), plant);
+			assertEquals(done(Work.NONE, null), FieldRules.plan(below("farmland", plant, false), null, HARVEST), plant);
+			assertEquals(done(Work.NONE, null), FieldRules.plan(below("dirt_path", plant, false), null, CARROTS), plant);
+			assertEquals(new Plan(Work.STAYS, null, TOO_DARK), FieldRules.plan(new Soil("dirt", true, plant, false, false, false), null, CARROTS), plant);
+		}
+	}
+
+	@Test
+	void whatSomebodyMayWantToKeepIsNoWildGrass() {
+		for (String on : List.of("sunflower", "oak_sapling", "brown_mushroom", "leaf_litter", "firefly_bush", "red_shrub", "sweet_berry_bush", "pumpkin", "snow", "moss_carpet",
+			"white_carpet", "torch")) {
+			assertEquals(done(Work.TAKEN, null), FieldRules.plan(below("dirt", on, false), null, CARROTS), on);
+		}
 	}
 
 	@Test

@@ -1,6 +1,6 @@
 # farm
 
-Looks after a whole field in one call: the player harvests every crop that is ripe, plants the same again, and picks up what drops. When the AI names what to plant, they also till the ground that is empty and plant it.
+Looks after a whole field in one call: the player harvests every crop that is ripe, plants the same again, and picks up what drops. When the AI names what to plant, they also till the ground that is empty and plant it, and [wild grass](#wild-grass) on it goes first.
 
 It is for a field. A single block is tilled with [use](use.md#changing-a-block), planted with [place_block](place_block.md#planting) and harvested with [break_block](break_block.md).
 
@@ -10,7 +10,7 @@ It is for a field. A single block is tilled with [use](use.md#changing-a-block),
 |---|---|
 | `x1`, `z1`, `x2`, `z2` | Whole numbers: two opposite corners of the field, in any order. Both belong to it, so from 10 to 18 are 9 blocks. At most 32 by 32 |
 | `y` | y of the ground of the field, such as the farmland: one below the y of the crops |
-| `plant` | Optional: `wheat_seeds`, `carrot`, `potato`, `beetroot_seeds` or `nether_wart`, to be planted wherever the ground is empty. Left out: only where it harvests, the same again. `none`: nothing at all |
+| `plant` | Optional: `wheat_seeds`, `carrot`, `potato`, `beetroot_seeds` or `nether_wart`, to be planted wherever the ground is empty or has only [wild grass](#wild-grass) on it. Left out: only where it harvests, the same again. `none`: nothing at all |
 | `leave_ripe` | Optional: `true` leaves ripe crops where they are, so that it only tills and plants. It takes `plant` as well |
 
 | What it is to do | `plant` | `leave_ripe` |
@@ -31,7 +31,7 @@ got
 left
 - dirt n=8 at=10..17,63,2 why="you carry no more wheat_seeds"
 not_empty
-- short_grass at=18,64,1
+- poppy at=18,64,1
 ```
 
 | Key | Meaning |
@@ -40,7 +40,7 @@ not_empty
 | `growing` | How many crops are not ripe yet, with those that were just planted |
 | `ripe` | How many ripe crops stay because of `leave_ripe` |
 | `empty` | How many blocks of farmland have nothing on them, because `plant` was left out or `none` |
-| `not_empty` | On how many blocks something else stands, where `plant` could be planted otherwise |
+| `not_empty` | On how many blocks something stands that is no wild grass, where `plant` could be planted otherwise |
 | `dry` | How many blocks of farmland in the area have no water near them, see [dry ground](#dry-ground) |
 | `left` | In how many places something is still to be done |
 | `stopped` | Why the call ended before it had tried them all, see [below](#when-it-stops) |
@@ -63,7 +63,7 @@ Wheat, carrots, potatoes, beetroots and nether wart. One rule holds for all of t
 | What | In the reply |
 |---|---|
 | Crops that are not ripe | `growing` |
-| Every other plant and block that stands on the ground, also short grass | `not_empty`, when `plant` is given and the ground would do for it |
+| Every other plant and block that stands on the ground, such as flowers, saplings, mushrooms, torches and carpets. Only [wild grass](#wild-grass) gives way | `not_empty`, when `plant` is given and the ground would do for it |
 | Ground that is no field: everything but farmland, dirt and grass blocks, and for nether wart everything but soul sand | nothing |
 | `dirt_path`, because somebody has made it to walk on. [use](use.md#changing-a-block) tills it | nothing |
 | Everything outside the area, and every other layer of ground | nothing |
@@ -82,6 +82,15 @@ These are listed under `left`, each with its reason, and the rest is done all th
 
 The player never jumps or falls onto farmland, because [walking](goto.md) does not do that. For the block that breaks, [the rules of break_block](break_block.md#what-it-leaves-alone) hold as well.
 
+## Wild grass
+
+`short_grass`, `tall_grass`, `fern`, `large_fern`, `short_dry_grass`, `tall_dry_grass`, `bush` and `dead_bush`. Of what the world lets grow on dirt and grass blocks, these drop themselves only to shears or silk touch, so as a rule nobody has planted them or misses them. `leaf_litter`, `firefly_bush` and `red_shrub` drop themselves, so they stay like flowers do.
+
+- With `plant`, the player breaks it where they are about to till or to plant, one block at a time and right before that. So it stays where there are too few seeds, where a hoe is missing and where it is too dark, and that place is listed under `left` with its reason, like one that is empty.
+- Wheat seeds that it drops are picked up, and planted when `plant` names them. Sticks from a dead bush stay there, unless the player walks over them.
+- No tool wears out by it: the player uses something that has no uses to lose. The hoe loses one for each block that it tills, as always.
+- It is not counted in the reply.
+
 ## Dry ground
 
 `dry=` counts the farmland that has no water at most 4 blocks away to each side, at its height or one above. Crops grow more slowly there, and without one it turns back into dirt after a while. It tills such ground all the same, because it is planted at once. Farmland that has turned back between the harvest and the planting is tilled again, with a hoe.
@@ -90,11 +99,11 @@ The player never jumps or falls onto farmland, because [walking](goto.md) does n
 
 Like [level_ground](level_ground.md#how-it-works), it does one small thing at a time and then looks at the field as it is by then:
 
-1. It does all that is right beside the player: first it harvests, then it tills, then it plants. So what drops brings the seeds, and is picked up at once.
+1. It does all that is right beside the player: first it harvests, then it tills, then it plants. So what drops brings the seeds, and is picked up at once. Where wild grass stands, it breaks that right before it tills or plants that block.
 2. Then it goes on to the next 3 by 3 blocks of the field, in lanes: up one and down the next, along the longer side, and from the corner where the player is.
 3. What dropped farther away than the next blocks is picked up at the end.
 
-It picks up what these crops drop, also what the last call has left there, and nothing else. What lay there before stays, such as seeds that the AI has thrown away to make room; the player still picks it up when they walk over it. A player in the air [comes down first](goto.md#in-the-air).
+It picks up what these crops drop and the seeds from wild grass, also what the last call has left there, and nothing else. What lay there before stays, such as seeds that the AI has thrown away to make room; the player still picks it up when they walk over it. A player in the air [comes down first](goto.md#in-the-air).
 
 ## When it stops
 
@@ -112,6 +121,7 @@ How long it takes, each measured twice:
 | 80 ripe wheat around a block of water, 9 by 9, with 64 seeds | 57 and 64 seconds |
 | The same with a single seed at the beginning | 64 and 61 seconds |
 | The same field made out of grass blocks, with a stone hoe | 56 seconds both times |
+| The same with short grass on every block | 67 and 68 seconds |
 | 25 by 25 ripe carrots | 172 and 154 of them in the first call; 161 in a second one |
 
 ## On the screen
@@ -121,6 +131,7 @@ How long it takes, each measured twice:
 ## Limits
 
 - It cannot tell whose field it is: it harvests that of a village as well.
+- It cannot tell who has put grass there: with `plant`, what somebody has cut and placed to look nice goes as well. Leave such a place out of the area.
 - A field with steps takes one call for each layer.
 - A field that is reached only by a step of a block down onto its farmland counts as one to which no way leads, because [whoever lands there can trample it](goto.md). From its edge the player takes nothing either, as what drops would stay down there.
 - From below, beside a field that is two blocks higher, the player harvests only with `plant=none`: they do not see the top of the ground, so they could not plant anything there again.
@@ -156,7 +167,9 @@ On a floor at y=250. After each field, all blocks on the ground and in it are as
 
 - 6 by 5 wheat, of which every other row is ripe: exactly the 15 ripe ones are harvested and planted again, and the player carries 15 wheat.
 - A row of each of the five crops, and one of melon stems: all 35 are harvested and planted again, each with its own seeds, and the stems stay.
-- 7 by 7 grass blocks and dirt around a block of water, with carrots: 45 blocks are tilled and planted, and nothing is dry. Short grass, a torch and a path stay, and the first two are listed.
+- 7 by 7 grass blocks and dirt around a block of water, with carrots: 45 blocks are tilled and planted, and nothing is dry. A poppy, a torch and a path stay, and the first two are listed.
+- 7 by 5 grass blocks with short grass, tall grass, ferns, bushes and a poppy on them, and the player in the tall grass with shears in hand: the poppy stays and is listed, and the other 34 blocks are tilled and planted. The hoe loses 34 uses and the shears none.
+- Five blocks of dirt below short grass, without a hoe, with two carrots and a hoe, and then without carrots: the grass goes only from the two blocks that get a carrot, and the reason for the others says what is missing.
 - Five seeds for 3 blocks of farmland and 15 of dirt: the farmland is planted, only 2 are tilled, and the reply says what is missing.
 - 15 seeds for 12 blocks of dirt, with 18 of farmland behind a fence: the 12 are tilled and planted, and the farmland is listed with its reason.
 - A diamond hoe that is about to break, and a new one behind it: only the new one is used.
@@ -183,3 +196,5 @@ On a floor at y=250. After each field, all blocks on the ground and in it are as
 - A mob that attacks. Every action ends in the same way then; [README](README.md#tests-of-shared-rules) says where that is checked.
 - `stopped=`, the reason when there is no other hoe than one that is about to break, and what is not loaded. They are rules of [FarmReportTest](../unit-tests/farming.md#farmreporttest) and [FieldRulesTest](../unit-tests/farming.md#fieldrulestest).
 - Farmland that turns back into dirt, because that depends on chance. The rule is in `FieldRulesTest`.
+- Wheat seeds from the grass, for the same reason. Looked at once: with 30 seeds for 79 blocks below short or tall grass, 31 to 37 were planted in five calls.
+- Grass in the dark. The rule is in `FieldRulesTest`.

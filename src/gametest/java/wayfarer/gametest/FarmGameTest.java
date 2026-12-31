@@ -12,6 +12,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.PauseControls;
+import wayfarer.client.world.BlockSurroundings;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -54,6 +55,8 @@ public class FarmGameTest implements FabricClientGameTest {
 			harvestsOnlyWhatIsRipe(ctx, server, mcp);
 			plantsTheSameAgain(ctx, server, mcp);
 			makesAFieldAroundWater(ctx, server, mcp);
+			makesAFieldOfAMeadow(ctx, server, mcp);
+			clearsNoMoreGrassThanItPlants(ctx, server, mcp);
 			tillsNoMoreThanThereAreSeedsFor(ctx, server, mcp);
 			keepsNoSeedsForFarmlandThatIsOutOfReach(ctx, server, mcp);
 			tillsWithTheBestHoeOfAKind(ctx, server, mcp);
@@ -138,23 +141,82 @@ public class FarmGameTest implements FabricClientGameTest {
 			+ "melon_stem[age=7] at=-3..3,251,3");
 	}
 
-	/** With grass and a torch on two of the blocks, and a path on a third. */
+	/** With a flower and a torch on two of the blocks, and a path on a third. */
 	private static void makesAFieldAroundWater(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, -5, 0);
 		fill(ctx, server, new BlockPos(-3, Y, -3), new BlockPos(3, Y, 3), "grass_block");
 		placeAsGenerated(ctx, server, new BlockPos(0, Y, 0), "water");
 		placeAsGenerated(ctx, server, new BlockPos(1, Y, 0), "dirt");
 		placeAsGenerated(ctx, server, new BlockPos(-1, Y, 0), "dirt_path");
-		placeAsGenerated(ctx, server, new BlockPos(3, FEET, 3), "short_grass");
+		placeAsGenerated(ctx, server, new BlockPos(3, FEET, 3), "poppy");
 		placeAsGenerated(ctx, server, new BlockPos(3, FEET, -3), "torch");
 		carry(ctx, server, 0, List.of("carrot 64", "stone_hoe"));
 		String reply = mcp.call(ctx, "farm", planting("carrot", -3, -3, 3, 3));
 		checkStart("OK harvested=0 planted=45 tilled=45 growing=45 not_empty=2 pos=", reply, "around water");
-		checkEnd("\nnot_empty\n- torch at=3,251,-3\n- short_grass at=3,251,3", reply, "around water");
+		checkEnd("\nnot_empty\n- torch at=3,251,-3\n- poppy at=3,251,3", reply, "around water");
 		expectCarried(ctx, server, "carrot 19, stone_hoe 1", "around water");
-		checkThere(server, "after a field around water", "grass_block at=3,250,-3;3,250,3\nshort_grass at=3,251,3\ntorch at=3,251,-3\nwater at=0,250,0\ndirt_path at=-1,250,0\n"
+		checkThere(server, "after a field around water", "grass_block at=3,250,-3;3,250,3\npoppy at=3,251,3\ntorch at=3,251,-3\nwater at=0,250,0\ndirt_path at=-1,250,0\n"
 			+ "farmland at=-3..2,250,-3..-1;-3..2,250,1..3;3,250,-2..2;-3..-2,250,0;1..2,250,0\n"
 			+ "carrots[age=0] at=-3..2,251,-3..-1;-3..2,251,1..3;3,251,-2..2;-3..-2,251,0;1..2,251,0");
+	}
+
+	/**
+	 * Something grows on every block, and the player begins in tall grass, from where they see nothing else. The shears in hand would lose a use with every blade
+	 * (vanilla: {@code ShearsItem.mineBlock}), so they cut none.
+	 */
+	private static void makesAFieldOfAMeadow(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -3, 0);
+		fill(ctx, server, new BlockPos(-3, Y, -2), new BlockPos(3, Y, 2), "grass_block");
+		fill(ctx, server, new BlockPos(-3, FEET, -2), new BlockPos(3, FEET, 2), "short_grass");
+		List<String> others = List.of("fern", "bush", "dead_bush", "short_dry_grass", "tall_dry_grass");
+		for (int i = 0; i < others.size(); i++) placeAsGenerated(ctx, server, new BlockPos(i - 1, FEET, 2), others.get(i));
+		for (BlockPos pos : BlockPos.betweenClosed(-3, FEET, -1, -1, FEET, 1)) placeTall(ctx, server, pos.immutable(), "tall_grass");
+		placeTall(ctx, server, new BlockPos(3, FEET, 0), "large_fern");
+		placeAsGenerated(ctx, server, new BlockPos(1, FEET, 0), "poppy");
+		carry(ctx, server, 0, List.of("shears", "stone_hoe", "wheat_seeds 34"));
+		String reply = mcp.call(ctx, "farm", planting("wheat_seeds", -3, -2, 3, 2));
+		checkStart("OK harvested=0 planted=34 tilled=34 growing=34 not_empty=1 dry=34 pos=", reply, "in a meadow");
+		if (!reply.contains("\nnot_empty\n- poppy at=1,251,0")) throw new AssertionError("in a meadow: it should list the flower, but was <" + reply + ">");
+		checkThere(server, "after a meadow", "grass_block at=1,250,0\npoppy at=1,251,0\nfarmland at=-3..3,250,-2..-1;-3..0,250,0;2..3,250,0;-3..3,250,1..2\n"
+			+ "wheat[age=0] at=-3..3,251,-2..-1;-3..0,251,0;2..3,251,0;-3..3,251,1..2");
+		checkDamage(server, "shears", 0);
+		checkDamage(server, "stone_hoe", 34);
+	}
+
+	private static void placeTall(ClientGameTestContext ctx, TestServerContext server, BlockPos pos, String plant) {
+		placeAsGenerated(ctx, server, pos, plant + "[half=lower]");
+		placeAsGenerated(ctx, server, pos.above(), plant + "[half=upper]");
+	}
+
+	private static void checkDamage(TestServerContext server, String tool, int expected) {
+		int damage = server.computeOnServer(s -> BlockScene.player(s).getInventory().getNonEquipmentItems().stream().filter(item -> BlockScene.isItem(item, tool))
+			.mapToInt(ItemStack::getDamageValue).sum());
+		if (damage != expected) throw new AssertionError("the damage of the " + tool + " should be " + expected + ", but is " + damage);
+	}
+
+	/** With carrots, because grass drops wheat seeds now and then. */
+	private static void clearsNoMoreGrassThanItPlants(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -3, 0);
+		fill(ctx, server, new BlockPos(-1, Y, 0), new BlockPos(3, Y, 0), "dirt");
+		fill(ctx, server, new BlockPos(-1, FEET, 0), new BlockPos(3, FEET, 0), "short_grass");
+		JsonObject args = planting("carrot", -1, 0, 3, 0);
+		carry(ctx, server, 0, List.of("carrot 5"));
+		checkStart("ERR NOT_FARMED | nothing was harvested, tilled or planted, and 5 blocks are left: dirt n=5 at=-1..3,250,0 why=\"you carry no hoe to make farmland of it\"; you are at ",
+			mcp.call(ctx, "farm", args), "in grass without a hoe");
+		checkGrass(server, 5, "without a hoe");
+		carry(ctx, server, 0, List.of("carrot 2", "wooden_hoe"));
+		checkStart("OK harvested=0 planted=2 tilled=2 growing=2 dry=2 left=3 pos=", mcp.call(ctx, "farm", args), "in grass with two carrots");
+		checkGrass(server, 3, "with two carrots");
+		checkStart("ERR NOT_FARMED | nothing was harvested, tilled or planted, and 3 blocks are left: dirt ", mcp.call(ctx, "farm", args), "in grass without carrots");
+		checkGrass(server, 3, "without carrots");
+	}
+
+	/** That so many blocks of the row still have grass on them, and the others a crop. */
+	private static void checkGrass(TestServerContext server, int expected, String when) {
+		List<String> there = server.computeOnServer(s -> BlockPos.betweenClosedStream(-1, FEET, 0, 3, FEET, 0).map(pos -> BlockSurroundings.id(s.overworld().getBlockState(pos))).toList());
+		if (Collections.frequency(there, "short_grass") != expected || Collections.frequency(there, "carrots") != there.size() - expected) {
+			throw new AssertionError("in grass " + when + ": " + expected + " blocks should still have it, but there is " + there);
+		}
 	}
 
 	/** Farmland that is there already gets them first. */

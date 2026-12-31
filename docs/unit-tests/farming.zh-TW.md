@@ -46,7 +46,9 @@
 | `theGroundIsTilledAndPlantedForTheCropThatIsNamed` | 耕地直接種，泥土和草地先犁，靈魂沙種地獄疙瘩 |
 | `groundForAnotherCropAndPathsAreNoPartOfTheField` | 石頭、泥土小徑，種胡蘿蔔時的靈魂沙，以及種地獄疙瘩時的耕地和泥土 |
 | `withoutACropOnlyEmptyFarmlandIsTold` | 泥土，以及長著西瓜莖的耕地都不算 |
-| `whatStandsOnTheGroundStays` | 地面適合種時的西瓜莖和草；在石頭上的就不管 |
+| `whatStandsOnTheGroundStays` | 地面適合種時的西瓜莖和罌粟；在石頭上的就不管 |
+| `wildGrassGivesWayOnlyWhereSomethingIsPlanted` | 每一種野草，在泥土和耕地上；沒寫 `plant`、在泥土小徑上或太暗時就留著 |
+| `whatSomebodyMayWantToKeepIsNoWildGrass` | 例如向日葵、樹苗、蘑菇、落葉、南瓜、雪、地毯和火把 |
 | `inTheDarkNothingIsTilledNorPlantedButNetherWart` | 並寫出原因 |
 | `whatIsNotLoadedStays` | 並寫出原因 |
 | `aCropIsHarvestedOnlyWithRoomForWhatItDrops` | 不需要種子和鋤頭 |
@@ -71,8 +73,10 @@
 | `theReasonIsWhatIsMissingAndOtherwiseWhatWentWrong` | 各自寫出位置：作物那一格，或要種的地面 |
 | `whatIsCarriedIsLookedAtOnceForAllOfAKind` | 三株成熟的小麥只看一次物品欄 |
 | `whatStandsOnTheGroundIsNamed` | 寫的是地面上方那一格 |
+| `wildGrassGoesFirstWhereSomethingIsTilledOrPlanted` | 在泥土和耕地上；空著的地、花和作物都不算 |
+| `groundBelowWildGrassTakesTheSameAsBareGround` | 只有一顆種子時，只有耕地能種；泥土算還沒做完，寫出原因，列的是地面那一格 |
 | `placesAreCountedAlsoForOneCrop` | 某一種狀態有幾格，其中某一種作物有幾格 |
-| `groundWithSomethingElseOnItIsNotYetAField` | 有作物或有地可以種才是田；草底下的泥土不是，但也不算什麼都沒有 |
+| `groundWithSomethingElseOnItIsNotYetAField` | 有作物或有地可以種才是田，長著草的也算；花底下的泥土不是，但也不算什麼都沒有 |
 
 ## LanesTest
 

@@ -46,7 +46,9 @@ What is done in each place of a field, and why some of them stay as they are.
 | `theGroundIsTilledAndPlantedForTheCropThatIsNamed` | Farmland is planted, dirt and grass blocks are tilled first, and soul sand is planted with nether wart |
 | `groundForAnotherCropAndPathsAreNoPartOfTheField` | Stone, paths, and soul sand for carrots; farmland and dirt for nether wart |
 | `withoutACropOnlyEmptyFarmlandIsTold` | Dirt, and farmland with a melon stem, are not |
-| `whatStandsOnTheGroundStays` | A melon stem and short grass where the ground would do; on stone it does not matter |
+| `whatStandsOnTheGroundStays` | A melon stem and a poppy where the ground would do; on stone it does not matter |
+| `wildGrassGivesWayOnlyWhereSomethingIsPlanted` | Each kind of it on dirt and on farmland; without `plant`, on a path and in the dark it stays |
+| `whatSomebodyMayWantToKeepIsNoWildGrass` | Such as a sunflower, a sapling, a mushroom, leaf litter, a pumpkin, snow, a carpet and a torch |
 | `inTheDarkNothingIsTilledNorPlantedButNetherWart` | With the reason |
 | `whatIsNotLoadedStays` | With the reason |
 | `aCropIsHarvestedOnlyWithRoomForWhatItDrops` | It takes neither seeds nor a hoe |
@@ -71,8 +73,10 @@ A field as it is now.
 | `theReasonIsWhatIsMissingAndOtherwiseWhatWentWrong` | Each with its place: the crop, or the ground for it |
 | `whatIsCarriedIsLookedAtOnceForAllOfAKind` | The inventory is asked once for three ripe wheat |
 | `whatStandsOnTheGroundIsNamed` | With the place above the ground |
+| `wildGrassGoesFirstWhereSomethingIsTilledOrPlanted` | On dirt and on farmland; not where the ground is bare, nor a flower or a crop |
+| `groundBelowWildGrassTakesTheSameAsBareGround` | With one seed, only the farmland can be planted; the dirt is left with the reason, and named as the ground |
 | `placesAreCountedAlsoForOneCrop` | How many there are of a kind, and how many of these with one crop |
-| `groundWithSomethingElseOnItIsNotYetAField` | A crop or ground that can be planted makes a field; dirt below grass does not, but it is not nothing |
+| `groundWithSomethingElseOnItIsNotYetAField` | A crop or ground that can be planted makes a field, also below grass; dirt below a flower does not, but it is not nothing |
 
 ## LanesTest
 
