@@ -78,7 +78,7 @@ These are listed under `left`, each with its reason, and the rest is done all th
 | Ground that is too dark for a crop to grow, with a light level below 9, also where it has just harvested one. Nether wart needs no light | Place torches |
 | What no way leads to. The player goes over [open ways](goto.md) and opens no doors nor fence gates. When a way leads there through one closed gate that is at most 3 blocks from the field, the reason names it | Open the gate, go in, and close it behind the player. Without such a gate, go to one of these places with `goto`, which opens doors, and with `make_path` when `goto` finds no way |
 | What the game has not loaded | Go there with `goto` |
-| What went wrong in three places from which the player tried it, such as a crop that the server puts back | The reason says what |
+| What went wrong in three places from which the player tried it, or in all that there are, such as a crop that the server puts back | The reason says what |
 
 The player never jumps or falls onto farmland, because [walking](goto.md) does not do that. For the block that breaks, [the rules of break_block](break_block.md#what-it-leaves-alone) hold as well.
 

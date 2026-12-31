@@ -291,7 +291,7 @@ final class FarmWork extends SmallSteps {
 		Set<Pos> within = within(grid, place, patch, open);
 		Map<Pos, String> gates = gates(place, patch, open.stream().filter(one -> !within.contains(one.ground())).toList());
 		open.stream().map(Field.Place::ground).filter(ground -> patch.has(ground) || !within.contains(ground))
-			.forEach(ground -> attempts.giveUp(ground, FieldRules.noWay(gates.get(ground))));
+			.forEach(ground -> attempts.nowhereLeft(ground, FieldRules.noWay(gates.get(ground))));
 	}
 
 	/**

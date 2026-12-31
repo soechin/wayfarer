@@ -42,4 +42,15 @@ class AttemptsTest {
 		assertFalse(attempts.isOpen(BLOCK));
 		assertEquals("there is lava beside it", attempts.why(BLOCK));
 	}
+
+	@Test
+	void whatWentWrongStaysTheReasonWhenThereIsNowhereLeft() {
+		attempts.failed(BLOCK, PLACE, "a cow is in the way");
+		attempts.nowhereLeft(BLOCK, "no way leads to it");
+		attempts.nowhereLeft(BLOCK.up(1), "no way leads to it");
+		assertFalse(attempts.isOpen(BLOCK));
+		assertFalse(attempts.isOpen(BLOCK.up(1)));
+		assertEquals("a cow is in the way", attempts.why(BLOCK));
+		assertEquals("no way leads to it", attempts.why(BLOCK.up(1)));
+	}
 }

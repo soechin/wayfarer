@@ -297,6 +297,7 @@
 | `aBlockIsTriedOnceFromEachPlace` | 失敗後，同一塊只從別的地方再試；同一個地方還是可以試別塊 |
 | `afterSomePlacesItIsLeft` | 換過三個地方就留下它，原因是最後一次的 |
 | `aBlockCanBeLeftAtOnce` | 也可以直接留下一塊，並寫出原因 |
+| `whatWentWrongStaysTheReasonWhenThereIsNowhereLeft` | 先前是牛擋著，後來又沒有路可以走到時，原因還是牛擋著；先前沒有原因時，才寫走不到 |
 
 ## AroundTest
 

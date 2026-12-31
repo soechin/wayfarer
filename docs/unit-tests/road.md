@@ -297,6 +297,7 @@ From which places a block was tried in vain.
 | `aBlockIsTriedOnceFromEachPlace` | After a failure, the block is tried from other places only, and other blocks from the same place |
 | `afterSomePlacesItIsLeft` | After three places it is left, with the last reason |
 | `aBlockCanBeLeftAtOnce` | A block can be left at once with a reason |
+| `whatWentWrongStaysTheReasonWhenThereIsNowhereLeft` | A cow in the way stays the reason when no way leads to the block after that; without an earlier reason, it is that no way leads there |
 
 ## AroundTest
 

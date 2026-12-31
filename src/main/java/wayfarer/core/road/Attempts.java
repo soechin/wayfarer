@@ -34,6 +34,12 @@ public final class Attempts {
 		reasons.put(block, why);
 	}
 
+	/** Leaves the block, because there is nowhere left to try it from. When something went wrong with it before, that stays the reason, because it says more. */
+	public void nowhereLeft(Pos block, String why) {
+		givenUp.add(block);
+		reasons.putIfAbsent(block, why);
+	}
+
 	/** Whether the block may still be tried from somewhere. */
 	public boolean isOpen(Pos block) {
 		return !givenUp.contains(block);
