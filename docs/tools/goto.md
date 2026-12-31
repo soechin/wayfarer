@@ -160,7 +160,7 @@ The player climbs whatever vanilla lets a player climb (the block tag `climbable
 - **The side on which a ladder hangs** is closed there, as that of the [leaf of a door](#doors). Vines leave every side free.
 - **A closed trapdoor** is in the way. [switch_block](switch_block.md) opens it.
 - **No doorway** is reached right from a ladder, nor a ladder right from a doorway. The player has to stop in front of a door.
-- **Scaffolding** is climbed inside. On each block of it the player can stand and walk off to a side. Nobody gets on top of it from a lower floor beside it, not even from half a block lower: from there they walk into it. Scaffolding with nothing below, such as an arm to the side, is only walked over. Where vines or a ladder hang right above scaffolding, no way leads down into it.
+- **Scaffolding** is climbed inside. On each block of it the player can stand and walk off to a side. Nobody gets on top of it from a lower floor beside it, not even from half a block lower: from there they walk into it. Scaffolding with nothing below, such as an arm to the side, is only walked over. A player who has [sunk into it](README.md#on-a-ladder) jumps back on top first. Where vines or a ladder hang right above scaffolding, no way leads down into it.
 - **In water** a ladder counts as water: the player swims up, and climbs on above the surface.
 - **[Danger](#keeping-away-from-danger)** beside a ladder counts as beside any other place.
 
@@ -604,7 +604,7 @@ On the same platform, with a wall and an upper floor, and a hole in that. The wh
 - Up a ladder through the hole to the upper floor and down again, also when it begins a block above the floor.
 - The same with an open trapdoor above the ladder. With the trapdoor closed, or open on another side, the error is that there is no route.
 - Up and down vines on a wall, and vines of the Nether with nothing behind them.
-- Up onto scaffolding and down through it, also from an arm of it with nothing below.
+- Up onto scaffolding and down through it, also from an arm of it with nothing below. The same with `goto` and with `make_path` for a player who has sneaked there and has sunk into the arm.
 - Up a ladder to a ledge in the middle, below a ceiling 2 blocks above it, on to the upper floor and back down to it.
 - Up a ladder with a gap there is no route; down it the player gets.
 - Out of a well up the ladder on its wall.

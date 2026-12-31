@@ -19,9 +19,10 @@ import wayfarer.core.result.ToolResult;
 record GettingOff(LocalPlayer player, Action walk, String doing, Phrase title) implements Action {
 	/**
 	 * Whether the player hangs or stands on such a thing, also on the upper edge of a ladder, and no way that does not climb begins there. Vanilla: whoever flies
-	 * does not hang ({@code Player.onClimbable}).
+	 * does not hang ({@code Player.onClimbable}). Whoever {@link Landing#hasSunk} gets on top first.
 	 */
 	static boolean isNeeded(LocalPlayer player) {
+		if (Landing.hasSunk(player)) return false;
 		Grid walked = Walking.around(player);
 		Pos place = Walking.place(player, walked);
 		if (walked.standable(place) || walked.swims(place)) return false;

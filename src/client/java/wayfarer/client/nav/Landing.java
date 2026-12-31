@@ -8,10 +8,13 @@ import net.minecraft.world.phys.AABB;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Ready;
 import wayfarer.client.control.WalkInput;
+import wayfarer.client.world.BlockSurroundings;
+import wayfarer.client.world.LevelGrid;
 import wayfarer.client.world.PlayerMotion;
 import wayfarer.core.control.WaitLimits;
 import wayfarer.core.hud.Phrase;
 import wayfarer.core.nav.Bubbles;
+import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Keys;
@@ -21,8 +24,8 @@ import wayfarer.core.nav.Walker;
 import wayfarer.core.result.ToolResult;
 
 /**
- * Lets a player in the air come down, also one who flies or who stands on something that is no floor, and gets one out of a bubble column, because nobody
- * can tell yet where their way begins. The reply then says no more than that, so what they are to do needs another start from there, see {@link #isDown}.
+ * Lets a player in the air come down, also one who flies or who stands on something that is no floor, and gets one out of a bubble column or out of the
+ * scaffolding that they have sunk into, because nobody can tell yet where their way begins. The reply then says no more than that, so what they are to do needs another start from there, see {@link #isDown}.
  * On a ladder nobody lets go: a way that climbs begins there, and for what does not climb the player gets off it first, see {@link GettingOff}.
  */
 public final class Landing implements Action {
@@ -79,12 +82,20 @@ public final class Landing implements Action {
 	}
 
 	/**
+	 * Whether they are inside scaffolding with nothing under it. Vanilla: whoever sneaks on top of it sinks into it, its bottom holds them up, and
+	 * jump takes them out again ({@code ScaffoldingBlock.getCollisionShape}).
+	 */
+	static boolean hasSunk(LocalPlayer player) {
+		return LevelGrid.climbing(player).cell(BlockSurroundings.pos(player.blockPosition())).kind() == Cell.Kind.PLATFORM;
+	}
+
+	/**
 	 * Whether the player is in the air, too high above the floor to walk and beside or above the water rather than in it, or a bubble column holds
-	 * them, unless they stand where they can walk off; or on something that is no floor, from which they get down. Who flies is in the air wherever they
-	 * are, because they step on nothing.
+	 * them, unless they stand where they can walk off; or on something that is no floor, from which they get down, or in it. Who flies is in the air
+	 * wherever they are, because they step on nothing.
 	 */
 	private static boolean isInTheAir(LocalPlayer player, Grid grid) {
-		if (canStopFlying(player) || SteppingDown.isNeeded(player, grid)) return true;
+		if (canStopFlying(player) || hasSunk(player) || SteppingDown.isNeeded(player, grid)) return true;
 		Pos place = Walking.place(player, grid);
 		boolean stands = grid.standable(place) || grid.hangs(place);
 		boolean inAir = !player.onGround() && !grid.swims(place) && !stands;
@@ -159,7 +170,7 @@ public final class Landing implements Action {
 		if (Bubbles.hold(grid, motion)) getOut(Bubbles.out(grid, motion));
 		// A part of the body can still be in a waterfall. Jump, which keeps a player at the surface elsewhere, would take them up along it.
 		else if (player.isInWater()) input.sneak(Keys.NONE, false);
-		else input.set(Keys.NONE, false, false);
+		else input.set(Keys.NONE, hasSunk(player), false);
 		return null;
 	}
 

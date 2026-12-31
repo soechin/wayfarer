@@ -388,7 +388,7 @@ A player who presses nothing slides down a ladder or vines, 3 blocks in a second
 - While the AI thinks, as long as it [is there](#when-the-ai-is-there).
 - During an action in which the player does not walk, such as eating or crafting. One who breaks the floor under their feet does not hold on to what is below, such as vines, and lands on the next floor. For a click on a block, such as a trapdoor or a chest, they let go for one tick: with something in hand, one who sneaks would use that on the block instead. In the tick before they climb, so that they do not slide off the lowest rung.
 
-It is left to whoever sits at the keyboard as soon as they press any key of those that move the player. In scaffolding nobody can hold on (vanilla), but there is a floor on each block of it. An action for which the player sneaks, such as [place_block](place_block.md), takes them down in it by a block or more, and its reply says where they are. It does nothing for a player who rides or flies.
+It is left to whoever sits at the keyboard as soon as they press any key of those that move the player. In scaffolding nobody can hold on (vanilla), but there is a floor on each block of it. An action for which the player sneaks, such as [place_block](place_block.md), takes them down in it by a block or more, and its reply says where they are. Where nothing is below, as in an arm to the side, its bottom holds them up, and whatever walks next first jumps back on top. It does nothing for a player who rides or flies.
 
 To get off the ladder there is [goto](goto.md#ladders-vines-and-scaffolding).
 

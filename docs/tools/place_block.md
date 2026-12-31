@@ -185,7 +185,7 @@ The first one that applies is the reason in the reply:
 
 - **Bridges** go straight on at the same height, not diagonally and not up.
 - **At the edge a push is a fall**: a mob that hits the player there, or an arrow, can throw them off. The same holds for a pause: the player then stays where they are, up to 0.2 blocks past the edge, or a bit more with Speed.
-- **Scaffolding** below the player lets them sink into it by a block, because they sneak. From its top neither a bridge nor a block below them works.
+- **Scaffolding** below the player lets them sink into it by a block, because they sneak. [They get out again](README.md#on-a-ladder) with the next tool that walks. From its top neither a bridge nor a block below them works.
 - **A sign** stays empty; [write_text](write_text.md) writes on it. The screen that the game opens to write on it is closed at once, also when it opens only after the call is over. The mouse stays free if it was.
 - **Honey** below the player makes the jump too low. That is only noticed after 3 seconds, with `NOT_PLACED`.
 - **How a block stands** is limited to what a player gets from where they are. For stairs that go up to the east the player has to be to the west of them.

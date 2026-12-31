@@ -69,6 +69,7 @@ public class GotoLaddersGameTest implements FabricClientGameTest {
 			getsOffForWhatDoesNotClimb(ctx, server, mcp);
 			climbsToWhatIsOutOfReach(ctx, server, mcp);
 			tellsWhoeverHangsWithNoWayOff(ctx, server, mcp);
+			getsOutOfAnArmOfScaffolding(ctx, server, mcp);
 		}
 	}
 
@@ -278,6 +279,23 @@ public class GotoLaddersGameTest implements FabricClientGameTest {
 		checkStart("OK", mcp.call(ctx, "switch_block", trapdoor), "the trapdoor above");
 		goes(ctx, mcp, UPSTAIRS, "through the trapdoor that is open now");
 		teleport(ctx, server, 0, FEET, 0);
+	}
+
+	/** Whoever sneaks at the end of an arm, as to place a block, sinks into it, and its bottom holds them up. */
+	private static void getsOutOfAnArmOfScaffolding(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		place(ctx, server, FOOT.below(), "stone");
+		for (String tool : List.of("goto", "make_path")) {
+			teleport(ctx, server, 0, FEET, 0);
+			clear(ctx, server);
+			for (int i = 0; i < 3; i++) place(ctx, server, FOOT.above(i), "scaffolding[distance=0]");
+			for (int i = 1; i < 3; i++) place(ctx, server, FOOT.above(2).south(i), "scaffolding[distance=" + i + ",bottom=true]");
+			BlockPos end = FOOT.above(3).south(2);
+			teleport(ctx, server, end.getX(), end.getY(), end.getZ());
+			ctx.getInput().holdKeyFor(options -> options.keyShift, 10);
+			ctx.waitFor(mc -> mc.player.onGround() && mc.player.getBlockY() == end.getY() - 1);
+			checkStart("OK pos=" + text(START), mcp.call(ctx, tool, target(START)), "by " + tool + " out of an arm of scaffolding");
+			unhurt(ctx, "after " + tool + " out of an arm of scaffolding");
+		}
 	}
 
 	private static void upAndDown(ClientGameTestContext ctx, McpTestClient mcp, BlockPos end, String on) {
