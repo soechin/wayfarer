@@ -216,7 +216,8 @@ final class Views {
 		this.before = before;
 		before.lookFrom(from, lasting, highest);
 		range = player.blockInteractionRange() - Reachable.OFF_MIDDLE;
-		air = new Air((block, beside) -> !helpers.has(block) && site.shuts(block, beside), eyes -> from.contains(eyes.down(1)));
+		// Under the open sky there is more air than Air ever looks at, which counts as a way out. High up on a tower, it would look at so much of it each time.
+		air = new Air((block, beside) -> !helpers.has(block) && site.shuts(block, beside), at -> at.y() >= site.surface(at.x(), at.z()) || from.contains(at.down(1)));
 	}
 
 	/** The same for a player who gets to other places. */
