@@ -112,6 +112,8 @@ public enum ErrorCode {
 	 * how the gate is.
 	 */
 	NOT_PENNED("call pen_animal again with the same arguments: it goes on from there"),
+	/** order_pet stopped before the server showed that the pet sits, or stands. */
+	NOT_ORDERED("call order_pet again; when that fails too, leave the pet as it is"),
 	/**
 	 * The file with the notes of the world, the one with its unfinished building, or a design of the user cannot be read or is damaged; the reason says
 	 * which. Or read_text stopped before the server had told what is in the book on a lectern.

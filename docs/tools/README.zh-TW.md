@@ -41,6 +41,7 @@ AI 透過這些 MCP 工具玩遊戲。每一頁寫工具的用途、回傳範例
 | [fish](fish.zh-TW.md) | 用玩家帶著的釣竿，在他站著的岸邊釣到想要的數量；伺服器確認後回傳釣到什麼，或為什麼停下 |
 | [barter](barter.zh-TW.md) | 把金錠一個一個給搆得到的豬布林；回傳牠丟出什麼、掉在哪裡，或為什麼停下 |
 | [pen_animal](pen_animal.zh-TW.md) | 用拴繩把一隻指定種類的動物牽進圍欄，再關上柵欄門；動物進去後回傳結果，並說有哪些動物跑出去，沒進去時回傳原因 |
+| [order_pet](order_pet.zh-TW.md) | 讓玩家的一隻寵物坐下或站起來；牠照做後回傳結果，並說還有幾隻沒照做，牠沒照做時回傳原因 |
 | [attack](attack.zh-TW.md) | 和某種生物戰鬥，例如為了自衛、食物或掉落物，並撿起掉落物；打死一隻，而且沒有別的生物在追玩家時回傳結果，打不成時回傳原因，很可能會打死玩家時也一樣。也能徒手炸掉終界水晶 |
 | [shoot](shoot.zh-TW.md) | 用弓射終界水晶或方塊，例如標靶或按鈕；射中時回傳結果，射不到時回傳原因 |
 | [enter_portal](enter_portal.zh-TW.md) | 走進打開的地獄或終界傳送門；到了另一邊後回傳結果，過不去時回傳原因 |
@@ -100,6 +101,7 @@ ERR CODE | 原因 | hint=下一步
 | `NOT_CAUGHT` | 還沒釣到想要的數量，fish 就停了。原因會說到那時為止釣到什麼 | 再呼叫一次 fish；又失敗就到岸邊別的地方釣 |
 | `NOT_BARTERED` | 豬布林還沒拿走想要的數量，barter 就停了。原因會說牠們拿了幾個、丟出什麼 | 再呼叫一次 barter；又失敗就找別隻豬布林 |
 | `NOT_PENNED` | 動物還沒進圍欄、門還沒關好，pen_animal 就停了。原因會說動物在哪裡、還在不在拴繩上，以及門是開是關 | 用同樣的參數再呼叫一次 pen_animal，會從那裡接著做 |
+| `NOT_ORDERED` | 伺服器還沒顯示寵物坐下或站起來，order_pet 就停了 | 再呼叫一次 order_pet；又失敗就別管那隻寵物 |
 | `NOT_READ` | 筆記的檔案、還沒蓋完的建築的檔案，或設計檔，讀不了或已經損壞；原因會寫出是哪一種。或者 read_text 還沒從伺服器得知講台上的書寫了什麼就停了 | 再呼叫一次；又失敗就不管它，繼續 |
 | `NOT_SAVED` | write_note 或 write_design 無法寫入或刪除檔案；之前的內容都還在 | 再呼叫一次 write_note；又失敗就不寫，繼續。write_design 則是再呼叫一次；又失敗就不存，繼續 |
 | `NOT_WRITTEN` | 伺服器還沒確認文字，write_text 就停了；字可能已經寫上去時，原因會寫出來 | 用 read_text 看看現在寫了什麼 |
@@ -169,7 +171,7 @@ events
 OK chest_free=26 free=30 you=12,64,-9
 ```
 
-這些工具都會這樣做：[break_block](break_block.zh-TW.md)、[place_block](place_block.zh-TW.md)、用在位置或動物上的 [use](use.zh-TW.md)、[switch_block](switch_block.zh-TW.md)、[chest](chest.zh-TW.md)、[smelt](smelt.zh-TW.md)、[brew](brew.zh-TW.md)、[cut_stone](cut_stone.zh-TW.md)、[enchant](enchant.zh-TW.md)、[anvil](anvil.zh-TW.md)、[grindstone](grindstone.zh-TW.md)、[smith](smith.zh-TW.md)、[sleep](sleep.zh-TW.md)、[trade](trade.zh-TW.md)、[barter](barter.zh-TW.md)、寫告示牌的 [write_text](write_text.zh-TW.md)，以及用工作台的 [craft](craft.zh-TW.md)。
+這些工具都會這樣做：[break_block](break_block.zh-TW.md)、[place_block](place_block.zh-TW.md)、用在位置或動物上的 [use](use.zh-TW.md)、[switch_block](switch_block.zh-TW.md)、[chest](chest.zh-TW.md)、[smelt](smelt.zh-TW.md)、[brew](brew.zh-TW.md)、[cut_stone](cut_stone.zh-TW.md)、[enchant](enchant.zh-TW.md)、[anvil](anvil.zh-TW.md)、[grindstone](grindstone.zh-TW.md)、[smith](smith.zh-TW.md)、[sleep](sleep.zh-TW.md)、[trade](trade.zh-TW.md)、[barter](barter.zh-TW.md)、[order_pet](order_pet.zh-TW.md)、寫告示牌的 [write_text](write_text.zh-TW.md)，以及用工作台的 [craft](craft.zh-TW.md)。
 
 - **在原地就做得了時**，和沒有這條規則一樣：玩家不會移動，回傳也不會提到。
 - **在原地做不了、換個附近的位置就可以時**，不管原因是什麼，玩家都會走過去：太遠、前面有方塊或生物擋住、看不到可以靠著放或可以使用物品的那一面、從這裡放出來的擺法和 `block` 指定的不同，或站在告示牌的另一面。

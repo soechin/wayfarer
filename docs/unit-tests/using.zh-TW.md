@@ -83,6 +83,36 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `theWaitsBeforeAllUsesCountTogether` | 每次使用前等待的時間會加在一起算上限 |
 | `theLongestCourseEndsWithinTheMostTicks` | 最長的過程剛好用完這個動作的 tick 上限 |
 
+## PetOrderTest
+
+玩家可以叫寵物做什麼，以及叫哪一隻。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `takesWhatItCanTellToAPet` | `sit` 和 `stand` 都可以 |
+| `refusesWhatNeverSits` | 不會坐下的種類會拒絕，提示會列出會坐下的 |
+| `refusesAnythingElseToDo` | 其他命令會拒絕，提示會寫出這兩個 |
+| `theNearestIsToldAlsoWhenItIsYoung` | 叫最近的一隻，不管是幼年還是成年，要走過去時也一樣 |
+| `nothingIsToBeDoneWhenAllOfTheirOwnDoSo` | 玩家自己的都已經照做時算成功，回傳 `changed=false`，不管附近有沒有野生的或別人的 |
+| `saysWhyNoneCanBeTold` | 一隻都不能叫時，原因會寫出各種理由有幾隻 |
+| `oneThatCannotNowIsNotTakenForOneThatDoesSo` | 自己的寵物有一隻在水裡時，不會回傳 `changed=false`，提示會說什麼時候再呼叫一次 |
+| `saysHowManyMoreThereAre` | 回傳內容會寫還有幾隻沒照做，沒有時不寫 |
+| `saysWhatKeptItFromThat` | 寵物沒有照做、不見了，以及手上騰不出來時的錯誤 |
+| `saysWhenTheServerMayStillDoIt` | 點完之後才結束的呼叫，錯誤會說已經點過 |
+
+## OrderProgressTest
+
+叫寵物坐下或站起來時，每個 tick 要做什麼。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `isDoneWhenThePetDoesIt` | 先點、再等，寵物照做就完成 |
+| `clicksOnceMoreWhenThePetHadThatOrderAlready` | 點了之後看不出變化時，再點一下 |
+| `givesUpAfterTheSecondClick` | 第二下之後還是沒有就放棄 |
+| `waitsLongerForOneThatIsToSitDown` | 等寵物坐下會等 6 秒，因為主人可能剛受傷 |
+| `givesUpWhenNoClickIsPossible` | 3 秒都沒辦法點時會結束 |
+| `endsWithinItsTime` | 最長的過程不會超過這個動作的時間 |
+
 ## BarterRulesTest
 
 什麼時候不能和豬布林以物易物。

@@ -20,12 +20,14 @@ import wayfarer.client.control.UseKey;
 import wayfarer.client.world.ArrivingItem;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
+import wayfarer.client.world.MobSight;
 import wayfarer.client.world.Nearby;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
 import wayfarer.core.observe.ItemList;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
+import wayfarer.core.using.AnimalRules;
 import wayfarer.core.using.AnimalRules.Unfit;
 import wayfarer.core.using.BarterProgress;
 import wayfarer.core.using.BarterRules;
@@ -210,7 +212,7 @@ final class GivingGold implements Action {
 	/** The best one of these. */
 	Picked<AbstractPiglin> find(List<AbstractPiglin> piglins) {
 		return piglins.isEmpty() ? Picked.none(BarterRules.nobody())
-			: Picked.of(player, GOLD, EntityTypes.PIGLIN, piglins, GivingGold::unfit);
+			: Picked.of(player, AnimalRules.toUse(Carried.id(GOLD), MobSight.id(EntityTypes.PIGLIN)), piglins, GivingGold::unfit);
 	}
 
 	private static Unfit unfit(AbstractPiglin piglin) {

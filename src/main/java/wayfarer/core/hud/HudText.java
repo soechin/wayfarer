@@ -74,6 +74,10 @@ public enum HudText {
 	/** With the item. */
 	TAKING_OFF,
 	TEARING_DOWN,
+	/** With the animal. */
+	TELLING_TO_SIT,
+	/** With the animal. */
+	TELLING_TO_STAND,
 	THROWING_EYE,
 	/** With the mob. */
 	TRADING,

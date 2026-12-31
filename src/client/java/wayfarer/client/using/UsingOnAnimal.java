@@ -198,7 +198,7 @@ final class UsingOnAnimal implements Dropping {
 
 	/** The best one of these. */
 	private Picked<Animal> find(List<Animal> animals) {
-		return Picked.of(player, item, kind, animals, this::unfit);
+		return Picked.of(player, AnimalRules.toUse(Carried.id(item), MobSight.id(kind)), animals, this::unfit);
 	}
 
 	private Unfit unfit(Animal animal) {

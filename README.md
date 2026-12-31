@@ -47,6 +47,7 @@ You watch in the same game, and can stop the AI at any time.
 | [fish](docs/tools/fish.md) | Fishes from the shore with a rod that the player carries |
 | [barter](docs/tools/barter.md) | Gives gold ingots to a piglin and tells what it throws for them |
 | [pen_animal](docs/tools/pen_animal.md) | Brings an animal into a pen on a lead, closes the gate, and tells who got out meanwhile |
+| [order_pet](docs/tools/order_pet.md) | Has a pet of yours sit down or get up |
 | [attack](docs/tools/attack.md) | Fights monsters that come near and goes after animals, for example for defense, food or a drop, with the bow where there is no way to them, and lets end crystals explode by hand; warns first when a fight would likely kill the player |
 | [shoot](docs/tools/shoot.md) | Shoots with the bow at end crystals and at blocks such as targets and buttons |
 | [enter_portal](docs/tools/enter_portal.md) | Goes through an open nether or end portal to the other dimension |

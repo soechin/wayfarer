@@ -94,6 +94,8 @@ A tame animal has more in brackets, so that it stands apart from the wild ones o
 | `sitting` | It sits, and so stays where it is. Left out when it does not |
 | `health` | What it has left and what it can have. Only for one of the player's own that is hurt, which has a line of its own then |
 
+[order_pet](order_pet.md) has a pet sit down or get up.
+
 ## Drops
 
 The `drops` line is the same for items that lie around, whoever or whatever dropped them. It ends with `none=true` when there are none in range.

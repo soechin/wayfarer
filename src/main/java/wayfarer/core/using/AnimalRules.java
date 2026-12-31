@@ -9,9 +9,9 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.IntStream;
 
-/** Which of several animals of a kind, or of the piglins, an item is used on, and what to say when it is none of them. */
+/** Which of several animals of a kind, or of the piglins, an item is used on, or which pet is told something, and what to say when it is none of them. */
 public final class AnimalRules {
-	/** Why an item is not used on an animal now. */
+	/** Why an item is not used on an animal now, or why a pet is not told something. */
 	public enum Unfit implements Unsuited.Reason {
 		YOUNG("too young", null),
 		SHEARED("sheared already", "the wool comes back when a sheep eats grass"),
@@ -30,7 +30,13 @@ public final class AnimalRules {
 		/** Vanilla: it stays angry for 600 ticks ({@code PiglinAi.ANGER_DURATION}). */
 		ATTACKING("attacking somebody", "a piglin that a player has made angry is calm again after 30 seconds: call barter again then", true),
 		/** Vanilla: for 119 ticks ({@code PiglinAi.ADMIRE_DURATION}). */
-		BUSY("busy with other gold", "a piglin looks at gold for 6 seconds: call barter again after that", true);
+		BUSY("busy with other gold", "a piglin looks at gold for 6 seconds: call barter again after that", true),
+		/** Only pets have this one and the next ones. */
+		WILD("not tame", "use tames a wolf with bone, a cat with cod or salmon, and a parrot with seeds"),
+		NOT_YOURS("somebody else's", null),
+		OBEYS("doing so already", null),
+		/** Vanilla: {@code SitWhenOrderedToGoal.canUse}, and for a parrot {@code Parrot.mobInteract}. */
+		NOT_ON_GROUND("not on dry ground", "a pet does so only on dry ground: call order_pet again when it is there", true);
 
 		private final String text;
 		private final String note;
@@ -62,6 +68,39 @@ public final class AnimalRules {
 		}
 	}
 
+	/** What the player wants an animal for, in the words of the replies. */
+	public interface Wish {
+		/** What it has to be, such as {@code cow}. */
+		String kind();
+
+		/** Such as {@code to use wheat on}. */
+		String purpose();
+
+		/** Whether a grown one is taken before a young one that is nearer. */
+		boolean grownFirst();
+
+		/** What to say when it is none of those around. There is at least one. */
+		ToolResult none(List<Candidate> animals);
+	}
+
+	/** To use an item on it. Design choice: a young one that is fed only grows faster, and nothing is bred. Cost: a grown one is taken even if it does not eat now. */
+	private record Use(String item, String kind) implements Wish {
+		@Override
+		public String purpose() {
+			return "to use " + item + " on";
+		}
+
+		@Override
+		public boolean grownFirst() {
+			return true;
+		}
+
+		@Override
+		public ToolResult none(List<Candidate> animals) {
+			return nobody(item + " does nothing now to the " + kind + " near you", animals);
+		}
+	}
+
 	/**
 	 * An animal of the kind that was asked for.
 	 *
@@ -69,10 +108,7 @@ public final class AnimalRules {
 	 * @param unfit why the item is not used on it now, or null
 	 */
 	public record Candidate(SeenMob mob, boolean young, Unfit unfit) {
-		/** Design choice: a young one that is fed only grows faster, and nothing is bred. Cost: a grown one is taken even if it does not eat now. */
-		private static final Comparator<Candidate> GROWN_THEN_NEAR = Comparator.comparing(Candidate::young).thenComparing(Candidate::distance);
-
-		private double distance() {
+		double distance() {
 			return mob.distance();
 		}
 	}
@@ -91,25 +127,35 @@ public final class AnimalRules {
 	private AnimalRules() {
 	}
 
+	/** To use an item on an animal of the kind. */
+	public static Wish toUse(String item, String kind) {
+		return new Use(item, kind);
+	}
+
 	/**
-	 * Of those that the item does something to and that the player can click on, takes the nearest grown one, then the nearest young one.
+	 * Of those that nothing speaks against and that the player can click on, takes the nearest, or the nearest grown one before any young one.
 	 *
 	 * @param animals all of the kind that are around
 	 * @param reach   how far the player reaches from their eyes, in blocks
 	 */
-	public static Choice choose(String item, String kind, List<Candidate> animals, double reach) {
+	public static Choice choose(Wish wish, List<Candidate> animals, double reach) {
+		Comparator<Candidate> last = Comparator.comparing(animal -> isLast(wish, animal));
 		List<Integer> fit = IntStream.range(0, animals.size()).filter(i -> animals.get(i).unfit() == null).boxed()
-			.sorted(Comparator.comparing(animals::get, Candidate.GROWN_THEN_NEAR)).toList();
-		if (fit.isEmpty()) return new Choice(none(item, kind, animals), -1, List.of(), false);
+			.sorted(Comparator.comparing(animals::get, last.thenComparing(Candidate::distance))).toList();
+		if (fit.isEmpty()) return new Choice(animals.isEmpty() ? SeenMob.none(wish.kind()) : wish.none(animals), -1, List.of(), false);
 		return fit.stream().filter(i -> animals.get(i).mob().inSight()).findFirst().map(i -> new Choice(null, i, List.of(), false))
-			.orElseGet(() -> outOfReach(item, kind, animals, fit, reach));
+			.orElseGet(() -> outOfReach(wish, animals, fit, reach));
 	}
 
-	/** Nobody goes to a young one when there is a grown one. */
-	private static Choice outOfReach(String item, String kind, List<Candidate> animals, List<Integer> fit, double reach) {
+	private static boolean isLast(Wish wish, Candidate animal) {
+		return wish.grownFirst() && animal.young();
+	}
+
+	/** Nobody goes to a young one when there is a grown one that comes first. */
+	private static Choice outOfReach(Wish wish, List<Candidate> animals, List<Integer> fit, double reach) {
 		Candidate next = animals.get(fit.getFirst());
-		return new Choice(next.mob().outOfReach(kind, "to use " + item + " on", reach), -1, fit.stream().filter(i -> animals.get(i).young() == next.young()).toList(),
-			next.mob().isTooFar());
+		return new Choice(next.mob().outOfReach(wish.kind(), wish.purpose(), reach), -1,
+			fit.stream().filter(i -> isLast(wish, animals.get(i)) == isLast(wish, next)).toList(), next.mob().isTooFar());
 	}
 
 	/**
@@ -118,7 +164,7 @@ public final class AnimalRules {
 	 * @param near how many blocks away from it they may stand at most
 	 */
 	public static ToolResult shy(String item, String kind, SeenMob next, int near) {
-		return next.tooFar(kind, "to use " + item + " on", "a wild one runs away from you, and comes to you when you stand still at most " + near
+		return next.tooFar(kind, toUse(item, kind).purpose(), "a wild one runs away from you, and comes to you when you stand still at most " + near
 			+ " blocks away with " + item + " in hand");
 	}
 
@@ -138,12 +184,14 @@ public final class AnimalRules {
 			"go next to the one at " + next + " with goto, then call use again");
 	}
 
-	/** What to say when the item does nothing to any of those around, so that no other one near is worth going to. */
-	private static ToolResult none(String item, String kind, List<Candidate> animals) {
-		if (animals.isEmpty()) return SeenMob.none(kind);
+	/**
+	 * What to say when it is none of those around, so that no other one near is worth going to.
+	 *
+	 * @param what the first words, such as {@code wheat does nothing now to the cow near you}
+	 */
+	static ToolResult nobody(String what, List<Candidate> animals) {
 		List<Unfit> reasons = animals.stream().map(Candidate::unfit).toList();
 		Candidate nearest = animals.stream().min(Comparator.comparing(Candidate::distance)).orElseThrow();
-		return ToolResult.error(ErrorCode.NOT_ALLOWED, item + " does nothing now to the " + kind + " near you (" + Unsuited.counted(reasons)
-			+ "); the nearest is at " + nearest.mob().pos(), Unsuited.hint(reasons));
+		return ToolResult.error(ErrorCode.NOT_ALLOWED, what + " (" + Unsuited.counted(reasons) + "); the nearest is at " + nearest.mob().pos(), Unsuited.hint(reasons));
 	}
 }

@@ -47,6 +47,7 @@
 | [fish](docs/tools/fish.zh-TW.md) | 用玩家帶著的釣竿在岸邊釣魚 |
 | [barter](docs/tools/barter.zh-TW.md) | 把金錠給豬布林，回傳牠丟出什麼 |
 | [pen_animal](docs/tools/pen_animal.zh-TW.md) | 用拴繩把一隻動物牽進圍欄、關上柵欄門，並說有沒有動物跑出去 |
+| [order_pet](docs/tools/order_pet.zh-TW.md) | 讓你的寵物坐下或站起來 |
 | [attack](docs/tools/attack.zh-TW.md) | 打靠近的怪物，或去獵動物，例如為了自衛、食物或掉落物；走不過去的用弓射；也能爬上柱子徒手炸掉終界水晶；很可能會打死玩家時會先警告 |
 | [shoot](docs/tools/shoot.zh-TW.md) | 用弓射終界水晶，以及標靶、按鈕之類的方塊 |
 | [enter_portal](docs/tools/enter_portal.zh-TW.md) | 穿過打開的地獄或終界傳送門，到另一個維度 |

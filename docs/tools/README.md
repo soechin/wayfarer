@@ -41,6 +41,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [fish](fish.md) | Fishes with a rod that the player carries, from the shore where they stand, for as many catches as wanted; answers what was caught when the server has confirmed it, or what stopped it |
 | [barter](barter.md) | Gives gold ingots to a piglin within reach, one after the other; answers what it threw for them and where that lies, or what stopped it |
 | [pen_animal](pen_animal.md) | Brings one animal of a kind into a pen on a lead and closes the gate behind it; answers when it is in there, and which others got out, or why it is not |
+| [order_pet](order_pet.md) | Has a pet of the player sit down or get up; answers when it does so, and how many others do not yet, or why it does not |
 | [attack](attack.md) | Fights mobs of a kind, such as for defense, food or a drop; picks up what they drop; answers when one is dead and nothing else is after the player, or why not, also when the fight would likely kill the player. Lets end crystals explode by hand, too |
 | [shoot](shoot.md) | Shoots with the bow at an end crystal or a block, such as a target or a button; answers when an arrow has hit it, or why none does |
 | [enter_portal](enter_portal.md) | Walks into an open nether or end portal; answers on the other side, or why the player did not get there |
@@ -100,6 +101,7 @@ ERR CODE | reason | hint=next step
 | `NOT_CAUGHT` | fish stopped before it had caught as many as wanted. The reason says what was caught so far | call fish again; when that fails too, fish from another place on the shore |
 | `NOT_BARTERED` | barter stopped before piglins had taken as many ingots as wanted. The reason says how many they took, and what they threw | call barter again; when that fails too, go to another piglin |
 | `NOT_PENNED` | pen_animal stopped before the animal was in the pen and the gate was closed. The reason says where the animal is, whether it is still on the lead, and how the gate is | call pen_animal again with the same arguments: it goes on from there |
+| `NOT_ORDERED` | order_pet stopped before the server had shown that the pet sits, or stands | call order_pet again; when that fails too, leave the pet as it is |
 | `NOT_READ` | The file with the notes, the one with the unfinished building, or a design cannot be read or is damaged; the reason says which. Or read_text stopped before the server had told what is in the book on a lectern | call it again; when that fails too, go on without it |
 | `NOT_SAVED` | write_note or write_design could not write or delete the file; what was there before is still there | call write_note again; when that fails too, go on without the note. For write_design: call it again; when that fails too, go on without saving it |
 | `NOT_WRITTEN` | write_text stopped before the server had confirmed the text; the reason says when it may be there | call read_text to see what is there now |
@@ -169,7 +171,7 @@ Many tools need something within reach of the player: 4.5 blocks from the eyes f
 OK chest_free=26 free=30 you=12,64,-9
 ```
 
-This holds for [break_block](break_block.md), [place_block](place_block.md), [use](use.md) on a place or an animal, [switch_block](switch_block.md), [chest](chest.md), [smelt](smelt.md), [brew](brew.md), [cut_stone](cut_stone.md), [enchant](enchant.md), [anvil](anvil.md), [grindstone](grindstone.md), [smith](smith.md), [sleep](sleep.md), [trade](trade.md), [barter](barter.md), [write_text](write_text.md) on a sign and [craft](craft.md) at a crafting table.
+This holds for [break_block](break_block.md), [place_block](place_block.md), [use](use.md) on a place or an animal, [switch_block](switch_block.md), [chest](chest.md), [smelt](smelt.md), [brew](brew.md), [cut_stone](cut_stone.md), [enchant](enchant.md), [anvil](anvil.md), [grindstone](grindstone.md), [smith](smith.md), [sleep](sleep.md), [trade](trade.md), [barter](barter.md), [order_pet](order_pet.md), [write_text](write_text.md) on a sign and [craft](craft.md) at a crafting table.
 
 - **What works from where the player stands** is done as if there were no such rule: the player does not move, and the reply says nothing about it.
 - **What does not, but would from another place near** is what the player walks for, whatever the reason: it is too far away, a block or a mob is in front of it, they see no side to place a block against or to use an item on, a block would stand another way than `block` says, or they stand before the other side of a sign.

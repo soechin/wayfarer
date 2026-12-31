@@ -83,6 +83,36 @@ What to do in each game tick of using an item on an animal.
 | `theWaitsBeforeAllUsesCountTogether` | The waits before all uses together have one limit |
 | `theLongestCourseEndsWithinTheMostTicks` | The longest course takes as many ticks as the action has at most |
 
+## PetOrderTest
+
+What the player can tell their pets, and which one.
+
+| Test | What it checks |
+|---|---|
+| `takesWhatItCanTellToAPet` | `sit` and `stand` are orders |
+| `refusesWhatNeverSits` | A kind that never sits is refused, and the hint names those that do |
+| `refusesAnythingElseToDo` | Any other order is refused, and the hint names the two |
+| `theNearestIsToldAlsoWhenItIsYoung` | The nearest one is told, be it young or grown, also when the player has to go there |
+| `nothingIsToBeDoneWhenAllOfTheirOwnDoSo` | When all of the player's own do so already it is a success with `changed=false`, whatever wild ones and pets of others are around |
+| `saysWhyNoneCanBeTold` | When none can be told, the reason counts them by why |
+| `oneThatCannotNowIsNotTakenForOneThatDoesSo` | One of their own in water is no reason for `changed=false`, and the hint says when to call it again |
+| `saysHowManyMoreThereAre` | The reply says how many others do not do so yet, and nothing when there is none |
+| `saysWhatKeptItFromThat` | The errors for a pet that did not obey, for one that is gone, and for full hands |
+| `saysWhenTheServerMayStillDoIt` | The error for a call that ends after the click says that there was one |
+
+## OrderProgressTest
+
+What to do in each game tick of telling a pet to sit down or to get up.
+
+| Test | What it checks |
+|---|---|
+| `isDoneWhenThePetDoesIt` | It clicks, waits, and is done when the pet does it |
+| `clicksOnceMoreWhenThePetHadThatOrderAlready` | When nothing is to be seen after a click, it clicks once more |
+| `givesUpAfterTheSecondClick` | After the second one it gives up |
+| `waitsLongerForOneThatIsToSitDown` | It waits 6 seconds for a pet to sit down, because its owner can have been hurt |
+| `givesUpWhenNoClickIsPossible` | It ends when no click was possible for 3 seconds |
+| `endsWithinItsTime` | The longest course takes no longer than the action may |
+
 ## BarterRulesTest
 
 When the player does not barter with piglins.

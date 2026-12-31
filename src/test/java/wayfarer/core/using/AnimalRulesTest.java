@@ -128,7 +128,7 @@ class AnimalRulesTest {
 	}
 
 	private static String withGold(Unfit... why) {
-		return AnimalRules.choose("gold_ingot", "piglin", Stream.of(why).map(one -> unfit(1, one)).toList(), REACH).refused().text();
+		return AnimalRules.choose(AnimalRules.toUse("gold_ingot", "piglin"), Stream.of(why).map(one -> unfit(1, one)).toList(), REACH).refused().text();
 	}
 
 	private static Candidate near(double distance) {
@@ -140,7 +140,7 @@ class AnimalRulesTest {
 	}
 
 	private static void assertOthers(List<Integer> expected, boolean tooFar, Candidate... animals) {
-		AnimalRules.Choice choice = AnimalRules.choose("wheat", "cow", List.of(animals), REACH);
+		AnimalRules.Choice choice = AnimalRules.choose(AnimalRules.toUse("wheat", "cow"), List.of(animals), REACH);
 		assertEquals(expected, choice.others());
 		assertEquals(tooFar, choice.tooFar());
 	}
@@ -150,12 +150,12 @@ class AnimalRulesTest {
 	}
 
 	private static void assertChosen(int expected, Candidate... animals) {
-		AnimalRules.Choice choice = AnimalRules.choose("wheat", "cow", List.of(animals), REACH);
+		AnimalRules.Choice choice = AnimalRules.choose(AnimalRules.toUse("wheat", "cow"), List.of(animals), REACH);
 		assertNull(choice.refused());
 		assertEquals(expected, choice.animal());
 	}
 
 	private static String refused(Candidate... animals) {
-		return AnimalRules.choose("wheat", "cow", List.of(animals), REACH).refused().text();
+		return AnimalRules.choose(AnimalRules.toUse("wheat", "cow"), List.of(animals), REACH).refused().text();
 	}
 }

@@ -93,7 +93,7 @@ The stages of a world that begins from nothing, and the first thing in each that
 | Lead animals into a pen, with food or on a lead | 🟡 | [pen_animal](tools/pen_animal.md) | Only on a lead, one at a time, and none that is wider than a gate, such as a horse |
 | Tame wolves, cats and parrots | ✅ | [use](tools/use.md#taming) | |
 | Tame horses and the like | ⬜ | | |
-| Have a tame wolf or cat sit down or get up | ⬜ | | |
+| Have a tame wolf, cat or parrot sit down or get up | ✅ | [order_pet](tools/order_pet.md) | |
 | Take honey and honeycomb | ✅ | [use](tools/use.md#honey-and-honeycomb) | |
 | Fish | ✅ | [fish](tools/fish.md) | |
 
