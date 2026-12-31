@@ -141,6 +141,8 @@ The part of a way that one call takes.
 | `aTargetOnTheWaterIsTheEnd` | A target on the water is the end |
 | `goesAsFarAsTheWorldIsLoaded` | It ends where nothing more is loaded |
 | `landsWhereThePlayerIsAtTheTargetSoonest` | The shore is the one with which the way over the water and on foot takes the least time |
+| `goesAllTheWayToATargetThatIsTheShoreItself` | To a target right at the water the boat goes on until the player gets out onto it, and not 2 blocks before it |
+| `takesTheShortestWayToATargetOnTheWater` | To the nearest corner of the block of a target on the water |
 | `whoIsOnLandGoesByBoatOnlyToGetNearer` | For somebody on land a shore or the edge of what is loaded has to be nearer to the target than they are |
 | `whereTheyGetToOnFootTheyGoByBoatOnlyWhenThatIsQuicker` | A shore to which they can walk counts only when the boat is quicker, with 80 ticks for all but the way |
 | `whoSitsInABoatGetsOutSomewhereAlsoFartherAway` | For somebody in a boat it can be farther away |

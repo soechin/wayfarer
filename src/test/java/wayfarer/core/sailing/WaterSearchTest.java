@@ -122,6 +122,21 @@ class WaterSearchTest {
 		assertEquals(new Pos(2, 1, 3), find(sea, new Pos(2, 0, 2), new Goal(3, null, 10), ANY).shore());
 	}
 
+	/** Derived: to row 2 blocks on takes 5 ticks, and to walk them 9. */
+	@Test
+	void goesAllTheWayToATargetThatIsTheShoreItself() {
+		Voyage voyage = find(Sea.open(9, 9), new Pos(7, 0, 2), new Goal(4, null, 0), ANY);
+		assertEquals(new Pos(4, 1, 0), voyage.shore());
+		assertEquals(new Pos(5, 0, 2), voyage.last());
+	}
+
+	/** To the corner of its block that is straight ahead, and not across to the one behind that. */
+	@Test
+	void takesTheShortestWayToATargetOnTheWater() {
+		Voyage voyage = find(Sea.open(9, 9), new Pos(7, 0, 7), new Goal(6, null, 5), ANY);
+		assertEquals(List.of(new Pos(7, 0, 7), new Pos(7, 0, 6)), voyage.corners());
+	}
+
 	@Test
 	void whoIsOnLandGoesByBoatOnlyToGetNearer() {
 		Sea river = Sea.open(9, 9);

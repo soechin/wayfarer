@@ -37,6 +37,12 @@ public final class WaterSearch {
 	 * {@code Blocks.logProperties} and {@code BlockBehaviour.getDestroyProgress}). Cost: whoever needs no boat any more goes a longer way than they would have to.
 	 */
 	private static final double BOAT = 120;
+	/**
+	 * Derived: how far the target is at most from the corner at which a way ends when no walk is left, in blocks. It is a shore beside one of the four blocks around
+	 * that corner then, up to 2 blocks from it to one side and 1 to the other, or one of these four. To walk from a shore that is not the target takes longer for
+	 * each block than a boat does. So what is left of a way always takes at least as long as a boat for the distance to the target without this much.
+	 */
+	private static final double BESIDE = Math.hypot(2, 1);
 	private static final int[][] SIDES = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
 	private static final int[][] SLANTS = {{1, -1}, {1, 1}, {-1, 1}, {-1, -1}};
 
@@ -147,7 +153,7 @@ public final class WaterSearch {
 	private boolean reach(Pos corner, double cost) {
 		if (best.getOrDefault(corner, Double.POSITIVE_INFINITY) <= cost) return false;
 		best.put(corner, cost);
-		open.add(new Node(corner, cost, target.distance(corner) * Boat.TICKS, order++));
+		open.add(new Node(corner, cost, Math.max(0, target.distance(corner) - BESIDE) * Boat.TICKS, order++));
 		return true;
 	}
 

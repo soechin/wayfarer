@@ -141,6 +141,8 @@
 | `aTargetOnTheWaterIsTheEnd` | 目標在水上時，那裡就是終點 |
 | `goesAsFarAsTheWorldIsLoaded` | 走到已載入範圍的盡頭 |
 | `landsWhereThePlayerIsAtTheTargetSoonest` | 選水路加陸路最快的岸 |
+| `goesAllTheWayToATargetThatIsTheShoreItself` | 目標就在岸邊時，船一直划到能直接下到目標上，不會提早 2 格下船 |
+| `takesTheShortestWayToATargetOnTheWater` | 目標在水上時，划到那一格最近的角 |
 | `whoIsOnLandGoesByBoatOnlyToGetNearer` | 人在陸地上時，岸或已載入範圍的盡頭要比現在更接近目標 |
 | `whereTheyGetToOnFootTheyGoByBoatOnlyWhenThatIsQuicker` | 走路也到得了的岸，只有坐船比較快才算，路程以外算 80 tick |
 | `whoSitsInABoatGetsOutSomewhereAlsoFartherAway` | 已經坐在船上時，岸可以比現在更遠 |
