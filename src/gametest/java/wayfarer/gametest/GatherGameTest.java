@@ -199,7 +199,8 @@ public class GatherGameTest implements FabricClientGameTest {
 	private static void leavesAWayOutOfTheFloor(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		rock(server);
 		fill(server, new BlockPos(-2, Y - 1, 2), new BlockPos(2, Y, 6), "gravel");
-		start(ctx, server, 0, "stone_shovel");
+		// With one of stone it took about 780 ticks, and once in a while the 840 after which mine begins no further block.
+		start(ctx, server, 0, "diamond_shovel");
 		int stone = RockScene.count(server, Blocks.STONE);
 		String answer = mine(ctx, mcp, "gravel", ALL);
 		int gone = 50 - RockScene.count(server, Blocks.GRAVEL);
