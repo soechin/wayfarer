@@ -56,6 +56,7 @@ public class ChosenToolGameTest implements FabricClientGameTest {
 			stopsWhenItIsGone(ctx, server, mcp);
 			keepsItFromBreaking(ctx, server, mcp);
 			digsStairsAndTunnelsWithIt(ctx, server, mcp);
+			keepsItFromBreakingOnTheStairs(ctx, server, mcp);
 			hasRoomForTheBlockItself(ctx, server, mcp);
 			gathersWhatDropsOnlyWithSilkTouch(ctx, server, mcp);
 		}
@@ -149,6 +150,18 @@ public class ChosenToolGameTest implements FabricClientGameTest {
 			int gone = stone - RockScene.count(server, Blocks.STONE);
 			if (!answer.matches("OK mined=stone n=" + gone + " pos=\\S+\ngot\n- stone n=" + gone)) throw new AssertionError("digging " + where + " with silk touch: " + answer);
 		}
+	}
+
+	/** With two uses more than it keeps, and another pickaxe that could dig the rest. */
+	private static void keepsItFromBreakingOnTheStairs(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		rock(server);
+		start(ctx, server);
+		carry(ctx, server, 0, List.of("iron_pickaxe", "diamond_pickaxe[damage=1549]"));
+		JsonObject args = new JsonObject();
+		args.addProperty("block", "stone");
+		args.addProperty("count", 9);
+		String answer = call(ctx, mcp, "mine", args, "diamond_pickaxe", null);
+		if (!answer.startsWith("OK mined=stone n=2 stopped=tool_wears_out ")) throw new AssertionError("with a worn diamond pickaxe on the stairs: " + answer);
 	}
 
 	/** Without silk touch there is no room for the cobblestone from it. */

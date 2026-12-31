@@ -12,6 +12,7 @@ import wayfarer.client.breaking.Tools;
 import wayfarer.client.road.NaturalDigging;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.core.breaking.ToolChoice;
+import wayfarer.core.breaking.ToolWish;
 import wayfarer.core.mining.Rock;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Grid;
@@ -47,9 +48,9 @@ final class NaturalRock implements Rock {
 		level = player.level();
 	}
 
-	/** Whether the player may dig a block that is in the way: a natural one, and none that would be lost with the tools that they carry. */
-	static boolean mayDig(LocalPlayer player, BlockState state) {
-		return NaturalDigging.isNatural(state) && Tools.outcome(player, state, player.blockPosition()) == ToolChoice.Outcome.DROPS;
+	/** Whether the player may dig a block that is in the way: a natural one, and none that would be lost with such a tool, or wear it out. */
+	static boolean mayDig(LocalPlayer player, BlockState state, ToolWish wish) {
+		return NaturalDigging.isNatural(state) && Tools.outcome(player, state, player.blockPosition(), wish) == ToolChoice.Outcome.DROPS;
 	}
 
 	@Override
@@ -85,7 +86,7 @@ final class NaturalRock implements Rock {
 		if (cell == Cell.Kind.OPEN && (state.isAir() || isTorch(state) || NaturalDigging.isNatural(state))) return Spot.FREE;
 		boolean wanted = kinds.contains(state.getBlock());
 		boolean may = cell != Cell.Kind.UNLOADED && !kept.test(pos) && !BlockSurroundings.outside(level, at) && state.getFluidState().isEmpty()
-			&& (wanted || drops.computeIfAbsent(state, block -> mayDig(player, block)))
+			&& (wanted || drops.computeIfAbsent(state, block -> mayDig(player, block, ToolWish.ANY)))
 			&& isFreeOfOthers(at) && NaturalDigging.carries(player, at, NaturalDigging::isNatural) == null;
 		if (!may) return Spot.KEPT;
 		return wanted ? Spot.WANTED : Spot.OTHER;

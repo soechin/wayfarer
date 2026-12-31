@@ -264,7 +264,7 @@ final class TunnelWork extends MiningSteps {
 	private void digStairs(Pos place, Tunnel next) {
 		covers(Stream.of(place, next.end()));
 		Set<Pos> kept = Set.copyOf(trail);
-		RoadAim aim = new RoadAim("mine", false, state -> NaturalRock.mayDig(player, state), kept::contains, torches,
+		RoadAim aim = new RoadAim("mine", false, state -> NaturalRock.mayDig(player, state, with(state)), kept::contains, torches,
 			() -> isEnough(true) || !progress.hasTimeFor(0), this::counts, this::with);
 		begin(RoadMaking.toward(player, next.end(), aim), result -> {
 			if (!result.ok()) {

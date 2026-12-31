@@ -262,7 +262,7 @@ On the same rock, with `tool` or `enchantment`. What it checks for `break_block`
 
 - Two blocks of iron ore behind stone, with a plain pickaxe and one with silk touch, which is chosen: the player gets the ore itself, and the pickaxe with silk touch has lost exactly two uses, so that the stone was dug with the other one.
 - A vein of three with a chosen stone pickaxe that lasts for two: it stops after two with `stopped=no_tool`, although the player carries an iron pickaxe, too.
-- A chosen diamond pickaxe that is about to break: refused with the exact error, also with an iron pickaxe in the inventory.
+- A chosen diamond pickaxe that is about to break: refused with the exact error, also with an iron pickaxe in the inventory. One with two uses more digs two blocks of the stairs down and then stops with `stopped=tool_wears_out`.
 - An iron axe for diamond ore: refused with the exact error and the tools that are carried.
 - Stone with silk touch: the player gets as many blocks of stone as are gone, from the stairs and from the tunnel.
 - With room for four blocks of stone and none for cobblestone, it stops after four.
@@ -271,4 +271,4 @@ On the same rock, with `tool` or `enchantment`. What it checks for `break_block`
 ### Not checked in the game
 
 - A mob that attacks. Every action ends in the same way then; [README](README.md#tests-of-shared-rules) says where that is checked.
-- `stopped=stuck` and `stopped=tool_wears_out`. They are rules of `MineProgressTest`.
+- `stopped=stuck`. It is a rule of `MineProgressTest`.
