@@ -11,7 +11,7 @@ But for those of a spawner, monsters appear only 24 blocks and more away from a 
 | `mobs` | Ids of 1 to 8 kinds of mobs, separated by commas: `slime,enderman`. `minecraft:` in front may be left out |
 
 - Monsters, animals, villagers, golems and fish are all mobs. Players, armor stands, boats and items are not.
-- `villager` stands for those of every profession.
+- `villager` stands for those of every profession, and `wolf` for wild and tame ones. What stands in brackets in a reply is no part of the id.
 - A kind that is named twice counts once.
 
 ## Reply
@@ -28,7 +28,7 @@ not_found mobs=enderman
 | `pos` | Block position of the player's feet |
 | `r` | [How far it has looked](#how-far-it-looks), in blocks |
 | `partly_loaded` | `true` when the game has not loaded all of that area, so there can be more; left out otherwise |
-| a line with `-` | One for each kind that it found, nearest first, with the same parts as in [get_surroundings](get_surroundings.md#lines). Villagers have one for each profession |
+| a line with `-` | One for each kind that it found, nearest first, with the same parts as in [get_surroundings](get_surroundings.md#lines). Villagers have one for each profession, and [tame animals](get_surroundings.md#tame-animals) stand apart from the wild ones |
 | `not_found` | The kinds of which it found none, in the order in which they were named; left out when there is something of each |
 
 - Mobs behind rock and in caves are found as well. How to get there is up to [goto](goto.md).
@@ -69,6 +69,10 @@ What `r` does not show:
 - With a view distance of 4 chunks, `r` is 64, and the farther slime is not listed.
 - Without one of the chunks, the reply has `partly_loaded=true`.
 - Of every kind of entity in the game, the tool knows whether it is a mob.
+
+### PetGameTest
+
+- Wild wolves, the player's own ones and somebody else's have a line each.
 
 ### Not checked in the game
 

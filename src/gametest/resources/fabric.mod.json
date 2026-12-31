@@ -80,6 +80,7 @@
 			"wayfarer.gametest.PenAnimalGameTest",
 			"wayfarer.gametest.PenAnimalRefusalGameTest",
 			"wayfarer.gametest.TameGameTest",
+			"wayfarer.gametest.PetGameTest",
 			"wayfarer.gametest.CampfireGameTest",
 			"wayfarer.gametest.HoneyGameTest",
 			"wayfarer.gametest.UseToolsGameTest",

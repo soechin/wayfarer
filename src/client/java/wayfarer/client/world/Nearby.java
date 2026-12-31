@@ -39,4 +39,12 @@ public final class Nearby {
 	public static boolean isTame(Entity entity) {
 		return entity instanceof TamableAnimal animal && animal.isTame() || entity instanceof AbstractHorse horse && horse.isTamed();
 	}
+
+	/**
+	 * Whether it is a pet of the player. Vanilla: the server tells the owner of a {@code TamableAnimal}, such as a wolf, a cat or a parrot, but of a horse and its
+	 * like only that it is tame ({@code AbstractHorse.owner}).
+	 */
+	public static boolean isOwn(LocalPlayer player, Entity entity) {
+		return entity instanceof TamableAnimal animal && animal.isTame() && animal.isOwnedBy(player);
+	}
 }

@@ -37,6 +37,11 @@ public final class Kv {
 		return put(key, text == null ? null : '"' + ForeignText.quotable(text) + '"');
 	}
 
+	/** A value that tells how much there is of what there can be, such as {@code 12/40}. */
+	public static String share(double part, double all) {
+		return number(part) + "/" + number(all);
+	}
+
 	@Override
 	public String toString() {
 		return sb.toString();

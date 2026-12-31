@@ -18,6 +18,15 @@
 |---|---|
 | `roundsDownLikeBlockPositions` | 無條件捨去到方塊，負數也一樣 |
 
+## TameAnimalTest
+
+清單怎麼寫馴服的動物。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whoseItIsAndWhetherItSits` | 寫 `yours` 或 `tame`，坐著時後面加 `sitting` |
+| `onlyOnesOwnIsSaidToBeHurt` | 只有玩家自己的寵物少了血時才寫血量 |
+
 ## DayTimeTest
 
 一天的時段。

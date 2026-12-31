@@ -38,7 +38,7 @@ public final class GetSurroundingsTool {
 				+ "stand on, and biome=. In the overworld it also has weather= and time=: day; dusk, when it gets dark and you can sleep; night, when "
 				+ "monsters appear in the open; dawn, when no more of them appear, but those that are there do not burn yet. Four lists follow, each "
 				+ "with the distance r= up to which it looks, and none=true when it is empty. animals has those that are friendly, such as cows and "
-				+ "sheep, up to " + Nearby.ANIMAL_RADIUS + " blocks away; the others look " + Nearby.RADIUS + " blocks far. mobs has all other mobs, "
+				+ "sheep, up to " + Nearby.ANIMAL_RADIUS + " blocks away; the others look " + Nearby.RADIUS + " blocks far. " + PetText.LINES + "mobs has all other mobs, "
 				+ "with the profession of a villager in brackets, such as villager[farmer]; other players are in no list. To look for a mob farther "
 				+ "away, call find_mobs. drops has the items that lie around, such as what you lost when you died, and n= counts items, not "
 				+ "piles: go to them with goto to pick them up. blocks has only these kinds, also those hidden behind other blocks: logs, crimson and warped stems, ores, ancient debris, water and lava "
@@ -72,7 +72,7 @@ public final class GetSurroundingsTool {
 		List<NearbyList.Thing> mobs = new ArrayList<>();
 		List<NearbyList.Thing> animals = new ArrayList<>();
 		for (Mob e : Nearby.of(Mob.class, player)) {
-			(Nearby.isAnimal(e) ? animals : mobs).add(new NearbyList.Thing(MobSight.kind(e), e.getX(), e.getY(), e.getZ()));
+			(Nearby.isAnimal(e) ? animals : mobs).add(new NearbyList.Thing(MobSight.kind(player, e), e.getX(), e.getY(), e.getZ()));
 		}
 		list(sb, "mobs", Nearby.RADIUS, NearbyList.lines(at.x, at.y, at.z, mobs));
 		list(sb, "animals", Nearby.ANIMAL_RADIUS, NearbyList.lines(at.x, at.y, at.z, animals));

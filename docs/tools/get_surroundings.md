@@ -75,6 +75,25 @@ The `animals` line is the same for animals, but with a radius of 64 blocks: as f
 - Animals behind hills or in caves are listed as well. How to get there is up to `goto`.
 - The server tells the client of every kind of animal at 128 blocks and more. With a view distance of less than 4 chunks it is less.
 
+### Tame animals
+
+A tame animal has more in brackets, so that it stands apart from the wild ones of its kind, both here and in [find_mobs](find_mobs.md):
+
+```
+- wolf n=2 pos=20,64,-5 dir=e dist=8 others=22,64,-5
+- wolf[yours] pos=13,64,-5 dir=e dist=1
+- wolf[yours,sitting,health=12/40] pos=12,64,-3 dir=s dist=2
+- wolf[tame,sitting] pos=12,64,-15 dir=n dist=10
+- horse[tame] pos=30,64,-5 dir=e dist=18
+```
+
+| In brackets | Meaning |
+|---|---|
+| `yours` | It is the player's own pet |
+| `tame` | It is tame, but not known to be the player's own. A wolf, a cat or a parrot belongs to somebody else then. Of a horse, a donkey, a mule, a llama and the like the server never tells the client the owner (vanilla `AbstractHorse.owner`), so it can be the player's |
+| `sitting` | It sits, and so stays where it is. Left out when it does not |
+| `health` | What it has left and what it can have. Only for one of the player's own that is hurt, which has a line of its own then |
+
 ## Drops
 
 The `drops` line is the same for items that lie around, whoever or whatever dropped them. It ends with `none=true` when there are none in range.
@@ -200,6 +219,10 @@ Order of the lines:
 ### TradeGameTest
 
 - A farmer, a villager without a profession and a wandering trader each have a line.
+
+### PetGameTest
+
+- Wild wolves, the player's own ones standing, sitting and hurt, somebody else's and a tame horse have a line each, here and in `find_mobs`.
 
 ### ReadTextGameTest
 

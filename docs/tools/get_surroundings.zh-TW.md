@@ -75,6 +75,25 @@ blocks r=16
 - 山丘後面或洞穴裡的動物也會列出。怎麼過去要靠 `goto`。
 - 每種動物在 128 格以內，伺服器都會告訴客戶端。顯示距離不到 4 個區塊時，看到的會比較近。
 
+### 馴服的動物
+
+馴服的動物後面會多一個方括號，所以與同種的野生動物分開列，這裡和 [find_mobs](find_mobs.zh-TW.md) 都一樣：
+
+```
+- wolf n=2 pos=20,64,-5 dir=e dist=8 others=22,64,-5
+- wolf[yours] pos=13,64,-5 dir=e dist=1
+- wolf[yours,sitting,health=12/40] pos=12,64,-3 dir=s dist=2
+- wolf[tame,sitting] pos=12,64,-15 dir=n dist=10
+- horse[tame] pos=30,64,-5 dir=e dist=18
+```
+
+| 方括號裡 | 意思 |
+|---|---|
+| `yours` | 玩家自己的寵物 |
+| `tame` | 已經馴服，但不確定是玩家的。狼、貓、鸚鵡的話就是別人的。馬、驢、騾、羊駝之類的，伺服器從來不告訴客戶端主人是誰（原版 `AbstractHorse.owner`），所以也可能是玩家的 |
+| `sitting` | 牠坐著，會留在原地。沒坐著時省略 |
+| `health` | 剩下的血量和滿血的血量。只有玩家自己的寵物受傷時才寫，這時牠自己一行 |
+
 ## 掉落物
 
 `drops` 行與生物相同，只是換成掉在附近的物品，不管是誰或什麼掉的。範圍內沒有物品時，後面接 `none=true`。
@@ -200,6 +219,10 @@ blocks r=16
 ### TradeGameTest
 
 - 農夫、沒有職業的村民和流浪商人各有一行。
+
+### PetGameTest
+
+- 野生的狼，玩家自己站著的、坐著的和受傷的狼，別人的狼，以及馴服的馬，各有一行；`find_mobs` 也一樣。
 
 ### ReadTextGameTest
 

@@ -6,6 +6,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
@@ -13,6 +14,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.core.observe.SeenMob;
+import wayfarer.core.observe.TameAnimal;
 
 import java.util.stream.Stream;
 
@@ -87,9 +89,16 @@ public record MobSight(Vec3 aim, double distance, String blocker) {
 		return BuiltInRegistries.ENTITY_TYPE.getKey(kind).toShortString();
 	}
 
-	/** The id of a mob, and for a villager with a profession that as well, because it decides what they trade: {@code villager[farmer]}. */
-	public static String kind(Mob mob) {
-		String profession = mob instanceof Villager villager ? Professions.of(villager) : null;
-		return id(mob.getType()) + (profession == null ? "" : "[" + profession + "]");
+	/**
+	 * The id of a mob, with what sets it apart from others of its kind in brackets: for a villager the profession, because it decides what they trade
+	 * ({@code villager[farmer]}), and for a tame animal whether it is the player's own, for example ({@code wolf[yours,sitting]}).
+	 */
+	public static String kind(LocalPlayer player, Mob mob) {
+		String more = mob instanceof Villager villager ? Professions.of(villager) : Nearby.isTame(mob) ? tame(player, mob).text() : null;
+		return id(mob.getType()) + (more == null ? "" : "[" + more + "]");
+	}
+
+	private static TameAnimal tame(LocalPlayer player, Mob mob) {
+		return new TameAnimal(Nearby.isOwn(player, mob), mob instanceof TamableAnimal pet && pet.isInSittingPose(), mob.getHealth(), mob.getMaxHealth());
 	}
 }

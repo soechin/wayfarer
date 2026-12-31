@@ -9,6 +9,7 @@
 | `plainValuesAreWrittenAsIs` | 簡單的文字和整數照原樣寫出 |
 | `nullValuesAreSkipped` | 沒有值的鍵會省略 |
 | `wholeNumbersDropTheFractionAndOthersKeepOneDigit` | 20.0 寫成 `20`，19.34 寫成 `19.3`；很大的數字保留 `.0` |
+| `aShareIsWrittenLikeOtherNumbers` | 40 裡的 12 寫成 `12/40`，20 裡的 19.5 寫成 `19.5/20` |
 | `textWithSpacesStandsBetweenQuotes` | 有空白的文字放在引號裡，裡面的引號和換行都不能讓它提早結束 |
 
 ## SectionTest

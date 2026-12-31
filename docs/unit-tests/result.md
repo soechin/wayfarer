@@ -9,6 +9,7 @@ How `key=value` pairs are written.
 | `plainValuesAreWrittenAsIs` | Simple text and whole numbers are written as they are |
 | `nullValuesAreSkipped` | A key without a value is left out |
 | `wholeNumbersDropTheFractionAndOthersKeepOneDigit` | 20.0 becomes `20` and 19.34 becomes `19.3`; very large numbers keep `.0` |
+| `aShareIsWrittenLikeOtherNumbers` | 12 of 40 is `12/40`, and 19.5 of 20 is `19.5/20` |
 | `textWithSpacesStandsBetweenQuotes` | Quotes and line breaks in it cannot end it |
 
 ## SectionTest

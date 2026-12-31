@@ -11,7 +11,7 @@
 | `mobs` | 1 到 8 種生物的 id，用逗號分隔：`slime,enderman`。前面的 `minecraft:` 可以省略 |
 
 - 怪物、動物、村民、魔像和魚都算。玩家、盔甲座、船和物品不算。
-- `villager` 代表所有職業的村民。
+- `villager` 代表所有職業的村民，`wolf` 代表野生的和馴服的狼。回傳內容裡方括號的部分不算 id。
 - 同一種寫兩次只算一種。
 
 ## 回傳內容
@@ -28,7 +28,7 @@ not_found mobs=enderman
 | `pos` | 玩家腳的方塊座標 |
 | `r` | [找了多遠](#找多遠)，單位是格 |
 | `partly_loaded` | 遊戲沒有載入整個範圍時是 `true`，表示可能還有沒找到的；其他時候省略 |
-| 以 `-` 開頭的行 | 找到的每一種各一行，近的在前，各部分與 [get_surroundings](get_surroundings.zh-TW.md#清單的每一行) 相同。村民依職業各一行 |
+| 以 `-` 開頭的行 | 找到的每一種各一行，近的在前，各部分與 [get_surroundings](get_surroundings.zh-TW.md#清單的每一行) 相同。村民依職業各一行，[馴服的動物](get_surroundings.zh-TW.md#馴服的動物)與野生的分開列 |
 | `not_found` | 一隻都沒找到的種類，依指定的順序；每一種都有找到時省略 |
 
 - 隔著岩石、在洞穴裡的也找得到。怎麼過去要靠 [goto](goto.zh-TW.md)。
@@ -69,6 +69,10 @@ not_found mobs=enderman
 - 顯示距離 4 個區塊時，`r` 是 64，遠的那隻史萊姆不列。
 - 少了其中一個區塊時，會寫出 `partly_loaded=true`。
 - 遊戲裡的每一種實體，工具都分得出是不是生物。
+
+### PetGameTest
+
+- 野生的狼、玩家自己的狼和別人的狼各有一行。
 
 ### 沒有在遊戲裡檢查的
 

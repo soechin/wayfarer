@@ -18,6 +18,15 @@ How positions are written.
 |---|---|
 | `roundsDownLikeBlockPositions` | Positions round down to the block, also below zero |
 
+## TameAnimalTest
+
+What the lists tell of a tame animal.
+
+| Test | What it checks |
+|---|---|
+| `whoseItIsAndWhetherItSits` | `yours` or `tame`, and `sitting` after it when it sits |
+| `onlyOnesOwnIsSaidToBeHurt` | The health is there only for one of the player's own that has lost some |
+
 ## DayTimeTest
 
 The parts of the day.

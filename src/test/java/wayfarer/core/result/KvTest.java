@@ -23,6 +23,12 @@ class KvTest {
 	}
 
 	@Test
+	void aShareIsWrittenLikeOtherNumbers() {
+		assertEquals("12/40", Kv.share(12, 40));
+		assertEquals("19.5/20", Kv.share(19.5, 20));
+	}
+
+	@Test
 	void textWithSpacesStandsBetweenQuotes() {
 		assertEquals("OK text=\"north of the river\" n=3", Kv.of("OK").quote("text", "north of the river").put("n", 3).toString());
 		assertEquals("OK text=\"a' n=4 - x\"", Kv.of("OK").quote("text", "a\" n=4\n- x").toString());
