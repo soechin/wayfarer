@@ -275,7 +275,7 @@ A mob kills the player within seconds, and the AI needs that long to answer. So 
 What begins a fight:
 
 - A hostile or neutral mob has hurt the player, also with an arrow.
-- A hostile mob in sight is about to hurt the player: it is after them and nearly in reach, a creeper swells, or an archer aims at them. After the first blow it would be too late to step out of the way. Slimes, magma cubes, phantoms and witches do not show whether they are after somebody, so for them it is enough to be nearly in reach. A neutral mob counts when it has hurt the player before or they have hit it.
+- A hostile mob in sight is about to hurt the player: it is after them and nearly in reach, a creeper swells, or an archer aims at them. After the first blow it would be too late to step out of the way. Slimes, magma cubes, phantoms and witches do not show whether they are after somebody, so for them it is enough to be nearly in reach. A neutral mob counts when it has hurt the player before or they have hit it. So does a piglin near a player who wears gold: it can be after a hoglin, and carries a loaded crossbow also when it is calm. A piglin brute does not care for gold.
 
 What does not:
 
@@ -708,6 +708,7 @@ The see-through blocks are not checked, nor are the frames around blocks to use.
 - The player also kills a husk that attacks while the inventory is open, with the sword in the hotbar and not the better one outside it, and with the chat open, with the better one. The screen stays open.
 - When a fight with a shield ends behind the chat, the shield is down.
 - With a golden apple in the off hand, they fight without ever using it.
+- With gold on the head, they leave a piglin alone that is after something, until it has hurt them.
 - They do nothing while paused, while a key to walk is held, and 30 seconds after the last call of an AI that keeps no connection open.
 - During a fight, every tool that is not an action succeeds and tells of it, and `read_text` at a lectern ends with `ERR ATTACKED`. After the fight, `inspect_area` tells how it went, and so does `respawn` when the player has died. After either, `goto` works.
 - When the player gets to the nether during a fight, the event says `stopped=other_dimension` and nothing of what lies where a mob has died.

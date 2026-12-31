@@ -34,6 +34,8 @@ import net.minecraft.world.entity.monster.creaking.Creaking;
 import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
 import net.minecraft.world.entity.monster.hoglin.HoglinBase;
 import net.minecraft.world.entity.monster.illager.SpellcasterIllager;
+import net.minecraft.world.entity.monster.piglin.Piglin;
+import net.minecraft.world.entity.monster.piglin.PiglinAi;
 import net.minecraft.world.entity.monster.warden.AngerLevel;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.monster.zombie.RangedZombie;
@@ -147,6 +149,24 @@ final class MobFacts {
 	 * not noticed the player yet.
 	 */
 	static boolean attacks(LocalPlayer player, Mob mob) {
+		return !isAppeased(player, mob) && isAfterSomebody(player, mob);
+	}
+
+	/**
+	 * Whether it does nothing to the player until something makes it angry at them, so that it looks angry because of somebody else as a rule. Cost: when that
+	 * was the player without a hit, as for one who opens a chest near piglins, it gets in the first blow.
+	 */
+	static boolean livesInPeace(LocalPlayer player, Mob mob) {
+		return mob instanceof NeutralMob || isAppeased(player, mob);
+	}
+
+	/** Vanilla: a piglin is no neutral mob, but one who wears gold is left alone by it ({@code PiglinAi.findNearestValidAttackTarget}), though not by a brute. */
+	private static boolean isAppeased(LocalPlayer player, Mob mob) {
+		return mob instanceof Piglin && PiglinAi.isWearingSafeArmor(player);
+	}
+
+	/** The same as {@link #attacks} for one that is known to be after the player if it is after anybody. */
+	static boolean isAfterSomebody(LocalPlayer player, Mob mob) {
 		return !player.getAbilities().invulnerable && mob instanceof Enemy
 			&& (looksAngry(mob) || swells(mob) || aims(mob) || kind(mob).showsNothing() && player.hasLineOfSight(mob))
 			&& hitsBack(mob) && spared(mob) == null;
@@ -295,7 +315,7 @@ final class MobFacts {
 	}
 
 	private static boolean mayBeHit(LocalPlayer player, Entity beside, EntityType<?> kind) {
-		return mayBeShot(player, beside, kind) || beside instanceof Mob mob && spared(mob) == null && mob instanceof Enemy && !(mob instanceof NeutralMob);
+		return mayBeShot(player, beside, kind) || beside instanceof Mob mob && spared(mob) == null && mob instanceof Enemy && !livesInPeace(player, mob);
 	}
 
 	/**

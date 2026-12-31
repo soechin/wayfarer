@@ -7,7 +7,6 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.NeutralMob;
 import wayfarer.client.world.MobSight;
 import wayfarer.client.world.Nearby;
 import wayfarer.core.attacking.Unbeaten;
@@ -33,7 +32,7 @@ public final class Attackers {
 	/** The mob that has hurt the player last, or null. */
 	private Mob attacker;
 	private int attackedAt;
-	/** Those that have hurt the player, or that the player has hit: a neutral mob of these that looks angry is after them, not after somebody else. */
+	/** Those that have hurt the player, or that the player has hit: one of these that lives in peace with them otherwise and looks angry is after them, not after somebody else. */
 	private final Set<Mob> known = Collections.newSetFromMap(new WeakHashMap<>());
 	private final Unbeaten<Mob> unbeaten = new Unbeaten<>();
 
@@ -66,8 +65,8 @@ public final class Attackers {
 	/** Those to fight now: the one that has just hurt the player, and those that are about to. */
 	List<Mob> of(LocalPlayer player) {
 		boolean recent = attacker != null && attacker.isAlive() && ticks - attackedAt <= RECENT;
-		Stream<Mob> near = Nearby.of(Mob.class, player).stream().filter(mob -> (!(mob instanceof NeutralMob) || known.contains(mob)) && MobFacts.attacks(player, mob)
-			&& MobFacts.isAboutToHurt(player, mob));
+		Stream<Mob> near = Nearby.of(Mob.class, player).stream().filter(mob -> (known.contains(mob) || !MobFacts.livesInPeace(player, mob))
+			&& MobFacts.isAfterSomebody(player, mob) && MobFacts.isAboutToHurt(player, mob));
 		return Stream.concat(recent ? Stream.of(attacker) : Stream.empty(), near).distinct()
 			.filter(mob -> !isLeftAlone(player, mob, recent && mob == attacker)).toList();
 	}

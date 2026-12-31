@@ -71,7 +71,7 @@ ERR PAUSED | the user paused you while bartering with a piglin; given so far: 2 
 - **It does not walk** any more once it has given the first ingot, neither to another piglin nor to something that has `pos`.
 - **Why a piglin takes nothing** is not told to the client. In vanilla it takes none for 20 seconds after a player has hit it, nor while it goes for gold that lies on the ground. The hint says so.
 - **Piglins attack anyway** when the player opens a chest or breaks gold near them, whatever they wear. The player then [fights back](README.md#fighting-back), and the call ends.
-- **A loaded crossbow** in the hand of a piglin that is near counts as an attack, also when it is calm. The player fights it instead of bartering.
+- **A loaded crossbow** in the hand of a piglin, or one that hunts a hoglin, does not count as an attack as long as the player wears gold. They fight it only once it has hurt them.
 - **Somebody else's item** that falls next to the piglin in the moment in which it throws can be taken for what it threw. So can something else that the player picks up then.
 - **Another piglin takes the next ingot** at once when the first one dies. When the player then picks up the `gold_ingot` that the dead one dropped, the reply says `lost=true` of it. `left` is right.
 

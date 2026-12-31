@@ -13,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundDamageEventPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Ghast;
@@ -100,6 +101,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 			tellsTheHealthThatIsLeft(ctx, server, mcp);
 			hitsASlimeBeforeItTouchesThem(ctx, server, mcp);
 			leavesASlimeAloneInCreativeMode(ctx, server, mcp);
+			leavesAPiglinInPeaceWhenInGold(ctx, server, mcp);
 			goesOnUntilItIsOver(ctx, server, mcp);
 			stopsWhileTheGameIsFrozen(ctx, server, mcp);
 			stepsBackFromTheEdge(ctx, server, mcp);
@@ -238,6 +240,23 @@ public class DefenseGameTest implements FabricClientGameTest {
 		awaitKeyboard(ctx);
 		checkEnd("attacked by=slime killed=slime with=stone_sword health=20", mcp.call(ctx, "get_status"), "a look after a slime in survival mode");
 		awaitSmallestSlimes(ctx);
+		reset(ctx, server);
+	}
+
+	/** It looks angry, as when it hunts a hoglin, and holds a loaded crossbow. Once it has hurt them, it is after them. */
+	private static void leavesAPiglinInPeaceWhenInGold(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("stone_sword"));
+		server.runCommand("item replace entity @p armor.feet with golden_boots");
+		ctx.waitFor(mc -> mc.player.getItemBySlot(EquipmentSlot.FEET).is(Items.GOLDEN_BOOTS));
+		mcp.call(ctx, "get_status");
+		summon(ctx, server, "piglin", FLOOR, "NoAI:1b,IsImmuneToZombification:1b,equipment:{mainhand:{id:crossbow,components:{charged_projectiles:[{id:arrow}]}}}");
+		anger(ctx, server, FLOOR);
+		ctx.waitTicks(20);
+		GotoDriver.checkKeyboard(ctx, "beside a piglin that hunts, in gold");
+		hurt(ctx, server, "piglin");
+		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
+		awaitKeyboard(ctx);
+		checkEnd("attacked by=piglin killed=piglin with=stone_sword health=19.0", mcp.call(ctx, "get_status"), "a look after a piglin that has hurt them");
 		reset(ctx, server);
 	}
 
