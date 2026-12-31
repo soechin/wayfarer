@@ -102,6 +102,13 @@ class FarmReportTest {
 	}
 
 	@Test
+	void whatWasOnlyPickedUpIsToldTogetherWithWhatIsLeft() {
+		assertEquals("OK harvested=0 planted=0 tilled=0 left=1 pos=1,64,2 hint=\"get more carrot, then " + AGAIN + "\"\ngot\n- wheat n=3\nleft\n"
+				+ "- farmland at=0,63,0 why=\"you carry no more carrot\"\ndrops\n- wheat_seeds at=1,64,0",
+			report(tally(0, 0, 0), Wish.of("carrot", false), FARMLAND).told(null, new Scene("1,64,2", 0, List.of("wheat n=3"), List.of("wheat_seeds at=1,64,0"))).text());
+	}
+
+	@Test
 	void groundThatWasOnlyTilledIsSomethingDone() {
 		assertTrue(report(tally(0, 0, 1), Wish.of("carrot", false), FARMLAND).told(null, SCENE).ok());
 		assertTrue(report(tally(0, 1, 0), Wish.of("carrot", false), FARMLAND).told(null, SCENE).ok());

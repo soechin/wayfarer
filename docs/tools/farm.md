@@ -50,7 +50,7 @@ not_empty
 - All but the first three and `pos` are left out when there are none.
 - `crops` has a line for each crop. `got` lists what came into the inventory and `drops` what still lies there.
 - `left` and `not_empty` list the places as [level_ground](level_ground.md#reply) does. `why` is what keeps the place so; without it, it was not its turn yet.
-- When nothing was done although something is left, the reply is an error with the first reason. A field in which nothing is ripe yet is no error.
+- When nothing was done and nothing picked up although something is left, the reply is an error with the first reason. A field in which nothing is ripe yet is no error.
 
 The same call again goes on where the last one has stopped, because it looks at what is there. It also remembers what it has harvested and not planted again yet, until the player goes to another dimension or leaves the world. With `plant=none` it forgets that for the area, and with another crop in `plant` once the player carries nothing to plant the same again. A crop that the server breaks only after something has ended the call, such as a pause right after the hit, is in none of the two counts of `harvested`; the next call plants it again and picks up what it has dropped all the same.
 
@@ -143,7 +143,7 @@ How long it takes, each measured twice:
 - `NO_PATH`: the player does not stand on a floor, is in a doorway, or was pushed into water without a [shore](goto.md#out-of-water).
 - `NOT_FARMED`
   - There is no field in the area. When there is one a block higher or lower, the hint names that `y`.
-  - Nothing could be harvested, tilled or planted; the reason says why.
+  - Nothing could be harvested, tilled or planted, and nothing was picked up; the reason says why.
   - The player respawned or changed dimension, or the AI cancelled the call.
 - `BUSY`: another action is running.
 - `PAUSED`, `ATTACKED`, `IN_LAVA`, `DEAD`, `TIMEOUT`: as for [every tool](README.md#replies).

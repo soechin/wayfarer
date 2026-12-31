@@ -99,5 +99,6 @@ What the reply of `farm` says.
 | `whatIsLeftComesFirstWithItsReasonAndNextStep` | Its next step comes before that for what stands on the ground |
 | `afterAStopTheNextStepIsToCallAgain` | When the time is over; when it is stuck, the usual one |
 | `whenNothingWasDoneItIsAnErrorWithWhatKeptTheFirst` | The first reason with its place |
+| `whatWasOnlyPickedUpIsToldTogetherWithWhatIsLeft` | No error, but `got` and `drops` beside what is left, with its reason and next step |
 | `groundThatWasOnlyTilledIsSomethingDone` | Also when something was only planted |
 | `anErrorTellsWhatWasDoneBeforeIt` | The error of a pause says how much is harvested, planted, tilled and left |

@@ -99,5 +99,6 @@
 | `whatIsLeftComesFirstWithItsReasonAndNextStep` | 它的下一步比「地上有別的東西」優先 |
 | `afterAStopTheNextStepIsToCallAgain` | 時間到的時候；卡住時用一般的那一句 |
 | `whenNothingWasDoneItIsAnErrorWithWhatKeptTheFirst` | 第一個原因和它的位置 |
+| `whatWasOnlyPickedUpIsToldTogetherWithWhatIsLeft` | 不是錯誤；寫出 `got` 和 `drops`，以及還沒做的、原因和下一步 |
 | `groundThatWasOnlyTilledIsSomethingDone` | 只種了東西時也一樣 |
 | `anErrorTellsWhatWasDoneBeforeIt` | 暫停的錯誤會寫出收成、種下、犁了幾格，還剩幾格 |
