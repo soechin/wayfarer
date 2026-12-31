@@ -120,6 +120,13 @@ export MCP_TOOL_TIMEOUT=155000
 # gives up on it. Not 0, which turns this off altogether: a message that the user writes during a call puts it into the background, too,
 # so that the AI reads the message at once.
 export CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS="$MCP_TOOL_TIMEOUT"
+# Claude Code summarizes the conversation when it gets long, which it does at about 367,000 tokens by default
+# (code.claude.com/docs/en/model-config).
+# Design choice, in tokens: at about 200,000. Every reply reads the whole conversation again, so a long one costs more with each step.
+# Derived: 200,000 and the 33,000 that Claude Code keeps free below this number (measured with /context in its version 2.1.358, the same
+# at 200,000, 233,000 and 400,000).
+# Cost: the AI forgets details of a long game earlier. What it has saved with write_note stays.
+export CLAUDE_CODE_AUTO_COMPACT_WINDOW=233000
 
 EXTRA_COUNT=$#
 # --system-prompt-file replaces Claude Code's own system prompt, which is about software work.
