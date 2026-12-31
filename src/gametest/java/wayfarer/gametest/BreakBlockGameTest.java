@@ -239,7 +239,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, Collections.nCopies(Inventory.INVENTORY_SIZE, "stick 64"));
 		place(ctx, server, FRONT, "dirt");
 		String full = breakBlock(ctx, mcp, FRONT);
-		checkLeft("dirt", FRONT, full.replaceFirst(" pos=\\S+ why", " why"), "with a full inventory", "dirt why=\"there is no room for it in the inventory\"\nevents\n- inventory_full");
+		checkLeft("dirt", FRONT, full.replaceFirst(" pos=\\S+ why", " why"), "with a full inventory", "dirt why=\"there is no room for it in the inventory\"" + InventoryFullGameTest.FULL);
 		carry(ctx, server, 0, List.of());
 	}
 

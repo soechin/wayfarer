@@ -30,7 +30,7 @@ public class GetStatusGameTest implements FabricClientGameTest {
 			throw new AssertionError("cannot connect to the MCP server", e);
 		}
 
-		check("OK in_world=false", mcp.call(ctx, "get_status"), "on the title screen");
+		check("OK in_world=false hint=\"ask the user to open a world, then call get_status\"", mcp.call(ctx, "get_status"), "on the title screen");
 
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			int ground = world.getServer().computeOnServer(s -> s.overworld().getHeight(Heightmap.Types.MOTION_BLOCKING, X, Z));

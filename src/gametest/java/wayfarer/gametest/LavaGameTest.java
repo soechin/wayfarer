@@ -72,6 +72,7 @@ public class LavaGameTest implements FabricClientGameTest {
 			getsOutFromTheBottom(ctx, server, mcp);
 			getsOutOfLavaThatFlowsOverTheFloor(ctx, server, mcp);
 			putsOutTheFireWithABucketOfWater(ctx, server, mcp);
+			tellsWhereTheWaterIsThatItDidNotTakeBack(ctx, server, mcp);
 			walksIntoWaterToPutOutTheFire(ctx, server, mcp);
 			eatsWhereThereIsNoWater(ctx, server, mcp);
 			livesThroughTheFireWithAGoldenApple(ctx, server, mcp);
@@ -159,6 +160,27 @@ public class LavaGameTest implements FabricClientGameTest {
 		checkPutOut(ctx, mcp.call(ctx, "get_status"), "with a bucket of water");
 		expectCarried(ctx, server, "water_bucket 1", "after putting out the fire");
 		if (ctx.computeOnClient(mc -> !mc.level.isEmptyBlock(AWAY))) throw new AssertionError("no water should be left");
+		carry(ctx, server, 0, List.of());
+	}
+
+	/** The player is out of the lava by then, and pauses the AI as soon as the water is there. */
+	private static void tellsWhereTheWaterIsThatItDidNotTakeBack(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		pool(ctx, server);
+		stand(ctx, server);
+		carry(ctx, server, 0, List.of("water_bucket"));
+		mcp.call(ctx, "get_status");
+		into(ctx, server, POOL, Y);
+		ctx.waitFor(mc -> mc.level.getFluidState(AWAY).isSource());
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.waitTick();
+		checkKeyboard(ctx, "after pausing beside the water");
+		String told = mcp.call(ctx, "get_status");
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		if (!told.matches("(?s).*\\n- in_lava stopped=paused pos=" + text(AWAY) + " health=\\S+ (burning=true )?poured=" + text(AWAY)
+			+ " hint=\"your water still lies at poured=: take it back by calling use with bucket there\"")) {
+			throw new AssertionError("with water that is still there: " + told);
+		}
+		place(ctx, server, AWAY, "air");
 		carry(ctx, server, 0, List.of());
 	}
 

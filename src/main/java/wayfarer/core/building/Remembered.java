@@ -37,7 +37,7 @@ public record Remembered(Unfinished building, ToolResult refusal) {
 	 */
 	public String line(ToIntFunction<String> carried) {
 		if (building != null) return building.line(carried);
-		return refusal.code() == ErrorCode.NOT_READ ? Kv.of(LINE).put("unreadable", true).toString() : null;
+		return refusal.code() == ErrorCode.NOT_READ ? Kv.of(LINE).put("unreadable", true).quote("hint", "call build without blocks: the error says what to do").toString() : null;
 	}
 
 	/** The helper blocks that are still there of the building, each with its id, for a player in the dimension with the id {@code here}. */

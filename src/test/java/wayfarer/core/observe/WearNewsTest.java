@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class WearNewsTest {
 	private static final List<String> NOTHING = List.of();
+	private static final String NEXT = " hint=\"replace it, or repair it with anvil\"";
 
 	private final WearNews news = new WearNews();
 
@@ -27,7 +28,7 @@ class WearNewsTest {
 	}
 
 	private static List<String> helmetWearsOut(int uses) {
-		return List.of("wearing_out item=iron_helmet uses=" + uses + " worn=true");
+		return List.of("wearing_out item=iron_helmet uses=" + uses + " worn=true" + NEXT);
 	}
 
 	@Test
@@ -56,14 +57,14 @@ class WearNewsTest {
 
 	@Test
 	void aShieldIsInTheOffHand() {
-		assertEquals(List.of("wearing_out item=shield uses=4 offhand=true"), takeWith(new Item("shield", 1, 4, Place.OFFHAND)));
+		assertEquals(List.of("wearing_out item=shield uses=4 offhand=true" + NEXT), takeWith(new Item("shield", 1, 4, Place.OFFHAND)));
 	}
 
 	@Test
 	void eachItemHasItsOwnLine() {
-		assertEquals(List.of("wearing_out item=iron_pickaxe uses=3 in_hand=true", "wearing_out item=iron_helmet uses=5 worn=true"),
+		assertEquals(List.of("wearing_out item=iron_pickaxe uses=3 in_hand=true" + NEXT, "wearing_out item=iron_helmet uses=5 worn=true" + NEXT),
 			takeWith(pickaxe(3), helmet(5)));
-		assertEquals(List.of("wearing_out item=iron_pickaxe uses=2 in_hand=true"), takeWith(pickaxe(2), helmet(5)));
+		assertEquals(List.of("wearing_out item=iron_pickaxe uses=2 in_hand=true" + NEXT), takeWith(pickaxe(2), helmet(5)));
 	}
 
 	@Test

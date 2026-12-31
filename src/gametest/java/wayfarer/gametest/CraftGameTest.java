@@ -305,7 +305,7 @@ public class CraftGameTest implements FabricClientGameTest {
 		List<String> full = new ArrayList<>(Collections.nCopies(35, "stone_pickaxe"));
 		full.add("oak_log");
 		craftsWhenToldInParts(ctx, server, mcp, "oak_planks", full, false,
-			"OK crafted=oak_planks n=4 carry=4\nevents\n- inventory_full", "oak_planks 4, stone_pickaxe 35", "while the log also seems to be where it was");
+			"OK crafted=oak_planks n=4 carry=4" + InventoryFullGameTest.FULL, "oak_planks 4, stone_pickaxe 35", "while the log also seems to be where it was");
 	}
 
 	/**

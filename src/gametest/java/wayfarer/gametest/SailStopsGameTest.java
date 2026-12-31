@@ -329,6 +329,7 @@ public class SailStopsGameTest implements FabricClientGameTest {
 		if (after != before || hits == 0) throw new AssertionError("the shield should have taken the arrows, but its damage is " + hits + ", and the health went from " + before + " to " + after);
 		checkRides(ctx, true, "behind the shield");
 		String told = mcp.call(ctx, "get_status");
-		if (!told.contains("\n- attacked by=skeleton fought=false") || told.contains("fighting=")) throw new AssertionError("no fight begins with one that they cannot hit from the boat: " + told);
+		if (!told.contains("\n- attacked by=skeleton fought=false hint=\"you do not fight this one now, and what you were doing went on; when it keeps hurting you, go away from it"
+			+ " with sail\"") || told.contains("fighting=")) throw new AssertionError("no fight begins with one that they cannot hit from the boat: " + told);
 	}
 }

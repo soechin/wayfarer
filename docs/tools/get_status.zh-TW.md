@@ -7,7 +7,7 @@ AI 是否被暫停、玩家是否在世界裡；在世界裡的話，玩家在�
 在標題畫面：
 
 ```
-OK in_world=false
+OK in_world=false hint="ask the user to open a world, then call get_status"
 ```
 
 在世界裡：
@@ -89,7 +89,7 @@ unfinished_build at=0..19,64..74,0..14 dim=minecraft:overworld missing=oak_plank
 | `at` | 它的範圍：`x,y,z`，每個是範圍或一個數字 |
 | `dim` | 它在哪個維度 |
 | `missing` | 每種方塊還要再拿到幾塊：上次 `build` 結束時還沒放的，減掉玩家現在身上有的。夠用時省略 |
-| `unreadable` | 存它的檔案壞掉時，只寫 `true`，沒有別的。不寫 `blocks` 呼叫 `build`，會說怎麼繼續 |
+| `unreadable` | 存它的檔案壞掉時，只寫 `true` 和 `hint`，沒有別的：不寫 `blocks` 呼叫 `build`，會說怎麼繼續 |
 
 內容只來自那個檔案，不看世界，因為它可能在很遠的地方。
 
@@ -148,7 +148,7 @@ unfinished_build at=0..19,64..74,0..14 dim=minecraft:overworld missing=oak_plank
 
 ### GetStatusGameTest
 
-- 在標題畫面，回傳內容完全等於 `OK in_world=false`。
+- 在標題畫面，回傳內容完全等於 `OK in_world=false hint="ask the user to open a world, then call get_status"`。
 - 在新世界傳送到固定位置並落地後，回傳內容完全等於預期的一行：主世界、那個位置、滿血、滿飢餓值、沒有盔甲、客戶端的遊戲模式和難度，沒有物品。
 - 手上拿著用過的鎬、物品欄有兩疊鵝卵石、非慣用手拿火把、戴著用過的頭盔時，回傳內容完全符合預期，盔甲值就是那頂頭盔的。
 - 在水裡、12 級又多 14 點、中毒、還有不會結束的速度 II 時，第一行有 `air=7s level=12 xp=14/31`，每種效果各一行。沒有這些時（如上面幾項）完全不提。

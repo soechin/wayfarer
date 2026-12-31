@@ -7,7 +7,7 @@ Whether the AI is paused, whether the player is in a world, and if so where and 
 On the title screen:
 
 ```
-OK in_world=false
+OK in_world=false hint="ask the user to open a world, then call get_status"
 ```
 
 In a world:
@@ -89,7 +89,7 @@ unfinished_build at=0..19,64..74,0..14 dim=minecraft:overworld missing=oak_plank
 | `at` | The box around it: `x,y,z`, each a range or a number |
 | `dim` | The dimension in which it is |
 | `missing` | How many more of each kind the player has to get: what was still to be placed when the last call of `build` ended, less what they carry now. Left out when they carry enough |
-| `unreadable` | `true`, and nothing else, when the file with it is damaged. `build` without `blocks` says how to go on |
+| `unreadable` | `true`, and nothing else, when the file with it is damaged, and a `hint`: `build` without `blocks` says how to go on |
 
 It comes from that file alone, and not from the world, because the building can be far away.
 
@@ -148,7 +148,7 @@ A name is a text that some player wrote, not a word of the game. So that it cann
 
 ### GetStatusGameTest
 
-- On the title screen the reply is exactly `OK in_world=false`.
+- On the title screen the reply is exactly `OK in_world=false hint="ask the user to open a world, then call get_status"`.
 - In a new world, after teleporting to a fixed column and landing, the reply is exactly the expected line: overworld, that position, full health and food, no armor, the client's game mode and difficulty, and no items.
 - With a used pickaxe in hand, two stacks of cobblestone, torches in the off hand and a used helmet on, the reply is exactly the expected lines, with the armor points of the helmet.
 - Under water, at level 12 with 14 more points, poisoned and with Speed II that never ends, the first line has `air=7s level=12 xp=14/31`, and the effects have a line each. Without any of that, as above, nothing is said of it.

@@ -43,7 +43,7 @@ public final class WearNews implements News {
 			lines.add(Kv.of("wearing_out").put("item", item.id()).put("uses", item.uses())
 				.put("in_hand", item.place() == Place.IN_HAND ? true : null)
 				.put("offhand", item.place() == Place.OFFHAND ? true : null)
-				.put("worn", item.place() == Place.WORN ? true : null).toString());
+				.put("worn", item.place() == Place.WORN ? true : null).quote("hint", "replace it, or repair it with anvil").toString());
 		}
 		return lines;
 	}

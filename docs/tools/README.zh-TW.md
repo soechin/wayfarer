@@ -120,8 +120,8 @@ events
 - time_changed time=dusk
 - weather_changed weather=rain
 - smelt_done pos=1,64,-3 smelted=raw_iron n=13
-- wearing_out item=iron_helmet uses=8 worn=true
-- inventory_full
+- wearing_out item=iron_helmet uses=8 worn=true hint="replace it, or repair it with anvil"
+- inventory_full hint="make room with drop, chest or place_block"
 ```
 
 | 事件 | 值 |
@@ -135,8 +135,8 @@ events
 | `attacked` | [攻擊玩家](#自己還手)的生物，或[龍之吐息](#龍之吐息) |
 | `in_lava` | 玩家[碰到熔岩](#離開熔岩) |
 | `died` | [玩家的死因和死亡地點](respawn.zh-TW.md#沒有用這個工具就重生)；`respawn` 說過的就不再說 |
-| `wearing_out` | `item`、剩餘次數 `uses`，以及 `worn=true`、`in_hand=true`，盾牌則是 `offhand=true`，跟 [get_status](get_status.zh-TW.md#物品) 相同 |
-| `inventory_full` | 沒有值。物品欄的最後一個空格沒了 |
+| `wearing_out` | `item`、剩餘次數 `uses`，以及 `worn=true`、`in_hand=true`，盾牌則是 `offhand=true`，跟 [get_status](get_status.zh-TW.md#物品) 相同，並附上 `hint` |
+| `inventory_full` | 只有 `hint`。物品欄的最後一個空格沒了 |
 | `notes` | `n` 是有幾則[筆記](read_notes.zh-TW.md#什麼時候呼叫)，或 `unreadable=true`。玩家剛進入世界或 AI 剛連線時會有 |
 
 - 每個事件只說一次。只有 `wearing_out` 會在次數變少時再說，`attacked` 和 `in_lava` 在結束之前每次都說。
@@ -282,7 +282,7 @@ drops
 什麼時候不會：
 
 - 火、摔落等等，因為沒有對象可以打。
-- [attack 不打的](attack.zh-TW.md#不打哪些)。原本的動作會繼續；事件會寫 `fought=false`，每隻只說一次。同時有別的生物來攻擊時，玩家會打那一隻。終界龍也一樣，AI 呼叫 [attack](attack.zh-TW.md#終界龍) 時才會打。
+- [attack 不打的](attack.zh-TW.md#不打哪些)。原本的動作會繼續；事件會寫 `fought=false`，每隻只說一次，`hint` 會說一直被打時就走開，在船上則是用 [sail](sail.zh-TW.md) 離開。同時有別的生物來攻擊時，玩家會打那一隻。終界龍也一樣，AI 呼叫 [attack](attack.zh-TW.md#終界龍) 時才會打。
 - 坐在船上或騎著別的東西時，從那裡打不到的生物：玩家會留在上面，讓 AI 可以馬上繼續。事件也會寫 `fought=false`。
 - 上一場因為搆不到而沒打死的生物，例如柱子上的弓手，或待在水裡的溺屍。一搆得到就會再開打。過了 10 秒（讓 AI 有時間繼續做事或離開）之後，只要已經有路可以過去，或能用弓射到、而且血量撐得過所有看得到玩家的弓手，也會再開打。
 - 怎麼打都不會受傷的生物，直到有東西傷得了牠。
@@ -407,7 +407,7 @@ AI 在想的時候，條件和[自己還手](#自己還手)相同。玩家自己
 對 AI 來說和[自己還手](#自己還手)一樣：正在執行的動作以 `ERR IN_LAVA` 結束，在 AI 得知結果之前其他動作也回傳這個錯誤，`get_status` 會等到結束，下一次成功時會說明結果。它比戰鬥優先，戰鬥會以 `stopped=in_lava` 結束。
 
 ```
-- in_lava escaping=true
+- in_lava escaping=true hint="call get_status until it no longer says escaping=true"
 - in_lava out=true pos=5,64,0 health=11 burning=true
 ```
 
@@ -422,7 +422,7 @@ AI 在想的時候，條件和[自己還手](#自己還手)相同。玩家自己
 | `dug` | 為了把[太高的坑邊](#沒有岸時)挖開，挖了幾個方塊 |
 | `ate` | 依序吃了或喝了什麼，例如 `cooked_beef,golden_apple` |
 | `way_out` | [沒有岸](#沒有岸時)、玩家自己也完全沒有辦法時是 `false`，原本的動作會繼續 |
-| `hint` | [沒有岸時](#沒有岸時)該怎麼做，跟在 `way_out=false` 和 `stopped=no_shore` 後面 |
+| `hint` | 下一步：有 `escaping` 時，再呼叫一次 `get_status`；有 `way_out=false` 或 `stopped=no_shore` 時，[挖出岸來](#沒有岸時)；已經離開而有 `poured` 時，把水收回來 |
 
 沒穿盔甲、期間也沒有回血時，總共會少多少血（實測）。玩家的血量是 20：
 
@@ -471,7 +471,7 @@ AI 在想的時候，條件和[自己還手](#自己還手)相同。玩家自己
 對 AI 來說和[自己還手](#自己還手)一樣，錯誤同樣是 `ERR ATTACKED`，事件的名稱也相同。它比和其他生物的戰鬥優先，戰鬥會以 `stopped=in_breath` 結束；[熔岩](#離開熔岩)則比它優先。用 `attack` 打龍時，由 `attack` 自己避開吐息。
 
 ```
-- attacked by=ender_dragon with=dragon_breath escaping=true
+- attacked by=ender_dragon with=dragon_breath escaping=true hint="call get_status until it no longer says escaping=true"
 - attacked by=ender_dragon with=dragon_breath out=true pos=3,61,17 health=20
 - attacked by=ender_dragon with=dragon_breath way_out=false hint="get out of the breath with make_path"
 ```
@@ -795,6 +795,7 @@ AI 結束連線或重新連上來時也一樣：舊連線還在做的事一律�
 - AI 正在想的時候，從離岸一格的地方離開，在熔岩第三次造成傷害之前就上岸了。下一個 `goto` 以 `ERR IN_LAVA` 結束。
 - 從 3 格深的熔岩池底浮上來並離開。
 - `water_bucket` 不在快捷欄也能用來熄火，用完水桶還是滿的，地上也沒有留下水。
+- 水一倒下就暫停 AI 時，事件用 `poured=` 說水在哪裡，`hint` 說怎麼收回來。
 - 沒有水桶時，走進附近的水裡熄火。
 - 在地獄不會倒水，水桶還是滿的，事件寫 `burning=true`。
 - 從主世界的熔岩到了地獄時，事件寫 `stopped=other_dimension`，沒有位置。

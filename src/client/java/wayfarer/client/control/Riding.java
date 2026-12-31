@@ -22,4 +22,10 @@ public final class Riding {
 	public static String hint(LocalPlayer player) {
 		return boat(player) == null ? PlayerControl.ASK_USER : "call sail with x and z of a place on land, which takes you ashore, then call it again";
 	}
+
+	/** The hint how the player gets away from something: {@code goto} does not work for one who rides. */
+	public static String away(LocalPlayer player) {
+		if (!player.isPassenger()) return "go away from it with goto";
+		return boat(player) == null ? "ask the user to get off, then go away from it with goto" : "go away from it with sail";
+	}
 }

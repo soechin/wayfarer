@@ -30,6 +30,6 @@ public final class RoomNews implements News {
 	public synchronized List<String> take() {
 		if (!full || !hadRoom) return List.of();
 		hadRoom = false;
-		return List.of(Kv.of("inventory_full").toString());
+		return List.of(Kv.of("inventory_full").quote("hint", "make room with drop, chest or place_block").toString());
 	}
 }

@@ -92,7 +92,7 @@ public class EquipGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, items);
 		wear(ctx, server, "leather_helmet");
 		// The first success since the inventory became full also tells of that.
-		check("OK worn=iron_helmet uses=165 took_off=leather_helmet\nevents\n- inventory_full", equip(ctx, mcp, "iron_helmet"),
+		check("OK worn=iron_helmet uses=165 took_off=leather_helmet" + InventoryFullGameTest.FULL, equip(ctx, mcp, "iron_helmet"),
 			"with another helmet on");
 		expectWorn(ctx, server, "iron_helmet", "with another helmet on");
 		expectCarried(ctx, server, "leather_helmet 1, stone_pickaxe 35", "with another helmet on");
@@ -191,7 +191,7 @@ public class EquipGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, items);
 		holdInOffHand(ctx, server, "shield[damage=36]");
 		// The first success since the inventory became full also tells of that.
-		check("OK worn=totem_of_undying took_off=shield\nevents\n- inventory_full", inOffHand(ctx, mcp, "totem_of_undying", false), "with a shield in the off hand");
+		check("OK worn=totem_of_undying took_off=shield" + InventoryFullGameTest.FULL, inOffHand(ctx, mcp, "totem_of_undying", false), "with a shield in the off hand");
 		expectCarried(ctx, server, "shield 1, stone_pickaxe 35", "with a totem in the off hand");
 		check("OK worn=totem_of_undying", inOffHand(ctx, mcp, "totem_of_undying", false), "with a totem in the off hand already");
 

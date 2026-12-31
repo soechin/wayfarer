@@ -116,7 +116,7 @@ class ReflexNewsTest {
 		news.over(KILLED);
 		news.begin(Reaction.escape());
 		assertEquals("ERR IN_LAVA | you are getting out of lava | hint=call get_status until it says that you are out, then call get_surroundings and go on", news.refusal().text());
-		assertEquals(List.of(KILLED, "in_lava escaping=true"), news.take());
+		assertEquals(List.of(KILLED, "in_lava escaping=true hint=\"call get_status until it no longer says escaping=true\""), news.take());
 		news.over("in_lava out=true");
 		assertEquals("ERR IN_LAVA | you have been in lava | hint=call get_status to see how it went, then go on", news.refusal().text());
 	}
@@ -127,7 +127,7 @@ class ReflexNewsTest {
 		news.begin(Reaction.leaveBreath());
 		assertEquals("ERR ATTACKED | you are getting out of the breath of the ender_dragon | hint=call get_status until it no longer says fighting=true or escaping=true, then call get_surroundings"
 			+ " and go on", news.refusal().text());
-		assertEquals(List.of("attacked by=ender_dragon with=dragon_breath escaping=true"), news.take());
+		assertEquals(List.of("attacked by=ender_dragon with=dragon_breath escaping=true hint=\"call get_status until it no longer says escaping=true\""), news.take());
 		news.over(out);
 		assertEquals("ERR ATTACKED | you have been in the breath of the ender_dragon | hint=call get_status to see how it went, then go on", news.refusal().text());
 		assertEquals(List.of(out), news.take());
@@ -135,9 +135,10 @@ class ReflexNewsTest {
 
 	@Test
 	void whatIsNotFoughtDoesNotKeepTheAiFromGoingOn() {
-		news.tell("attacked by=hoglin fought=false cost=33");
+		news.tell(Reaction.notFought("hoglin", "go away from it with goto"));
 		assertNull(news.refusal());
-		assertEquals(List.of("attacked by=hoglin fought=false cost=33"), news.take());
+		assertEquals(List.of("attacked by=hoglin fought=false hint=\"you do not fight this one now, and what you were doing went on; when it keeps hurting you, go"
+			+ " away from it with goto\""), news.take());
 	}
 
 	@Test
@@ -184,7 +185,7 @@ class ReflexNewsTest {
 		news.begin(Reaction.escape());
 		news.over(fought);
 		assertTrue(news.goesOn());
-		assertEquals(List.of(fought, "in_lava escaping=true"), news.take());
+		assertEquals(List.of(fought, "in_lava escaping=true hint=\"call get_status until it no longer says escaping=true\""), news.take());
 		assertEquals("ERR IN_LAVA | you are getting out of lava | hint=call get_status until it says that you are out, then call get_surroundings and go on", news.refusal().text());
 		assertThrows(TimeoutException.class, () -> waiting.get(SHORT, TimeUnit.MILLISECONDS));
 		news.over("in_lava out=true");

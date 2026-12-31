@@ -143,7 +143,7 @@ public class PetGameTest implements FabricClientGameTest {
 		expectSitting(server, FLOOR, false, "with nothing but beef");
 		all.set(20, "iron_pickaxe");
 		carry(ctx, server, 0, all);
-		check("OK pet=wolf pos=" + text(FLOOR) + " state=sit\nevents\n- inventory_full", order(ctx, mcp, "wolf", "sit"), "sit with beef in hand and a pickaxe");
+		check("OK pet=wolf pos=" + text(FLOOR) + " state=sit" + InventoryFullGameTest.FULL, order(ctx, mcp, "wolf", "sit"), "sit with beef in hand and a pickaxe");
 		expectCarried(ctx, server, "beef " + 64 * (all.size() - 1) + ", iron_pickaxe 1", "after telling a wolf to sit");
 		carry(ctx, server, 0, List.of("beef 2"));
 		check("OK pet=wolf pos=" + text(FLOOR) + " state=stand", order(ctx, mcp, "wolf", "stand"), "stand with beef in hand and room");

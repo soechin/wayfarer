@@ -18,7 +18,8 @@ import static wayfarer.gametest.BlockScene.carry;
 
 /** The next reply tells once when the last empty slot is gone, but not when the inventory was full already on coming somewhere. */
 public class InventoryFullGameTest implements FabricClientGameTest {
-	private static final String FULL = "\nevents\n- inventory_full";
+	/** How a reply ends that tells it. */
+	static final String FULL = "\nevents\n- inventory_full hint=\"make room with drop, chest or place_block\"";
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {

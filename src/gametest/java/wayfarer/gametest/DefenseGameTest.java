@@ -59,6 +59,8 @@ import static wayfarer.gametest.MobScene.widen;
 public class DefenseGameTest implements FabricClientGameTest {
 	/** Beside the player and away from the mobs. It takes a bare hand more than 7 seconds to break stone, so a fight comes in between. */
 	private static final BlockPos STONE = new BlockPos(2, FEET + 1, 0);
+	private static final String NOT_FOUGHT = "attacked by=iron_golem fought=false hint=\"you do not fight this one now, and what you were doing went on; when it"
+		+ " keeps hurting you, go away from it with goto\"";
 	private static final String STONE_TEXT = text(STONE);
 	/** Where nothing is in reach, but close enough to be waited for. */
 	private static final BlockPos AWAY = FLOOR.south(3);
@@ -166,7 +168,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 		hurt(ctx, server, "iron_golem");
 		String broken = mcp.await(ctx, "break_block", digging);
 		if (!broken.startsWith("OK broke=stone ")) throw new AssertionError("a call during which a golem attacks: " + broken);
-		checkEnd("attacked by=iron_golem fought=false", broken, "a call during which a golem attacks");
+		checkEnd(NOT_FOUGHT, broken, "a call during which a golem attacks");
 		reset(ctx, server);
 	}
 
@@ -181,7 +183,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 		ctx.waitTicks(2);
 		if (ctx.computeOnClient(mc -> mc.player.input instanceof KeyboardInput)) throw new AssertionError("the player should fight the husk although a golem has hurt them");
 		awaitKeyboard(ctx);
-		checkEnd("attacked by=iron_golem fought=false\n- attacked by=husk killed=husk with=stone_sword health=19", mcp.call(ctx, "get_status"),
+		checkEnd(NOT_FOUGHT + "\n- attacked by=husk killed=husk with=stone_sword health=19", mcp.call(ctx, "get_status"),
 			"a look after a fight beside a golem");
 		reset(ctx, server);
 	}

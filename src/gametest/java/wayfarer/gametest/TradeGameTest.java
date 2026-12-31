@@ -253,7 +253,7 @@ public class TradeGameTest implements FabricClientGameTest {
 		check("ERR NOT_ALLOWED | you have room for only 1 of 2 trades, bread:6 each" + full, trade(ctx, mcp, "bread", null, 2), "with room for one trade");
 		expectCarried(ctx, server, "bread 57, dirt 2176, emerald 11", "after refusing for want of room");
 		carry(ctx, server, 0, Stream.concat(Stream.of("emerald 10", "bread 57"), Collections.nCopies(34, "dirt 64").stream()).toList());
-		check("OK got=bread n=12 carry=69 paid=emerald:10 left=10 " + FARMER + "\nevents\n- inventory_full", trade(ctx, mcp, "bread", null, 2),
+		check("OK got=bread n=12 carry=69 paid=emerald:10 left=10 " + FARMER + InventoryFullGameTest.FULL, trade(ctx, mcp, "bread", null, 2),
 			"when what is paid makes room");
 		expectCarried(ctx, server, "bread 69, dirt 2176", "when what is paid makes room");
 		clean(ctx, server);

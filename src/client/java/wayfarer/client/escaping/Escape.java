@@ -25,6 +25,7 @@ import java.util.List;
 /** The player gets out of lava, away from its edge, and out of the fire if they can. Nobody waits for the reply, so that is the line of news about it. */
 final class Escape implements Action {
 	private static final String NO_SHORE = "no_shore";
+	private static final String TAKE_BACK = "your water still lies at poured=: take it back by calling use with bucket there";
 	private final LocalPlayer player;
 	private final EscapeProgress progress = new EscapeProgress();
 	private final Dousing dousing;
@@ -148,6 +149,6 @@ final class Escape implements Action {
 			.put("pos", here ? Coords.block(player.getX(), player.getY(), player.getZ()) : null).put("health", player.getHealth())
 			.put("burning", Dousing.burns(player) ? true : null)
 			.put("dug", dug > 0 ? dug : null).put("ate", ate.isEmpty() ? null : String.join(",", ate)).put("poured", poured == null ? null : BlockSurroundings.text(poured))
-			.quote("hint", NO_SHORE.equals(stopped) ? Walking.LOWER_THE_EDGE : null));
+			.quote("hint", NO_SHORE.equals(stopped) ? Walking.LOWER_THE_EDGE : poured != null && player.isAlive() && !player.isInLava() ? TAKE_BACK : null));
 	}
 }

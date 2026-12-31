@@ -122,7 +122,7 @@ public class DropGameTest implements FabricClientGameTest {
 			player.level().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox()).forEach(item -> item.playerTouch(player));
 			player.containerMenu.broadcastChanges();
 		});
-		check("OK dropped=cobblestone n=64 left=2304 free=0\nevents\n- inventory_full", withoutPos(mcp.await(ctx, "drop", dropping)), "with more of it at the feet");
+		check("OK dropped=cobblestone n=64 left=2304 free=0" + InventoryFullGameTest.FULL, withoutPos(mcp.await(ctx, "drop", dropping)), "with more of it at the feet");
 		expectCarried(ctx, server, "cobblestone 2304", "with more of it at the feet");
 	}
 

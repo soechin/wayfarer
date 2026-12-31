@@ -193,7 +193,7 @@ public class UseGameTest implements FabricClientGameTest {
 		items.set(3, "bucket");
 		carry(ctx, server, 0, items);
 		// The first success since the inventory became full also tells of that.
-		check("OK used=bucket pos=" + HOLE_TEXT + " now=air carry=water_bucket\nevents\n- inventory_full", use(ctx, mcp, "bucket", HOLE),
+		check("OK used=bucket pos=" + HOLE_TEXT + " now=air carry=water_bucket" + InventoryFullGameTest.FULL, use(ctx, mcp, "bucket", HOLE),
 			"with one bucket and no room");
 	}
 

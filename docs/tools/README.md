@@ -120,8 +120,8 @@ events
 - time_changed time=dusk
 - weather_changed weather=rain
 - smelt_done pos=1,64,-3 smelted=raw_iron n=13
-- wearing_out item=iron_helmet uses=8 worn=true
-- inventory_full
+- wearing_out item=iron_helmet uses=8 worn=true hint="replace it, or repair it with anvil"
+- inventory_full hint="make room with drop, chest or place_block"
 ```
 
 | Event | Values |
@@ -135,8 +135,8 @@ events
 | `attacked` | a mob that has [attacked the player](#fighting-back), or [dragon's breath](#dragons-breath) |
 | `in_lava` | the player was [in lava](#out-of-lava) |
 | `died` | [what killed the player, and where](respawn.md#coming-back-without-this-tool), unless `respawn` has told it |
-| `wearing_out` | `item`, how many `uses` it has left, and `worn=true`, `in_hand=true` or, for a shield, `offhand=true`, as in [get_status](get_status.md#items) |
-| `inventory_full` | None. The last empty slot of the inventory is gone |
+| `wearing_out` | `item`, how many `uses` it has left, and `worn=true`, `in_hand=true` or, for a shield, `offhand=true`, as in [get_status](get_status.md#items), with a `hint` |
+| `inventory_full` | Only a `hint`. The last empty slot of the inventory is gone |
 | `notes` | `n`, how many [notes](read_notes.md#when-to-call-it) there are, or `unreadable=true`. It comes when the player has entered the world or the AI has connected |
 
 - Each event is told once. Only `wearing_out` comes again, with fewer uses, and `attacked` and `in_lava` as long as that goes on.
@@ -282,7 +282,7 @@ What begins a fight:
 What does not:
 
 - Fire, a fall and the like. No mob is there to hit.
-- Mobs that [attack does not hit](attack.md#what-it-does-not-hit). The action goes on, and the event says `fought=false`, once for each mob. When another mob attacks at the same time, the player fights that one. The same holds for the ender dragon, with which the player fights only when the AI calls [attack](attack.md#the-ender-dragon).
+- Mobs that [attack does not hit](attack.md#what-it-does-not-hit). The action goes on, and the event says `fought=false`, once for each mob, with a `hint` to go away when it keeps hurting, in a boat with [sail](sail.md). When another mob attacks at the same time, the player fights that one. The same holds for the ender dragon, with which the player fights only when the AI calls [attack](attack.md#the-ender-dragon).
 - Mobs that the player cannot hit from the boat in which they sit, or from what they ride: they stay there, so that the AI can go on at once. The event says `fought=false` as well.
 - Mobs that a fight has left alive because they were out of reach, such as an archer on a pillar or a drowned that stays in the water. The next fight with them begins as soon as they are in reach. When 10 seconds have passed, so that the AI has had the time to go on or to get away, it also begins when there is a way to them by now, or when the player can shoot them with a bow and has the health for all archers that see them.
 - Mobs that hits do nothing to, until something hurts them.
@@ -407,7 +407,7 @@ Lava kills a player without armor within about 3 seconds (measured), and the AI 
 For the AI it is like [fighting back](#fighting-back): a running action ends with `ERR IN_LAVA`, the others answer that until the AI has been told, `get_status` waits until it is over, and the next success tells how it went. It comes before a fight, which ends with `stopped=in_lava`.
 
 ```
-- in_lava escaping=true
+- in_lava escaping=true hint="call get_status until it no longer says escaping=true"
 - in_lava out=true pos=5,64,0 health=11 burning=true
 ```
 
@@ -422,7 +422,7 @@ For the AI it is like [fighting back](#fighting-back): a running action ends wit
 | `dug` | How many blocks they have dug out of an [edge that was too high](#without-a-shore) |
 | `ate` | What they have eaten or drunk, in this order, such as `cooked_beef,golden_apple` |
 | `way_out` | `false` when they could do nothing at all [without a shore](#without-a-shore). The action went on then |
-| `hint` | What to do [without a shore](#without-a-shore), after `way_out=false` and `stopped=no_shore` |
+| `hint` | What to do next: after `escaping`, call `get_status` again; after `way_out=false` and `stopped=no_shore`, [make a shore](#without-a-shore); after `poured`, once they are out, take the water back |
 
 What it costs in all, without armor and without getting health back meanwhile (measured). A player has 20:
 
@@ -471,7 +471,7 @@ The ender dragon leaves clouds of breath: where it sits, and where its fireballs
 For the AI it is like [fighting back](#fighting-back), with the same error `ERR ATTACKED` and an event of the same name. It comes before a fight with other mobs, which ends with `stopped=in_breath`, and after [lava](#out-of-lava). During an `attack` on the dragon, that keeps the player out of the breath itself.
 
 ```
-- attacked by=ender_dragon with=dragon_breath escaping=true
+- attacked by=ender_dragon with=dragon_breath escaping=true hint="call get_status until it no longer says escaping=true"
 - attacked by=ender_dragon with=dragon_breath out=true pos=3,61,17 health=20
 - attacked by=ender_dragon with=dragon_breath way_out=false hint="get out of the breath with make_path"
 ```
@@ -795,6 +795,7 @@ For what is too far away or behind something, on a long floor at y=250, mostly w
 - While the AI thinks, from one block off the shore, the player is out before the lava hurts them a third time. The next `goto` ends with `ERR IN_LAVA`.
 - They come up from the bottom of a pool 3 blocks deep.
 - With a `water_bucket` that is not in the hotbar, they put out the fire and have it again afterwards, and no water is left.
+- When the AI is paused as soon as the water is poured, the event says where it lies with `poured=`, and the `hint` how to take it back.
 - Without one, they put it out in water nearby.
 - In the nether they keep the bucket of water, and the event says `burning=true`.
 - When they get there from the lava of the overworld, the event says `stopped=other_dimension` and no place.

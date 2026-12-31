@@ -7,7 +7,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class RoomNewsTest {
-	private static final List<String> FULL = List.of("inventory_full");
+	private static final List<String> FULL = List.of("inventory_full hint=\"make room with drop, chest or place_block\"");
 
 	private final RoomNews news = new RoomNews();
 

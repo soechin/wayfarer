@@ -227,7 +227,7 @@ public class AnvilGameTest implements FabricClientGameTest {
 		// A named one does not fit back onto the others.
 		start(ctx, server, "anvil", 12, Stream.concat(Stream.of("name_tag 2"), Collections.nCopies(Inventory.INVENTORY_SIZE - 1, "stone_pickaxe").stream()).toList());
 		Map<String, Object> tag = Map.of("item", "name_tag", "name", "Bessie");
-		check("OK done=false item=name_tag named=true costs_levels=1 level=12 has_name=0\nevents\n- inventory_full", look(ctx, mcp, tag),
+		check("OK done=false item=name_tag named=true costs_levels=1 level=12 has_name=0" + InventoryFullGameTest.FULL, look(ctx, mcp, tag),
 			"without room");
 		check("ERR NOT_ALLOWED | there is no room in the inventory for the name_tag | hint=make room with drop, then call it again", apply(ctx, mcp, tag), "without room");
 		expectCarried(ctx, server, "name_tag 2, stone_pickaxe 35", "after refusing without room");

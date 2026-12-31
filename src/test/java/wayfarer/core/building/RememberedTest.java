@@ -32,7 +32,7 @@ class RememberedTest {
 	void oneThatCannotBeReadHasALineThatSaysSo() {
 		Remembered remembered = Remembered.unreadable("the file is damaged", "tell the user");
 		assertEquals("ERR NOT_READ | the file is damaged | hint=tell the user", remembered.refusal().text());
-		assertEquals("unfinished_build unreadable=true", remembered.line(_ -> 0));
+		assertEquals("unfinished_build unreadable=true hint=\"call build without blocks: the error says what to do\"", remembered.line(_ -> 0));
 	}
 
 	@Test

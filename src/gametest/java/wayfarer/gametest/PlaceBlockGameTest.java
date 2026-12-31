@@ -841,7 +841,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		items.set(20, "dirt 64");
 		items.set(30, "granite[custom_name=Mine]");
 		carry(ctx, server, 1, items);
-		check("OK placed=stone pos=" + FLOOR_TEXT + " left=unlimited\nevents\n- inventory_full", placeBlock(ctx, mcp, FLOOR, "stone"),
+		check("OK placed=stone pos=" + FLOOR_TEXT + " left=unlimited" + InventoryFullGameTest.FULL, placeBlock(ctx, mcp, FLOOR, "stone"),
 			"with a full inventory in creative mode");
 		expectOnServer(server, FLOOR, "stone", "with a full inventory in creative mode");
 		expectCarried(ctx, server, "granite 1, stick 34, stone 1", "with a full inventory in creative mode");
