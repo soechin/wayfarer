@@ -45,7 +45,7 @@ public class DragonGameTest implements FabricClientGameTest {
 	private static final int LOOKS_AROUND = 6;
 	static final String BREATH = "custom_particle:{type:\"dragon_breath\"},Duration:2000,WaitTime:20,potion_contents:{custom_effects:[{id:\"instant_damage\",amplifier:1}]}";
 	private static final String WON = " hint=\"the end_portal in the middle opens a few seconds after its death: look for it with get_surroundings\"";
-	private static final String GET_STATUS = " | hint=call get_status until it no longer says fighting=true, then call get_surroundings and go on";
+	private static final String GET_STATUS = " | hint=call get_status until it no longer says fighting=true or escaping=true, then call get_surroundings and go on";
 	private static final AABB ALL = new AABB(START).inflate(64);
 
 	@Override

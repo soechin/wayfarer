@@ -39,7 +39,7 @@ class ReflexNewsTest {
 	void duringAFightNoActionStarts() {
 		news.begin(Reaction.fight("zombie,spider"));
 		assertTrue(news.goesOn());
-		assertEquals("ERR ATTACKED | you are fighting off zombie,spider | hint=call get_status until it no longer says fighting=true, then call get_surroundings and go on",
+		assertEquals("ERR ATTACKED | you are fighting off zombie,spider | hint=call get_status until it no longer says fighting=true or escaping=true, then call get_surroundings and go on",
 			news.refusal().text());
 	}
 
@@ -125,7 +125,7 @@ class ReflexNewsTest {
 	void theWayOutOfDragonsBreathIsToldAsAnAttack() {
 		String out = "attacked by=ender_dragon with=dragon_breath out=true";
 		news.begin(Reaction.leaveBreath());
-		assertEquals("ERR ATTACKED | you are getting out of the breath of the ender_dragon | hint=call get_status until it no longer says fighting=true, then call get_surroundings"
+		assertEquals("ERR ATTACKED | you are getting out of the breath of the ender_dragon | hint=call get_status until it no longer says fighting=true or escaping=true, then call get_surroundings"
 			+ " and go on", news.refusal().text());
 		assertEquals(List.of("attacked by=ender_dragon with=dragon_breath escaping=true"), news.take());
 		news.over(out);

@@ -92,7 +92,7 @@ public enum ErrorCode {
 	/** switch_block stopped before the server confirmed the state that the block was to get. */
 	NOT_SWITCHED("call switch_block again and give state, so that it stays when it has changed already"),
 	/** A mob attacks the player, or has attacked them since the AI looked last, so that they fight, or have fought, by themselves. */
-	ATTACKED("call get_status until it no longer says fighting=true, then call get_surroundings and go on"),
+	ATTACKED("call get_status until it no longer says fighting=true or escaping=true, then call get_surroundings and go on"),
 	/** The player is in lava, or has been since the AI looked last, so that they get out, or have got out, by themselves. */
 	IN_LAVA("call get_status until it says that you are out, then call get_surroundings and go on"),
 	/** attack stopped before a mob was dead. */
