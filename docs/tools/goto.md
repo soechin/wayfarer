@@ -606,6 +606,7 @@ On the same platform, with a wall and an upper floor, and a hole in that. The wh
 - Up and down vines on a wall, and vines of the Nether with nothing behind them.
 - Up onto scaffolding and down through it, also from an arm of it with nothing below. The same with `goto` and with `make_path` for a player who has sneaked there and has sunk into the arm.
 - With a bucket of water in hand, up and down the ladder and the scaffolding as without one.
+- When the call is cancelled in the middle of the way down with that bucket, the player holds on, and the keyboard moves them afterwards.
 - Up a ladder to a ledge in the middle, below a ceiling 2 blocks above it, on to the upper floor and back down to it.
 - Up a ladder with a gap there is no route; down it the player gets.
 - Out of a well up the ladder on its wall.

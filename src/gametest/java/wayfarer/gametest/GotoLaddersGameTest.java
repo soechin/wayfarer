@@ -71,6 +71,7 @@ public class GotoLaddersGameTest implements FabricClientGameTest {
 			tellsWhoeverHangsWithNoWayOff(ctx, server, mcp);
 			getsOutOfAnArmOfScaffolding(ctx, server, mcp);
 			getsDownWithAWaterBucket(ctx, server, mcp);
+			givesTheKeyboardBackOnALadder(ctx, server, mcp);
 		}
 	}
 
@@ -308,6 +309,28 @@ public class GotoLaddersGameTest implements FabricClientGameTest {
 		clear(ctx, server);
 		for (int i = 0; i < RUNGS; i++) place(ctx, server, FOOT.above(i), "scaffolding[distance=0]");
 		upAndDown(ctx, mcp, FOOT.above(RUNGS), "scaffolding with a water bucket");
+	}
+
+	/** Also when the call ends in the middle of the way down and they still carry the bucket. */
+	private static void givesTheKeyboardBackOnALadder(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		house(ctx, server, LADDER);
+		teleport(ctx, server, UPSTAIRS.getX(), UPSTAIRS.getY(), UPSTAIRS.getZ());
+		mcp.send("goto", target(START));
+		ctx.waitFor(mc -> mc.player.onClimbable() && mc.player.getY() < HIGH + 1);
+		mcp.cancelLast();
+		staysThere(ctx, "after a cancelled call");
+		// Or they would hold on again as soon as the key is up.
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		ctx.getInput().holdKeyFor(options -> options.keyDown, 2);
+		ctx.waitFor(mc -> mc.player.onGround() && mc.player.getBlockY() == FEET);
+		double before = ctx.computeOnClient(mc -> mc.player.getZ());
+		ctx.getInput().holdKeyFor(options -> options.keyDown, 10);
+		double walked = Math.abs(ctx.computeOnClient(mc -> mc.player.getZ()) - before);
+		if (walked < 1 || ctx.computeOnClient(mc -> mc.player.isShiftKeyDown())) {
+			throw new AssertionError("the keyboard should move the player after a cancelled call, but they walked " + walked);
+		}
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		teleport(ctx, server, 0, FEET, 0);
 	}
 
 	private static void upAndDown(ClientGameTestContext ctx, McpTestClient mcp, BlockPos end, String on) {

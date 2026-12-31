@@ -220,8 +220,9 @@ public final class PlayerControl {
 	public void tick(Minecraft mc) {
 		act(mc);
 		if (mc.player == null) return;
+		// An aside has put its own keys in place of theirs, and takes those away again, so nothing may come between.
 		if (active != null) staying.whileActing();
-		else staying.tick(mc.player, isLeftToTheAi(mc));
+		else if (rest == null) staying.tick(mc.player, isLeftToTheAi(mc));
 		boolean presses = active != null || rest != null || mc.player.input instanceof StayingInput;
 		if (presses || pressed) forgetJump(mc.player);
 		pressed = presses;
