@@ -120,7 +120,7 @@ class WalkerSprintTest {
 			double vz = m.vz() + push * move.keys().z(yaw);
 			m = moving(m.x() + vx, m.z() + vz, vx * m.keep(), vz * m.keep(), friction);
 			assertFalse(ground.isBlocked(from, m.x(), m.z(), 1), () -> "in a wall on " + where + " after " + way);
-			assertEquals(0, ground.danger(from, m.x(), m.z()), () -> "over danger on " + where + " after " + way);
+			assertEquals(0, ground.danger(from, m.x(), m.z(), false), () -> "over danger on " + where + " after " + way);
 			move = w.tick(m);
 		}
 		assertEquals(Walker.State.ARRIVED, move.state(), where);

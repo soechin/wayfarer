@@ -27,8 +27,8 @@ final class Forecast {
 	private final Falls falls;
 	private final Around around;
 	private final List<List<Pursuit>> walks;
-	/** Arrows, which come the same way whomever the player hits. */
-	private final List<Blow> shots;
+	/** Arrows and the falls of the player themselves, which come the same way whomever they hit. */
+	private final List<Blow> sure;
 
 	Forecast(Path path, Falls falls, Around around) {
 		this.path = path;
@@ -36,11 +36,12 @@ final class Forecast {
 		this.around = around;
 		walks = around.mobs().stream().map(mob -> mob.walk(path)).toList();
 		At now = path.now();
-		shots = around.dueShots().stream().map(shot -> {
+		Stream<Blow> shots = around.dueShots().stream().map(shot -> {
 			double toward = Blow.toward(shot.x() - now.x(), shot.z() - now.z());
 			int tick = Math.max(1, shot.until(now));
 			return new Blow(tick, toward, ARROW_WIDE, shot.damage(), falls.thrown(tick, toward), shot.chance(path), true);
-		}).toList();
+		});
+		sure = Stream.concat(shots, path.fell().stream().map(fall -> new Blow(fall.tick(), 0, 0, Math.min(fall.damage(), around.me().health()), List.of(), 1, false))).toList();
 	}
 
 	Path path() {
@@ -54,7 +55,7 @@ final class Forecast {
 	/** What may land, for each course and in the order in which it lands. */
 	List<List<Blow>> courses(Hits hits) {
 		return IntStream.rangeClosed(0, Melee.UNSEEN).mapToObj(age -> {
-			List<Blow> blows = new ArrayList<>(shots);
+			List<Blow> blows = new ArrayList<>(sure);
 			for (int i = 0; i < walks.size(); i++) blows.addAll(around.mobs().get(i).blows(course(i, hits, age), path, falls, hits.landings()[i], hits.kills()[i]));
 			around.blasts().forEach(blast -> blows.addAll(blast(blast, hits, age)));
 			blows.sort(Blow.ORDER);
@@ -71,7 +72,7 @@ final class Forecast {
 	}
 
 	/**
-	 * @param danger  how much more of the body slides over a drop or into lava or water on that path
+	 * @param danger  how much more of the body slides into lava, water or a drop without a floor on that path
 	 * @param stopped which part of each blow the shield stops
 	 */
 	Outlook outlook(double danger, Hits hits, ToDoubleFunction<Blow> stopped) {

@@ -18,7 +18,9 @@ public final class Ground {
 		WALL,
 		/** They do not go into it, although it does not hurt them: water, a cobweb or a fence. */
 		AVOIDED,
-		/** They must not get into it: something that hurts, or a deep drop. */
+		/** They fall so deep there that it hurts, onto a floor that does not. Only on ground {@link #withDrops}, otherwise this is danger. */
+		DROP,
+		/** They must not get into it: something that hurts, or a drop that is too deep or whose floor is not known. */
 		DANGER
 	}
 
@@ -70,26 +72,34 @@ public final class Ground {
 
 	private final Grid grid;
 	private final boolean andBack;
+	/** How many blocks down they may go. */
+	private final int most;
 	private final Map<Way, Column> known = new HashMap<>();
 	private final Map<Way, Double> bottoms = new HashMap<>();
 
 	public Ground(Grid grid) {
-		this(grid, false);
+		this(grid, false, grid.mostDrop());
 	}
 
-	private Ground(Grid grid, boolean andBack) {
+	private Ground(Grid grid, boolean andBack, int most) {
 		this.grid = grid;
 		this.andBack = andBack;
+		this.most = most;
 	}
 
 	/** The same for whoever has to get back to where they are: a step down that a jump does not get them up again is danger. */
 	public static Ground andBack(Grid grid) {
-		return new Ground(grid, true);
+		return new Ground(grid, true, grid.mostDrop());
+	}
+
+	/** The same for whoever would rather be hurt by a fall than by something worse, see {@link Stride}. */
+	public static Ground withDrops(Grid grid) {
+		return new Ground(grid, false, Math.max(DEEPEST, grid.mostDrop()));
 	}
 
 	/** The place below feet that are in the air, or null when it is too far down. */
 	Pos below(Pos feet) {
-		for (int down = 0; down <= grid.mostDrop(); down++) {
+		for (int down = 0; down <= most; down++) {
 			if (grid.place(feet.down(down)) != null) return feet.down(down);
 		}
 		return null;
@@ -103,19 +113,20 @@ public final class Ground {
 		Place from = grid.place(feet);
 		if (feet.x() == x && feet.z() == z) return new Column(Side.FREE, feet, from.floor(), Gap.of(grid, from.room(from.floor())));
 		int y = feet.y();
-		for (Pos pos = new Pos(x, Moves.highest(from), z); pos.y() >= y - grid.mostDrop() - 1; pos = pos.down(1)) {
+		for (Pos pos = new Pos(x, Moves.highest(from), z); pos.y() >= y - most - 1; pos = pos.down(1)) {
 			Cell in = grid.cell(pos);
 			Place to = Place.of(pos, in, grid.cell(pos.down(1)));
 			if (to != null) {
-				double step = Moves.step(from, to, grid.mostDrop());
+				double step = Moves.step(from, to, most);
 				if (!Double.isNaN(step) && grid.open(Moves.room(from, to))) {
 					// Whoever is hurt already gets out of there, too.
 					if (grid.hurts(pos) && !grid.hurts(feet) || andBack && !Moves.canClimb(to, from)) return DANGER;
 					Gap gap = Gap.of(grid, to.room(Math.max(from.floor(), to.floor())));
-					return new Column(step > Body.STEP_HEIGHT ? Side.CLIMB : Side.FREE, pos, to.floor(), gap);
+					Side side = step > Body.STEP_HEIGHT ? Side.CLIMB : Fall.hurts(from.floor() - to.floor(), grid.mostDrop()) ? Side.DROP : Side.FREE;
+					return new Column(side, pos, to.floor(), gap);
 				}
 			}
-			if (pos.y() <= y + 1 && !in.hasRoom()) return in.top() > 0 ? WALL : isHarmful(in) ? DANGER : AVOIDED;
+			if (pos.y() <= y + 1 && !in.hasRoom()) return pos.y() < y - grid.mostDrop() - 1 ? DANGER : in.top() > 0 ? WALL : isHarmful(in) ? DANGER : AVOIDED;
 		}
 		return DANGER;
 	}
@@ -137,7 +148,7 @@ public final class Ground {
 		for (int i = 1; i <= samples; i++) {
 			double midX = x + (toX - x) * i / samples;
 			double midZ = z + (toZ - z) * i / samples;
-			if (under(at, midX, midZ).stream().anyMatch(column -> column.feet() == null || column.isDoorway())) return false;
+			if (under(at, midX, midZ).stream().anyMatch(column -> column.feet() == null || column.side() == Side.DROP || column.isDoorway())) return false;
 			at = column(at, (int) Math.floor(midX), (int) Math.floor(midZ)).feet();
 		}
 		return at.y() == to.y();
@@ -227,13 +238,17 @@ public final class Ground {
 		return under;
 	}
 
-	/** Which part of that body is over danger or something else that they do not go into, from 0 to 1. */
-	double danger(Pos feet, double x, double z) {
+	/**
+	 * Which part of that body is over danger or something else that they do not go into, from 0 to 1.
+	 *
+	 * @param drops whether a drop counts as well
+	 */
+	double danger(Pos feet, double x, double z, boolean drops) {
 		double area = 0;
 		for (int cx = first(x); cx <= last(x); cx++) {
 			for (int cz = first(z); cz <= last(z); cz++) {
 				Side side = column(feet, cx, cz).side();
-				if (side == Side.AVOIDED || side == Side.DANGER) area += overlap(x, cx) * overlap(z, cz);
+				if (side == Side.AVOIDED || side == Side.DANGER || drops && side == Side.DROP) area += overlap(x, cx) * overlap(z, cz);
 			}
 		}
 		return area;
@@ -283,7 +298,7 @@ public final class Ground {
 	/** What it costs to fall into that column from the height {@code top}. */
 	private double damage(Pos feet, Column column, int x, int z, double top) {
 		double floor = switch (column.side()) {
-			case FREE, CLIMB, WALL -> column.floor();
+			case FREE, CLIMB, WALL, DROP -> column.floor();
 			case AVOIDED -> Double.POSITIVE_INFINITY;
 			case DANGER -> bottoms.computeIfAbsent(new Way(feet, x, z), way -> bottom(way.from(), x, z));
 		};
@@ -307,7 +322,23 @@ public final class Ground {
 	/** Where the feet of a body are that goes on to there from the block beside it, also in the air, or null when it does not get there. */
 	public Pos onward(Pos feet, double x, double z) {
 		Pos from = below(feet);
-		return from == null ? null : column(from, (int) Math.floor(x), (int) Math.floor(z)).feet();
+		boolean gets = from != null && column(from, (int) Math.floor(x), (int) Math.floor(z)).feet() != null;
+		return gets ? onward(from, x, z, column(from, from.x(), from.z()).floor()) : null;
+	}
+
+	/**
+	 * The same from the place where they are, and there when it does not get there.
+	 *
+	 * @param y how high they are. Above a drop, the edge of what is higher still holds the body up, until all of it is over the drop.
+	 */
+	Pos onward(Pos feet, double x, double z, double y) {
+		Column to = column(feet, (int) Math.floor(x), (int) Math.floor(z));
+		return to.feet() == null || to.side() == Side.DROP && floor(feet, x, z, y) > to.floor() + EPSILON ? feet : to.feet();
+	}
+
+	/** The health that it costs to fall that many blocks onto a floor. */
+	double damage(double blocks) {
+		return Fall.damage(blocks, grid.mostDrop());
 	}
 
 	private static int first(double middle) {

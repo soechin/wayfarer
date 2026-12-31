@@ -6,7 +6,7 @@ import java.util.Comparator;
  * What comes of it when the player goes on in one way for a while. The best outlook comes first. What is compared later matters only when all before it
  * is equal, so nothing has to be weighed against something else.
  *
- * @param danger  how much more of the body slides over a drop or into lava or water
+ * @param danger  how much more of the body slides into lava, water or a drop without a floor. Any other drop counts as what the fall costs.
  * @param dies    how likely the player loses all of their health
  * @param late    0 as long as they may still wait or when they hit something in time, see {@link Patience}. Whoever has waited long enough and does not hit
  *                anything soon goes to where they want to be the shortest way: this is how far that still is then, and without end when they do not get on.

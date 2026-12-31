@@ -95,6 +95,8 @@ final class Combat {
 	private boolean steppingBack;
 	/** Whether they get down from something that is no floor, such as a stalagmite, because no way begins there and they could not step aside. */
 	private boolean steppingDown;
+	/** Whether they are about to go down a drop on purpose, which looks as if they lean out over it. */
+	private boolean goesDown;
 	/** Those that the player has hit, and when they did so last, in game time. */
 	private final Map<Mob, Long> struck = new HashMap<>();
 	/** Those that have been after somebody in this fight, or that the player shoots at. Vanilla: a spider that leaps at the player does not look angry meanwhile. */
@@ -194,6 +196,7 @@ final class Combat {
 		justClicked = false;
 		steppingBack = false;
 		steppingDown = false;
+		goesDown = false;
 		steps.rest();
 		shield.lower();
 		archery.lower();
@@ -228,7 +231,8 @@ final class Combat {
 		boolean shot = source != null && source.getEntity() != null && source.getDirectEntity() != source.getEntity();
 		FightProgress.State state = progress.tick(click, reacted, found.mob() != null || found.isHunt() || hasShot, angry.stream().anyMatch(this::comes), shot);
 		hasShot = false;
-		steppingBack = !found.isHunt() && footing.isSteppingBack(player);
+		steppingBack = !found.isHunt() && !goesDown && footing.isSteppingBack(player);
+		goesDown = false;
 		steppingDown = !steppingBack && down.goesOn(player);
 		steps.rest();
 		if (state != FightProgress.State.FIGHTING || steppingBack || steppingDown) return state;
@@ -289,7 +293,7 @@ final class Combat {
 		archery.lower();
 		boolean stays = Steps.hangs(player);
 		boolean leaves = course.isLeaving() && !stays;
-		Ground ground = stays ? null : new Ground(grid);
+		Ground ground = stays ? null : Ground.withDrops(grid);
 		Goal goal = stays ? null : course.goal(ground, place);
 		// Also the animal in reach that the AI wants, although others are about.
 		List<Mob> mobs = Stream.concat(threats.stream(), Stream.ofNullable(found.mob())).distinct().toList();
@@ -308,6 +312,7 @@ final class Combat {
 		Choice choice = steps.choose(mobs, ground, place, goal, leaves,
 			new Fighter(progress.mayHit() ? null : clicked, sinceClick, open.keySet(), calm, harm.hurt(player), patience.within()));
 		steps.take(choice.step());
+		goesDown = choice.down();
 		if (choice.hit() == Choice.NOBODY) {
 			patience.tick(nearer && !choice.step().stands() || goal == null && !choice.could());
 			return false;

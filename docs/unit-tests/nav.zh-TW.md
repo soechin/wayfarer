@@ -177,6 +177,8 @@
 | `isAClimbWhenTheyHaveToJump` | 高一格的要跳上去 |
 | `isAWallWhenItIsTooHighOrThereIsNoRoom` | 高兩格，或沒有身體的空間，就是牆 |
 | `isDangerWhenItHurtsOrIsTooDeep` | 熔岩和太深的落差是危險 |
+| `isADropWhereTheFallHurtsAndTheFloorDoesNot` | 摔傷照深度算時，會受傷的落差和危險分開：下面是熔岩或水，或深到 20 滴血都不夠摔的，才算危險 |
+| `theEdgeHoldsThemUpUntilAllOfTheBodyIsOverTheDrop` | 往下跳時，整個身體都離開邊緣才會掉下去 |
 | `isDangerWhereThereIsNoWayBackUp` | 還要回來的人，跳不回來的落差算危險 |
 | `isDangerWhereSomethingElseHurts` | 會傷人的不是方塊時，那裡也是危險；已經在裡面的玩家除外，這樣才走得出來 |
 | `isAvoidedWhenItDoesNotHurt` | 水之類的雖然不會受傷，也不走進去 |
@@ -225,6 +227,9 @@
 | `isSlowInTheAirUntilItLands` | 在空中時，按鍵要等落地後才有效果 |
 | `fallsOffAStep` | 會從階梯落下，之後的高度也跟著變低 |
 | `letsGoOfTheKeysBeforeADrop` | 快要滑下落差之前就放開按鍵 |
+| `goesDownADropOnlyWhenItMeansTo` | 會受傷的落差，除非是故意要下去，否則會在前面停住 |
+| `tellsWhatAFallCostsThatItCannotAvoid` | 不管怎麼按都會滑下去時，會說什麼時候落地、損失多少血 |
+| `doesNotGoDownIntoWhatHurts` | 下面是熔岩或看不到底時，不會故意下去 |
 | `tellsOfTheDangerItCannotAvoid` | 不管怎麼按都會滑進危險時會說明 |
 | `doesNotMindDangerThatIsThereAlready` | 已經在危險裡的可以走出來 |
 | `staysOverADeepDrop` | 在深落差上空時一直是危險 |

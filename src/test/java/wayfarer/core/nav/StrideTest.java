@@ -2,6 +2,7 @@ package wayfarer.core.nav;
 
 import org.junit.jupiter.api.Test;
 import wayfarer.core.nav.Stride.At;
+import wayfarer.core.nav.Stride.Fell;
 import wayfarer.core.nav.Stride.Leg;
 import wayfarer.core.nav.Stride.Result;
 
@@ -18,6 +19,8 @@ class StrideTest {
 	private static final double PUSH = Body.push(true, Body.MOVEMENT_SPEED, Body.FRICTION);
 	private static final double KEEP = Body.keep(true, Body.FRICTION);
 	private static final int TICKS = 12;
+	/** Enough to walk over an edge and to land 5 blocks deeper. */
+	private static final int LONG = 27;
 
 	/** The game says 4.32 and 5.61 blocks a second at full speed; from a stand it is a little less. */
 	@Test
@@ -142,6 +145,52 @@ class StrideTest {
 		assertFalse(of(edge, standing(), Keys.LEFT).path().getLast().x() > 0.7 + 0.01, "over the side");
 	}
 
+	/** The floor to the south is 5 blocks deeper, and a fall costs a player what is more than 3 of them. */
+	@Test
+	void goesDownADropOnlyWhenItMeansTo() {
+		Ground cliff = Ground.withDrops(cliff(5));
+		Result halts = Stride.of(cliff, FEET, standing(), Keys.FORWARD, 0, false, LONG);
+		assertTrue(halts.halts());
+		assertEquals(List.of(), halts.falls());
+		assertTrue(halts.path().getLast().z() <= 1.3 + 0.01, "at " + halts.path().getLast());
+		Result down = Stride.down(cliff, FEET, standing(), Keys.FORWARD, 0, false, LONG);
+		assertFalse(down.halts());
+		assertEquals(0, down.danger());
+		assertEquals(-5, down.higher().getLast(), 1e-9);
+		assertEquals(1, down.falls().size());
+		assertEquals(2, down.falls().getFirst().damage());
+		int lands = down.falls().getFirst().tick();
+		assertTrue(down.higher().get(lands - 2) > -5, "in tick " + lands);
+		assertEquals(-5, down.higher().get(lands - 1), 1e-9, "in tick " + lands);
+	}
+
+	/** They are pushed there, and are still in the air at the end. */
+	@Test
+	void tellsWhatAFallCostsThatItCannotAvoid() {
+		Result way = Stride.of(Ground.withDrops(cliff(5)), FEET, moving(0, 0.6), Keys.NONE, 0, false, TICKS);
+		assertEquals(0, way.danger());
+		assertTrue(way.higher().getLast() > -5, "at " + way.higher().getLast());
+		assertEquals(List.of(new Fell(TICKS, 2)), way.falls());
+		assertEquals(List.of(), Stride.of(new Ground(cliff(5)), FEET, moving(0, 0.6), Keys.NONE, 0, false, TICKS).falls(), "elsewhere that is danger");
+		assertTrue(Stride.of(new Ground(cliff(5)), FEET, moving(0, 0.6), Keys.NONE, 0, false, TICKS).danger() > 0);
+	}
+
+	@Test
+	void doesNotGoDownIntoWhatHurts() {
+		TestGrid lava = cliff(5);
+		for (int x = -8; x <= 8; x++) for (int z = 1; z <= 8; z++) lava.set(x, -5, z, Cell.HARMFUL);
+		Result way = Stride.down(Ground.withDrops(lava), FEET, standing(), Keys.FORWARD, 0, false, LONG);
+		assertTrue(way.path().getLast().z() <= 1.3 + 0.01, "at " + way.path().getLast());
+		assertFalse(way.halts(), "no way leads on");
+	}
+
+	/** The floor is that much deeper from z = 1 on. */
+	private static TestGrid cliff(int deep) {
+		TestGrid cliff = new TestGrid(-8, 8);
+		for (int x = -8; x <= 8; x++) for (int z = -8; z <= 8; z++) cliff.set(x, z < 1 ? 0 : -deep, z, Cell.SOLID);
+		return cliff;
+	}
+
 	@Test
 	void tellsOfTheDangerItCannotAvoid() {
 		TestGrid lava = flat();
@@ -164,7 +213,7 @@ class StrideTest {
 	@Test
 	void staysOverADeepDrop() {
 		Result way = Stride.of(new Ground(flat()), FEET.up(5), moving(0.1, 0), Keys.FORWARD, 0, false, TICKS);
-		assertEquals(new Result(Collections.nCopies(TICKS, new At(0.5, 0.5)), Collections.nCopies(TICKS, 0.0), 0, false, false), way);
+		assertEquals(new Result(Collections.nCopies(TICKS, new At(0.5, 0.5)), Collections.nCopies(TICKS, 0.0), 0, false, false, List.of(), false), way);
 	}
 
 	@Test

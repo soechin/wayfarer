@@ -77,7 +77,7 @@ class DodgeTest {
 	}
 
 	private static Choice choice(Step step, double loss) {
-		return new Choice(step, Choice.NOBODY, false, loss(loss));
+		return new Choice(step, Choice.NOBODY, false, loss(loss), false);
 	}
 
 	private static Outlook loss(double loss) {

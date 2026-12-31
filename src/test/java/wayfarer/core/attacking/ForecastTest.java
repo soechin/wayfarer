@@ -7,6 +7,7 @@ import wayfarer.core.attacking.Footwork.Goal;
 import wayfarer.core.attacking.Footwork.Me;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Ground;
+import wayfarer.core.nav.Stride.Fell;
 
 import java.util.List;
 
@@ -58,6 +59,21 @@ class ForecastTest {
 		assertEquals(1, dies(3, at(1)), 1e-9);
 		double maybe = dies(3, at(3.9));
 		assertTrue(maybe > 0 && maybe < 1, "but was " + maybe);
+	}
+
+	/** A fall on the way, which ends in the tenth tick. A mob that they walk into holds them up. */
+	@Test
+	void aFallOnTheWayCostsWhatItDoesUnlessSomethingHoldsThemUpBefore() {
+		Path way = path(0.1, 20);
+		Path falls = new Path(way.now(), way.after(), way.higher(), List.of(new Fell(10, 4)));
+		assertEquals(4, loss(falls));
+		assertEquals(4, loss(falls.heldFrom(21)), "not at all");
+		assertEquals(4, loss(falls.heldFrom(11)), "only then");
+		assertEquals(0, loss(falls.heldFrom(10)));
+	}
+
+	private static double loss(Path path) {
+		return new Forecast(path, noFalls(path), around(List.of(), List.of(), List.of(), null, false, 0)).outlook(0, Hits.none(List.of()), _ -> 0).loss();
 	}
 
 	@Test

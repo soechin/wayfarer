@@ -1,6 +1,7 @@
 package wayfarer.core.attacking;
 
 import wayfarer.core.nav.Stride.At;
+import wayfarer.core.nav.Stride.Fell;
 
 import java.util.Collections;
 import java.util.List;
@@ -12,8 +13,13 @@ import java.util.stream.IntStream;
  * @param now    where they are
  * @param after  where they are after each tick
  * @param higher how much higher than now their feet are then, below 0 when they have come down
+ * @param fell   the falls on that way that hurt
  */
-record Path(At now, List<At> after, List<Double> higher) {
+record Path(At now, List<At> after, List<Double> higher, List<Fell> fell) {
+	Path(At now, List<At> after, List<Double> higher) {
+		this(now, after, higher, List.of());
+	}
+
 	/** On level ground. */
 	Path(At now, List<At> after) {
 		this(now, after, Collections.nCopies(after.size(), 0.0));
@@ -35,6 +41,7 @@ record Path(At now, List<At> after, List<Double> higher) {
 
 	/** The same way when something holds the player up from that tick on. */
 	Path heldFrom(int tick) {
-		return tick > ticks() ? this : new Path(now, IntStream.rangeClosed(1, ticks()).mapToObj(t -> at(Math.min(t, tick - 1))).toList(), higher);
+		return tick > ticks() ? this : new Path(now, IntStream.rangeClosed(1, ticks()).mapToObj(t -> at(Math.min(t, tick - 1))).toList(), higher,
+			fell.stream().filter(fall -> fall.tick() < tick).toList());
 	}
 }

@@ -44,10 +44,10 @@ When a mob attacks during another tool or between two calls, the player [fights 
 
 The player keeps moving, by the same rule against every kind of mob. In each game tick they compare standing with walking or sprinting in each of 8 directions, a little more than a second ahead, and also to go on in another direction once they have hit, unless a creeper swells. For each they work out which blows, arrows and explosions would land and when: from where the mobs are and how they walk, how often their kind strikes, and when each of them struck last. What comes first in this list matters more:
 
-1. Not to slide into lava, fire or a deep drop.
+1. Not to slide into lava, fire or a drop so deep that nobody survives it.
 2. Not to die. A small risk, below about 1 in 20, counts as none.
 3. When they have waited for a second without getting on: to hit something within the next one, or else to go to where they want to be the shortest way.
-4. To lose the least health until the end of the fight: what lands in that time, less what their hits save later. When a blow would throw them over a drop, the fall counts as well, by how deep it is: lava, fire or a drop without a floor in sight costs all of their health.
+4. To lose the least health until the end of the fight: what lands in that time, less what their hits save later. When a blow would throw them over a drop, or when they step down one themselves to get away from the blows, the fall counts as well, by how deep it is: lava, fire or a drop without a floor in sight costs all of their health.
 5. To hit as soon as possible, but not to let a creeper explode for that, because it takes the blocks with it.
 6. To keep the mobs farther away than they reach, and a creeper that swells as far as possible.
 7. To get to where they want to be: at the mob, or behind something.

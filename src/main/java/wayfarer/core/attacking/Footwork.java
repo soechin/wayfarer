@@ -102,14 +102,19 @@ public final class Footwork {
 	 *
 	 * @param hit   the index of the mob to hit right now, or {@link #NOBODY}
 	 * @param could whether some way would let the player hit one soon
+	 * @param down  whether they go down a drop that hurts, because all else is worse
 	 */
-	public record Choice(Step step, int hit, boolean could, Outlook outlook) {
+	public record Choice(Step step, int hit, boolean could, Outlook outlook, boolean down) {
 		public static final int NOBODY = Hits.NOBODY;
 	}
 
 	/** One thing to do, and what comes of it. */
-	private record Plan(Step step, Hits hits, Outlook outlook) {
+	private record Plan(Step step, Hits hits, Outlook outlook, boolean down) {
 		static final Comparator<Plan> ORDER = Comparator.comparing(Plan::outlook);
+
+		Plan(Step step, Hits hits, Outlook outlook) {
+			this(step, hits, outlook, false);
+		}
 	}
 
 	private Footwork() {
@@ -137,14 +142,14 @@ public final class Footwork {
 		List<Plan> open = new ArrayList<>();
 		for (Step step : steps(yaw, sprints)) {
 			Stride.Result way = Stride.of(ground, place, m, step.keys(), step.yaw(), step.sprints(), TICKS);
+			if (way.halts()) plans.add(goingDown(ground, place, m, step, yaw, around));
 			if (!step.stands() && !way.goes()) continue;
 			Forecast forecast = forecast(ground, place, m, way, around);
 			if (step.stands() && around.me().guard() != UNGUARDED && !around.leaves()) {
 				plans.addAll(guarded(way.danger(), yaw, forecast, around));
 				continue;
 			}
-			Hits hits = step.yaw() == yaw ? Hits.soon(around, forecast.path(), forecast.walks()) : Hits.none(around.mobs());
-			open.add(new Plan(new Step(step.keys(), step.yaw(), step.sprints(), way.climbs()), hits, forecast.outlook(way.danger(), hits, _ -> 0)));
+			open.add(going(step, way, yaw, forecast, around, false));
 		}
 		plans.addAll(open);
 		int soonest = plans.stream().mapToInt(plan -> plan.hits().next(around.mobs())).min().orElseThrow();
@@ -152,7 +157,19 @@ public final class Footwork {
 		// Design choice: not while a creeper swells. In simulated fights a hit that was foreseen came a little later again and again, until there was no time
 		// left to get away, and it exploded in 10 of 30. Cost: beside one, what is hardly pushed away still hits now and then.
 		if (!around.leaves() && around.blasts().isEmpty()) best = turning(ground, place, m, open, best, around);
-		return new Choice(best.step(), best.hits().first(), soonest <= Weapon.RECOVERY, best.outlook());
+		return new Choice(best.step(), best.hits().first(), soonest <= Weapon.RECOVERY, best.outlook(), best.down());
+	}
+
+	/** To go on with that step and to hit what comes into reach, as far as they look at it. */
+	private static Plan going(Step step, Stride.Result way, double yaw, Forecast forecast, Around around, boolean down) {
+		Hits hits = step.yaw() == yaw ? Hits.soon(around, forecast.path(), forecast.walks()) : Hits.none(around.mobs());
+		return new Plan(new Step(step.keys(), step.yaw(), step.sprints(), way.climbs()), hits, forecast.outlook(way.danger(), hits, _ -> 0), down);
+	}
+
+	/** The same when they do not halt before a drop that hurts. */
+	private static Plan goingDown(Ground ground, Pos place, Motion m, Step step, double yaw, Around around) {
+		Stride.Result way = Stride.down(ground, place, m, step.keys(), step.yaw(), step.sprints(), TICKS);
+		return going(step, way, yaw, forecast(ground, place, m, way, around), around, true);
 	}
 
 	/** What comes of it when the player goes on with that step, without a shield and without a hit. */
@@ -162,7 +179,7 @@ public final class Footwork {
 	}
 
 	private static Forecast forecast(Ground ground, Pos place, Motion m, Stride.Result way, Around around) {
-		Path free = new Path(new At(m.x(), m.z()), way.path(), way.higher());
+		Path free = new Path(new At(m.x(), m.z()), way.path(), way.higher(), way.falls());
 		Path path = free.heldFrom(around.mobs().stream().mapToInt(mob -> mob.meets(free)).min().orElse(Hits.NEVER));
 		return new Forecast(path, new Falls(ground, place, path, around.me().health()), around);
 	}

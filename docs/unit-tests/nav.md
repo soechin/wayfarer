@@ -177,6 +177,8 @@ What is around a player who walks freely, not from block to block.
 | `isAClimbWhenTheyHaveToJump` | A block higher is a climb |
 | `isAWallWhenItIsTooHighOrThereIsNoRoom` | Two blocks higher, or without room for the body, is a wall |
 | `isDangerWhenItHurtsOrIsTooDeep` | Lava and a deep drop are danger |
+| `isADropWhereTheFallHurtsAndTheFloorDoesNot` | When falls count by how deep they are, a drop that hurts is told apart from danger, which is lava or water down there, or a fall that costs all of 20 health and more |
+| `theEdgeHoldsThemUpUntilAllOfTheBodyIsOverTheDrop` | Whoever goes down such a drop falls only when all of the body is over it |
 | `isDangerWhereThereIsNoWayBackUp` | For whoever has to get back, a drop that a jump does not get them up again is danger |
 | `isDangerWhereSomethingElseHurts` | Where something hurts that is no block is danger, except for a player who is in it already |
 | `isAvoidedWhenItDoesNotHurt` | Water and the like are kept away from, although they do not hurt |
@@ -225,6 +227,9 @@ Where the player gets to when they hold keys for a while.
 | `isSlowInTheAirUntilItLands` | In the air the keys do little until they land |
 | `fallsOffAStep` | They fall off a step, and are lower then |
 | `letsGoOfTheKeysBeforeADrop` | They let go of the keys before they would slide over a drop |
+| `goesDownADropOnlyWhenItMeansTo` | They stop before a drop that hurts unless they mean to go down |
+| `tellsWhatAFallCostsThatItCannotAvoid` | When they slide over a drop whatever they do, it says when they land and what that costs |
+| `doesNotGoDownIntoWhatHurts` | They do not go down on purpose where lava or no floor is below |
 | `tellsOfTheDangerItCannotAvoid` | When they slide into danger whatever they do, it says so |
 | `doesNotMindDangerThatIsThereAlready` | Who is in danger already may walk out of it |
 | `staysOverADeepDrop` | In the air over a deep drop the danger stays |

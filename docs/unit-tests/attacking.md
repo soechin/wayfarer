@@ -342,6 +342,7 @@ What hurts the player on one way.
 | `theBlowsOfAllAreInTheOrderInWhichTheyLand` | Blows, arrows and explosions are in the order in which they land |
 | `theLossIsWhatItIsOnAverage` | The loss is the average of what may happen, less what a shield stops |
 | `tellsHowLikelyItKillsThePlayer` | How likely it is that the player loses all of their health |
+| `aFallOnTheWayCostsWhatItDoesUnlessSomethingHoldsThemUpBefore` | A fall on the way costs its health, but not when a mob holds the player up before |
 | `toBeThrownOverADropCostsAllOfTheirHealth` | To be thrown over a deep drop costs all of it, by a blow or an arrow |
 | `whatIsNearEnoughToTheGoalIsAsGood` | Near enough to the goal is as good as there |
 | `whoLeavesDoesNotCareAboutHits` | Who gets away does not mind hitting nothing |
@@ -455,7 +456,8 @@ Which way the player steps in a fight.
 | `foreseesWhatComesOfGoingOn` | To stand before an arrow costs health, and to step aside does not |
 | `anArcherMattersWhenItIsAboutToShoot` | An arrow counts only when they have to begin with something against it, which is earlier with a shield |
 | `getsAwayFromACreeperThatSwells` | They get away from a creeper that swells until it is far enough, also with a shield |
-| `ratherTakesABlowThanFallsIntoADrop` | They rather take a blow than fall down |
+| `ratherTakesABlowThanFallsIntoADrop` | They rather take a blow than fall down where there is no floor in sight |
+| `ratherGoesDownADropThanBeStruckWhenThatCostsLess` | With a wall behind them they step down 4 blocks when the blow would cost more, but not when the fall would, nor into lava |
 | `aHitAfterASprintPushesAwayOnlyWhatThePlayerHasLookedAt` | After a sprint they hit only what they have looked at, because the push goes that way |
 
 ## HuntProgressTest

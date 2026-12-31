@@ -342,6 +342,7 @@
 | `theBlowsOfAllAreInTheOrderInWhichTheyLand` | 近戰、箭和爆炸照打中的先後排好 |
 | `theLossIsWhatItIsOnAverage` | 損血是各種可能的平均，盾牌擋下的不算 |
 | `tellsHowLikelyItKillsThePlayer` | 失去全部血量的機會有多大 |
+| `aFallOnTheWayCostsWhatItDoesUnlessSomethingHoldsThemUpBefore` | 途中會摔下去時算入摔傷，除非之前就被生物擋住 |
 | `toBeThrownOverADropCostsAllOfTheirHealth` | 不管是被打還是中箭，掉進深洞都算失去全部血量 |
 | `whatIsNearEnoughToTheGoalIsAsGood` | 離目的地夠近就算到了 |
 | `whoLeavesDoesNotCareAboutHits` | 離開時不在乎打不打得到 |
@@ -455,7 +456,8 @@
 | `foreseesWhatComesOfGoingOn` | 站在箭前面會損血，閃開就不會 |
 | `anArcherMattersWhenItIsAboutToShoot` | 必須開始應付時才算進箭；有盾牌時要早一點 |
 | `getsAwayFromACreeperThatSwells` | 離開正在膨脹的苦力怕，夠遠就停；有盾牌也一樣 |
-| `ratherTakesABlowThanFallsIntoADrop` | 寧可挨打也不掉下去 |
+| `ratherTakesABlowThanFallsIntoADrop` | 寧可挨打，也不掉進看不到底的地方 |
+| `ratherGoesDownADropThanBeStruckWhenThatCostsLess` | 背後是牆、挨打損失比較多時，會自己往下跳 4 格；摔傷比較重或下面是熔岩時不會 |
 | `aHitAfterASprintPushesAwayOnlyWhatThePlayerHasLookedAt` | 衝刺後只打剛才面向的，因為會往那個方向推 |
 
 ## HuntProgressTest

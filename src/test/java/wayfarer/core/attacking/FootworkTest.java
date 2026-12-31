@@ -140,6 +140,26 @@ class FootworkTest {
 		assertTrue(choice.outlook().dies() < 0.01, "but was " + choice);
 	}
 
+	/**
+	 * A zombie that nothing pushes away strikes them against a wall, and they have nothing to hit it with. The only way out is down. A blow costs 3 health, and a fall
+	 * what is more than 3 blocks.
+	 */
+	@Test
+	void ratherGoesDownADropThanBeStruckWhenThatCostsLess() {
+		assertGoesDown(true, 4, Cell.SOLID, 20, "the blow costs more");
+		assertGoesDown(false, 8, Cell.SOLID, 20, "the fall costs more");
+		assertGoesDown(false, 4, Cell.HARMFUL, 20, "it is lava");
+		assertGoesDown(true, 5, Cell.SOLID, 3, "the blow would kill them");
+	}
+
+	private static void assertGoesDown(boolean goes, int blocks, Cell floor, double health, String why) {
+		Ground corner = Ground.withDrops((x, y, z) -> x < 0 || x == 0 && (z < 0 || y == 0) ? Cell.SOLID : x > 0 && y == -blocks ? floor : Cell.OPEN);
+		Melee zombie = new Melee(new At(0.5, 1.7), 0.3, 1.43, _ -> 0, higher -> higher > -2, 0, JUST_STRUCK, Melee.NOT_SENT, false, 0, ZOMBIE_ON_STAIRS.standing());
+		Me me = new Me(Footwork.UNGUARDED, 0, CHARGED, health, Hurt.NOT);
+		Choice choice = choose(corner, new Around(List.of(zombie), List.of(), List.of(), null, false, me, Patience.ANY_TIME));
+		assertEquals(goes, choice.down(), blocks + " blocks, " + why + ": " + choice);
+	}
+
 	/** It throws whoever it strikes anywhere, and they have waited long enough. */
 	private static Around hurlerBelow() {
 		Foe hurler = new Foe(8, 0, 0.6, true, 0, new Strikes(Attack.HITS, 3, 20, false, Hurl.ANYWHERE));

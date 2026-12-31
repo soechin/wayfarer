@@ -66,6 +66,37 @@ class GroundTest {
 		assertFalse(new Ground(flat().set(1, 1, 0, Cell.AVOID)).isClear(FEET, 0.5, 0.5, new Pos(2, 1, 0)));
 	}
 
+	/** For whoever would rather fall than be struck: a fall from up to 23 blocks leaves some of 20 health or just none. */
+	@Test
+	void isADropWhereTheFallHurtsAndTheFloorDoesNot() {
+		assertDrop(Side.FREE, 3, Cell.SOLID);
+		assertDrop(Side.DROP, 4, Cell.SOLID);
+		assertDrop(Side.DROP, 23, Cell.SOLID);
+		assertDrop(Side.DANGER, 24, Cell.SOLID);
+		assertDrop(Side.DANGER, 4, Cell.HARMFUL);
+		assertDrop(Side.DANGER, 4, Cell.WATER);
+		TestGrid drop = drop(4, Cell.SOLID);
+		assertEquals(new Column(Side.DROP, new Pos(1, -3, 0), -3, Gap.WHOLE), Ground.withDrops(drop).column(FEET, 1, 0));
+		assertEquals(FEET.down(4), Ground.withDrops(TestGrid.flat(-5, 5, -4)).below(FEET));
+		assertFalse(Ground.withDrops(drop.set(2, 0, 0, Cell.SOLID)).isClear(FEET, 0.5, 0.5, new Pos(1, -3, 0)), "no way leads down there");
+	}
+
+	private static void assertDrop(Side side, int blocks, Cell floor) {
+		assertEquals(side, Ground.withDrops(drop(blocks, floor)).column(FEET, 1, 0).side(), blocks + " blocks");
+	}
+
+	/** The column to the east is that much deeper. */
+	private static TestGrid drop(int blocks, Cell floor) {
+		return new TestGrid(-5, 5).set(0, 0, 0, Cell.SOLID).set(1, -blocks, 0, floor);
+	}
+
+	@Test
+	void theEdgeHoldsThemUpUntilAllOfTheBodyIsOverTheDrop() {
+		Ground ground = Ground.withDrops(drop(4, Cell.SOLID));
+		assertEquals(FEET, ground.onward(FEET, 1.2, 0.5));
+		assertEquals(new Pos(1, -3, 0), ground.onward(FEET, 1.4, 0.5));
+	}
+
 	@Test
 	void findsThePlaceBelowOneInTheAir() {
 		Ground ground = new Ground(flat());
@@ -117,7 +148,7 @@ class GroundTest {
 		for (Cell avoided : List.of(Cell.WATER, Cell.WATERFALL, Cell.AVOID, Cell.PORTAL)) {
 			TestGrid grid = flat().set(2, 1, 0, avoided);
 			assertEquals(0, thrown(grid, 0.5, 1, 3));
-			assertTrue(new Ground(grid).danger(new Pos(1, 1, 0), 1.8, 0.5) > 0, "but does not walk into it");
+			assertTrue(new Ground(grid).danger(new Pos(1, 1, 0), 1.8, 0.5, false) > 0, "but does not walk into it");
 		}
 		for (Cell harmful : List.of(Cell.HARMFUL, Cell.UNLOADED)) assertEquals(Double.POSITIVE_INFINITY, thrown(flat().set(2, 1, 0, harmful), 0.5, 1, 3));
 	}
@@ -196,9 +227,9 @@ class GroundTest {
 	@Test
 	void dangerIsThePartOfTheBodyOverIt() {
 		Ground ground = new Ground(flat().set(1, 0, 0, Cell.HARMFUL));
-		assertEquals(0, ground.danger(FEET, 0.7, 0.5), 1e-9);
-		assertEquals(0.5, ground.danger(FEET, 1, 0.5), 1e-9);
-		assertEquals(0.25, ground.danger(FEET, 1, 1), 1e-9, "at the corner");
+		assertEquals(0, ground.danger(FEET, 0.7, 0.5, false), 1e-9);
+		assertEquals(0.5, ground.danger(FEET, 1, 0.5, false), 1e-9);
+		assertEquals(0.25, ground.danger(FEET, 1, 1, false), 1e-9, "at the corner");
 	}
 
 	@Test

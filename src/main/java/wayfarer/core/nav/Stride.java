@@ -6,7 +6,8 @@ import java.util.List;
 
 /**
  * Where a player gets who holds the same keys for some ticks, or some and then others, and lets go of them where they would slide into danger. It moves
- * them as vanilla does ({@code LivingEntity.travelInAir}), with a jump where there is a step.
+ * them as vanilla does ({@code LivingEntity.travelInAir}), with a jump where there is a step. On ground {@link Ground#withDrops} they can go down a drop that
+ * hurts, when they mean to or cannot help it, and it tells what that costs.
  */
 public final class Stride {
 	/** Vanilla: how many times as fast a player is who sprints. {@code LivingEntity.SPEED_MODIFIER_SPRINTING} adds 0.3 of the speed. */
@@ -29,13 +30,24 @@ public final class Stride {
 	}
 
 	/**
+	 * A fall that hurts.
+	 *
+	 * @param tick   when it ends, or the last tick when they are still in the air then
+	 * @param damage the health that it costs
+	 */
+	public record Fell(int tick, double damage) {
+	}
+
+	/**
 	 * @param path   where the player is after each tick
 	 * @param higher how much higher than now their feet are then, below 0 when they have come down
 	 * @param danger how much more of the body is over danger than now when it has slid on after the first tick, from 0 to 1
 	 * @param goes   whether the keys do anything in the first tick; without keys they do not
 	 * @param climbs whether the player has to jump in the first tick
+	 * @param falls  the falls that hurt
+	 * @param halts  whether they let go of the keys before a drop that they could go down as well
 	 */
-	public record Result(List<At> path, List<Double> higher, double danger, boolean goes, boolean climbs) {
+	public record Result(List<At> path, List<Double> higher, double danger, boolean goes, boolean climbs, List<Fell> falls, boolean halts) {
 	}
 
 	/**
@@ -51,6 +63,11 @@ public final class Stride {
 	/** The speed that one tick of keys adds on the ground, and the part of the speed that is kept there. */
 	private final double push;
 	private final double keep;
+	/** Whether they mean to go down a drop. */
+	private final boolean down;
+	private final List<Fell> falls = new ArrayList<>();
+	/** How high the player has been since they stood last. */
+	private double top;
 	private boolean sprints;
 	private Pos feet;
 	private double x;
@@ -61,8 +78,10 @@ public final class Stride {
 	private double vz;
 	private boolean onGround;
 
-	private Stride(Ground ground, Pos feet, Motion m) {
+	private Stride(Ground ground, Pos feet, Motion m, boolean down) {
 		this.ground = ground;
+		this.down = down;
+		top = m.y();
 		this.feet = feet;
 		x = m.x();
 		y = m.y();
@@ -79,6 +98,8 @@ public final class Stride {
 		ground = other.ground;
 		push = other.push;
 		keep = other.keep;
+		down = other.down;
+		top = other.top;
 		sprints = other.sprints;
 		feet = other.feet;
 		x = other.x;
@@ -95,57 +116,92 @@ public final class Stride {
 		return of(ground, place, m, yaw, List.of(new Leg(keys, sprints, ticks)));
 	}
 
+	/** The same for a player who means to go down where a drop is, instead of letting go of the keys. */
+	public static Result down(Ground ground, Pos place, Motion m, Keys keys, double yaw, boolean sprints, int ticks) {
+		return of(ground, place, m, yaw, List.of(new Leg(keys, sprints, ticks)), true);
+	}
+
 	/**
 	 * @param place where the player belongs in the grid, which may be in the air
 	 * @param yaw   where the player looks all the way
 	 * @param legs  at least one, in the order in which they come
 	 */
 	public static Result of(Ground ground, Pos place, Motion m, double yaw, List<Leg> legs) {
+		return of(ground, place, m, yaw, legs, false);
+	}
+
+	private static Result of(Ground ground, Pos place, Motion m, double yaw, List<Leg> legs, boolean down) {
 		List<At> path = new ArrayList<>();
 		List<Double> higher = new ArrayList<>();
 		Pos feet = ground.below(place);
 		if (feet == null) {
 			// Above a deep drop no key helps.
 			for (int t = 0; t < legs.getLast().until(); t++) path.add(new At(m.x(), m.z()));
-			return new Result(path, Collections.nCopies(path.size(), 0.0), 0, false, false);
+			return new Result(path, Collections.nCopies(path.size(), 0.0), 0, false, false, List.of(), false);
 		}
-		Stride stride = new Stride(ground, feet, m);
+		Stride stride = new Stride(ground, feet, m, down);
 		boolean climbs = stride.climbs(legs.getFirst().keys().x(yaw), legs.getFirst().keys().z(yaw));
-		double before = stride.danger();
+		double before = stride.danger(!down);
+		double worse = stride.danger(false);
 		double danger = 0;
 		boolean first = false;
+		boolean halts = false;
 		for (Leg leg : legs) {
 			double toX = leg.keys().x(yaw);
 			double toZ = leg.keys().z(yaw);
 			stride.sprints = leg.sprints();
 			while (path.size() < leg.until()) {
 				boolean goes = leg.keys() != Keys.NONE && stride.isSafe(toX, toZ, before);
+				halts |= leg.keys() != Keys.NONE && !goes && stride.isBeforeDrop(toX, toZ);
 				stride.move(goes ? toX : 0, goes ? toZ : 0);
 				if (path.isEmpty()) {
 					first = goes;
-					danger = Math.max(0, stride.dangerAtRest() - before);
+					danger = Math.max(0, stride.dangerAtRest(false) - worse);
 				}
 				path.add(new At(stride.x, stride.z));
 				higher.add(stride.y - m.y());
+				stride.land(path.size());
 			}
 		}
-		return new Result(path, higher, danger, first, first && climbs);
+		if (!stride.onGround) stride.fell(path.size(), ground.floor(stride.feet, stride.x, stride.z, stride.y));
+		return new Result(path, higher, danger, first, first && climbs, stride.falls, halts);
 	}
 
 	/** Whether the player does not slide into more danger when they press the keys for one more tick than they are in, or slide into without. */
 	private boolean isSafe(double toX, double toZ, double before) {
 		Stride next = new Stride(this);
 		next.move(toX, toZ);
-		return next.dangerAtRest() <= Math.max(before, Math.max(danger(), dangerAtRest())) + EPSILON;
+		return next.dangerAtRest(!down) <= Math.max(before, Math.max(danger(!down), dangerAtRest(!down))) + EPSILON;
 	}
 
-	private double danger() {
-		return ground.danger(feet, x, z);
+	/** Whether the player slides over a drop, or farther over it, when they press the keys for one more tick. */
+	private boolean isBeforeDrop(double toX, double toZ) {
+		Stride next = new Stride(this);
+		next.move(toX, toZ);
+		return next.dangerAtRest(true) > next.dangerAtRest(false) + EPSILON;
+	}
+
+	private double danger(boolean drops) {
+		return ground.danger(feet, x, z, drops);
 	}
 
 	/** The danger where the player comes to rest without keys, see {@link Motion#coast}. */
-	private double dangerAtRest() {
-		return ground.danger(feet, x + vx / (1 - kept()), z + vz / (1 - kept()));
+	private double dangerAtRest(boolean drops) {
+		return ground.danger(feet, x + vx / (1 - kept()), z + vz / (1 - kept()), drops);
+	}
+
+	/** Takes note of a fall that has just ended. */
+	private void land(int tick) {
+		top = Math.max(top, y);
+		if (!onGround) return;
+		fell(tick, y);
+		top = y;
+	}
+
+	/** @param floor how high they have come down, or without end below them when that is not known */
+	private void fell(int tick, double floor) {
+		double damage = floor == Double.NEGATIVE_INFINITY ? 0 : ground.damage(top - floor);
+		if (damage > 0) falls.add(new Fell(tick, damage));
 	}
 
 	private double kept() {
@@ -176,8 +232,7 @@ public final class Stride {
 		z += vz;
 		vx *= kept;
 		vz *= kept;
-		Pos next = ground.column(feet, (int) Math.floor(x), (int) Math.floor(z)).feet();
-		if (next != null) feet = next;
+		feet = ground.onward(feet, x, z, over);
 		double floor = ground.floor(feet, x, z, over);
 		onGround = floor >= y && vy <= 0;
 		y = Math.max(y, floor);
