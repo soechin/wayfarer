@@ -43,6 +43,7 @@ A closed trapdoor above a ladder, which is a door for whoever climbs.
 | `whoeverWalksOverItLeavesItClosed` | The way across it is straight and opens nothing |
 | `whoeverStandsOnItStepsOffFirst` | From the top of it the way down leads to a place beside it first |
 | `theLadderCanGoOnAboveIt` | In the middle of a long ladder, with a floor beside it: past it in both directions, and to and from that floor. It is closed from two blocks above it then |
+| `oneCanComeRightAfterAnother` | Two of them in a shaft, so near that the player waits in the same place for both: up and down through one after the other |
 | `whoeverWalksPastSuchALadderLeavesItClosed` | Across that floor, the way opens nothing |
 | `theFloorsBesideItCanBeOfDifferentHeights` | A floor as high as the trapdoor on one side and a block higher on the other: up to and down from both |
 | `whereNobodyCanWaitForItToOpenThereIsNoWay` | No way through with water two blocks below it, up or down |
@@ -52,6 +53,7 @@ A closed trapdoor above a ladder, which is a door for whoever climbs.
 | `whoeverWalksAroundForLongerGoesAroundIt` | For tools that walk around for longer, it is only a floor |
 | `whatStaysClosedOnTheWayIsNamed` | One of iron is named with the reason, and the hint is a lever |
 | `withItsHingeOnAnotherSideItIsNoWayAlsoWhenItIsOpen` | One in which nobody could climb on is named, and the hint is not to open it |
+| `withoutALadderBelowItIsAFloorLikeAnyOther` | One with nothing to climb below is no reason why there is no way, and a place to end on |
 | `whatIsNotOnTheWayIsNotNamed` | A trapdoor that stays closed is not named when the target is out of reach without it, too |
 | `whatTheyWouldOpenOnThatWayIsNotNamed` | Of two trapdoors on the way, only the one that stays closed is named |
 | `aDoorWithAPressurePlateOnThatWayIsNotNamed` | An iron door with a pressure plate on the way to it is not named, and stays a way |

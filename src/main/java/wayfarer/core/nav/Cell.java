@@ -9,7 +9,8 @@ import java.util.Set;
  * @param top   how high above the bottom of the block a player stands in the middle of it: 1 on a full block, less on a
  *              partial one, and 0 where there is nothing to stand on
  * @param sideX the x offset of the neighbor on the side that matters: for stairs the one they go down to, for a doorway the
- *              one that the leaf of the door is toward, for a ladder the one that it hangs on; otherwise 0
+ *              one that the leaf of the door is toward, for a ladder the one that it hangs on, for a closed trapdoor the one
+ *              that its hinge is on; otherwise 0
  * @param sideZ the z offset of that neighbor
  */
 public record Cell(Kind kind, double top, int sideX, int sideZ) {
@@ -127,9 +128,19 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 		return new Cell(Kind.DOORWAY, 0, leafX, leafZ);
 	}
 
+	/** A closed trapdoor, which is a floor like any other for whoever walks over it, with its hinge on the side toward the neighbor at this offset. */
+	public static Cell trapdoor(double top, int hingeX, int hingeZ) {
+		return new Cell(Kind.FLOOR, top, hingeX, hingeZ);
+	}
+
 	/** What the player climbs in, with what hangs on the side toward the neighbor at this offset, such as a ladder; without an offset, there is nothing to run into, as in vines. */
 	public static Cell climbable(int sideX, int sideZ) {
 		return new Cell(Kind.CLIMBABLE, 0, sideX, sideZ);
+	}
+
+	/** Whether it is a closed {@link #trapdoor}. */
+	public boolean isTrapdoor() {
+		return kind == Kind.FLOOR && (sideX != 0 || sideZ != 0);
 	}
 
 	/** Whether a body can be in it, although not everywhere in a doorway or on a ladder: see {@link Gap}. */
@@ -156,9 +167,14 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 		return (kind == Kind.FLOOR || kind == Kind.STAIRS || kind == Kind.FARMLAND) && 1 - top <= Body.STEP_HEIGHT;
 	}
 
+	/** Whether it is a floor as high as its block, such as a full block or a closed trapdoor in its upper half. */
+	public boolean isFull() {
+		return kind == Kind.FLOOR && top == 1;
+	}
+
 	/** Whether it closes a way no less than a full block: nobody gets through it, nor onto it any lower. */
 	public boolean closesAsFull() {
-		return equals(SOLID) || kind == Kind.AVOID;
+		return isFull() || kind == Kind.AVOID;
 	}
 
 	/** Whether a player who is in it swims. */
@@ -172,8 +188,8 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 	}
 
 	/**
-	 * The one place that decides what a loaded block is; only {@link #stairs}, a {@link #doorway}, a {@link #WATERFALL} and what is {@link Kind#CLIMBABLE} are told
-	 * apart by the caller.
+	 * The one place that decides what a loaded block is; only {@link #stairs}, a {@link #doorway}, a {@link #trapdoor}, a {@link #WATERFALL} and what is
+	 * {@link Kind#CLIMBABLE} are told apart by the caller.
 	 *
 	 * @param id          block id without {@code minecraft:}
 	 * @param fluid       whether the block holds water or lava, including waterlogged blocks

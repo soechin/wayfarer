@@ -12,6 +12,7 @@ import wayfarer.core.result.ToolResult;
 
 import java.util.List;
 import java.util.Set;
+import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -29,11 +30,11 @@ class TrapdoorsTest {
 	private static final Pos DOWN = new Pos(-2, 1, 0);
 	private static final Pos EDGE = new Pos(-1, 6, 0);
 	/** As high as the floor around it. */
-	private static final Door HIGH = hatch("oak_trapdoor", Cell.SOLID, LADDER, true, null);
+	private static final Door HIGH = hatch("oak_trapdoor", Cell.trapdoor(1, 0, 1), LADDER, true, null);
 	/** 3/16 high, at the bottom of the hole. */
-	private static final Door LOW = hatch("oak_trapdoor", Cell.of("oak_trapdoor", false, false, Cell.LEAF), LADDER, true, null);
-	private static final Door IRON = hatch("iron_trapdoor", Cell.SOLID, LADDER, false, null);
-	private static final Door ASKEW = hatch("oak_trapdoor", Cell.SOLID, Cell.AVOID, true, null);
+	private static final Door LOW = hatch("oak_trapdoor", Cell.trapdoor(Cell.LEAF, 0, 1), LADDER, true, null);
+	private static final Door IRON = hatch("iron_trapdoor", Cell.trapdoor(1, 0, 1), LADDER, false, null);
+	private static final Door ASKEW = hatch("oak_trapdoor", Cell.trapdoor(1, 1, 0), Cell.AVOID, true, null);
 	private static final ToolResult NO_WAY = ToolResult.error(ErrorCode.NO_PATH, "no way", "look around");
 	private static final ToolResult SWITCHED = ToolResult.ok("OK block=oak_trapdoor pos=0,5,0 state=open");
 	private static final String MAKE_ONE = "call sail when water is in the way, otherwise make_path with the same target, which digs and places blocks";
@@ -157,6 +158,20 @@ class TrapdoorsTest {
 		assertEquals(1, find(tower(LOW.closed()), LOW, UP, top).route().doors().size(), "nobody gets from one so low to the ladder above it while it is closed");
 	}
 
+	/** With one rung between them. Where the player waits below the upper one is where the way through the lower one begins. */
+	@Test
+	void oneCanComeRightAfterAnother() {
+		Door upper = new Door(HATCH.up(4), "oak_trapdoor", Cell.trapdoor(1, 0, 1), LADDER, true, Set.of(), null);
+		Pos top = new Pos(-1, 10, 0);
+		for (Door hatch : List.of(HIGH, LOW)) {
+			TestGrid tower = tower(hatch.closed()).set(0, 9, 0, upper.closed());
+			for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) if (x != 0 || z != 0) tower.column(x, 6, z, 2);
+			Function<Pos, Door> closed = at -> hatch.has(at) ? hatch : upper.has(at) ? upper : null;
+			assertEquals(List.of(hatch, upper), search.find(tower, closed, Lift.NONE, DOWN, Goal.at(top)).route().doors().stream().map(Route.Passage::door).toList());
+			assertEquals(List.of(upper, hatch), search.find(tower, closed, Lift.NONE, top, Goal.at(DOWN)).route().doors().stream().map(Route.Passage::door).toList());
+		}
+	}
+
 	/** Across that floor, nobody opens it. */
 	@Test
 	void whoeverWalksPastSuchALadderLeavesItClosed() {
@@ -240,6 +255,14 @@ class TrapdoorsTest {
 	}
 
 	@Test
+	void withoutALadderBelowItIsAFloorLikeAnyOther() {
+		TestGrid house = house(IRON.closed()).set(0, 4, 0, Cell.OPEN);
+		assertNull(find(house, IRON, UP, DOWN).route());
+		assertEquals(NO_WAY, search.withReasons(NO_WAY));
+		assertEquals(HATCH.up(1), find(house, IRON, UP, HATCH.up(1)).route().places().getLast());
+	}
+
+	@Test
 	void whatIsNotOnTheWayIsNotNamed() {
 		Pos outside = new Pos(3, 6, 3);
 		TestGrid house = house(IRON.closed()).set(2, 6, 3, Cell.AVOID).set(3, 6, 2, Cell.AVOID).set(2, 7, 3, Cell.AVOID).set(3, 7, 2, Cell.AVOID);
@@ -247,11 +270,11 @@ class TrapdoorsTest {
 		assertEquals(NO_WAY, search.withReasons(NO_WAY));
 	}
 
-	/** The way leads up through two trapdoors, of which only the upper one stays closed. At the start is a rung below a full block. */
+	/** The way leads up through two trapdoors, of which only the upper one stays closed. Beside the start is an open door. */
 	@Test
 	void whatTheyWouldOpenOnThatWayIsNotNamed() {
-		Door iron = new Door(HATCH.up(4), "iron_trapdoor", Cell.SOLID, LADDER, false, Set.of(), null);
-		TestGrid tower = tower(LOW.closed()).set(0, 9, 0, iron.closed()).set(-2, 2, 0, LADDER).set(-2, 3, 0, Cell.SOLID);
+		Door iron = new Door(HATCH.up(4), "iron_trapdoor", Cell.trapdoor(1, 0, 1), LADDER, false, Set.of(), null);
+		TestGrid tower = tower(LOW.closed()).set(0, 9, 0, iron.closed()).door(-3, 1, 0, 0, 1);
 		assertNull(search.find(tower, at -> LOW.has(at) ? LOW : iron.has(at) ? iron : null, Lift.NONE, DOWN, Goal.at(new Pos(-1, 10, 0))).route());
 		assertEquals("ERR NO_PATH | no way; iron_trapdoor at 0,9,0 stays closed, because it does not open by hand | hint=look around", search.withReasons(NO_WAY).text());
 	}
@@ -271,7 +294,7 @@ class TrapdoorsTest {
 
 	@Test
 	void whatWouldComeOffKeepsItShut() {
-		assertNull(find(hatch("oak_trapdoor", Cell.SOLID, LADDER, true, "torch at 0,6,0"), DOWN, UP).route());
+		assertNull(find(hatch("oak_trapdoor", Cell.trapdoor(1, 0, 1), LADDER, true, "torch at 0,6,0"), DOWN, UP).route());
 		assertEquals("ERR NO_PATH | no way; oak_trapdoor at 0,5,0 stays closed, because torch at 0,6,0 would come off or down with it; switch_block opens it all the"
 			+ " same | hint=look around", search.withReasons(NO_WAY).text());
 		assertEquals("open the trapdoor that is named here with switch_block, then call goto again; when that fails too, " + MAKE_ONE, search.otherwise(Goal.at(UP)));

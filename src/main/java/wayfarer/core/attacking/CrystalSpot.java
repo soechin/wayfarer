@@ -67,7 +67,7 @@ public record CrystalSpot(Pos crystal, Pos stand, Pos foot, Pos top) {
 	}
 
 	private static boolean isFull(Grid grid, Pos block) {
-		return grid.cell(block).equals(Cell.SOLID);
+		return grid.cell(block).isFull();
 	}
 
 	/** The same for a player who is on the pillar already. */

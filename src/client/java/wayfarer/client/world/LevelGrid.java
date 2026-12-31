@@ -137,7 +137,13 @@ public final class LevelGrid implements Grid {
 		Cell cell = Cell.of(id, fluid, shape.isEmpty(), full ? 1 : flatTop(shape));
 		if (cell.equals(Cell.WATER) && state.getFluidState().isFalling()) return Cell.WATERFALL;
 		if (state.getBlock() instanceof DoorBlock && !fluid && !shape.isEmpty()) return doorway(shape, cell);
-		return upright && cell.kind() == Cell.Kind.FLOOR ? stairs(state) : cell;
+		if (cell.kind() != Cell.Kind.FLOOR) return cell;
+		if (state.getBlock() instanceof TrapDoorBlock) {
+			// Vanilla: open, it stands on the side that it does not face (TrapDoorBlock.SHAPES), and it turns around that one.
+			Direction hinge = state.getValue(TrapDoorBlock.FACING).getOpposite();
+			return Cell.trapdoor(cell.top(), hinge.getStepX(), hinge.getStepZ());
+		}
+		return upright ? stairs(state) : cell;
 	}
 
 	/**

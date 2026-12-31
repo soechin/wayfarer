@@ -9,9 +9,11 @@ import wayfarer.core.nav.Steps;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
@@ -44,8 +46,14 @@ public final class Doors implements Grid {
 	private final Lift lift;
 	/** The closed doors that were found, by each of their halves, in the order in which they were. */
 	private final Map<Pos, Door> known = new LinkedHashMap<>();
-	/** The closed trapdoors that were found right above something to climb. */
-	private final Map<Pos, Door> hatches = new HashMap<>();
+	/** Where the closed trapdoors are that were seen, whatever is below them. */
+	private final Set<Pos> seen = new HashSet<>();
+	/** Those of them for which it is still open whether a way leads through. */
+	private final List<Pos> unknown = new ArrayList<>();
+	/** Those that the player opens to climb on. */
+	private final Set<Pos> hatches = new HashSet<>();
+	/** The ways through these, by where they begin. */
+	private final Map<Pos, List<Through>> ways = new HashMap<>();
 	/** Whether one of them is none that the player opens. */
 	private boolean barred;
 
@@ -64,6 +72,7 @@ public final class Doors implements Grid {
 	@Override
 	public Cell cell(int x, int y, int z) {
 		Cell cell = world.cell(x, y, z);
+		if (cell.isTrapdoor()) notice(new Pos(x, y, z));
 		if (cell.kind() != Cell.Kind.DOORWAY) return cell;
 		Door door = known.computeIfAbsent(new Pos(x, y, z), this::find);
 		if (door == null) return cell;
@@ -105,59 +114,67 @@ public final class Doors implements Grid {
 		return Grid.super.steps(from).leadTo(to) ? null : through(from).stream().filter(way -> way.to().equals(to)).findFirst().orElse(null);
 	}
 
-	/**
-	 * The ways through a trapdoor that begin there: from two blocks below it, or on a ladder that goes on above it from two blocks above, to the other one of these or to
-	 * a floor beside it; and from such a floor. The ladder above one that lies at the bottom of its block is reached only while that is open, too.
-	 */
+	/** The ways through a trapdoor that begin there. Whoever has looked at the steps from there has seen all of these but the one two blocks below on a ladder. */
 	private List<Through> through(Pos from) {
-		List<Through> ways = new ArrayList<>();
-		Door above = hatch(from.up(2));
-		if (above != null) {
-			Pos at = above.pos();
-			add(ways, above, from, List.of(at.down(1), at, at.up(1)), at.up(2));
-			for (Pos side : at.beside()) {
-				add(ways, above, from, List.of(at.down(1), at), side);
-				add(ways, above, from, List.of(at.down(1), at), side.up(1));
-			}
+		if (cell(from).kind() == Cell.Kind.CLIMBABLE) cell(from.down(2));
+		return hatches().isEmpty() ? List.of() : ways.getOrDefault(from, List.of());
+	}
+
+	private void notice(Pos trapdoor) {
+		if (seen.add(trapdoor)) unknown.add(trapdoor);
+	}
+
+	/** All that were seen up to now. Not when they are seen, because to find the ways through one takes many looks at the blocks around it, and that can be in the middle of one. */
+	private Set<Pos> hatches() {
+		while (!unknown.isEmpty()) lookThrough(unknown.removeLast());
+		return hatches;
+	}
+
+	/**
+	 * Finds the ways through that trapdoor when it is above something to climb: from two blocks below it, or on a ladder that goes on above it from two blocks above, to
+	 * the other one of these or to a floor beside it; and from such a floor. The ladder above one that lies at the bottom of its block is reached only while that is open, too.
+	 */
+	private void lookThrough(Pos at) {
+		if (cell(at.down(1)).kind() != Cell.Kind.CLIMBABLE) return;
+		Door hatch = find(at);
+		if (hatch == null) return;
+		if (!opens(hatch)) {
+			barred = true;
+			return;
 		}
-		Door below = hatch(from.down(2));
-		if (below != null) add(ways, below, from, List.of(from.down(1), from.down(2), from.down(3)), from.down(4));
-		for (Pos side : from.beside()) {
-			for (Pos at : List.of(side, side.down(1))) {
-				Door hatch = hatch(at);
-				if (hatch == null) continue;
-				add(ways, hatch, from, List.of(at, at.down(1)), at.down(2));
-				add(ways, hatch, from, List.of(at.up(1), at, at.down(1)), at.down(2));
-				add(ways, hatch, from, List.of(at.up(1)), at.up(2));
+		hatches.add(at);
+		Pos below = at.down(2);
+		Pos above = at.up(2);
+		addBoth(hatch, below, List.of(at.down(1), at, at.up(1)), above);
+		for (Pos side : at.beside()) {
+			for (Pos floor : List.of(side, side.up(1))) {
+				addBoth(hatch, below, List.of(at.down(1), at), floor);
+				add(hatch, floor, List.of(at.up(1)), above);
 			}
+			add(hatch, side.up(1), List.of(at.up(1), at, at.down(1)), below);
 		}
-		return ways;
+	}
+
+	private void addBoth(Door hatch, Pos one, List<Pos> inside, Pos other) {
+		add(hatch, one, inside, other);
+		add(hatch, other, inside.reversed(), one);
 	}
 
 	/** Adds that way when there is one, and the player can wait at both ends of it for the trapdoor to open and close. */
-	private void add(List<Through> ways, Door hatch, Pos from, List<Pos> inside, Pos to) {
+	private void add(Door hatch, Pos from, List<Pos> inside, Pos to) {
 		if (!canWait(from) || !canWait(to)) return;
 		double ticks = Steps.along(with(Map.of(hatch.pos(), hatch.open())), Stream.of(List.of(from), inside, List.of(to)).flatMap(List::stream).toList());
-		if (ticks < Double.POSITIVE_INFINITY) ways.add(new Through(hatch, inside, to, ticks + TICKS));
+		if (ticks < Double.POSITIVE_INFINITY) ways.computeIfAbsent(from, _ -> new ArrayList<>()).add(new Through(hatch, inside, to, ticks + TICKS));
 	}
 
 	private boolean canWait(Pos place) {
 		return standable(place) || Grid.super.hangs(place);
 	}
 
-	/** The closed trapdoor there that the player opens to climb on, or null. */
-	private Door hatch(Pos at) {
-		if (cell(at.down(1)).kind() != Cell.Kind.CLIMBABLE || cell(at).kind() != Cell.Kind.FLOOR) return null;
-		Door hatch = hatches.computeIfAbsent(at, this::find);
-		if (hatch == null || opens(hatch)) return hatch;
-		barred = true;
-		return null;
-	}
-
 	/** {@inheritDoc} There is room for the head below a closed trapdoor in the upper half of its block, too. From there they climb down before they open it. */
 	@Override
 	public boolean hangs(Pos p) {
-		return Grid.super.hangs(p) || hatch(p.up(1)) != null;
+		return Grid.super.hangs(p) || hatches().contains(p.up(1));
 	}
 
 	/** The closed door whose doorway that place is in, or null. The place must have been looked at before, as those that a route can lead to. */

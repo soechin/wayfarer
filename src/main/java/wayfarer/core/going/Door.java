@@ -23,7 +23,7 @@ import java.util.Set;
 public record Door(Pos pos, String id, Cell closed, Cell open, boolean byHand, Set<Pos> plates, String holds) {
 	/** Whether it is a trapdoor. */
 	public boolean isHatch() {
-		return closed.kind() != Cell.Kind.DOORWAY;
+		return closed.isTrapdoor();
 	}
 
 	/** Whether one of its halves is there. */

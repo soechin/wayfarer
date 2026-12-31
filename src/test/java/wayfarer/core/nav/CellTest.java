@@ -2,6 +2,8 @@ package wayfarer.core.nav;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -52,11 +54,24 @@ class CellTest {
 	void whatNobodyGetsThroughOrOntoAnyLowerClosesAsFull() {
 		assertTrue(Cell.SOLID.closesAsFull());
 		assertTrue(Cell.of("hopper", false, false, 0).closesAsFull());
+		assertTrue(Cell.trapdoor(1, 0, 1).closesAsFull());
 		assertFalse(Cell.of("stone_slab", false, false, 0.5).closesAsFull());
 		assertFalse(Cell.stairs(1, 0).closesAsFull());
 		assertFalse(Cell.OPEN.closesAsFull());
 		assertFalse(Cell.WATER.closesAsFull());
 		assertFalse(Cell.doorway(1, 0).closesAsFull());
+	}
+
+	@Test
+	void aClosedTrapdoorIsAFloorWithAHinge() {
+		for (Cell trapdoor : List.of(Cell.trapdoor(1, 0, -1), Cell.trapdoor(Cell.LEAF, 1, 0))) {
+			assertTrue(trapdoor.isTrapdoor());
+			assertEquals(Cell.Kind.FLOOR, trapdoor.kind());
+			assertFalse(trapdoor.hasRoom());
+		}
+		assertFalse(Cell.SOLID.isTrapdoor());
+		assertFalse(Cell.stairs(1, 0).isTrapdoor(), "these have a side, too");
+		assertFalse(Cell.climbable(0, 1).isTrapdoor(), "nor is an open one that is climbed in");
 	}
 
 	@Test

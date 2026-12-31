@@ -43,6 +43,7 @@
 | `whoeverWalksOverItLeavesItClosed` | 從上面走過去是直的，什麼都不開 |
 | `whoeverStandsOnItStepsOffFirst` | 從它上面往下走時，會先走到旁邊 |
 | `theLadderCanGoOnAboveIt` | 在長梯子的中間、旁邊有地板時：往上往下都穿得過去，也能到那層地板、從那裡出發。這時從它上面兩格關上 |
+| `oneCanComeRightAfterAnother` | 豎井裡有兩個，近到玩家在同一格等它們開關：往上往下都一個接一個穿過去 |
 | `whoeverWalksPastSuchALadderLeavesItClosed` | 在那層地板上走過去時，什麼都不開 |
 | `theFloorsBesideItCanBeOfDifferentHeights` | 一邊的地板跟地板門一樣高、另一邊高一格：兩邊都上得去、下得來 |
 | `whereNobodyCanWaitForItToOpenThereIsNoWay` | 它下面兩格是水時，往上往下都過不去 |
@@ -52,6 +53,7 @@
 | `whoeverWalksAroundForLongerGoesAroundIt` | 對要到處走比較久的工具來說，它只是地板 |
 | `whatStaysClosedOnTheWayIsNamed` | 鐵製的會說出是哪一個、為什麼，提示是控制桿 |
 | `withItsHingeOnAnotherSideItIsNoWayAlsoWhenItIsOpen` | 打開也爬不過去的會說出來，提示不會叫 AI 去打開 |
+| `withoutALadderBelowItIsAFloorLikeAnyOther` | 下面沒有東西可爬的地板門，不會被說成過不去的原因，也可以停在上面 |
 | `whatIsNotOnTheWayIsNotNamed` | 就算它開著也到不了目標時，不會提到它 |
 | `whatTheyWouldOpenOnThatWayIsNotNamed` | 路上有兩個地板門時，只說出打不開的那一個 |
 | `aDoorWithAPressurePlateOnThatWayIsNotNamed` | 路上有壓力板的鐵門不會被說成原因，之後也還走得過 |

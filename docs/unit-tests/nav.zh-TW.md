@@ -11,8 +11,9 @@
 | `farmlandIsAFloorOfItsOwn` | 耕地跟其他地面分得開 |
 | `liquidsAndBlocksWithoutAFlatTopAreAvoided` | 儲物箱和含水的半磚要避開；水（裡面長著植物也一樣）和氣泡柱都跟它們分得開 |
 | `waterInABlockWithAFullTopStaysBelowTheFeet` | 含水的紅樹林根等同完整方塊；打開的界伏盒比一格高，還是要避開 |
-| `whatNobodyGetsThroughOrOntoAnyLowerClosesAsFull` | 完整方塊和漏斗擋路的程度跟整塊方塊一樣；半磚、階梯、水、門和空氣不是 |
+| `whatNobodyGetsThroughOrOntoAnyLowerClosesAsFull` | 完整方塊、上半部關著的地板門和漏斗，擋路的程度跟整塊方塊一樣；半磚、階梯、水、門和空氣不是 |
 | `aFloorIsNoDeeperThanAStep` | 完整方塊、半磚、階梯和耕地都是不用跳就走得上旁邊的地板；更薄的、空氣和會傷人的都不是 |
+| `aClosedTrapdoorIsAFloorWithAHinge` | 關著的地板門是地板，但跟完整方塊、階梯等其他地板分得開 |
 | `aWaterfallIsWaterToo` | 在瀑布裡也是游泳，而且不能走過去 |
 | `blocksHigherThanOneAreAvoided` | 打開的界伏盒高過自己那一格，要避開 |
 | `hazardsAreAvoidedWhateverTheirShape` | 終界折躍門（沒有碰撞）和脆冰（完整方塊）都要避開 |
