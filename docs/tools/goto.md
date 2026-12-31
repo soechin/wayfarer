@@ -108,7 +108,7 @@ The time on ladders, vines and scaffolding was measured on such of 5, 10 and 20 
 
 Soul sand counts as any other floor, although a block of it takes 8.0 ticks (calculated). So the player walks across, also where a way around it would be quicker.
 
-A door that a pressure plate opens counts as much, although it takes only 0 to 2 ticks more (24 walks). So a detour of 2 steps is taken there as well.
+A door that a pressure plate opens counts as much, although it takes only 0 to 2 ticks more (24 walks). So a detour of 2 steps is taken there as well. To turn round behind it and go back into its doorway counts 20 ticks more, because it can stay open that long after the player has left the plate (vanilla), with the leaf in the way to one side.
 
 ### Blocks
 
@@ -330,6 +330,7 @@ When somebody closes the door on the way, the walk ends because the blocks chang
 - Where doorways follow one another and the way turns in one of them, they close the doors behind them from there. From behind the corner, the wall can hide a door.
 - A door that is open when they come stays open, also when somebody else or a pressure plate has just opened it.
 - Of a double door, only the leaf on the route is opened.
+- The open leaf can be in the way out of the doorway to a side. When no other way there is shorter, the player walks through, closes the door and goes back into the doorway.
 
 A door stays closed when something would come off or down with it, such as a torch on it. The route then leads around it, or through another door.
 
@@ -356,7 +357,7 @@ ERR PAUSED | the user paused you; stopped at 0,64,2; left open: oak_door at 0,64
 
 Neither of them names a door that somebody else has closed by then.
 
-It always comes to an end: each door is opened at most once on a route, and each new route has one door less to open. After 140 seconds the call [ends](#ending) in any case.
+It always comes to an end: each door is opened at most once from each side on a route, and each new route has one door less to open. After 140 seconds the call [ends](#ending) in any case.
 
 ### Pressure plates
 
@@ -487,7 +488,8 @@ The player sees a line along the way and a mark at the target, see [On the scree
 - Through two doors right behind each other with the leaves on opposite sides, the player brushes the leaves. On ice they can get stuck there: in 6 of 4,000 simulated walks.
 - When the second of two doors right behind each other does not open and there is no other way, the player stays in the doorway of the first one, and that stays open. The error says so.
 - When a call ends before the server has answered a click on a door, the error goes by what the client shows: it can say that a door is open which the server then keeps closed.
-- When `goto` is called while the player stands on the pressure plate already, the door can close in front of them in the doorway, because nobody knows when the plate goes up. The walk then ends as `STUCK`. Measured for each of the 20 ticks at which they can set out: 3 of 20 with the leaf on the far side, none with the leaf on the near side. From that doorway, `goto` finds no way through an iron door. Walk back to a place in front of the plate first, and from there through the door.
+- When `goto` is called while the player stands on the pressure plate already, the door can close in front of them in the doorway, because nobody knows when the plate goes up. The walk then ends as `STUCK`. Measured for each of the 20 ticks at which they can set out: 3 of 20 with the leaf on the far side, none with the leaf on the near side. The same `goto` then goes back onto the plate and through the door.
+- When a pressure plate opens a door, and every other way to a place beside its doorway takes over 20 ticks longer or there is none, the player goes through the door and back into the doorway. The door can still be open then, with the leaf in the way. The walk then ends as `STUCK` in the doorway, and the same `goto` goes on once the door has closed.
 - An error does not say `does not open from this side` when the call ends before the first stop behind the door. Neither the reply nor an error tells of an iron door that was open already when the player came.
 
 ## Errors
@@ -586,6 +588,8 @@ On the same platform. The whole reply is exactly as expected each time, and the 
 - Through three doors right behind each other, with a turn to the side in the last doorway: all three are closed afterwards.
 - Over a step with a closed door on it, and back.
 - Out of the doorway of a closed door: to the side of the leaf it is opened and closed, to the other side it stays closed.
+- Out of the doorway of a closed iron door with a pressure plate on both sides, to the side of the leaf: the player goes back onto the plate on the other side and through the door.
+- To a place beside the doorway, where the open leaf is in the way, and back: the player closes the door behind it and goes back into the doorway.
 - An open door stays open. A door that only a pressure plate can open is walked through, and the plate closes it.
 - With a gap in the wall right beside the door, the player walks around and the door stays closed. With the gap 3 blocks away, they go through the door.
 - A closed iron door, also with a pressure plate of iron in front of it: the `NO_PATH` error.

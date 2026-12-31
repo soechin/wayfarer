@@ -16,8 +16,13 @@ public final class Moves {
 	 *             the lower half takes its part of the difference.
 	 * @param ticks how long it takes
 	 * @param climbs whether it is one of those of {@link Climb}
+	 * @param intoDoorway whether that place is in one, see {@link Grid#isDoorway}
 	 */
-	record Move(Pos to, double step, double ticks, boolean climbs) {
+	record Move(Pos to, double step, double ticks, boolean climbs, boolean intoDoorway) {
+		Move(Pos to, double step, double ticks, boolean climbs) {
+			this(to, step, ticks, climbs, false);
+		}
+
 		Move(Pos to, double step, double ticks) {
 			this(to, step, ticks, false);
 		}
@@ -106,7 +111,7 @@ public final class Moves {
 			Place to = Place.of(pos, in, below);
 			if (to != null) {
 				double step = step(from, to, grid.mostDrop());
-				if (!Double.isNaN(step) && isFree(grid, from, to, step)) return new Move(pos, step, ticks(step));
+				if (!Double.isNaN(step) && isFree(grid, from, to, step)) return new Move(pos, step, ticks(step), false, isDoorway(grid, to, in));
 			}
 			// Where there is a floor to walk to nobody hangs on. The one below what they hang on is reached from there.
 			Move onto = in.isClimbable() && pos.y() <= y ? Climb.onto(grid, from, pos) : null;
@@ -116,6 +121,16 @@ public final class Moves {
 			in = below;
 		}
 		return null;
+	}
+
+	/**
+	 * The same as {@link Grid#isDoorway}, with fewer looks at the blocks: the feet are below the door only on a floor that is lower than a block.
+	 *
+	 * @param in what is in that place
+	 */
+	private static boolean isDoorway(Grid grid, Place place, Cell in) {
+		Cell body = place.floor() > place.pos().y() ? grid.cell(place.pos().up(1)) : in;
+		return body.kind() == Cell.Kind.DOORWAY;
 	}
 
 	/**

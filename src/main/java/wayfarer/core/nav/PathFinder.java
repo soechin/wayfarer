@@ -3,9 +3,11 @@ package wayfarer.core.nav;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
+import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import java.util.function.ToDoubleFunction;
@@ -16,8 +18,8 @@ import java.util.stream.Stream;
  * places or jumps over gaps, climbs where the grid tells of something to {@link Climb}, and swims only out of water in which the player is already, see
  * {@link Swim}. Costs are in game ticks, with
  * what the {@link Grid#delay} adds, and beside {@link Danger} each move counts for more. Of the routes that take equally long, it goes for
- * the one nearest to the straight line from the start to the target. Design choice: for each place it knows only the best way there. Cost:
- * where the delay goes by the way that the player has come, a longer way that could go on from there is missed.
+ * the one nearest to the straight line from the start to the target. For each place it keeps only the best way there, but for a doorway the best one from each
+ * side, because the player can go on from there to other places when they come in from another side. So a route can lead through the same doorway twice.
  */
 public final class PathFinder {
 	/**
@@ -150,7 +152,12 @@ public final class PathFinder {
 		}
 	}
 
-	private record Node(Pos pos, double cost, double estimate, double aside, long order) implements Comparable<Node> {
+	/** @param before the one from which the player gets there, or null at the start */
+	private record Node(Entry entry, Node before, double cost, double estimate, double aside, long order) implements Comparable<Node> {
+		Pos pos() {
+			return entry.place();
+		}
+
 		/**
 		 * Ties go to the node nearer the goal, then to the one nearer the straight line, then to the older one, so a search always gives the same route. In this
 		 * order it goes ahead along the line, instead of trying all that is beside it first. It is asked so often that comparators would take much of the time.
@@ -249,8 +256,9 @@ public final class PathFinder {
 		private final Target goal;
 		private final int most;
 		private final PriorityQueue<Node> open = new PriorityQueue<>();
-		private final Map<Pos, Double> best = new HashMap<>();
-		private final Map<Pos, Pos> cameFrom = new HashMap<>();
+		private final Map<Entry, Double> best = new HashMap<>();
+		/** Those that were tried, and the start: each counts as one place, from however many sides the player comes in. */
+		private final Set<Pos> doorways = new HashSet<>();
 		private long order;
 		private int visited;
 		private Pos nearest;
@@ -261,8 +269,8 @@ public final class PathFinder {
 			this.start = start;
 			this.goal = goal;
 			this.most = most;
-			open.add(new Node(start, 0, goal.estimate(start), 0, order++));
-			best.put(start, 0.0);
+			doorways.add(start);
+			add(new Entry(start, null), null, 0);
 			nearest = grid.restsAt(start) ? start : null;
 		}
 
@@ -274,13 +282,16 @@ public final class PathFinder {
 		public Result goOn(BooleanSupplier hasTime) {
 			while (!open.isEmpty()) {
 				Node n = open.poll();
-				if (n.cost() > best.get(n.pos())) continue;
-				Result end = visit(n);
-				if (end != null) return end;
+				if (n.cost() > best.get(n.entry())) continue;
+				if (n.entry().from() == null || doorways.add(n.pos())) {
+					Result end = visit(n);
+					if (end != null) return end;
+				}
+				goOnFrom(n);
 				if (!hasTime.getAsBoolean()) return null;
 			}
 			if (nearest == null) return nowhere();
-			boolean mayGoOn = best.keySet().stream().anyMatch(p -> Moves.atEdgeOfLoaded(grid, p));
+			boolean mayGoOn = best.keySet().stream().anyMatch(entry -> Moves.atEdgeOfLoaded(grid, entry.place()));
 			return Result.of(mayGoOn ? Failure.NO_ROUTE : Failure.NO_WAY_OUT, nearest);
 		}
 
@@ -292,26 +303,33 @@ public final class PathFinder {
 		/** Tries one place; answers the result if the search ends there, otherwise null. */
 		private Result visit(Node n) {
 			boolean canEnd = grid.restsAt(n.pos()) && grid.canEndAt(n.pos());
-			if (canEnd && goal.reachedAt(n.pos(), n.cost())) return new Result(route(cameFrom, start, n.pos()), null, null, n.cost());
+			if (canEnd && goal.reachedAt(n.pos(), n.cost())) return new Result(route(n), null, null, n.cost());
 			if (++visited > most) return nearest == null ? nowhere() : Result.of(Failure.TOO_FAR_TO_SEARCH, nearest);
 			if (canEnd && (nearest == null || goal.distance(n.pos()) < goal.distance(nearest))) nearest = n.pos();
+			return null;
+		}
+
+		private void goOnFrom(Node n) {
+			Pos before = n.before() == null ? null : n.before().pos();
 			Steps steps = grid.steps(n.pos());
 			double factor = steps.danger() * goal.factor(n.pos());
 			for (Moves.Move move : steps.moves()) {
 				Pos next = move.to();
-				double cost = n.cost() + move.ticks() * factor + grid.delay(cameFrom.get(n.pos()), n.pos(), next);
-				if (best.getOrDefault(next, Double.POSITIVE_INFINITY) <= cost) continue;
-				best.put(next, cost);
-				cameFrom.put(next, n.pos());
-				open.add(new Node(next, cost, goal.estimate(next), goal.aside(start, next), order++));
+				double cost = n.cost() + move.ticks() * factor + grid.delay(before, n.pos(), next);
+				Entry entry = Entry.after(n.pos(), move);
+				if (best.getOrDefault(entry, Double.POSITIVE_INFINITY) > cost) add(entry, n, cost);
 			}
-			return null;
+		}
+
+		private void add(Entry entry, Node before, double cost) {
+			best.put(entry, cost);
+			open.add(new Node(entry, before, cost, goal.estimate(entry.place()), goal.aside(start, entry.place()), order++));
 		}
 	}
 
-	private static List<Pos> route(Map<Pos, Pos> cameFrom, Pos start, Pos end) {
+	private static List<Pos> route(Node end) {
 		List<Pos> steps = new ArrayList<>();
-		for (Pos p = end; !p.equals(start); p = cameFrom.get(p)) steps.add(p);
+		for (Node n = end; n.before() != null; n = n.before()) steps.add(n.pos());
 		Collections.reverse(steps);
 		return steps;
 	}

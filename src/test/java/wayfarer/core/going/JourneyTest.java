@@ -192,6 +192,40 @@ class JourneyTest {
 		assertEquals(new Next.Arrived(), journey.next());
 	}
 
+	/** The open leaf bars the way to that side. */
+	@Test
+	void aroundTheLeafItClosesTheDoorBehindItAndGoesBackIntoTheDoorway() {
+		DoorScene scene = DoorScene.besideTheLeaf(DOOR);
+		Journey journey = new Journey(search, scene.find(search, START, DoorScene.BESIDE).route());
+		walks(journey, -2, -1);
+		opens(journey, DOOR, SWITCHED, true);
+		walks(journey, -1, 1);
+		closes(journey, DOOR, SWITCHED, false);
+		assertEquals(new Next.Walk(at(1), List.of(at(0), DoorScene.BESIDE)), journey.next());
+		journey.walked();
+		assertEquals(new Next.Arrived(), journey.next());
+
+		Journey back = new Journey(search, scene.find(search, DoorScene.BESIDE, START).route());
+		assertEquals(new Next.Walk(DoorScene.BESIDE, List.of(at(0), at(1))), back.next());
+		back.walked();
+		opens(back, DOOR, SWITCHED, true);
+		assertEquals(new Next.Walk(at(1), List.of(at(0), at(-1))), back.next());
+		back.walked();
+		closes(back, DOOR, SWITCHED, false);
+	}
+
+	@Test
+	void fromTheDoorwayOfAnIronDoorItGoesBackOntoThePlate() {
+		Door both = DoorScene.iron(0, 0, at(-1), at(1));
+		Journey journey = new Journey(search, DoorScene.of(both).find(search, at(0), START).route());
+		walks(journey, 0, 1);
+		assertEquals(new Next.Await(both), journey.next());
+		assertTrue(journey.awaited(true));
+		assertEquals(new Next.Walk(at(1), List.of(at(0), at(-1), at(-2))), journey.next());
+		journey.walked();
+		assertEquals("OK pos=0,1,-2", arrived(journey, "0,1,-2").text());
+	}
+
 	@Test
 	void looksForAnotherWayWhenADoorDoesNotOpen() {
 		DoorScene scene = DoorScene.of(DOOR).gap(2, 0);

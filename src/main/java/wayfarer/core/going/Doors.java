@@ -37,6 +37,14 @@ public final class Doors implements Grid {
 	 */
 	static final int TICKS = 11;
 
+	/**
+	 * Vanilla: how many game ticks at most a door stays open after the player has left its pressure plate, {@code BasePressurePlateBlock.getPressedTime}. So long
+	 * they would have to wait behind it before they go back into the doorway, to a side where the open leaf is in the way. Design choice: that counts, but nobody
+	 * waits. Cost: when every other way takes longer than that, the walk ends in the doorway, and goto goes on from there once the door is closed. And of the ways
+	 * to the place behind the door only the quickest is known, so the route can take up to so much longer than one that gets there from elsewhere.
+	 */
+	static final int PLATE_TICKS = 20;
+
 	/** Either half of a door that can be opened. */
 	private static final Cell OUT_OF_THE_WAY = Cell.doorway(0, 0);
 
@@ -222,12 +230,14 @@ public final class Doors implements Grid {
 
 	/**
 	 * {@inheritDoc} It counts when the player leaves the doorway: whether they have to open the door, and whether they can, depends on where they
-	 * come from and go to.
+	 * come from and go to. And it counts when they turn round behind a door that a pressure plate opens.
 	 */
 	@Override
 	public double delay(Pos before, Pos place, Pos next) {
+		Door behind = next.equals(before) ? at(before) : null;
+		int turning = behind == null || behind.plates().isEmpty() ? 0 : PLATE_TICKS;
 		Door door = toOpen(before, place, next);
-		if (door == null) return 0;
-		return door.opensFrom(before) && !door.barsWhenOpen(place, before, next) ? TICKS : Double.POSITIVE_INFINITY;
+		if (door == null) return turning;
+		return door.opensFrom(before) && !door.barsWhenOpen(place, before, next) ? TICKS + turning : Double.POSITIVE_INFINITY;
 	}
 }

@@ -96,6 +96,7 @@
 | `theLeafBarsAlsoAboveTheFeet` | 站在靈魂砂上、腳比門低時也一樣 |
 | `stepsUpIntoADoorwayButDoesNotDropIntoOne` | 可以往上跳進門口，不會往下掉進門口 |
 | `stepsDownIntoADoorway` | 可以往下走半格進門口，例如從半磚上 |
+| `aMoveTellsWhetherItLeadsIntoADoorway` | 走進門口的那一步分得出來；門在靈魂沙上、腳比門低時也一樣 |
 | `whoIsNotHurtByFallsDropsAsDeepAsTheyLike` | 摔不傷的玩家可以往下掉 40 格，但半路上有火就不行 |
 | `stairsAreTwoHalfStepsFromTheirLowSideOnly` | 從低的那側上下都是半格，從背面是一整格 |
 | `walkingUpAStepCostsNoMoreThanFlatGround` | 往上半格的成本跟平走一樣 |
@@ -347,6 +348,8 @@
 | `searchesOnlyFromAPlaceToStand` | 只從站得住的地方開始找 |
 | `aSearchInPartsFindsTheSame` | 分成好幾段找，結果和一次找完一樣 |
 | `goesAroundWhatTakesLongerThanTheDetour` | 會耽擱的地方，比繞路快就穿過去；根本過不去時一定繞開 |
+| `whereOneCannotGoOnFromADoorwayItComesInFromAnotherSide` | 從最近的那一側進門口之後走不下去，或走得很慢時，路線改從另一側進去 |
+| `itTurnsRoundBehindADoorwayWhenThatIsTheOnlyWay` | 只有先走出門口再走回來才能繼續時，路線就這樣走；沒有地方可以轉身時就沒有路 |
 | `endsOnlyWhereARouteCanEnd` | 只能經過、不能停的地方不能當目標，也不會當成最近的位置 |
 | `twoWaysMakeOneUnlessThereIsNone` | 兩段路可以接成一段；其中一段沒有路時，會說出原因 |
 | `aRouteTellsHowLongItTakes` | 一段路要花多少刻、兩段接起來要多少刻，沒有路時是 0 |
@@ -503,6 +506,7 @@
 | `itHasEveryPlaceThatOneCanWalkTo` | 地板上的每一格都算，牆裡面和牆頂不算 |
 | `theNearestComeFirst` | 依走過去要多久排序，玩家所在的那一格排第一 |
 | `itEndsAfterSoMany` | 還有沒看到的地方時會說 |
+| `aDoorwayIsOnePlace` | 搜尋會從每一側走進門口，但門口還是只算一個地方，記的是最短的那條路 |
 | `nobodyGetsAnywhereFromWhereNobodyCanStand` | 從半空中出發時一格都沒有 |
 
 ## AreaTest

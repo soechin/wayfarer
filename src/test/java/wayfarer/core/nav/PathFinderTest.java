@@ -3,6 +3,7 @@ package wayfarer.core.nav;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -442,13 +443,16 @@ class PathFinderTest {
 		assertTrue(times > 3, "it tries one place at a time without more time, and the way there has three, but it took " + times);
 	}
 
-	/** Flat ground with a place that takes longer to go through from the west to the east, and where no route can end. */
-	private record Toll(Pos place, double delay) implements Grid {
-		private static final Grid GROUND = TestGrid.flat(-5, 5, 0);
+	/** Ground with a doorway that takes longer to go through from the west to the east, and where no route can end. */
+	private record Toll(Grid ground, Pos place, double delay) implements Grid {
+		/** On flat ground. */
+		Toll(Pos place, double delay) {
+			this(TestGrid.flat(-5, 5, 0), place, delay);
+		}
 
 		@Override
 		public Cell cell(int x, int y, int z) {
-			return GROUND.cell(x, y, z);
+			return x == place.x() && z == place.z() && (y == place.y() || y == place.y() + 1) ? Cell.doorway(0, 0) : ground.cell(x, y, z);
 		}
 
 		@Override
@@ -469,6 +473,42 @@ class PathFinderTest {
 		assertEquals(2, PathFinder.find(new Toll(toll, detour - 1), START, new Goal(2, 1, 0)).steps().size());
 		assertEquals(4, PathFinder.find(new Toll(toll, detour + 1), START, new Goal(2, 1, 0)).steps().size());
 		assertEquals(4, PathFinder.find(new Toll(toll, Double.POSITIVE_INFINITY), START, new Goal(2, 1, 0)).steps().size(), "never straight through");
+	}
+
+	/** A corridor that begins right behind a doorway one block to the east of the start, and leads to the south up to {@link #CORRIDOR_END}. Nobody gets in anywhere else. */
+	private static TestGrid corridorBehindADoorway() {
+		TestGrid g = TestGrid.flat(-5, 5, 0).column(2, 1, -1, 3).column(3, 1, 0, 3).column(2, 1, 4, 3);
+		for (int z = 1; z <= 3; z++) g.column(1, 1, z, 3).column(3, 1, z, 3);
+		return g;
+	}
+
+	private static final Pos CORRIDOR_END = new Pos(2, 1, 3);
+
+	private static List<Pos> inTheCorridor(Pos... before) {
+		return Stream.concat(Stream.of(before), Stream.of(new Pos(2, 1, 0), new Pos(2, 1, 1), new Pos(2, 1, 2), CORRIDOR_END)).toList();
+	}
+
+	/** From the place to the northwest of the doorway it is as far into it over the north as over the west, and the west is nearer to the straight line. */
+	@Test
+	void whereOneCannotGoOnFromADoorwayItComesInFromAnotherSide() {
+		Pos doorway = START.offset(1, 0, 0);
+		Pos start = START.offset(0, 0, -1);
+		List<Pos> overTheNorth = inTheCorridor(doorway.offset(0, 0, -1), doorway);
+		assertEquals(overTheNorth, PathFinder.find(new Toll(corridorBehindADoorway(), doorway, Double.POSITIVE_INFINITY), start, Goal.at(CORRIDOR_END)).steps());
+		var quicker = PathFinder.find(new Toll(corridorBehindADoorway(), doorway, 1), start, Goal.at(CORRIDOR_END));
+		assertEquals(overTheNorth, quicker.steps(), "where it only takes longer");
+		assertEquals(6 * Moves.ticks(0), quicker.ticks());
+	}
+
+	/** Such as to close the door in between. */
+	@Test
+	void itTurnsRoundBehindADoorwayWhenThatIsTheOnlyWay() {
+		Pos doorway = START.offset(1, 0, 0);
+		TestGrid ground = corridorBehindADoorway().column(0, 1, -1, 3).column(1, 1, -2, 3);
+		Grid toll = new Toll(ground, doorway, Double.POSITIVE_INFINITY);
+		assertEquals(inTheCorridor(doorway, doorway.offset(0, 0, -1), doorway), PathFinder.find(toll, START, Goal.at(CORRIDOR_END)).steps());
+		ground.column(1, 1, -1, 3);
+		assertEquals(PathFinder.Failure.NO_ROUTE, PathFinder.find(toll, START, Goal.at(CORRIDOR_END)).failure(), "without room to turn");
 	}
 
 	@Test

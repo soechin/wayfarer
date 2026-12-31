@@ -96,6 +96,7 @@ Which moves to a neighboring block are possible, and what they cost.
 | `theLeafBarsAlsoAboveTheFeet` | The same on soul sand, where the feet are below the door |
 | `stepsUpIntoADoorwayButDoesNotDropIntoOne` | A jump up into a doorway is possible, a drop into one is not |
 | `stepsDownIntoADoorway` | Half a block down into a doorway, as from a slab, is possible |
+| `aMoveTellsWhetherItLeadsIntoADoorway` | A move into a doorway is told apart, also into one on soul sand, where the feet are below the door |
 | `whoIsNotHurtByFallsDropsAsDeepAsTheyLike` | A drop of 40 blocks is possible for a player whom no fall hurts, but not through a fire on the way |
 | `stairsAreTwoHalfStepsFromTheirLowSideOnly` | Half a block up and down on the low side, a whole block from behind |
 | `walkingUpAStepCostsNoMoreThanFlatGround` | Half a block up costs the same as a flat step |
@@ -347,6 +348,8 @@ Which routes there are and which one is chosen.
 | `searchesOnlyFromAPlaceToStand` | It begins only where the player can stand |
 | `aSearchInPartsFindsTheSame` | A search that is made a part at a time ends like one made at once |
 | `goesAroundWhatTakesLongerThanTheDetour` | A place that holds the player up is gone through when that takes less time than the way around, and never when it is no way at all |
+| `whereOneCannotGoOnFromADoorwayItComesInFromAnotherSide` | When the nearest way into a doorway is one from which nobody goes on, or only slowly, the route comes in from another side |
+| `itTurnsRoundBehindADoorwayWhenThatIsTheOnlyWay` | A route leads out of a doorway and back into it when it can go on only then; without room for that there is none |
 | `endsOnlyWhereARouteCanEnd` | A place that only leads somewhere else is no target, and not the nearest place either |
 | `twoWaysMakeOneUnlessThereIsNone` | Two ways, one after the other, make one; when there is none for one of them, the reason is told |
 | `aRouteTellsHowLongItTakes` | The ticks of a route, of two that make one, and 0 without a route |
@@ -503,6 +506,7 @@ Where a player can walk to.
 | `itHasEveryPlaceThatOneCanWalkTo` | Every place on a floor, but none in a wall or on top of it |
 | `theNearestComeFirst` | They come in the order of how long the way takes, the place of the player first |
 | `itEndsAfterSoMany` | It says when there are more than were looked at |
+| `aDoorwayIsOnePlace` | A doorway counts as one place with its shortest way, although the search comes in from each side |
 | `nobodyGetsAnywhereFromWhereNobodyCanStand` | From the middle of the air there are none |
 
 ## AreaTest

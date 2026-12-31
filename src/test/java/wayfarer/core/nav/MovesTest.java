@@ -140,6 +140,13 @@ class MovesTest {
 	}
 
 	@Test
+	void aMoveTellsWhetherItLeadsIntoADoorway() {
+		TestGrid g = TestGrid.flat(-1, 1, 0).door(1, 1, 0, 0, 1).set(0, 0, 1, Cell.floor(0.875)).door(0, 1, 1, 1, 0).set(-1, 0, 0, Cell.floor(0.875));
+		assertEquals(List.of(new Pos(1, 1, 0), new Pos(0, 0, 1)), Moves.from(g, START).stream().filter(Moves.Move::intoDoorway).map(Moves.Move::to).toList(),
+			"one on a full block and one on soul sand, but not the soul sand without a door");
+	}
+
+	@Test
 	void whoIsNotHurtByFallsDropsAsDeepAsTheyLike() {
 		grid.set(1, -40, 0, Cell.SOLID);
 		assertEquals(List.of(), reached(START));

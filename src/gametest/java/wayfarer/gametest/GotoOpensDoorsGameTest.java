@@ -68,6 +68,8 @@ public class GotoOpensDoorsGameTest implements FabricClientGameTest {
 			closesTheDoorsBeforeACorner(ctx, server, mcp);
 			goesOverAStepWithADoorOnIt(ctx, server, mcp);
 			setsOutInTheDoorway(ctx, server, mcp);
+			getsOutOfTheDoorwayOfAnIronDoor(ctx, server, mcp);
+			goesPastTheLeafFromBehindTheDoor(ctx, server, mcp);
 			leavesADoorOpenThatWasOpen(ctx, server, mcp);
 			waitsOnAPressurePlate(ctx, server, mcp);
 			tellsOfADoorThatDoesNotOpenFromBehind(ctx, server, mcp);
@@ -153,6 +155,35 @@ public class GotoOpensDoorsGameTest implements FabricClientGameTest {
 			teleport(ctx, server, FLOOR.getX(), FEET, FLOOR.getZ());
 			expectOpened(end.equals(START), goes(ctx, mcp, end, "OK pos=" + text(end), "out of the doorway of a closed door"), "a door on the way to " + text(end));
 			expectDoor(server, FLOOR, false, "a door whose doorway the player has left");
+		}
+		clear(ctx, server);
+	}
+
+	/** To the side of the leaf, with the leaf on either side. Only a pressure plate opens it, so the player goes back onto the one on the other side first. */
+	private static void getsOutOfTheDoorwayOfAnIronDoor(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		for (BlockPos end : List.of(START, BEYOND)) {
+			ironDoor(ctx, server, end.equals(START) ? "facing=south" : "facing=north", "stone_pressure_plate", BEFORE, BEHIND);
+			teleport(ctx, server, FLOOR.getX(), FEET, FLOOR.getZ());
+			String when = "out of the doorway of an iron door to " + text(end);
+			expectOpened(true, goes(ctx, mcp, end, "OK pos=" + text(end), when), "the door " + when);
+			awaitClosed(ctx, server);
+		}
+		clear(ctx, server);
+	}
+
+	/** To a hole in the wall beside the doorway, where the leaf is once the door is open, and back. So the player closes it from behind and goes back into the doorway. */
+	private static void goesPastTheLeafFromBehindTheDoor(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		wall(ctx, server, FLOOR);
+		gap(ctx, server, 1);
+		BlockPos hole = FLOOR.east();
+		for (BlockPos side : List.of(hole.north(), hole.south())) {
+			place(ctx, server, side, "stone");
+			place(ctx, server, side.above(), "stone");
+		}
+		teleport(ctx, server, START.getX(), FEET, START.getZ());
+		for (BlockPos end : List.of(hole, START)) {
+			expectOpened(true, goes(ctx, mcp, end, "OK pos=" + text(end), "past the leaf of a door"), "a door on the way to " + text(end));
+			expectDoor(server, FLOOR, false, "a door beside whose leaf the player goes");
 		}
 		clear(ctx, server);
 	}

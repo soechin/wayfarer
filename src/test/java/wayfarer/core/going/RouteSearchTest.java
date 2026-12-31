@@ -151,12 +151,51 @@ class RouteSearchTest {
 		assertEquals(automatic, DoorScene.of(automatic).find(search, START, automatic.pos()).there(), "it is no target");
 	}
 
-	/** They would have to go through the doorway a second time, and a route goes to each place only once. */
 	@Test
-	void whoIsShutInTheDoorwayOfAnIronDoorFindsNoWayPastItsLeaf() {
-		Door both = DoorScene.iron(0, 0, new Pos(0, 1, -1), new Pos(0, 1, 1));
-		assertNull(DoorScene.of(both).find(search, both.pos(), START).route());
+	void whoIsShutInTheDoorwayOfAnIronDoorGetsPastItsLeafFromThePlateBehind() {
+		Pos behind = new Pos(0, 1, 1);
+		Door both = DoorScene.iron(0, 0, new Pos(0, 1, -1), behind);
+		assertEquals(List.of(both.pos(), behind, both.pos(), new Pos(0, 1, -1), START), DoorScene.of(both).find(search, both.pos(), START).route().places());
 		assertNotNull(DoorScene.of(both).find(search, both.pos(), END).route(), "to the side without the leaf");
+		Door one = DoorScene.iron(0, 0, new Pos(0, 1, -1));
+		assertNull(DoorScene.of(one).find(search, one.pos(), START).route(), "without a plate there");
+	}
+
+	/** From the north the open leaf bars the way to the west. So the player goes on to the south, and from there past the door, which is closed again. */
+	@Test
+	void whereTheOpenLeafIsInTheWayItTurnsRoundBehindTheDoor() {
+		DoorScene scene = DoorScene.besideTheLeaf(DOOR);
+		Pos front = new Pos(0, 1, -1);
+		Pos behind = new Pos(0, 1, 1);
+		Route there = scene.find(search, START, DoorScene.BESIDE).route();
+		assertEquals(List.of(START, front, DOOR.pos(), behind, DOOR.pos(), DoorScene.BESIDE), there.places());
+		assertEquals(List.of(new Route.Passage(DOOR, 2, false, false)), there.doors());
+		Route back = scene.find(search, DoorScene.BESIDE, START).route();
+		assertEquals(there.places().reversed(), back.places());
+		assertEquals(List.of(new Route.Passage(DOOR, 3, false, false)), back.doors());
+	}
+
+	/** A door with a wall right behind it, so that one goes on to the east or to the west, where the open leaf is. The ground behind the wall joins both. */
+	private static DoorScene aroundACorner(Door door) {
+		DoorScene scene = DoorScene.of(door).gap(-1, 0).gap(1, 0);
+		scene.world.column(-1, 1, -1, 3).column(1, 1, -1, 3).column(0, 1, 1, 3);
+		return scene;
+	}
+
+	/** Behind one that a pressure plate has opened the leaf is still in the way. */
+	@Test
+	void itGoesAroundRatherThanBackPastADoorThatAPressurePlateHasOpened() {
+		Door automatic = DoorScene.iron(0, 0, new Pos(0, 1, -1));
+		Pos east = new Pos(1, 1, 0);
+		Pos end = new Pos(-1, 1, 2);
+		List<Pos> around = List.of(START, new Pos(0, 1, -1), automatic.pos(), east, new Pos(1, 1, 1), new Pos(1, 1, 2), new Pos(0, 1, 2), end);
+		assertEquals(around, aroundACorner(automatic).find(search, START, end).route().places(), "both take equally long but for the door");
+		assertEquals(9, aroundACorner(automatic).find(search, START, DoorScene.BESIDE).route().last(), "4 steps longer");
+		DoorScene longer = aroundACorner(automatic);
+		longer.world.column(0, 1, 2, 3);
+		List<Pos> back = List.of(START, new Pos(0, 1, -1), automatic.pos(), east, automatic.pos(), DoorScene.BESIDE);
+		assertEquals(back, longer.find(search, START, DoorScene.BESIDE).route().places(), "6 steps longer");
+		assertEquals(back, aroundACorner(DOOR).find(search, START, DoorScene.BESIDE).route().places(), "one that the player closes");
 	}
 
 	@Test

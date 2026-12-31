@@ -27,6 +27,7 @@ The world as it is for a player who opens doors.
 | `aDoorTakesTimeWhenItsLeafIsInTheWay` | To go through a closed door costs extra, but not past its leaf |
 | `aDoorIsNoWayWhenItsLeafIsInTheWayOpenAndClosed` | Where the leaf of the open door would bar the way as well, there is none |
 | `aPressurePlateIsAWayOnlyFromItsSide` | An iron door is a way from the side with the plate, and none from behind it or out of the doorway past its leaf |
+| `whoTurnsRoundBehindADoorThatAPressurePlateOpensCountsTheTimeUntilItCloses` | To go back into the doorway of such a door counts 20 ticks more, also from the doorway of the next door; to go on does not, and neither does turning round behind a door that the player closes |
 | `onlyWhatCanBeOpenedHasToBe` | Iron doors without a pressure plate and doors that did not open are not to be opened |
 | `onSoulSandTheFeetAreBelowTheDoor` | On a floor hardly lower than a block, the door is found above the feet |
 
@@ -100,7 +101,9 @@ Which way is chosen when there are doors or walls to climb, and what an error sa
 | `anIronDoorThatStaysClosedTakesItsPlateOrALever` | For an iron door the hint is to break what it holds, or to use a lever when its plate did not open it; with one more door that opens by hand, it is that one |
 | `anIronDoorIsAWallThatNobodyNames` | An iron door without a pressure plate bars the way, and the error stays as it is |
 | `anIronDoorIsAWayOverItsPressurePlateAndNotBack` | With a plate on one side there is a route from there and none back, and the closed door is no target |
-| `whoIsShutInTheDoorwayOfAnIronDoorFindsNoWayPastItsLeaf` | From the doorway of a closed iron door there is a route only to the side without the leaf, also with a plate on both sides |
+| `whoIsShutInTheDoorwayOfAnIronDoorGetsPastItsLeafFromThePlateBehind` | From the doorway of a closed iron door the route to the side of the leaf leads back onto the plate on the other side first; without a plate there is none |
+| `whereTheOpenLeafIsInTheWayItTurnsRoundBehindTheDoor` | To a place beside the doorway, where the open leaf is in the way, the route leads through the door and back into the doorway, and the same way back |
+| `itGoesAroundRatherThanBackPastADoorThatAPressurePlateHasOpened` | Behind such a door the route goes around to the other side when that takes as long or 4 steps longer, and back into the doorway when it takes 6 longer; past a door that the player closes it goes back at once |
 | `tellsOfTheClosedDoorAtTheTarget` | A target in either half of a closed door is told apart from one in a wall |
 | `withoutAHeightItDoesNotEndInTheDoorEither` | Without a height there is no route into a closed door either; the door is named as with a height, and a wall or a place behind it is not taken for it |
 | `whoStandsNowhereIsNotToldOfTheDoor` | When the player is in no place to stand, that is the reason, and not the closed door at the target |
@@ -142,6 +145,8 @@ What the player does next on the way, and which doors and blocks they have left.
 | `looksForAnotherWayWhenAPressurePlateDoesNotOpenTheDoor` | After 3 seconds, counted anew for each door, the door counts as one that did not open, and the error says why |
 | `closesTheFirstDoorBeforeItOpensTheSecond` | With one place between two doors, the first is closed before the second is opened |
 | `withoutAPlaceBetweenTwoDoorsItClosesBothBehindTheSecond` | The second is opened from the doorway of the first, and both are closed behind it |
+| `aroundTheLeafItClosesTheDoorBehindItAndGoesBackIntoTheDoorway` | The player closes the door from behind before they go back into its doorway, and on the way back they open it from there |
+| `fromTheDoorwayOfAnIronDoorItGoesBackOntoThePlate` | Out of the doorway onto the plate, wait there, and through the door |
 | `looksForAnotherWayWhenADoorDoesNotOpen` | After a door that did not open comes another route, from where the player is |
 | `aDoorThatIsOpenAlthoughItWentWrongIsThePlayersToClose` | When the click went wrong but the door is open, the player closes it |
 | `onAnotherWayItClosesTheDoorOnceThePlayerIsOutOfItsDoorway` | A door that was opened before the route changed is closed from the first place out of a doorway |

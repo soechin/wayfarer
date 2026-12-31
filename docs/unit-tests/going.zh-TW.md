@@ -27,6 +27,7 @@
 | `aDoorTakesTimeWhenItsLeafIsInTheWay` | 穿過關著的門要多花時間，從門板旁邊經過則不用 |
 | `aDoorIsNoWayWhenItsLeafIsInTheWayOpenAndClosed` | 門打開後門板還是會擋住去路時，就不算路 |
 | `aPressurePlateIsAWayOnlyFromItsSide` | 鐵門從有壓力板的那一側走得過去；從門後，或從門口往門板那一側，都走不過去 |
+| `whoTurnsRoundBehindADoorThatAPressurePlateOpensCountsTheTimeUntilItCloses` | 穿過壓力板會打開的門之後再折回門口，要多算 20 tick，從下一扇門的門口折回來也一樣；繼續往前走不多算，玩家自己關上的門也不多算 |
 | `onlyWhatCanBeOpenedHasToBe` | 沒有壓力板的鐵門和沒打開的門，不會再去開 |
 | `onSoulSandTheFeetAreBelowTheDoor` | 站在比整格稍低的地面上時，門在腳的上面一格也找得到 |
 
@@ -100,7 +101,9 @@
 | `anIronDoorThatStaysClosedTakesItsPlateOrALever` | 鐵門的提示是破壞門上的東西；壓力板沒把門打開時，則是用控制桿。如果還有一扇能用手開的門，提示就是開那一扇 |
 | `anIronDoorIsAWallThatNobodyNames` | 沒有壓力板的鐵門會擋路，錯誤維持原樣 |
 | `anIronDoorIsAWayOverItsPressurePlateAndNotBack` | 只有一側有壓力板時，從那一側有路、回來沒有路；關著的門不能當目標 |
-| `whoIsShutInTheDoorwayOfAnIronDoorFindsNoWayPastItsLeaf` | 在關著的鐵門門口時，只有往沒有門板的那一側有路，就算兩側都有壓力板也一樣 |
+| `whoIsShutInTheDoorwayOfAnIronDoorGetsPastItsLeafFromThePlateBehind` | 在關著的鐵門門口時，要往有門板的那一側，路線會先退回另一側的壓力板上；那裡沒有壓力板就沒有路 |
+| `whereTheOpenLeafIsInTheWayItTurnsRoundBehindTheDoor` | 目標在門口旁邊、被打開的門板擋住時，路線會先穿過門再走回門口；回程也走同一條 |
+| `itGoesAroundRatherThanBackPastADoorThatAPressurePlateHasOpened` | 穿過這種門之後要到另一側時，繞過去一樣久或只多 4 步就繞路，多 6 步才走回門口；玩家自己會關上的門則直接走回門口 |
 | `tellsOfTheClosedDoorAtTheTarget` | 目標在關著的門的上半或下半時，跟目標在牆裡分得出來 |
 | `withoutAHeightItDoesNotEndInTheDoorEither` | 不填高度時也不會走進關著的門裡，並且跟有填時一樣會指出那扇門；牆或門後面的位置不會當成門 |
 | `whoStandsNowhereIsNotToldOfTheDoor` | 玩家所在的位置不能站時，原因就是這個，不會說是目標的門關著 |
@@ -142,6 +145,8 @@
 | `looksForAnotherWayWhenAPressurePlateDoesNotOpenTheDoor` | 等 3 秒（每扇門重新算）之後當成沒打開的門，錯誤會說明原因 |
 | `closesTheFirstDoorBeforeItOpensTheSecond` | 兩扇門中間有一格時，先關第一扇再開第二扇 |
 | `withoutAPlaceBetweenTwoDoorsItClosesBothBehindTheSecond` | 兩扇門緊接著時，在第一扇的門口開第二扇，過去之後兩扇都關 |
+| `aroundTheLeafItClosesTheDoorBehindItAndGoesBackIntoTheDoorway` | 玩家先在門後把門關上，才走回門口；回程則在那裡開門 |
+| `fromTheDoorwayOfAnIronDoorItGoesBackOntoThePlate` | 從門口退到壓力板上，等門打開，再穿過門 |
 | `looksForAnotherWayWhenADoorDoesNotOpen` | 門沒打開時，從玩家所在的位置換一條路 |
 | `aDoorThatIsOpenAlthoughItWentWrongIsThePlayersToClose` | 開門出了問題、但門是開的，玩家會把它關上 |
 | `onAnotherWayItClosesTheDoorOnceThePlayerIsOutOfItsDoorway` | 換路之前打開的門，離開門口後的第一格就會關 |

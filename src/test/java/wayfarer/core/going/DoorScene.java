@@ -13,6 +13,8 @@ import java.util.Set;
 final class DoorScene {
 	static final Pos START = new Pos(0, 1, -2);
 	static final Pos END = new Pos(0, 1, 3);
+	/** To the west of the doorway at 0, 0, where the leaf of the door is once it is open. */
+	static final Pos BESIDE = new Pos(-1, 1, 0);
 	/** How long one block takes, which is as long as 5 to 6 steps. */
 	static final double LIFT_TICKS = 25;
 
@@ -24,6 +26,13 @@ final class DoorScene {
 	static DoorScene of(Door... doors) {
 		DoorScene scene = new DoorScene();
 		for (Door door : doors) scene.wall(door.pos().z()).add(door);
+		return scene;
+	}
+
+	/** With the one place in the wall, to which the player gets only through the doorway of that door. */
+	static DoorScene besideTheLeaf(Door door) {
+		DoorScene scene = of(door).gap(BESIDE.x(), BESIDE.z());
+		scene.world.column(BESIDE.x(), 1, BESIDE.z() - 1, 3).column(BESIDE.x(), 1, BESIDE.z() + 1, 3);
 		return scene;
 	}
 

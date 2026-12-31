@@ -21,8 +21,8 @@ import java.util.stream.Stream;
 /**
  * One call to go somewhere: says what the player does next on the {@link Route}, and which doors they have left open behind them. They stop in
  * front of each door to open it, and close it behind them, see {@link Route#beyond}. One that a pressure plate opens they only wait for, and the
- * plate closes it again. They stop at the foot of each wall, too, to climb it. It comes to an end, because each door and each wall is on a route only once,
- * and each new route has one less that is open to them; and at the latest when the time for a call is over.
+ * plate closes it again. They stop at the foot of each wall, too, to climb it. It comes to an end, because a route leads through a door from each side at most
+ * once and up each wall only once, and each new route has one less that is open to them; and at the latest when the time for a call is over.
  */
 public final class Journey {
 	private static final String GO_ON = "call goto again with the same target to go on from there";

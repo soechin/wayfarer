@@ -39,6 +39,16 @@ class RegionTest {
 		assertFalse(region.has(new Pos(9, 1, 9)));
 	}
 
+	/** The search comes in from each side of it, which are four here. */
+	@Test
+	void aDoorwayIsOnePlace() {
+		Pos doorway = new Pos(0, 1, 0);
+		Region region = Region.around(TestGrid.flat(-1, 1, 0).door(0, 1, 0, 0, 0), new Pos(-1, 1, -1), 9);
+		assertEquals(9, region.ticks().size());
+		assertTrue(region.whole());
+		assertEquals(2 * Moves.ticks(0), region.ticks().get(doorway));
+	}
+
 	@Test
 	void nobodyGetsAnywhereFromWhereNobodyCanStand() {
 		assertEquals(0, Region.around(TestGrid.flat(-1, 1, 0), START.up(3), 100).ticks().size());

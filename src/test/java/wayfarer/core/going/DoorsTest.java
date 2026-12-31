@@ -91,6 +91,17 @@ class DoorsTest {
 		assertFalse(doors.canEndAt(IN));
 	}
 
+	/** The door is still open then. */
+	@Test
+	void whoTurnsRoundBehindADoorThatAPressurePlateOpensCountsTheTimeUntilItCloses() {
+		assertEquals(Doors.PLATE_TICKS, seen(DoorScene.of(AUTOMATIC), List.of()).delay(IN, SOUTH, IN));
+		assertEquals(0, seen(DoorScene.of(AUTOMATIC), List.of()).delay(IN, SOUTH, SOUTH.offset(0, 0, 1)), "whoever goes on");
+		assertEquals(0, seen(DoorScene.of(DOOR), List.of()).delay(IN, SOUTH, IN), "one that they close behind them");
+		Doors two = seen(DoorScene.of(AUTOMATIC, DoorScene.door(0, 1)), List.of());
+		assertTrue(two.isDoorway(SOUTH));
+		assertEquals(Doors.TICKS + Doors.PLATE_TICKS, two.delay(IN, SOUTH, IN), "in the doorway of the next door, which they have to open for that");
+	}
+
 	@Test
 	void onlyWhatCanBeOpenedHasToBe() {
 		assertSame(DOOR, seen(DoorScene.of(DOOR), List.of()).toOpen(NORTH, IN, SOUTH));

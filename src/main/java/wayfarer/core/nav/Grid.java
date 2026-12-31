@@ -130,7 +130,8 @@ public interface Grid {
 	 * What a move from {@code place} to its neighbor {@code next} takes besides the walking, in ticks, such as for a door; without end if the player
 	 * cannot go on there.
 	 *
-	 * @param before the place that they have come from, or null at the start
+	 * @param before the place that they have come from, or null at the start. Whether they can go on may only depend on it when {@code place} is a
+	 *               {@link #isDoorway doorway}, because a search keeps no more than the best way to each of the others.
 	 */
 	default double delay(Pos before, Pos place, Pos next) {
 		return 0;
