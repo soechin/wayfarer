@@ -116,6 +116,7 @@
 | `allOfItIsMined` | 全部挖掉時，沒有 `left` 也沒有 `stopped` |
 | `whatIsLeftIsListedByReason` | 留下的方塊按原因分行 |
 | `whenThereAreTooFewItSaysWhy` | 不到要的數量，又沒有可以再挖的時，`stopped` 是 `no_more` |
+| `whenItHasEndedEarlyItSaysWhatToDoNext` | 每一種 `stopped` 的提示都說出下一步；只缺墊腳的方塊時，說要先去拿 |
 | `whenThereAreEnoughWhatIsLeftNeedsNoReason` | 數量夠了時，有 `left`，沒有 `stopped` |
 | `theTorchesAreCounted` | 有插火把時才有 `torches` |
 | `onlyTheFirstOfManyPlacesAreListed` | 最多列 6 個位置；`got none=true`、`stopped` 和 `drops` 在該出現時才有 |
@@ -148,5 +149,6 @@ AI 沒有指定位置時，會為哪些地面和岩石挖隧道。
 | `enoughNeedNoReason` | 挖到要的數量或更多時，沒有 `stopped` |
 | `whatLiesThereIsListedAndSoIsThatNothingCameIn` | `drops`、`got none=true`、`torches` 和 `stopped` 在該出現時才有 |
 | `whenThereAreTooFewItTellsWhereToGoForMore` | 找得到時，`nearest` 和 `dist` 寫出還可以挖這種方塊的最近位置 |
+| `whenItHasEndedEarlyTheNextStepComesBeforeTheSameCall` | 其他每一種 `stopped` 的提示都先說要做什麼，再說用同樣的參數呼叫 |
 | `withoutASingleBlockItIsAnErrorWithTheNextStep` | 一塊都沒挖到時，錯誤寫出最近的位置和怎麼過去，或寫沒有這種地方；其他情況寫為什麼結束 |
 | `anErrorTellsHowManyAreMined` | 暫停的錯誤會寫出挖了幾塊 |

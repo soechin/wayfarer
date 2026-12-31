@@ -33,7 +33,7 @@ Left out, the player takes what [break_block](break_block.md#tool) would take. W
 ## Reply
 
 ```
-OK mined=iron_ore n=5 left=3 stopped=time_up pos=12,40,-5 torches=1
+OK mined=iron_ore n=5 left=3 stopped=time_up pos=12,40,-5 torches=1 hint="call mine again with the x, y and z of one of the blocks under left"
 got
 - raw_iron n=5
 - cobblestone n=4
@@ -52,6 +52,7 @@ drops
 | `stopped` | Why the call ended before it had tried them all, or why there are fewer than `count`, see [below](#when-it-stops); otherwise left out |
 | `pos` | Where the player is now |
 | `torches` | How many torches the player has put up; left out when there were none |
+| `hint` | After `stopped`: the next step |
 
 - `got` lists what came into the inventory, whatever it came from, such as cobblestone from the way or saplings from the leaves. When nothing did, the line is `got none=true`.
 - `left` lists the blocks that are still there, those with the same reason in one line, with at most 6 positions. `why` is what kept them there; without it, it was not their turn yet, or there were enough.
@@ -65,7 +66,7 @@ To go on after `stopped=time_up`, the AI calls it again with one of the blocks u
 With `block`, the player digs a tunnel, 3 blocks wide and 3 high, row after row in one direction:
 
 ```
-OK mined=stone n=23 stopped=none_near pos=12,64,-5 torches=1 nearest=30,66,-12 dist=20
+OK mined=stone n=23 stopped=none_near pos=12,64,-5 torches=1 nearest=30,66,-12 dist=20 hint="call goto to nearest=, then call mine again with the same block"
 got
 - cobblestone n=23
 ```
@@ -77,7 +78,7 @@ got
 - **What stays**: the floor. A row is dug as a whole or not at all, so the tunnel ends in front of one with a block in it that has to stay: one with water or lava on any side, one beside something that is not natural, such as planks, because that may be a part of a building, one that would drop nothing with what the player carries, and those that the [rules of break_block](break_block.md#what-it-leaves-alone) keep. It ends in front of a gap in the floor, too, and where it would take away the floor of a cave or of an earlier tunnel above it: then it begins one block deeper, below that floor.
 - **How**: it digs only what is right beside the player, so that the drops come to them, and picks up the rest before the next row. It places no blocks, but puts up torches where it is dark, as on [the way to ore](#how-it-works).
 - **The stairs** are [a path](make_path.md) 1 wide and 2 high, and stay open: `goto` leads out again.
-- **`stopped=none_near`**: no such place is left within 16 blocks. `nearest` is the nearest place farther away that the player can walk to and that is beside more, or one stair above it, and `dist` how far it is from the player. To go on, the AI calls `goto` with it, and then this tool again. Without `nearest`, none was found.
+- **`stopped=none_near`**: no such place is left within 16 blocks. `nearest` is the nearest place farther away that the player can walk to and that is beside more, or one stair above it, and `dist` how far it is from the player. To go on, the AI calls `goto` with it, and then this tool again. Without `nearest`, none was found, and the `hint` leads to [find_blocks](find_blocks.md).
 - The other values of `stopped` are [the same](#when-it-stops). `left` is never there.
 - When there is not a single block to take, the reply is the error `NOT_MINED` with the nearest place and the call that leads there.
 

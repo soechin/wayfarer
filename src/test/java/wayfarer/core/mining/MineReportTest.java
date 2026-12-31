@@ -15,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class MineReportTest {
 	private static final Lode IRON = Lode.of("iron_ore");
+	private static final String REST = "call mine again with the x, y and z of one of the blocks under left";
 	private static final Scene SCENE = new Scene(new Pos(1, 2, 3), null, List.of("raw_iron n=4"), List.of());
 
 	@Test
@@ -38,10 +39,26 @@ class MineReportTest {
 
 	@Test
 	void whenThereAreTooFewItSaysWhy() {
-		assertEquals("OK mined=iron_ore n=4 stopped=no_more pos=1,2,3\ngot\n- raw_iron n=4", new MineReport(IRON, 4, List.of()).told(5, null, SCENE).text());
-		assertEquals("OK mined=iron_ore n=4 stopped=no_more pos=1,2,3\ngot\n- raw_iron n=4", new MineReport(IRON, 4, List.of()).told(5, Stop.TIME_UP, SCENE).text());
+		assertEquals("OK mined=iron_ore n=4 stopped=no_more pos=1,2,3 hint=\"call mine for another vein or tree\"\ngot\n- raw_iron n=4", new MineReport(IRON, 4, List.of()).told(5, null, SCENE).text());
+		assertEquals("OK mined=iron_ore n=4 stopped=no_more pos=1,2,3 hint=\"call mine for another vein or tree\"\ngot\n- raw_iron n=4", new MineReport(IRON, 4, List.of()).told(5, Stop.TIME_UP, SCENE).text());
 		List<Left> left = List.of(new Left(new Pos(0, 9, 0), "there is lava in or beside it", Outlook.SAME));
-		assertEquals("OK mined=iron_ore n=4 left=1 stopped=no_more pos=1,2,3", new MineReport(IRON, 5, left).told(5, null, SCENE).text().lines().findFirst().orElseThrow());
+		assertEquals("OK mined=iron_ore n=4 left=1 stopped=no_more pos=1,2,3 hint=\"call mine for another vein or tree\"", new MineReport(IRON, 5, left).told(5, null, SCENE).text().lines().findFirst().orElseThrow());
+	}
+
+	@Test
+	void whenItHasEndedEarlyItSaysWhatToDoNext() {
+		assertEquals("make room with drop or chest, then " + REST, next(Stop.INVENTORY_FULL, Outlook.OPEN));
+		assertEquals("craft or choose another tool, then " + REST, next(Stop.NO_TOOL, Outlook.OPEN));
+		assertEquals("repair it with anvil, or craft or choose another tool, then " + REST, next(Stop.TOOL_WEARS_OUT, Outlook.OPEN));
+		assertEquals("go to another place with goto, then " + REST, next(Stop.STUCK, Outlook.OPEN));
+		assertEquals(REST, next(Stop.TIME_UP, Outlook.HIGHER));
+		assertEquals("get 3 blocks such as dirt, then " + REST, next(null, Outlook.HIGHER));
+	}
+
+	/** The hint after one of two blocks is mined and the other one is left. */
+	private static String next(Stop stop, Outlook outlook) {
+		String text = new MineReport(IRON, 2, List.of(new Left(new Pos(0, 9, 0), "it is too high", outlook))).told(2, stop, SCENE).text();
+		return text.substring(text.indexOf(" hint=\"") + 7, text.indexOf("\"\ngot"));
 	}
 
 	@Test
@@ -60,7 +77,7 @@ class MineReportTest {
 	void onlyTheFirstOfManyPlacesAreListed() {
 		List<Left> left = IntStream.range(0, 9).mapToObj(y -> new Left(new Pos(0, y, 0), null, Outlook.OPEN)).toList();
 		assertEquals("""
-			OK mined=iron_ore n=1 left=9 stopped=time_up pos=1,2,3
+			OK mined=iron_ore n=1 left=9 stopped=time_up pos=1,2,3 hint="call mine again with the x, y and z of one of the blocks under left"
 			got none=true
 			left
 			- iron_ore n=9 pos=0,0,0 others=0,1,0;0,2,0;0,3,0;0,4,0;0,5,0
@@ -74,8 +91,8 @@ class MineReportTest {
 		assertEquals("ERR NOT_MINED | could not mine any iron_ore: something is in front of it; you are at 1,2,3 | hint=call mine again; when that fails too, pick"
 			+ " another block", new MineReport(IRON, 2, left).told(1, null, SCENE).text());
 		List<Left> untried = List.of(new Left(new Pos(0, 9, 5), null, Outlook.OPEN));
-		assertEquals("could not mine any iron_ore: there is no room in the inventory for what it drops; you are at 1,2,3",
-			new MineReport(IRON, 1, untried).told(1, Stop.INVENTORY_FULL, SCENE).reason());
+		assertEquals("ERR NOT_MINED | could not mine any iron_ore: there is no room in the inventory for what it drops; you are at 1,2,3 | hint=make room with drop or"
+			+ " chest, then call mine again with the same x, y, z and count", new MineReport(IRON, 1, untried).told(1, Stop.INVENTORY_FULL, SCENE).text());
 		assertEquals("could not mine any iron_ore: it was not reached; you are at 1,2,3", new MineReport(IRON, 1, untried).told(1, null, SCENE).reason());
 	}
 

@@ -26,7 +26,11 @@ public record MineReport(Lode lode, int all, List<Left> left) {
 	private static final String GO_ON = "call mine again with the same x, y, z and count; it goes on from where you are now";
 	private static final String PICK_ANOTHER = "pick another block; from here, another call for this one ends in the same way";
 
-	private static final String GET_BLOCKS = "get " + MineRules.PILLAR + ", then call mine again with the same x, y, z and count";
+	private static final String SAME_BLOCK = "call mine again with the same x, y, z and count";
+	private static final String GET_BLOCKS = "get " + MineRules.PILLAR + ", then " + SAME_BLOCK;
+	/** The block that the AI has named can be gone by then. */
+	private static final String THE_REST = "call mine again with the x, y and z of one of the blocks under left";
+	private static final String HIGHER_UP = "get " + MineRules.PILLAR + ", then " + THE_REST;
 
 	/** @param why what keeps it there, or null if it was not its turn yet */
 	public record Left(Pos pos, String why, Outlook outlook) {
@@ -68,11 +72,17 @@ public record MineReport(Lode lode, int all, List<Left> left) {
 		Stop tooFew = mined() < count ? Stop.NO_MORE : null;
 		Stop why = left.isEmpty() || stop == null ? tooFew : stop;
 		StringBuilder text = new StringBuilder(Kv.of("OK").put("mined", lode.name()).put("n", mined()).put("left", left.isEmpty() ? null : left.size())
-			.put("stopped", why == null ? null : why.word()).put("pos", text(scene.pos())).put("torches", scene.torches()).toString());
+			.put("stopped", why == null ? null : why.word()).put("pos", text(scene.pos())).put("torches", scene.torches())
+			.quote("hint", why == null ? null : next(why)).toString());
 		text.append('\n').append(Section.of(Kv.of("got").put("none", scene.got().isEmpty() ? true : null), scene.got()));
 		if (!left.isEmpty()) text.append('\n').append(Section.of(Kv.of("left"), leftLines()));
 		if (!scene.lying().isEmpty()) text.append('\n').append(Section.of(Kv.of("drops"), scene.lying()));
 		return ToolResult.ok(text.toString());
+	}
+
+	/** What the AI does when it wants more than it has got, or when the call was over before the vein or the tree was. */
+	private String next(Stop why) {
+		return why == Stop.NO_MORE && left.stream().anyMatch(block -> block.outlook() == Outlook.HIGHER) ? HIGHER_UP : why.next(THE_REST);
 	}
 
 	/** The error when not a single one was mined, with what kept the first one there. When only the time was over, that is what the AI has to know. */
@@ -87,7 +97,7 @@ public record MineReport(Lode lode, int all, List<Left> left) {
 		}
 		Left kept = left.stream().filter(block -> block.why() != null).findFirst().orElse(null);
 		String why = kept != null ? kept.why() : stop == null ? "it was not reached" : stop.reason();
-		return ToolResult.error(ErrorCode.NOT_MINED, none + why + here, kept == null ? null : switch (kept.outlook()) {
+		return ToolResult.error(ErrorCode.NOT_MINED, none + why + here, kept == null ? stop == null ? null : stop.next(SAME_BLOCK) : switch (kept.outlook()) {
 			case SAME -> PICK_ANOTHER;
 			case HIGHER -> GET_BLOCKS;
 			case OPEN, UNSURE -> null;

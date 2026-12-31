@@ -265,7 +265,8 @@ public class GatherGameTest implements FabricClientGameTest {
 
 	/** Where the player ends depends on the way. */
 	private static void check(String start, String answer, String when, String got) {
-		if (!answer.matches("(?s)" + start + " pos=\\S+\ngot\n- " + got)) {
+		String next = start.contains(" stopped=") ? " hint=\"call [^\n]+\"" : "";
+		if (!answer.matches("(?s)" + start + " pos=\\S+" + next + "\ngot\n- " + got)) {
 			throw new AssertionError("mine " + when + ": expected <" + start + " pos=...> and got " + got + ", with nothing left lying, but was <" + answer + ">");
 		}
 	}

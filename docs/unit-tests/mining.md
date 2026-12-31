@@ -116,6 +116,7 @@ What the reply says.
 | `allOfItIsMined` | When all is mined, neither `left` nor `stopped` is there |
 | `whatIsLeftIsListedByReason` | Blocks that are left are in one line for each reason |
 | `whenThereAreTooFewItSaysWhy` | With fewer than asked for, `stopped` is `no_more` when nothing more could be mined |
+| `whenItHasEndedEarlyItSaysWhatToDoNext` | After each `stopped`, the hint names the next step, and to get blocks first when only those are missing |
 | `whenThereAreEnoughWhatIsLeftNeedsNoReason` | With enough, `left` is there without `stopped` |
 | `theTorchesAreCounted` | `torches` is there when any were put up |
 | `onlyTheFirstOfManyPlacesAreListed` | At most 6 places are listed; `got none=true`, `stopped` and `drops` are there when they apply |
@@ -148,5 +149,6 @@ What the reply says after digging for ground or rock.
 | `enoughNeedNoReason` | With as many blocks as asked for, or more, `stopped` is not there |
 | `whatLiesThereIsListedAndSoIsThatNothingCameIn` | `drops`, `got none=true`, `torches` and `stopped` are there when they apply |
 | `whenThereAreTooFewItTellsWhereToGoForMore` | `nearest` and `dist` tell of the nearest place to dig more, if one was found |
+| `whenItHasEndedEarlyTheNextStepComesBeforeTheSameCall` | After each other `stopped`, the hint names what to do first, and then the same call |
 | `withoutASingleBlockItIsAnErrorWithTheNextStep` | When nothing is mined, the error names the nearest place and the call that leads there, or that there is none, or else why the call ended |
 | `anErrorTellsHowManyAreMined` | The error of a pause says how many blocks are mined |

@@ -57,10 +57,7 @@ public final class MineTool {
 				+ "The reply comes within a minute: n= is how many it has mined, left= how many of the vein or tree are still there, torches= how many torches it "
 				+ "has put up. The lines under got are what has come into your "
 				+ "inventory, those under left where the other blocks are and why= they stay, such as lava beside them, and those under drops what "
-				+ "still lies there: go to it with goto. When it has ended early, stopped= says why. For time_up, call it again to go on, for a vein or tree with "
-				+ "one of the blocks under left. For no_more, call it for another vein or tree, or, when why= says that you carry too few blocks to stand on, get "
-				+ "some and call it again. For none_near, call goto with nearest=, then call it again. For inventory_full, make room with drop or chest first, and for no_tool or tool_wears_out, "
-				+ "craft or choose another tool first. For stuck, choose another vein, tree or place.",
+				+ "still lies there: go to it with goto. When it has ended early, stopped= says why, and hint= what to do next.",
 			ToolRegistry.Hints.BREAK, Args.schema(props, "x", "y", "z", "block", ToolArgs.TOOL, ToolArgs.ENCHANTMENT), (args, cancelled) -> {
 				int count = Args.integer(args, "count");
 				ToolResult refused = Amount.refusal(count);

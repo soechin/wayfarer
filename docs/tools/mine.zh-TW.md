@@ -33,7 +33,7 @@
 ## 回傳內容
 
 ```
-OK mined=iron_ore n=5 left=3 stopped=time_up pos=12,40,-5 torches=1
+OK mined=iron_ore n=5 left=3 stopped=time_up pos=12,40,-5 torches=1 hint="call mine again with the x, y and z of one of the blocks under left"
 got
 - raw_iron n=5
 - cobblestone n=4
@@ -52,6 +52,7 @@ drops
 | `stopped` | 還沒全部試過就結束的原因，或不到 `count` 塊的原因，見[下面](#什麼時候停下)；其他情況省略 |
 | `pos` | 玩家現在的位置 |
 | `torches` | 插了幾支火把；沒插時省略 |
+| `hint` | 有 `stopped` 時，下一步該做什麼 |
 
 - `got` 列出進了物品欄的東西，不管是哪裡來的，例如路上挖的鵝卵石，或樹葉掉的樹苗。什麼都沒有時，這一行是 `got none=true`。
 - `left` 列出還在的方塊，原因相同的寫在同一行，最多寫 6 個位置。`why` 是留下它的原因；沒有寫的，是還沒輪到，或已經夠了。
@@ -65,7 +66,7 @@ drops
 給 `block` 時，玩家會挖一條隧道，寬 3 格、高 3 格，朝同一個方向一排一排挖：
 
 ```
-OK mined=stone n=23 stopped=none_near pos=12,64,-5 torches=1 nearest=30,66,-12 dist=20
+OK mined=stone n=23 stopped=none_near pos=12,64,-5 torches=1 nearest=30,66,-12 dist=20 hint="call goto to nearest=, then call mine again with the same block"
 got
 - cobblestone n=23
 ```
@@ -77,7 +78,7 @@ got
 - **不挖的**：隧道的地板。一排要嘛整排挖，要嘛都不挖，所以前面那一排只要有一塊必須留著，隧道就到此為止：任何一面有水或熔岩的、旁邊有非天然方塊（例如木材）因而可能是建築一部分的、用身上的工具挖了什麼都不會掉的，以及 [break_block 的規則](break_block.zh-TW.md#不破壞的情況)要留的。前面的地板有缺口時也一樣。如果會挖掉上方山洞或舊隧道的地板，也不挖，改成再深一格，從那片地板底下開始。
 - **怎麼做**：只挖緊鄰玩家的方塊，掉落物才會自己進物品欄；沒進來的，挖下一排之前先撿。不放方塊，但暗的地方會插火把，跟[去挖礦的路上](#怎麼做)一樣。
 - **階梯**是寬 1 格、高 2 格的[路](make_path.zh-TW.md)，會留著：用 `goto` 就走得出來。
-- **`stopped=none_near`**：16 格內沒有這樣的地方了。`nearest` 是更遠的地方裡，走得到、旁邊或往下一階就有這種方塊的最近位置，`dist` 是它離玩家多遠。要繼續時，AI 用它呼叫 `goto`，再呼叫一次這個工具。沒有 `nearest` 表示找不到。
+- **`stopped=none_near`**：16 格內沒有這樣的地方了。`nearest` 是更遠的地方裡，走得到、旁邊或往下一階就有這種方塊的最近位置，`dist` 是它離玩家多遠。要繼續時，AI 用它呼叫 `goto`，再呼叫一次這個工具。沒有 `nearest` 表示找不到，`hint` 會改叫 AI 用 [find_blocks](find_blocks.zh-TW.md)。
 - `stopped` 的其他值[跟上面一樣](#什麼時候停下)。不會有 `left`。
 - 一塊都沒得挖時，回傳錯誤 `NOT_MINED`，寫出最近的位置和要怎麼過去。
 
