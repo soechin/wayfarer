@@ -152,6 +152,11 @@ final class Views {
 	 * under themselves.
 	 */
 	private static final double HIGHEST_EYES = Body.HEIGHT + 2;
+	/**
+	 * Derived: how much farther than those eyes something can be above or below a place that is in the way there: a block can be two high, and the one of a row that
+	 * comes first is at most two lower or higher, because the layers of whose turn they come are the same, and that is no more than two above a place, see {@link Site#turn}.
+	 */
+	private static final int UP_OR_DOWN = 4;
 	/** To which sides of the middle to look as well, along each of the two axes of a side. */
 	private static final int[][] ASIDE = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}, {-1, -1}, {1, -1}, {-1, 1}, {1, 1}};
 	/** The ways in which they can lean out over an edge. */
@@ -382,6 +387,8 @@ final class Views {
 	 * @param level where they can walk, when it matters whether they get there without helper blocks
 	 */
 	boolean isAside(Pos block, Pos place, Collection<Pos> level) {
+		// So it is with most places in a tower. To look for the room of each takes much longer, and needs the turns of all their layers.
+		if (Math.abs(block.y() - place.y()) > range + highest + HIGHEST_EYES + UP_OR_DOWN) return true;
 		AABB room = rooms.computeIfAbsent(place, _ -> Optional.ofNullable(room(place, level))).orElse(null);
 		if (room == null) return true;
 		for (AABB taken : taken(block)) if (taken.intersects(room)) return false;
