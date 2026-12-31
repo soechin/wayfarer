@@ -73,7 +73,7 @@ These are listed under `left`, each with its reason, and the rest is done all th
 | What | Next step |
 |---|---|
 | A ripe crop for which the inventory has no room | Put things into a chest, or drop some toward a place outside the field |
-| Ground to plant without seeds. It tills only as many blocks as there are seeds for, and farmland that is there already gets them first, as long as the player gets to it | Get more of them |
+| Ground to plant without seeds. It tills only as many blocks as there are seeds for, and farmland that is there already gets them first, as long as the player gets to it. Those in the off hand do not count, and the reason names them when there are no others | Get more of them, or take back those in the off hand with [equip](equip.md) |
 | Dirt and grass blocks without a hoe, or when every one is about to break and worth a repair | Craft a hoe, or repair one |
 | Ground that is too dark for a crop to grow, with a light level below 9, also where it has just harvested one. Nether wart needs no light | Place torches |
 | What no way leads to. The player goes over [open ways](goto.md) and opens no doors nor fence gates. When a way leads there through one closed gate that is at most 3 blocks from the field, the reason names it | Open the gate, go in, and close it behind the player. Without such a gate, go to one of these places with `goto`, which opens doors, and with `make_path` when `goto` finds no way |
@@ -163,6 +163,7 @@ On a floor at y=250. After each field, all blocks on the ground and in it are as
 - `leave_ripe=true` around ripe wheat, and `plant=none`: only planted, and only harvested.
 - Pressing B in the middle stops it, the error says how much is done, and the keyboard input is back. The next call plants what the first one has harvested, although `plant` is left out, and all 25 wheat are picked up.
 - Pressing B right after the first hit, before the server hears of it: the error counts nothing as harvested. The next call plants that place again as well, and fetches what the crop has dropped, which lies at the other end of the area by then.
+- Carrots in the off hand, where vanilla puts what is picked up to them: the reason names them, and once they are taken back as the hint says, the field is planted.
 - Pressing B in the middle, but the seeds are gone then and `plant` names carrots: all 25 blocks get carrots.
 - An inventory without room for wheat: the wheat stays with the reason, and the carrot is planted all the same.
 - An inventory full of seeds: the exact error, and once they are thrown away beside the field, as the hint says, the wheat is harvested and the seeds stay where they lie.

@@ -40,6 +40,11 @@ class FieldTest {
 		}
 
 		@Override
+		public boolean hasInOffHand(Crop crop) {
+			return false;
+		}
+
+		@Override
 		public Hoe hoe() {
 			return Hoe.GOOD;
 		}

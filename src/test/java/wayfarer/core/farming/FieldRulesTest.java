@@ -32,10 +32,19 @@ class FieldRulesTest {
 
 	/** One that carries this much of everything. */
 	private static Supplies carrying(int seeds, Hoe hoe, boolean room) {
+		return carrying(seeds, false, hoe, room);
+	}
+
+	private static Supplies carrying(int seeds, boolean inOffHand, Hoe hoe, boolean room) {
 		return new Supplies() {
 			@Override
 			public int seeds(Crop crop) {
 				return seeds;
+			}
+
+			@Override
+			public boolean hasInOffHand(Crop crop) {
+				return inOffHand;
 			}
 
 			@Override
@@ -142,6 +151,14 @@ class FieldRulesTest {
 		Plan till = done(Work.TILL, Crop.CARROTS);
 		assertEquals("you carry no hoe to make farmland of it", FieldRules.lack(till, carrying(3, Hoe.NONE, true), 0));
 		assertEquals("every hoe that you carry is about to break, and worth a repair", FieldRules.lack(till, carrying(3, Hoe.WEARS_OUT, true), 0));
+	}
+
+	@Test
+	void seedsInTheOffHandAreNamedWhenThereAreNoOthers() {
+		String why = "you carry no more carrot but what is in your off hand, from where farm does not plant";
+		assertEquals(why, FieldRules.lack(done(Work.PLANT, Crop.CARROTS), carrying(0, true, Hoe.NONE, true), 0));
+		assertNull(FieldRules.lack(done(Work.PLANT, Crop.CARROTS), carrying(1, true, Hoe.NONE, true), 0));
+		assertEquals("call equip with item=carrot, off_hand=true and take_off=true" + AGAIN, FieldRules.hint(why));
 	}
 
 	@Test

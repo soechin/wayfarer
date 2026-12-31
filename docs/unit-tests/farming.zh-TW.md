@@ -53,6 +53,7 @@
 | `plantingTakesOneOfIt` | 不需要鋤頭和空位 |
 | `groundIsTilledOnlyForTheSeedsThatAreLeftAfterThePlacesThatAreReady` | 三顆種子、兩格已經可以種：只再犁一格 |
 | `tillingTakesAHoeThatIsNotWorthARepairWhenItIsAboutToBreak` | 沒有鋤頭，或只有一把快壞的 |
+| `seedsInTheOffHandAreNamedWhenThereAreNoOthers` | 並寫出怎麼拿回來；物品欄裡還有一顆時，就什麼都不缺 |
 | `whereThereIsNothingToDoNothingIsMissing` | 還在長的作物 |
 | `anAreaWithoutAFieldTellsWhatWasLookedForAndWhereItIs` | 寫出哪個 y 有田，或怎麼找；每種作物要什麼地面 |
 | `theNextStepFitsTheReason` | 每種原因有自己的下一步，其他原因用一般的那一句 |

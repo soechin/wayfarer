@@ -17,6 +17,7 @@ public final class FieldRules {
 	private static final String NO_HOE = "you carry no hoe to make farmland of it";
 	private static final String HOE_WEARS_OUT = "every hoe that you carry is about to break, and worth a repair";
 	private static final String NO_SEEDS = "you carry no more ";
+	private static final String BUT_IN_OFF_HAND = " but what is in your off hand, from where farm does not plant";
 	private static final String NO_WAY = "no way leads to it from where you are";
 	private static final String GATE = ", and closed fence gates stay closed, such as the one at ";
 	private static final String AGAIN = ", then call farm again with the same arguments";
@@ -113,7 +114,7 @@ public final class FieldRules {
 	}
 
 	private static String seeds(Crop crop, Supplies supplies, int needed) {
-		return supplies.seeds(crop) > needed ? null : NO_SEEDS + crop.seed();
+		return supplies.seeds(crop) > needed ? null : NO_SEEDS + crop.seed() + (supplies.hasInOffHand(crop) ? BUT_IN_OFF_HAND : "");
 	}
 
 	/**
@@ -132,6 +133,9 @@ public final class FieldRules {
 		if (why.equals(NO_ROOM)) return "put things into a chest, or drop some toward a place outside the field" + AGAIN;
 		if (why.equals(NO_HOE)) return "craft a hoe" + AGAIN;
 		if (why.equals(HOE_WEARS_OUT)) return "repair a hoe, or craft another one" + AGAIN;
+		if (why.endsWith(BUT_IN_OFF_HAND)) {
+			return "call equip with item=" + why.substring(NO_SEEDS.length(), why.length() - BUT_IN_OFF_HAND.length()) + ", off_hand=true and take_off=true" + AGAIN;
+		}
 		if (why.startsWith(NO_SEEDS)) return "get more " + why.substring(NO_SEEDS.length()) + AGAIN;
 		if (!why.startsWith(NO_WAY)) return null;
 		int gate = why.indexOf(GATE);

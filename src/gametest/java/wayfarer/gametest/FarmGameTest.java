@@ -64,6 +64,7 @@ public class FarmGameTest implements FabricClientGameTest {
 			plantsWhatIsNamedWhenTheSeedsAreGone(ctx, server, mcp);
 			leavesWhatItHasNoRoomFor(ctx, server, mcp);
 			leavesWhatWasThrownAwayToMakeRoom(ctx, server, mcp);
+			tellsOfSeedsInTheOffHand(ctx, server, mcp);
 			leavesTheDark(ctx, server, mcp);
 			leavesWhereACropWouldNotGrow(ctx, server, mcp);
 			tellsOfAClosedGate(ctx, server, mcp);
@@ -308,6 +309,29 @@ public class FarmGameTest implements FabricClientGameTest {
 		if (reply.contains("\ndrops\n")) throw new AssertionError("what was thrown away is no matter of the field, but was told: <" + reply + ">");
 		int seeds = ctx.computeOnClient(mc -> count((Player) mc.player, "wheat_seeds"));
 		if (seeds >= 64) throw new AssertionError("the seeds that were thrown away should still lie there, but the player carries " + seeds);
+	}
+
+	/** Vanilla puts what the player picks up to the same in the off hand. What the hint says brings it back. */
+	private static void tellsOfSeedsInTheOffHand(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -3, 0);
+		fill(ctx, server, new BlockPos(-1, Y, 0), new BlockPos(1, Y, 0), WET);
+		fill(ctx, server, new BlockPos(-1, FEET, 0), new BlockPos(1, FEET, 0), "carrots[age=7]");
+		carry(ctx, server, 0, List.of());
+		server.runCommand("item replace entity @a weapon.offhand with carrot 5");
+		ctx.waitFor(mc -> mc.player.getOffhandItem().getCount() == 5);
+		String reply = mcp.call(ctx, "farm", area(-1, 0, 1, 0, Y));
+		checkStart("OK harvested=3 planted=0 tilled=0 dry=3 left=3 pos=", reply, "with carrots in the off hand");
+		if (!reply.contains(" hint=\"call equip with item=carrot, off_hand=true and take_off=true" + AGAIN + "\"\n")) {
+			throw new AssertionError("with carrots in the off hand: the hint should bring them back, but was <" + reply + ">");
+		}
+		checkEnd("\nleft\n- farmland n=3 at=-1..1,250,0 why=\"you carry no more carrot but what is in your off hand, from where farm does not plant\"", reply,
+			"with carrots in the off hand");
+		JsonObject back = new JsonObject();
+		back.addProperty("item", "carrot");
+		back.addProperty("off_hand", true);
+		back.addProperty("take_off", true);
+		checkStart("OK took_off=carrot n=", mcp.call(ctx, "equip", back), "to take the carrots back");
+		checkStart("OK harvested=0 planted=3 tilled=0 growing=3 dry=3 pos=", mcp.call(ctx, "farm", area(-1, 0, 1, 0, Y)), "with the carrots back");
 	}
 
 	private static void leavesTheDark(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

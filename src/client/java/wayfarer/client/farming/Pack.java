@@ -30,6 +30,11 @@ final class Pack implements Supplies {
 	}
 
 	@Override
+	public boolean hasInOffHand(Crop crop) {
+		return player.getOffhandItem().is(Carried.item(crop.seed()));
+	}
+
+	@Override
 	public boolean hasRoom(Crop crop) {
 		return gathering.hasRoom(crop.drops().stream().map(id -> Carried.item(id).getDefaultInstance()));
 	}

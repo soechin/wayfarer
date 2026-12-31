@@ -53,6 +53,7 @@ What is done in each place of a field, and why some of them stay as they are.
 | `plantingTakesOneOfIt` | It takes neither a hoe nor room |
 | `groundIsTilledOnlyForTheSeedsThatAreLeftAfterThePlacesThatAreReady` | Three seeds and two places that are ready: one more is tilled |
 | `tillingTakesAHoeThatIsNotWorthARepairWhenItIsAboutToBreak` | Without one, and with only one that is about to break |
+| `seedsInTheOffHandAreNamedWhenThereAreNoOthers` | With the next step that brings them back; with one more in the inventory, nothing is missing |
 | `whereThereIsNothingToDoNothingIsMissing` | A crop that grows |
 | `anAreaWithoutAFieldTellsWhatWasLookedForAndWhereItIs` | The y at which there is one, or how to find it; which ground each crop takes |
 | `theNextStepFitsTheReason` | Each reason has its own next step; other reasons have the usual one |
