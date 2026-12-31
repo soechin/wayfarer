@@ -508,6 +508,8 @@ What is remembered of a world for many searches in it.
 | `aroundOtherBlocksTheyAreFoundAnewAndElsewhereTheyAreKnown` | In 60 random worlds, after some blocks have changed, the moves from every place are those that one finds who looks at the whole world again, also where only ways that lead back count |
 | `whereTheWorldEndsNobodyGoesOnAndElsewhereAllIsTheSame` | In 30 random worlds that end at some distance, the moves from every place are those that one finds in a world with nothing to stand on beyond that |
 | `aWorldThatRemembersLooksAtEachBlockOnce` | Two searches around a player look at no block twice |
+| `oneMoreCanLeadFartherThanToANeighbor` | One more move put to those from a place, which leads past the neighbors |
+| `alongSeveralPlacesTheTicksAddUp` | The time along several places, and none when one does not lead to the next |
 | `withoutAnyOtherBlocksItIsTheSameWorld` | Nothing is made anew when no block has changed |
 
 ## SwimTest
@@ -604,6 +606,7 @@ What to press on a ladder, and when the climb ends.
 | Test | What it checks |
 |---|---|
 | `getsUpWithJumpAndLooksAtTheLadder` | Up with jump, facing the ladder, and back to the middle of what it leaves free |
+| `keepsTheHeadAwayFromTheEdgeOnTheWayUp` | On the way up they go back to the middle before the body is over the edge on the other side; on the way down that does not matter |
 | `slidesDownWithoutAKey` | Down without a key |
 | `stepsOverTheEdgeToTheFloorOnTopOfTheWall` | Forward at the top, with jump until the feet are above the edge |
 | `thePartsOfTheWayCountAsOne` | The line and the progress on the HUD count the climb and the walk as one way |
@@ -611,6 +614,8 @@ What to press on a ladder, and when the climb ends.
 | `endsWhenAFloorIsGoneWhileTheyAreOnTheWayToIt` | It ends when the floor at the top is gone |
 | `endsWhenSomethingPushesThemOff` | It ends beside the ladder, and a block too low |
 | `endsWhenItGetsThemNoFurther` | A block of the way takes at most 50 ticks |
+| `endsInTheMiddleOfTheLadderWhereTheyAreToHang` | It can end on the ladder, from below and from above, once the head is out of the block two above |
+| `whoHangsThereAlreadyIsThere` | Whoever hangs in that block already has nothing to do |
 | `whereNothingIsClimbedTheyOnlyWalk` | Without a ladder the walk is an ordinary one |
 
 ## LegsTest
@@ -626,6 +631,7 @@ Whether the player gets along such a route. A simulated player moves as vanilla 
 | `getsOffToALedgeInTheMiddle` | To a full block and a slab on every side, from below and from above, also below a ceiling 2 blocks above it |
 | `jumpsUpToTheLowestRungAndLetsGoOfIt` | On a ladder that begins one block above the floor up and down, and two blocks above it only down |
 | `goesOnFromWhereverTheyHang` | From the middle of a ladder, at any height in a block |
+| `endsWhereTheyAreToHang` | To the middle of a ladder, from below and from above, with the head out of the block two above |
 | `climbsTwoLaddersOneAfterTheOther` | With a floor in between |
 | `everyRouteThatClimbsCanBeWalked` | In 20,000 random worlds: wherever a route climbs, the player gets to its end in time, and no fall hurts them |
 

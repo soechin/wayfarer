@@ -4,8 +4,10 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.PressurePlateBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import wayfarer.client.nav.Walking;
@@ -63,16 +65,22 @@ public record WayAhead(Route route, ToolResult none) {
 			: Walking.noPath(player, start, goal, found.result(), _ -> other.result(), otherwise);
 	}
 
-	/** Tells the closed door that has a half in a place, or null. */
+	/** Tells the closed door that has a half in a place, or the closed trapdoor there, or null. */
 	public static Function<Pos, Door> closedDoors(Level level, LevelGrid blocks) {
 		return half -> closedDoor(level, blocks, BlockSurroundings.at(half));
 	}
 
-	/** The closed door that has a half there, or null. */
+	/** The closed door that has a half there, or the closed trapdoor, or null. Whoever swims through one with water in it has nothing to climb. */
 	private static Door closedDoor(Level level, LevelGrid blocks, BlockPos half) {
 		BlockState state = level.getBlockState(half);
+		boolean hatch = state.getBlock() instanceof TrapDoorBlock && state.getFluidState().isEmpty();
+		if (!hatch && !(state.getBlock() instanceof DoorBlock)) return null;
 		SwitchRules.Block door = Switches.read(state, half);
-		if (door == null || door.state().equals(SwitchRules.OPEN)) return null;
+		if (door.state().equals(SwitchRules.OPEN)) return null;
+		if (hatch) {
+			return new Door(BlockSurroundings.pos(half), door.id(), blocks.cell(state, half), blocks.cell(Switches.clicked(state), half), door.byHand(), Set.of(),
+				holds(level, half));
+		}
 		BlockPos lower = state.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER ? half.below() : half;
 		return new Door(BlockSurroundings.pos(lower), door.id(), blocks.cell(state, half), blocks.cell(Switches.clicked(state), half), door.byHand(), plates(level, lower),
 			holds(level, lower));
@@ -90,10 +98,14 @@ public record WayAhead(Route route, ToolResult none) {
 			.map(BlockSurroundings::pos).collect(Collectors.toSet());
 	}
 
-	/** What would come off or down when the door with this lower half opens or closes, such as {@code wall_torch at 1,2,3}, or null. */
+	/** What would come off or down when the door with this lower half, or this trapdoor, opens or closes, such as {@code wall_torch at 1,2,3}, or null. */
 	static String holds(Level level, BlockPos lower) {
-		return Stream.of(lower, lower.above()).filter(half -> level.getBlockState(half).getBlock() instanceof DoorBlock)
+		return Stream.of(lower, lower.above()).filter(half -> isDoor(level.getBlockState(half).getBlock(), half.equals(lower)))
 			.flatMap(half -> BlockSurroundings.goesWith(level, half, Switches.clicked(level.getBlockState(half))).stream())
 			.findFirst().map(at -> BlockSurroundings.name(level, at)).orElse(null);
+	}
+
+	private static boolean isDoor(Block block, boolean lower) {
+		return block instanceof DoorBlock || lower && block instanceof TrapDoorBlock;
 	}
 }

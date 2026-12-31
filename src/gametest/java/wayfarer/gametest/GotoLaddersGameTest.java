@@ -82,13 +82,11 @@ public class GotoLaddersGameTest implements FabricClientGameTest {
 		upAndDown(ctx, mcp, UPSTAIRS, "a ladder that begins a block above the floor");
 	}
 
-	/** Closed, it is in the way. The one below faces the same way, or nobody could climb on in it. */
+	/** One that is closed is for {@link GotoTrapdoorsGameTest}. The ladder faces the same way, or nobody could climb on in it. */
 	private static void climbsThroughATrapdoor(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		house(ctx, server, LADDER);
 		place(ctx, server, TOP_RUNG, TRAPDOOR);
 		upAndDown(ctx, mcp, UPSTAIRS, "a ladder with an open trapdoor above it");
-		place(ctx, server, TOP_RUNG, TRAPDOOR.replace("open=true", "open=false"));
-		refuses(ctx, mcp, "up to a closed trapdoor");
 		place(ctx, server, TOP_RUNG, TRAPDOOR.replace("north", "east"));
 		refuses(ctx, mcp, "up to an open trapdoor on another side");
 	}
@@ -257,20 +255,23 @@ public class GotoLaddersGameTest implements FabricClientGameTest {
 		teleport(ctx, server, 0, FEET, 0);
 	}
 
-	/** Below a closed trapdoor and above a hole in the floor. What the hint names works from there. */
+	/** Below a closed trapdoor that {@code goto} does not open, because of the torch on it, and above a hole in the floor. What the hint names works from there. */
 	private static void tellsWhoeverHangsWithNoWayOff(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		house(ctx, server, LADDER);
 		for (int i = -1; i < 3; i++) place(ctx, server, FOOT.above(i), "air");
-		place(ctx, server, TOP_RUNG, TRAPDOOR.replace("open=true", "open=false"));
+		place(ctx, server, TOP_RUNG, TRAPDOOR.replace("open=true", "open=false,half=top"));
+		place(ctx, server, TOP_RUNG.above(), "torch");
 		// With something in hand, one who sneaks would use that on the trapdoor.
 		carry(ctx, server, 0, List.of("stone_pickaxe", "ladder 1"));
 		mcp.call(ctx, "get_status");
 		BlockPos hangs = FOOT.above(3);
 		server.runCommand("tp @a " + (FOOT.getX() + 0.5) + " " + (hangs.getY() + 0.1) + " " + (FOOT.getZ() + 0.4));
 		ctx.waitFor(mc -> mc.player.onClimbable() && mc.player.isShiftKeyDown());
-		String expected = "ERR NO_PATH | you hang on ladder at " + text(hangs) + ", and no way was found from there to a place to stand | hint=call get_surroundings";
-		checkStart(expected, mcp.call(ctx, "goto", target(UPSTAIRS)), "on a ladder with no way off it");
-		checkStart(expected, mcp.call(ctx, "make_path", target(UPSTAIRS)), "make_path from there");
+		String expected = "ERR NO_PATH | you hang on ladder at " + text(hangs) + ", and no way was found from there to a place to stand";
+		String hint = " | hint=call get_surroundings";
+		checkStart(expected + "; oak_trapdoor at " + text(TOP_RUNG) + " stays closed, because torch at " + text(TOP_RUNG.above())
+			+ " would come off or down with it; switch_block opens it all the same" + hint, mcp.call(ctx, "goto", target(UPSTAIRS)), "on a ladder with no way off it");
+		checkStart(expected + hint, mcp.call(ctx, "make_path", target(UPSTAIRS)), "make_path from there");
 		JsonObject ladder = target(hangs.below());
 		ladder.addProperty("block", "ladder");
 		checkStart("OK", mcp.call(ctx, "place_block", ladder), "another ladder below");

@@ -9,19 +9,20 @@ import wayfarer.core.nav.Way;
 import wayfarer.core.switching.SwitchRules;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-import java.util.stream.Stream;
 
 /**
  * A route with the doors that have to be opened on it, and the walls that are too high for a jump.
  *
  * @param places   the places to step on, from the start to the end
  * @param doors    in the order in which the player comes to them
- * @param doorways which of the places are in a doorway, by their index, whether that door has to be opened or not
+ * @param doorways which of the places are in a doorway, by their index, whether that door has to be opened or not, or in a trapdoor to open
  * @param climbs   in the order in which the player comes to them
  * @param left     about how many steps it still is from the end to where the player wants to go, or 0 when the end is there
  */
@@ -38,7 +39,7 @@ public record Route(List<Pos> places, List<Passage> doors, Set<Integer> doorways
 	/**
 	 * A door on the way.
 	 *
-	 * @param doorway  the index of the place in it
+	 * @param doorway  the index of the place in it, which is the first one of several for a trapdoor
 	 * @param byItself whether a pressure plate opens it, on the place from which the player would open it otherwise
 	 * @param oneWay   whether the player does not get it open again from the place behind it
 	 */
@@ -51,11 +52,26 @@ public record Route(List<Pos> places, List<Passage> doors, Set<Integer> doorways
 
 	/** @param steps the route that was found in that world, without the start */
 	public static Route of(Doors world, Pos start, List<Pos> steps) {
-		List<Pos> places = Stream.concat(Stream.of(start), steps.stream()).toList();
-		List<Passage> doors = new ArrayList<>();
+		List<Pos> places = new ArrayList<>(List.of(start));
+		Map<Integer, Door> hatches = new HashMap<>();
 		Set<Integer> doorways = new HashSet<>();
+		for (Pos step : steps) {
+			Doors.Through way = world.through(places.getLast(), step);
+			if (way != null) {
+				hatches.put(places.size(), way.hatch());
+				for (Pos inside : way.inside()) {
+					doorways.add(places.size());
+					places.add(inside);
+				}
+			}
+			places.add(step);
+		}
+		List<Passage> doors = new ArrayList<>();
 		List<Climb> climbs = new ArrayList<>();
 		for (int i = 0; i < places.size(); i++) {
+			if (hatches.containsKey(i)) doors.add(new Passage(hatches.get(i), i, false, false));
+			// Nothing else is to be done in a trapdoor.
+			if (doorways.contains(i)) continue;
 			Pos place = places.get(i);
 			if (world.isDoorway(place)) doorways.add(i);
 			Pos before = i == 0 ? null : places.get(i - 1);
@@ -96,11 +112,13 @@ public record Route(List<Pos> places, List<Passage> doors, Set<Integer> doorways
 
 	/**
 	 * The index of the place from which the player closes a door that they have come through: the first one after that one which is in no doorway.
-	 * Where the way turns in a doorway before that, it is there, because the wall can hide the door from behind the corner. Or else it is the end.
+	 * Where the way turns in a doorway before that, it is there, because the wall can hide the door from behind the corner. Or else it is the end. Nobody
+	 * closes a trapdoor that they are in.
 	 */
 	int beyond(int index) {
+		boolean hatch = doors.stream().anyMatch(passage -> passage.doorway() == index && passage.door().isHatch());
 		int beyond = index + 1;
-		while (beyond < last() && doorways.contains(beyond) && goesStraightOn(beyond)) beyond++;
+		while (beyond < last() && doorways.contains(beyond) && (hatch || goesStraightOn(beyond))) beyond++;
 		return Math.min(beyond, last());
 	}
 

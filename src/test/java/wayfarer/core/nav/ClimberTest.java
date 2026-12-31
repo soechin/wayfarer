@@ -27,6 +27,15 @@ class ClimberTest {
 		assertEquals(Keys.BACK, up.tick(at(1.6, 0.6, false)).keys(), "back to the middle");
 	}
 
+	/** Derived: beside the ladder they have 0.106 blocks to spare on either side, which is less than one push with a key gets them. */
+	@Test
+	void keepsTheHeadAwayFromTheEdgeOnTheWayUp() {
+		up.tick(at(1, MIDDLE, true));
+		assertMove(Keys.NONE, true, false, up.tick(at(1.5, MIDDLE - 0.1, false)));
+		assertMove(Keys.FORWARD, true, false, up.tick(at(1.6, MIDDLE - 0.11, false)));
+		assertMove(Keys.NONE, false, false, down.tick(at(3.5, MIDDLE - 0.11, false)));
+	}
+
 	@Test
 	void slidesDownWithoutAKey() {
 		assertMove(Keys.NONE, false, false, down.tick(at(3.5, MIDDLE, false)));
@@ -78,6 +87,26 @@ class ClimberTest {
 	void endsWhenItGetsThemNoFurther() {
 		for (int i = 0; i < Walker.STEP_TICKS; i++) assertEquals(Walker.State.WALKING, down.tick(at(3.5, MIDDLE, false)).state());
 		assertEquals(Walker.State.STUCK, down.tick(at(3.5, MIDDLE, false)).state());
+	}
+
+	/** The head is out of the block two above that one, which a trapdoor can be in. */
+	@Test
+	void endsInTheMiddleOfTheLadderWhereTheyAreToHang() {
+		Follower to = Follower.of(grid, FOOT, FOOT, List.of(FOOT.up(1)), false);
+		to.tick(at(1, MIDDLE, true));
+		assertEquals(Walker.State.WALKING, to.tick(at(1.95, MIDDLE, false)).state());
+		assertEquals(Walker.State.ARRIVED, to.tick(at(2.05, MIDDLE, false)).state());
+		assertEquals("0/1", to.way().progress());
+		Follower from = Follower.of(grid, FOOT.up(2), FOOT.up(2), List.of(FOOT.up(1)), false);
+		assertEquals(Walker.State.WALKING, from.tick(at(2.25, MIDDLE, false)).state(), "from above until they are low enough");
+		assertEquals(Walker.State.ARRIVED, from.tick(at(2.1, MIDDLE, false)).state());
+	}
+
+	@Test
+	void whoHangsThereAlreadyIsThere() {
+		Follower there = Follower.of(grid, FOOT.up(1), FOOT.up(1), List.of(), false);
+		assertEquals("0/0", there.way().progress());
+		assertEquals(Walker.State.ARRIVED, there.tick(at(2.7, MIDDLE, false)).state());
 	}
 
 	@Test

@@ -145,20 +145,19 @@ A door is a leaf on one side of its block, as high and as wide as the block and 
 - The player can cross every side of that block but the one with the leaf. So as a rule an open door leaves the way free, and a closed one does not.
 - `goto` [opens](#opening-doors) closed doors of wood and copper that are in the way.
 - It goes through a closed iron door only over a [pressure plate](#pressure-plates) of wood or stone. Any other closed iron door bars the way, and so does an open door whose leaf is across it. The route then leads around.
-- Closed fence gates and trapdoors stay closed: animals would get out through a gate. [switch_block](switch_block.md) opens them.
+- Closed fence gates stay closed, because animals would get out, and so do closed trapdoors, but for those [above a ladder](#trapdoors-above-a-ladder). [switch_block](switch_block.md) opens them.
 - The player can set out in a doorway, and stop in one when the door is open. A closed door is no target, whatever it is made of. The error says so, and its hint is to pick a place in front of the door or behind it. Without `y`, that is the error when the player cannot walk to any other height there.
 - The route does not drop into a doorway, because the player could land on the leaf.
 
 ### Ladders, vines and scaffolding
 
-The player climbs whatever vanilla lets a player climb (the block tag `climbable`): ladders, vines, those of the Nether and of caves, and scaffolding. An open trapdoor right above a ladder goes on with it when both face the same way.
+The player climbs whatever vanilla lets a player climb (the block tag `climbable`): ladders, vines, those of the Nether and of caves, and scaffolding. An open trapdoor right above a ladder goes on with it when both face the same way, and a closed one they [open](#trapdoors-above-a-ladder).
 
 - **The way up and down** is straight. From one ladder to another one beside it, the route goes over a floor.
 - **The player gets on** from the floor at its foot, with a jump when it begins one block above the floor, from a floor beside it, and over the edge at its top. From a floor beside it they do not get onto the lowest rung, unless there is a floor under that: they would slide out of it at once and fall.
 - **They get off** onto any floor beside it with room for the head, over the edge at its top, and at its foot. Below the lowest rung they let go where the floor is less than 4 blocks down.
 - **A gap** ends the way up. On the way down the player falls onto what comes next, less than 4 blocks below.
 - **The side on which a ladder hangs** is closed there, as that of the [leaf of a door](#doors). Vines leave every side free.
-- **A closed trapdoor** is in the way. [switch_block](switch_block.md) opens it.
 - **No doorway** is reached right from a ladder, nor a ladder right from a doorway. The player has to stop in front of a door.
 - **Scaffolding** is climbed inside. On each block of it the player can stand and walk off to a side. Nobody gets on top of it from a lower floor beside it, not even from half a block lower: from there they walk into it. Scaffolding with nothing below, such as an arm to the side, is only walked over. A player who has [sunk into it](README.md#on-a-ladder) jumps back on top first. Where vines or a ladder hang right above scaffolding, no way leads down into it.
 - **In water** a ladder counts as water: the player swims up, and climbs on above the surface.
@@ -170,6 +169,23 @@ How they climb:
 - When the walk ends on it, whatever ends it, they [hold on](README.md#on-a-ladder). The next `goto` goes on from there.
 
 Besides `goto`, the tools that walk to [get within reach](README.md#getting-within-reach) of something climb as well. All others go around ladders and scaffolding, and through vines as if there were none. So do the way to what has [dropped](README.md#picking-up-what-drops) and a [fight](README.md#fighting-back). When such a tool, as [make_path](make_path.md), [mine](mine.md) or [build](build.md), is called for a player on a ladder, they first climb to the nearest place off it where somebody stands who does not climb.
+
+#### Trapdoors above a ladder
+
+`goto` opens a closed trapdoor of wood or copper right above a ladder and closes it again behind the player, by the same rules as [a door](#opening-doors). It can be at the top of the ladder or in the middle of a long one, and in the upper half of its block or the lower one.
+
+- **On the way up** the player stops on the ladder two blocks below the trapdoor, where the head is right under it, and opens it from there. They close it from the first place beside it, or two blocks above it where the ladder goes on.
+- **On the way down** they open it from beside it, or from two blocks above it on the ladder, and close it once they hang two blocks below it. Whoever stands on the trapdoor steps off it first, and whoever hangs right below it climbs down first.
+- **For whoever walks over it** a closed trapdoor is a floor, and stays closed.
+- **It can be the target**, as a floor: whoever comes up through it closes it from beside it and then steps onto it.
+- **Two blocks below it** the player has to stand or hang. Where there is water, or the ladder has only one rung above the water, there is no way through.
+- **One of iron** stays closed, and so does one with something on it that would come off, such as a torch. One whose hinge is not on the side where the ladder hangs, or that is above vines or scaffolding, is no way on when it is open either, because vanilla lets nobody climb in it.
+
+When such a trapdoor is what keeps the player from the target, the error names it and says why:
+
+```
+ERR NO_PATH | no walking route to 0,261,4: you cannot walk out of the area you are in; the nearest place you can reach is 0,251,0; iron_trapdoor at 0,260,1 stays closed, because it does not open by hand | hint=switch the lever beside the trapdoor that is named here with switch_block, or place one right beside it with place_block first, then call goto again; when that fails too, call sail when water is in the way, otherwise make_path with the same target, which digs and places blocks
+```
 
 ### Keeping away from danger
 
@@ -479,7 +495,7 @@ The player sees a line along the way and a mark at the target, see [On the scree
 - `NOT_IN_WORLD`: the player is outside a world, or left the world while walking.
 - `NO_PATH`
   - The player is not in a place to stand, and does not [come down](#in-the-air) to one. The reason then names the block under them, as `get_surroundings` does, or the cobweb in which they hang. For one who stands on something like a fence and does not [get down from it](#from-something-that-is-no-floor), the hint is to break it with [break_block](break_block.md), or to place a block right above it when it has to stay, such as a chest; the user is asked only when neither helps. [In lava](README.md#without-a-shore) it is to lower the edge.
-  - The player hangs on a [ladder](#ladders-vines-and-scaffolding) from which no way leads to a place to stand, such as below a closed trapdoor and too high above the floor. The hint says how to make one.
+  - The player hangs on a [ladder](#ladders-vines-and-scaffolding) from which no way leads to a place to stand, such as below a trapdoor that stays closed and too high above the floor. The hint says how to make one.
   - The player is in water without a [shore](#out-of-water) to swim to.
   - The target is [far away or not loaded yet](#far-targets), and the player gets no nearer.
   - The target is not a place to stand. The hint then names the height there that can be walked to.
@@ -602,7 +618,7 @@ Tried once besides, as a measurement: on 1,303 walks over 11 by 11 columns of ra
 On the same platform, with a wall and an upper floor, and a hole in that. The whole reply is exactly as expected each time, and no fall hurts the player.
 
 - Up a ladder through the hole to the upper floor and down again, also when it begins a block above the floor.
-- The same with an open trapdoor above the ladder. With the trapdoor closed, or open on another side, the error is that there is no route.
+- The same with an open trapdoor above the ladder. With the trapdoor open on another side, the error is that there is no route.
 - Up and down vines on a wall, and vines of the Nether with nothing behind them.
 - Up onto scaffolding and down through it, also from an arm of it with nothing below. The same with `goto` and with `make_path` for a player who has sneaked there and has sunk into the arm.
 - With a bucket of water in hand, up and down the ladder and the scaffolding as without one.
@@ -616,7 +632,21 @@ On the same platform, with a wall and an upper floor, and a hole in that. The wh
 - From the upper edge of a ladder that ends in the middle of a wall, `goto` and `make_path` lead down the ladder.
 - `make_path` from the middle of a ladder: the player first gets off it, down to the floor, and up to the upper one when the ladder ends too high above the lower.
 - `switch_block` on a lever upstairs: the player climbs there.
-- On a ladder below a closed trapdoor and above a hole, `goto` and `make_path` say that no way leads off it. From there `place_block` puts a ladder below, `switch_block` opens the trapdoor with a pickaxe in hand, and `goto` gets through.
+- On a ladder below a closed trapdoor with a torch on it and above a hole, `goto` and `make_path` say that no way leads off it. From there `place_block` puts a ladder below, `switch_block` opens the trapdoor with a pickaxe in hand, and `goto` gets through.
+
+### GotoTrapdoorsGameTest
+
+A ladder of 9 blocks in the same house, so that the trapdoor in the hole above it is out of reach from the floor. The player has a pickaxe in hand.
+
+- Up through a closed trapdoor and down again, with it in the lower half of its block and in the upper one: it is closed afterwards each time.
+- Down from the top of the trapdoor on which the player stands.
+- Over the closed trapdoor between two walls: nobody opens it.
+- Pressing B while the player climbs through it: the error says that it is left open. The same `goto` then goes on.
+- `switch_block` for a lever on the lower floor, called from the upper one: the player gets there through the trapdoor.
+- Onto the trapdoor from below: the player stands on it, and it is closed.
+- From right below one in the upper half of its block, where the player hangs.
+- With the ladder going on for 9 more blocks above it, up past it and down again, and to the floor beside it and on from there in both directions.
+- The error says why a trapdoor stays closed: with a torch on it, made of iron, and with its hinge on another side. With stone in its place it names none.
 
 ### GotoSafetyGameTest
 

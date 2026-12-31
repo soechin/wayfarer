@@ -1,6 +1,7 @@
 package wayfarer.core.nav;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * Where a player gets to from one place with one move. It follows from the blocks around that place alone, see {@link #reads}.
@@ -18,6 +19,30 @@ public record Steps(double danger, List<Moves.Move> moves) {
 	static Steps of(Grid grid, Pos from) {
 		// Whoever swims goes the shortest way: they do not slip, and in lava every detour hurts more than what is beside it.
 		return grid.swims(from) ? new Steps(1, Swim.from(grid, from)) : new Steps(Danger.factor(grid, from), Moves.from(grid, from));
+	}
+
+	/** These, and one more that leads farther than to a neighbor. */
+	public Steps and(Pos from, Pos to, double ticks) {
+		return new Steps(danger, Stream.concat(moves.stream(), Stream.of(new Moves.Move(to, to.y() - from.y(), ticks, true))).toList());
+	}
+
+	/** How many ticks it takes to go along these places in that world, without end when one does not lead to the next. Cost: danger beside them does not count. */
+	public static double along(Grid grid, List<Pos> places) {
+		double ticks = 0;
+		for (int i = 1; i < places.size(); i++) {
+			Moves.Move move = grid.steps(places.get(i - 1)).to(places.get(i));
+			if (move == null) return Double.POSITIVE_INFINITY;
+			ticks += move.ticks();
+		}
+		return ticks;
+	}
+
+	public boolean leadTo(Pos place) {
+		return to(place) != null;
+	}
+
+	private Moves.Move to(Pos place) {
+		return moves.stream().filter(move -> move.to().equals(place)).findFirst().orElse(null);
 	}
 
 	/** Whether what is to be known of the steps from a place can depend on one of the blocks between these two corners. */

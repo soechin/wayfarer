@@ -30,6 +30,34 @@ The world as it is for a player who opens doors.
 | `onlyWhatCanBeOpenedHasToBe` | Iron doors without a pressure plate and doors that did not open are not to be opened |
 | `onSoulSandTheFeetAreBelowTheDoor` | On a floor hardly lower than a block, the door is found above the feet |
 
+## TrapdoorsTest
+
+A closed trapdoor above a ladder, which is a door for whoever climbs.
+
+| Test | What it checks |
+|---|---|
+| `theTrapdoorIsOneBlock` | It is in one block, unlike a door |
+| `upwardsItIsOpenedFromTheLadderAndClosedFromBesideIt` | Up, it is opened from two blocks below and closed from the first place beside it, whichever half of its block it is in |
+| `downwardsItIsOpenedFromBesideItAndClosedFromTheLadder` | Down, it is the other way round |
+| `thePlayerStopsToOpenItAndToCloseIt` | The steps of the walk: to the place below it, open, through it, close, on |
+| `whoeverWalksOverItLeavesItClosed` | The way across it is straight and opens nothing |
+| `whoeverStandsOnItStepsOffFirst` | From the top of it the way down leads to a place beside it first |
+| `theLadderCanGoOnAboveIt` | In the middle of a long ladder, with a floor beside it: past it in both directions, and to and from that floor. It is closed from two blocks above it then |
+| `whoeverWalksPastSuchALadderLeavesItClosed` | Across that floor, the way opens nothing |
+| `theFloorsBesideItCanBeOfDifferentHeights` | A floor as high as the trapdoor on one side and a block higher on the other: up to and down from both |
+| `whereNobodyCanWaitForItToOpenThereIsNoWay` | No way through with water two blocks below it, up or down |
+| `theWayCanEndOnIt` | From below onto it, after closing it from beside it. Without a height in the target, the player walks onto it and does not climb into the cellar |
+| `noPartOfAWayEndsInIt` | A call that goes only a part of the way does not end where the trapdoor is open around the player |
+| `whoeverHangsRightBelowTheUpperHalfClimbsDownFirst` | The way can begin right below one in the upper half of its block, but not below a full block. It leads down a block first |
+| `whoeverWalksAroundForLongerGoesAroundIt` | For tools that walk around for longer, it is only a floor |
+| `whatStaysClosedOnTheWayIsNamed` | One of iron is named with the reason, and the hint is a lever |
+| `withItsHingeOnAnotherSideItIsNoWayAlsoWhenItIsOpen` | One in which nobody could climb on is named, and the hint is not to open it |
+| `whatIsNotOnTheWayIsNotNamed` | A trapdoor that stays closed is not named when the target is out of reach without it, too |
+| `whatTheyWouldOpenOnThatWayIsNotNamed` | Of two trapdoors on the way, only the one that stays closed is named |
+| `aDoorWithAPressurePlateOnThatWayIsNotNamed` | An iron door with a pressure plate on the way to it is not named, and stays a way |
+| `whatWouldComeOffKeepsItShut` | One with a torch on it stays closed, and the hint is `switch_block` |
+| `oneThatDidNotOpenIsAFloorFromThenOn` | After it did not open, no way leads through it, and one can end on it |
+
 ## RouteTest
 
 A route with the doors and the walls to climb on it.

@@ -9,20 +9,42 @@ import wayfarer.core.result.ToolResult;
 import java.util.Set;
 
 /**
- * A door that is closed.
+ * A door that is closed, or a closed trapdoor right above something to climb, which is a door for whoever climbs there.
  *
- * @param pos    its lower half
+ * @param pos    its lower half, or the trapdoor
  * @param id     such as {@code oak_door}
- * @param closed what each half is now, with its leaf on one side
- * @param open   what each half is once the door is open, with its leaf on another side
+ * @param closed what each half is now, with its leaf on one side, or the floor that a trapdoor is
+ * @param open   what each half is once the door is open, with its leaf on another side, or what a trapdoor is then, which the player climbs on in when a ladder
+ *               below it hangs on the side of its hinge
  * @param byHand whether a click opens it, unlike an iron door
  * @param plates the pressure plates beside it that open it for a player who stands on them
  * @param holds  what would come off or down when it opens, such as {@code wall_torch at 1,2,3}, or null
  */
 public record Door(Pos pos, String id, Cell closed, Cell open, boolean byHand, Set<Pos> plates, String holds) {
+	/** Whether it is a trapdoor. */
+	public boolean isHatch() {
+		return closed.kind() != Cell.Kind.DOORWAY;
+	}
+
 	/** Whether one of its halves is there. */
 	boolean has(Pos half) {
-		return half.equals(pos) || half.equals(pos.up(1));
+		return half.equals(pos) || !isHatch() && half.equals(pos.up(1));
+	}
+
+	/** Whether the player gets through it once it is open. */
+	boolean leadsOn() {
+		return !isHatch() || open.kind() == Cell.Kind.CLIMBABLE;
+	}
+
+	/** The same trapdoor as if a click made it one that they climb on in, to find out whether it is what keeps them from the goal. */
+	Door asIfItLedOn() {
+		return new Door(pos, id, closed, leadsOn() ? open : Cell.climbable(0, 0), true, plates, holds);
+	}
+
+	/** Why that trapdoor stays closed, in words that follow its name, or null when the player opens it. */
+	String staysClosed() {
+		if (!leadsOn()) return " is in the way, open or closed: nobody climbs on in it without a ladder right below that hangs on the side of its hinge";
+		return byHand ? null : " stays closed, because it does not open by hand";
 	}
 
 	/**

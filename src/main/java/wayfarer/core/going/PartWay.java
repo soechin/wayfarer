@@ -25,7 +25,7 @@ public final class PartWay {
 		this.goal = goal;
 		double before = goal.distance(route.places().getFirst());
 		stops = IntStream.rangeClosed(1, route.last()).filter(index -> goal.distance(route.places().get(index)) < before)
-			.filter(index -> mayStop(world, route.places().get(index))).boxed().toList();
+			.filter(index -> !route.doorways().contains(index) && mayStop(world, route.places().get(index))).boxed().toList();
 	}
 
 	/** The part of a route that leads to the goal: up to the first place to stop that is as far away as one walk goes, or all of it when only the goal is. */

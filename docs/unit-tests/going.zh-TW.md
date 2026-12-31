@@ -30,6 +30,34 @@
 | `onlyWhatCanBeOpenedHasToBe` | 沒有壓力板的鐵門和沒打開的門，不會再去開 |
 | `onSoulSandTheFeetAreBelowTheDoor` | 站在比整格稍低的地面上時，門在腳的上面一格也找得到 |
 
+## TrapdoorsTest
+
+梯子上方關著的地板門，對要爬過去的人來說就是門。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theTrapdoorIsOneBlock` | 它只占一格，跟門不同 |
+| `upwardsItIsOpenedFromTheLadderAndClosedFromBesideIt` | 往上時，從下面兩格打開，從旁邊第一個位置關上，不管它在方塊的哪一半 |
+| `downwardsItIsOpenedFromBesideItAndClosedFromTheLadder` | 往下時反過來 |
+| `thePlayerStopsToOpenItAndToCloseIt` | 走路的步驟：走到它下面、打開、穿過去、關上、繼續走 |
+| `whoeverWalksOverItLeavesItClosed` | 從上面走過去是直的，什麼都不開 |
+| `whoeverStandsOnItStepsOffFirst` | 從它上面往下走時，會先走到旁邊 |
+| `theLadderCanGoOnAboveIt` | 在長梯子的中間、旁邊有地板時：往上往下都穿得過去，也能到那層地板、從那裡出發。這時從它上面兩格關上 |
+| `whoeverWalksPastSuchALadderLeavesItClosed` | 在那層地板上走過去時，什麼都不開 |
+| `theFloorsBesideItCanBeOfDifferentHeights` | 一邊的地板跟地板門一樣高、另一邊高一格：兩邊都上得去、下得來 |
+| `whereNobodyCanWaitForItToOpenThereIsNoWay` | 它下面兩格是水時，往上往下都過不去 |
+| `theWayCanEndOnIt` | 從下面上去站在它上面，會先在旁邊關上。目標沒給高度時，直接走到它上面，不會爬進地下室 |
+| `noPartOfAWayEndsInIt` | 只走一段路的呼叫，不會停在地板門打開著、玩家還在裡面的地方 |
+| `whoeverHangsRightBelowTheUpperHalfClimbsDownFirst` | 可以從緊貼著上半部地板門的下方出發，會先往下爬一格；上面是完整方塊時則不行 |
+| `whoeverWalksAroundForLongerGoesAroundIt` | 對要到處走比較久的工具來說，它只是地板 |
+| `whatStaysClosedOnTheWayIsNamed` | 鐵製的會說出是哪一個、為什麼，提示是控制桿 |
+| `withItsHingeOnAnotherSideItIsNoWayAlsoWhenItIsOpen` | 打開也爬不過去的會說出來，提示不會叫 AI 去打開 |
+| `whatIsNotOnTheWayIsNotNamed` | 就算它開著也到不了目標時，不會提到它 |
+| `whatTheyWouldOpenOnThatWayIsNotNamed` | 路上有兩個地板門時，只說出打不開的那一個 |
+| `aDoorWithAPressurePlateOnThatWayIsNotNamed` | 路上有壓力板的鐵門不會被說成原因，之後也還走得過 |
+| `whatWouldComeOffKeepsItShut` | 上面有火把的不打開，提示是 `switch_block` |
+| `oneThatDidNotOpenIsAFloorFromThenOn` | 打不開之後，路線不再穿過它，但可以停在它上面 |
+
 ## RouteTest
 
 一條路線、路上的門和要爬的牆。

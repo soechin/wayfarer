@@ -73,6 +73,7 @@ public final class RouteSearch {
 			Doors doors = new Doors(world, closed, shut.keySet(), without(lift));
 			PathFinder.Result result = way.apply(doors);
 			if (!result.found()) {
+				if (doors.isBarred()) nameWhatBars(world, closed, lift, start, way);
 				boolean stands = result.failure() != PathFinder.Failure.START_NOT_STANDABLE;
 				return new Found(null, result, stands ? there.apply(doors) : null);
 			}
@@ -87,17 +88,29 @@ public final class RouteSearch {
 		}
 	}
 
+	/** Takes note of the trapdoors that stay closed on the way that there would be if they did not. */
+	private void nameWhatBars(Grid world, Function<Pos, Door> closed, Lift lift, Pos start, Function<Doors, PathFinder.Result> way) {
+		Doors open = new Doors(world, half -> {
+			Door door = closed.apply(half);
+			return door == null || !door.isHatch() ? door : door.asIfItLedOn();
+		}, shut.keySet(), without(lift));
+		PathFinder.Result result = way.apply(open);
+		if (!result.found()) return;
+		Route.of(open, start, result.steps()).doors().stream().filter(passage -> passage.door().isHatch()).map(passage -> closed.apply(passage.door().pos()))
+			.filter(hatch -> hatch.staysClosed() != null).forEach(hatch -> shut.put(hatch, hatch.staysClosed()));
+	}
+
 	/**
 	 * The world for a player who walks around in it for longer, and opens on the way what a click opens. Design choice: around all other closed doors they go,
-	 * those with a pressure plate, too, because these do not open from both sides, and without a word around those that hold something. Cost: what is behind
-	 * one of these is not reached.
+	 * those with a pressure plate, too, because these do not open from both sides, and without a word around those that hold something, and around trapdoors. Cost:
+	 * what is behind one of these is not reached.
 	 *
 	 * @param closed as for {@link #find}
 	 */
 	public Doors doors(Grid world, Function<Pos, Door> closed) {
 		return new Doors(world, half -> {
 			Door door = closed.apply(half);
-			return door == null || !door.byHand() || door.holds() != null ? null : door;
+			return door == null || door.isHatch() || !door.byHand() || door.holds() != null ? null : door;
 		}, shut.keySet(), Lift.NONE);
 	}
 
@@ -123,15 +136,17 @@ public final class RouteSearch {
 	public String otherwise(Goal goal) {
 		String target = goal.y() != null ? "the same target" : "the same x and z and with the y where your feet are to be";
 		String dig = "call sail when water is in the way, otherwise make_path with " + target + ", which digs and places blocks";
-		return shut.isEmpty() ? dig : opening() + ", then call goto again; when that fails too, " + dig;
+		List<Door> toOpen = shut.keySet().stream().filter(Door::leadsOn).toList();
+		return toOpen.isEmpty() ? dig : opening(toOpen) + ", then call goto again; when that fails too, " + dig;
 	}
 
 	/** How to get a door open that stays closed, or out of the way what keeps it so. Nobody opens one of iron by hand. */
-	private String opening() {
-		if (shut.keySet().stream().anyMatch(Door::byHand)) return "open the door that is named here with switch_block";
-		boolean holds = shut.keySet().stream().anyMatch(door -> door.holds() != null);
-		return holds ? "call break_block for what would come off or down with the door that is named here"
-			: "switch the lever beside the door that is named here with switch_block, or place one right beside it with place_block first";
+	private static String opening(List<Door> doors) {
+		String named = (doors.stream().allMatch(Door::isHatch) ? "trapdoor" : "door") + " that is named here";
+		if (doors.stream().anyMatch(Door::byHand)) return "open the " + named + " with switch_block";
+		boolean holds = doors.stream().anyMatch(door -> door.holds() != null);
+		return holds ? "call break_block for what would come off or down with the " + named
+			: "switch the lever beside the " + named + " with switch_block, or place one right beside it with place_block first";
 	}
 
 	/** An error that there is no way, with the doors that stay closed and the walls that the player did not get up. */

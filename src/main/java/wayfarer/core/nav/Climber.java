@@ -5,14 +5,15 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * Climbs along a part of a route on which each step is one of those of {@link Climb}, from where the player stands or hangs to a floor. Jump takes them up, without a
- * key they slide down, and sneak holds them on a ladder and lets them down through scaffolding. They keep to the middle of what is free, because whoever pushes
+ * Climbs along a part of a route on which each step is one of those of {@link Climb}, from where the player stands or hangs to a floor, or to where they are to
+ * hang, as below a closed trapdoor. Jump takes them up, without a key they slide down, and sneak holds them on a ladder and lets them down through scaffolding. They keep to the middle of what is free, because whoever pushes
  * against something there goes up. They look at what they climb, and step to the sides and back from there.
  */
 final class Climber implements Follower {
 	/**
 	 * Derived: how much higher than a floor beside the ladder the feet may be when the player steps off to it, for the head to fit under a ceiling two blocks above
-	 * that floor (0.2). They slide less than that in a tick, {@link Climb#SLIDE}, so there is always one in which it fits.
+	 * that floor (0.2), and how much higher than the bottom of the block that they are to hang in, for it to be out of a trapdoor right above. They slide less than that
+	 * in a tick, {@link Climb#SLIDE}, so there is always one in which it fits.
 	 */
 	private static final double HEADROOM = Math.ceil(Body.HEIGHT) - Body.HEIGHT;
 
@@ -20,16 +21,17 @@ final class Climber implements Follower {
 	private static final double AIM = Math.cos(Math.PI / 8);
 
 	private final Grid grid;
-	/** From where they are at first to the floor. */
+	/** From where they are at first to the end. */
 	private final List<Pos> places;
 	/** The index of the one that they climb to. */
-	private int next = 1;
+	private int next;
 	private int ticksOnStep;
 
-	/** @param places two at least */
+	/** @param places only one when the player hangs there already */
 	Climber(Grid grid, List<Pos> places) {
 		this.grid = grid;
 		this.places = places;
+		next = Math.min(1, places.size() - 1);
 	}
 
 	@Override
@@ -39,8 +41,9 @@ final class Climber implements Follower {
 			next = reached + 1;
 			ticksOnStep = 0;
 		}
-		Pos from = places.get(next - 1);
+		Pos from = places.get(Math.max(0, next - 1));
 		Pos to = places.get(next);
+		if (next == places.size() - 1 && hangsAtTheEnd(m, from, to)) return end(Walker.State.ARRIVED);
 		if (next == places.size() - 1 && m.onGround() && m.over(to) && Math.abs(m.y() - grid.floor(to)) < Walker.EPSILON) return end(Walker.State.ARRIVED);
 		if (++ticksOnStep > Walker.STEP_TICKS + Walker.fallTicks(List.of(from, to))) return end(Walker.State.STUCK);
 		if (m.over(from) ? !Climb.leads(grid, from, to) : !grid.standable(to) && !grid.hangs(to)) return end(Walker.State.WAY_CHANGED);
@@ -48,6 +51,11 @@ final class Climber implements Follower {
 		if (!from.sameColumn(to)) return grid.hangs(from) ? stepOff(m, from, to) : stepOn(m, from, to);
 		Gap free = Gap.of(grid, List.of(from, from.up(1), to, to.up(1)));
 		return to.y() > from.y() ? steer(m, from, to, free, m.y() < to.y(), false) : comeDown(m, from, to, free);
+	}
+
+	/** Whether they are where they are to hang. Whoever comes from above gets the head out of the block two above that one first. */
+	private boolean hangsAtTheEnd(Motion m, Pos from, Pos to) {
+		return m.feet().equals(to) && !grid.standable(to) && grid.cell(to).isClimbable() && (to.y() >= from.y() || m.y() - to.y() < HEADROOM);
 	}
 
 	/** From a floor to the ladder beside it, or over the edge above its top. */
@@ -76,9 +84,15 @@ final class Climber implements Follower {
 		return steer(m, from, from, Gap.of(grid, List.of(from, from.up(1))), higher > 0, false);
 	}
 
-	/** Goes so that they come to rest in the middle of what is free in the column of {@code to}, without a key when they do so anyway, as near as a key gets them. */
+	/**
+	 * Goes so that they come to rest in the middle of what is free in the column of {@code to}, without a key when they do so anyway, as near as a key gets them. Beside
+	 * a ladder that can still be so far off that the body is over the edge on the other side, where the head can get stuck on the way up.
+	 */
 	private Walker.Move steer(Motion m, Pos from, Pos to, Gap free, boolean jump, boolean sneak) {
-		boolean restsThere = m.restsFrom(to.x() + free.middleX(), to.z() + free.middleZ()) <= m.push() / AIM / 2 / (1 - m.keep());
+		double middleX = to.x() + free.middleX();
+		double middleZ = to.z() + free.middleZ();
+		boolean fits = Math.abs(m.restX() - middleX) <= free.spareX() + Walker.EPSILON && Math.abs(m.restZ() - middleZ) <= free.spareZ() + Walker.EPSILON;
+		boolean restsThere = m.restsFrom(middleX, middleZ) <= m.push() / AIM / 2 / (1 - m.keep()) && (fits || !jump);
 		return press(from, to, restsThere ? Keys.NONE : toward(m, from, to, free), jump, sneak);
 	}
 
@@ -127,8 +141,9 @@ final class Climber implements Follower {
 
 	@Override
 	public Way way() {
-		List<Way.Spot> ahead = places.subList(next - 1, places.size()).stream().map(place -> Way.Spot.of(grid, place)).toList();
-		return new Way(ahead, Way.Spot.of(grid, places.getLast()), next - 1, places.size() - 1);
+		int reached = Math.max(0, next - 1);
+		List<Way.Spot> ahead = places.subList(reached, places.size()).stream().map(place -> Way.Spot.of(grid, place)).toList();
+		return new Way(ahead, Way.Spot.of(grid, places.getLast()), reached, places.size() - 1);
 	}
 
 	/** Derived: as for a {@link Walker}, but they do not have to stop at the end. */

@@ -26,8 +26,8 @@ public final class SwitchBlockTool {
 		registry.register("switch_block",
 			"Opens or closes a door, trapdoor or fence gate, switches a lever, presses a button, or sets a repeater, comparator or daylight_detector. "
 				+ ReachText.of("block") + "Either half of a door will do. For a door of wood or "
-				+ "copper on your way, call goto alone: it opens and closes it by itself. Open a fence gate or trapdoor here before you go through it "
-				+ "with goto. An iron_door or iron_trapdoor does not open by hand: switch the lever beside it. A button goes off by itself after "
+				+ "copper on your way, or a trapdoor right above a ladder, call goto alone: it opens and closes it by itself. Open a fence gate or any other "
+				+ "trapdoor here before you go through it with goto. An iron_door or iron_trapdoor does not open by hand: switch the lever beside it. A button goes off by itself after "
 				+ "about a second, so a door that it opens is closed again before your next call. The reply: state= what it is now. changed=false: it "
 				+ "was in that state already and stays so, so a call with the same state is safe to repeat. What a lever or button does elsewhere you "
 				+ "see there, for example with inspect_area. When something came off the block, such as a torch or "

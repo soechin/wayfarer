@@ -4,15 +4,23 @@ import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
+import wayfarer.core.nav.Steps;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.stream.Stream;
 
 /**
  * The world for a player who opens the closed doors on the way, and gets up walls with a {@link Lift}: the leaf of a door that a click
  * or a pressure plate opens is in nobody's way, but to open it takes time. The others are as they are. A closed door is no place to end in. One for each look at the world.
+ *
+ * <p>A closed trapdoor stays the floor that it is. Where a click opens one above a ladder, there is one move more, all the way through it, from one place outside to
+ * another: {@link Through}. So whatever the player does before and after that, they do with the trapdoor closed.
  */
 public final class Doors implements Grid {
 	/**
@@ -22,6 +30,8 @@ public final class Doors implements Grid {
 	 * takes a round trip longer for each of the two clicks, so goto goes through a door where a way around it would take a little less time.
 	 * Design choice: one that a pressure plate opens counts as much, although it takes only 0 to 2 longer (24 walks). Cost: a detour of 2 steps
 	 * where that door would be quicker.
+	 * Design choice: a trapdoor counts as much. Cost: with a stop on the ladder it takes longer, which was not measured, so goto climbs where a way around would
+	 * take a little less time.
 	 */
 	static final int TICKS = 11;
 
@@ -34,6 +44,10 @@ public final class Doors implements Grid {
 	private final Lift lift;
 	/** The closed doors that were found, by each of their halves, in the order in which they were. */
 	private final Map<Pos, Door> known = new LinkedHashMap<>();
+	/** The closed trapdoors that were found right above something to climb. */
+	private final Map<Pos, Door> hatches = new HashMap<>();
+	/** Whether one of them is none that the player opens. */
+	private boolean barred;
 
 	/**
 	 * @param closed the closed door that has a half in that place, or null
@@ -61,7 +75,89 @@ public final class Doors implements Grid {
 	}
 
 	private boolean opens(Door door) {
-		return (door.byHand() || !door.plates().isEmpty()) && !shut.contains(door);
+		return (door.byHand() || !door.plates().isEmpty()) && door.leadsOn() && !shut.contains(door);
+	}
+
+	/** Whether there is a closed trapdoor around the places that were looked at, below which they climb, and which they do not open. */
+	boolean isBarred() {
+		return barred;
+	}
+
+	/**
+	 * A way through a trapdoor.
+	 *
+	 * @param inside the places on it at which the trapdoor has to be open
+	 * @param to     the one after these, from which the player closes it
+	 */
+	record Through(Door hatch, List<Pos> inside, Pos to, double ticks) {
+	}
+
+	/** {@inheritDoc} Through a trapdoor as well. */
+	@Override
+	public Steps steps(Pos from) {
+		Steps steps = Grid.super.steps(from);
+		for (Through way : through(from)) steps = steps.and(from, way.to(), way.ticks());
+		return steps;
+	}
+
+	/** The way through a trapdoor that a step of a route stands for, or null when it is one that the player takes with all of them closed. */
+	Through through(Pos from, Pos to) {
+		return Grid.super.steps(from).leadTo(to) ? null : through(from).stream().filter(way -> way.to().equals(to)).findFirst().orElse(null);
+	}
+
+	/**
+	 * The ways through a trapdoor that begin there: from two blocks below it, or on a ladder that goes on above it from two blocks above, to the other one of these or to
+	 * a floor beside it; and from such a floor. The ladder above one that lies at the bottom of its block is reached only while that is open, too.
+	 */
+	private List<Through> through(Pos from) {
+		List<Through> ways = new ArrayList<>();
+		Door above = hatch(from.up(2));
+		if (above != null) {
+			Pos at = above.pos();
+			add(ways, above, from, List.of(at.down(1), at, at.up(1)), at.up(2));
+			for (Pos side : at.beside()) {
+				add(ways, above, from, List.of(at.down(1), at), side);
+				add(ways, above, from, List.of(at.down(1), at), side.up(1));
+			}
+		}
+		Door below = hatch(from.down(2));
+		if (below != null) add(ways, below, from, List.of(from.down(1), from.down(2), from.down(3)), from.down(4));
+		for (Pos side : from.beside()) {
+			for (Pos at : List.of(side, side.down(1))) {
+				Door hatch = hatch(at);
+				if (hatch == null) continue;
+				add(ways, hatch, from, List.of(at, at.down(1)), at.down(2));
+				add(ways, hatch, from, List.of(at.up(1), at, at.down(1)), at.down(2));
+				add(ways, hatch, from, List.of(at.up(1)), at.up(2));
+			}
+		}
+		return ways;
+	}
+
+	/** Adds that way when there is one, and the player can wait at both ends of it for the trapdoor to open and close. */
+	private void add(List<Through> ways, Door hatch, Pos from, List<Pos> inside, Pos to) {
+		if (!canWait(from) || !canWait(to)) return;
+		double ticks = Steps.along(with(Map.of(hatch.pos(), hatch.open())), Stream.of(List.of(from), inside, List.of(to)).flatMap(List::stream).toList());
+		if (ticks < Double.POSITIVE_INFINITY) ways.add(new Through(hatch, inside, to, ticks + TICKS));
+	}
+
+	private boolean canWait(Pos place) {
+		return standable(place) || Grid.super.hangs(place);
+	}
+
+	/** The closed trapdoor there that the player opens to climb on, or null. */
+	private Door hatch(Pos at) {
+		if (cell(at.down(1)).kind() != Cell.Kind.CLIMBABLE || cell(at).kind() != Cell.Kind.FLOOR) return null;
+		Door hatch = hatches.computeIfAbsent(at, this::find);
+		if (hatch == null || opens(hatch)) return hatch;
+		barred = true;
+		return null;
+	}
+
+	/** {@inheritDoc} There is room for the head below a closed trapdoor in the upper half of its block, too. From there they climb down before they open it. */
+	@Override
+	public boolean hangs(Pos p) {
+		return Grid.super.hangs(p) || hatch(p.up(1)) != null;
 	}
 
 	/** The closed door whose doorway that place is in, or null. The place must have been looked at before, as those that a route can lead to. */

@@ -118,6 +118,24 @@ class LegsTest {
 		}
 	}
 
+	/** As below a closed trapdoor, for which the head has to be out of the block two above. */
+	@Test
+	void endsWhereTheyAreToHang() {
+		for (Pos wall : SIDES) {
+			TestGrid grid = tower(wall, Cell.climbable(wall.x(), wall.z()), HIGH);
+			Pos hangs = FOOT.up(HIGH - 3);
+			for (Pos from : List.of(new Pos(-2 * wall.x(), 1, -2 * wall.z()), new Pos(2 * wall.x(), HIGH + 1, 2 * wall.z()))) {
+				Goal through = Goal.at(from.y() == 1 ? new Pos(2 * wall.x(), HIGH + 1, 2 * wall.z()) : new Pos(-2 * wall.x(), 1, -2 * wall.z()));
+				List<Pos> route = PathFinder.find(grid, from, through).steps();
+				ClimbingBody body = new ClimbingBody(grid, from.x() + 0.5, grid.floor(from), from.z() + 0.5);
+				Follower follower = Follower.of(grid, from, from, route.subList(0, route.indexOf(hangs) + 1), false);
+				assertEquals(Walker.State.ARRIVED, body.follow(follower), "from " + from + ", now at " + body.motion());
+				assertEquals(hangs, body.motion().feet());
+				assertTrue(body.motion().y() + Body.HEIGHT <= hangs.y() + 2, "the head is at " + (body.motion().y() + Body.HEIGHT));
+			}
+		}
+	}
+
 	@Test
 	void climbsTwoLaddersOneAfterTheOther() {
 		TestGrid grid = tower(new Pos(1, 0, 0), Cell.climbable(1, 0), HIGH);

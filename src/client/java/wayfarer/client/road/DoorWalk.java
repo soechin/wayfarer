@@ -174,10 +174,10 @@ public final class DoorWalk implements Action {
 		return null;
 	}
 
-	/** The half of the door to click on: the lower one, unless the player only sees or reaches the other one. */
+	/** The half of the door to click on: the lower one, unless the player only sees or reaches the other one. A trapdoor is only one block. */
 	private BlockPos half(Door door) {
 		BlockPos lower = lower(door);
-		return BlockClick.spot(player, lower) == null ? lower.above() : lower;
+		return door.isHatch() || BlockClick.spot(player, lower) != null ? lower : lower.above();
 	}
 
 	/** The doors that they have left open behind them, or have not come to close yet, as far as they see it. */

@@ -508,6 +508,8 @@
 | `aroundOtherBlocksTheyAreFoundAnewAndElsewhereTheyAreKnown` | 在 60 個隨機世界裡換掉幾個方塊之後，從每一格能走的每一步，都和把整個世界重看一遍找到的一樣；只算回得來的路時也一樣 |
 | `whereTheWorldEndsNobodyGoesOnAndElsewhereAllIsTheSame` | 在 30 個只看到某個距離為止的隨機世界裡，從每一格能走的每一步，都和外面全部不能走的世界裡找到的一樣 |
 | `aWorldThatRemembersLooksAtEachBlockOnce` | 在玩家四周找兩次路，沒有一個方塊看過兩次 |
+| `oneMoreCanLeadFartherThanToANeighbor` | 在從某處出發的走法之外多加一個，通往比隔壁更遠的地方 |
+| `alongSeveralPlacesTheTicksAddUp` | 沿著好幾個位置走要花的時間；其中一段走不通時就沒有 |
 | `withoutAnyOtherBlocksItIsTheSameWorld` | 沒有方塊改變時，不另外做一份 |
 
 ## SwimTest
@@ -604,6 +606,7 @@
 | 測試 | 檢查什麼 |
 |---|---|
 | `getsUpWithJumpAndLooksAtTheLadder` | 面向梯子按跳躍往上，偏掉時回到空著那一段的中間 |
+| `keepsTheHeadAwayFromTheEdgeOnTheWayUp` | 往上時，身體快超出另一側的邊緣前就先回到中間；往下時不要緊 |
 | `slidesDownWithoutAKey` | 往下時什麼都不按 |
 | `stepsOverTheEdgeToTheFloorOnTopOfTheWall` | 到頂端時往前，腳高過邊緣之前也按跳躍 |
 | `thePartsOfTheWayCountAsOne` | HUD 上的線和進度把攀爬和走路算成同一條路 |
@@ -611,6 +614,8 @@
 | `endsWhenAFloorIsGoneWhileTheyAreOnTheWayToIt` | 頂端的地面不見時結束 |
 | `endsWhenSomethingPushesThemOff` | 被推到梯子旁邊，或低了一格時結束 |
 | `endsWhenItGetsThemNoFurther` | 每一格最多 50 tick |
+| `endsInTheMiddleOfTheLadderWhereTheyAreToHang` | 可以停在梯子中間，從下面和從上面來都行，頭要離開上面第二格 |
+| `whoHangsThereAlreadyIsThere` | 已經掛在那一格的人不用做什麼 |
 | `whereNothingIsClimbedTheyOnlyWalk` | 沒有梯子時就是一般走路 |
 
 ## LegsTest
@@ -626,6 +631,7 @@
 | `getsOffToALedgeInTheMiddle` | 從下面和上面到每一側的完整方塊和半磚上，天花板只高 2 格時也可以 |
 | `jumpsUpToTheLowestRungAndLetsGoOfIt` | 離地一格的梯子上下都行，離地兩格的只能下 |
 | `goesOnFromWhereverTheyHang` | 從梯子中間出發，在一格裡的任何高度都可以 |
+| `endsWhereTheyAreToHang` | 從下面和從上面爬到梯子中間，頭都離開上面第二格 |
 | `climbsTwoLaddersOneAfterTheOther` | 兩座梯子之間有地面 |
 | `everyRouteThatClimbsCanBeWalked` | 20,000 個隨機世界：只要路線有攀爬，玩家都能準時走到底，也不會摔傷 |
 

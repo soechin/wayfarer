@@ -40,19 +40,20 @@ final class Legs implements Follower {
 	static Follower of(Grid grid, Pos feet, Pos start, List<Pos> route, boolean keepsToSteps) {
 		List<Pos> places = Stream.concat(Stream.of(start), route.stream()).toList();
 		List<Leg> legs = legs(grid, places);
-		return legs.size() == 1 ? new Walker(grid, start, Walker.stepsFrom(feet, start, route), keepsToSteps) : new Legs(grid, feet, places, legs, keepsToSteps);
+		return legs.size() == 1 && !legs.getFirst().climbs() ? new Walker(grid, start, Walker.stepsFrom(feet, start, route), keepsToSteps) : new Legs(grid, feet, places, legs, keepsToSteps);
 	}
 
-	/** By turns, beginning and ending with one that is walked, unless the player hangs at the start. */
+	/** By turns, beginning and ending with one that is walked, unless the player hangs there. */
 	private static List<Leg> legs(Grid grid, List<Pos> places) {
 		List<Leg> legs = new ArrayList<>();
-		boolean climbs = grid.hangs(places.getFirst());
+		boolean climbs = grid.cell(places.getFirst()).isClimbable() && !grid.standable(places.getFirst());
+		if (climbs && places.size() == 1) return List.of(new Leg(0, 0, true));
 		for (int from = 0; ; climbs = !climbs) {
 			int to = from;
 			while (to < places.size() - 1 && Climb.leads(grid, places.get(to), places.get(to + 1)) == climbs) to++;
 			// Where there is no way down or up any more, the walk finds out.
 			if (to > from || !climbs) legs.add(new Leg(from, to, climbs));
-			if (to == places.size() - 1 && !climbs) return legs;
+			if (to == places.size() - 1 && (!climbs || grid.hangs(places.getLast()))) return legs;
 			from = to;
 		}
 	}

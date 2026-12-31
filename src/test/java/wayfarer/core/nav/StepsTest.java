@@ -8,7 +8,9 @@ import java.util.Map;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** What a world remembers for many searches is the same as what one that looks anew each time finds. */
 class StepsTest {
@@ -97,6 +99,27 @@ class StepsTest {
 		Region.around(remembered.andBack(), new Pos(-20, 0, 15), 500);
 		assertEquals(1, looked.values().stream().mapToInt(times -> times).max().orElseThrow());
 		assertSame(remembered.andBack(), remembered.andBack());
+	}
+
+	@Test
+	void oneMoreCanLeadFartherThanToANeighbor() {
+		Pos from = new Pos(1, 1, 1);
+		Pos far = new Pos(1, 4, 0);
+		Steps steps = TestGrid.flat(0, 2, 0).steps(from);
+		Steps more = steps.and(from, far, 30);
+		assertFalse(steps.leadTo(far));
+		assertTrue(more.leadTo(far));
+		assertEquals(new Moves.Move(far, 3, 30, true), more.moves().getLast());
+		assertEquals(steps.moves(), more.moves().subList(0, steps.moves().size()));
+	}
+
+	@Test
+	void alongSeveralPlacesTheTicksAddUp() {
+		Grid world = TestGrid.flat(0, 2, 0);
+		List<Pos> straight = List.of(new Pos(0, 1, 1), new Pos(1, 1, 1), new Pos(2, 1, 1));
+		assertEquals(2 * Steps.along(world, straight.subList(0, 2)), Steps.along(world, straight), 1e-9);
+		assertTrue(Steps.along(world, straight) > 0);
+		assertEquals(Double.POSITIVE_INFINITY, Steps.along(world, List.of(straight.getFirst(), straight.getLast())));
 	}
 
 	@Test
