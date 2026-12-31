@@ -23,6 +23,7 @@ import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.count;
 import static wayfarer.gametest.BlockScene.player;
 import static wayfarer.gametest.MobScene.allowMonsters;
+import static wayfarer.gametest.MobScene.anger;
 import static wayfarer.gametest.MobScene.archers;
 import static wayfarer.gametest.MobScene.dropLoot;
 import static wayfarer.gametest.MobScene.loose;
@@ -75,6 +76,7 @@ public class BowFightGameTest implements FabricClientGameTest {
 			stepsAsideFromArrows(ctx, server, mcp);
 			raisesTheShieldWhereThereIsNoRoom(ctx, server, mcp);
 			hidesWhenItNeverGetsToShoot(ctx, server, mcp);
+			leavesTwoAloneThatWouldKillIt(ctx, server, mcp);
 			sendsTheAiTheLongWayRound(ctx, server, mcp);
 		}
 	}
@@ -350,6 +352,32 @@ public class BowFightGameTest implements FabricClientGameTest {
 		server.runCommand("fill 5 " + FEET + " -1 9 " + (FEET + 3) + " -1 air");
 		server.runCommand("fill 1 " + FEET + " -9 1 " + (FEET + 4) + " -9 air");
 		ctx.waitFor(mc -> mc.level.isEmptyBlock(new BlockPos(9, FEET + 3, -1)) && mc.level.isEmptyBlock(TOP.east().below()));
+	}
+
+	/** The player would live to kill one of them, though not both, and there is nothing to hide behind. */
+	private static void leavesTwoAloneThatWouldKillIt(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		begin(ctx, server, mcp, ARMED);
+		server.runCommand("fill 1 " + FEET + " -9 1 " + (FEET + 4) + " -9 stone");
+		// There is no floor beside the pillars, where they would be out of sight.
+		BlockPos gone = TOP.below(6);
+		server.runCommand("fill -12 " + gone.getY() + " -30 12 " + gone.getY() + " -5 air");
+		ctx.waitFor(mc -> !mc.level.isEmptyBlock(TOP.east().below()) && mc.level.isEmptyBlock(gone));
+		for (BlockPos top : List.of(TOP, TOP.east())) {
+			summon(ctx, server, "skeleton", top, "NoAI:1b,equipment:{mainhand:{id:bow}}");
+			anger(ctx, server, top);
+		}
+		shootAtThePlayer(server);
+		checkFight(ctx, mcp, "- attacked by=skeleton stopped=out_of_reach with=stone_sword health=19");
+		server.runOnServer(s -> archers(s, TOP).forEach(archer -> archer.startUsingItem(InteractionHand.MAIN_HAND)));
+		// Longer than until the player looks whether they can fight them now.
+		ctx.waitTicks(300);
+		String told = mcp.call(ctx, "get_status");
+		if (told.contains("attacked by")) throw new AssertionError("the player should not begin another fight with two skeletons that would kill them, but told " + told);
+		expectArrows(server, 20, "at two that would kill them");
+		removeMobs(ctx, server);
+		server.runCommand("fill 1 " + FEET + " -9 1 " + (FEET + 4) + " -9 air");
+		ctx.waitFor(mc -> mc.level.isEmptyBlock(TOP.east().below()));
+		widen(ctx, server);
 	}
 
 	/** Has the skeletons, which have no will of their own, draw their bows and shoot one after the other, each as soon as it has shot. */

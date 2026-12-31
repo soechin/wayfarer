@@ -74,7 +74,13 @@ public final class Attackers {
 	/** @param hasHurt whether it has just hurt the player, for which it has to be beside them unless it shoots */
 	private boolean isLeftAlone(LocalPlayer player, Mob mob, boolean hasHurt) {
 		boolean inReach = MobSight.of(player, mob).aim() != null || hasHurt && !MobFacts.shoots(mob);
-		return unbeaten.isLeftAlone(mob, mob.hurtTime > 0, inReach, () -> Course.canFight(player, mob), ticks);
+		return unbeaten.isLeftAlone(mob, mob.hurtTime > 0, inReach, () -> Course.canFight(player, mob, Stream.concat(Stream.of(mob), after(player)).distinct().toList()), ticks);
+	}
+
+	/** Those near the player that are after them. */
+	private Stream<Mob> after(LocalPlayer player) {
+		return Nearby.of(Mob.class, player).stream()
+			.filter(mob -> MobFacts.attacks(player, mob) || known.contains(mob) && mob.isAggressive() && MobFacts.hitsBack(mob));
 	}
 
 	/**
@@ -82,9 +88,7 @@ public final class Attackers {
 	 * such as an iron golem. Any other one is fought before it can.
 	 */
 	List<Mob> notFought(LocalPlayer player) {
-		return Nearby.of(Mob.class, player).stream()
-			.filter(mob -> MobFacts.attacks(player, mob) || known.contains(mob) && mob.isAggressive() && MobFacts.hitsBack(mob))
-			.filter(mob -> MobFacts.shoots(mob) || !MobFacts.mayFight(mob) || unbeaten.isInVain(mob)).toList();
+		return after(player).filter(mob -> MobFacts.shoots(mob) || !MobFacts.mayFight(mob) || unbeaten.isInVain(mob)).toList();
 	}
 
 	/** Whether there is any of these, so that the player had better not stay here. */

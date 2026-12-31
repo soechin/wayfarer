@@ -434,14 +434,19 @@ final class Combat {
 
 	/**
 	 * Whether to reckon with one that is out of reach: it is near, or the player gets away from it, or it is an archer that they go to, hide from or shoot.
+	 * When they can do none of that, archers count as long as one of them is near, and then all of them, because all of them shoot.
 	 * Vanilla: a skeleton shoots from up to 15 blocks away ({@code AbstractSkeleton.bowGoal}), which is a little less than they look. With a bow, the player
 	 * also shoots back at what shoots from farther away.
 	 */
 	private boolean comes(Mob mob) {
 		if (!mob.isAlive() || mob == course.target()) return mob.isAlive();
-		boolean archer = MobFacts.shoots(mob) && !course.leadsNowhere();
-		double most = archer && Bow.isReady(player) ? Aim.FARTHEST : archer || course.isLeaving() ? Nearby.RADIUS
-			: Math.min(Nearby.RADIUS, player.entityInteractionRange() + SOON * MobFacts.foe(player, mob).step());
-		return player.distanceTo(mob) <= most;
+		boolean archer = MobFacts.shoots(mob) && (!course.leadsNowhere() || archers().stream().anyMatch(this::isNear));
+		double most = archer && Bow.isReady(player) ? Aim.FARTHEST : Nearby.RADIUS;
+		return archer || course.isLeaving() ? player.distanceTo(mob) <= most : isNear(mob);
+	}
+
+	/** Whether it could soon be beside the player. */
+	private boolean isNear(Mob mob) {
+		return player.distanceTo(mob) <= Math.min(Nearby.RADIUS, player.entityInteractionRange() + SOON * MobFacts.foe(player, mob).step());
 	}
 }

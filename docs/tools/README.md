@@ -282,7 +282,7 @@ What does not:
 - Fire, a fall and the like. No mob is there to hit.
 - Mobs that [attack does not hit](attack.md#what-it-does-not-hit). The action goes on, and the event says `fought=false`, once for each mob. When another mob attacks at the same time, the player fights that one. The same holds for the ender dragon, with which the player fights only when the AI calls [attack](attack.md#the-ender-dragon).
 - Mobs that the player cannot hit from the boat in which they sit, or from what they ride: they stay there, so that the AI can go on at once. The event says `fought=false` as well.
-- Mobs that a fight has left alive because they were out of reach, such as an archer on a pillar or a drowned that stays in the water. The next fight with them begins as soon as they are in reach. When 10 seconds have passed, so that the AI has had the time to go on or to get away, it also begins when there is a way to them by now, or when the player can shoot them with a bow.
+- Mobs that a fight has left alive because they were out of reach, such as an archer on a pillar or a drowned that stays in the water. The next fight with them begins as soon as they are in reach. When 10 seconds have passed, so that the AI has had the time to go on or to get away, it also begins when there is a way to them by now, or when the player can shoot them with a bow and has the health for all archers that see them.
 - Mobs that hits do nothing to, until something hurts them.
 - Mobs near a player in creative or spectator mode, because in vanilla none goes after them.
 - Mobs while the game is frozen with `/tick freeze`, because they do nothing then. A fight ends with `stopped=gone`, and begins again when the game goes on.

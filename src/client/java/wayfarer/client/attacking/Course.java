@@ -74,12 +74,19 @@ final class Course {
 	/**
 	 * Whether the player could fight it from here without dying of it: there is a way to it that they would go in a fight, or they can shoot it. This takes a part of
 	 * a tick.
+	 *
+	 * @param mobs all that are after them, among them this one, as they would reckon with in that fight
 	 */
-	static boolean canFight(LocalPlayer player, Mob mob) {
-		if (new Course(player, null, true).isTooDangerous(List.of(mob))) return false;
+	static boolean canFight(LocalPlayer player, Mob mob, List<Mob> mobs) {
+		if (new Course(player, null, true).isTooDangerous(mobs)) return false;
 		Grid grid = Walking.around(player);
 		Archery archery = new Archery(player);
-		return way(grid, Walking.place(player, grid), beside(mob)).found() || archery.canShoot(mob) && archery.cost(List.of(mob)) < Health.left(player);
+		return way(grid, Walking.place(player, grid), beside(mob)).found() || archery.canShoot(mob) && archery.cost(inSight(player, mobs)) < Health.left(player);
+	}
+
+	/** The archers of these that see the player. */
+	private static List<Mob> inSight(LocalPlayer player, List<Mob> mobs) {
+		return mobs.stream().filter(MobFacts::shoots).filter(player::hasLineOfSight).toList();
 	}
 
 	/** Whether the player is getting away from the mobs. */
@@ -138,7 +145,7 @@ final class Course {
 		// The bow is only for those to which there is no way, so the player first fights the others by hand. In water and on a ladder that is not known.
 		Mob far = !stands ? null : byDistance.stream().filter(archery::canShoot).findFirst()
 			.filter(_ -> others.stream().noneMatch(one -> way(grid, place, beside(one)).found())).orElse(null);
-		List<Mob> seen = archers.stream().filter(player::hasLineOfSight).toList();
+		List<Mob> seen = inSight(player, archers);
 		if (far != null) {
 			double cost = archery.cost(seen);
 			if (!mayLeave || cost < Health.left(player)) {

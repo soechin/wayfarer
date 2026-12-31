@@ -368,6 +368,7 @@ With a stone sword, a bow and 20 arrows:
 - For a calm husk on a pillar to which a long way around leads over a bridge, the answer is `CANNOT_REACH`. No arrow is gone.
 - A skeleton on a pillar shoots straight at where the player stands, each time at a later moment of their own draw. They kill it with the bow and lose no health: on open ground they step aside, and in a hole of one block they raise the shield. When they see it raised, the server does as well, also right after a shot.
 - When two skeletons shoot so fast that there is never the time for an arrow, they go behind a wall. No arrow is gone, and the event says `stopped=out_of_reach`.
+- When two skeletons on pillars, which would kill them, draw their bows after such a fight, they do not begin another one.
 - Clay pigeons: blazes without a will of their own, which the server moves the same way each time. They fly across at 3 and at 6 blocks a second, toward the player, and up and away. Each is killed with at most 4 arrows, which is as many as a blaze needs.
 
 ### DragonGameTest
