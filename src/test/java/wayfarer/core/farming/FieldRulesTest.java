@@ -15,7 +15,7 @@ class FieldRulesTest {
 	private static final Wish NOTHING_AGAIN = Wish.of("none", false);
 	private static final Wish CARROTS = Wish.of("carrot", false);
 	private static final Wish NETHER_WART = Wish.of("nether_wart", false);
-	private static final String TOO_DARK = "it is too dark there for crops, which hold only with a light level of 8 or more";
+	private static final String TOO_DARK = "it is too dark there for crops, which grow only with a light level of 9 or more";
 	private static final String AGAIN = ", then call farm again with the same arguments";
 
 	private static Soil empty(String ground) {

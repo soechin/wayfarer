@@ -9,7 +9,10 @@ public final class FieldRules {
 	/** Design choice: a hoe would make farmland of it, but somebody has made it with a shovel to walk on. Cost: the AI tills such a place with {@code use}. */
 	private static final String PATH = "dirt_path";
 
-	private static final String TOO_DARK = "it is too dark there for crops, which hold only with a light level of 8 or more";
+	/** Vanilla: with less, a crop on farmland does not grow ({@code CropBlock.randomTick}). It holds with one less ({@code CropBlock.hasSufficientLight}). */
+	public static final int LIGHT = 9;
+
+	private static final String TOO_DARK = "it is too dark there for crops, which grow only with a light level of " + LIGHT + " or more";
 	private static final String NO_ROOM = "the inventory has no room for what it drops";
 	private static final String NO_HOE = "you carry no hoe to make farmland of it";
 	private static final String HOE_WEARS_OUT = "the only hoe that you carry is about to break, and worth a repair";

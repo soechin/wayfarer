@@ -8,7 +8,7 @@ package wayfarer.core.farming;
  * @param on     id of what is right above it
  * @param free   whether that is only air
  * @param ripe   whether it is a crop that is fully grown
- * @param light  whether there is enough light for a crop on farmland
+ * @param light  whether there is enough light for a crop on farmland to grow
  */
 public record Soil(String ground, boolean turns, String on, boolean free, boolean ripe, boolean light) {
 }

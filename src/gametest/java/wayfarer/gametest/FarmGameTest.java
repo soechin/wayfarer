@@ -36,6 +36,7 @@ public class FarmGameTest implements FabricClientGameTest {
 	private static final String AGAIN = ", then call farm again with the same arguments";
 	private static final String WET = "farmland[moisture=7]";
 	private static final String RIPE = "wheat[age=7]";
+	private static final String TOO_DARK = "it is too dark there for crops, which grow only with a light level of 9 or more";
 	private static final String NO_WAY = "call goto to one of these places, which opens doors; when it finds no way, follow its hint until you are there" + AGAIN;
 
 	@Override
@@ -62,6 +63,7 @@ public class FarmGameTest implements FabricClientGameTest {
 			leavesWhatItHasNoRoomFor(ctx, server, mcp);
 			leavesWhatWasThrownAwayToMakeRoom(ctx, server, mcp);
 			leavesTheDark(ctx, server, mcp);
+			leavesWhereACropWouldNotGrow(ctx, server, mcp);
 			tellsOfAClosedGate(ctx, server, mcp);
 			leavesThePartBehindAFence(ctx, server, mcp);
 			leavesThePartBehindWater(ctx, server, mcp);
@@ -302,11 +304,26 @@ public class FarmGameTest implements FabricClientGameTest {
 		GotoDriver.teleport(ctx, server, 0, FEET, 2);
 		carry(ctx, server, 0, List.of("wheat_seeds 3", "wooden_hoe"));
 		JsonObject args = planting("wheat_seeds", -1, -1, 1, -1);
-		check("ERR NOT_FARMED | nothing was harvested, tilled or planted, and 3 blocks are left: dirt n=3 at=-1..1,250,-1 why=\"it is too dark there for crops, which hold only "
-			+ "with a light level of 8 or more\"; you are at 0,251,2 | hint=place torches beside it with place_block" + AGAIN, mcp.call(ctx, "farm", args), "in the dark");
+		check("ERR NOT_FARMED | nothing was harvested, tilled or planted, and 3 blocks are left: dirt n=3 at=-1..1,250,-1 why=\"" + TOO_DARK
+			+ "\"; you are at 0,251,2 | hint=place torches beside it with place_block" + AGAIN, mcp.call(ctx, "farm", args), "in the dark");
 		placeAsGenerated(ctx, server, new BlockPos(0, FEET, 0), "torch");
 		ctx.waitFor(mc -> mc.level.getRawBrightness(new BlockPos(1, FEET, -1), 0) >= 8);
 		checkStart("OK harvested=0 planted=3 tilled=3 growing=3 dry=3 pos=", mcp.call(ctx, "farm", args), "beside a torch");
+	}
+
+	/** Vanilla: light falls by one a block, a torch gives 14. So the three places have 8, 9 and 10. */
+	private static void leavesWhereACropWouldNotGrow(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 8, 8);
+		fill(ctx, server, new BlockPos(-3, FEET, -3), new BlockPos(3, FEET + 3, 3), "stone");
+		fill(ctx, server, new BlockPos(-2, FEET, -2), new BlockPos(2, FEET + 2, 2), "air");
+		fill(ctx, server, new BlockPos(-1, Y, -1), new BlockPos(1, Y, -1), "dirt");
+		placeAsGenerated(ctx, server, new BlockPos(2, FEET, 2), "torch");
+		GotoDriver.teleport(ctx, server, 0, FEET, 2);
+		ctx.waitFor(mc -> List.of(8, 9, 10).equals(BlockPos.betweenClosedStream(-1, FEET, -1, 1, FEET, -1).map(pos -> mc.level.getRawBrightness(pos, 0)).toList()));
+		carry(ctx, server, 0, List.of("wheat_seeds 3", "wooden_hoe"));
+		String reply = mcp.call(ctx, "farm", planting("wheat_seeds", -1, -1, 1, -1));
+		checkStart("OK harvested=0 planted=2 tilled=2 growing=2 dry=2 left=1 pos=", reply, "at the edge of the light");
+		checkEnd("\nleft\n- dirt at=-1,250,-1 why=\"" + TOO_DARK + "\"", reply, "at the edge of the light");
 	}
 
 	/** What the hint says gets the player to the field. */

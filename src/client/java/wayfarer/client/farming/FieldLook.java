@@ -66,9 +66,9 @@ final class FieldLook {
 			Crop.ofBlock(crop) != null && Ripeness.isRipe(on), hasLight(level, ground));
 	}
 
-	/** Whether a crop would hold there if the ground were farmland. All that grow on that ask for the same light. */
+	/** Whether a crop would grow there if the ground were farmland. All that grow on that ask for the same light, that of the sky as it is by day. */
 	private static boolean hasLight(Level level, BlockPos ground) {
-		return BlockSurroundings.holds(level, Map.of(ground, Blocks.FARMLAND.defaultBlockState()), ground.above(), Blocks.WHEAT.defaultBlockState());
+		return level.getRawBrightness(ground.above(), 0) >= FieldRules.LIGHT;
 	}
 
 	/** How many blocks of farmland are too far away from water to stay wet by it. */

@@ -75,7 +75,7 @@ These are listed under `left`, each with its reason, and the rest is done all th
 | A ripe crop for which the inventory has no room | Put things into a chest, or drop some toward a place outside the field |
 | Ground to plant without seeds. It tills only as many blocks as there are seeds for, and farmland that is there already gets them first, as long as the player gets to it | Get more of them |
 | Dirt and grass blocks without a hoe, or when the only one is about to break and worth a repair | Craft a hoe, or repair the one |
-| Ground on which a crop would not hold, because the light level there is below 8. Nether wart needs no light | Place torches |
+| Ground that is too dark for a crop to grow, with a light level below 9, also where it has just harvested one. Nether wart needs no light | Place torches |
 | What no way leads to. The player goes over [open ways](goto.md) and opens no doors nor fence gates. When a way leads there through one closed gate that is at most 3 blocks from the field, the reason names it | Open the gate, go in, and close it behind the player. Without such a gate, go to one of these places with `goto`, which opens doors, and with `make_path` when `goto` finds no way |
 | What the game has not loaded | Go there with `goto` |
 | What went wrong in three places from which the player tried it, such as a crop that the server puts back | The reason says what |
@@ -124,6 +124,7 @@ How long it takes, each measured twice:
 - A field with steps takes one call for each layer.
 - A field that is reached only by a step of a block down onto its farmland counts as one to which no way leads, because [whoever lands there can trample it](goto.md). From its edge the player takes nothing either, as what drops would stay down there.
 - Of a field that water cuts in two from one fence to the other, only the side of the player is looked after, because [walking](goto.md) neither leads into water nor jumps over gaps. The other side is listed under `left`, and [make_path](make_path.md) leads over the water.
+- A crop that is there already and not ripe counts under `growing` in the dark as well. With a light level of exactly 8 it holds, but does not grow until there is more light.
 - An item that flies over a fence stays there, and is listed under `drops`.
 - Where it harvests one crop and `plant` names another, the first one is planted again. To change what grows there, harvest with `plant=none` first.
 - Of several hoes of the same kind it looks only at the first one.
@@ -165,6 +166,7 @@ On a floor at y=250. After each field, all blocks on the ground and in it are as
 - An inventory without room for wheat: the wheat stays with the reason, and the carrot is planted all the same.
 - An inventory full of seeds: the exact error, and once they are thrown away beside the field, as the hint says, the wheat is harvested and the seeds stay where they lie.
 - In a dark room: the exact error, and with a torch that is there then, all is tilled and planted.
+- Three blocks with light levels of 8, 9 and 10: the last two are tilled and planted, and the first is listed.
 - A field behind a closed fence gate: the exact error, and what its hint says, step by step, leads to the harvest.
 - A field of which a part is behind a fence, beside a pen with a closed gate: the 12 wheat in front of it are harvested, and the 6 behind it are listed. The reason names no gate, because that of the pen does not lead there.
 - A field behind a fence that water cuts in two, with the player on one side: that side is harvested, and the reason for the other one does not name the closed gate behind the player. What the hints say, step by step, leads over the water to the rest of the harvest.

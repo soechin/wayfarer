@@ -34,7 +34,7 @@ public final class FarmTool {
 				+ "hoe that you carry, and plants that there; nether_wart goes on soul_sand, which is not tilled. It walks around by itself, over open ways, and works only inside "
 				+ "the area, on one layer of ground: call it once for each layer of a field with steps. It uses what you carry and what it has just picked up. It leaves everything "
 				+ "else as it is: crops that are not ripe, other plants such as melons, pumpkins, sugar cane and berries, blocks and grass that stand on the ground, dirt paths, and "
-				+ "ground on which no crop would hold because it is too dark. Closed doors and fence gates stay closed: for a field behind one, go inside first. The reply comes when "
+				+ "ground that is too dark for a crop to grow. Closed doors and fence gates stay closed: for a field behind one, go inside first. The reply comes when "
 				+ "it is done, or after about " + RoadProgress.MAX_TICKS / WaitLimits.SECOND / 60 + " minutes: harvested=, planted= and tilled= are how many blocks the server has "
 				+ "confirmed, growing= is how many crops are not ripe yet, empty= how many blocks of farmland have nothing on them because plant was left out, and not_empty= on how many "
 				+ "something else stands, which the lines under not_empty name. dry= is how many blocks of farmland have no water within 4 blocks to a side, at their height or one "
