@@ -20,6 +20,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * Where on the building the player gets to over a pillar beside it, such as on top of a wall or onto the roof, where they walk on without it. Client
@@ -144,9 +145,7 @@ final class WaysUp {
 			if (reached.contains(to)) continue;
 			Top known = tops.stream().filter(top -> top.places().contains(to)).findFirst().orElse(null);
 			if (known != null && !all || !grid.standable(to) || grid.isDoorway(to)) continue;
-			List<Set<Pos>> ways = to.beside().stream().map(beside -> top(grid, to, beside)).flatMap(top -> IntStream.rangeClosed(1, Math.min(highest, top.y() - lowest))
-				.filter(higher -> reached.contains(top.down(higher))).mapToObj(higher -> IntStream.range(0, higher + ROOM).mapToObj(top.down(higher)::up).collect(Collectors.toSet())))
-				.filter(way -> way.stream().allMatch(at -> grid.cell(at).kind() == Cell.Kind.OPEN)).toList();
+			List<Set<Pos>> ways = to.beside().stream().map(beside -> top(grid, to, beside)).flatMap(top -> ways(grid, top, reached, Math.min(highest, top.y() - lowest))).toList();
 			if (ways.isEmpty()) continue;
 			if (known == null) {
 				known = new Top(Region.around(grid, to, Look.AROUND).ticks().keySet().stream().filter(place -> !reached.contains(place)).collect(Collectors.toSet()), new ArrayList<>());
@@ -155,6 +154,14 @@ final class WaysUp {
 			known.ways().addAll(ways);
 		}
 		return tops;
+	}
+
+	/** What the pillars take that lead up there from one of those places. No such pillar goes through a block, so what is below the first one does not matter. */
+	private static Stream<Set<Pos>> ways(Grid grid, Pos top, Set<Pos> reached, int highest) {
+		Predicate<Pos> isFree = at -> grid.cell(at).kind() == Cell.Kind.OPEN;
+		if (!IntStream.range(0, ROOM).mapToObj(top::up).allMatch(isFree)) return Stream.empty();
+		return IntStream.rangeClosed(1, highest).mapToObj(top::down).takeWhile(isFree).filter(reached::contains)
+			.map(foot -> IntStream.range(foot.y(), top.y() + ROOM).mapToObj(y -> new Pos(foot.x(), y, foot.z())).collect(Collectors.toSet()));
 	}
 
 	/** The top of the pillar in the column of {@code beside} from which the player gets to {@code to}: one below it, but not where a jump does not get as high, such as onto a slab. */
