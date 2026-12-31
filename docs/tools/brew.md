@@ -45,13 +45,13 @@ The call does not wait for the brewing stand, and no reply says how long it stil
 
 ```
 brew_done pos=1,64,-3 made=potion[awkward]:3
-brew_stopped pos=1,64,-3 brewing=potion[water]:3 ingredient=nether_wart reason=gone
+brew_stopped pos=1,64,-3 brewing=potion[water]:3 ingredient=nether_wart reason=gone hint="go to pos= with goto, then call get_surroundings to see whether what was in it lies there"
 ```
 
 | Event | When |
 |---|---|
 | `brew_done` | The bottles are done, and still in the brewing stand |
-| `brew_stopped` | There is no brewing stand any more (`reason=gone`), or something was taken out of it, so that it stopped (`reason=taken`) |
+| `brew_stopped` | There is no brewing stand any more (`reason=gone`), or something was taken out of it, so that it stopped (`reason=taken`). The `hint` says what to do |
 
 - The player hears a brewing stand that is done from less than 64 blocks away. That is what `brew_done` goes by. When it is not heard within 5 seconds after its time, something was taken out.
 - Further away, or once the player has been there meanwhile, the end is reckoned.

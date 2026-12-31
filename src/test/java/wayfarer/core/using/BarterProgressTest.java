@@ -33,7 +33,7 @@ class BarterProgressTest {
 		pass(BarterProgress.LAST_GIFT - 1);
 		assertNull(progress.end(barters, 5));
 		progress.tick();
-		assertEquals("OK given=1 left=5 for_nothing=1 stopped=time_up", progress.end(barters, 5).text());
+		assertEquals("OK given=1 left=5 for_nothing=1 stopped=time_up hint=\"call barter again to go on\"", progress.end(barters, 5).text());
 	}
 
 	@Test
@@ -44,7 +44,7 @@ class BarterProgressTest {
 	@Test
 	void norGoOn() {
 		barters.give();
-		assertEquals("OK given=1 left=0 for_nothing=1 stopped=no_gold", progress.end(barters, 0).text());
+		assertEquals("OK given=1 left=0 for_nothing=1 stopped=no_gold hint=\"smelt raw_gold, or craft it from 9 gold_nugget, then call barter again\"", progress.end(barters, 0).text());
 	}
 
 	@Test

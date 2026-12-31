@@ -47,6 +47,21 @@ class DeathCauseTest {
 	}
 
 	@Test
+	void whatThePlayerCarriedLiesWhereTheyDied() {
+		String lies = "call get_status to see what you still have; the rest of what you carried lies at died_pos= in the dimension died_dim=, and disappears after 5 minutes,"
+			+ " which pass only while a player is near: go there with goto, first through a portal with enter_portal when you are in another dimension";
+		assertEquals(lies, new DeathCause("mob", "zombie").next("died_pos", "died_dim"));
+		assertEquals(lies, new DeathCause(null, null).next("died_pos", "died_dim"), "when the server does not say what it was");
+	}
+
+	@Test
+	void inLavaAndOutOfTheWorldItIsGone() {
+		String gone = "call get_status to see what you still have; the rest of what you carried is gone";
+		assertEquals(gone, new DeathCause("lava", null).next("died_pos", "died_dim"));
+		assertEquals(gone, new DeathCause("out_of_world", null).next("died_pos", "died_dim"));
+	}
+
+	@Test
 	void theKillerIsKept() {
 		assertEquals(new DeathCause("mob", "zombie"), DeathCause.told("death.attack.mob", "zombie"));
 	}

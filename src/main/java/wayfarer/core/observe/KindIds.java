@@ -12,6 +12,11 @@ import java.util.List;
 public final class KindIds {
 	/** Design choice: enough for four ores, each in stone and in deepslate. Cost: for more kinds the AI has to call again. */
 	public static final int MAX = 8;
+	/**
+	 * Design choice: how many blocks to go on when a part of the area stays unknown. Vanilla: with the shortest view distance, 2 chunks
+	 * ({@code ChunkMap.MIN_VIEW_DISTANCE}), the server sends 32 blocks to each side, so the next search begins about where the last one ended. Cost: with a longer one it takes more calls than it needs.
+	 */
+	private static final int ON = 30;
 
 	private KindIds() {
 	}
@@ -19,6 +24,16 @@ public final class KindIds {
 	/** Reads a text such as {@code iron_ore, minecraft:deepslate_iron_ore}: the ids without {@code minecraft:}, each of them once. */
 	public static List<String> parse(String text) {
 		return Arrays.stream(text.split(",")).map(id -> id.strip().replaceFirst("^minecraft:", "")).filter(id -> !id.isEmpty()).distinct().toList();
+	}
+
+	/**
+	 * Adds to the first line of the reply that the game does not know a part of the area.
+	 *
+	 * @param tool the one that searches
+	 */
+	public static Kv partlyLoaded(Kv first, String tool) {
+		return first.put("partly_loaded", true).quote("hint", "a part of the area is still unknown: when nothing here fits, call " + tool + " again; when it still says so, go "
+			+ ON + " blocks on with goto in the direction in which you want to look, then call it again");
 	}
 
 	/**

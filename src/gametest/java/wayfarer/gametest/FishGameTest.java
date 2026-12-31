@@ -198,7 +198,7 @@ public class FishGameTest implements FabricClientGameTest {
 	private void usesNoRodUntilItBreaks(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("fishing_rod[damage=54,enchantments={lure:3}]", "fishing_rod[damage=58]"));
 		NextLoot.set(new ItemStack(Items.COD));
-		check("OK caught=1 uses=5 stopped=no_rod\n- cod\nevents\n- wearing_out item=fishing_rod uses=5 in_hand=true", awaitBiting(ctx, server, mcp, send(mcp, 2)), "with worn rods");
+		check("OK caught=1 uses=5 stopped=no_rod hint=\"repair it with anvil, or craft one from 3 stick and 2 string, then call fish again\"\n- cod\nevents\n- wearing_out item=fishing_rod uses=5 in_hand=true hint=\"replace it, or repair it with anvil\"", awaitBiting(ctx, server, mcp, send(mcp, 2)), "with worn rods");
 		check("ERR NO_ITEM | the fishing_rod you carry is about to break, and one with enchantments keeps its last 10 uses for a repair"
 			+ " | hint=repair it with anvil, or craft one from 3 stick and 2 string", fish(ctx, mcp, null), "with rods that are about to break");
 		expectCarried(ctx, server, "cod 1, fishing_rod 2", "with rods that are about to break");
@@ -207,7 +207,7 @@ public class FishGameTest implements FabricClientGameTest {
 	private void stopsWhenTheInventoryIsFull(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, Stream.concat(Stream.of("fishing_rod"), Collections.nCopies(34, "dirt").stream()).toList());
 		NextLoot.set(new ItemStack(Items.LEATHER));
-		check("OK caught=1 uses=" + (NEW - 1) + " stopped=inventory_full\n- leather\nevents\n- inventory_full", awaitBiting(ctx, server, mcp, send(mcp, 2)), "with one empty slot");
+		check("OK caught=1 uses=" + (NEW - 1) + " stopped=inventory_full hint=\"make room with drop, then call it again\"\n- leather" + InventoryFullGameTest.FULL, awaitBiting(ctx, server, mcp, send(mcp, 2)), "with one empty slot");
 		check("ERR NOT_CAUGHT | there is no room for a catch in the inventory | hint=make room with drop, then call it again", fish(ctx, mcp, null),
 			"without an empty slot");
 	}
@@ -338,7 +338,7 @@ public class FishGameTest implements FabricClientGameTest {
 			ctx.waitTick();
 			ticks++;
 		}
-		check("OK caught=0 uses=" + NEW + " stopped=time_up", mcp.await(ctx, "fish", fishing), "when nothing bites");
+		check("OK caught=0 uses=" + NEW + " stopped=time_up hint=\"call fish again to go on\"", mcp.await(ctx, "fish", fishing), "when nothing bites");
 		if (ticks > FishProgress.MAX_TICKS) throw new AssertionError("the answer took " + ticks + " ticks");
 		expectNoLine(ctx, server, "when nothing bites");
 	}

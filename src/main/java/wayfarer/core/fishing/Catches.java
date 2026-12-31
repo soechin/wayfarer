@@ -25,10 +25,11 @@ public final class Catches {
 	 *
 	 * @param uses    how often the rod can still be used, or null if it does not wear out or there is none any more
 	 * @param stopped why that was not until there were enough, or null
+	 * @param next    what the AI does then, or null
 	 */
-	ToolResult told(Integer uses, String stopped) {
+	ToolResult told(Integer uses, String stopped, String next) {
 		return ToolResult.ok(Section.of(Kv.of("OK").put("caught", items.count()).put("uses", uses).put("treasure", treasure ? null : false)
-			.put("stopped", stopped), items.lines()));
+			.put("stopped", stopped).quote("hint", next), items.lines()));
 	}
 
 	/** The error with what was caught before it, if there is anything. */

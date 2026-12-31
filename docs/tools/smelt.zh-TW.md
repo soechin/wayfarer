@@ -41,7 +41,7 @@ OK took=iron_ingot n=13 carry=13 smelting=none
 | `smelting` | 正在燒什麼，沒有就是 `none` |
 | `done` | 拿出成品之後又燒好、還留在熔爐裡的有幾個；沒有時省略 |
 | `left` | 還有幾個沒燒好 |
-| `fuel_for` | 燃料只夠燒其中幾個；全部都夠時省略 |
+| `fuel_for` | 燃料只夠燒其中幾個，並附上 `hint`，叫 AI 補燃料；全部都夠時省略 |
 
 ## 事件
 
@@ -49,13 +49,13 @@ OK took=iron_ingot n=13 carry=13 smelting=none
 
 ```
 smelt_done pos=1,64,-3 smelted=raw_iron n=13
-smelt_stopped pos=1,64,-3 smelting=raw_iron made=4 left=9 reason=went_out
+smelt_stopped pos=1,64,-3 smelting=raw_iron made=4 left=9 reason=went_out hint="call smelt at pos= with fuel to go on"
 ```
 
 | 事件 | 什麼時候 |
 |---|---|
 | `smelt_done` | 熔爐裡的東西全部燒好了 |
-| `smelt_stopped` | 還沒燒完就熄火（`reason=went_out`），或熔爐不見了（`reason=gone`） |
+| `smelt_stopped` | 還沒燒完就熄火（`reason=went_out`），或熔爐不見了（`reason=gone`）。`hint` 會說怎麼辦 |
 
 - `smelted` 和 `smelting` 寫的是放進去的物品，不是成品：只有配方手冊裡有的配方，遊戲才知道會燒出什麼。
 - `n` 和 `made` 包括先前燒好、還留在熔爐裡的。

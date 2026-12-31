@@ -35,7 +35,7 @@ public final class FindDarkPlacesTool {
 				+ "distance of the nearest one, and others= the positions of up to " + (NearbyList.MAX_EACH - 1) + " more. Each position is the place above the floor. "
 				+ "The positions of one line are at least " + Torches.LIGHT + " blocks apart, because the light of a torch ends "
 				+ "there. The places in between are only counted: once there is light at the positions, call it again to see what is left. none=true means that there is no such place "
-				+ "in the box. partly_loaded=true means that your game does not know the light in a part of the box: go closer with goto, and call it again. "
+				+ "in the box. "
 				+ "Some monsters do not go by light and appear in bright places as well, such as slimes, phantoms and most of those in the nether.",
 			ToolRegistry.Hints.READ, AreaArgs.schema(), args -> {
 				Box area = AreaArgs.read(args);

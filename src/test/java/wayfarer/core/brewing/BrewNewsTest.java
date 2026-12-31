@@ -47,7 +47,7 @@ class BrewNewsTest {
 		pass(499, Look.NEAR);
 		assertEquals(List.of(), news.take());
 		pass(1, Look.NEAR);
-		assertEquals(List.of(STOPPED + "taken"), news.take());
+		assertEquals(List.of(STOPPED + "taken hint=\"call brew at pos= with only the position to get the rest\""), news.take());
 		news.heard(HERE);
 		assertEquals(List.of(), news.take());
 	}
@@ -89,7 +89,7 @@ class BrewNewsTest {
 		pass(20, Look.GONE);
 		assertEquals(List.of(), news.take());
 		pass(1, Look.GONE);
-		assertEquals(List.of(STOPPED + "gone"), news.take());
+		assertEquals(List.of(STOPPED + "gone hint=\"go to pos= with goto, then call get_surroundings to see whether what was in it lies there\""), news.take());
 	}
 
 	@Test
@@ -143,7 +143,7 @@ class BrewNewsTest {
 		news.heard(there);
 		assertEquals(List.of("brew_done pos=5,64,-3 made=potion[awkward]:2"), news.take());
 		pass(500, Look.NEAR);
-		assertEquals(List.of(STOPPED + "taken"), news.take());
+		assertEquals(List.of(STOPPED + "taken hint=\"call brew at pos= with only the position to get the rest\""), news.take());
 	}
 
 	@Test

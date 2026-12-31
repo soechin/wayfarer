@@ -41,7 +41,7 @@ OK took=iron_ingot n=13 carry=13 smelting=none
 | `smelting` | What is being smelted, or `none` |
 | `done` | How many got done after the rest was taken out, and are still in the furnace; left out when none did |
 | `left` | How many of it are not done yet |
-| `fuel_for` | For how many of them there is fuel; left out when there is enough for all |
+| `fuel_for` | For how many of them there is fuel, with a `hint` to add some; left out when there is enough for all |
 
 ## Events
 
@@ -49,13 +49,13 @@ The call does not wait for the furnace, and no reply says how long it still take
 
 ```
 smelt_done pos=1,64,-3 smelted=raw_iron n=13
-smelt_stopped pos=1,64,-3 smelting=raw_iron made=4 left=9 reason=went_out
+smelt_stopped pos=1,64,-3 smelting=raw_iron made=4 left=9 reason=went_out hint="call smelt at pos= with fuel to go on"
 ```
 
 | Event | When |
 |---|---|
 | `smelt_done` | Everything in the furnace is done |
-| `smelt_stopped` | The furnace went out before that (`reason=went_out`), or there is no furnace any more (`reason=gone`) |
+| `smelt_stopped` | The furnace went out before that (`reason=went_out`), or there is no furnace any more (`reason=gone`). The `hint` says what to do |
 
 - `smelted` and `smelting` name what was put in, not what comes out, which the game only knows for recipes in the recipe book.
 - `n` and `made` include what was done before and is still in the furnace.

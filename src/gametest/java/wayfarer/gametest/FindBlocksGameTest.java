@@ -90,7 +90,8 @@ public class FindBlocksGameTest implements FabricClientGameTest {
 			// As when the server does not send it, because the view distance is too short.
 			ctx.runOnClient(mc -> mc.level.getChunkSource().drop(ChunkPos.containing(FAR_CLAY)));
 			ctx.waitFor(mc -> !mc.level.getBlockState(FAR_CLAY).is(Blocks.CLAY));
-			String partly = first + " partly_loaded=true" + water + "\n- clay pos=" + text(CLAY) + " dir=s dist=20" + others;
+			String partly = first + " partly_loaded=true hint=\"a part of the area is still unknown: when nothing here fits, call find_blocks again; when it still says so, go 30 blocks on with goto in the direction in"
+				+ " which you want to look, then call it again\"" + water + "\n- clay pos=" + text(CLAY) + " dir=s dist=20" + others;
 			check(partly, find(ctx, mcp, ids), "with a chunk that is not loaded");
 			check(partly, findSlowly(ctx, ids), "with a chunk that is not loaded, one chunk in each frame");
 		}

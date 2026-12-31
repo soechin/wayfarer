@@ -7,7 +7,7 @@ It takes no arguments.
 ## Reply
 
 ```
-OK dim=minecraft:overworld pos=8,70,-3 died_dim=minecraft:the_nether died_pos=120,45,-60 died_of=mob killer=piglin
+OK dim=minecraft:overworld pos=8,70,-3 died_dim=minecraft:the_nether died_pos=120,45,-60 died_of=mob killer=piglin hint="call get_status to see what you still have; the rest of what you carried lies at died_pos= in the dimension died_dim=, and disappears after 5 minutes, which pass only while a player is near: go there with goto, first through a portal with enter_portal when you are in another dimension"
 ```
 
 | Key | Meaning |
@@ -18,6 +18,7 @@ OK dim=minecraft:overworld pos=8,70,-3 died_dim=minecraft:the_nether died_pos=12
 | `died_pos` | Where they died |
 | `died_of` | [What killed them](#what-killed-the-player) |
 | `killer` | The kind of mob that did it, or that they were fighting when something else did, such as lava. `player` for another player, and `self` when they did it themselves, as with their own TNT. Missing when nobody was involved, as with a falling anvil or an arrow from a dispenser |
+| `hint` | What has become of [what the player carried](#what-the-player-carried): where it lies, or that it is gone after `lava` and `out_of_world` |
 
 ## How it respawns
 
@@ -68,10 +69,10 @@ The player can come back before the AI calls it: they click on Respawn themselve
 ```
 OK in_world=true dim=minecraft:overworld pos=8,70,-3 health=20 ...
 events
-- died of=mob killer=piglin dim=minecraft:the_nether pos=120,45,-60
+- died of=mob killer=piglin dim=minecraft:the_nether pos=120,45,-60 hint="when health=0, call respawn first; call get_status to see what you still have; the rest of what you carried lies at pos= in the dimension dim=, and disappears after 5 minutes, which pass only while a player is near: go there with goto, first through a portal with enter_portal when you are in another dimension"
 ```
 
-- `of` and `killer` are what `died_of` and `killer` are in the reply, and `dim` and `pos` are where the player died.
+- `of` and `killer` are what `died_of` and `killer` are in the reply, and `dim` and `pos` are where the player died. The `hint` is the same, too, but begins with `respawn`, because the player can still be dead.
 - It is told once, and only for the last death. Once the reply of `respawn` has told of a death, there is no event for it.
 - With `immediate_respawn`, a running action still ends with `ERR DEAD` as a rule. When the player is back within the same tick, it ends with its own error for a player who respawned.
 

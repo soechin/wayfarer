@@ -45,13 +45,13 @@ OK took=potion[fire_resistance]:3 brewing=none fuel=18
 
 ```
 brew_done pos=1,64,-3 made=potion[awkward]:3
-brew_stopped pos=1,64,-3 brewing=potion[water]:3 ingredient=nether_wart reason=gone
+brew_stopped pos=1,64,-3 brewing=potion[water]:3 ingredient=nether_wart reason=gone hint="go to pos= with goto, then call get_surroundings to see whether what was in it lies there"
 ```
 
 | 事件 | 什麼時候 |
 |---|---|
 | `brew_done` | 瓶子釀好了，還在釀造台裡 |
-| `brew_stopped` | 釀造台不見了（`reason=gone`），或裡面的東西被拿走，所以停下了（`reason=taken`） |
+| `brew_stopped` | 釀造台不見了（`reason=gone`），或裡面的東西被拿走，所以停下了（`reason=taken`）。`hint` 會說怎麼辦 |
 
 - 玩家在 64 格以內時，會聽到釀造台釀好的聲音，`brew_done` 就是根據這個。時間到了之後 5 秒內都沒聽到，就是有東西被拿走了。
 - 離得更遠，或中途曾經離那麼遠時，釀好的時間是推算的。

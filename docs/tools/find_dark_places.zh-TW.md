@@ -29,7 +29,7 @@ OK from=-14,60,-30 to=25,79,9
 | `pos`、`dir`、`dist` | 最近的一格，與 [get_surroundings](get_surroundings.zh-TW.md#清單的每一行) 相同 |
 | `others` | 另外最多 5 格，近的在前 |
 | `none` | 沒有這樣的地方時是 `true` |
-| `partly_loaded` | 遊戲不知道[某個部分有多亮](#遊戲知道什麼)時是 `true`；其他時候省略 |
+| `partly_loaded` | 遊戲不知道[某個部分有多亮](#遊戲知道什麼)時是 `true`，並附上 `hint`，叫 AI 靠近一點；其他時候省略 |
 
 座標是地板上方的那一格。
 

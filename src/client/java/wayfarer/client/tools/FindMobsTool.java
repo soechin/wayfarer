@@ -41,8 +41,7 @@ public final class FindMobsTool {
 				+ "distance of the nearest one, and others= the positions of the next nearest. Villagers have one line for each profession, such as "
 				+ "villager[farmer]. " + PetText.LINES + "r= is how far it has looked. It is less than " + MobSearch.RADIUS + " when your game is told less of the world, or of one of "
 				+ "these kinds: up to 64 blocks for fish and 80 for bats and dolphins, so name those in a call of their own. not_found mobs= names the kinds of "
-				+ "which there is none up to there: to look elsewhere, go there with goto, and call it again. partly_loaded=true means that a "
-				+ "part of the area is still unknown, for example because you have just come here: when nothing here fits, call it again.",
+				+ "which there is none up to there: to look elsewhere, go there with goto, and call it again.",
 			ToolRegistry.Hints.READ, Args.schema(props), args -> {
 				List<String> ids = KindIds.parse(Args.text(args, "mobs"));
 				return ClientThread.call(() -> find(ids));
@@ -59,8 +58,8 @@ public final class FindMobsTool {
 		if (refused != null) return refused;
 		MobSearch search = MobSearch.of(mc, player, kinds.values());
 		Set<EntityType<?>> there = search.mobs().stream().map(Mob::getType).collect(Collectors.toSet());
-		return KindIds.found(Kv.of("OK").put("pos", BlockSurroundings.text(player.blockPosition())).put("r", search.radius())
-				.put("partly_loaded", search.partlyLoaded() ? true : null),
+		Kv first = Kv.of("OK").put("pos", BlockSurroundings.text(player.blockPosition())).put("r", search.radius());
+		return KindIds.found(search.partlyLoaded() ? KindIds.partlyLoaded(first, "find_mobs") : first,
 			NearbyList.lines(player.getX(), player.getY(), player.getZ(), search.mobs().stream()
 				.map(mob -> new NearbyList.Thing(MobSight.kind(player, mob), mob.getX(), mob.getY(), mob.getZ())).toList()),
 			"mobs", ids.stream().filter(id -> !there.contains(kinds.get(id))).toList());

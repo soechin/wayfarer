@@ -44,7 +44,7 @@ class FishProgressTest {
 		pass(FishProgress.LAST_CAST - 1);
 		assertNull(end(1, ROD));
 		progress.tick();
-		assertEquals("OK caught=0 uses=62 stopped=time_up", end(1, ROD).text());
+		assertEquals("OK caught=0 uses=62 stopped=time_up hint=\"call fish again to go on\"", end(1, ROD).text());
 	}
 
 	@Test
@@ -55,7 +55,7 @@ class FishProgressTest {
 	@Test
 	void norGoOn() {
 		catchOne();
-		assertEquals("OK caught=1 uses=62 stopped=inventory_full\n- cod", end(0, ROD).text());
+		assertEquals("OK caught=1 uses=62 stopped=inventory_full hint=\"make room with drop, then call it again\"\n- cod", end(0, ROD).text());
 	}
 
 	@Test
@@ -66,7 +66,7 @@ class FishProgressTest {
 	@Test
 	void norGoOnWithoutOne() {
 		catchOne();
-		assertEquals("OK caught=1 uses=62 stopped=no_rod\n- cod", end(1, NONE).text());
+		assertEquals("OK caught=1 uses=62 stopped=no_rod hint=\"craft one from 3 stick and 2 string, then call fish again\"\n- cod", end(1, NONE).text());
 	}
 
 	@Test

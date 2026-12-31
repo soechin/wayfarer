@@ -17,7 +17,7 @@ OK given=3 left=2
 ```
 
 ```
-OK given=2 left=0 stopped=no_gold
+OK given=2 left=0 stopped=no_gold hint="smelt raw_gold, or craft it from 9 gold_nugget, then call barter again"
 - ender_pearl n=3
 - obsidian pos=-112,38,54
 ```
@@ -37,7 +37,7 @@ OK given=2 left=0 stopped=no_gold
 | `lost=true` | 東西不見了，例如掉進熔岩，或被別人撿走 |
 | `coming=true` | 只出現在錯誤裡：呼叫結束時，東西還在飛向玩家的途中。有沒有拿到，用 [get_status](get_status.zh-TW.md) 看 |
 
-`stopped` 的值。這些都不是錯誤：
+`stopped` 的值，每一種都附上 `hint` 說怎麼辦。這些都不是錯誤：
 
 | 值 | 意思 | 怎麼辦 |
 |---|---|---|

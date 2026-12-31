@@ -46,8 +46,7 @@ public final class FindBlocksTool {
 				+ "The reply has one line per kind, nearest first: n= is how many there are, pos=, dir= and dist= are the position, compass direction and distance "
 				+ "of the nearest one, and others= the positions of the next nearest. Water and lava count only as sources, which a bucket can take. "
 				+ "not_found blocks= names the kinds of which there is none here: go to another place or another height with goto, and "
-				+ "call it again. partly_loaded=true means that a part of the area is still unknown, for example because you have just come here: when nothing here "
-				+ "fits, call it again. When it still says so, go 30 blocks on with goto in the direction in which you want to look, and call it again.",
+				+ "call it again.",
 			ToolRegistry.Hints.READ, Args.schema(props), args -> find(Args.text(args, "blocks"), FRAME_NANOS));
 	}
 
@@ -82,8 +81,8 @@ public final class FindBlocksTool {
 	}
 
 	private static ToolResult describe(BlockSearch search) {
-		return KindIds.found(Kv.of("OK").put("pos", BlockSurroundings.text(search.from())).put("r", BlockSearch.RADIUS)
-				.put("partly_loaded", search.partlyLoaded() ? true : null), NearbyList.lines(search.kinds()), "blocks",
+		Kv first = Kv.of("OK").put("pos", BlockSurroundings.text(search.from())).put("r", BlockSearch.RADIUS);
+		return KindIds.found(search.partlyLoaded() ? KindIds.partlyLoaded(first, "find_blocks") : first, NearbyList.lines(search.kinds()), "blocks",
 			search.kinds().stream().filter(KindNearby::none).map(KindNearby::kind).toList());
 	}
 }

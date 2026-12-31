@@ -17,7 +17,7 @@ OK caught=3 uses=61
 ```
 
 ```
-OK caught=2 uses=5 stopped=no_rod
+OK caught=2 uses=5 stopped=no_rod hint="repair it with anvil, or craft one from 3 stick and 2 string, then call fish again"
 - cod
 - leather pos=3,62,-8
 ```
@@ -37,7 +37,7 @@ There is one line for each kind that the player has got, written as in [get_stat
 | `lost=true` | It is gone, for example in lava, or somebody else picked it up |
 | `coming=true` | Only in an error: it was still on its way to the player when the call ended. [get_status](get_status.md) tells whether they have it |
 
-Values of `stopped`. None of them is an error, and `caught` can be 0 with `time_up`:
+Values of `stopped`, each with a `hint` that says what to do. None of them is an error, and `caught` can be 0 with `time_up`:
 
 | Value | Meaning | What to do |
 |---|---|---|

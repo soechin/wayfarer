@@ -51,6 +51,7 @@ AI 要找的方塊或生物種類，以及回傳內容。
 | `asManyAsAllowedAreFine` | 8 種不會被拒絕 |
 | `moreAreRefused` | 9 種會被拒絕 |
 | `whatIsMissingComesLast` | 回傳內容最後寫出一個都沒有的種類 |
+| `whenAPartOfTheAreaIsUnknownTheNextStepIsToLookAgain` | 有 `partly_loaded` 時，提示說再找一次，還是一樣就往前走 |
 | `nothingIsSaidOfWhatIsMissingWhenAllAreThere` | 每一種都有找到時，沒有那一行 |
 
 ## MobIdsTest

@@ -34,9 +34,9 @@ class DarkPlacesTest {
 	@Test
 	void whatIsNotKnownIsSaidWithAndWithoutAPlace() {
 		found.unknown();
-		assertEquals(BEGIN + " partly_loaded=true none=true", found.describe(AREA));
+		assertEquals(BEGIN + " partly_loaded=true none=true hint=\"the light in a part of the box is still unknown: go closer with goto, then call find_dark_places again\"", found.describe(AREA));
 		found.add(new Pos(1, 64, 0), Dark.ALWAYS);
-		assertEquals(BEGIN + " partly_loaded=true\n- dark_always pos=1,64,0 dir=e dist=1", found.describe(AREA));
+		assertEquals(BEGIN + " partly_loaded=true hint=\"the light in a part of the box is still unknown: go closer with goto, then call find_dark_places again\"\n- dark_always pos=1,64,0 dir=e dist=1", found.describe(AREA));
 	}
 
 	@Test

@@ -24,6 +24,8 @@ How the key of the message of the death screen becomes the word that the AI is t
 | `itIsTheSameWhoeverWasInvolvedAndWithWhatever` | The endings for somebody involved, for an item with a name and for an exploding bed are left out |
 | `everyFallIsAFall` | It is `fall` from any height, from whatever, and whoever helped |
 | `anotherMessageDoesNotSayWhatItWas` | There is no word for no key, for a key that is not of a death, and for one with a space, which a reply cannot hold |
+| `whatThePlayerCarriedLiesWhereTheyDied` | The next step after a death is to fetch what lies where the player died, also without a cause |
+| `inLavaAndOutOfTheWorldItIsGone` | After lava and out of the world it says that the things are gone |
 | `theKillerIsKept` | The killer is told as it was given |
 
 ## DeathNewsTest

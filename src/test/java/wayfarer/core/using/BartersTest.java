@@ -20,7 +20,7 @@ class BartersTest {
 		barters.items().carried(item("iron_nugget", 12));
 		barters.items().lies(item("obsidian", 1), 0, "1,2,3");
 		barters.items().carried(item("iron_nugget", 20));
-		assertEquals("OK given=3 left=5\n- iron_nugget n=32\n- obsidian pos=1,2,3", barters.told(5, null).text());
+		assertEquals("OK given=3 left=5\n- iron_nugget n=32\n- obsidian pos=1,2,3", barters.told(5, null, null).text());
 	}
 
 	@Test
@@ -30,7 +30,7 @@ class BartersTest {
 		barters.items().lost(item("gravel", 9), 8);
 		barters.items().carried(item("iron_nugget", 20));
 		barters.items().coming(item("string", 5), 5);
-		assertEquals("OK given=4 left=0\n- iron_nugget n=24\n- gravel n=8\n- string n=5\n- iron_nugget n=8 pos=1,2,3\n- gravel lost=true", barters.told(0, null).text());
+		assertEquals("OK given=4 left=0\n- iron_nugget n=24\n- gravel n=8\n- string n=5\n- iron_nugget n=8 pos=1,2,3\n- gravel lost=true", barters.told(0, null, null).text());
 	}
 
 	@Test
@@ -38,16 +38,16 @@ class BartersTest {
 		give(1);
 		barters.items().lies(item("iron_nugget", 12), 4, "1,2,3");
 		barters.items().clear();
-		assertEquals("OK given=1 left=0 for_nothing=1", barters.told(0, null).text());
+		assertEquals("OK given=1 left=0 for_nothing=1", barters.told(0, null, null).text());
 		barters.items().carried(item("iron_nugget", 12));
-		assertEquals("OK given=1 left=0\n- iron_nugget n=12", barters.told(0, null).text());
+		assertEquals("OK given=1 left=0\n- iron_nugget n=12", barters.told(0, null, null).text());
 	}
 
 	@Test
 	void saysHowManyBroughtNothing() {
 		give(3);
 		barters.items().carried(item("string", 4));
-		assertEquals("OK given=3 left=0 for_nothing=2 stopped=no_gold\n- string n=4", barters.told(0, "no_gold").text());
+		assertEquals("OK given=3 left=0 for_nothing=2 stopped=no_gold hint=\"get more\"\n- string n=4", barters.told(0, "no_gold", "get more").text());
 	}
 
 	@Test

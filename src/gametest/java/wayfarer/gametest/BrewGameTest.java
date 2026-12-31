@@ -180,11 +180,11 @@ public class BrewGameTest implements FabricClientGameTest {
 
 		brewWater(ctx, server, mcp);
 		putIntoStand(server, 3, "air");
-		check(STOPPED + "taken", awaitEvent(ctx, mcp), "when someone takes out the nether wart");
+		check(STOPPED + "taken hint=\"call brew at pos= with only the position to get the rest\"", awaitEvent(ctx, mcp), "when someone takes out the nether wart");
 		clear(ctx, server);
 		brewWater(ctx, server, mcp);
 		place(ctx, server, FLOOR, "air");
-		check(STOPPED + "gone", awaitEvent(ctx, mcp), "when it is gone");
+		check(STOPPED + "gone hint=\"go to pos= with goto, then call get_surroundings to see whether what was in it lies there\"", awaitEvent(ctx, mcp), "when it is gone");
 	}
 
 	private static void tellsItFromAfar(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

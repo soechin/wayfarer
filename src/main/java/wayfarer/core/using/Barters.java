@@ -29,11 +29,12 @@ public final class Barters {
 	 *
 	 * @param left    how many ingots they still carry
 	 * @param stopped why they have not given as many as wanted, or null
+	 * @param next    what the AI does then, or null
 	 */
-	ToolResult told(int left, String stopped) {
+	ToolResult told(int left, String stopped, String next) {
 		int nothing = given - items.count();
 		return ToolResult.ok(Section.of(Kv.of("OK").put("given", given).put("left", left).put("for_nothing", nothing == 0 ? null : nothing)
-			.put("stopped", stopped), items.lines()));
+			.put("stopped", stopped).quote("hint", next), items.lines()));
 	}
 
 	/**

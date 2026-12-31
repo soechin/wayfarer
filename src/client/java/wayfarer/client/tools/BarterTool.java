@@ -25,7 +25,7 @@ public final class BarterTool {
 				+ "resistance, iron_nugget or gravel. It needs a piece of gold armor on you, such as golden_boots: piglins attack a player "
 				+ "who wears none. It takes the nearest grown piglin, at most " + NearbyList.RADIUS + " blocks away. " + ReachText.of("piglin", ReachText.TO_MOBS)
 				+ "get_surroundings lists the piglins near you. One call takes at most " + BarterProgress.MAX_TICKS / WaitLimits.SECOND + " seconds. "
-				+ "When the reply says stopped=time_up, call it again to go on. stopped=no_gold: you have no gold_ingot left. The reply has given= "
+				+ "When it ends before count, stopped= says why, and hint= what to do next. The reply has given= "
 				+ "how many ingots piglins took, left= how many you still carry, for_nothing= how many of the given ones brought nothing, and a line "
 				+ "for each thing that you got. A line with pos= is something that lies there: go there with goto to pick it up. One with lost=true "
 				+ "is gone. One with coming=true, in an error, was still on its way to you: call get_status to see whether you have it.",

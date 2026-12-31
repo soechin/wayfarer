@@ -27,7 +27,7 @@ not_found mobs=enderman
 |---|---|
 | `pos` | 玩家腳的方塊座標 |
 | `r` | [找了多遠](#找多遠)，單位是格 |
-| `partly_loaded` | 遊戲沒有載入整個範圍時是 `true`，表示可能還有沒找到的；其他時候省略 |
+| `partly_loaded` | 遊戲沒有載入整個範圍時是 `true`，表示可能還有沒找到的，並附上 `hint`，說怎麼再找；其他時候省略 |
 | 以 `-` 開頭的行 | 找到的每一種各一行，近的在前，各部分與 [get_surroundings](get_surroundings.zh-TW.md#清單的每一行) 相同。村民依職業各一行，[馴服的動物](get_surroundings.zh-TW.md#馴服的動物)與野生的分開列 |
 | `not_found` | 一隻都沒找到的種類，依指定的順序；每一種都有找到時省略 |
 

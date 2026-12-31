@@ -27,7 +27,7 @@ not_found mobs=enderman
 |---|---|
 | `pos` | Block position of the player's feet |
 | `r` | [How far it has looked](#how-far-it-looks), in blocks |
-| `partly_loaded` | `true` when the game has not loaded all of that area, so there can be more; left out otherwise |
+| `partly_loaded` | `true` when the game has not loaded all of that area, so there can be more, with a `hint` to look again; left out otherwise |
 | a line with `-` | One for each kind that it found, nearest first, with the same parts as in [get_surroundings](get_surroundings.md#lines). Villagers have one for each profession, and [tame animals](get_surroundings.md#tame-animals) stand apart from the wild ones |
 | `not_found` | The kinds of which it found none, in the order in which they were named; left out when there is something of each |
 

@@ -24,6 +24,8 @@
 | `itIsTheSameWhoeverWasInvolvedAndWithWhatever` | 有誰牽涉、用了有名字的物品，以及床爆炸，這些結尾都去掉 |
 | `everyFallIsAFall` | 不論多高、從哪裡摔、是誰害的，都是 `fall` |
 | `anotherMessageDoesNotSayWhatItWas` | 沒有鍵、鍵與死亡無關，或鍵裡有空格（回傳內容不能有空格）時，不說死因 |
+| `whatThePlayerCarriedLiesWhereTheyDied` | 死後的下一步是去死亡的地方撿東西，不知道死因時也一樣 |
+| `inLavaAndOutOfTheWorldItIsGone` | 死在熔岩裡或掉出世界時，說東西已經沒了 |
 | `theKillerIsKept` | 兇手照給的說 |
 
 ## DeathNewsTest

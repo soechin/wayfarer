@@ -43,10 +43,10 @@ public final class FishProgress {
 	 * @param uses how often the rod in hand can still be used, or null
 	 */
 	public ToolResult end(Catches catches, int free, Choice rod, Integer uses) {
-		if (catches.items().count() >= count) return catches.told(uses, null);
-		if (ticks >= LAST_CAST) return catches.told(uses, "time_up");
-		if (free == 0) return catches.items().count() == 0 ? FishRules.noRoom() : catches.told(uses, "inventory_full");
-		if (rod.answer() != null) return catches.items().count() == 0 ? rod.answer() : catches.told(uses, "no_rod");
+		if (catches.items().count() >= count) return catches.told(uses, null, null);
+		if (ticks >= LAST_CAST) return catches.told(uses, "time_up", "call fish again to go on");
+		if (free == 0) return catches.items().count() == 0 ? FishRules.noRoom() : catches.told(uses, "inventory_full", FishRules.noRoom().hint());
+		if (rod.answer() != null) return catches.items().count() == 0 ? rod.answer() : catches.told(uses, "no_rod", rod.answer().hint() + ", then call fish again");
 		return null;
 	}
 }

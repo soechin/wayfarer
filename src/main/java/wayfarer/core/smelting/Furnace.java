@@ -71,7 +71,8 @@ public record Furnace(FurnaceKind kind, Stack input, Stack fuel, Stack result, i
 	public Kv tell(Kv reply) {
 		reply.put("smelting", input == null ? "none" : input.id()).put("done", result == null ? null : result.count());
 		if (input == null) return reply;
-		return reply.put("left", left()).put("fuel_for", fueled() < left() ? fueled() : null);
+		boolean enough = fueled() == left();
+		return reply.put("left", left()).put("fuel_for", enough ? null : fueled()).quote("hint", enough ? null : "call smelt here with fuel for the rest");
 	}
 
 	/** What keeps it from smelting something else. */

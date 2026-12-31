@@ -85,7 +85,8 @@ public class FindMobsGameTest implements FabricClientGameTest {
 
 			// As right after coming to another place. There are no mobs in it.
 			ctx.runOnClient(mc -> mc.level.getChunkSource().drop(new ChunkPos(0, -2)));
-			check(start + "64 partly_loaded=true" + near, find(ctx, mcp, IDS), "with a chunk that is not loaded");
+			check(start + "64 partly_loaded=true hint=\"a part of the area is still unknown: when nothing here fits, call find_mobs again; when it still says so, go 30 blocks on with goto in the direction in"
+				+ " which you want to look, then call it again\"" + near, find(ctx, mcp, IDS), "with a chunk that is not loaded");
 		} finally {
 			ctx.runOnClient(mc -> mc.options.renderDistance().set(before));
 		}

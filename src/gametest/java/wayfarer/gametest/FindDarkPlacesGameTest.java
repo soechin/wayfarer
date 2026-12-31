@@ -88,7 +88,8 @@ public class FindDarkPlacesGameTest implements FabricClientGameTest {
 			BlockPos west = new BlockPos(-3, FEET, 0);
 			// As before the client has worked out the light that came with a chunk.
 			ctx.runOnClient(mc -> mc.level.getLightEngine().setLightEnabled(ChunkPos.containing(west), false));
-			String unknown = "OK from=" + text(west) + " to=0," + FEET + ",0 partly_loaded=true\n- dark_at_night pos=0," + FEET + ",0 dir=here dist=0";
+			String unknown = "OK from=" + text(west) + " to=0," + FEET + ",0 partly_loaded=true hint=\"the light in a part of the box is still unknown: go closer with goto, then call find_dark_places again\""
+				+ "\n- dark_at_night pos=0," + FEET + ",0 dir=here dist=0";
 			check(unknown, find(ctx, mcp, west, BlockScene.START), "with a chunk without its light");
 			// As when the server does not send it, because the view distance is too short.
 			ctx.runOnClient(mc -> mc.level.getChunkSource().drop(ChunkPos.containing(west)));

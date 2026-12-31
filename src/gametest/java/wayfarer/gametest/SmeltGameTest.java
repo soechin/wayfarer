@@ -267,8 +267,8 @@ public class SmeltGameTest implements FabricClientGameTest {
 		// Two items take as long there as one in a plain furnace.
 		ctx.waitTicks(Furnace.ITEM_TICKS + 20);
 		server.runCommand("data merge block " + text(FLOOR).replace(',', ' ') + " {lit_time_remaining:1s}");
-		check("smelt_stopped" + AT + "smelting=raw_iron made=2 left=1 reason=went_out", awaitEvent(ctx, mcp), "in a blast furnace");
-		check("OK took=iron_ingot n=2 carry=2 smelting=raw_iron left=1 fuel_for=0", smelt(ctx, mcp, null, null, null), "in a blast furnace without fuel");
+		check("smelt_stopped" + AT + "smelting=raw_iron made=2 left=1 reason=went_out hint=\"call smelt at pos= with fuel to go on\"", awaitEvent(ctx, mcp), "in a blast furnace");
+		check("OK took=iron_ingot n=2 carry=2 smelting=raw_iron left=1 fuel_for=0 hint=\"call smelt here with fuel for the rest\"", smelt(ctx, mcp, null, null, null), "in a blast furnace without fuel");
 		clear(ctx, server);
 	}
 
@@ -294,11 +294,11 @@ public class SmeltGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("raw_copper 1", "coal 2"));
 		check("ERR NOT_ALLOWED | the furnace still has 1 raw_iron to smelt, and fuel for none of them"
 			+ " | hint=call smelt with only fuel to finish that first, or use another furnace", smelt(ctx, mcp, "raw_copper", 1, "coal"), "without fuel");
-		check("smelt_stopped" + AT + "smelting=raw_iron made=1 left=1 reason=went_out", awaitEvent(ctx, mcp), "after an error");
-		check("OK took=iron_ingot n=1 carry=1 smelting=raw_iron left=1 fuel_for=0", smelt(ctx, mcp, null, null, null), "without fuel");
+		check("smelt_stopped" + AT + "smelting=raw_iron made=1 left=1 reason=went_out hint=\"call smelt at pos= with fuel to go on\"", awaitEvent(ctx, mcp), "after an error");
+		check("OK took=iron_ingot n=1 carry=1 smelting=raw_iron left=1 fuel_for=0 hint=\"call smelt here with fuel for the rest\"", smelt(ctx, mcp, null, null, null), "without fuel");
 		check("OK fuel_added=1 smelting=raw_iron left=1", smelt(ctx, mcp, null, null, "coal"), "with only fuel");
 		place(ctx, server, FLOOR, "air");
-		check("smelt_stopped" + AT + "smelting=raw_iron made=0 left=1 reason=gone", awaitEvent(ctx, mcp), "when it is gone");
+		check("smelt_stopped" + AT + "smelting=raw_iron made=0 left=1 reason=gone hint=\"go to pos= with goto, then call get_surroundings to see whether what was in it lies there\"", awaitEvent(ctx, mcp), "when it is gone");
 		clear(ctx, server);
 	}
 

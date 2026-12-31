@@ -34,8 +34,8 @@ class FurnaceTest {
 
 	@Test
 	void withTooLittleFuelItSaysForHowMany() {
-		assertEquals("OK smelting=raw_iron left=3 fuel_for=1", told(furnace(IRON, null, null, 300, 0)));
-		assertEquals("OK smelting=raw_iron left=3 fuel_for=0", told(furnace(IRON, null, null, 0, 50)));
+		assertEquals("OK smelting=raw_iron left=3 fuel_for=1 hint=\"call smelt here with fuel for the rest\"", told(furnace(IRON, null, null, 300, 0)));
+		assertEquals("OK smelting=raw_iron left=3 fuel_for=0 hint=\"call smelt here with fuel for the rest\"", told(furnace(IRON, null, null, 0, 50)));
 	}
 
 	@Test

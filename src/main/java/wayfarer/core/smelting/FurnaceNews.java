@@ -104,18 +104,19 @@ public final class FurnaceNews implements News {
 			// While the player was away, it can have gone on for another player who was near.
 			if (look == Look.GONE || furnace.near) {
 				furnace.ticks += furnace.out;
-				return stopped(place, furnace, look == Look.GONE ? "gone" : "went_out");
+				return stopped(place, furnace, look == Look.GONE);
 			}
 			furnace.ticks = 0;
 		}
-		return furnace.start.fueled() < furnace.start.left() ? stopped(place, furnace, "went_out")
+		return furnace.start.fueled() < furnace.start.left() ? stopped(place, furnace, false)
 			: place.event("smelt_done").put("smelted", furnace.start.input().id()).put("n", ready(furnace) + furnace.start.left()).toString();
 	}
 
-	private static String stopped(BlockPlace place, Burning furnace, String reason) {
+	private static String stopped(BlockPlace place, Burning furnace, boolean gone) {
 		int made = furnace.start.fueled() - Math.toIntExact(Math.ceilDiv(Math.max(0, furnace.ticks), furnace.start.kind().itemTicks()));
 		return place.event("smelt_stopped").put("smelting", furnace.start.input().id()).put("made", ready(furnace) + made)
-			.put("left", furnace.start.left() - made).put("reason", reason).toString();
+			.put("left", furnace.start.left() - made).put("reason", gone ? "gone" : "went_out")
+			.quote("hint", gone ? BlockPlace.GONE : "call smelt at pos= with fuel to go on").toString();
 	}
 
 	/** How many were done already when the AI closed the furnace. */

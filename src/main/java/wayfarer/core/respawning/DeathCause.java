@@ -28,6 +28,21 @@ public record DeathCause(String of, String killer) {
 		return new DeathCause(key == null ? null : shorten(key), killer);
 	}
 
+	/**
+	 * What the AI does about the things that the player carried. Vanilla: what falls into lava burns, except for things of netherite, and what lies there
+	 * disappears after 6000 ticks, 5 minutes ({@code ItemEntity.LIFETIME}). They only count while a player is near enough for it to move
+	 * ({@code ServerLevel.tick}).
+	 *
+	 * @param pos the key of the reply that says where the player died
+	 * @param dim the key that says in which dimension
+	 */
+	public String next(String pos, String dim) {
+		String kept = "call get_status to see what you still have; ";
+		if ("lava".equals(of) || "out_of_world".equals(of)) return kept + "the rest of what you carried is gone";
+		return kept + "the rest of what you carried lies at " + pos + "= in the dimension " + dim + "=, and disappears after 5 minutes, which pass only while a player is near:"
+			+ " go there with goto, first through a portal with enter_portal when you are in another dimension";
+	}
+
 	private static String shorten(String key) {
 		if (key.startsWith(FELL)) return "fall";
 		Matcher attack = ATTACK.matcher(key);

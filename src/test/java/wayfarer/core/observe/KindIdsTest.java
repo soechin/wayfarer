@@ -42,6 +42,12 @@ class KindIdsTest {
 	}
 
 	@Test
+	void whenAPartOfTheAreaIsUnknownTheNextStepIsToLookAgain() {
+		assertEquals("OK r=64 partly_loaded=true hint=\"a part of the area is still unknown: when nothing here fits, call find_blocks again; when it still says so, go 30 blocks on with goto in the direction in"
+			+ " which you want to look, then call it again\"", KindIds.partlyLoaded(Kv.of("OK").put("r", 64), "find_blocks").toString());
+	}
+
+	@Test
 	void nothingIsSaidOfWhatIsMissingWhenAllAreThere() {
 		assertEquals("OK r=64\n- lava pos=1,2,3", KindIds.found(Kv.of("OK").put("r", 64), List.of("lava pos=1,2,3"), "blocks", List.of()).text());
 	}

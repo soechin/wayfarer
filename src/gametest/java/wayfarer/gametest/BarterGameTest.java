@@ -59,7 +59,7 @@ public class BarterGameTest implements FabricClientGameTest {
 	private static final String OTHERS = "go on with goto, and call get_surroundings to look for others";
 	private static final String ELSE = "; when that fails too, " + OTHERS;
 	private static final String LOOKS = "; the piglin still looks at the last one, and can throw something for it within some seconds";
-	private static final Pattern COUNTS = Pattern.compile("OK given=(\\d+) left=(\\d+)( for_nothing=\\d+)? stopped=time_up\n(?s:.*)");
+	private static final Pattern COUNTS = Pattern.compile("OK given=(\\d+) left=(\\d+)( for_nothing=\\d+)? stopped=time_up hint=\"call barter again to go on\"\n(?s:.*)");
 	/** Whether the server allows no click on a mob, as some do in parts of their world. */
 	private static volatile boolean protects;
 	/** Whether a piglin dies in the moment in which it takes the gold, before the client can see it with that. */
@@ -187,7 +187,7 @@ public class BarterGameTest implements FabricClientGameTest {
 	private static void givesAllThatThereAre(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		prepare(ctx, server, List.of("gold_ingot 2"));
 		NextLoot.set(new ItemStack(Items.OBSIDIAN), new ItemStack(Items.ENDER_PEARL, 3));
-		check("OK given=2 left=0 stopped=no_gold\n- obsidian\n- ender_pearl n=3", barter(ctx, mcp, 5), "with too few ingots");
+		check("OK given=2 left=0 stopped=no_gold hint=\"smelt raw_gold, or craft it from 9 gold_nugget, then call barter again\"\n- obsidian\n- ender_pearl n=3", barter(ctx, mcp, 5), "with too few ingots");
 		expectCarried(ctx, server, "ender_pearl 3, obsidian 1", "with too few ingots");
 		removeMobs(ctx, server);
 	}

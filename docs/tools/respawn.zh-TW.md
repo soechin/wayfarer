@@ -7,7 +7,7 @@
 ## 回傳內容
 
 ```
-OK dim=minecraft:overworld pos=8,70,-3 died_dim=minecraft:the_nether died_pos=120,45,-60 died_of=mob killer=piglin
+OK dim=minecraft:overworld pos=8,70,-3 died_dim=minecraft:the_nether died_pos=120,45,-60 died_of=mob killer=piglin hint="call get_status to see what you still have; the rest of what you carried lies at died_pos= in the dimension died_dim=, and disappears after 5 minutes, which pass only while a player is near: go there with goto, first through a portal with enter_portal when you are in another dimension"
 ```
 
 | 鍵 | 意思 |
@@ -18,6 +18,7 @@ OK dim=minecraft:overworld pos=8,70,-3 died_dim=minecraft:the_nether died_pos=12
 | `died_pos` | 玩家死在哪裡 |
 | `died_of` | [死因](#死因) |
 | `killer` | 殺死玩家的生物種類；死於熔岩之類的其他原因時，是玩家當時正在對付的生物。`player` 是別的玩家，`self` 是玩家自己造成的，例如自己點的 TNT。沒有牽涉到誰時不會出現，例如被掉下來的鐵砧砸死，或被發射器的箭射死 |
+| `hint` | [身上的東西](#身上的東西)怎麼了：掉在哪裡；死因是 `lava` 或 `out_of_world` 時，說東西沒了 |
 
 ## 怎麼重生
 
@@ -68,10 +69,10 @@ AI 呼叫之前，玩家可能就已經重生：自己按了「重生」，或�
 ```
 OK in_world=true dim=minecraft:overworld pos=8,70,-3 health=20 ...
 events
-- died of=mob killer=piglin dim=minecraft:the_nether pos=120,45,-60
+- died of=mob killer=piglin dim=minecraft:the_nether pos=120,45,-60 hint="when health=0, call respawn first; call get_status to see what you still have; the rest of what you carried lies at pos= in the dimension dim=, and disappears after 5 minutes, which pass only while a player is near: go there with goto, first through a portal with enter_portal when you are in another dimension"
 ```
 
-- `of` 和 `killer` 就是回傳內容裡的 `died_of` 和 `killer`，`dim` 和 `pos` 是玩家死在哪裡。
+- `of` 和 `killer` 就是回傳內容裡的 `died_of` 和 `killer`，`dim` 和 `pos` 是玩家死在哪裡。`hint` 也相同，只是先叫 AI 用 `respawn`，因為玩家可能還沒重生。
 - 只說一次，而且只說最後一次死亡。`respawn` 的回傳內容說過的，就不會再有事件。
 - `immediate_respawn` 開啟時，正在執行的動作通常還是以 `ERR DEAD` 結束。如果玩家在同一個 tick 內就重生，則以該動作「玩家重生了」的錯誤結束。
 

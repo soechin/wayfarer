@@ -110,18 +110,19 @@ public final class BrewNews implements News {
 		if (look == Look.FAR) return null;
 		stand.ticks -= passed;
 		stand.gone = look == Look.GONE ? stand.gone + passed : 0;
-		if (look == Look.GONE) return stand.gone > GONE ? stopped(place, stand, "gone") : null;
+		if (look == Look.GONE) return stand.gone > GONE ? stopped(place, stand, true) : null;
 		if (!stand.near) return stand.ticks > 0 ? null : done(place, stand);
-		return stand.ticks > -LATE ? null : stopped(place, stand, "taken");
+		return stand.ticks > -LATE ? null : stopped(place, stand, false);
 	}
 
 	private static String done(BlockPlace place, Brewing stand) {
 		return place.event("brew_done").put("made", stand.start.made()).toString();
 	}
 
-	private static String stopped(BlockPlace place, Brewing stand, String reason) {
+	private static String stopped(BlockPlace place, Brewing stand, boolean gone) {
 		Kv line = place.event("brew_stopped").put("brewing", Stand.counted(stand.start.bottles()));
-		return line.put("ingredient", stand.start.ingredient()).put("reason", reason).toString();
+		return line.put("ingredient", stand.start.ingredient()).put("reason", gone ? "gone" : "taken")
+			.quote("hint", gone ? BlockPlace.GONE : "call brew at pos= with only the position to get the rest").toString();
 	}
 
 	@Override

@@ -17,7 +17,7 @@ OK given=3 left=2
 ```
 
 ```
-OK given=2 left=0 stopped=no_gold
+OK given=2 left=0 stopped=no_gold hint="smelt raw_gold, or craft it from 9 gold_nugget, then call barter again"
 - ender_pearl n=3
 - obsidian pos=-112,38,54
 ```
@@ -37,7 +37,7 @@ There is one line for each kind that the player has got, written as in [get_stat
 | `lost=true` | It is gone, for example in lava, or somebody else picked it up |
 | `coming=true` | Only in an error: it was still on its way to the player when the call ended. [get_status](get_status.md) tells whether they have it |
 
-Values of `stopped`. None of them is an error:
+Values of `stopped`, each with a `hint` that says what to do. None of them is an error:
 
 | Value | Meaning | What to do |
 |---|---|---|

@@ -29,7 +29,7 @@ OK from=-14,60,-30 to=25,79,9
 | `pos`, `dir`, `dist` | The nearest of them, as in [get_surroundings](get_surroundings.md#lines) |
 | `others` | Up to 5 more, nearest first |
 | `none` | `true` when there is no such place |
-| `partly_loaded` | `true` when the game does not know [the light in a part of the box](#what-the-game-knows); left out otherwise |
+| `partly_loaded` | `true` when the game does not know [the light in a part of the box](#what-the-game-knows), with a `hint` to go closer; left out otherwise |
 
 A place is the block above the floor.
 

@@ -17,7 +17,7 @@ public final class DeathNews implements News {
 
 	/** @param pos where the player died, such as {@code 1,2,3} */
 	public synchronized void died(DeathCause cause, String dim, String pos) {
-		line = Kv.of("died").put("of", cause.of()).put("killer", cause.killer()).put("dim", dim).put("pos", pos).toString();
+		line = Kv.of("died").put("of", cause.of()).put("killer", cause.killer()).put("dim", dim).put("pos", pos).quote("hint", "when health=0, call respawn first; " + cause.next("pos", "dim")).toString();
 	}
 
 	/** The AI is told in another way, or the player has left the world. */

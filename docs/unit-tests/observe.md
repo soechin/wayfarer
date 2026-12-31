@@ -51,6 +51,7 @@ The kinds that the AI looks for, of blocks or of mobs, and the reply.
 | `asManyAsAllowedAreFine` | 8 kinds are not refused |
 | `moreAreRefused` | 9 are |
 | `whatIsMissingComesLast` | The reply ends with the kinds of which there are none |
+| `whenAPartOfTheAreaIsUnknownTheNextStepIsToLookAgain` | With `partly_loaded`, the hint says to search again, and to go on when it stays so |
 | `nothingIsSaidOfWhatIsMissingWhenAllAreThere` | That line is left out when there is something of each kind |
 
 ## MobIdsTest

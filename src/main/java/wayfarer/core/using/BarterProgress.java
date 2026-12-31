@@ -30,9 +30,9 @@ public final class BarterProgress {
 	 * @param left how many ingots the player still carries
 	 */
 	public ToolResult end(Barters barters, int left) {
-		if (barters.given() >= count) return barters.told(left, null);
-		if (ticks >= LAST_GIFT) return barters.told(left, "time_up");
+		if (barters.given() >= count) return barters.told(left, null, null);
+		if (ticks >= LAST_GIFT) return barters.told(left, "time_up", "call barter again to go on");
 		if (left > 0) return null;
-		return barters.given() == 0 ? BarterRules.noGold() : barters.told(left, "no_gold");
+		return barters.given() == 0 ? BarterRules.noGold() : barters.told(left, "no_gold", BarterRules.noGold().hint() + ", then call barter again");
 	}
 }

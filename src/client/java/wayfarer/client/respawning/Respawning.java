@@ -106,8 +106,8 @@ public final class Respawning {
 			player.getLastDeathLocation().ifPresent(died -> reply
 				.put("died_dim", died.dimension().identifier())
 				.put("died_pos", Coords.block(died.pos().getX(), died.pos().getY(), died.pos().getZ())));
-			if (cause != null) reply.put("died_of", cause.of()).put("killer", cause.killer());
-			return ToolResult.ok(reply);
+			DeathCause known = cause == null ? new DeathCause(null, null) : cause;
+			return ToolResult.ok(reply.put("died_of", known.of()).put("killer", known.killer()).quote("hint", known.next("died_pos", "died_dim")));
 		}
 	}
 }

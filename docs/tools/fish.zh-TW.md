@@ -17,7 +17,7 @@ OK caught=3 uses=61
 ```
 
 ```
-OK caught=2 uses=5 stopped=no_rod
+OK caught=2 uses=5 stopped=no_rod hint="repair it with anvil, or craft one from 3 stick and 2 string, then call fish again"
 - cod
 - leather pos=3,62,-8
 ```
@@ -37,7 +37,7 @@ OK caught=2 uses=5 stopped=no_rod
 | `lost=true` | 東西不見了，例如掉進熔岩，或被別人撿走 |
 | `coming=true` | 只出現在錯誤裡：呼叫結束時，東西還在飛向玩家的途中。有沒有拿到，用 [get_status](get_status.zh-TW.md) 看 |
 
-`stopped` 的值。這些都不是錯誤；`time_up` 時 `caught` 可能是 0：
+`stopped` 的值，每一種都附上 `hint` 說怎麼辦。這些都不是錯誤；`time_up` 時 `caught` 可能是 0：
 
 | 值 | 意思 | 怎麼辦 |
 |---|---|---|

@@ -44,14 +44,14 @@ public final class SmeltTool {
 				+ "tools and armor of metal, and a smoker only food; they need " + seconds(FurnaceKind.SMOKER) + " seconds for each item. Put "
 				+ "everything else into a furnace. When everything is done, the next successful reply of any tool ends with the line smelt_done. Call "
 				+ "smelt again then: with only the position it takes out what is done; with item it also starts the next ones. The line smelt_stopped "
-				+ "says that the furnace went out too early (reason=went_out: call smelt with fuel), or that it is gone (reason=gone). A furnace goes "
+				+ "comes instead when the furnace went out too early or is gone. A furnace goes "
 				+ "on while you are at most " + BlockPlaces.WORKS_WITHIN + " blocks away. Farther away or in another dimension it can stand still; "
 				+ "then smelt_done comes only after you are back. The tool puts in all of count and enough fuel, or nothing; the error then says what "
 				+ "is missing, which fuels you carry, and for how many items each is enough. Damaged, enchanted and renamed items, and what "
 				+ "get_status marks with offhand=true, do not count. The reply has took= what was done and is in your inventory now, with n= how many "
 				+ "and carry= how many of it you carry; fuel_added= how many of fuel were put in; fuel_back= what came out of the place for the fuel, "
 				+ "such as another fuel; smelting= what is being smelted, or none, with left= how many; fuel_for= for how many of them there is fuel, "
-				+ "when it is too little for all: call smelt with fuel; and done= how many are done and still in the furnace: the next call takes "
+				+ "when it is too little for all; and done= how many are done and still in the furnace: the next call takes "
 				+ "them out.",
 			ToolRegistry.Hints.CRAFT, Args.schema(props, "item", "count", "fuel"), (args, cancelled) -> {
 				BlockPos pos = new BlockPos(Args.integer(args, "x"), Args.integer(args, "y"), Args.integer(args, "z"));

@@ -17,7 +17,7 @@ class CatchesTest {
 		catches.items().carried(item("cod", 1));
 		catches.items().carried(item("ink_sac", 10));
 		catches.items().carried(item("cod", 1));
-		assertEquals("OK caught=3 uses=61\n- cod n=2\n- ink_sac n=10", catches.told(61, null).text());
+		assertEquals("OK caught=3 uses=61\n- cod n=2\n- ink_sac n=10", catches.told(61, null, null).text());
 	}
 
 	@Test
@@ -26,25 +26,25 @@ class CatchesTest {
 		catches.items().carried(item("cod", 1));
 		catches.items().lost(item("salmon", 1), 0);
 		catches.items().lies(item("ink_sac", 10), 0, "1,2,4");
-		assertEquals("OK caught=4 uses=60\n- cod\n- cod pos=1,2,3\n- salmon lost=true\n- ink_sac n=10 pos=1,2,4", catches.told(60, null).text());
+		assertEquals("OK caught=4 uses=60\n- cod\n- cod pos=1,2,3\n- salmon lost=true\n- ink_sac n=10 pos=1,2,4", catches.told(60, null, null).text());
 	}
 
 	@Test
 	void theReplySaysWhyItEndedEarly() {
-		assertEquals("OK caught=0 uses=64 stopped=time_up", catches.told(64, "time_up").text());
+		assertEquals("OK caught=0 uses=64 stopped=time_up hint=\"go on\"", catches.told(64, "time_up", "go on").text());
 	}
 
 	@Test
 	void aRodThatDoesNotWearOutHasNoUses() {
-		assertEquals("OK caught=0", catches.told(null, null).text());
+		assertEquals("OK caught=0", catches.told(null, null, null).text());
 	}
 
 	@Test
 	void theReplySaysWhereThereIsNoTreasure() {
 		catches.treasure(false);
-		assertEquals("OK caught=0 uses=64 treasure=false stopped=time_up", catches.told(64, "time_up").text());
+		assertEquals("OK caught=0 uses=64 treasure=false stopped=time_up hint=\"go on\"", catches.told(64, "time_up", "go on").text());
 		catches.treasure(true);
-		assertEquals("OK caught=0 uses=64 stopped=time_up", catches.told(64, "time_up").text());
+		assertEquals("OK caught=0 uses=64 stopped=time_up hint=\"go on\"", catches.told(64, "time_up", "go on").text());
 	}
 
 	@Test

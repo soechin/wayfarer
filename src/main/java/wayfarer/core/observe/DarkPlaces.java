@@ -43,7 +43,8 @@ public final class DarkPlaces {
 	public String describe(Box area) {
 		List<String> lines = Stream.of(near("dark_always", always), near("dark_at_night", atNight)).filter(kind -> !kind.none()).map(KindNearby::line).toList();
 		return Section.of(Kv.of("OK").put("from", Coords.block(area.x1(), area.y1(), area.z1())).put("to", Coords.block(area.x2(), area.y2(), area.z2()))
-			.put("partly_loaded", partlyLoaded ? true : null).put("none", lines.isEmpty() ? true : null), lines);
+			.put("partly_loaded", partlyLoaded ? true : null).put("none", lines.isEmpty() ? true : null)
+			.quote("hint", partlyLoaded ? "the light in a part of the box is still unknown: go closer with goto, then call find_dark_places again" : null), lines);
 	}
 
 	private KindNearby near(String kind, List<Pos> places) {
