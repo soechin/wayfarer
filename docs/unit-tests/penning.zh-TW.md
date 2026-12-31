@@ -20,6 +20,8 @@
 | `thePlayerWaitsWhereTheAnimalGetsClearOfTheGate` | 牽動物進來時站在旁邊，而且不會選讓動物停在門柱中間的位置 |
 | `aSmallPenHasNoSuchPlace` | 3×3 的圍欄沒有這種位置，寬 1 格、深 4 格的有 |
 | `thePlayerWaitsOnlyWhereTheyGetTo` | 在水裡的位置會跳過；每一個都走不到時就沒有 |
+| `ofThoseThatTheyGetToThePlayerWaitsInTheBest` | 最好的位置被圍住時，選其他走得到的裡面最好的；玩家一開始在水裡也一樣 |
+| `oneSearchTellsOfAllPlaces` | 930 個位置都走不到時，圍欄附近的每個方塊還是只看幾次 |
 | `theLeadComesOffFarFromTheGate` | 在離門 6 格的地方解開拴繩，圍欄不夠深時就在最遠的地方 |
 | `aPenCanHaveMoreThanOneGate` | 兩邊各有一個門時都找得到，也知道各自往哪裡進去 |
 

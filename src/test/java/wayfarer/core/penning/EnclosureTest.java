@@ -151,6 +151,7 @@ class EnclosureTest {
 	void aSmallPenHasNoSuchPlace() {
 		Enclosure pen = pen(1, 3);
 		assertEquals(List.of(), pen.waitingPlaces(pen.gates().getFirst()));
+		assertNull(pen.waitingPlace(pen.gates().getFirst(), world()));
 		Enclosure narrow = pen(0, 4);
 		assertEquals(List.of(new Pos(0, 1, 4)), narrow.waitingPlaces(narrow.gates().getFirst()), "as deep as the hint says");
 	}
@@ -166,6 +167,33 @@ class EnclosureTest {
 		TestGrid cutOff = world();
 		for (int x = -2; x <= 2; x++) cutOff.set(x, 1, 2, Cell.AVOID);
 		assertNull(pen.waitingPlace(gate, cutOff));
+	}
+
+	/** The best places are in a corner that is closed off, and where the player begins they may swim. */
+	@Test
+	void ofThoseThatTheyGetToThePlayerWaitsInTheBest() {
+		Enclosure pen = pen(2, 5);
+		Gate gate = pen.gates().getFirst();
+		TestGrid corner = world().set(-2, 1, 2, Cell.AVOID).set(-1, 1, 3, Cell.AVOID).set(-2, 1, 4, Cell.AVOID);
+		assertTrue(corner.standable(new Pos(-2, 1, 3)));
+		assertEquals(new Pos(2, 1, 3), pen.waitingPlace(gate, corner));
+		assertEquals(new Pos(2, 1, 3), pen.waitingPlace(gate, corner.set(0, 1, 1, Cell.WATER)));
+		assertNull(pen.waitingPlace(gate, corner.set(2, 1, 2, Cell.AVOID).set(1, 1, 2, Cell.AVOID).set(0, 1, 2, Cell.AVOID).set(-1, 1, 2, Cell.AVOID)));
+	}
+
+	/** The gate is open, and the place behind it closed off, so they get out of the pen, but to no other of its 930 places. */
+	@Test
+	void oneSearchTellsOfAllPlaces() {
+		TestGrid grid = fenced(TestGrid.flat(-20, 40, 0), 15, 30);
+		Enclosure pen = look(grid, GATES).pen();
+		grid.set(0, 1, 0, Cell.OPEN).set(-1, 1, 1, Cell.AVOID).set(1, 1, 1, Cell.AVOID).set(0, 1, 2, Cell.AVOID);
+		int[] looks = new int[1];
+		Grid counting = (x, y, z) -> {
+			looks[0]++;
+			return grid.cell(x, y, z);
+		};
+		assertNull(pen.waitingPlace(pen.gates().getFirst(), counting));
+		assertTrue(looks[0] < 100 * 61 * 61, "it looked at " + looks[0] + " blocks, and 61 by 61 columns are loaded");
 	}
 
 	@Test

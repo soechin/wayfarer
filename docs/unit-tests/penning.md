@@ -20,6 +20,8 @@ What a pen is, who is in it, and where in it the player waits for the animal and
 | `thePlayerWaitsWhereTheAnimalGetsClearOfTheGate` | The place to lead the animal in is off to the side, and none from which it would stop between the posts |
 | `aSmallPenHasNoSuchPlace` | A pen of 3 by 3 has none, and one that is 1 wide and 4 deep has |
 | `thePlayerWaitsOnlyWhereTheyGetTo` | A place in water is passed over, and there is none when something keeps the player from all of them |
+| `ofThoseThatTheyGetToThePlayerWaitsInTheBest` | When the best place is closed off, it is the best of the others, also for a player who begins in water |
+| `oneSearchTellsOfAllPlaces` | When the player gets to none of 930 places, each block around the pen is still looked at only a few times |
 | `theLeadComesOffFarFromTheGate` | That is 6 blocks away from the gate, or as far as the pen goes |
 | `aPenCanHaveMoreThanOneGate` | Gates in two sides are both found, with the way in from each |
 

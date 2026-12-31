@@ -13,6 +13,7 @@ import wayfarer.core.result.ToolResult;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.UnaryOperator;
@@ -157,8 +158,39 @@ public record Enclosure(Set<Pos> places, List<Gate> gates) {
 	 * @param player the world for them
 	 */
 	public Pos waitingPlace(Gate gate, Grid player) {
-		Pos behind = player.nearestPlace(gate.inside());
-		return waitingPlaces(gate).stream().filter(p -> PathFinder.find(player, behind, Goal.at(p)).found()).findFirst().orElse(null);
+		List<Pos> all = waitingPlaces(gate);
+		Pos best = all.stream().filter(player::standable).findFirst().orElse(null);
+		if (best == null) return null;
+		Set<Pos> reached = new HashSet<>();
+		PathFinder.searchAfloat(player, player.nearestPlace(gate.inside()), new Best(Goal.at(best), reached), PathFinder.MAX_VISITED);
+		return all.stream().filter(reached::contains).findFirst().orElse(null);
+	}
+
+	/**
+	 * A place to get to. The search takes note of all others that the player gets to before it, and when they do not get to this one, these are all that there
+	 * are, so one search tells of all places. Cost: when the player also gets out of the pen, it can come to its limit before it has seen all of a winding one.
+	 */
+	private record Best(Goal place, Set<Pos> reached) implements PathFinder.Target {
+		@Override
+		public boolean reachedAt(Pos p) {
+			reached.add(p);
+			return place.reachedAt(p);
+		}
+
+		@Override
+		public double distance(Pos p) {
+			return place.distance(p);
+		}
+
+		@Override
+		public double estimate(Pos p) {
+			return place.estimate(p);
+		}
+
+		@Override
+		public double aside(Pos start, Pos p) {
+			return place.aside(start, p);
+		}
 	}
 
 	/** Whether an animal that gets into the gate goes on until it is clear of it when the player is in that place. */
