@@ -36,7 +36,7 @@ public class ChosenToolGameTest implements FabricClientGameTest {
 	private static final BlockPos HILL = new BlockPos(0, FEET, 3);
 	private static final BlockPos ORE = HILL.offset(0, 1, 1);
 	private static final String CARRIED = "; the tools you carry are stone_pickaxe uses=131; iron_axe uses=250; diamond_pickaxe uses=1561 enchantments=silk_touch:1"
-		+ " | hint=choose one of these with tool and enchantment, or leave both out for the best one";
+		+ " | hint=give tool and enchantment of one of these that is good enough, or get one first";
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {

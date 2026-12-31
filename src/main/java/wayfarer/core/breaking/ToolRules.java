@@ -8,8 +8,9 @@ import java.util.List;
 
 /** Why the tool that the AI has chosen will not do. What is carried instead is told each time, so that the AI can choose again at once. */
 public final class ToolRules {
-	private static final String ANOTHER = "choose one of these with tool and enchantment, or leave both out for the best one";
-	private static final String NONE = "leave tool and enchantment out, or get such a tool first";
+	/** Never to leave the tool out: the block would break all the same, and what it drops would be lost. */
+	private static final String ANOTHER = "give tool and enchantment of one of these that is good enough, or get one first";
+	private static final String NONE = "get such a tool first, or leave tool and enchantment out for a block that drops something by hand";
 
 	private ToolRules() {
 	}

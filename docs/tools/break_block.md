@@ -67,7 +67,7 @@ With `tool`, `enchantment` or both, only the tools that fit count. This also tel
 - Of several that fit, it takes one by the same order. Of those of the same kind in that order, the one with the fewest enchantments goes first, and then the fastest. So `tool=diamond_pickaxe` takes a plain diamond pickaxe before one with Fortune.
 - A tool with 10 uses or fewer left is taken as well when it is the only one that fits.
 - Before the player goes anywhere, it is refused when they carry no such tool. The error lists the tools that they carry, with uses and enchantments.
-- So is one that is not good enough, such as a stone pickaxe for diamond ore. Without `tool` and `enchantment`, the block would be broken and drop nothing.
+- So is one that is not good enough, such as a stone pickaxe for diamond ore. Without `tool` and `enchantment`, the block would be broken and drop nothing, so the hint is to choose a better one or to get one first, and not to leave them out.
 - Both are checked again in every tick. When the last tool that fits breaks, it stops, and takes no other one.
 
 ### Taking it in hand

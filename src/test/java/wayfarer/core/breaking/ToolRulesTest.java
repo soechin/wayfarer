@@ -14,7 +14,7 @@ class ToolRulesTest {
 		new ItemList.Item("diamond_pickaxe", 1, 900, ItemList.Place.INVENTORY, new ItemDetails(null, List.of("silk_touch:1"), null)),
 		new ItemList.Item("stone_axe", 1, 131, ItemList.Place.INVENTORY));
 	private static final String CARRIED = "; the tools you carry are diamond_pickaxe uses=900 enchantments=silk_touch:1; stone_axe uses=131"
-		+ " | hint=choose one of these with tool and enchantment, or leave both out for the best one";
+		+ " | hint=give tool and enchantment of one of these that is good enough, or get one first";
 
 	@Test
 	void whatIsNoToolIsRefused() {
@@ -29,7 +29,8 @@ class ToolRulesTest {
 
 	@Test
 	void whoCarriesNoToolAtAllIsToldSo() {
-		assertEquals("ERR NO_ITEM | you carry no diamond_pickaxe with fortune, and no other tool | hint=leave tool and enchantment out, or get such a tool first",
+		assertEquals("ERR NO_ITEM | you carry no diamond_pickaxe with fortune, and no other tool | hint=get such a tool first,"
+			+ " or leave tool and enchantment out for a block that drops something by hand",
 			ToolRules.missing(FORTUNE, List.of()).text());
 	}
 
