@@ -6,6 +6,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.level.GameType;
 import wayfarer.client.mixin.JumpTimeAccessor;
+import wayfarer.core.control.WaitLimits;
 import wayfarer.core.control.Control;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
@@ -14,6 +15,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
 /**
@@ -29,12 +32,12 @@ public final class PlayerControl {
 	 *
 	 * @param answer    the reply when there is nothing to do (an error, or done already); otherwise null
 	 * @param done      completes with the reply when the action ends, or exceptionally if the action has a bug
-	 * @param maxTicks  the most game ticks the action can last
+	 * @param maxTicks  the most game ticks the action can last, which are more once an {@link Aside} has taken the player for some; on any thread
 	 * @param elsewhere what the answer would be from another place, when it can be different there; otherwise null
 	 */
-	public record Started(ToolResult answer, CompletableFuture<ToolResult> done, int maxTicks, Elsewhere elsewhere) {
+	public record Started(ToolResult answer, CompletableFuture<ToolResult> done, IntSupplier maxTicks, Elsewhere elsewhere) {
 		public static Started answered(ToolResult answer) {
-			return new Started(answer, null, 0, null);
+			return new Started(answer, null, () -> 0, null);
 		}
 
 		/** For what can be asked of any place, see {@link #refused(Hindrance, Supplier)}. */
@@ -50,7 +53,7 @@ public final class PlayerControl {
 		 */
 		public static Started refused(Hindrance hindrance, Supplier<Hindrance> look) {
 			if (hindrance == null) return null;
-			return new Started(hindrance.reply(), null, 0, hindrance.at().isEmpty() ? null : new Elsewhere(hindrance, look));
+			return new Started(hindrance.reply(), null, () -> 0, hindrance.at().isEmpty() ? null : new Elsewhere(hindrance, look));
 		}
 	}
 
@@ -63,9 +66,12 @@ public final class PlayerControl {
 	public record Elsewhere(Hindrance here, Supplier<Hindrance> look) {
 	}
 
-	/** @param reacts whether the player does it by themselves, and not for a call of the AI */
+	/**
+	 * @param reacts whether the player does it by themselves, and not for a call of the AI
+	 * @param waited for how many ticks it has waited for an {@link Aside}
+	 */
 	private record Active(Action action, LocalPlayer player, ClientInput keyboard, CompletableFuture<ToolResult> done,
-		Future<?> cancelled, boolean reacts) {
+		Future<?> cancelled, boolean reacts, AtomicInteger waited) {
 	}
 
 	/**
@@ -174,12 +180,16 @@ public final class PlayerControl {
 	public Started start(LocalPlayer player, Action action, Future<?> cancelled) {
 		if (active != null) throw new IllegalStateException("already " + active.action().doing());
 		if (cancelled.isDone()) return Started.answered(action.interrupted(Action.Interruption.CANCELLED));
-		return new Started(null, handOver(player, action, cancelled, false), action.maxTicks(), null);
+		int most = action.maxTicks();
+		CompletableFuture<ToolResult> done = handOver(player, action, cancelled, false);
+		AtomicInteger waited = active.waited();
+		// The AI does not wait longer than for the longest call.
+		return new Started(null, done, () -> Math.max(most, Math.min(most + waited.get(), WaitLimits.LONGEST_CALL)), null);
 	}
 
 	private CompletableFuture<ToolResult> handOver(LocalPlayer player, Action action, Future<?> cancelled, boolean reacts) {
 		goOnAfterAnAside();
-		active = new Active(action, player, StayingInput.keyboard(player.input), new CompletableFuture<>(), cancelled, reacts);
+		active = new Active(action, player, StayingInput.keyboard(player.input), new CompletableFuture<>(), cancelled, reacts, new AtomicInteger());
 		given = action.input();
 		player.input = given;
 		return active.done();
@@ -254,9 +264,15 @@ public final class PlayerControl {
 		} else if (mc.player.isDeadOrDying() && !active.action().outlasts(Action.Interruption.DIED)) {
 			interrupt(Action.Interruption.DIED);
 		} else if (!mc.isPaused()) { // in a paused singleplayer game the client still ticks, but the player cannot move
-			if (isTaken(mc.player, asides)) return;
+			if (isTaken(mc.player, asides)) {
+				active.waited().incrementAndGet();
+				return;
+			}
 			react(mc.player);
-			if (isTaken(mc.player, lastAsides)) return;
+			if (isTaken(mc.player, lastAsides)) {
+				active.waited().incrementAndGet();
+				return;
+			}
 			ToolResult result;
 			try {
 				result = active.action().tick();
