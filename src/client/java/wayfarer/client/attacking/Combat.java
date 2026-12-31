@@ -97,6 +97,9 @@ final class Combat {
 	private boolean steppingDown;
 	/** Whether they are about to go down a drop on purpose, which looks as if they lean out over it. */
 	private boolean goesDown;
+	private final Ashore ashore;
+	/** Whether they are on their way out of the water. */
+	private boolean swims;
 	/** Those that the player has hit, and when they did so last, in game time. */
 	private final Map<Mob, Long> struck = new HashMap<>();
 	/** Those that have been after somebody in this fight, or that the player shoots at. Vanilla: a spider that leaps at the player does not look angry meanwhile. */
@@ -143,6 +146,7 @@ final class Combat {
 		shield = new Shield(player);
 		steps = new Steps(player, shield);
 		archery = new Archery(player);
+		ashore = new Ashore(player);
 		this.course = course;
 	}
 
@@ -153,6 +157,7 @@ final class Combat {
 
 	ClientInput input() {
 		if (steppingDown) return down.input();
+		if (swims) return ashore.input();
 		return steppingBack ? footing.input() : steps.input();
 	}
 
@@ -197,6 +202,7 @@ final class Combat {
 		steppingBack = false;
 		steppingDown = false;
 		goesDown = false;
+		swims = false;
 		steps.rest();
 		shield.lower();
 		archery.lower();
@@ -233,6 +239,7 @@ final class Combat {
 		hasShot = false;
 		steppingBack = !found.isHunt() && !goesDown && footing.isSteppingBack(player);
 		goesDown = false;
+		swims = false;
 		steppingDown = !steppingBack && down.goesOn(player);
 		steps.rest();
 		if (state != FightProgress.State.FIGHTING || steppingBack || steppingDown) return state;
@@ -271,14 +278,20 @@ final class Combat {
 	}
 
 	/**
-	 * Does what is best now. In water, up a ladder and on what they ride the player stays where they are. They look at the body of the mob that they can hit or that is
-	 * next, or else where they go. Vanilla: an enderman does not come as long as they look into its eyes ({@code EndermanFreezeWhenLookedAt}).
+	 * Does what is best now. In water the player swims ashore first, and where there is no shore they stay where they are, as up a ladder and on what they ride.
+	 * They look at the body of the mob that they can hit or that is next, or else where they go. Vanilla: an enderman does not come as long as they look into its
+	 * eyes ({@code EndermanFreezeWhenLookedAt}).
 	 *
-	 * @return whether they stand and shoot, with both hands on the bow
+	 * @return whether they have no hand for the shield, because they swim or shoot
 	 */
 	private boolean step(List<Mob> threats, Found found) {
 		Grid grid = Walking.around(player);
 		Pos place = Walking.place(player, grid);
+		swims = ashore.goesOn(grid, place);
+		if (swims) {
+			hitOnTheWay(threats, found);
+			return true;
+		}
 		course.tick(threats, grid, place, archery, evasion.isHeldUp());
 		if (course.target() != null && found.mob() == null && !archery.isTooLate(threats)) {
 			Step aside = evades(threats, player.isPassenger() ? Steps.NO_GROUND : new Ground(grid), place);
@@ -321,6 +334,19 @@ final class Combat {
 		hit(mob, open.get(mob));
 		patience.hit();
 		return false;
+	}
+
+	/** Hits what is in reach as soon as that counts, and goes on right after that. */
+	private void hitOnTheWay(List<Mob> threats, Found found) {
+		shield.lower();
+		archery.lower();
+		if (!progress.mayHit()) return;
+		Stream.concat(threats.stream(), Stream.ofNullable(found.mob())).filter(this::isReady).filter(mob -> MobSight.of(player, mob).aim() != null).findFirst()
+			.ifPresent(mob -> {
+				hit(mob, MobSight.of(player, mob).aim());
+				// They look at it now, and not where they swim.
+				swims = false;
+			});
 	}
 
 	/** The step to take instead of going on with the bow, because something is shot at the player, or null. */

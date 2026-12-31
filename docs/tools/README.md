@@ -302,6 +302,7 @@ In the fight:
 - One on a ladder, vines or the like slides down to the floor and fights there. Where it ends so high that the fall would hurt, they hold on and fight from there.
 - One on something that is no floor, such as a stalagmite, first [steps down](goto.md#from-something-that-is-no-floor).
 - One who sits in a boat or rides something else stays there.
+- One in water [swims ashore](attack.md#how-it-fights) first.
 - When it would [kill the player](attack.md#when-the-fight-would-kill-the-player), they get away, and among the ways that lead away from the mobs rather toward where a `goto` was leading.
 - It is over when nothing has come into reach for 10 seconds. It has no other limit of time, unlike `attack`: a player who stops among mobs that are still after them dies before the AI can answer. The player can always stop it with B.
 
@@ -709,6 +710,7 @@ The see-through blocks are not checked, nor are the frames around blocks to use.
 - When a fight with a shield ends behind the chat, the shield is down.
 - With a golden apple in the off hand, they fight without ever using it.
 - With gold on the head, they leave a piglin alone that is after something, until it has hurt them.
+- In the middle of a pool with a drowned beside them that has hurt them, they swim ashore and hit it on the way.
 - They do nothing while paused, while a key to walk is held, and 30 seconds after the last call of an AI that keeps no connection open.
 - During a fight, every tool that is not an action succeeds and tells of it, and `read_text` at a lectern ends with `ERR ATTACKED`. After the fight, `inspect_area` tells how it went, and so does `respawn` when the player has died. After either, `goto` works.
 - When the player gets to the nether during a fight, the event says `stopped=other_dimension` and nothing of what lies where a mob has died.

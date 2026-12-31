@@ -67,7 +67,8 @@ For all of that:
 
 - They walk through [open doors](goto.md#doors), and out of a doorway in which they stand, but open none.
 - They sprint only when they are not too hungry for it, as in vanilla.
-- In water, and up on a ladder or a vine, they do not step aside, turn to the nearest mob or archer, and hit and block as on the ground. They slide down the ladder to the floor meanwhile. Where it ends so high that the fall would hurt, they hold on.
+- In water, they swim ashore first, and on the way hit only what comes into reach, because they are slow there and can hardly step aside. A shore counts that they find within about 20 blocks.
+- In water without such a shore, and up on a ladder or a vine, they do not step aside, turn to the nearest mob or archer, and hit and block as on the ground. They slide down the ladder to the floor meanwhile. Where it ends so high that the fall would hurt, they hold on.
 - They work out how high up they are at each moment, too: how far they reach from there, and whether a mob that stays where it is can strike them there. So they get down to one that they do not reach from above, where the fall does not hurt and a blow down there would not throw them to their death.
 - A mob that is after them but does not get nearer, because it stands or goes to and fro, does not count as coming, so they go to it.
 - A mob that is after them is waited for, for at most 10 seconds. Archers count within 16 blocks, others when they can be there within 3 seconds: a zombie from about 10 blocks away.

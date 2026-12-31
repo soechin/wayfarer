@@ -18,6 +18,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Ghast;
 import net.minecraft.world.entity.monster.cubemob.Slime;
+import net.minecraft.world.entity.monster.zombie.Drowned;
 import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -37,6 +38,7 @@ import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.clear;
 import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.inTheInventory;
+import static wayfarer.gametest.BlockScene.Y;
 import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.player;
 import static wayfarer.gametest.BlockScene.standAt;
@@ -111,6 +113,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 			leavesTheOffHandAloneWithoutAShield(ctx, server, mcp);
 			picksUpWhatAMobHasDropped(ctx, server, mcp);
 			tellsOfAMobThatDiesByItself(ctx, server, mcp);
+			swimsAshoreWhenAttackedInWater(ctx, server, mcp);
 			turnsToTheMobOnALadder(ctx, server, mcp);
 			letsGoOfALadderOnlyNearAFloor(ctx, server, mcp);
 			leavesThePlayerAlone(ctx, server, mcp);
@@ -651,6 +654,28 @@ public class DefenseGameTest implements FabricClientGameTest {
 		JsonObject args = new JsonObject();
 		args.addProperty("entity", "husk");
 		return args;
+	}
+
+	/** In the middle of a pool in the floor, with a drowned in reach, which they hit on the way. */
+	private static void swimsAshoreWhenAttackedInWater(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		BlockPos middle = new BlockPos(0, Y, -16);
+		server.runCommand("fill -4 " + (Y - 3) + " -20 4 " + Y + " -12 stone");
+		server.runCommand("fill -3 " + (Y - 2) + " -19 3 " + Y + " -13 water");
+		server.runCommand("tp @p 0.5 " + Y + " -15.5");
+		ctx.waitFor(mc -> mc.player.isInWater() && mc.player.blockPosition().closerThan(middle, 2));
+		mcp.call(ctx, "get_status");
+		summon(ctx, server, "drowned", middle.west(2), STURDY + ",NoGravity:1b,IsBaby:0b");
+		hurt(ctx, server, "drowned");
+		ctx.waitFor(mc -> !mc.player.isInWater() && mc.player.onGround(), 100);
+		double left = server.computeOnServer(s -> s.overworld().getEntitiesOfClass(Drowned.class, new AABB(middle).inflate(8)).getFirst().getHealth());
+		if (left >= 1000) throw new AssertionError("the player should hit the drowned on the way");
+		removeMobs(ctx, server);
+		awaitKeyboard(ctx);
+		server.runCommand("fill -4 " + (Y - 3) + " -20 4 " + (Y - 1) + " -12 air");
+		server.runCommand("fill -4 " + Y + " -20 4 " + Y + " -12 stone");
+		ctx.waitFor(mc -> !mc.level.isEmptyBlock(middle));
+		mcp.call(ctx, "get_status");
+		reset(ctx, server);
 	}
 
 	/** Has the server say that the mob has hurt the player. */

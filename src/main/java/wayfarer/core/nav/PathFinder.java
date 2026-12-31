@@ -183,7 +183,12 @@ public final class PathFinder {
 
 	/** The way to the place to stand that a player who swims at {@code start} gets to soonest. */
 	public static Result ashore(Grid grid, Pos start) {
-		return from(grid, start, new Nearest(_ -> true), MAX_VISITED);
+		return ashore(grid, start, MAX_VISITED);
+	}
+
+	/** @param most how many places to try, at most {@link #MAX_VISITED} */
+	public static Result ashore(Grid grid, Pos start, int most) {
+		return from(grid, start, new Nearest(_ -> true), most);
 	}
 
 	/**
