@@ -20,7 +20,8 @@ import java.util.stream.Stream;
 
 /**
  * One click with the use key on a block that does something by itself, such as a crafting table or a bed. One for each action, whose input
- * must press nothing: with something in hand, a sneaking player would use that on the block instead. Client thread only.
+ * must press nothing or be a {@link RestInput}: with something in either hand, a sneaking player would use that on the block instead
+ * ({@code MultiPlayerGameMode.performUseItemOn}). Client thread only.
  */
 public final class BlockClick implements Click {
 	private final LocalPlayer player;
@@ -28,7 +29,7 @@ public final class BlockClick implements Click {
 	/** What the player calls the block, such as {@code the crafting table}. */
 	private final String name;
 	private final boolean opens;
-	/** Whether the player has looked at the block for a tick, in which the server heard that they do not sneak. */
+	/** Whether the player has looked at the block for a tick. */
 	private boolean looked;
 	/** Whether the use key has been pressed on it. */
 	private boolean pressed;
@@ -84,7 +85,10 @@ public final class BlockClick implements Click {
 		BlockHitResult spot = spot(player, pos);
 		if (spot == null || opens && Hand.busyToOpen(player) != null) return;
 		player.lookAt(EntityAnchorArgument.Anchor.EYES, spot.getLocation());
-		if (looked) {
+		// What they pressed in the last tick is what the server has heard by now.
+		if (player.isShiftKeyDown() && player.input instanceof RestInput rest) {
+			rest.letGo();
+		} else if (looked) {
 			((UseKey) Minecraft.getInstance()).wayfarer$use(pos, spot.getDirection());
 			pressed = true;
 		}

@@ -614,7 +614,7 @@ On the same platform, with a wall and an upper floor, and a hole in that. The wh
 - From the upper edge of a ladder that ends in the middle of a wall, `goto` and `make_path` lead down the ladder.
 - `make_path` from the middle of a ladder: the player first gets off it, down to the floor, and up to the upper one when the ladder ends too high above the lower.
 - `switch_block` on a lever upstairs: the player climbs there.
-- On a ladder below a closed trapdoor and above a hole, `goto` and `make_path` say that no way leads off it. From there `place_block` puts a ladder below, `switch_block` opens the trapdoor, and `goto` gets through.
+- On a ladder below a closed trapdoor and above a hole, `goto` and `make_path` say that no way leads off it. From there `place_block` puts a ladder below, `switch_block` opens the trapdoor with a pickaxe in hand, and `goto` gets through.
 
 ### GotoSafetyGameTest
 

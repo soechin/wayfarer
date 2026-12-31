@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import wayfarer.client.PauseControls;
 
@@ -258,7 +259,8 @@ public class GotoLaddersGameTest implements FabricClientGameTest {
 		house(ctx, server, LADDER);
 		for (int i = -1; i < 3; i++) place(ctx, server, FOOT.above(i), "air");
 		place(ctx, server, TOP_RUNG, TRAPDOOR.replace("open=true", "open=false"));
-		carry(ctx, server, 0, List.of("ladder 1"));
+		// With something in hand, one who sneaks would use that on the trapdoor.
+		carry(ctx, server, 0, List.of("stone_pickaxe", "ladder 1"));
 		mcp.call(ctx, "get_status");
 		BlockPos hangs = FOOT.above(3);
 		server.runCommand("tp @a " + (FOOT.getX() + 0.5) + " " + (hangs.getY() + 0.1) + " " + (FOOT.getZ() + 0.4));
@@ -269,6 +271,8 @@ public class GotoLaddersGameTest implements FabricClientGameTest {
 		JsonObject ladder = target(hangs.below());
 		ladder.addProperty("block", "ladder");
 		checkStart("OK", mcp.call(ctx, "place_block", ladder), "another ladder below");
+		ctx.getInput().pressKey(options -> options.keyHotbarSlots[0]);
+		ctx.waitFor(mc -> mc.player.getMainHandItem().is(Items.STONE_PICKAXE));
 		JsonObject trapdoor = target(TOP_RUNG);
 		trapdoor.addProperty("state", "open");
 		checkStart("OK", mcp.call(ctx, "switch_block", trapdoor), "the trapdoor above");

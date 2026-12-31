@@ -17,9 +17,21 @@ public final class RestInput extends ClientInput {
 	/** Vanilla: a player who holds jump rises in water and lava ({@code LivingEntity.jumpInLiquid}). */
 	private static final Input JUMP = new Input(false, false, false, false, true, false, false);
 	private static final Input SNEAK = new Input(false, false, false, false, false, true, false);
+	/** Vanilla: a player who holds jump climbs, also while they sneak ({@code LivingEntity.handleRelativeFrictionAndCalculateMovement}). */
+	private static final Input CLIMB = new Input(false, false, false, false, true, true, false);
+
+	/** How a player holds on to a ladder. */
+	private enum Grip {
+		FIRM,
+		/** They climb for a tick, so that they still move up in the next one, and do not slide off the lowest rung in it. */
+		CLIMBING,
+		/** They do not sneak for a tick. */
+		LOOSE
+	}
 
 	private final boolean sneaks;
 	private boolean stood;
+	private Grip grip = Grip.FIRM;
 
 	public RestInput() {
 		this(false);
@@ -48,10 +60,29 @@ public final class RestInput extends ClientInput {
 			player.isPassenger(), player.getAbilities().flying);
 	}
 
+	/** Lets a player who holds on to a ladder not sneak for a tick, which comes after the next one, and hold on again. For a click that has to be without. */
+	void letGo() {
+		if (grip == Grip.FIRM) grip = Grip.CLIMBING;
+	}
+
 	@Override
 	public void tick() {
 		LocalPlayer player = Minecraft.getInstance().player;
 		stood |= player.onGround();
-		keyPresses = sneaks || !stood && slides(player) ? SNEAK : sinks(player) ? JUMP : Input.EMPTY;
+		keyPresses = sneaks ? SNEAK : !stood && slides(player) ? holdOn() : sinks(player) ? JUMP : Input.EMPTY;
+	}
+
+	private Input holdOn() {
+		return switch (grip) {
+			case FIRM -> SNEAK;
+			case CLIMBING -> {
+				grip = Grip.LOOSE;
+				yield CLIMB;
+			}
+			case LOOSE -> {
+				grip = Grip.FIRM;
+				yield Input.EMPTY;
+			}
+		};
 	}
 }
