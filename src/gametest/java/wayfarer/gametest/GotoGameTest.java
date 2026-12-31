@@ -35,7 +35,7 @@ import static wayfarer.gametest.GotoDriver.teleport;
  */
 public class GotoGameTest implements FabricClientGameTest {
 	/** The hint when no way is open. */
-	private static final String MAKE_PATH = "call make_path with the same target, which digs and places blocks";
+	private static final String MAKE_PATH = "call sail when water is in the way, otherwise make_path with the same target, which digs and places blocks";
 	/** The error for who stands on no floor, up to the name of what is under them. */
 	private static final String NO_FLOOR = "ERR NO_PATH | you are not standing on a floor goto can walk on, with room above it; under you is ";
 	/** The hint for that. */
@@ -170,7 +170,7 @@ public class GotoGameTest implements FabricClientGameTest {
 			String nearest = "; the nearest place you can reach is " + (X + 1) + "," + FEET + "," + Z;
 			check(noRoute + ": you cannot walk out of the area you are in" + nearest + " | hint=" + MAKE_PATH,
 				mcp.call(ctx, "goto", target(X, wallTop, Z)), "for the top of the wall, with no way off the platform");
-			check(wallAtAnyHeight + "call make_path with the same x and z and with the y where your feet are to be, which digs and places blocks",
+			check(wallAtAnyHeight + "call sail when water is in the way, otherwise make_path with the same x and z and with the y where your feet are to be, which digs and places blocks",
 				mcp.call(ctx, "goto", target(X, Z)), "for the wall, without a height");
 
 			givesUpAfterTheSearchLimit(ctx, server, mcp);

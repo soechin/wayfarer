@@ -43,7 +43,7 @@ public class GotoOpensDoorsGameTest implements FabricClientGameTest {
 	/** The error when the wall shuts the player in. */
 	private static final String SHUT_IN = "ERR NO_PATH | no walking route to " + text(BEYOND)
 		+ ": you cannot walk out of the area you are in; the nearest place you can reach is " + text(BEFORE);
-	private static final String ANOTHER_WAY = "call make_path with the same target, which digs and places blocks";
+	private static final String ANOTHER_WAY = "call sail when water is in the way, otherwise make_path with the same target, which digs and places blocks";
 	private static final String MAKE_PATH = " | hint=" + ANOTHER_WAY;
 	private static final String IN_VAIN = ", then call goto again; when that fails too, " + ANOTHER_WAY;
 	private static final String OPEN_IT = " | hint=open the door that is named here with switch_block" + IN_VAIN;

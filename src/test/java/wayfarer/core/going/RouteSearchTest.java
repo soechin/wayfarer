@@ -25,6 +25,8 @@ class RouteSearchTest {
 	private static final Door WITH_TORCH = new Door(DOOR.pos(), "oak_door", DOOR.closed(), DOOR.open(), true, Set.of(), "wall_torch at 0,2,-1");
 	private static final ToolResult NO_WAY = ToolResult.error(ErrorCode.NO_PATH, "no way", "look around");
 
+	private static final String MAKE_ONE = "call sail when water is in the way, otherwise make_path with the same target, which digs and places blocks";
+
 	private final RouteSearch search = new RouteSearch();
 
 	private static int doors(RouteSearch.Found found) {
@@ -105,16 +107,16 @@ class RouteSearchTest {
 
 	@Test
 	void withoutAWayTheNextStepIsToMakeOne() {
-		assertEquals("call make_path with the same target, which digs and places blocks", search.otherwise(Goal.at(END)));
-		assertEquals("call make_path with the same x and z and with the y where your feet are to be, which digs and places blocks",
-			search.otherwise(new Goal(END.x(), null, END.z())));
+		assertEquals(MAKE_ONE, search.otherwise(Goal.at(END)));
+		assertEquals("call sail when water is in the way, otherwise make_path with the same x and z and with the y where your feet are to be, which digs and places"
+			+ " blocks", search.otherwise(new Goal(END.x(), null, END.z())));
 	}
 
 	@Test
 	void aDoorThatStaysClosedIsOpenedBeforeAWayIsMade() {
 		DoorScene.of(WITH_TORCH).find(search, START, END);
-		assertEquals("open the door that is named here with switch_block, then call goto again; when that fails too, call make_path with the same target,"
-			+ " which digs and places blocks", search.otherwise(Goal.at(END)));
+		assertEquals("open the door that is named here with switch_block, then call goto again; when that fails too, " + MAKE_ONE,
+			search.otherwise(Goal.at(END)));
 	}
 
 	/** Nobody opens it by hand, so the hint is no click on the door itself. */
@@ -122,17 +124,17 @@ class RouteSearchTest {
 	void anIronDoorThatStaysClosedTakesItsPlateOrALever() {
 		Door holding = new Door(IRON.pos(), "iron_door", IRON.closed(), IRON.open(), false, Set.of(new Pos(0, 1, -1)), "wall_torch at 0,2,-1");
 		DoorScene.of(holding).find(search, START, END);
-		assertEquals("call break_block for what would come off or down with the door that is named here, then call goto again; when that fails too, call make_path"
-			+ " with the same target, which digs and places blocks", search.otherwise(Goal.at(END)));
+		assertEquals("call break_block for what would come off or down with the door that is named here, then call goto again; when that fails too, "
+			+ MAKE_ONE, search.otherwise(Goal.at(END)));
 
 		RouteSearch another = new RouteSearch();
 		another.shut(DoorScene.iron(0, 0, new Pos(0, 1, -1)), "the pressure plate in front of it did not open it");
 		assertEquals("switch the lever beside the door that is named here with switch_block, or place one right beside it with place_block first, then call goto"
-			+ " again; when that fails too, call make_path with the same target, which digs and places blocks", another.otherwise(Goal.at(END)));
+			+ " again; when that fails too, " + MAKE_ONE, another.otherwise(Goal.at(END)));
 
 		search.shut(DOOR, "a mob is in the way");
-		assertEquals("open the door that is named here with switch_block, then call goto again; when that fails too, call make_path with the same target,"
-			+ " which digs and places blocks", search.otherwise(Goal.at(END)), "with one more that opens by hand");
+		assertEquals("open the door that is named here with switch_block, then call goto again; when that fails too, " + MAKE_ONE,
+			search.otherwise(Goal.at(END)), "with one more that opens by hand");
 	}
 
 	@Test

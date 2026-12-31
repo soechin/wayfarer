@@ -122,7 +122,7 @@ public final class RouteSearch {
 	 */
 	public String otherwise(Goal goal) {
 		String target = goal.y() != null ? "the same target" : "the same x and z and with the y where your feet are to be";
-		String dig = "call make_path with " + target + ", which digs and places blocks";
+		String dig = "call sail when water is in the way, otherwise make_path with " + target + ", which digs and places blocks";
 		return shut.isEmpty() ? dig : opening() + ", then call goto again; when that fails too, " + dig;
 	}
 

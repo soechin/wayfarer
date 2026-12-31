@@ -222,7 +222,7 @@ OK pos=79,252,-5 left=36 hint="call goto again with the same target to go on fro
 
 填的 `y` 不能站時，玩家不會移動。
 
-- 提示會寫出不填 `y` 時會走到的高度，例如 `call goto with y=139, the height there that you can walk to`；一定要到原本的高度時，就用 [make_path](make_path.zh-TW.md)。
+- 提示會寫出不填 `y` 時會走到的高度，例如 `call goto with y=139, the height there that you can walk to`；一定要到原本的高度時，就用 [sail](sail.zh-TW.md) 或 [make_path](make_path.zh-TW.md)。
 - 如果都走不到，錯誤就跟不填 `y` 時一樣：任何高度都沒有路，或那裡是[關著的門](#門)。
 
 ### 沒有路
@@ -233,13 +233,13 @@ OK pos=79,252,-5 left=36 hint="call goto again with the same target to go on fro
 - 在目標旁邊，表示中間有東西擋著。
 - 如果搜尋是到了上限才停，可能還有更近的位置。
 
-提示是用同一個目標呼叫 [make_path](make_path.zh-TW.md)。如果搜尋是到了上限才停，會先提示走到那個最近的位置，從那裡再呼叫一次 `goto`，還是不行才用 `make_path`。玩家已經站在那個最近的位置時，直接提示用 `make_path`。
+提示是有水擋路就呼叫 [sail](sail.zh-TW.md)，不然就用同一個目標呼叫 [make_path](make_path.zh-TW.md)。這句話每次都一樣，`goto` 不會去看有沒有水或身上有沒有船。如果搜尋是到了上限才停，會先提示走到那個最近的位置，從那裡再呼叫一次 `goto`，還是不行才用這兩個。玩家已經站在那個最近的位置時，直接提示用這兩個。
 
 ### 走不出去
 
 沒有路，而且玩家走得到的地方都不在未載入區域的旁邊，就表示玩家被困住了，例如在屋頂上、坑裡，或鐵門關著的房間裡。
 
-這時錯誤訊息會直接說明，提示則是用同一個目標呼叫 [make_path](make_path.zh-TW.md)。如果有門[沒打開](#開門)，會先提示怎麼開那扇門。
+這時錯誤訊息會直接說明，提示則是有水擋路就呼叫 [sail](sail.zh-TW.md)，不然就用同一個目標呼叫 [make_path](make_path.zh-TW.md)。如果有門[沒打開](#開門)，會先提示怎麼開那扇門。
 
 ## 走路
 
@@ -325,7 +325,7 @@ OK pos=79,252,-5 left=36 hint="call goto again with the same target to go on fro
 沒有別的路時，錯誤會寫出每一扇這樣的門和原因：
 
 ```
-ERR NO_PATH | no walking route to 0,64,4: you cannot walk out of the area you are in; the nearest place you can reach is 0,64,1; oak_door at 0,64,2 stays closed, because wall_torch at 0,65,1 would come off or down with it; switch_block opens it all the same | hint=open the door that is named here with switch_block, then call goto again; when that fails too, call make_path with the same target, which digs and places blocks
+ERR NO_PATH | no walking route to 0,64,4: you cannot walk out of the area you are in; the nearest place you can reach is 0,64,1; oak_door at 0,64,2 stays closed, because wall_torch at 0,65,1 would come off or down with it; switch_block opens it all the same | hint=open the door that is named here with switch_block, then call goto again; when that fails too, call sail when water is in the way, otherwise make_path with the same target, which digs and places blocks
 ```
 
 鐵門的提示不一樣，因為鐵門不能用手開：會提示用 [break_block](break_block.zh-TW.md) 拿掉門上的東西，例如那支火把。如果是壓力板沒把門打開，就提示切換旁邊的控制桿，沒有的話先放一個。

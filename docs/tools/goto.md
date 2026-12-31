@@ -222,7 +222,7 @@ Who has not come down after 3 seconds gets the `NO_PATH` error that they are not
 
 When nobody can stand at the given `y`, the player does not move.
 
-- The hint names the height the player would get to without `y`, for example `call goto with y=139, the height there that you can walk to`, and [make_path](make_path.md) for when it has to be the other height.
+- The hint names the height the player would get to without `y`, for example `call goto with y=139, the height there that you can walk to`, and [sail](sail.md) or [make_path](make_path.md) for when it has to be the other height.
 - If there is none, the error is the same as without `y`: there is no route at any height, or a [closed door](#doors) is there.
 
 ### No route
@@ -233,13 +233,13 @@ The error names the place nearest to the target among those the search reached, 
 - One beside it means that something is in between.
 - When the search stopped at its limit, there may be a nearer one.
 
-The hint is to call [make_path](make_path.md) with the same target. When the search stopped at its limit, it is to go to that nearest place first and to call `goto` again from there, and `make_path` comes after that. A player who is at that nearest place already gets the hint for `make_path` at once.
+The hint is to call [sail](sail.md) when water is in the way, and otherwise [make_path](make_path.md) with the same target. It is the same text each time: `goto` looks neither for water nor for a boat. When the search stopped at its limit, the hint is to go to that nearest place first and to call `goto` again from there, and the other two come after that. A player who is at that nearest place already gets the hint for these at once.
 
 ### No way out
 
 When there is no route and none of the places the player can reach is beside an area that is not loaded, the player is shut in, for example on a roof, in a pit or in a room with a closed iron door.
 
-The error then says so, and its hint is to call [make_path](make_path.md) with the same target. Where a [door stays closed](#opening-doors), what opens it comes first.
+The error then says so, and its hint is to call [sail](sail.md) when water is in the way, and otherwise [make_path](make_path.md) with the same target. Where a [door stays closed](#opening-doors), what opens it comes first.
 
 ## The walk
 
@@ -325,7 +325,7 @@ When a door does not open, it counts as a wall until the call ends, and the play
 When there is no other way, the error names each of these doors and says why:
 
 ```
-ERR NO_PATH | no walking route to 0,64,4: you cannot walk out of the area you are in; the nearest place you can reach is 0,64,1; oak_door at 0,64,2 stays closed, because wall_torch at 0,65,1 would come off or down with it; switch_block opens it all the same | hint=open the door that is named here with switch_block, then call goto again; when that fails too, call make_path with the same target, which digs and places blocks
+ERR NO_PATH | no walking route to 0,64,4: you cannot walk out of the area you are in; the nearest place you can reach is 0,64,1; oak_door at 0,64,2 stays closed, because wall_torch at 0,65,1 would come off or down with it; switch_block opens it all the same | hint=open the door that is named here with switch_block, then call goto again; when that fails too, call sail when water is in the way, otherwise make_path with the same target, which digs and places blocks
 ```
 
 The hint for an iron door is another one, because it does not open by hand: to take off with [break_block](break_block.md) what the door holds, such as the torch. When the pressure plate did not open it, it is to switch a lever beside it, or to place one there first.
