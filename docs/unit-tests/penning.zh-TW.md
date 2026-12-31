@@ -134,3 +134,4 @@
 | `refusesAPenThatIsTooSmall` | 提示會說要多深 |
 | `whenItDoesNotComeToTheGateItSaysHowToMakeRoom` | 提示會說是哪個門，以及要多少空地 |
 | `withoutALeadItSaysWhereToGetOne` | 合成一條，或去撿附近掉著的那條 |
+| `doesNotCloseTheGateOnSomebody` | 錯誤會說為什麼不關，提示會說怎麼照樣關上 |

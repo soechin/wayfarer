@@ -71,14 +71,14 @@ ERR PAUSED | the user paused you while bringing cow into the pen with the gate a
 - The same call goes on from there: with the animal that is still on the lead, and out of the pen when the player is shut in with it. When the animal on the lead is in the pen already and the player outside, they go in and take it off.
 - A gate that is open is closed first, also with an animal on the lead, and when there is no animal left to bring. Only when the player stands right in front of it with an animal on the lead, they go in at once and close it behind them.
 - The last click cannot wait for the server, so the error says that it was made, and not that the gate is closed.
-- While somebody stands between the posts, nobody can close the gate, and nor can the player while they are there themselves. The error says then that the gate is open.
+- The player does not close the gate on somebody who stands between the posts, themselves included, because whoever is there could come out on the wrong side. The error says then that the gate is open. When it is still not free after another call, [switch_block](switch_block.md) closes it with them in it.
 
 ## Limits
 
 - **One animal per call**, and only on a lead. It does not lure with food.
 - **Some still get out.** See the [measurement](#measured-with-real-animals).
 - **A wall close in front of the gate** keeps some animals away: they stop behind it, or beside the fence. With 1 or 2 free blocks between the gate and the wall, one in four does not come in, see the [measurement](#measured-with-real-animals). The call ends with the gate closed and the player outside as a rule, and the hint says to make room.
-- **An animal that is wedged** between the one on the lead and the player keeps the gate open. After 30 seconds the call ends, and says so.
+- **An animal that is wedged** between the one on the lead and the player keeps the gate open. After 30 seconds the call ends, and says so and how to close it all the same.
 - **What gets over a fence** gets out again: bees and parrots fly, goats jump up to 5 blocks high. A block right beside the fence is a step over it, for animals that jump as well.
 - **Animals outside** that stand before the gate can walk in. `animals` counts them.
 - **A full pen** in which animals always stand behind the gate leaves no room for one more. The call ends after 20 seconds with the gate closed.
@@ -143,7 +143,7 @@ A pen of 5 by 5 blocks on a platform at y=250. The animals have no goals of thei
 - The gate is open and a cow on the lead: the gate is closed before the player goes in with it, and the sheep stays in the pen.
 - A cow on the lead is in the pen already and the player outside: they go in and take it off.
 - A cow on the lead is shut in by a fence of its own: `NOT_PENNED` says that it does not follow.
-- A villager that nobody can push stands in the open gate: `NOT_PENNED` says so, before a cow is chosen. When the villager is gone, the next call closes it and brings the cow in.
+- A villager that nobody can push stands in the open gate: `NOT_PENNED` says so, before a cow is chosen. `switch_block` closes the gate as the hint says. When the villager is gone, the next call brings the cow in.
 - A mob attacks while the gate is open: the player closes it before they fight.
 - `use` shears a sheep and milks and feeds a cow in the second row behind the fence. The player stays outside, and the gate closed.
 

@@ -28,6 +28,7 @@ import wayfarer.core.nav.Pos;
 import wayfarer.core.penning.Enclosure;
 import wayfarer.core.penning.Footprint;
 import wayfarer.core.penning.Gate;
+import wayfarer.core.penning.PenRules;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.road.Around;
@@ -103,7 +104,7 @@ final class Closing implements Action {
 		doing.goOn();
 		if (doing.running() != null) return null;
 		if (!PenWorld.isOpen(player.level(), gate)) return ToolResult.ok("OK");
-		if (ticks > MAX_TICKS) return ToolResult.error(ErrorCode.NOT_PENNED, "somebody stands in the gate or in front of it, so that you cannot close it");
+		if (ticks > MAX_TICKS) return PenRules.taken();
 		if (motions.isBlocked(gate)) makeRoom();
 		else if (PenWorld.spot(player, gate) == null) goToSeeIt();
 		else doing.begin(Switching.ready(player, BlockSurroundings.at(gate.pos()), SwitchRules.CLOSED), _ -> {

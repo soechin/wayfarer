@@ -313,8 +313,13 @@ public class PenAnimalGameTest implements FabricClientGameTest {
 		summon(ctx, server, "cow", MEADOW, "Age:0");
 		BlockScene.place(ctx, server, GATE, "oak_fence_gate[open=true]");
 		MobScene.summon(ctx, server, "villager", GATE, "NoAI:1b");
-		expect("ERR NOT_PENNED \\| somebody stands in the gate or in front of it, so that you cannot close it; the gate at " + GATE_TEXT
-			+ " is open; you are at " + POS + Pattern.quote(GOES_ON), call(ctx, mcp, "cow"));
+		expect("ERR NOT_PENNED \\| somebody stands in the gate or in front of it, and this tool closes it on nobody, because they could come out on the wrong side; the gate at "
+			+ GATE_TEXT + " is open; you are at " + POS + " \\| hint=.*", call(ctx, mcp, "cow"));
+		JsonObject gate = BlockScene.target(GATE);
+		gate.addProperty("state", "closed");
+		String closed = mcp.call(ctx, "switch_block", gate);
+		if (!closed.equals("OK block=oak_fence_gate pos=" + GATE_TEXT + " state=closed")) throw new AssertionError("closing the gate on the villager: was <" + closed + ">");
+		expectClosed(server);
 		server.runOnServer(s -> all(s, mob -> mob.getType().toShortString().equals("villager")).forEach(Mob::discard));
 		expectPenned(ctx, server, "cow", 1, "", call(ctx, mcp, "cow"));
 	}

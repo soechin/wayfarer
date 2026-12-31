@@ -45,4 +45,11 @@ class PenRulesTest {
 		assertEquals("ERR NO_ITEM | you carry no lead, but one lies at 1,2,3 | hint=call goto to there, which picks it up, then call it again",
 			PenRules.withoutLead("1,2,3").text());
 	}
+
+	@Test
+	void doesNotCloseTheGateOnSomebody() {
+		assertEquals("ERR NOT_PENNED | somebody stands in the gate or in front of it, and this tool closes it on nobody, because they could come out on the wrong side | "
+			+ "hint=call it again, which tries once more; when that fails too, call switch_block with the gate and state=closed, which closes it with them in it, then call it "
+			+ "again", PenRules.taken().text());
+	}
 }

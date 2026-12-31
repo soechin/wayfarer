@@ -134,3 +134,4 @@ Why the player does not begin, or gives up, whichever animal it is.
 | `refusesAPenThatIsTooSmall` | The hint says how deep it has to be |
 | `whenItDoesNotComeToTheGateItSaysHowToMakeRoom` | The hint names the gate and how much open ground it takes |
 | `withoutALeadItSaysWhereToGetOne` | Craft one, or pick up the one that lies near |
+| `doesNotCloseTheGateOnSomebody` | The error says why, and the hint how to close it all the same |

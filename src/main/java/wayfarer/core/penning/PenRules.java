@@ -52,6 +52,13 @@ public final class PenRules {
 			+ " call it again");
 	}
 
+	/** When somebody has not left the open gate, nor what is in front of it. The error says where the gate is after that. */
+	public static ToolResult taken() {
+		return ToolResult.error(ErrorCode.NOT_PENNED, "somebody stands in the gate or in front of it, and this tool closes it on nobody, because they could come out on the "
+			+ "wrong side", "call it again, which tries once more; when that fails too, call switch_block with the gate and state=closed, which closes it with them in it, then "
+			+ "call it again");
+	}
+
 	/** @param lies where a lead lies near the player, such as {@code 1,2,3}, or null */
 	public static ToolResult withoutLead(String lies) {
 		return ToolResult.error(ErrorCode.NO_ITEM, "you carry no lead" + (lies == null ? "" : ", but one lies at " + lies),
