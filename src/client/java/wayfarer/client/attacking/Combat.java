@@ -100,6 +100,8 @@ final class Combat {
 	private final Ashore ashore;
 	/** Whether they are on their way out of the water. */
 	private boolean swims;
+	/** Whether a mob that hits is near, so that they are not to stand still for what is shot at them. */
+	private boolean pressed;
 	/** Those that the player has hit, and when they did so last, in game time. */
 	private final Map<Mob, Long> struck = new HashMap<>();
 	/** Those that have been after somebody in this fight, or that the player shoots at. Vanilla: a spider that leaps at the player does not look angry meanwhile. */
@@ -161,6 +163,11 @@ final class Combat {
 		return steppingBack ? footing.input() : steps.input();
 	}
 
+	/** Whether the player has mobs to fight at close quarters, so that every step is weighed against those and against all that flies at them. */
+	boolean weighsShots() {
+		return pressed;
+	}
+
 	/** The kinds of those that the player has killed, one for each. */
 	List<EntityType<?>> killed() {
 		return killed;
@@ -203,6 +210,7 @@ final class Combat {
 		steppingDown = false;
 		goesDown = false;
 		swims = false;
+		pressed = false;
 		steps.rest();
 		shield.lower();
 		archery.lower();
@@ -240,6 +248,7 @@ final class Combat {
 		steppingBack = !found.isHunt() && !goesDown && footing.isSteppingBack(player);
 		goesDown = false;
 		swims = false;
+		pressed = false;
 		steppingDown = !steppingBack && down.goesOn(player);
 		steps.rest();
 		if (state != FightProgress.State.FIGHTING || steppingBack || steppingDown) return state;
@@ -321,6 +330,7 @@ final class Combat {
 		else if (goal != null) player.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3(goal.x(), player.getEyeY(), goal.z()));
 		boolean nearer = goal != null && approach.comes(new At(player.getX(), player.getZ()), new At(goal.x(), goal.z()), player.hurtTime > 0 || course.mob() != goesTo);
 		goesTo = course.mob();
+		pressed = threats.stream().anyMatch(mob -> !MobFacts.shoots(mob));
 		Set<Mob> calm = mobs.stream().filter(this::isCalm).collect(Collectors.toSet());
 		Choice choice = steps.choose(mobs, ground, place, goal, leaves,
 			new Fighter(progress.mayHit() ? null : clicked, sinceClick, open.keySet(), calm, harm.hurt(player), patience.within()));

@@ -138,6 +138,11 @@ final class DragonFight implements Action {
 	}
 
 	@Override
+	public boolean weighsShots() {
+		return defense != null && defense.weighsShots();
+	}
+
+	@Override
 	public Entity foe() {
 		return defense == null ? dragon.entity() : defense.foe();
 	}

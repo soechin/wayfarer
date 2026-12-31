@@ -36,7 +36,7 @@ public final class Blocking implements Aside {
 	public Taken takes(LocalPlayer player, Action during) {
 		// One who jumps over a gap has to get to the other side, and one in lava out of it.
 		boolean goesOn = player.isSpectator() || PlayerMotion.inTheAir(player) || player.isInLava();
-		blocked = goesOn || !Shield.isReady(player) ? null : next(player);
+		blocked = goesOn || !Shield.isReady(player) || during != null && during.weighsShots() ? null : next(player);
 		if (blocked == null) return Taken.NO;
 		new Shield(player).raise();
 		// Vanilla: what counts is on which side of the player it is when it hits, and that can be behind them when it comes from above.

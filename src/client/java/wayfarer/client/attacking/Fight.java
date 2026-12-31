@@ -69,6 +69,11 @@ final class Fight implements Dropping {
 	}
 
 	@Override
+	public boolean weighsShots() {
+		return combat.weighsShots();
+	}
+
+	@Override
 	public Entity foe() {
 		return combat.foe();
 	}

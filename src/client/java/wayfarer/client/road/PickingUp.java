@@ -129,6 +129,11 @@ public final class PickingUp implements Action {
 	}
 
 	@Override
+	public boolean weighsShots() {
+		return done == null && first.weighsShots();
+	}
+
+	@Override
 	public void afterAnAside() {
 		if (done == null) first.afterAnAside();
 	}

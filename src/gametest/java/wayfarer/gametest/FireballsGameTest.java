@@ -20,6 +20,7 @@ import wayfarer.client.PauseControls;
 import java.util.List;
 
 import static wayfarer.gametest.BlockScene.FEET;
+import static wayfarer.gametest.BlockScene.START;
 import static wayfarer.gametest.BlockScene.Y;
 import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.place;
@@ -104,7 +105,10 @@ public class FireballsGameTest implements FabricClientGameTest {
 		server.runOnServer(s -> player(s).getFoodData().setFoodLevel(20));
 	}
 
-	/** The husk cannot hit back, and has so much health that the fight lasts longer than the fireballs fly. */
+	/**
+	 * The husk cannot hit back, and has so much health that the fight lasts longer than the fireballs fly. They go on hitting it while the fireballs of a blaze
+	 * come.
+	 */
 	private static void inAFight(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, boolean ghast) {
 		BlockPos beside = new BlockPos(2, FEET, 0);
 		prepare(ctx, server, ghast, List.of("iron_sword"));
@@ -112,8 +116,10 @@ public class FireballsGameTest implements FabricClientGameTest {
 		JsonObject husk = new JsonObject();
 		husk.addProperty("entity", "husk");
 		var fight = mcp.send("attack", husk);
-		shoot(ctx, server, ghast);
+		int hits = shoot(ctx, server, ghast);
 		checkUnhurt(ctx, server, ghast, "in a fight");
+		// One can come right after the first shot. The three fly for longer than it takes to hit twice more.
+		if (!ghast && hits < 2) throw new AssertionError("in a fight the player should go on hitting the husk while fireballs come, but has hit it " + hits + " times");
 		GotoDriver.checkStart("OK killed=husk", mcp.await(ctx, "attack", fight), "attack");
 	}
 
@@ -146,22 +152,43 @@ public class FireballsGameTest implements FabricClientGameTest {
 		MobScene.summon(ctx, server, ghast ? "ghast" : "blaze", SHOOTER, "NoAI:1b,NoGravity:1b");
 	}
 
-	/** Shoots at where the player is, as the mob does, and waits until nothing flies any more. */
-	private static void shoot(ClientGameTestContext ctx, TestServerContext server, boolean ghast) {
-		for (int i = 0; i < (ghast ? 1 : 3); i++) {
-			if (i > 0) ctx.waitTicks(BETWEEN);
-			server.runOnServer(s -> {
-				ServerLevel level = s.overworld();
-				ServerPlayer player = player(s);
-				Mob mob = level.getEntitiesOfClass(Mob.class, new AABB(SHOOTER)).getFirst();
-				Vec3 from = new Vec3(mob.getX(), mob.getY(0.5), mob.getZ() - mob.getBbWidth());
-				Vec3 way = new Vec3(player.getX(), player.getY(0.5), player.getZ()).subtract(from).normalize();
-				AbstractHurtingProjectile shot = ghast ? new LargeFireball(level, mob, way, 1) : new SmallFireball(level, mob, way);
-				shot.setPos(from);
-				level.addFreshEntity(shot);
-			});
+	/** Shoots at where the player is, as the mob does, and waits until nothing flies any more; answers how often the player has hit a mob beside them meanwhile. */
+	private static int shoot(ClientGameTestContext ctx, TestServerContext server, boolean ghast) {
+		int hits = 0;
+		int before = hurtTime(ctx);
+		for (int tick = 0, shots = 0; shots < (ghast ? 1 : 3) || flies(server); tick++) {
+			if (tick % BETWEEN == 0 && shots < (ghast ? 1 : 3)) {
+				shootOnce(server, ghast);
+				shots++;
+			}
+			ctx.waitTick();
+			int now = hurtTime(ctx);
+			if (now > before) hits++;
+			before = now;
 		}
-		while (server.computeOnServer(s -> !s.overworld().getEntitiesOfClass(AbstractHurtingProjectile.class, new AABB(SHOOTER).inflate(2 * FAR)).isEmpty())) ctx.waitTick();
+		return hits;
+	}
+
+	/** Vanilla: a hit sets it to 10, and it counts down ({@code LivingEntity.hurtTime}). */
+	private static int hurtTime(ClientGameTestContext ctx) {
+		return ctx.computeOnClient(mc -> mc.level.getEntitiesOfClass(Mob.class, new AABB(START).inflate(4)).stream().mapToInt(mob -> mob.hurtTime).max().orElse(0));
+	}
+
+	private static boolean flies(TestServerContext server) {
+		return server.computeOnServer(s -> !s.overworld().getEntitiesOfClass(AbstractHurtingProjectile.class, new AABB(SHOOTER).inflate(2 * FAR)).isEmpty());
+	}
+
+	private static void shootOnce(TestServerContext server, boolean ghast) {
+		server.runOnServer(s -> {
+			ServerLevel level = s.overworld();
+			ServerPlayer player = player(s);
+			Mob mob = level.getEntitiesOfClass(Mob.class, new AABB(SHOOTER)).getFirst();
+			Vec3 from = new Vec3(mob.getX(), mob.getY(0.5), mob.getZ() - mob.getBbWidth());
+			Vec3 way = new Vec3(player.getX(), player.getY(0.5), player.getZ()).subtract(from).normalize();
+			AbstractHurtingProjectile shot = ghast ? new LargeFireball(level, mob, way, 1) : new SmallFireball(level, mob, way);
+			shot.setPos(from);
+			level.addFreshEntity(shot);
+		});
 	}
 
 	private static void checkUnhurt(ClientGameTestContext ctx, TestServerContext server, boolean ghast, String when) {

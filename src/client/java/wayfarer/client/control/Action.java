@@ -76,6 +76,14 @@ public interface Action extends Watchable {
 	default void afterAnAside() {
 	}
 
+	/**
+	 * Whether it weighs by itself now what flies at the player against the blows of the mobs beside them. Then they do not stop to block that in place of the action,
+	 * see {@code Blocking}.
+	 */
+	default boolean weighsShots() {
+		return false;
+	}
+
 	/** Stands in for the keyboard while the action runs. Asked for again after every tick, so an action can change it on the way. */
 	ClientInput input();
 
