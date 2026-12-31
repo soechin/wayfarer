@@ -60,6 +60,7 @@ public class PenAnimalGameTest implements FabricClientGameTest {
 			bringsOneIn(ctx, server, mcp);
 			leadsOneAroundTheCornerToTheGate(ctx, server, mcp);
 			walksOnADirtPath(ctx, server, mcp);
+			takesACarpetOnTheFenceForNoGap(ctx, server, mcp);
 			shutsTheGateBeforeAnotherOneGetsOut(ctx, server, mcp);
 			tellsWhoGotOut(ctx, server, mcp);
 			goesOnAfterAPauseAtTheOpenGate(ctx, server, mcp);
@@ -111,6 +112,14 @@ public class PenAnimalGameTest implements FabricClientGameTest {
 		summon(ctx, server, "cow", MEADOW, "Age:0");
 		expectPenned(ctx, server, "cow", 1, GATE.offset(0, -1, 1), "", call(ctx, mcp, "cow"));
 		path.forEach(at -> BlockScene.place(ctx, server, at, "stone"));
+	}
+
+	/** The player could hop over the fence there. */
+	private static void takesACarpetOnTheFenceForNoGap(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		begin(ctx, server);
+		BlockScene.place(ctx, server, GATE.offset(2, 1, 0), "white_carpet");
+		summon(ctx, server, "cow", MEADOW, "Age:0");
+		expectPenned(ctx, server, "cow", 1, "", call(ctx, mcp, "cow"));
 	}
 
 	private static void expectPenned(ClientGameTestContext ctx, TestServerContext server, String kind, int animals, String more, String reply) {

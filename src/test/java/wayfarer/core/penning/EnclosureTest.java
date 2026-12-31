@@ -2,6 +2,7 @@ package wayfarer.core.penning;
 
 import org.junit.jupiter.api.Test;
 import wayfarer.core.nav.Cell;
+import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.TestGrid;
 import wayfarer.core.penning.Enclosure.Look;
@@ -22,6 +23,7 @@ class EnclosureTest {
 	private static final Pos SOUTH = new Pos(0, 0, 1);
 	private static final Map<Pos, Pos> GATES = Map.of(GATE, SOUTH);
 	private static final Cell DIRT_PATH = Cell.of("dirt_path", false, false, 0.9375);
+	private static final Cell CARPET = Cell.of("white_carpet", false, false, 0.0625);
 	private static final double CHICKEN = 0.2;
 	private static final double COW = 0.45;
 
@@ -36,7 +38,7 @@ class EnclosureTest {
 		return fenced(TestGrid.flat(-20, 20, 0), 2, 5);
 	}
 
-	private static Look look(TestGrid grid, Map<Pos, Pos> gates) {
+	private static Look look(Grid grid, Map<Pos, Pos> gates) {
 		return Enclosure.around(grid, IN, gates::get);
 	}
 
@@ -44,7 +46,7 @@ class EnclosureTest {
 		return look(fenced(TestGrid.flat(-20, 20, 0), wide, deep), GATES).pen();
 	}
 
-	private static String refused(TestGrid grid, Map<Pos, Pos> gates) {
+	private static String refused(Grid grid, Map<Pos, Pos> gates) {
 		Look look = look(grid, gates);
 		assertNull(look.pen());
 		return look.none().text();
@@ -71,6 +73,20 @@ class EnclosureTest {
 		assertEquals(25, look(grid, GATES).pen().places().size());
 		assertEquals("ERR NOT_ALLOWED | the fence around 0,1,2 is not closed, or it is larger than 1024 blocks: an animal gets from there to 0,1,-1 | hint=call "
 			+ "inspect_area to find the gap, close it with place_block, such as with an oak_fence, then call it again", refused(grid.set(2, 1, 6, Cell.OPEN), GATES));
+	}
+
+	/** The player gets over the fence there. */
+	@Test
+	void aCarpetOnTheFenceIsNoGap() {
+		TestGrid carpet = world().set(1, 2, 6, CARPET);
+		assertEquals(25, look(carpet.notOntoFences(), GATES).pen().places().size());
+		assertEquals(25, look(carpet.set(1, 0, 5, DIRT_PATH).notOntoFences(), GATES).pen().places().size(), "from a little lower");
+	}
+
+	@Test
+	void aBlockRightBesideThatIsAStepOverTheFence() {
+		TestGrid carpet = world().set(1, 2, 6, CARPET).set(1, 1, 5, Cell.SOLID);
+		assertNull(look(carpet.notOntoFences(), GATES).pen());
 	}
 
 	@Test
@@ -139,7 +155,6 @@ class EnclosureTest {
 		assertEquals(List.of(new Pos(0, 1, 4)), narrow.waitingPlaces(narrow.gates().getFirst()), "as deep as the hint says");
 	}
 
-	/** Where to draw an animal in that block from, with the pen in this world. */
 	@Test
 	void theLeadComesOffFarFromTheGate() {
 		Enclosure large = pen(4, 12);

@@ -61,7 +61,7 @@ final class AnimalChoice {
 	/** The nearest one that nothing speaks against. */
 	Chosen next() {
 		List<Mob> all = Nearby.of(Mob.class, player).stream().filter(mob -> mob.getType() == kind).toList();
-		Grid grid = Walking.around(player).remembered();
+		Grid grid = Walking.around(player).notOntoFences().remembered();
 		LeadRules.Choice choice = LeadRules.choose(MobSight.id(kind), all.stream().map(mob -> candidate(grid, mob)).toList());
 		return choice.refused() != null ? new Chosen(null, choice.refused()) : new Chosen(all.get(choice.animal()), null);
 	}

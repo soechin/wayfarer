@@ -9,6 +9,8 @@
 | `isWhatIsInsideOfTheFence` | 柵欄裡面所有的位置都算，也找得到柵欄上的門 |
 | `aGapInTheFenceMakesItNoPen` | 有缺口會拒絕，錯誤會說動物能跑到哪裡 |
 | `alsoWhenThereIsAnotherFenceAroundAll` | 跑出去之後還有另一圈柵欄時也一樣：門前面那一格不能也在裡面 |
+| `aCarpetOnTheFenceIsNoGap` | 玩家跳得上去的柵欄頂端，動物不會跳上去，從土徑上也一樣 |
+| `aBlockRightBesideThatIsAStepOverTheFence` | 柵欄旁邊緊鄰一個方塊時，牠可以從那裡走過地毯，所以算缺口 |
 | `whatIsNotLoadedIsUnknown` | 指定的位置或圍欄旁邊還沒載入時，各有自己的錯誤 |
 | `thePlaceHasToBeOneToStandAt` | 指定柵欄所在的位置會拒絕 |
 | `needsAGateThatLeadsIntoIt` | 沒有柵欄門會拒絕；門的方向和柵欄平行，或前面有東西擋住，也會拒絕。提示會說怎麼裝一個 |

@@ -9,6 +9,8 @@ What a pen is, who is in it, and where in it the player waits for the animal and
 | `isWhatIsInsideOfTheFence` | All places inside of the fence belong to it, and the gate in the fence |
 | `aGapInTheFenceMakesItNoPen` | With a gap it is refused, and the error names a place that an animal gets to |
 | `alsoWhenThereIsAnotherFenceAroundAll` | The same when the way out ends at another fence: the place in front of the gate must not be one inside |
+| `aCarpetOnTheFenceIsNoGap` | A place on the fence that a player can jump onto is none for an animal, also from a dirt path |
+| `aBlockRightBesideThatIsAStepOverTheFence` | From a block beside the fence it walks over the carpet, so that is a gap |
 | `whatIsNotLoadedIsUnknown` | A place or a side of the pen that is not loaded gives its own error |
 | `thePlaceHasToBeOneToStandAt` | A place in the fence is refused |
 | `needsAGateThatLeadsIntoIt` | Without a gate it is refused, and so it is with one that faces along the fence, or with something in front of it. The hint says how to get one |

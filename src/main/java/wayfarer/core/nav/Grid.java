@@ -99,6 +99,15 @@ public interface Grid {
 		return new Back(this);
 	}
 
+	/**
+	 * The same world for an animal that looks for its way by itself. Vanilla: it never jumps onto what is over a fence, a wall or a closed gate, such as a carpet
+	 * on a post ({@code WalkNodeEvaluator.findAcceptedNode} calls {@code tryJumpOn} for no {@code PathType.FENCE}), although a player can. It only walks there from
+	 * something beside it that is as high. In this world these are among the blocks that are avoided. Cost: it does not jump onto what is over the others either.
+	 */
+	default Grid notOntoFences() {
+		return new Fenced(this);
+	}
+
 	/** Where the player gets to from there with one move, whatever {@link #delay} says to it. */
 	default Steps steps(Pos from) {
 		return Steps.of(this, from);

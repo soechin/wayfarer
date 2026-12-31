@@ -70,6 +70,8 @@ public class PenAnimalRefusalGameTest implements FabricClientGameTest {
 		BlockPos otherPen = new BlockPos(-8, FEET, -8);
 		server.runCommand("fill -9 " + FEET + " -9 -7 " + FEET + " -7 oak_fence");
 		place(ctx, server, otherPen, "air");
+		// The player could hop over the fence there, but the wolf does not.
+		place(ctx, server, otherPen.offset(1, 1, 0), "white_carpet");
 		place(ctx, server, post, "oak_fence");
 		PenScene.waitForBlocks(ctx, server);
 		summon(ctx, server, "wolf", MEADOW, "Age:-24000");

@@ -97,7 +97,7 @@ final class PenWorld {
 
 	/** The world for animals, in which no gate is a way. */
 	private static Grid animals(LocalPlayer player) {
-		return new AnimalGrid(new LevelGrid(player), player.level());
+		return new AnimalGrid(new LevelGrid(player), player.level()).notOntoFences();
 	}
 
 	/** Where the player can click on the gate as they stand now, or null when a block or somebody is in front of it, or it is out of reach. */
