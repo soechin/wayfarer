@@ -210,9 +210,10 @@
 | `bridgesAGapWithAllTheBlocksItNeedsOrNotAtAll` | 要 12 塊才過得去的缺口，有 12 塊就搭過去；只有 11 塊就沒有路，並寫明原因 |
 | `countsNoSideWhereThePlaceBeforeHasItsRoom` | 在空中往上兩步要 12 塊，玩家剛剛站的地方不算在內 |
 | `walksBesideADropWithTooFewBlocksForTheSides` | 本來就有的窄脊，身上只有 2 塊方塊也走得過去 |
+| `lavaBelowABridgeWithBlocksOnBothSidesIsNoDanger` | 2 格寬的熔岩湖會直接搭橋過去，不繞路；越過熔岩海、目標比較高時，橋不會為了離熔岩遠一點而往上搭 |
 | `doesNotLeadOutIntoTheAirHighAboveTheTarget` | 在山旁邊時，目標一樣高就搭橋過去；目標低很多就從山裡挖下去 |
 | `crossesAShaftHighAboveTheTarget` | 路上遇到 2 格寬的深洞會搭橋過去，就算目標在很下面 |
-| `overASeaOfLavaItStaysAtTheHeightOfTheTarget` | 熔岩海看不到對岸時，橋停在跟目標一樣高的地方；目標跟岸邊一樣低，或比岸邊高 4 格，都一樣 |
+| `overASeaOfLavaItStaysAtTheHeightOfTheTarget` | 熔岩海看不到對岸時，橋停在跟目標一樣高的地方；目標跟岸邊一樣低，或比岸邊高 4 格、但近到這一段就走得到時，都一樣 |
 | `getsDownFromACliffBeforeItLeadsOutOnABridge` | 從熔岩海邊 6 格高的懸崖出發時，會先往下挖到跟目標一樣高 |
 | `leadsOutOnABridgeAboveTheTargetWhenThereIsNoOtherWay` | 同樣的懸崖改用不能挖的木材蓋成時，會從崖頂直接搭橋出去 |
 | `staysLowWhenEveryBridgeIsAboveTheTarget` | 目標比熔岩海上最低的橋還低 1 格時，會走最低的那座橋，不會為了離熔岩遠一點而墊高 |

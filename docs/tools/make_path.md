@@ -123,7 +123,7 @@ It takes what costs the fewest game ticks, in the time that walking takes and di
 
 | What | Counts for |
 |---|---|
-| Walking beside something that hurts, or beside a drop of 4 blocks or more | 10 times or 2 times as much, as for [goto](goto.md#keeping-away-from-danger) |
+| Walking beside something that hurts, or beside a drop of 4 blocks or more | 10 times or 2 times as much, as for [goto](goto.md#keeping-away-from-danger), except above the blocks that the road places beside itself |
 | A turn | 20 ticks more, so that the road is easy to walk |
 | Digging away a floor that somebody can stand on, or placing one in the room above it | 100 ticks more, so that a road hardly ever cuts through an earlier one |
 | Being more than 4 blocks above or below the straight slope from where the call began to the target, unless that is steeper than 1 block in 2 | 2 ticks more a step for each block beyond the 4 |
@@ -132,7 +132,7 @@ The way found is a good one, but not always the best one by this count.
 
 No step leads down through the air, so whoever is on a bridge higher than the target may never get down from it. When a search finds such a bridge, it looks on for a way that ends nearer to the height of the target, or just as near but on firm ground, and takes the bridge only when there is none. It does not try any bridge that is higher than that one. So from a cliff over a sea of lava, a road first digs down to the height of the target, and then crosses. It neither climbs to a ledge far above the target nor digs a tunnel far below the sea.
 
-Lava less than 5 blocks below the feet counts as beside the way, also on a bridge whose sides keep the player off it. So a bridge to a higher target goes up as soon as it begins, and another one can go up by a block, which takes a few blocks more.
+Where the road places blocks beside itself, whoever slips lands on them, so what is below them does not count, such as the lava below a bridge. Lava at the height of the body counts there, too, such as where it comes down beside the way. When the blocks run out, all of it counts.
 
 ### How far it looks
 

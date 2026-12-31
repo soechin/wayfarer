@@ -1,5 +1,8 @@
 package wayfarer.core.nav;
 
+import java.util.Collection;
+import java.util.List;
+
 /**
  * How much more walking away from a place counts when there is danger beside it, so that a route keeps one block away
  * where it can and still goes past where there is no other way.
@@ -31,10 +34,21 @@ public final class Danger {
 
 	/** At least 1, which is no danger; the worst of what is around a player with the feet in {@code pos}. */
 	public static double factor(Grid grid, Pos pos) {
+		return factor(grid, pos, List.of());
+	}
+
+	/**
+	 * The same once there are {@code guards} beside the floor. Whoever slips lands on them, so what is below does not matter there, however deep or hot
+	 * it is, nor at the corner beside one. Something at the height of the body still does, such as lava that comes down there.
+	 */
+	public static double factor(Grid grid, Pos pos, Collection<Pos> guards) {
 		if (grid.hurts(pos)) return INSIDE;
 		double worst = 1;
 		for (int[] side : AROUND) {
-			worst = Math.max(worst, beside(grid, pos.x() + side[0], pos.y(), pos.z() + side[1]));
+			int x = pos.x() + side[0];
+			int z = pos.z() + side[1];
+			boolean caught = !guards.isEmpty() && (guards.contains(new Pos(x, pos.y() - 1, pos.z())) || guards.contains(new Pos(pos.x(), pos.y() - 1, z)));
+			worst = Math.max(worst, caught ? beside(grid, x, pos.y(), z, pos.y(), 1) : beside(grid, x, pos.y(), z));
 			if (worst == HURTS) break;
 		}
 		return worst;
@@ -51,9 +65,13 @@ public final class Danger {
 	 * leaf of a door in between does not count. Cost: a detour around a place whose only danger is behind a door.
 	 */
 	public static double beside(Grid grid, int x, int feet, int z) {
+		return beside(grid, x, feet, z, feet - grid.mostDrop() - 1, DEEP_DROP);
+	}
+
+	/** @param bottomless how bad it is when there is nothing down to the height {@code lowest} */
+	private static double beside(Grid grid, int x, int feet, int z, int lowest, double bottomless) {
 		if (grid.hurts(x, feet, z)) return HURTS;
-		double bottomless = DEEP_DROP;
-		for (int y = feet + 1; y >= feet - grid.mostDrop() - 1; y--) {
+		for (int y = feet + 1; y >= lowest; y--) {
 			Cell cell = grid.cell(x, y, z);
 			if (cell.kind() == Cell.Kind.HARMFUL) return HURTS;
 			if (!cell.hasRoom() || cell.top() > 0) return 1;

@@ -139,6 +139,14 @@ class RoadSearchTest {
 	}
 
 	@Test
+	void lavaBelowABridgeWithBlocksOnBothSidesIsNoDanger() {
+		TestGround lake = TestGround.flat(12).fill(new Pos(3, 0, -2), new Pos(4, 0, 2), TestGround.LAVA).carrying(100);
+		assertEquals(2, search(lake, new Pos(7, 1, 0)).steps().stream().filter(Step::paves).count(), "straight across, not around it");
+		Result result = search(seaFrom(0, TestGround.STONE), new Pos(100, 5, 0));
+		assertTrue(places(result).stream().allMatch(place -> place.y() == 1), "nor does it go up to get away from the lava");
+	}
+
+	@Test
 	void doesNotLeadOutIntoTheAirHighAboveTheTarget() {
 		TestGround.Block hard = new TestGround.Block(TestGround.STONE.cell(), new Material(true, false, false, false, 60));
 		// A steep mountain on one side, nothing on the other.
@@ -156,7 +164,7 @@ class RoadSearchTest {
 	@Test
 	void overASeaOfLavaItStaysAtTheHeightOfTheTarget() {
 		assertEquals(1, places(search(seaFrom(0, TestGround.STONE), new Pos(100, 1, 0))).getLast().y());
-		assertEquals(5, places(search(seaFrom(0, TestGround.STONE), new Pos(100, 5, 0))).getLast().y(), "higher where the target is");
+		assertEquals(5, places(search(seaFrom(0, TestGround.STONE), new Pos(20, 5, 0))).getLast().y(), "higher where the target is");
 	}
 
 	@Test

@@ -210,9 +210,10 @@ Which road is chosen, and why there is none.
 | `bridgesAGapWithAllTheBlocksItNeedsOrNotAtAll` | A gap that needs 12 blocks is crossed with 12; with 11 there is no way, and that is the reason given |
 | `countsNoSideWhereThePlaceBeforeHasItsRoom` | Two steps up through the air need 12 blocks, none of them where the player has just been |
 | `walksBesideADropWithTooFewBlocksForTheSides` | On a ridge that is there already, 2 blocks do not end the way |
+| `lavaBelowABridgeWithBlocksOnBothSidesIsNoDanger` | A lake of lava 2 blocks wide is bridged and not walked around, and over a sea to a target farther up the bridge does not go up to get away from the lava |
 | `doesNotLeadOutIntoTheAirHighAboveTheTarget` | Beside a mountain it bridges to a target on the same height; to one far below it goes through the mountain |
 | `crossesAShaftHighAboveTheTarget` | A shaft 2 blocks wide on the way is bridged, although the target is far below |
-| `overASeaOfLavaItStaysAtTheHeightOfTheTarget` | On a sea of lava whose other shore is not in sight, a bridge ends at the height of the target, whether that is as low as the shore or 4 blocks higher |
+| `overASeaOfLavaItStaysAtTheHeightOfTheTarget` | On a sea of lava whose other shore is not in sight, a bridge ends at the height of the target, whether that is as low as the shore, or 4 blocks higher and near enough to get there |
 | `getsDownFromACliffBeforeItLeadsOutOnABridge` | From a cliff 6 blocks high over such a sea, the road digs down to the height of the target first |
 | `leadsOutOnABridgeAboveTheTargetWhenThereIsNoOtherWay` | From the same cliff of planks, which it must not dig, it leads out on a bridge as high as the cliff |
 | `staysLowWhenEveryBridgeIsAboveTheTarget` | To a target 1 block lower than the lowest bridge over such a sea, it leads out on that one, and not on a higher one farther away from the lava |

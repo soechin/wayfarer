@@ -67,9 +67,10 @@ public final class RoadSearch {
 	 *
 	 * @param before the way until then, or null at the start
 	 * @param placed the blocks to place for it that are not placed for the places before
+	 * @param guards those beside its floor, also when they are placed for a place before; none when there are too few for all of them
 	 * @param blocks how many blocks the player still carries then
 	 */
-	private record Node(Pos pos, Trail<Node> before, Step step, List<Pos> placed, int blocks, double cost, double estimate, long order) {
+	private record Node(Pos pos, Trail<Node> before, Step step, List<Pos> placed, List<Pos> guards, int blocks, double cost, double estimate, long order) {
 		/** The way that ends here. What matters for the place is its floor, its room, and what is dug and placed for it. */
 		Trail<Node> way() {
 			List<Pos> blocks = new ArrayList<>(List.of(pos.down(1), pos.up(Paving.ROOM - 1)));
@@ -114,7 +115,8 @@ public final class RoadSearch {
 		digging = new Digging(ground);
 		nearest = start;
 		List<Pos> sides = digging.sides(start);
-		add(start, null, null, sides.subList(0, Math.min(sides.size(), ground.blocks())), ground.blocks(), 0);
+		boolean enoughBlocks = sides.size() <= ground.blocks();
+		add(start, null, null, enoughBlocks ? sides : sides.subList(0, ground.blocks()), enoughBlocks ? sides : List.of(), ground.blocks(), 0);
 	}
 
 	/** Looks at so many places more, and answers the result, or null if it is not done yet. */
@@ -145,7 +147,7 @@ public final class RoadSearch {
 	private void goOnFrom(Node node) {
 		boolean paved = node.step() != null && node.step().paves();
 		if (paved && isHigherThanNeeded(node.pos())) return;
-		double danger = Danger.factor(ground, node.pos());
+		double danger = Danger.factor(ground, node.pos(), node.guards());
 		Pos last = node.before() == null ? before : node.before().last().pos();
 		Trail<Node> way = node.way();
 		for (Step step : digging.steps(node.pos(), paved, corridor::contains)) {
@@ -158,22 +160,24 @@ public final class RoadSearch {
 			if (known != null && known <= cost) continue;
 			List<Node> near = way.near(step.blocks());
 			List<Pos> blocks = missing(near, step);
+			List<Pos> guards = step.sides();
 			if (blocks.size() > node.blocks()) {
 				if (step.paves()) {
 					blocksRunOut = true;
 					continue;
 				}
 				blocks = blocks.subList(0, node.blocks());
+				guards = List.of();
 			}
 			cost += blocks.size() * Paving.TICKS;
 			if (known != null && known <= cost || cutsItself(near, step)) continue;
-			add(to, way, step, blocks, node.blocks(), cost);
+			add(to, way, step, blocks, guards, node.blocks(), cost);
 		}
 	}
 
-	private void add(Pos pos, Trail<Node> before, Step step, List<Pos> placed, int carried, double cost) {
+	private void add(Pos pos, Trail<Node> before, Step step, List<Pos> placed, List<Pos> guards, int carried, double cost) {
 		best.put(pos, cost);
-		open.add(new Node(pos, before, step, placed, carried - placed.size(), cost, trip.ticksLeft(pos), order++));
+		open.add(new Node(pos, before, step, placed, guards, carried - placed.size(), cost, trip.ticksLeft(pos), order++));
 	}
 
 	/**
@@ -181,8 +185,8 @@ public final class RoadSearch {
 	 * step down through the air. Design choice: the search goes on then, and another end takes the place of this one only when it is less
 	 * {@link #offTarget}, or just as much but on firm ground. On a ledge far above the target or in a tunnel far below a sea, a road would get
 	 * stuck as well. Measured on 960 drawn seas of lava, 12 to 50 blocks wide, with targets up to 12 blocks below the top of the far shore: all
-	 * roads arrive, and 714 when each block too high counts for 20 ticks more instead, because a few steps farther away from the lava make up
-	 * for that, see {@link Danger}. On drawn ground like the Nether it is 498 of 507 instead of 479. Cost: long
+	 * roads arrive. When each block too high counts for 20 ticks more instead, only 159 of 240 arrive from a cliff 9 blocks high, because digging
+	 * down takes longer than that. On drawn ground like the Nether it is 498 of 507 instead of 479. Cost: long
 	 * roads between islands in the air take 7% longer.
 	 */
 	private boolean isStranded(Node end) {
@@ -192,7 +196,7 @@ public final class RoadSearch {
 	/**
 	 * Whether a bridge there is higher than one that leads on already, and that one is above the target itself. As no step leads down through the
 	 * air, there is nothing better to find on it. Measured on a sea of lava 100 blocks wide with the target below its surface: a search looks at
-	 * 2,900 places, the first one at 7,500, and without this at all {@link #MAX_VISITED}. Cost: a rock that only a higher bridge leads to, and that
+	 * 2,100 places, the first one at 6,700, and without this at all {@link #MAX_VISITED}. Cost: a rock that only a higher bridge leads to, and that
 	 * the road could get down through, is not found. This happened on none of 507 drawn roads on ground like the Nether.
 	 */
 	private boolean isHigherThanNeeded(Pos bridge) {

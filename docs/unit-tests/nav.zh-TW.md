@@ -275,6 +275,16 @@
 | `isThereOnlyAtRest` | 夠近而且不再滑動，才算到了 |
 | `comesToRestAsCloseAsItSaysAndInsideThePlace` | 不管從那一格的哪裡出發，都會停在找路時預估的距離內，而且不會離開那一格 |
 
+## DangerTest
+
+站在熔岩海上的一塊方塊上，旁邊有多危險。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatIsBelowTheGuardsIsNoDanger` | 地板四邊都有方塊時沒有危險，斜角也沒有；沒有方塊時算 10 倍 |
+| `aSideWithoutAGuardIsAsBadAsBefore` | 四邊少了任何一塊，就算 10 倍 |
+| `guardsAreTooLowForWhatIsBesideTheBody` | 跟腳或頭同高的熔岩照樣算 10 倍，比頭高的不算 |
+
 ## PathFinderTest
 
 有哪些路，以及選哪一條。

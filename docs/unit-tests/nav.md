@@ -275,6 +275,16 @@ How the player gets as close to something as the block where they stand allows.
 | `isThereOnlyAtRest` | It is there only when it is close enough and no longer slides |
 | `comesToRestAsCloseAsItSaysAndInsideThePlace` | From wherever in the block it sets out, it comes to rest as close as the search for a way counts on, and never leaves the block |
 
+## DangerTest
+
+How bad it is to stand beside something, on one block over a sea of lava.
+
+| Test | What it checks |
+|---|---|
+| `whatIsBelowTheGuardsIsNoDanger` | With blocks on all four sides of the floor there is no danger, also not at the corners; without them it counts 10 times |
+| `aSideWithoutAGuardIsAsBadAsBefore` | When any one of the four is missing, it counts 10 times |
+| `guardsAreTooLowForWhatIsBesideTheBody` | Lava at the height of the feet or of the head counts 10 times all the same, and above the head it does not |
+
 ## PathFinderTest
 
 Which routes there are and which one is chosen.
