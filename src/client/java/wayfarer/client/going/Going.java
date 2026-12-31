@@ -27,8 +27,10 @@ public final class Going {
 	/**
 	 * Finds a route to {@code goal}, or a part of one when that is far away, and starts to walk it until {@code cancelled} is done. For a player in the air it
 	 * starts a {@link Landing} instead, because how long the walk takes is only known from there. Client thread only.
+	 *
+	 * @param anyway whether to stop also where whoever slips dies
 	 */
-	public Started start(Goal goal, Future<?> cancelled) {
+	public Started start(Goal goal, boolean anyway, Future<?> cancelled) {
 		ToolResult unavailable = control.unavailable();
 		if (unavailable != null) return Started.answered(unavailable);
 		LocalPlayer player = Minecraft.getInstance().player;
@@ -37,10 +39,10 @@ public final class Going {
 		if (unable != null) return Started.answered(unable);
 		if (Landing.isNeededToClimb(player)) return control.start(player, landing(player, goal), cancelled);
 		RouteSearch search = new RouteSearch();
-		WayAhead way = WayAhead.find(player, goal, search);
+		WayAhead way = WayAhead.find(player, goal, anyway, search);
 		return way.route() == null ? Started.answered(way.none())
 			: control.start(player, new DoorWalk(player, goal, new Journey(search, way.route()), () -> Walking.climbing(player),
-				(grid, start, steps) -> Walking.sprinting(player, grid, goal, start, steps), () -> WayAhead.find(player, goal, search)), cancelled);
+				(grid, start, steps) -> Walking.sprinting(player, grid, goal, start, steps), () -> WayAhead.find(player, goal, anyway, search)), cancelled);
 	}
 
 	/** Brings the player down before they walk there. */

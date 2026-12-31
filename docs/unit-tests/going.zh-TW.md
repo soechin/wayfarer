@@ -115,7 +115,7 @@
 
 ## PartWayTest
 
-目標很遠時，一次呼叫走到哪裡停。
+目標很遠，或在目標那裡滑下去會死時，一次呼叫走到哪裡停。
 
 | 測試 | 檢查什麼 |
 |---|---|
@@ -128,6 +128,10 @@
 | `whoCannotGetOutOrHasNoShoreHearsThat` | 在封閉的坑裡或大海中時，原因和目標很近時一樣 |
 | `atTheSearchLimitOnlyAFarGoalIsApproached` | 搜尋到了上限時，會往很遠的目標靠近，64 格以內的則不會 |
 | `whatIsKnownToHaveNoWayIsNotApproached` | 所有位置都試過時，不管目標多遠，都是沒有路 |
+| `theWayEndsBeforeAPlaceWhereASlipKills` | 走到熔岩旁邊或深谷邊緣的格子時，停在前一格並說明原因；再一次就拒絕，填 `anyway` 才走到。已經在那裡的人不動 |
+| `aPlaceWhereASlipOnlyHurtsIsAGoalLikeAnyOther` | 摔下去只會受傷的邊緣，照常走過去 |
+| `onALongBridgeACallEndsOnlyWhenItIsTo` | 超過 64 格的窄橋，一次走到另一頭；填 `anyway` 時會停在橋上，提示也會說再帶一次 |
+| `nobodyIsLedToTheEdgeOfTheVoidWhereNoWayGoesOn` | 目標在虛空另一邊時，停在島的邊緣前一格；從那裡就沒有路，錯誤會說最近的位置旁邊是什麼 |
 | `aDoorThatStaysClosedOnTheWayThereIsNamed` | 往還沒載入的目標走時，不會打開上面有火把的門，錯誤會寫出是哪扇門 |
 
 ## JourneyTest

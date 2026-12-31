@@ -1,5 +1,6 @@
 package wayfarer.gametest;
 
+import com.google.gson.JsonObject;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -50,6 +51,10 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 	/** Beside the other rows, wide enough that no drop is beside the way. */
 	private static final int OPEN_ROW = -60;
 	private static final int TOWER_ROW = -80;
+	/** Beside the other rows, wide enough that the drop at its sides is not beside the way. */
+	private static final int POOL_ROW = -20;
+	private static final int POOL_START = -30;
+	private static final int POOL_END = POOL_START + LENGTH;
 	/** Higher than a player falls in the time that one step may take, which is 74 blocks (derived as in {@code Body.fallTicks}). */
 	private static final int TOWER = 90;
 	/** Room for a corner between two rows. */
@@ -75,6 +80,7 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 			server.runCommand("difficulty peaceful");
 			// Otherwise a short touch of fire has healed again when a scenario looks.
 			server.runCommand("gamerule natural_health_regeneration false");
+			endsBeforeADeadlyPlace(ctx, server, mcp);
 			keepsAwayFromDanger(ctx, server, mcp);
 			keepsAwayFromDangerBesideTheStraightLine(ctx, server, mcp);
 			startsAtTheEdgeOfAPitOfLava(ctx, server, mcp);
@@ -131,6 +137,29 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 			teleport(ctx, server, 0, FEET, SQUARE);
 			keepsOutOf(ctx, mcp, SQUARE + LENGTH, feet -> Math.abs(feet.getX() - x) <= 1 && Math.abs(feet.getZ() - z) <= 1, "straight past a " + danger);
 		}
+	}
+
+	/** The target is beside lava, and once at the edge of the floor, high above the ground. */
+	private static void endsBeforeADeadlyPlace(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		for (int z = POOL_ROW - 3; z <= POOL_ROW + 3; z++) row(server, "stone", POOL_START - 3, POOL_END + 3, z);
+		server.runCommand("setblock " + POOL_END + " " + Y + " " + POOL_ROW + " lava");
+		endsBefore(ctx, server, mcp, POOL_END - 1, "something that hurts, such as lava or fire");
+		row(server, "stone", POOL_END, POOL_END, POOL_ROW);
+		endsBefore(ctx, server, mcp, POOL_END + 3, "a drop that kills");
+	}
+
+	private static void endsBefore(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, int x, String danger) {
+		String why = x + "," + FEET + "," + POOL_ROW + " is right beside " + danger;
+		String next = "to go there all the same, call goto again with the same target and anyway=true";
+		JsonObject target = target(x, FEET, POOL_ROW);
+		target.addProperty("anyway", false);
+		teleport(ctx, server, POOL_START, FEET, POOL_ROW);
+		check("OK pos=" + (x - 1) + "," + FEET + "," + POOL_ROW + " left=1 hint=\"" + why + ", so this walk ended before it; " + next + "\"",
+			mcp.call(ctx, "goto", target), "to a place beside " + danger);
+		check("ERR NOT_ALLOWED | " + why + ", and on the way there is no safer place to stop nearer to it | hint=" + next + "; otherwise pick another target",
+			mcp.call(ctx, "goto", target), "again to a place beside " + danger);
+		checkInside(ctx, x - 1, FEET, POOL_ROW, "again to a place beside " + danger);
+		arrivesAndStays(ctx, mcp, x, FEET, POOL_ROW, "to a place beside " + danger + " anyway");
 	}
 
 	/** Walks to the end of the row, and never through one of those blocks. */

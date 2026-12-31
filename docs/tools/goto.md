@@ -8,6 +8,7 @@ Walks the player to a block position, through doors that it opens and closes, an
 |---|---|
 | `x`, `z` | Whole numbers: the block where the player's feet will be, the same as `pos` in `get_status`. North is -z, east is +x |
 | `y` | The height of that block, also a whole number. Left out, the player goes to the place at `x` and `z` that is reached soonest, whatever its height |
+| `anyway` | `true` to stop also [where a slip kills](#where-a-slip-kills). Left out, the walk ends before such a place |
 
 ## Reply
 
@@ -43,7 +44,7 @@ OK pos=15,252,-5 left_blocks=12,64,-5
 OK pos=79,252,-5 left=36 hint="call goto again with the same target to go on from there"
 ```
 
-`left` is only there when the player has gone [a part of the way](#far-targets) to a far target, and `pos` is where they are now. It is about how many steps are still to go: the fewest it can take, one block to a side each, as in [make_path](make_path.md).
+`left` is only there when the player is not at the target yet, and `pos` is where they are now. It is about how many steps are still to go: the fewest it can take, one block to a side each, as in [make_path](make_path.md). The `hint` says how to go on. As here, the player has gone [a part of the way](#far-targets) to a far target, or the target is one [where a slip kills](#where-a-slip-kills).
 
 ## The route
 
@@ -63,7 +64,7 @@ When the target is more than 64 blocks away, or is not loaded yet, a call can en
 - **When the way to the target is found**, the player goes along it, so they do not walk into a dead end. The call ends at the first place that is 64 blocks from where it began.
 - **When it is not found**, because the target is not loaded or the search stopped at its limit, the player goes toward the place nearest to the target that they can get to, also at most about 64 blocks. That can be a dead end. From there more of the world is loaded, and the next call looks for a way out of it as well.
 - **Each call ends nearer to the target than it began**, so that two of them do not lead back and forth. Where the way leads away from the target at first, the walk is longer than 64 blocks for that.
-- **The player does not stop** in a doorway, in water, on a ladder or beside something that hurts. They go on to the next place, or stop before it when the way from there is not known.
+- **The player does not stop** in a doorway, in water, on a ladder, beside something that hurts, or, without `anyway=true`, beside a drop that kills. They go on to the next place, or stop before it when the way from there is not known.
 - **When no such place is nearer to the target**, the player does not move, and the error says that there is [no route](#no-route) or [no way out](#no-way-out).
 
 A target at most 64 blocks away that is loaded is reached in one call or not at all.
@@ -203,6 +204,23 @@ The route stays one block away from danger, where there is another way that is n
 - Dragon's breath is like a wall: the way leads around it or there is none. Only a player who is in it already walks through it, to get out. When nothing else is in the way, the error says so at once, and its hint is to call `goto` again, because the breath is gone after a while.
 - What counts is how it ends for a player who slips there with all 20 health. After losing some, a shorter fall can kill, too. A fall into water does not hurt, and a player whom no fall hurts, as in creative mode, keeps away only from what hurts and from the void.
 - Other mobs are not taken into account.
+
+#### Where a slip kills
+
+A walk does not end in a place that counts 10 steps or more in the table above, because a push there kills, and the AI cannot see that from the coordinates.
+
+- **When the target is such a place**, the player goes up to the last one on the way that is less dangerous, and the reply says why:
+
+```
+OK pos=14,64,-5 left=1 hint="15,64,-5 is right beside something that hurts, such as lava or fire, so this walk ended before it; to go there all the same, call goto again with the same target and anyway=true"
+```
+
+- **When there is no such place ahead**, as in the next call without `anyway`, they stay where they are, and the answer is `NOT_ALLOWED` with the same hint.
+- **When no way to the target is known** and the nearest place is such a one, such as the edge of an island over the void, they do not go there. The error names it and says `right beside a drop that kills, where goto goes only with anyway=true`.
+- **With `anyway=true`** they go all the way. On a long bridge without rails that is needed for each call that is to end on it. Without it, the call goes on to the other end.
+- **Whoever is at the target already** stays, whatever is beside it.
+
+[Getting within reach](README.md#getting-within-reach) of something does not depend on it: a tool such as [break_block](break_block.md) looks by itself for a place that is not beside something that hurts.
 
 ### Out of water
 
@@ -513,6 +531,7 @@ The player sees a line along the way and a mark at the target, see [On the scree
   - The player cannot walk out of the area they are in.
   - The search limit was reached.
   - The player is riding something or is a spectator. In a boat the hint is to go ashore with [sail](sail.md).
+- `NOT_ALLOWED`: a slip at the target [kills](#where-a-slip-kills), the player is as near to it as they get without that, and `anyway` is not `true`.
 - `STUCK`: the reason says where the player stopped, and which door they have left open and which [blocks](#climbing-walls) they have left.
   - A step took more than 2.5 seconds.
   - Something moved the player off the route, to where no level way leads back.
@@ -664,6 +683,7 @@ At y=250.
 
 On a platform:
 
+- To a target beside lava, and to one at the edge high above the ground, the player walks up to the block before it, and the reply says why. The same call once more gives `NOT_ALLOWED`, and with `anyway=true` they get there.
 - The player walks around the place beside a trench on the straight way, once with lava in the trench and once with a deep drop.
 - From corner to corner of an open square, past a fire and past a deep hole beside the straight line, the player is never in a block next to it.
 - From the edge of a pit of lava, with the middle of the body over the lava, the player gets to the other side unhurt, although the way around is long.

@@ -125,4 +125,16 @@ class DangerTest {
 		}
 		return grid;
 	}
+
+	@Test
+	void whereASlipKillsIsDeadlyAndToldApartFromWhatHurts() {
+		TestGrid cliff = new TestGrid(-3, 3).set(1, 0, 0, Cell.SOLID);
+		assertTrue(Danger.isDeadly(cliff, new Pos(1, 1, 0)));
+		assertEquals("right beside a drop that kills", Danger.deadly(cliff, new Pos(1, 1, 0)));
+		TestGrid lava = TestGrid.flat(-3, 3, 0).set(0, 0, 0, Cell.HARMFUL);
+		assertTrue(Danger.isDeadly(lava, new Pos(1, 1, 0)));
+		assertEquals("right beside something that hurts, such as lava or fire", Danger.deadly(lava, new Pos(1, 1, 0)));
+		assertFalse(Danger.isDeadly(TestGrid.flat(-3, 3, 0), new Pos(1, 1, 0)));
+		assertFalse(Danger.isDeadly(TestGrid.flat(-3, 3, -5).set(1, 0, 0, Cell.SOLID), new Pos(1, 1, 0)), "a drop that only hurts");
+	}
 }

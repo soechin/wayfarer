@@ -66,7 +66,8 @@ public class GotoGameTest implements FabricClientGameTest {
 	/** The end of a row of blocks that is longer than one call goes. */
 	private static final int BEYOND = 10;
 	private static final int FAR_X = ROW_END + PathFinder.MAX_DISTANCE + BEYOND;
-	private static final String GO_ON = " hint=\"call goto again with the same target to go on from there\"";
+	/** The row is one block wide and high in the air. */
+	private static final String GO_ON = " hint=\"call goto again with the same target and anyway=true to go on from there\"";
 	private static final int CHUNK = 16;
 	/** In the open air above the platform, where nobody can stand. */
 	private static final int AIR_Y = Y + 10;

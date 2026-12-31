@@ -296,6 +296,7 @@ How bad it is to stand beside something: on one block over a sea of lava, and be
 | `harmIsWhatOneGetsIntoWithoutADeepFall` | For stopping, lava counts down to 4 blocks below the feet, unless a floor or water is above it |
 | `whatHurtsAndIsNoBlockIsHarmToo` | The player does not stop in or beside something that hurts and is no block, such as the head of a dragon |
 | `dragonsBreathBesideTheWayIsAsBadAsLava` | A step beside dragon's breath counts as 10, and the player does not stop there |
+| `whereASlipKillsIsDeadlyAndToldApartFromWhatHurts` | Beside the void and beside lava a place is deadly, and the words for it differ; beside a drop that only hurts it is not |
 
 ## PathFinderTest
 

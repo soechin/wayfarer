@@ -115,7 +115,7 @@ Which way is chosen when there are doors or walls to climb, and what an error sa
 
 ## PartWayTest
 
-Where one call ends on the way to a far target.
+Where one call ends on the way to a far target, or to one where a slip kills.
 
 | Test | What it checks |
 |---|---|
@@ -128,6 +128,10 @@ Where one call ends on the way to a far target.
 | `whoCannotGetOutOrHasNoShoreHearsThat` | From a closed pit and from the open sea the reason is the same as for a near target |
 | `atTheSearchLimitOnlyAFarGoalIsApproached` | When the search stops at its limit, a far target is approached, and one within 64 blocks is not |
 | `whatIsKnownToHaveNoWayIsNotApproached` | When all places were tried, there is no route, however far the target is |
+| `theWayEndsBeforeAPlaceWhereASlipKills` | A walk to a place beside lava or at the edge of a deep drop ends one block before it with the reason; the next one is refused, and with `anyway` it gets there. Whoever is there already stays |
+| `aPlaceWhereASlipOnlyHurtsIsAGoalLikeAnyOther` | To the edge of a drop that does not kill the player walks as always |
+| `onALongBridgeACallEndsOnlyWhenItIsTo` | Over a narrow bridge longer than 64 blocks a call goes on to its other end; with `anyway` it ends on the bridge, and the hint says to give that again |
+| `nobodyIsLedToTheEdgeOfTheVoidWhereNoWayGoesOn` | Toward a target beyond the void the player stops one block before the edge of the island; from there there is no route, and the error says what the nearest place is beside |
 | `aDoorThatStaysClosedOnTheWayThereIsNamed` | A door with a torch on it is not opened on the way to a target that is not loaded, and the error names it |
 
 ## JourneyTest

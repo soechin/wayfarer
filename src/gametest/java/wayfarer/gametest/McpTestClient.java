@@ -107,7 +107,10 @@ public final class McpTestClient {
 		return Math.min(ms, patience);
 	}
 
-	/** Sends a tool call without waiting for the reply, so the test can act in the game while the tool runs. */
+	/**
+	 * Sends a tool call without waiting for the reply, so the test can act in the game while the tool runs. The scenes are on narrow floors high in the air, where
+	 * goto ends beside a drop that kills only with anyway=true, so that is what they say as long as they do not give it themselves.
+	 */
 	public CompletableFuture<HttpResponse<String>> send(String tool, JsonObject args) {
 		return send(tool, args, true);
 	}
@@ -119,6 +122,7 @@ public final class McpTestClient {
 
 	private CompletableFuture<HttpResponse<String>> send(String tool, JsonObject args, boolean thought) {
 		JsonObject params = new JsonObject();
+		if (tool.equals("goto") && !args.has("anyway")) args.addProperty("anyway", true);
 		params.addProperty("name", tool);
 		params.add("arguments", args);
 		JsonObject request = request("tools/call", params);

@@ -296,6 +296,7 @@
 | `harmIsWhatOneGetsIntoWithoutADeepFall` | 要不要停下來，只看腳下 4 格以內的熔岩；上面有地板或水擋著就不算 |
 | `whatHurtsAndIsNoBlockIsHarmToo` | 會傷人的東西不是方塊時（例如龍的頭），也不停在裡面或旁邊 |
 | `dragonsBreathBesideTheWayIsAsBadAsLava` | 在龍之吐息旁邊走一步算 10 步，也不停在那裡 |
+| `whereASlipKillsIsDeadlyAndToldApartFromWhatHurts` | 虛空旁邊和熔岩旁邊都算會死的地方，說明文字不同；只會摔傷的落差旁邊不算 |
 
 ## PathFinderTest
 

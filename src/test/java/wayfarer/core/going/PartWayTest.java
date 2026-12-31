@@ -25,7 +25,11 @@ class PartWayTest {
 	}
 
 	private static RouteSearch.Found find(TestGrid world, Pos start, Goal goal) {
-		return new RouteSearch().findPart(world, _ -> null, Lift.NONE, start, goal);
+		return find(world, start, goal, false);
+	}
+
+	private static RouteSearch.Found find(TestGrid world, Pos start, Goal goal, boolean anyway) {
+		return new RouteSearch().findPart(world, _ -> null, Lift.NONE, start, goal, anyway);
 	}
 
 	private static void ends(Pos end, int left, RouteSearch.Found found) {
@@ -133,13 +137,93 @@ class PartWayTest {
 		none(PathFinder.Failure.NO_ROUTE, find(TestGrid.flat(-5, 100, 0).column(90, 1, 0, 5), START, new Goal(90, 6, 0)));
 	}
 
+	/** Lava beside the end of the way, and a drop without a floor behind a goal at the edge. */
+	@Test
+	void theWayEndsBeforeAPlaceWhereASlipKills() {
+		TestGrid lava = TestGrid.flat(-5, 20, 0).set(11, 0, 0, Cell.HARMFUL);
+		endsBefore(lava, "10,1,0 is right beside something that hurts, such as lava or fire");
+		TestGrid cliff = TestGrid.flat(-5, 20, 0);
+		for (int x = 11; x <= 20; x++) {
+			for (int z = -5; z <= 20; z++) cliff.set(x, 0, z, Cell.OPEN);
+		}
+		endsBefore(cliff, "10,1,0 is right beside a drop that kills");
+	}
+
+	/** Goes toward 10,1,0: up to one block before it in the first call, no farther in the next one, and all the way when it is to. */
+	private static void endsBefore(TestGrid world, String why) {
+		int last = 9;
+		Goal goal = Goal.at(east(10));
+		RouteSearch.Found found = find(world, START, goal);
+		ends(east(last), 1, found);
+		String next = "to go there all the same, call goto again with the same target and anyway=true";
+		assertEquals(why + ", so this walk ended before it; " + next, found.route().goOn());
+
+		RouteSearch.Found again = find(world, east(last), goal);
+		assertNull(again.route());
+		assertTrue(again.result().found());
+		assertEquals("ERR NOT_ALLOWED | " + why + ", and on the way there is no safer place to stop nearer to it | hint=" + next + "; otherwise pick another target",
+			PartWay.refusal(world, again.result().steps().getLast()).text());
+
+		RouteSearch.Found anyway = find(world, east(last), goal, true);
+		ends(east(10), 0, anyway);
+		assertNull(anyway.route().goOn());
+		ends(east(10), 0, find(world, east(10), goal));
+	}
+
+	/** A drop that hurts but does not kill. */
+	@Test
+	void aPlaceWhereASlipOnlyHurtsIsAGoalLikeAnyOther() {
+		TestGrid world = TestGrid.flat(-5, 20, 0);
+		for (int z = -5; z <= 20; z++) world.set(11, 0, z, Cell.OPEN).set(11, -10, z, Cell.SOLID);
+		ends(east(10), 0, find(world, START, Goal.at(east(10))));
+	}
+
+	/** One block wide and with nothing below, from the floor at its start to the one at its end. */
+	@Test
+	void onALongBridgeACallEndsOnlyWhenItIsTo() {
+		TestGrid bridge = TestGrid.flat(-5, 2 * FAR, 0);
+		for (int x = 5; x <= FAR + 20; x++) {
+			for (int z = -5; z <= 2 * FAR; z++) {
+				if (z != 0) bridge.set(x, 0, z, Cell.OPEN);
+			}
+		}
+		Goal goal = Goal.at(east(FAR + 40));
+		ends(east(FAR + 22), 18, find(bridge, START, goal));
+		RouteSearch.Found anyway = find(bridge, START, goal, true);
+		ends(east(FAR), 40, anyway);
+		assertEquals("call goto again with the same target and anyway=true to go on from there", anyway.route().goOn());
+		assertEquals("call goto again with the same target to go on from there", find(TestGrid.flat(-5, 2 * FAR, 0), START, goal, true).route().goOn());
+	}
+
+	/** An island, and the goal somewhere beyond the void. */
+	@Test
+	void nobodyIsLedToTheEdgeOfTheVoidWhereNoWayGoesOn() {
+		TestGrid island = TestGrid.flat(-5, 90, 0);
+		for (int x = 30; x <= 90; x++) {
+			for (int z = -5; z <= 90; z++) island.set(x, 0, z, Cell.OPEN);
+		}
+		Goal goal = Goal.at(east(150));
+		ends(east(28), 122, find(island, START, goal));
+		RouteSearch.Found found = find(island, east(28), goal);
+		none(PathFinder.Failure.NO_ROUTE, found);
+		assertEquals(east(29), found.result().nearest());
+		ends(east(29), 121, find(island, east(28), goal, true));
+
+		ToolResult error = ToolResult.error(ErrorCode.NO_PATH, "the nearest place is 29,1,0", "dig");
+		assertEquals("ERR NO_PATH | the nearest place is 29,1,0, right beside a drop that kills, where goto goes only with anyway=true | hint=dig",
+			PartWay.withNearest(error, island, east(28), east(29)).text());
+		assertEquals(error, PartWay.withNearest(error, island, east(29), east(29)), "whoever is there already");
+		assertEquals(error, PartWay.withNearest(error, island, east(28), east(20)), "where a slip does no harm");
+		assertEquals(error, PartWay.withNearest(error, island, east(28), null), "without such a place");
+	}
+
 	@Test
 	void aDoorThatStaysClosedOnTheWayThereIsNamed() {
 		Door plain = DoorScene.door(0, 0);
 		Door torch = new Door(plain.pos(), "oak_door", plain.closed(), plain.open(), true, Set.of(), "wall_torch at 0,2,-1");
 		DoorScene scene = DoorScene.of(torch);
 		RouteSearch search = new RouteSearch();
-		none(PathFinder.Failure.NO_ROUTE, search.findPart(scene.world, scene::closed, scene.lift, DoorScene.START, new Goal(0, 1, 50)));
+		none(PathFinder.Failure.NO_ROUTE, search.findPart(scene.world, scene::closed, scene.lift, DoorScene.START, new Goal(0, 1, 50), false));
 		assertEquals("ERR NO_PATH | no way; oak_door at 0,1,0 stays closed, because wall_torch at 0,2,-1 would come off or down with it; switch_block opens"
 			+ " it all the same | hint=look around", search.withReasons(ToolResult.error(ErrorCode.NO_PATH, "no way", "look around")).text());
 	}

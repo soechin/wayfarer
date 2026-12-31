@@ -217,7 +217,7 @@ class TrapdoorsTest {
 		TestGrid house = house(LOW.closed());
 		assertTrue(PartWay.mayStop(house, HATCH));
 		Route route = find(house, LOW, UP, DOWN).route();
-		assertEquals(EDGE, new PartWay(house, route.upTo(3, 0), new Goal(3, null, 0)).ofKnown().places().getLast());
+		assertEquals(EDGE, new PartWay(house, route.upTo(3, 0, null), new Goal(3, null, 0), false).ofKnown().places().getLast());
 	}
 
 	@Test

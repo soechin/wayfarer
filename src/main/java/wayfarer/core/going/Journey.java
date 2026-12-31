@@ -26,7 +26,7 @@ import java.util.stream.Stream;
  * once and up each wall only once, and each new route has one less that is open to them; and at the latest when the time for a call is over.
  */
 public final class Journey {
-	private static final String GO_ON = "call goto again with the same target to go on from there";
+	static final String GO_ON = "call goto again with the same target to go on from there";
 
 	/** What the player does next. */
 	public sealed interface Next {
@@ -234,14 +234,9 @@ public final class Journey {
 	 * @param closed whether the player sees that a door is not open any more, because somebody else has closed or broken it since
 	 */
 	public ToolResult arrived(String pos, Predicate<Door> closed) {
-		return ToolResult.ok(Kv.of("OK").put("pos", pos).put("left", isThere() ? null : route.left())
+		return ToolResult.ok(Kv.of("OK").put("pos", pos).put("left", route.left() == 0 ? null : route.left())
 			.put("left_open", texts(leftOpen.stream().filter(closed.negate()))).put("one_way", texts(oneWay.stream()))
-			.put("left_blocks", leftBlocks.isEmpty() ? null : blocks(";")).quote("hint", isThere() ? null : GO_ON));
-	}
-
-	/** Whether the route leads all the way to where the player wants to go. */
-	private boolean isThere() {
-		return route.left() == 0;
+			.put("left_blocks", leftBlocks.isEmpty() ? null : blocks(";")).quote("hint", route.goOn()));
 	}
 
 	private String blocks(String between) {

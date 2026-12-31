@@ -16,6 +16,7 @@ import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.LevelGrid;
 import wayfarer.core.going.Door;
 import wayfarer.core.going.Lift;
+import wayfarer.core.going.PartWay;
 import wayfarer.core.going.Route;
 import wayfarer.core.going.RouteSearch;
 import wayfarer.core.nav.Goal;
@@ -37,17 +38,23 @@ import java.util.stream.Stream;
  * @param none  the answer in that case; otherwise null
  */
 public record WayAhead(Route route, ToolResult none) {
-	/** The way to a goal, or a part of it when that is far away. */
-	public static WayAhead find(LocalPlayer player, Goal goal, RouteSearch search) {
+	/**
+	 * The way to a goal, or a part of it when that is far away, or up to a safer place before it.
+	 *
+	 * @param anyway whether it may end where whoever slips dies
+	 */
+	public static WayAhead find(LocalPlayer player, Goal goal, boolean anyway, RouteSearch search) {
 		LevelGrid blocks = LevelGrid.climbing(player);
 		Grid grid = Walking.around(player, blocks);
 		Pos start = Walking.place(player, grid);
 		Function<Pos, Door> doors = closedDoors(player.level(), blocks);
 		Lift lift = Lifting.of(player, grid);
 		Function<Goal, RouteSearch.Found> find = end -> search.find(grid, doors, lift, start, end);
-		RouteSearch.Found found = search.findPart(grid, doors, lift, start, goal);
+		RouteSearch.Found found = search.findPart(grid, doors, lift, start, goal, anyway);
 		if (found.route() != null) return new WayAhead(found.route(), null);
-		return new WayAhead(null, search.withReasons(none(player, start, goal, found, find, search.otherwise(goal))));
+		if (found.result().found()) return new WayAhead(null, PartWay.refusal(grid, found.result().steps().getLast()));
+		ToolResult none = none(player, start, goal, found, find, search.otherwise(goal));
+		return new WayAhead(null, search.withReasons(anyway || found.there() != null ? none : PartWay.withNearest(none, grid, start, found.result().nearest())));
 	}
 
 	/**

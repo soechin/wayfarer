@@ -77,7 +77,7 @@ class JourneyTest {
 
 	@Test
 	void onAPartOfTheWayTheReplySaysHowMuchIsLeftAndHowToGoOn() {
-		Journey journey = new Journey(search, DoorScene.of().find(search, START, END).route().upTo(3, 40));
+		Journey journey = new Journey(search, DoorScene.of().find(search, START, END).route().upTo(3, 40, Journey.GO_ON));
 		walks(journey, -2, 1);
 		assertEquals(new Next.Arrived(), journey.next());
 		assertEquals("OK pos=0,1,1 left=40 hint=\"call goto again with the same target to go on from there\"", arrived(journey, "0,1,1").text());
@@ -387,7 +387,7 @@ class JourneyTest {
 	/** It has no door, but each of its steps may take 50 ticks. */
 	@Test
 	void takesNoLongerThanACallMayOnALongWay() {
-		Route route = new Route(IntStream.rangeClosed(0, 64).mapToObj(JourneyTest::at).toList(), List.of(), Set.of(), List.of(), 0);
+		Route route = new Route(IntStream.rangeClosed(0, 64).mapToObj(JourneyTest::at).toList(), List.of(), Set.of(), List.of(), 0, null);
 		assertTrue(route.maxTicks() > WaitLimits.LONGEST_CALL);
 		Journey journey = new Journey(search, route);
 		assertEquals(WaitLimits.LONGEST_CALL, journey.maxTicks());

@@ -55,6 +55,16 @@ public final class Danger {
 		return worst;
 	}
 
+	/** Whether that is as bad as it gets for a block of the way: whoever slips there dies, or gets into something that hurts, or is in that already. */
+	public static boolean isDeadly(Grid grid, Pos pos) {
+		return factor(grid, pos) >= DEADLY;
+	}
+
+	/** What makes a place {@link #isDeadly} that is so. */
+	public static String deadly(Grid grid, Pos pos) {
+		return "right beside " + (isBesideHarm(grid, pos) ? "something that hurts, such as lava or fire" : "a drop that kills");
+	}
+
 	/**
 	 * Whether a player who stands with the feet in {@code pos} can slip into something that hurts without a deep fall. A drop does not count, however deep it
 	 * is, so that they can stop and work on a narrow bridge or a roof: whoever stands still does not fall.

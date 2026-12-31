@@ -24,13 +24,15 @@ public final class GotoTool {
 		props.add("y", Args.integerSchema("block y where your feet are to be, such as 64. Give it when the height matters; leave it out to go to the place at x,z "
 			+ "that is reached soonest, whatever its height, which can also be a cave below"));
 		props.add("z", Args.integerSchema("block z where your feet are to be, such as -5; south is +z, north is -z"));
+		props.add("anyway", Args.flagSchema("true to stop also right beside something that hurts, such as lava, or a drop that kills. Leave it out at first: "
+			+ "the walk then ends at the last safer place on the way there, and the reply says why"));
 		registry.register("goto",
 			"Walks to a block position at any distance and any height, on ways that are open: around obstacles, "
 				+ "up steps of " + Body.CLIMB + " block, down drops of up to " + Body.MAX_DROP + " blocks or, in creative mode, of any height, up and down ladders, vines "
 				+ "and scaffolding, and through doors of wood or copper, which it opens and "
 				+ "closes again by itself. "
 				+ "A far target takes several calls, each of about " + PathFinder.MAX_DISTANCE + " blocks: a reply with left= comes from on the way there, and left= is about how many "
-				+ "steps are still to go. Call goto again with the same target until a reply comes without left=. "
+				+ "steps are still to go. Do what its hint says until a reply comes without left=. "
 				+ "It climbs walls of up to " + (Lift.MOST + Body.CLIMB) + " blocks when you carry blocks such as dirt or cobblestone: it places up to " + Lift.MOST
 				+ " of them under your feet and digs them away again from the top. The wall and the ground stay as they are, and the blocks are used up. "
 				+ "On open, level ground it sprints while food in get_status is above " + FoodConstants.HEAL_LEVEL + ", which uses up food; otherwise it walks. "
@@ -48,9 +50,10 @@ public final class GotoTool {
 				+ "The reply comes when you are there or have gone a part of a long way, after " + WaitLimits.LONGEST_CALL / WaitLimits.SECOND + " seconds at the latest: pos= is where you are. left_open= is a "
 				+ "door or trapdoor that is still open behind you: close it with switch_block. left_blocks= are blocks from a climb that are still there. "
 				+ "one_way= is an iron door behind you that does not open from your side: take another way back.",
-			ToolRegistry.Hints.MOVE, Args.schema(props, "y"), (args, cancelled) -> {
+			ToolRegistry.Hints.MOVE, Args.schema(props, "y", "anyway"), (args, cancelled) -> {
 				Goal goal = new Goal(Args.integer(args, "x"), Args.optionalInteger(args, "y"), Args.integer(args, "z"));
-				return ActionCall.runOnceDown("walking", cancelled, stop -> going.start(goal, stop));
+				boolean anyway = Args.flag(args, "anyway");
+				return ActionCall.runOnceDown("walking", cancelled, stop -> going.start(goal, anyway, stop));
 			});
 	}
 }

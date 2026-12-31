@@ -21,7 +21,7 @@ public final class RouteSearch {
 	/**
 	 * What came of it.
 	 *
-	 * @param route  the way, or null if there is none
+	 * @param route  the way, or null if there is none, or if the player had better not go to the end of the one that was found, see {@link PartWay#ofWhole}
 	 * @param result the same as the path finder tells it, with the reason when there is none
 	 * @param there  the closed door at the goal, in which no way ends, or null if there is none or the player has no place to set out from
 	 */
@@ -51,18 +51,20 @@ public final class RouteSearch {
 	/**
 	 * The same for a goal that can be too far away for one call, or not loaded yet: the way ends before it then, see {@link PartWay}. Where the way to the goal is
 	 * found, it is a part of that one, so it does not lead into a dead end. Otherwise it leads to the nearest place to the goal that was found, which can be one.
+	 *
+	 * @param anyway whether the way may end where whoever slips dies
 	 */
-	public Found findPart(Grid world, Function<Pos, Door> closed, Lift lift, Pos start, Goal goal) {
+	public Found findPart(Grid world, Function<Pos, Door> closed, Lift lift, Pos start, Goal goal, boolean anyway) {
 		boolean far = PathFinder.tooFar(start, goal);
 		Found found = find(world, closed, lift, start, goal);
-		if (found.route() != null) return far ? new Found(new PartWay(world, found.route(), goal).ofWhole(), found.result(), null) : found;
+		if (found.route() != null) return new Found(new PartWay(world, found.route(), goal, anyway).ofWhole(far), found.result(), null);
 		if (found.result().failure() == PathFinder.Failure.GOAL_NOT_LOADED) {
 			found = find(world, closed, lift, start, doors -> PathFinder.searchAfloat(doors, start, goal, PathFinder.MAX_VISITED), _ -> null);
 		} else if (!far || found.result().failure() != PathFinder.Failure.TOO_FAR_TO_SEARCH) return found;
 		Pos nearest = found.result().nearest();
 		if (nearest == null) return found;
 		Found way = find(world, closed, lift, start, Goal.at(nearest));
-		Route part = way.route() == null ? null : new PartWay(world, way.route(), goal).ofKnown();
+		Route part = way.route() == null ? null : new PartWay(world, way.route(), goal, anyway).ofKnown();
 		return part == null ? found : new Found(part, way.result(), null);
 	}
 

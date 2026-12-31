@@ -41,13 +41,14 @@ class RouteTest {
 		Route route = route(DoorScene.of(DOOR, next).plateau(4, 2).carrying(9), -2, 6, 3);
 		assertEquals(List.of(2, 4), route.doors().stream().map(Route.Passage::doorway).toList());
 		assertEquals(List.of(new Route.Climb(5, 1)), route.climbs());
-		Route part = route.upTo(3, 7);
+		Route part = route.upTo(3, 7, "go on");
 		assertEquals(route.places().subList(0, 4), part.places());
 		assertEquals(route.doors().subList(0, 1), part.doors());
 		assertEquals(Set.of(2), part.doorways());
 		assertEquals(List.of(), part.climbs());
 		assertEquals(7, part.left());
-		assertEquals(route.climbs(), route.upTo(6, 7).climbs());
+		assertEquals("go on", part.goOn());
+		assertEquals(route.climbs(), route.upTo(6, 7, null).climbs());
 	}
 
 	@Test
