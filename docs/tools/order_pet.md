@@ -50,6 +50,8 @@ OK pet=wolf pos=12,64,5 state=sit changed=false
 - **One at a time.** `more` says how many others there are; the same call takes the next one.
 - **A cat that sat down by itself**, as on a chest, a bed or a furnace that burns, counts as one that sits, although it gets up again when it likes. Nobody can see the difference.
 - A pet gets up by itself when it is hurt.
+- **A parrot flies most of the time**, and the call is refused then. Measured with 12 of them for 30 seconds each: 65 % of the time in the air, up to 11 seconds at a stretch. The same call works once it has landed.
+- **Pets that crowd together** can stand in front of each other, and then the answer is `CANNOT_REACH`.
 - **A parrot on the player's shoulder** is no animal in the world, so no list shows it, and it takes no order.
 - When a pet that did nothing after the first click has gone where the player does not reach it, the player goes after it and begins anew. It can then be told to do the opposite, which the reply shows as a pet that did not obey.
 
@@ -98,4 +100,5 @@ The pets do nothing by themselves but to sit down and to get up as vanilla has t
 
 ### Not checked in the game
 
-- A parrot in the air, a pet in a boat, and one that dies meanwhile.
+- A pet in a boat, and one that dies meanwhile.
+- Pets that follow the player as they like. That was only tried out: 12 times with 3 wolves and 2 cats that had just come to the player. 76 of 84 calls to sit worked, and the others were `CANNOT_REACH`, nearly always because of the crowd. All 84 calls to get up worked.
