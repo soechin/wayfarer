@@ -100,6 +100,7 @@
 |---|---|
 | `fetchesTheAnimalFirst` | 在關著的門外、還沒牽動物時，先去牽 |
 | `closesAGateThatIsOpenBeforeThat` | 門開著時先關門 |
+| `closesAGateThatIsOpenAlsoWithAnAnimalOnTheLead` | 已經牽著動物時也一樣，除非玩家就站在門前 |
 | `goesInAloneWhileTheAnimalWaitsOnTheLead` | 走到門邊、貼著門、打開、進去 |
 | `closesTheGateBehindThem` | 動物不在門邊時，把門關上 |
 | `letsTheAnimalInOnceItIsAtTheGate` | 替動物開門，牠沒有來就關上 |

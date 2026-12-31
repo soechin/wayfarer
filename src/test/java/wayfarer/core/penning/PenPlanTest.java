@@ -45,6 +45,15 @@ class PenPlanTest {
 		assertEquals(Next.GO_IN, next());
 	}
 
+	@Test
+	void closesAGateThatIsOpenAlsoWithAnAnimalOnTheLead() {
+		led = true;
+		open = true;
+		assertEquals(Next.CLOSE, next());
+		animal = true;
+		assertEquals(Next.CLOSE, next(), "and with one in the pen");
+	}
+
 	/** As when the user has led it there and gone out. No place in the pen draws it to the gate from there. */
 	@Test
 	void goesInToAnAnimalOnTheLeadThatIsInThePenAlready() {

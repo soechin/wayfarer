@@ -187,7 +187,8 @@ final class Bringing implements Action {
 		boolean ready = isReady();
 		// Now that all of them stand, they see what comes of going in.
 		if (ready && isLed() && !isIn() && !isInside()) astray |= !PenWorld.drawing(player, pen, gate, animal).works(PenWorld.footprint(animal));
-		return new Facts(isLed(), isIn(), at, isInside(), PenWorld.isOpen(player.level(), gate), gate.isBefore(you, isInside()), ready, astray, givenUp != null);
+		boolean before = gate.isBefore(you, false) || gate.isBefore(you, true);
+		return new Facts(isLed(), isIn(), at, isInside(), PenWorld.isOpen(player.level(), gate), before, ready, astray, givenUp != null);
 	}
 
 	private boolean isReady() {
@@ -207,7 +208,7 @@ final class Bringing implements Action {
 			case GO_IN -> goThrough(gate.inside(), THROUGH);
 			case GO_OUT -> goThrough(gate.outside(), -THROUGH);
 			case WELCOME -> openInTime(() -> Ready.to(new Welcoming(player, animal, pen, motions, gate)), this::welcomed);
-			case CLOSE -> doing.begin(Ready.to(new Closing(player, pen, motions, gate)), this::closed);
+			case CLOSE -> close(inside);
 			case UNTIE -> untie();
 			case NOTHING -> throw new IllegalStateException("nothing is left to do");
 		}
@@ -231,6 +232,20 @@ final class Bringing implements Action {
 	private void ledIn(ToolResult result) {
 		calledOff = result.code() == ErrorCode.STUCK;
 		if (!calledOff) ended(result);
+	}
+
+	/** With an animal on the lead, a player outside who is too far away for that goes to the gate no faster than it follows. */
+	private void close(boolean inside) {
+		boolean leads = givenUp == null && !inside && isLed() && PenWorld.spot(player, gate) == null;
+		if (!leads) closeFromHere();
+		else doing.begin(Ready.to(new Leading(player, animal, gate.outside())), result -> {
+			if (result.ok()) closeFromHere();
+			else ended(result);
+		});
+	}
+
+	private void closeFromHere() {
+		doing.begin(Ready.to(new Closing(player, pen, motions, gate)), this::closed);
 	}
 
 	private void closed(ToolResult result) {

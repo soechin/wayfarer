@@ -69,6 +69,7 @@ public class PenAnimalGameTest implements FabricClientGameTest {
 			goesOnAfterAPauseInThePen(ctx, server, mcp);
 			closesTheGateAfterAPauseOnTheWayOut(ctx, server, mcp);
 			getsOutWhenTheLeadComesOff(ctx, server, mcp);
+			closesAnOpenGateBeforeGoingInWithTheAnimal(ctx, server, mcp);
 			goesInToAnAnimalThatIsInAlready(ctx, server, mcp);
 			givesUpAnAnimalThatCannotFollow(ctx, server, mcp);
 			tellsWhenTheGateCannotBeClosed(ctx, server, mcp);
@@ -274,6 +275,17 @@ public class PenAnimalGameTest implements FabricClientGameTest {
 		summon(ctx, server, "cow", at, "Age:0");
 		server.runOnServer(s -> one(s, "cow").setLeashedTo(player(s), true));
 		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(Mob.class, new AABB(at).inflate(3)).stream().anyMatch(mob -> mob.getLeashHolder() == mc.player));
+	}
+
+	private static void closesAnOpenGateBeforeGoingInWithTheAnimal(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		PenScene.build(ctx, server);
+		beginHolding(ctx, server, MEADOW, BlockScene.START);
+		summon(ctx, server, "sheep", CORNER, "Age:0");
+		BlockScene.place(ctx, server, GATE, "oak_fence_gate[open=true]");
+		var bringing = send(mcp, "cow");
+		until(ctx, server, bringing, s -> !isOpen(s), "the gate was closed");
+		if (server.computeOnServer(PenScene::isPlayerIn)) throw new AssertionError("the gate should be closed before the player goes in");
+		expectPenned(ctx, server, "cow", 2, "", mcp.await(ctx, "pen_animal", bringing));
 	}
 
 	/** As when the user has led it in, gone out and closed the gate. */

@@ -38,7 +38,7 @@ public final class PenPlan {
 	 * @param at      whether it is right at the gate, see {@link Gate#isAt}, and nothing speaks against leading it in
 	 * @param player  whether the player is in the pen
 	 * @param open    whether the gate is open
-	 * @param before  whether the player stands before it, see {@link Gate#isBefore}
+	 * @param before  whether the player stands before it, see {@link Gate#isBefore}, or in it
 	 * @param ready   whether they touch it, see {@link Gate#isSnug}, and the moment is good to open it
 	 * @param astray  whether the lead does not draw it to the gate from where it is, as when it stands around a corner of the fence
 	 * @param givenUp whether something has gone wrong, so that nothing is left to do but to close the gate
@@ -57,10 +57,14 @@ public final class PenPlan {
 		return now.animal() ? Next.NOTHING : Next.FETCH;
 	}
 
-	/** What the player outside does with an animal on the lead: they go in once it comes to the gate from where it is, or when it is in the pen already. */
+	/**
+	 * What the player outside does with an animal on the lead: they go in once it comes to the gate from where it is, or when it is in the pen already. Whoever has
+	 * opened the gate for that stands before it, so one that is open while they are somewhere else is closed first.
+	 */
 	private static Next outside(Facts now) {
-		if (now.animal() || !now.astray()) return through(now, Next.GO_IN);
-		return now.open() ? Next.CLOSE : Next.LEAD_AROUND;
+		boolean goesIn = now.animal() || !now.astray();
+		if (now.open() && !(goesIn && now.before())) return Next.CLOSE;
+		return goesIn ? through(now, Next.GO_IN) : Next.LEAD_AROUND;
 	}
 
 	/** What the player in the pen does with an animal on the lead. The gate is open for it only while it is right there and fills it. When it does not come there, they go out to it. */

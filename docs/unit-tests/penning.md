@@ -100,6 +100,7 @@ What the player does next, by what is there now.
 |---|---|
 | `fetchesTheAnimalFirst` | Outside of the closed gate, without an animal on the lead |
 | `closesAGateThatIsOpenBeforeThat` | An open gate comes first |
+| `closesAGateThatIsOpenAlsoWithAnAnimalOnTheLead` | So it does when one is on the lead, unless the player stands before the gate |
 | `goesInAloneWhileTheAnimalWaitsOnTheLead` | Up to the gate, right at it, open it, and in |
 | `closesTheGateBehindThem` | It is closed again while the animal is not at it |
 | `letsTheAnimalInOnceItIsAtTheGate` | It is opened for the animal, and closed when that does not come |
