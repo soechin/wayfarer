@@ -139,7 +139,10 @@ public class SailHighBanksGameTest implements FabricClientGameTest {
 		check("ERR NO_PATH | no way over the water was found that takes you nearer to x=7 z=19 than you are and is quicker than to walk | hint=call goto with the same target, and make_path when goto finds no way",
 			mcp.call(ctx, "sail", target(7, 19)), "on the other side");
 		BlockPos beside = new BlockPos(boatAt(ctx).getX(), FEET, SOUTH);
+		// What it drops can fall into the water, out of reach of break_block, and come along with the boat then.
+		server.runCommand("gamerule block_drops false");
 		String broken = mcp.call(ctx, "break_block", BlockScene.target(beside));
+		server.runCommand("gamerule block_drops true");
 		if (!broken.startsWith("OK broke=stone")) throw new AssertionError("the bank beside the boat should break: " + broken);
 		sails(ctx, mcp, target(7, 19), SOUTH, "oak_boat", "from the lowered bank");
 	}
