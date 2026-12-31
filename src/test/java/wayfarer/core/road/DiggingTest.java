@@ -261,6 +261,14 @@ class DiggingTest {
 		assertTrue(step(air.set(EAST.down(4), TestGround.STONE), EAST).digTicks() > overNothing);
 	}
 
+	@Test
+	void doesNotStepIntoDragonsBreathButOutOfIt() {
+		assertStays(Obstacle.BREATH, TestGround.flat(5).breathing(EAST), EAST);
+		assertStays(Obstacle.BREATH, TestGround.rock(5, START).breathing(EAST), EAST);
+		assertNotNull(step(TestGround.flat(5).breathing(EAST, START), EAST));
+		assertNotNull(step(TestGround.flat(5).breathing(START), EAST));
+	}
+
 	private static TestGround.Block floor(double top) {
 		return floor(Cell.of("oak_slab", false, false, top));
 	}

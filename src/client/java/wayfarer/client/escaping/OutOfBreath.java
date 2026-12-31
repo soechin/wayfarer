@@ -45,7 +45,8 @@ final class OutOfBreath implements Action {
 	/** Begins to walk, or goes on another way; answers whether there is one. */
 	boolean begins() {
 		sinceLook = 0;
-		Grid grid = Walking.around(player);
+		// Out of one cloud and through the next one, when there is no other way.
+		Grid grid = Walking.around(player).throughBreath();
 		Pos place = Walking.place(player, grid);
 		Breath breath = Breath.around(player, PathFinder.MAX_DISTANCE);
 		List<Pos> steps = Shelter.targets(player, grid, breath, WAITS).stream().map(target -> PathFinder.search(grid, place, target, MOST_PLACES))

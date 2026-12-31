@@ -470,6 +470,8 @@ AI 在想的時候，條件和[自己還手](#自己還手)相同。玩家自己
 
 對 AI 來說和[自己還手](#自己還手)一樣，錯誤同樣是 `ERR ATTACKED`，事件的名稱也相同。它比和其他生物的戰鬥優先，戰鬥會以 `stopped=in_breath` 結束；[熔岩](#離開熔岩)則比它優先。用 `attack` 打龍時，由 `attack` 自己避開吐息。
 
+在雲外面的玩家不會走進去：[goto](goto.zh-TW.md#遠離危險)、[make_path](make_path.zh-TW.md#沒有路) 和爬上[終界水晶](attack.zh-TW.md#終界水晶)的路都會繞開它，沒有別的路時，錯誤會馬上說是它擋住了。只有在打龍時，寧可穿過幾格吐息，也不碰到牠的頭。
+
 ```
 - attacked by=ender_dragon with=dragon_breath escaping=true hint="call get_status until it no longer says escaping=true"
 - attacked by=ender_dragon with=dragon_breath out=true pos=3,61,17 health=20

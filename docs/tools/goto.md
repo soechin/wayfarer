@@ -195,10 +195,12 @@ The route stays one block away from danger, where there is another way that is n
 |---|---|
 | What hurts: lava, fire, soul fire, campfires, magma blocks, cactuses, sweet berry bushes, wither roses, powder snow | 10 steps |
 | The head and the neck of an [ender dragon](attack.md#the-ender-dragon) that sits | 10 steps, and 50 from where they touch the player |
+| [Dragon's breath](README.md#dragons-breath) | 10 steps, and no step leads into it |
 | Lava farther below, and any drop that kills: 23 blocks or more, or the void | 10 steps |
 | A drop of 4 to 22 blocks, which hurts | 2 steps |
 
 - Where there is no other way, the player walks right past, and also past the head of that dragon.
+- Dragon's breath is like a wall: the way leads around it or there is none. Only a player who is in it already walks through it, to get out. When nothing else is in the way, the error says so at once, and its hint is to call `goto` again, because the breath is gone after a while.
 - What counts is how it ends for a player who slips there with all 20 health. After losing some, a shorter fall can kill, too. A fall into water does not hurt, and a player whom no fall hurts, as in creative mode, keeps away only from what hurts and from the void.
 - Other mobs are not taken into account.
 
@@ -433,6 +435,7 @@ Every tick:
 - The player must be in the last step, the next one, between them or in the air above them.
 - The next step must still be possible in the world as it is now.
 - Once the player is in that step, it must still be a place to stand, even while the block behind holds the player up.
+- No [dragon's breath](#keeping-away-from-danger) may have come onto what is left of the way, up to the next door. When some has, the player brakes, and looks for another way from there.
 
 On a straight way the player is beside these steps instead, and the way must still be open. When it no longer is, the player heads for a nearer step, or goes on from block to block.
 
@@ -506,6 +509,7 @@ The player sees a line along the way and a mark at the target, see [On the scree
   - The target is beyond the border of the world.
   - The target is a closed door.
   - There is no route. The reason then names the doors that [did not open](#opening-doors) and the walls that the player [did not get up](#climbing-walls).
+  - [Dragon's breath](#keeping-away-from-danger) is on the only way. The hint is to call the same `goto` again.
   - The player cannot walk out of the area they are in.
   - The search limit was reached.
   - The player is riding something or is a spectator. In a boat the hint is to go ashore with [sail](sail.md).
@@ -700,6 +704,14 @@ Errors:
 Keyboard:
 
 - The keyboard input is back after arriving, after a hole in the way, after getting stuck, after 140 seconds and after waiting in vain for the player to come down.
+
+### BreathGameTest
+
+At y=250, with a cloud of dragon's breath 3 blocks wide to each side between the player and the target. The same for `goto` and [make_path](make_path.md), and the player is never hurt:
+
+- On a wide floor they go around it.
+- When it comes while they walk there, they go around it, too.
+- On a bridge that it covers they stay in front of it, and the reply is the `NO_PATH` error that names it. After it is gone, the same call arrives.
 
 ### WaterGameTest
 

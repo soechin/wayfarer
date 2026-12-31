@@ -55,7 +55,9 @@ public class CrystalGameTest implements FabricClientGameTest {
 			letsOneExplode(ctx, server, mcp, 2, true, List.of("netherrack 20", "iron_pickaxe"));
 			goesOnAfterAPause(ctx, server, mcp);
 			goesOnFromTheTopOfThePillar(ctx, server, mcp);
-			waitsUntilTheBreathIsGone(ctx, server, mcp);
+			goesAroundBreath(ctx, server, mcp);
+			saysThatBreathIsOnTheWayUp(ctx, server, mcp);
+			saysThatBreathIsOnTheWayDown(ctx, server, mcp);
 			saysWhenThePlayerIsMovedOff(ctx, server, mcp);
 			saysWhatIsMissing(ctx, server, mcp);
 			leavesSomeAlone(ctx, server, mcp);
@@ -75,6 +77,11 @@ public class CrystalGameTest implements FabricClientGameTest {
 
 	private static void expectExploded(TestServerContext server, String reply, BlockPos crystal, String when) {
 		if (!reply.matches("OK killed=end_crystal pos=" + text(crystal) + " left=0 health=(19|20) you=\\S+")) throw new AssertionError("attack " + when + ": " + reply);
+		expectDown(server, when);
+	}
+
+	/** The player is down again, and none of their blocks is left there. */
+	private static void expectDown(TestServerContext server, String when) {
 		if (server.computeOnServer(s -> player(s).getBlockY()) != FEET) throw new AssertionError("attack " + when + ": the player should be down again");
 		BlockPos low = MIDDLE.offset(-AROUND, 0, -AROUND);
 		BlockPos high = MIDDLE.offset(AROUND, HIGH + 4, AROUND);
@@ -107,22 +114,69 @@ public class CrystalGameTest implements FabricClientGameTest {
 		remove(ctx, server);
 	}
 
-	private static void waitsUntilTheBreathIsGone(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+	/** Between the player and the pillar. */
+	private static void goesAroundBreath(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		BlockPos crystal = pillar(ctx, server, 2, HIGH, false);
 		carry(ctx, server, 0, List.of("dirt 20"));
-		// Between the player and the pillar.
-		int middle = 6;
-		int radius = 2;
-		server.runCommand("summon area_effect_cloud 0.5 " + FEET + " " + (middle + 0.5) + " {Radius:" + radius + "f," + DragonGameTest.BREATH + "}");
-		ctx.waitFor(mc -> !mc.level.getEntitiesOfClass(AreaEffectCloud.class, mc.player.getBoundingBox().inflate(AROUND)).isEmpty());
-		var climb = mcp.send("attack", crystal());
-		// Long enough to be in it otherwise.
-		ctx.waitTicks(60);
-		double z = ctx.computeOnClient(mc -> mc.player.getZ());
-		if (z > middle - radius) throw new AssertionError("attack at an end_crystal behind dragon's breath: the player should wait in front of it, but is at z=" + z);
-		server.runCommand("kill @e[type=area_effect_cloud]");
-		expectExploded(server, mcp.await(ctx, "attack", climb), crystal, "after the breath of the dragon is gone");
+		breathe(ctx, server, FEET, 6, 2);
+		expectExploded(server, mcp.call(ctx, "attack", crystal()), crystal, "behind dragon's breath");
+		if (!isThere(ctx)) throw new AssertionError("attack behind dragon's breath: the player should not wait until it is gone");
+		disperse(ctx, server);
 		remove(ctx, server);
+	}
+
+	/** First all around the pillar, then above the player on the way up. */
+	private static void saysThatBreathIsOnTheWayUp(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		BlockPos crystal = pillar(ctx, server, 2, HIGH, false);
+		carry(ctx, server, 0, List.of("dirt 20"));
+		String reason = "ERR NO_PATH \\| dragon's breath is in the way up to the end_crystal at " + text(crystal);
+		String hint = " \\| hint=dragon's breath is gone after a while: " + AGAIN + ", or go on with something else";
+		breathe(ctx, server, FEET, MIDDLE.getZ(), 8);
+		expect(reason + hint, mcp.call(ctx, "attack", crystal()), "with dragon's breath around the pillar");
+		disperse(ctx, server);
+		breathe(ctx, server, FEET + 5, MIDDLE.getZ(), 8);
+		expect(reason + "; helper_blocks that are still there: dirt n=\\d at=\\S+" + hint, mcp.call(ctx, "attack", crystal()), "with dragon's breath above the player");
+		double y = ctx.computeOnClient(mc -> mc.player.getY());
+		if (y != FEET + 3) throw new AssertionError("attack with dragon's breath above the player: they should stand right below it, but are at y=" + y);
+		disperse(ctx, server);
+		expectExploded(server, mcp.call(ctx, "attack", crystal()), crystal, "after dragon's breath above the player is gone");
+		remove(ctx, server);
+	}
+
+	/** It comes once they are above it. */
+	private static void saysThatBreathIsOnTheWayDown(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		BlockPos crystal = pillar(ctx, server, 2, HIGH, false);
+		carry(ctx, server, 0, List.of("dirt 20"));
+		var climb = mcp.send("attack", crystal());
+		ctx.waitFor(mc -> mc.player.getY() >= FEET + 5 && mc.player.onGround(), 600);
+		breathe(ctx, server, FEET + 1, MIDDLE.getZ(), 8);
+		String helpers = "helper_blocks[^|]*dirt n=\\d at=\\S+";
+		expect("(?s)OK killed=end_crystal pos=" + text(crystal) + " left=0 health=(19|20) you=\\S+ hint=\"to come down from the helper_blocks, " + AGAIN + "\".*" + helpers,
+			mcp.await(ctx, "attack", climb), "with dragon's breath below the player");
+		expect("ERR NO_PATH \\| dragon's breath is in the way down over the helper_blocks; " + helpers + " \\| hint=dragon's breath is gone after a while: to come down and take "
+			+ "them away, " + AGAIN, mcp.call(ctx, "attack", crystal()), "again with dragon's breath below the player");
+		disperse(ctx, server);
+		expect("ERR CANNOT_REACH \\| there is no end_crystal around you .*", mcp.call(ctx, "attack", crystal()), "after dragon's breath below the player is gone");
+		expectDown(server, "after dragon's breath below the player is gone");
+		remove(ctx, server);
+	}
+
+	private static void breathe(ClientGameTestContext ctx, TestServerContext server, int y, int z, int radius) {
+		server.runCommand("summon area_effect_cloud 0.5 " + y + " " + (z + 0.5) + " {Radius:" + radius + "f," + DragonGameTest.BREATH + "}");
+		ctx.waitFor(mc -> !mc.level.getEntitiesOfClass(AreaEffectCloud.class, new AABB(MIDDLE).inflate(80)).isEmpty());
+	}
+
+	private static boolean isThere(ClientGameTestContext ctx) {
+		return ctx.computeOnClient(mc -> !mc.level.getEntitiesOfClass(AreaEffectCloud.class, new AABB(MIDDLE).inflate(80)).isEmpty());
+	}
+
+	private static void disperse(ClientGameTestContext ctx, TestServerContext server) {
+		server.runCommand("kill @e[type=area_effect_cloud]");
+		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(AreaEffectCloud.class, new AABB(MIDDLE).inflate(80)).isEmpty());
+	}
+
+	private static void expect(String pattern, String actual, String when) {
+		if (!actual.matches(pattern)) throw new AssertionError("attack " + when + ": expected <" + pattern + "> but was <" + actual + ">");
 	}
 
 	/** The dragon hovers above, where it touches nothing. */

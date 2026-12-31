@@ -34,9 +34,9 @@ final class Shore {
 		return grid.swims(place) || grid.standable(place);
 	}
 
-	/** The blocks around the player, who swims in lava as in water. */
+	/** The blocks around the player, who swims in lava as in water. Dragon's breath kills more slowly than that. */
 	static Grid inLava(LocalPlayer player) {
-		return Walking.around(player, LevelGrid.inLava(player));
+		return Walking.around(player, LevelGrid.inLava(player)).throughBreath();
 	}
 
 	/** To the nearest place to stand. */

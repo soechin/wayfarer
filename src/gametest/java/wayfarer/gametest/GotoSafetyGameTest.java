@@ -425,7 +425,7 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> !mc.player.getActiveEffects().isEmpty());
 		String reply = mcp.call(ctx, "goto", target(end, FEET, LONG_ROW));
 		String hint = " | hint=call goto again with the same target to go on from there";
-		checkStart("ERR STUCK | still on the way to " + end + "," + FEET + "," + LONG_ROW + " after 140 seconds, the most that a call takes; stopped at ",
+		checkStart("ERR STUCK | still on the way to " + end + "," + FEET + "," + LONG_ROW + " after 140 seconds, the most that this call takes; stopped at ",
 			reply, "over a row that takes too long");
 		if (!reply.endsWith(hint)) throw new AssertionError("goto should tell how to go on, but was <" + reply + ">");
 		checkKeyboard(ctx, "after the longest call");

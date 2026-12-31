@@ -45,6 +45,7 @@ final class Climber implements Follower {
 		Pos to = places.get(next);
 		if (next == places.size() - 1 && hangsAtTheEnd(m, from, to)) return end(Walker.State.ARRIVED);
 		if (next == places.size() - 1 && m.onGround() && m.over(to) && Math.abs(m.y() - grid.floor(to)) < Walker.EPSILON) return end(Walker.State.ARRIVED);
+		if (grid.breath().barAny(from, places.subList(next, places.size()))) return end(Walker.State.IN_BREATH);
 		if (++ticksOnStep > Walker.STEP_TICKS + Walker.fallTicks(List.of(from, to))) return end(Walker.State.STUCK);
 		if (m.over(from) ? !Climb.leads(grid, from, to) : !grid.standable(to) && !grid.hangs(to)) return end(Walker.State.WAY_CHANGED);
 		if (!m.over(from) && !m.over(to) || m.y() < Math.min(from.y(), to.y()) - Body.CLIMB) return end(Walker.State.OFF_ROUTE);

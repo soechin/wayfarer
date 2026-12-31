@@ -14,6 +14,7 @@ import wayfarer.client.world.PlayerMotion;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
 import wayfarer.core.nav.Follower;
+import wayfarer.core.nav.Fumes;
 import wayfarer.core.nav.Gaze;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
@@ -66,6 +67,7 @@ public final class Walking {
 				case ARRIVED -> arrived(player);
 				case STUCK -> ToolResult.error(ErrorCode.STUCK, "stuck at " + here(player) + " on the way to " + text(goal));
 				case OFF_ROUTE -> ToolResult.error(ErrorCode.STUCK, "something moved you off the route; stopped at " + here(player));
+				case IN_BREATH -> ToolResult.error(ErrorCode.STUCK, "dragon's breath has come onto the way; stopped at " + here(player));
 				case WAY_CHANGED -> ToolResult.error(ErrorCode.STUCK, "the blocks on the way changed; stopped at " + here(player));
 				case WALKING -> {
 					if (!Float.isNaN(move.yaw())) player.setYRot(move.yaw());
@@ -116,6 +118,10 @@ public final class Walking {
 		ToolResult unable = unable(player, start, goal);
 		if (unable != null) return Ready.answered(unable);
 		PathFinder.Result route = PathFinder.find(grid, start, grid.nearestPlace(goal));
+		if (!route.found() && grid.isBarredByBreath(through -> PathFinder.find(through, start, through.nearestPlace(goal)).found())) {
+			return Ready.answered(ToolResult.error(ErrorCode.NO_PATH, "no walking route to " + text(goal) + "; " + Fumes.IN_THE_WAY,
+				Fumes.GOES_AWAY + "call it again, or pick another target"));
+		}
 		if (!route.found()) return Ready.answered(noPath(player, start, goal, route, other -> PathFinder.find(grid, start, other), otherwise));
 		return Ready.to(along(player, grid, goal, start, route.steps(), false));
 	}

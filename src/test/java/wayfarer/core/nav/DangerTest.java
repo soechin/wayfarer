@@ -97,6 +97,18 @@ class DangerTest {
 		for (Pos head : List.of(FEET, FEET.offset(1, 0, 0))) assertTrue(Danger.isBesideHarm(new TestGrid(-3, 3).hurting(head), FEET), head.toString());
 	}
 
+	@Test
+	void dragonsBreathBesideTheWayIsAsBadAsLava() {
+		TestGrid floor = TestGrid.flat(-3, 3, 4);
+		assertEquals(1, Danger.factor(floor, FEET));
+		assertFalse(Danger.isBesideHarm(floor, FEET));
+		floor.breathing(FEET.offset(1, 0, 1));
+		assertEquals(10, Danger.factor(floor, FEET));
+		assertEquals(10, Danger.factor(floor, FEET, GUARDS), "guards are too low");
+		assertTrue(Danger.isBesideHarm(floor, FEET));
+		assertTrue(Danger.isBesideHarm(TestGrid.flat(-3, 3, 4).breathing(FEET), FEET), "where they are");
+	}
+
 	/** For feet at the height of 5, in a column with nothing else in it. */
 	private static double beside(TestGrid grid) {
 		return Danger.beside(grid, 0, 5, 0);

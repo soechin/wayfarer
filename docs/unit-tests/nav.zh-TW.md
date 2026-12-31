@@ -34,7 +34,7 @@
 | `theFeetAreAboveAFullBlockButInsideAPartialOne` | 站在完整方塊上時，腳在它上面那一格；站在半磚上時，腳在半磚那一格 |
 | `aPartialBlockNeedsRoomForTheWholeBodyAboveItsTop` | 同樣高的天花板下，半磚上站不下，比較矮的方塊上站得下 |
 | `whoLeansOutOverAnEdgeNeedsRoomThereAndNothingToStandOn` | 旁邊有身體的空間、又沒有東西可站的地方，才是能探出去的邊 |
-| `otherBlocksChangeNothingElse` | 換掉一些方塊的世界，其他的都不變：還有什麼會傷人、路可以在哪裡結束、多花的時間、爬牆，以及玩家能掉多深。只有必須走得回來的人，才不會掉得更深 |
+| `otherBlocksChangeNothingElse` | 換掉一些方塊的世界，其他的都不變：還有什麼會傷人、龍之吐息、路可以在哪裡結束、多花的時間、爬牆，以及玩家能掉多深。只有必須走得回來的人，才不會掉得更深 |
 | `aPlayerInAPortalStandsThereButOthersDoNot` | 已經在地獄傳送門裡的玩家算是站在那裡，所以走得出來；傳送門的其他部分還是要避開 |
 | `aPlayerInAFireStandsThereButOthersDoNot` | 已經在火裡的玩家也一樣；旁邊的火還是要避開 |
 | `aPlayerInACobwebStandsThereButOthersDoNot` | 在蜘蛛網裡的玩家也一樣；旁邊和頭頂上方的蜘蛛網還是要避開 |
@@ -183,6 +183,7 @@
 | `theEdgeHoldsThemUpUntilAllOfTheBodyIsOverTheDrop` | 往下跳時，整個身體都離開邊緣才會掉下去 |
 | `isDangerWhereThereIsNoWayBackUp` | 還要回來的人，跳不回來的落差算危險 |
 | `isDangerWhereSomethingElseHurts` | 會傷人的不是方塊時，那裡也是危險；已經在裡面的玩家除外，這樣才走得出來 |
+| `isDangerWhereDragonsBreathIsUnlessTheyAreInItAlready` | 有龍之吐息的地方是危險；已經在裡面的玩家除外 |
 | `isAvoidedWhenItDoesNotHurt` | 水之類的雖然不會受傷，也不走進去 |
 | `findsThePlaceBelowOneInTheAir` | 在空中時看下方落腳的地方 |
 | `followsTheFeetFromBlockToBlock` | 走到下一格後腳在哪裡；那裡是牆或太深時就沒有 |
@@ -294,6 +295,7 @@
 | `whoeverStandsBesideADeepDropIsNotBesideHarm` | 站在虛空上的一塊方塊時，走一步算 10 倍，但可以停在那裡 |
 | `harmIsWhatOneGetsIntoWithoutADeepFall` | 要不要停下來，只看腳下 4 格以內的熔岩；上面有地板或水擋著就不算 |
 | `whatHurtsAndIsNoBlockIsHarmToo` | 會傷人的東西不是方塊時（例如龍的頭），也不停在裡面或旁邊 |
+| `dragonsBreathBesideTheWayIsAsBadAsLava` | 在龍之吐息旁邊走一步算 10 步，也不停在那裡 |
 
 ## PathFinderTest
 
@@ -317,6 +319,10 @@
 | `walksAlongAnyDropWhenNoFallHurts` | 玩家摔不傷時，就算旁邊是 30 格深的坑，路線也直直過去 |
 | `walksPastDangerWhenThereIsNoOtherWay` | 一格寬的路旁邊有會傷人的方塊，仍然找得到路 |
 | `keepsAwayFromWhereSomethingElseHurts` | 會傷人的不是方塊時（例如龍頭），路線也會繞開它旁邊 |
+| `goesAroundDragonsBreathAndKeepsABlockAway` | 路線會繞開龍之吐息，並離它一格遠 |
+| `hasNoWayThroughDragonsBreathAlsoWithoutAnotherOne` | 沒有別的路時也不會穿過龍之吐息，而且分得出是不是只有它擋著 |
+| `whoeverIsInDragonsBreathGetsOutAndNotIntoTheNextOne` | 已經在龍之吐息裡的玩家走得出來，但不會走進下一片 |
+| `swimsToAShoreWithoutDragonsBreath` | 在水裡的玩家會游到沒有龍之吐息的岸，就算另一岸比較近 |
 | `walksThroughWhereSomethingElseHurtsWithoutAnotherWay` | 寧可多走 30 格也不穿過那裡；沒有別的路時才穿過去 |
 | `unloadedBlocksAreNotWalkedThroughOrOn` | 未載入的方塊跟要避開的方塊一樣走不過去 |
 | `startAndGoalMustBePlacesToStand` | 起點或目標在半空中，或目標沒有頭的空間時，各有對應的錯誤 |
@@ -399,6 +405,8 @@
 | `theBlockBehindMayGoOnceThePlayerIsInTheStep` | 這時後面那格不見了就沒關係 |
 | `walksOnOutOfAFireThatComesToWhereItIs` | 玩家所在的位置起火時繼續走，在起點或半路都一樣 |
 | `endsWhenAFireComesToTheNextStep` | 下一步那一格起火時，走路就結束 |
+| `endsAsSoonAsDragonsBreathComesAnywhereOntoTheWay` | 還沒走的任何一格出現龍之吐息時就結束，不只看下一格 |
+| `walksOnOutOfDragonsBreathThatComesToWhereItIs` | 玩家在龍之吐息裡時，會繼續走出去 |
 
 ## WalkerStraightTest
 
@@ -590,6 +598,7 @@
 | `theFloorOfThePoolIsNoShore` | 站在池底的玩家到了岸邊還是會跳 |
 | `whoeverIsCarriedOnGoesOnFromThere` | 被水流帶過某一格時，直接往下一格去 |
 | `endsWhenTheShoreIsGone` | 岸上多了方塊時會結束 |
+| `endsWhenDragonsBreathComesToTheShore` | 岸上出現龍之吐息時也會結束 |
 | `eachPartOfTheWayGetsItsOwnTime` | 每一段最多 50 tick，超過就是卡住；`maxTicks` 把每一段都算進去 |
 | `theWayLeadsThroughTheWaterToTheGoal` | HUD 上的線和進度把游泳和走路算成同一條路 |
 | `whoeverSetsOutAshoreOnlyWalks` | 從岸上出發時就是一般走路 |
@@ -650,6 +659,7 @@
 | `stepsOverTheEdgeToTheFloorOnTopOfTheWall` | 到頂端時往前，腳高過邊緣之前也按跳躍 |
 | `thePartsOfTheWayCountAsOne` | HUD 上的線和進度把攀爬和走路算成同一條路 |
 | `endsWhereTheLadderEndsNow` | 下面的梯子不見、掉下去會受傷時結束 |
+| `endsWhenDragonsBreathComesToWhereTheyClimbTo` | 要爬去的地方出現龍之吐息時結束 |
 | `endsWhenAFloorIsGoneWhileTheyAreOnTheWayToIt` | 頂端的地面不見時結束 |
 | `endsWhenSomethingPushesThemOff` | 被推到梯子旁邊，或低了一格時結束 |
 | `endsWhenItGetsThemNoFurther` | 每一格最多 50 tick |

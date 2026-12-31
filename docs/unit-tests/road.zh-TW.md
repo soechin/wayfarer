@@ -115,6 +115,7 @@
 | `eachBlockThatComesDownCostsMoreThanOneThatIsThereAlready` | 上面每多一塊礫石都加一樣多，而且比原本就在那裡的方塊貴 |
 | `aFloorThatSomebodyCanStandOnCostsMore` | 上面有兩格空間的方塊，挖掉的成本比岩石裡面的高 |
 | `aFloorInTheRoomAboveAnotherOneCostsMore` | 放地板的地方離下面能站的地面不到三格空間時，成本也比較高 |
+| `doesNotStepIntoDragonsBreathButOutOfIt` | 不會走進龍之吐息，走在地上或挖過去都一樣；已經在裡面的玩家走得出來 |
 
 ## PavingTest
 
@@ -258,6 +259,7 @@
 | `usesOnlyTheBeginningOfARoad` | 12 步的路只用前 8 步 |
 | `onADetourItUsesTheRoadUntilItIsNearerThanEver` | 之前到過更近的地方時，會超過 8 步繼續走，直到比那裡更近，分兩次走 |
 | `looksAgainWhenAStepIsNotPossibleAnyMore` | 地面不見時要重新找路 |
+| `looksAgainWhenDragonsBreathComesOntoTheRoad` | 路上出現龍之吐息時也一樣 |
 | `looksAgainWhenThePlayerIsAwayFromOrAtTheEndOfTheRoad` | 玩家離開了路，或已經走完時也一樣 |
 | `whoLeanedOutToPlaceABlockWalksBackOntoTheRoad` | 玩家就在路旁邊時走回路上；要挖或要放方塊才回得去的地方不走 |
 | `placesTheFloorAfterTheDigging` | 先挖掉擋路的方塊，再放它下面的地板 |

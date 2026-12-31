@@ -61,6 +61,7 @@ ERR NO_PATH | no way to 12,64,-5 by walking, digging and placing; the nearest pl
 - 先往旁邊走遠一點，通往目標的直線就不一樣，[找路的範圍](#看多遠)也跟著不同。遇到很寬的熔岩流，或很寬又挖不掉的牆時，可以這樣繞過去。
 - 多帶一些方塊就可能有路時，會列出 `places without a floor, for which you carry too few blocks`。這時提示是去拿方塊，並寫出可以用哪幾種。身上完全沒有方塊時，幾乎都會列出這一項，就算真正擋路的是別的東西。
 - 往下的落差不會列出來，因為它不會為了[往下走](#每一步)放地板。
+- 因為[不會走進龍之吐息](goto.zh-TW.md#遠離危險)而有地方過不去時，會列出 `dragon's breath`。它過一陣子就散掉，所以提示會先說用同一個目標再呼叫一次 `make_path`。
 - 這次呼叫有方塊挖失敗或放失敗時，會寫出原因，例如前面站著生物。
   - 做到一半才失敗的，提示是再呼叫一次，因為下一次會重新嘗試每一塊。
   - 還沒開始就被拒絕的，提示不變，因為從同一個地方用 [place_block](place_block.zh-TW.md) 也會被拒絕。
@@ -316,6 +317,10 @@ ERR NO_PATH | no way to 12,64,-5 by walking, digging and placing; the nearest pl
 - 站在那扇門的門口：回傳的內容完全等於說明這一點的 `NO_PATH` 錯誤。
 - 站在 1 格寬岩架上的地獄傳送門裡，帶 64 塊鵝卵石：`NO_PATH` 錯誤會寫出傳送門擋在要放地板的位置前面。
 - 挖到一半按 B：回傳 `ERR PAUSED` 並附上位置。玩家可以重新用鍵盤控制，石頭也還在。
+
+### BreathGameTest
+
+檢查的內容列在 [goto](goto.zh-TW.md#breathgametest) 那一頁：玩家和目標中間有龍之吐息。
 
 ### WaterGameTest
 

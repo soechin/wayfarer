@@ -1,6 +1,7 @@
 package wayfarer.core.going;
 
 import wayfarer.core.control.WaitLimits;
+import wayfarer.core.nav.Fumes;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Way;
@@ -47,7 +48,7 @@ public final class Journey {
 		record Climb(Pos foot, Pos top, int blocks) implements Next {
 		}
 
-		/** Look for another way, because a door did not open or a wall was too high. */
+		/** Look for another way, because a door did not open, a wall was too high or dragon's breath has come. */
 		record LookAgain() implements Next {
 		}
 
@@ -65,7 +66,7 @@ public final class Journey {
 
 	private final RouteSearch search;
 	private final int maxTicks;
-	/** Null while there is none, because a door on it did not open or a wall was too high. */
+	/** Null while there is none, because a door on it did not open, a wall was too high or dragon's breath has come onto it. */
 	private Route route;
 	/** The index of the place on it where the player is. */
 	private int at;
@@ -87,7 +88,8 @@ public final class Journey {
 	public Journey(RouteSearch search, Route route) {
 		this.search = search;
 		this.route = route;
-		// Nobody knows how long the other ways are when a door does not open or a wall is too high.
+		// Nobody knows how long the other ways are when a door does not open or a wall is too high. Around dragon's breath there is time, as each step may take
+		// 10 times as long as it does.
 		maxTicks = route.doors().isEmpty() && route.climbs().isEmpty() ? Math.min(route.maxTicks(), WaitLimits.LONGEST_CALL) : WaitLimits.LONGEST_CALL;
 	}
 
@@ -132,6 +134,21 @@ public final class Journey {
 		at = stop();
 		inside = true;
 		route.doors().subList(0, opened).stream().filter(passage -> passage.oneWay() && passage.doorway() < at).map(Route.Passage::door).forEach(oneWay::add);
+	}
+
+	/**
+	 * Takes note that the {@link Next.Walk} has ended before that.
+	 *
+	 * @param breath where dragon's breath is now
+	 * @param left   how many steps were left
+	 * @return whether there is to be another way, because that is on the rest of this one
+	 */
+	public boolean stopped(Fumes breath, int left) {
+		int stop = stop();
+		int reached = Math.max(at, stop - left);
+		if (!breath.barAny(route.places().get(reached), route.places().subList(reached + 1, stop + 1))) return false;
+		route = null;
+		return true;
 	}
 
 	/**
@@ -271,7 +288,7 @@ public final class Journey {
 	 */
 	public ToolResult tooLate(String target, String pos) {
 		return search.withReasons(ToolResult.error(ErrorCode.STUCK, "still on the way to " + target + " after "
-			+ WaitLimits.LONGEST_CALL / WaitLimits.SECOND + " seconds, the most that a call takes; stopped at " + pos,
+			+ maxTicks / WaitLimits.SECOND + " seconds, the most that this call takes; stopped at " + pos,
 			GO_ON));
 	}
 }

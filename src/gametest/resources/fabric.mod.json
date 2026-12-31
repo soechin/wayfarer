@@ -94,6 +94,7 @@
 			"wayfarer.gametest.ThrowEyeGameTest",
 			"wayfarer.gametest.ShootGameTest",
 			"wayfarer.gametest.CrystalGameTest",
+			"wayfarer.gametest.BreathGameTest",
 			"wayfarer.gametest.AttackGameTest",
 			"wayfarer.gametest.DefenseGameTest",
 			"wayfarer.gametest.FightMovesGameTest",

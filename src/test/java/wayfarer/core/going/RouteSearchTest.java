@@ -70,6 +70,19 @@ class RouteSearchTest {
 		assertEquals("ERR NO_PATH | no way; oak_door at 0,1,0 did not open: a mob is in the way | hint=look around", search.withReasons(NO_WAY).text());
 	}
 
+	/** Right behind the only door. */
+	@Test
+	void saysWhenOnlyDragonsBreathIsInTheWay() {
+		DoorScene scene = DoorScene.of(DOOR);
+		scene.world.breathing(new Pos(0, 1, 1));
+		assertNull(scene.find(search, START, END).route());
+		assertEquals("ERR NO_PATH | no way; dragon's breath is in the way | hint=dragon's breath is gone after a while: call it again, or pick another target",
+			search.withReasons(NO_WAY).text());
+		search.shut(DOOR, "a mob is in the way");
+		assertNull(scene.find(search, START, END).route());
+		assertEquals("ERR NO_PATH | no way; oak_door at 0,1,0 did not open: a mob is in the way | hint=look around", search.withReasons(NO_WAY).text(), "the door as well");
+	}
+
 	@Test
 	void whoWalksAroundForLongerOpensWhatAClickOpens() {
 		Door plate = DoorScene.iron(4, 0, new Pos(4, 1, -1));

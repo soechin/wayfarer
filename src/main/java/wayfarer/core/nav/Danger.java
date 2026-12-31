@@ -10,7 +10,7 @@ import java.util.List;
 public final class Danger {
 	/**
 	 * Where whoever slips dies: in lava, however deep below it is, in the void, or by the fall. What else hurts beside the way counts the same, such as
-	 * fire or a cactus. Design choice: rather walk 9 blocks more than pass one such block. Cost: detours, and a longer search. Measured on drawn ravines, ledges
+	 * fire, a cactus or dragon's breath. Design choice: rather walk 9 blocks more than pass one such block. Cost: detours, and a longer search. Measured on drawn ravines, ledges
 	 * over lava and islands over the void (1,080 ways), against a rule that counted each drop 2 times: half as many steps from which a slip kills, ways 1%
 	 * longer, and of 756 ways that were found, 5 longer ones are not within {@link PathFinder#MAX_VISITED} anymore, while 1 other is.
 	 */
@@ -60,7 +60,7 @@ public final class Danger {
 	 * is, so that they can stop and work on a narrow bridge or a roof: whoever stands still does not fall.
 	 */
 	public static boolean isBesideHarm(Grid grid, Pos pos) {
-		if (grid.hurts(pos)) return true;
+		if (grid.hurts(pos) || breathes(grid, pos.x(), pos.y(), pos.z())) return true;
 		for (int[] side : AROUND) {
 			if (hurts(grid, pos.x() + side[0], pos.y(), pos.z() + side[1], grid.mostDrop() + 1)) return true;
 		}
@@ -72,13 +72,20 @@ public final class Danger {
 	 * {@link Fall#bottom}. Design choice: the leaf of a door in between does not count. Cost: a detour around a place whose only danger is behind a door.
 	 */
 	public static double beside(Grid grid, int x, int feet, int z) {
+		if (breathes(grid, x, feet, z)) return DEADLY;
 		double damage = Fall.damage(feet - Fall.bottom(grid, new Pos(x, feet, z), x, z), grid.mostDrop());
 		return Fall.kills(damage) ? DEADLY : damage > 0 ? HURTS : 1;
 	}
 
+	/** Whether dragon's breath is there. It grows, too, so that a way right beside it would soon lead through it. */
+	private static boolean breathes(Grid grid, int x, int feet, int z) {
+		Fumes breath = grid.breath();
+		return breath != Fumes.NONE && breath.reach(new Pos(x, feet, z));
+	}
+
 	/** Whether a body with the feet at that height gets into something that hurts in that column, down to so many blocks below the feet. */
 	private static boolean hurts(Grid grid, int x, int feet, int z, int down) {
-		if (grid.hurts(x, feet, z)) return true;
+		if (grid.hurts(x, feet, z) || breathes(grid, x, feet, z)) return true;
 		for (int y = feet + 1; y >= feet - down; y--) {
 			Cell cell = grid.cell(x, y, z);
 			if (cell.kind() == Cell.Kind.HARMFUL) return true;

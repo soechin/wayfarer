@@ -470,6 +470,8 @@ The ender dragon leaves clouds of breath: where it sits, and where its fireballs
 
 For the AI it is like [fighting back](#fighting-back), with the same error `ERR ATTACKED` and an event of the same name. It comes before a fight with other mobs, which ends with `stopped=in_breath`, and after [lava](#out-of-lava). During an `attack` on the dragon, that keeps the player out of the breath itself.
 
+Whoever is outside of a cloud does not walk into it: [goto](goto.md#keeping-away-from-danger), [make_path](make_path.md#no-way) and the way up to an [end crystal](attack.md#end-crystals) lead around it, and when there is no other way, the error says at once that it is in the way. Only in a fight with the dragon they rather go through a few blocks of it than touch its head.
+
 ```
 - attacked by=ender_dragon with=dragon_breath escaping=true hint="call get_status until it no longer says escaping=true"
 - attacked by=ender_dragon with=dragon_breath out=true pos=3,61,17 health=20

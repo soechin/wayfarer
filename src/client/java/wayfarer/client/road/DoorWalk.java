@@ -43,7 +43,7 @@ public final class DoorWalk implements Action {
 	private final Journey journey;
 	private final Supplier<Grid> around;
 	private final Pace pace;
-	/** Looks for another way when a door does not open or a wall is too high. */
+	/** Looks for another way when a door does not open, a wall is too high or dragon's breath comes. */
 	private final Supplier<WayAhead> again;
 	/** For when the player does not walk. */
 	private final ClientInput rest = new RestInput();
@@ -56,7 +56,7 @@ public final class DoorWalk implements Action {
 	/**
 	 * @param journey has begun with the route to {@code goal}
 	 * @param around  the world around the player as that route was found in it, as it is now
-	 * @param again   looks for another way there when a door does not open or a wall is too high
+	 * @param again   looks for another way there when a door does not open, a wall is too high or dragon's breath comes
 	 */
 	public DoorWalk(LocalPlayer player, Goal goal, Journey journey, Supplier<Grid> around, Pace pace, Supplier<WayAhead> again) {
 		this.player = player;
@@ -80,8 +80,13 @@ public final class DoorWalk implements Action {
 
 	@Override
 	public Way way() {
-		Way walk = running == null ? null : running.way();
-		return journey.way(grid, walk == null ? 0 : walk.all() - walk.done());
+		return journey.way(grid, left(running));
+	}
+
+	/** How many steps of that walk are left, which is 0 when it is something else or null. */
+	private static int left(Action walk) {
+		Way way = walk == null ? null : walk.way();
+		return way == null ? 0 : way.all() - way.done();
 	}
 
 	@Override
@@ -132,8 +137,8 @@ public final class DoorWalk implements Action {
 			case Journey.Next.Close(Door door) -> journey.closed(result, isOpen(door));
 			case Journey.Next.Climb _ -> journey.climbed(result, ((Climbing) over).left());
 			default -> {
-				if (!result.ok()) return result;
-				journey.walked();
+				if (result.ok()) journey.walked();
+				else if (!journey.stopped(grid.breath(), left(over))) return result;
 			}
 		}
 		return null;

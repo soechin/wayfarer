@@ -17,6 +17,7 @@ import wayfarer.client.world.Sight;
 import wayfarer.core.control.WaitLimits;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
+import wayfarer.core.nav.Fumes;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
@@ -321,6 +322,7 @@ final class RoadWork implements Action {
 		String limit = result.failure() == RoadSearch.Failure.SEARCH_LIMIT ? " found within the search limit" : "";
 		String obstacles = result.obstacles().stream().map(this::text).collect(Collectors.joining(", "));
 		String hint = result.obstacles().contains(Obstacle.NO_BLOCKS) ? GET_BLOCKS : GO_ON_OTHERWISE;
+		if (result.obstacles().contains(Obstacle.BREATH)) hint = Fumes.GOES_AWAY + "call make_path again with the same target; when that fails too, " + hint;
 		String means = aim.places() ? " by walking, digging and placing" : " by walking and digging";
 		return ToolResult.error(ErrorCode.NO_PATH, "no way to " + text(target()) + means + limit
 			+ "; the nearest place it can get to is " + text(result.nearest()) + (obstacles.isEmpty() ? "" : "; what it left alone, not always in the way: " + obstacles)
@@ -341,6 +343,7 @@ final class RoadWork implements Action {
 			case NOT_NATURAL -> "blocks that are not natural";
 			case UNBREAKABLE -> "blocks that you cannot break";
 			case FLUID -> "water or lava";
+			case BREATH -> "dragon's breath";
 			case LOOSE -> "loose blocks such as gravel";
 			case NO_BLOCKS -> "places without a floor" + (aim.places() ? ", for which you carry too few blocks" : "");
 		};

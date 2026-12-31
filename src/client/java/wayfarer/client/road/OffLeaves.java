@@ -4,6 +4,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.LeavesBlock;
 import wayfarer.core.nav.Cell;
+import wayfarer.core.nav.Fumes;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
 
@@ -34,6 +35,11 @@ public final class OffLeaves implements Grid {
 	@Override
 	public boolean hurts(int x, int y, int z) {
 		return blocks.hurts(x, y, z);
+	}
+
+	@Override
+	public Fumes breath() {
+		return blocks.breath();
 	}
 
 	@Override

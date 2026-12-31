@@ -2,6 +2,7 @@ package wayfarer.core.nav;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
 /** The world as the path finder sees it. The game reads real blocks; tests draw their own. */
 @FunctionalInterface
@@ -25,6 +26,30 @@ public interface Grid {
 
 	default boolean hurts(Pos p) {
 		return hurts(p.x(), p.y(), p.z());
+	}
+
+	/** Where dragon's breath is. As a rule there is none. */
+	default Fumes breath() {
+		return Fumes.NONE;
+	}
+
+	/** The same world for whoever also goes through dragon's breath. */
+	default Grid throughBreath() {
+		return new Changed(this, this::cell) {
+			@Override
+			public Fumes breath() {
+				return Fumes.NONE;
+			}
+		};
+	}
+
+	/**
+	 * Whether only dragon's breath keeps the player from what no way was found to.
+	 *
+	 * @param isFound whether there is a way in that world
+	 */
+	default boolean isBarredByBreath(Predicate<Grid> isFound) {
+		return breath() != Fumes.NONE && isFound.test(throughBreath());
 	}
 
 	/** The same world with these blocks. */

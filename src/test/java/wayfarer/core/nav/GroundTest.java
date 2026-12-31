@@ -58,6 +58,13 @@ class GroundTest {
 	}
 
 	@Test
+	void isDangerWhereDragonsBreathIsUnlessTheyAreInItAlready() {
+		Pos east = new Pos(1, 1, 0);
+		assertColumn(Side.DANGER, null, Double.NEGATIVE_INFINITY, flat().breathing(east));
+		assertColumn(Side.FREE, east, 1, flat().breathing(east, FEET));
+	}
+
+	@Test
 	void isAvoidedWhenItDoesNotHurt() {
 		for (Cell avoided : List.of(Cell.WATER, Cell.WATERFALL, Cell.AVOID)) {
 			assertColumn(Side.AVOIDED, null, Double.NEGATIVE_INFINITY, flat().set(1, 1, 0, avoided));

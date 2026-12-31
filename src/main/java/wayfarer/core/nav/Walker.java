@@ -80,6 +80,8 @@ public final class Walker implements Follower {
 		 * none of the next steps on level ground.
 		 */
 		OFF_ROUTE,
+		/** Dragon's breath has come onto the way. */
+		IN_BREATH,
 		/** The blocks changed, so the next step can no longer be made or stood on, or a straight way no longer leads to any of the next ones. */
 		WAY_CHANGED
 	}
@@ -248,6 +250,7 @@ public final class Walker implements Follower {
 		Pos headedFor = steps.get(ahead);
 		grid = world.leaving(m.over(headedFor) ? headedFor : straightFrom == null ? last : m.feet());
 		moveOn(m);
+		if (grid.breath().barAny(last, steps.subList(next, steps.size()))) return State.IN_BREATH;
 		Motion before = straightFrom;
 		boolean straight = !keepsToSteps && goesStraight(m, headedFor);
 		sprints &= straight;

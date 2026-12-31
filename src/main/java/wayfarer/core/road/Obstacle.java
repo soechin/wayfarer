@@ -12,6 +12,8 @@ public enum Obstacle {
 	UNBREAKABLE,
 	/** Something loose, such as gravel, would come down on the player or go away under them. */
 	LOOSE,
+	/** Dragon's breath is there. */
+	BREATH,
 	/** There is no floor, and the player carries too few blocks to place one. */
 	NO_BLOCKS
 }

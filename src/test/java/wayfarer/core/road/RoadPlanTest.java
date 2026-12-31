@@ -57,6 +57,12 @@ class RoadPlanTest {
 	}
 
 	@Test
+	void looksAgainWhenDragonsBreathComesOntoTheRoad() {
+		ground.breathing(at(2));
+		assertEquals(new Next.LookAgain(), plan.next(ground, START));
+	}
+
+	@Test
 	void looksAgainWhenThePlayerIsAwayFromOrAtTheEndOfTheRoad() {
 		assertEquals(new Next.LookAgain(), plan.next(ground, new Pos(1, 1, 2)));
 		assertEquals(new Next.LookAgain(), plan.next(ground, at(5)));

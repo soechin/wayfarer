@@ -21,7 +21,7 @@
 |---|---|
 | `theLeafOfAClosedDoorIsInNobodysWay` | 點了會開或壓力板會打開的門，上下兩半每一側都過得去；旁邊的牆還是牆 |
 | `otherDoorsAreAsTheyAre` | 沒有壓力板的鐵門和打開的門，門板維持原樣 |
-| `whatHurtsBesideThemIsSeen` | 會傷人、但不是方塊的東西（例如龍頭），在有門的世界裡也看得到 |
+| `whatHurtsBesideThemIsSeen` | 會傷人、但不是方塊的東西（例如龍頭或龍之吐息），在有門的世界裡也看得到 |
 | `oneThatDidNotOpenCountsAsClosedFromThenOn` | 沒打開的門，到呼叫結束前都算擋路，就算後來開了也一樣 |
 | `noRouteEndsInAClosedDoor` | 路線可以停在打開的門裡，或關著的門前面，但不能停在關著的門裡 |
 | `aDoorTakesTimeWhenItsLeafIsInTheWay` | 穿過關著的門要多花時間，從門板旁邊經過則不用 |
@@ -94,6 +94,7 @@
 | `whatWouldComeOffKeepsADoorShut` | 上面有火把的門不會打開，錯誤會寫出門和火把 |
 | `thenItGoesAroundOrThroughAnotherDoor` | 有缺口或另一扇門時，就走那裡 |
 | `aDoorThatDidNotOpenIsAWallUntilTheCallEnds` | 沒打開的門不會再出現在路線上，錯誤會說明原因 |
+| `saysWhenOnlyDragonsBreathIsInTheWay` | 只差龍之吐息就有路時，錯誤會說是它擋住了；門也擋著時，寫的是門 |
 | `whoWalksAroundForLongerOpensWhatAClickOpens` | 要來回走很多趟的工作裡，點一下就開的門是通路；要靠壓力板的、上面有火把的，和之前沒打開的都不是 |
 | `withoutAWayTheNextStepIsToMakeOne` | 沒有路時，提示是用同一個目標呼叫 make_path；沒填高度時，會請 AI 補上 |
 | `theNearestPlaceThatFitsIsFoundThroughADoorAndOverNoWall` | 去最近的合適位置時會穿過關著的門，但不翻牆，就算帶著可以墊的方塊也一樣。門打不開，或玩家沒有站在地上時，會有原因 |
@@ -156,6 +157,7 @@
 | `aDoorThatSomebodyElseHasClosedSinceIsNotLeftOpen` | 玩家看到已經關上的門，回傳內容和錯誤都不會提到；其他的照樣寫出來 |
 | `aDoorThatItClosesLaterIsNoLongerLeftOpen` | 之後又開過並關上的門，不再提到 |
 | `showsTheWholeWayAlsoInFrontOfADoor` | 顯示的路線會一直到門後面，也會說走了全部的多少 |
+| `looksForAnotherWayWhenDragonsBreathComesOntoTheRestOfIt` | 龍之吐息來到下一扇門之前還沒走的路上時，要重新找路；在玩家後面或那扇門後面時不用 |
 | `hasTimeForOtherWaysOnlyWhenThereIsADoor` | 最多要多少 tick：每一步需要的時間；路上有門時，就是一次呼叫最多能用的時間 |
 | `takesNoLongerThanACallMayOnALongWay` | 沒有門但路很長時，也不會超過一次呼叫最多能用的時間 |
 | `whenTheTimeIsUpItSaysWhichDoorsDidNotOpenAndHowToGoOn` | 時間到時的錯誤會寫出玩家在哪裡、哪些門沒打開，以及怎麼繼續走 |

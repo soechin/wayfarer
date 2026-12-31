@@ -103,6 +103,10 @@ final class Digging {
 		if (end == null) return null;
 		double step = Moves.step(start, end);
 		if (Double.isNaN(step) || Double.isNaN(Moves.step(end, start))) return null;
+		if (ground.breath().bar(start.pos(), to)) {
+			obstacles.add(Obstacle.BREATH);
+			return null;
+		}
 		// In this order, so that each block is in sight once those before it are gone.
 		List<Pos> dig = Moves.room(start, end).stream().filter(pos -> !isOpen(pos) && !cleared.contains(pos)).toList();
 		double ticks = dig.isEmpty() ? 0 : ticks(start, end, dig, new CaveIn(ground, cleared));

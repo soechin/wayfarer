@@ -224,6 +224,27 @@ class WalkerTest {
 	}
 
 	@Test
+	void endsAsSoonAsDragonsBreathComesAnywhereOntoTheWay() {
+		for (int x = 1; x <= 3; x++) {
+			TestGrid g = TestGrid.flat(-5, 5, 0);
+			Walker w = new Walker(g, START, List.of(new Pos(1, 1, 0), new Pos(2, 1, 0), new Pos(3, 1, 0)), false);
+			assertEquals(Walker.State.WALKING, w.tick(still(START, 0.5, 0.5)).state());
+			g.breathing(new Pos(x, 1, 0));
+			assertEquals(Walker.State.IN_BREATH, w.tick(still(START, 0.5, 0.5)).state(), "at x=" + x);
+		}
+	}
+
+	@Test
+	void walksOnOutOfDragonsBreathThatComesToWhereItIs() {
+		Pos first = new Pos(1, 1, 0);
+		TestGrid g = TestGrid.flat(-5, 5, 0);
+		Walker w = new Walker(g, START, List.of(first, new Pos(2, 1, 0)), false);
+		g.breathing(START, first);
+		assertEquals(Walker.State.WALKING, w.tick(still(START, 0.5, 0.5)).state(), "at the start");
+		assertEquals(Walker.State.WALKING, w.tick(still(first, 1.5, 0.5)).state(), "in the next step");
+	}
+
+	@Test
 	void brakesInTheGoalBeforeItsBodySlidesOut() {
 		Pos goal = new Pos(1, 1, 0);
 		double halfAPush = Body.push(true, Body.MOVEMENT_SPEED, Body.FRICTION) / 2;

@@ -49,6 +49,7 @@ final class Swimmer implements Follower {
 	}
 
 	private Walker.Move swim(Motion m) {
+		if (grid.breath().barAny(places.get(next - 1), places.subList(next, places.size()))) return end(Walker.State.IN_BREATH);
 		if (!grid.standable(places.get(shore)) && !grid.hangs(places.get(shore))) return end(Walker.State.WAY_CHANGED);
 		// Also beside the waterfall, because whoever has slipped out of it does not have to get back in.
 		while (goesDown(next) && m.y() < places.get(next).y() + 1) reach(next);

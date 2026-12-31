@@ -1,10 +1,14 @@
 package wayfarer.core.road;
 
 import wayfarer.core.nav.Cell;
+import wayfarer.core.nav.Fumes;
 import wayfarer.core.nav.Pos;
 
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** A drawn world: one kind of block everywhere except where others are set, and unloaded outside the given x and z range. */
 final class TestGround implements Ground {
@@ -37,6 +41,7 @@ final class TestGround implements Ground {
 	private static final Block UNLOADED = new Block(Cell.UNLOADED, new Material(false, false, false, false, 0));
 
 	private final Map<Pos, Block> blocks = new HashMap<>();
+	private final Set<Pos> breath = new HashSet<>();
 	private final Block filling;
 	private final int size;
 	private int carried;
@@ -87,6 +92,12 @@ final class TestGround implements Ground {
 		return this;
 	}
 
+	/** Dragon's breath reaches whoever has the feet in one of these places. */
+	TestGround breathing(Pos... places) {
+		breath.addAll(List.of(places));
+		return this;
+	}
+
 	/** Digs all that a step needs. */
 	void dig(Step step) {
 		for (Pos pos : step.dig()) set(pos, AIR);
@@ -95,6 +106,11 @@ final class TestGround implements Ground {
 	@Override
 	public Cell cell(int x, int y, int z) {
 		return at(new Pos(x, y, z)).cell();
+	}
+
+	@Override
+	public Fumes breath() {
+		return breath.isEmpty() ? Fumes.NONE : breath::contains;
 	}
 
 	@Override

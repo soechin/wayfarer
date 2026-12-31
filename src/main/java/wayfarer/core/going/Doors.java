@@ -1,6 +1,7 @@
 package wayfarer.core.going;
 
 import wayfarer.core.nav.Cell;
+import wayfarer.core.nav.Fumes;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
@@ -206,6 +207,11 @@ public final class Doors implements Grid {
 	@Override
 	public boolean hurts(int x, int y, int z) {
 		return world.hurts(x, y, z);
+	}
+
+	@Override
+	public Fumes breath() {
+		return world.breath();
 	}
 
 	@Override

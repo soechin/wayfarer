@@ -67,6 +67,13 @@ class ClimberTest {
 	}
 
 	@Test
+	void endsWhenDragonsBreathComesToWhereTheyClimbTo() {
+		up.tick(at(1, MIDDLE, true));
+		grid.breathing(TOP);
+		assertEquals(Walker.State.IN_BREATH, up.tick(at(1.5, MIDDLE, false)).state());
+	}
+
+	@Test
 	void endsWhenAFloorIsGoneWhileTheyAreOnTheWayToIt() {
 		up.tick(at(1, MIDDLE, true));
 		up.tick(at(3.9, MIDDLE, false));

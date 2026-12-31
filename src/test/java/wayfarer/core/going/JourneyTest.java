@@ -3,6 +3,7 @@ package wayfarer.core.going;
 import org.junit.jupiter.api.Test;
 import wayfarer.core.control.WaitLimits;
 import wayfarer.core.going.Journey.Next;
+import wayfarer.core.nav.Fumes;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
@@ -358,6 +359,24 @@ class JourneyTest {
 		assertEquals("2/5", journey.way(scene.world, 1).progress());
 	}
 
+	/** What comes behind a door shows once the player is through it. */
+	@Test
+	void looksForAnotherWayWhenDragonsBreathComesOntoTheRestOfIt() {
+		Journey journey = journey(DoorScene.of());
+		assertEquals(walk(-2, 3), journey.next());
+		assertFalse(journey.stopped(Fumes.NONE, 5), "something else stopped the player");
+		assertFalse(journey.stopped(at(-1)::equals, 3), "it is behind them");
+		assertEquals(walk(-2, 3), journey.next());
+		assertTrue(journey.stopped(at(1)::equals, 3));
+		assertEquals(new Next.LookAgain(), journey.next());
+		journey.goOn(DoorScene.of().find(search, at(0), END).route());
+		assertEquals(walk(0, 3), journey.next());
+
+		Journey withDoor = journey(DoorScene.of(DOOR));
+		assertEquals(walk(-2, -1), withDoor.next());
+		assertFalse(withDoor.stopped(at(1)::equals, 1), "behind the door");
+	}
+
 	@Test
 	void hasTimeForOtherWaysOnlyWhenThereIsADoor() {
 		Route open = DoorScene.of().find(search, START, END).route();
@@ -379,7 +398,7 @@ class JourneyTest {
 	@Test
 	void whenTheTimeIsUpItSaysWhichDoorsDidNotOpenAndHowToGoOn() {
 		Journey journey = journey(DoorScene.of(DOOR));
-		String late = "ERR STUCK | still on the way to 0,1,3 after 140 seconds, the most that a call takes; stopped at 0,1,-1";
+		String late = "ERR STUCK | still on the way to 0,1,3 after 140 seconds, the most that this call takes; stopped at 0,1,-1";
 		String hint = " | hint=call goto again with the same target to go on from there";
 		assertEquals(late + hint, journey.tooLate("0,1,3", "0,1,-1").text());
 		walks(journey, -2, -1);

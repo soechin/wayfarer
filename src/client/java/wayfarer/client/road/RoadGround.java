@@ -9,6 +9,7 @@ import wayfarer.client.nav.Walking;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
 import wayfarer.core.nav.Cell;
+import wayfarer.core.nav.Fumes;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.road.FloorBlocks;
@@ -54,6 +55,11 @@ final class RoadGround implements Ground {
 	@Override
 	public Cell cell(int x, int y, int z) {
 		return grid.cell(x, y, z);
+	}
+
+	@Override
+	public Fumes breath() {
+		return grid.breath();
 	}
 
 	@Override

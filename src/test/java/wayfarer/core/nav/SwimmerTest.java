@@ -101,6 +101,12 @@ class SwimmerTest {
 	}
 
 	@Test
+	void endsWhenDragonsBreathComesToTheShore() {
+		pool.breathing(SHORE);
+		assertMoveEnds(Walker.State.IN_BREATH, swims(0.5, 0.1));
+	}
+
+	@Test
 	void eachPartOfTheWayGetsItsOwnTime() {
 		for (int i = 0; i < Walker.STEP_TICKS; i++) assertEquals(Walker.State.WALKING, swims(0.5, -0.9).state());
 		for (int i = 0; i < Walker.STEP_TICKS; i++) assertEquals(Walker.State.WALKING, swims(0.5, 0.1).state());

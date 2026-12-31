@@ -61,6 +61,7 @@ ERR NO_PATH | no way to 12,64,-5 by walking, digging and placing; the nearest pl
 - From a place farther to one side, the straight line to the target is another one, and so is [where it looks](#how-far-it-looks). That is the way past a wide flow of lava, or a wide wall that nothing breaks.
 - `places without a floor, for which you carry too few blocks` is listed when more blocks could have made a way. The hint then is to get more of them, and names those that it places. A player who carries none sees this nearly always, also when something else is in the way.
 - A drop is never listed: it places no floor for [a step down](#steps).
+- `dragon's breath` is listed when it kept the search from a step, because [no step leads into it](goto.md#keeping-away-from-danger). It is gone after a while, so the hint then begins with calling `make_path` again with the same target.
 - When digging or placing a block went wrong in this call, the error says why, such as a mob in front of it.
   - When it went wrong during the work, the hint is to call it again, because the next call tries every block anew.
   - When it was refused before it began, as [place_block](place_block.md) would refuse it from there, too, the hint stays as it is.
@@ -316,6 +317,10 @@ Not arriving:
 - In the doorway of that door: the reply is exactly the `NO_PATH` error, which says so.
 - In a portal on a ledge 1 block wide, with 64 cobblestone: the `NO_PATH` error says that the portal is in front of where the floor has to go.
 - Pressing B while the player digs: `ERR PAUSED` with the position. The keyboard input is back, and the stone stays.
+
+### BreathGameTest
+
+What it checks is listed with [goto](goto.md#breathgametest): dragon's breath between the player and the target.
 
 ### WaterGameTest
 

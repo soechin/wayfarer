@@ -23,7 +23,9 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import wayfarer.core.nav.Body;
 import wayfarer.core.nav.Cell;
+import wayfarer.core.nav.Fumes;
 import wayfarer.core.nav.Grid;
+import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
 
 import java.util.IdentityHashMap;
@@ -32,6 +34,7 @@ import java.util.function.Function;
 
 /** The blocks the client knows, as the path finder sees them. Use on the client thread only. */
 public final class LevelGrid implements Grid {
+	private final LocalPlayer player;
 	private final Level level;
 	private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 	/** What was found out about a block state before: a search reads the same few states very often. */
@@ -47,6 +50,9 @@ public final class LevelGrid implements Grid {
 	 */
 	private final WorldBorder border;
 	private final int mostDrop;
+	/** Where dragon's breath was in the game tick {@link #breathTick}, or null before the first look. */
+	private Fumes breath;
+	private int breathTick;
 
 	/** Those that the player is in, also when they have just left the world. The game has none any more then, but what they did there is still told. */
 	public LevelGrid(LocalPlayer player) {
@@ -54,6 +60,7 @@ public final class LevelGrid implements Grid {
 	}
 
 	private LevelGrid(LocalPlayer player, Function<String, Cell> instead, boolean climbs) {
+		this.player = player;
 		level = player.level();
 		this.instead = instead;
 		this.climbs = climbs;
@@ -119,6 +126,16 @@ public final class LevelGrid implements Grid {
 		if (level.dragonParts().isEmpty()) return false;
 		double floor = floor(new Pos(x, y, z));
 		return DragonSight.touches(level, EntityTypes.PLAYER.getDimensions().makeBoundingBox(x + 0.5, Double.isNaN(floor) ? y : floor, z + 0.5));
+	}
+
+	/** Clouds come and grow while the player walks, so it looks again in each game tick. */
+	@Override
+	public Fumes breath() {
+		if (breath == null || breathTick != player.tickCount) {
+			breath = Breath.around(player, PathFinder.MAX_DISTANCE).fumes(player, this);
+			breathTick = player.tickCount;
+		}
+		return breath;
 	}
 
 	/** What a block would be there. */

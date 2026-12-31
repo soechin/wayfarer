@@ -112,7 +112,7 @@ final class DragonFight implements Action {
 		if (healed != null) return healed;
 		ToolResult weak = anyway ? null : DragonRules.refusal(MobFacts.pass(player, dragon.entity()), Health.left(player), player.getMaxHealth());
 		if (weak != null) return weak;
-		Grid grid = Walking.around(player);
+		Grid grid = around();
 		Pos place = Walking.place(player, grid);
 		ToolResult unable = Walking.unable(player, place, Goal.at(place));
 		if (unable != null) return unable;
@@ -120,6 +120,11 @@ final class DragonFight implements Action {
 		boolean found = !grid.standable(place) || PathFinder.search(grid, place, near(DragonRules.NEAREST, DragonRules.FARTHEST, _ -> true, _ -> false),
 			PathFinder.MAX_VISITED).found();
 		return found ? null : DragonRules.noWay(BlockSurroundings.text(middle()));
+	}
+
+	/** The blocks around the player, who also goes through its breath in a fight, where that is the best way. */
+	private Grid around() {
+		return Walking.around(player).throughBreath();
 	}
 
 	/** Why it is of no use as long as end crystals heal it, or null. They come into sight only when the player is near enough. */
@@ -256,7 +261,7 @@ final class DragonFight implements Action {
 	private boolean walks() {
 		boolean flies = PlayerMotion.inTheAir(player) && !player.getAbilities().flying;
 		if (walk == null && flies) return true;
-		Grid grid = Walking.around(player);
+		Grid grid = around();
 		Pos place = Walking.place(player, grid);
 		sinceLook++;
 		if (!flies && (sinceLook > BETWEEN_LOOKS || walk == null && (grid.hurts(place) || breath.reaches(player, grid, place, false)))) {

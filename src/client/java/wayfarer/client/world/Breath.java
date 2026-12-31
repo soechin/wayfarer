@@ -10,6 +10,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import wayfarer.core.nav.Fumes;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
 
@@ -78,9 +79,13 @@ public record Breath(List<Cloud> clouds) {
 		return !Double.isNaN(floor) && reaches(player, place, floor, stays ? GROWN : 0);
 	}
 
-	/** Whether it would hurt a player with the feet right at the bottom of that block, whatever is there now. */
-	public boolean reaches(LocalPlayer player, Pos feet) {
-		return reaches(player, feet, feet.y(), 0);
+	/** The same for whoever looks for a way there. Without a floor the feet are at the bottom of the block, as when the player hangs or digs there, or places a block. */
+	public Fumes fumes(LocalPlayer player, Grid grid) {
+		if (clouds.isEmpty()) return Fumes.NONE;
+		return feet -> {
+			double floor = grid.floor(feet);
+			return reaches(player, feet, Double.isNaN(floor) ? feet.y() : floor, 0);
+		};
 	}
 
 	private boolean reaches(LocalPlayer player, Pos place, double floor, double least) {

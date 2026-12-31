@@ -149,6 +149,48 @@ class PathFinderTest {
 		assertEquals(AROUND, PathFinder.find(beside, START, new Goal(4, 1, 0)).steps());
 	}
 
+	@Test
+	void goesAroundDragonsBreathAndKeepsABlockAway() {
+		Pos breath = new Pos(2, 1, 0);
+		List<Pos> steps = PathFinder.find(TestGrid.flat(-5, 5, 0).breathing(breath), START, new Goal(4, 1, 0)).steps();
+		assertFalse(steps.isEmpty());
+		for (Pos step : steps) assertTrue(Math.max(Math.abs(step.x() - breath.x()), Math.abs(step.z() - breath.z())) > 1, step + " is beside it");
+	}
+
+	@Test
+	void hasNoWayThroughDragonsBreathAlsoWithoutAnotherOne() {
+		TestGrid ledge = new TestGrid(0, 4);
+		for (int x = 0; x <= 4; x++) ledge.set(x, 0, 0, Cell.SOLID);
+		Goal goal = new Goal(4, 1, 0);
+		assertFalse(ledge.isBarredByBreath(world -> true), "without any");
+		ledge.breathing(new Pos(2, 1, 0));
+		PathFinder.Result none = PathFinder.find(ledge, START, goal);
+		assertFalse(none.found());
+		assertEquals(new Pos(1, 1, 0), none.nearest());
+		assertTrue(ledge.isBarredByBreath(world -> PathFinder.find(world, START, goal).found()));
+		ledge.column(3, 1, 0, 2);
+		assertFalse(ledge.isBarredByBreath(world -> PathFinder.find(world, START, goal).found()), "a wall as well");
+	}
+
+	@Test
+	void whoeverIsInDragonsBreathGetsOutAndNotIntoTheNextOne() {
+		TestGrid ledge = new TestGrid(0, 5);
+		for (int x = 0; x <= 5; x++) ledge.set(x, 0, 0, Cell.SOLID);
+		ledge.breathing(START, new Pos(1, 1, 0), new Pos(4, 1, 0));
+		assertEquals(List.of(new Pos(1, 1, 0), new Pos(2, 1, 0), new Pos(3, 1, 0)), PathFinder.find(ledge, START, new Goal(3, 1, 0)).steps());
+		assertFalse(PathFinder.find(ledge, START, new Goal(5, 1, 0)).found());
+	}
+
+	/** Between two shores, of which one is nearer. */
+	@Test
+	void swimsToAShoreWithoutDragonsBreath() {
+		TestGrid pool = TestGrid.flat(-3, 3, 0);
+		for (int x = -1; x <= 1; x++) pool.set(x, 0, 0, Cell.WATER).column(x, 1, 1, 2).column(x, 1, -1, 2);
+		Pos start = new Pos(1, 0, 0);
+		assertEquals(new Pos(2, 1, 0), PathFinder.ashore(pool, start).steps().getLast());
+		assertEquals(new Pos(-2, 1, 0), PathFinder.ashore(pool.breathing(new Pos(2, 1, 0)), start).steps().getLast());
+	}
+
 	/** A wall across the way, with a gap in the middle where something hurts, and another one so far to the side. */
 	@Test
 	void walksThroughWhereSomethingElseHurtsWithoutAnotherWay() {

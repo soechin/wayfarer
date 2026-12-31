@@ -54,6 +54,11 @@ class GridTest {
 			}
 
 			@Override
+			public Fumes breath() {
+				return IN::equals;
+			}
+
+			@Override
 			public boolean canEndAt(Pos place) {
 				return false;
 			}
@@ -81,6 +86,9 @@ class GridTest {
 		Grid changed = world.with((_, _, _) -> Cell.SOLID).withoutDoorways();
 		assertEquals(Cell.SOLID, changed.cell(IN));
 		assertTrue(changed.hurts(IN));
+		assertTrue(changed.breath().reach(IN));
+		assertFalse(changed.throughBreath().breath().reach(IN));
+		assertTrue(changed.throughBreath().hurts(IN), "what else hurts");
 		assertFalse(changed.canEndAt(IN));
 		assertEquals(7, changed.delay(null, IN, ABOVE));
 		assertEquals(2, changed.mostLift());

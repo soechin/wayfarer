@@ -202,7 +202,7 @@ OK killed=end_crystal pos=33,95,24 left=9 health=19 you=33,61,19
 - It takes one block for each block of height, and up to two more to hide behind. Any that [make_path](make_path.md) stands on will do.
 - Left alone are those that [shoot](shoot.md#end-crystals) leaves alone, too: one that a player has put there, and one with somebody within 12 blocks who must not be hurt.
 - When it ends early while the player is up there, such as by a pause or by the breath of the dragon, the next call goes on from there, or comes down first when that crystal is gone.
-- They do not step into [dragon's breath](README.md#dragons-breath), but wait until it is gone.
+- They do not step into [dragon's breath](README.md#dragons-breath). They go around it to the pillar, and when it is on the only way there, on the way up or on the way down, the call ends at once. Then the player stays where they are, and the next call goes on from there.
 - When something moves them off, they wait until they have landed, for at most 10 seconds, and then the answer is `NOT_KILLED`.
 
 **With the ender dragon around** it throws the player off now and then. So the answer is `NOT_ALLOWED` when a blow of its head and the fall from up there would together cost them all of their health and they carry no `water_bucket`, which they [pour out by themselves](README.md#falls), and also when they have too little health for a pass of the [dragon](#the-ender-dragon). `anyway=true` climbs all the same.
@@ -282,7 +282,7 @@ During a fight the player works that out again every second, with the health tha
   - There is no [end crystal](#end-crystals), no room beside it, or it is too far away for one call.
   - The next one to [go after](#hunting) is more than 32 blocks away.
   - There is no way to where the [ender dragon](#the-ender-dragon) lands. The reason says where that is.
-- `NO_PATH`: there is no way to those that the player [goes after](#hunting), for the reasons of [goto](goto.md). It names the place of the nearest. When no way was found, the hint leads to others: for an animal as [in a fence](#what-it-does-not-hit), and for a monster with `goto` to this one when there are none, which says what else to do. For an end crystal, it names where the way up begins.
+- `NO_PATH`: there is no way to those that the player [goes after](#hunting), for the reasons of [goto](goto.md). It names the place of the nearest. When no way was found, the hint leads to others: for an animal as [in a fence](#what-it-does-not-hit), and for a monster with `goto` to this one when there are none, which says what else to do. For an end crystal, it names where the way up begins, or says that dragon's breath is in the way.
 - `NO_ITEM`: there are too few blocks to get up to an [end crystal](#end-crystals). It says how many it takes.
 - `NOT_ALLOWED`
   - All of the kind near the player are spared; the reason counts why.
@@ -414,11 +414,14 @@ On pillars 8 blocks high, built as vanilla does, without a dragon that moves. Ex
 - One on a narrow pillar with dirt, one on the widest with cobblestone and a pickaxe, and one in a cage with netherrack and a pickaxe.
 - After a pause on the way up, with the next call.
 - From the top of the pillar, after a pause up there. The player comes down over the blocks from before.
-- Behind a cloud of dragon's breath. They wait in front of it until it is gone.
+- Behind a cloud of dragon's breath, which is still there afterwards.
+- With the next call, after dragon's breath above the player has ended the one before.
+- With dragon's breath below the player. They stay on their blocks, and a call after it is gone brings them down.
 
 Not exploded:
 
 - `NOT_KILLED`: when the player is moved off the way up. The error names the blocks that are left.
+- `NO_PATH`: with dragon's breath all around the pillar, above the player on the way up, and below them on the way down.
 - `CANNOT_REACH`: when there is none.
 - `NO_ITEM`: with one block too few.
 - `NOT_ALLOWED`: one beside a pillar that is too high to dig the cobblestone away by hand in time, one that a player has placed, one with a villager beside it, and one so high that a blow of the dragon and the fall would kill the player, with a dragon around and without a `water_bucket`.

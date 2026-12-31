@@ -115,6 +115,7 @@ Whether one step is possible, which blocks have to go for it, and what that cost
 | `eachBlockThatComesDownCostsMoreThanOneThatIsThereAlready` | Each gravel above adds the same, and more than a block that is there already |
 | `aFloorThatSomebodyCanStandOnCostsMore` | Digging away a block with two open blocks above it costs more than one inside the rock |
 | `aFloorInTheRoomAboveAnotherOneCostsMore` | So does placing a floor with less than three blocks of room above another one |
+| `doesNotStepIntoDragonsBreathButOutOfIt` | No step leads into dragon's breath, over a floor or through rock, but a player who is in it gets out |
 
 ## PavingTest
 
@@ -258,6 +259,7 @@ What to do next for a road that was found.
 | `usesOnlyTheBeginningOfARoad` | Of a road of 12 steps it uses 8 |
 | `onADetourItUsesTheRoadUntilItIsNearerThanEver` | A player who has been nearer before goes on past the 8 steps until that is beaten, in two walks |
 | `looksAgainWhenAStepIsNotPossibleAnyMore` | When a floor is gone, a new search is due |
+| `looksAgainWhenDragonsBreathComesOntoTheRoad` | So it is when dragon's breath comes onto the road |
 | `looksAgainWhenThePlayerIsAwayFromOrAtTheEndOfTheRoad` | So it is when the player is away from the road, or has walked all of it |
 | `whoLeanedOutToPlaceABlockWalksBackOntoTheRoad` | A player right beside the road walks back onto it, but not where that needs digging or placing |
 | `placesTheFloorAfterTheDigging` | A block in the way is dug first, then the floor below it placed |

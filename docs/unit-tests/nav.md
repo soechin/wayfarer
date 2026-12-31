@@ -34,7 +34,7 @@ Where the feet are, and what room the body needs there.
 | `theFeetAreAboveAFullBlockButInsideAPartialOne` | On a full block the feet are in the block above it, on a slab in the slab itself |
 | `aPartialBlockNeedsRoomForTheWholeBodyAboveItsTop` | Under the same ceiling there is no room on a slab, but there is on a low block |
 | `whoLeansOutOverAnEdgeNeedsRoomThereAndNothingToStandOn` | An edge is where the body has room beside the block and nothing holds it up there |
-| `otherBlocksChangeNothingElse` | A world with some blocks exchanged keeps all else: what else hurts, where a way can end, delays, climbs and how deep the player can fall. Only who has to get back drops no farther than a player can climb |
+| `otherBlocksChangeNothingElse` | A world with some blocks exchanged keeps all else: what else hurts, dragon's breath, where a way can end, delays, climbs and how deep the player can fall. Only who has to get back drops no farther than a player can climb |
 | `aPlayerInAPortalStandsThereButOthersDoNot` | Whoever is in a nether portal can stand there and so walk out; the rest of the portal stays avoided |
 | `aPlayerInAFireStandsThereButOthersDoNot` | So can whoever is in a fire; the fire beside it stays avoided |
 | `aPlayerInACobwebStandsThereButOthersDoNot` | So can whoever is in a cobweb; the one beside it and the one above the head stay avoided |
@@ -183,6 +183,7 @@ What is around a player who walks freely, not from block to block.
 | `theEdgeHoldsThemUpUntilAllOfTheBodyIsOverTheDrop` | Whoever goes down such a drop falls only when all of the body is over it |
 | `isDangerWhereThereIsNoWayBackUp` | For whoever has to get back, a drop that a jump does not get them up again is danger |
 | `isDangerWhereSomethingElseHurts` | Where something hurts that is no block is danger, except for a player who is in it already |
+| `isDangerWhereDragonsBreathIsUnlessTheyAreInItAlready` | Dragon's breath is danger, except for a player who is in it already |
 | `isAvoidedWhenItDoesNotHurt` | Water and the like are kept away from, although they do not hurt |
 | `findsThePlaceBelowOneInTheAir` | For a player in the air, the place below counts |
 | `followsTheFeetFromBlockToBlock` | Where the feet are after going on to the next block, unless a wall or a deep drop is there |
@@ -294,6 +295,7 @@ How bad it is to stand beside something: on one block over a sea of lava, and be
 | `whoeverStandsBesideADeepDropIsNotBesideHarm` | On a block over the void a step counts 10 times, but the player may stop there |
 | `harmIsWhatOneGetsIntoWithoutADeepFall` | For stopping, lava counts down to 4 blocks below the feet, unless a floor or water is above it |
 | `whatHurtsAndIsNoBlockIsHarmToo` | The player does not stop in or beside something that hurts and is no block, such as the head of a dragon |
+| `dragonsBreathBesideTheWayIsAsBadAsLava` | A step beside dragon's breath counts as 10, and the player does not stop there |
 
 ## PathFinderTest
 
@@ -317,6 +319,10 @@ Which routes there are and which one is chosen.
 | `walksAlongAnyDropWhenNoFallHurts` | Beside a pit of 30 blocks the route goes straight on when no fall hurts the player |
 | `walksPastDangerWhenThereIsNoOtherWay` | On a path one block wide beside something that hurts, there still is a route |
 | `keepsAwayFromWhereSomethingElseHurts` | The route goes around the places beside where something hurts that is no block, such as the head of a dragon |
+| `goesAroundDragonsBreathAndKeepsABlockAway` | The route goes around dragon's breath and stays a block away from it |
+| `hasNoWayThroughDragonsBreathAlsoWithoutAnotherOne` | There is no way through dragon's breath, also when there is no other one, and the search can tell whether only the breath is in the way |
+| `whoeverIsInDragonsBreathGetsOutAndNotIntoTheNextOne` | A player who is in dragon's breath already gets out through it, but not into the next cloud |
+| `swimsToAShoreWithoutDragonsBreath` | A player in water swims to the shore without dragon's breath, also when the other one is nearer |
 | `walksThroughWhereSomethingElseHurtsWithoutAnotherWay` | It takes a way that is 30 blocks longer instead of one through there, and goes through when there is no other |
 | `unloadedBlocksAreNotWalkedThroughOrOn` | Unloaded blocks stop the route like blocks to avoid |
 | `startAndGoalMustBePlacesToStand` | A start or target in the air, or a target without room for the head, gives its own error |
@@ -399,6 +405,8 @@ What to do in one tick, and when the walk ends.
 | `theBlockBehindMayGoOnceThePlayerIsInTheStep` | Removing the block behind does not matter any more then |
 | `walksOnOutOfAFireThatComesToWhereItIs` | A fire that comes to where the player is does not end the walk, at the start or on the way |
 | `endsWhenAFireComesToTheNextStep` | A fire in the step ahead does |
+| `endsAsSoonAsDragonsBreathComesAnywhereOntoTheWay` | Dragon's breath on any step that is left does, not only on the next one |
+| `walksOnOutOfDragonsBreathThatComesToWhereItIs` | A player in dragon's breath walks on out of it |
 
 ## WalkerStraightTest
 
@@ -590,6 +598,7 @@ What to press while swimming, and when it ends.
 | `theFloorOfThePoolIsNoShore` | A player on the floor of the pool still jumps at the shore |
 | `whoeverIsCarriedOnGoesOnFromThere` | Whoever a current has carried past a place goes on to the next |
 | `endsWhenTheShoreIsGone` | A block on the shore ends it |
+| `endsWhenDragonsBreathComesToTheShore` | Dragon's breath on the shore does, too |
 | `eachPartOfTheWayGetsItsOwnTime` | Every part may take 50 ticks, then the player is stuck; `maxTicks` counts all parts |
 | `theWayLeadsThroughTheWaterToTheGoal` | The line and the progress on the HUD count the water and the walk as one way |
 | `whoeverSetsOutAshoreOnlyWalks` | From a shore the walk is an ordinary one |
@@ -650,6 +659,7 @@ What to press on a ladder, and when the climb ends.
 | `stepsOverTheEdgeToTheFloorOnTopOfTheWall` | Forward at the top, with jump until the feet are above the edge |
 | `thePartsOfTheWayCountAsOne` | The line and the progress on the HUD count the climb and the walk as one way |
 | `endsWhereTheLadderEndsNow` | It ends when what is below is gone and the fall would hurt |
+| `endsWhenDragonsBreathComesToWhereTheyClimbTo` | It ends when dragon's breath comes to where the player climbs to |
 | `endsWhenAFloorIsGoneWhileTheyAreOnTheWayToIt` | It ends when the floor at the top is gone |
 | `endsWhenSomethingPushesThemOff` | It ends beside the ladder, and a block too low |
 | `endsWhenItGetsThemNoFurther` | A block of the way takes at most 50 ticks |

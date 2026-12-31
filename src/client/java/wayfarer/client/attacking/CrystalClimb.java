@@ -17,7 +17,6 @@ import wayfarer.client.control.SmallThings;
 import wayfarer.client.nav.Walking;
 import wayfarer.client.road.Pillar;
 import wayfarer.client.world.BlockSurroundings;
-import wayfarer.client.world.Breath;
 import wayfarer.client.world.Health;
 import wayfarer.client.world.Names;
 import wayfarer.core.attacking.CrystalRules;
@@ -184,8 +183,17 @@ final class CrystalClimb implements Action {
 		Pos place = Walking.place(player, grid);
 		if (exploded || failed != null || spot == null && !pillar.blocks().isEmpty()) return down(grid, place);
 		if (spot == null) return choose(grid, place);
+		if (goesUp(place) && grid.breath().bar(place, place.up(1))) {
+			failed = CrystalRules.breathing(BlockSurroundings.text(crystal.blockPosition()));
+			return told(true);
+		}
 		up(grid, place);
 		return null;
+	}
+
+	/** Whether the next step is one straight up, onto a block that goes under their feet. */
+	private boolean goesUp(Pos place) {
+		return !place.equals(spot.stand()) && crystal.isAlive() && (place.equals(spot.near()) || isOnTheirBlocks(place));
 	}
 
 	private void up(Grid grid, Pos place) {
@@ -193,7 +201,7 @@ final class CrystalClimb implements Action {
 		else if (!crystal.isAlive()) fail(CrystalRules.gone(BlockSurroundings.text(crystal.blockPosition())));
 		else if (place.equals(spot.near())) prepare(grid, place);
 		else if (!isOnTheirBlocks(place)) walk(grid, place, pillar.blocks().isEmpty() ? List.of(spot.foot()) : List.of(spot.near(), top()));
-		else if (!waits(List.of(place.up(1)))) raise(place, false);
+		else raise(place, false);
 	}
 
 	/** Whether the next block goes under the feet there. */
@@ -241,14 +249,18 @@ final class CrystalClimb implements Action {
 
 	/** To the first of these places to which there is a way. */
 	private void walk(Grid grid, Pos place, List<Pos> places) {
-		if (!goes(grid, place, places)) fail(CrystalRules.movedOff());
+		if (!goes(grid, place, places)) fail(isBarred(grid, place, places) ? CrystalRules.breathing(BlockSurroundings.text(crystal.blockPosition())) : CrystalRules.movedOff());
+	}
+
+	/** Whether only dragon's breath keeps them from all of these places. */
+	private static boolean isBarred(Grid grid, Pos place, List<Pos> places) {
+		return grid.isBarredByBreath(through -> places.stream().anyMatch(to -> PathFinder.find(through, place, Goal.at(to)).found()));
 	}
 
 	private boolean goes(Grid grid, Pos place, List<Pos> places) {
 		for (Pos to : places) {
 			PathFinder.Result route = PathFinder.find(grid, place, Goal.at(to));
 			if (!route.found()) continue;
-			if (waits(route.steps())) return true;
 			doing.begin(Ready.to(Walking.along(player, grid, Goal.at(to), place, route.steps(), true)), this::isTrouble);
 			return true;
 		}
@@ -290,20 +302,15 @@ final class CrystalClimb implements Action {
 		}
 		boolean up = pillar.holds(place);
 		if (pillar.blocks().isEmpty()) return spot == null ? null : told(false);
-		if (troubles == MOST_TROUBLES || !up && !goes(grid, place, List.of(top()))) return told(up);
-		if (up && !waits(List.of(place.down(1)))) doing.begin(pillar.lower(), result -> {
+		if (troubles == MOST_TROUBLES) return told(up);
+		if (up ? grid.breath().bar(place, place.down(1)) : !goes(grid, place, List.of(top()))) {
+			if (failed == null && (up || isBarred(grid, place, List.of(top())))) failed = CrystalRules.breathingBelow();
+			return told(up);
+		}
+		if (up) doing.begin(pillar.lower(), result -> {
 			if (!isTrouble(result)) pillar.lowered();
 		});
 		return null;
-	}
-
-	/**
-	 * Whether they had better wait where they are, because the breath of the dragon is where they go next. Vanilla: it is gone after 30 seconds
-	 * ({@code DragonFireball.onHit}).
-	 */
-	private boolean waits(List<Pos> places) {
-		Breath breath = Breath.around(player, PathFinder.MAX_DISTANCE);
-		return !Breath.hurts(player) && places.stream().anyMatch(to -> breath.reaches(player, to));
 	}
 
 	/** @param up whether the player still stands on their blocks */

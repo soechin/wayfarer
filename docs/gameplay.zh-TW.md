@@ -147,7 +147,7 @@
 | 射終界水晶 | ✅ | [shoot](tools/shoot.zh-TW.md) | |
 | 爬到終界水晶旁邊徒手炸掉 | ✅ | [attack](tools/attack.zh-TW.md#終界水晶) | |
 | 打終界龍 | ✅ | [attack](tools/attack.zh-TW.md#終界龍) | 要先炸掉終界水晶 |
-| 離開龍之吐息 | ✅ | [自己做](tools/README.zh-TW.md#龍之吐息) | |
+| 離開龍之吐息、走路時繞開它 | ✅ | [自己做](tools/README.zh-TW.md#龍之吐息) | |
 | 不盯著平靜的終界使者 | ✅ | [自己做](tools/README.zh-TW.md#平靜的終界使者) | |
 | 攻擊玩家、村民、傀儡和已馴服的動物 | 🚫 | [attack](tools/attack.zh-TW.md#不打哪些) | |
 

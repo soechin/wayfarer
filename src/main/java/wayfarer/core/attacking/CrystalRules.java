@@ -3,6 +3,7 @@ package wayfarer.core.attacking;
 import wayfarer.core.building.BlockLines;
 import wayfarer.core.nav.Body;
 import wayfarer.core.nav.Fall;
+import wayfarer.core.nav.Fumes;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
@@ -69,6 +70,16 @@ public final class CrystalRules {
 	public static ToolResult noWay(String crystal, String foot) {
 		return ToolResult.error(ErrorCode.NO_PATH, "no walking route was found to " + foot + ", where the way up to the end_crystal at " + crystal + " begins",
 			"go to that place with goto, then " + AGAIN);
+	}
+
+	/** When dragon's breath is on the way up, to the foot of the pillar or right above the player. */
+	public static ToolResult breathing(String crystal) {
+		return ToolResult.error(ErrorCode.NO_PATH, Fumes.IN_THE_WAY + " up to the end_crystal at " + crystal, Fumes.GOES_AWAY + AGAIN + ", or go on with something else");
+	}
+
+	/** When it is on the way down over the blocks of the way up, or on the way back to them. */
+	public static ToolResult breathingBelow() {
+		return ToolResult.error(ErrorCode.NO_PATH, Fumes.IN_THE_WAY + " down over the helper_blocks", Fumes.GOES_AWAY + "to come down and take them away, " + AGAIN);
 	}
 
 	/** When the walk to that place and the way up and down do not fit into one call. */

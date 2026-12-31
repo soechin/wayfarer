@@ -55,6 +55,14 @@ class CrystalRulesTest {
 	}
 
 	@Test
+	void saysWhereDragonsBreathIsInTheWay() {
+		assertEquals("ERR NO_PATH | dragon's breath is in the way up to the end_crystal at 1,2,3 | hint=dragon's breath is gone after a while: " + AGAIN
+			+ ", or go on with something else", CrystalRules.breathing("1,2,3").text());
+		assertEquals("ERR NO_PATH | dragon's breath is in the way down over the helper_blocks | hint=dragon's breath is gone after a while: to come down and take them away, "
+			+ AGAIN, CrystalRules.breathingBelow().text());
+	}
+
+	@Test
 	void saysWhyItDidNotExplode() {
 		assertEquals("ERR NOT_KILLED | no block hid you from the explosion of the end_crystal at 1,2,3 | hint=" + AGAIN, CrystalRules.uncovered("1,2,3").text());
 		assertEquals("ERR NOT_KILLED | the end_crystal at 1,2,3 did not explode; something may have been in front of it | hint=" + AGAIN, CrystalRules.missed("1,2,3").text());

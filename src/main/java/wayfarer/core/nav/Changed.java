@@ -21,6 +21,11 @@ class Changed implements Grid {
 	}
 
 	@Override
+	public Fumes breath() {
+		return world.breath();
+	}
+
+	@Override
 	public boolean canEndAt(Pos place) {
 		return world.canEndAt(place);
 	}

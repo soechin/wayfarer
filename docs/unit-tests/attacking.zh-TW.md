@@ -563,6 +563,7 @@
 | `saysWhatIsMissingForTheWayUp` | 沒有空間、方塊不夠、方塊用完，以及會花太久時的文字 |
 | `aFallThatWouldKillThemIsNotRisked` | 龍在的時候，被牠打一下再摔下來會失去全部血量的高度就拒絕，低一格則可以 |
 | `saysWhereTheWayUpBegins` | 沒有路或太遠時，錯誤會寫從哪裡開始往上疊 |
+| `saysWhereDragonsBreathIsInTheWay` | 龍之吐息擋住上去或下來的路時，錯誤會這樣說，也會說它過一陣子就散掉 |
 | `saysWhyItDidNotExplode` | 沒有東西擋住玩家、沒有爆炸、被別的東西引爆，以及被移走時的文字 |
 | `anErrorSaysWhatIsStillThere` | 錯誤會寫有沒有爆炸、還留著哪些方塊 |
 | `tellsOfTheExplosion` | 回到地面、被推下來，以及還在上面時的回傳內容 |

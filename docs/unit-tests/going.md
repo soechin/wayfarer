@@ -21,7 +21,7 @@ The world as it is for a player who opens doors.
 |---|---|
 | `theLeafOfAClosedDoorIsInNobodysWay` | Both halves of a door that a click or a pressure plate opens are room to every side; the wall beside it is a wall |
 | `otherDoorsAreAsTheyAre` | An iron door without a pressure plate and an open door keep their leaf |
-| `whatHurtsBesideThemIsSeen` | What hurts there and is no block, such as the head of a dragon, does so in a world with doors, too |
+| `whatHurtsBesideThemIsSeen` | What hurts there and is no block, such as the head of a dragon or its breath, does so in a world with doors, too |
 | `oneThatDidNotOpenCountsAsClosedFromThenOn` | A door that did not open bars the way until the call ends, also when it is open by then |
 | `noRouteEndsInAClosedDoor` | A route can end in an open door and in front of a closed one, but in no closed one |
 | `aDoorTakesTimeWhenItsLeafIsInTheWay` | To go through a closed door costs extra, but not past its leaf |
@@ -94,6 +94,7 @@ Which way is chosen when there are doors or walls to climb, and what an error sa
 | `whatWouldComeOffKeepsADoorShut` | A door with a torch on it is not opened, and the error names both |
 | `thenItGoesAroundOrThroughAnotherDoor` | With a gap or another door, that is the way |
 | `aDoorThatDidNotOpenIsAWallUntilTheCallEnds` | A door that did not open is on no route any more, and the error says why |
+| `saysWhenOnlyDragonsBreathIsInTheWay` | When there would be a way without dragon's breath, the error says that it is in the way. When a door is in the way as well, the error names the door |
 | `whoWalksAroundForLongerOpensWhatAClickOpens` | For work with many walks a closed door is a way when a click opens it, but not with a pressure plate, with a torch on it, or when it did not open before |
 | `withoutAWayTheNextStepIsToMakeOne` | When there is no way, the hint is make_path with the same target; when no height was given, it asks for one |
 | `theNearestPlaceThatFitsIsFoundThroughADoorAndOverNoWall` | To the nearest place that fits it leads through a closed door, and not over a wall, although there are blocks to climb it. When the door did not open or the player stands nowhere, there is a reason |
@@ -156,6 +157,7 @@ What the player does next on the way, and which doors and blocks they have left.
 | `aDoorThatSomebodyElseHasClosedSinceIsNotLeftOpen` | Neither the reply nor an error names a door that the player sees closed by then; the others are still named |
 | `aDoorThatItClosesLaterIsNoLongerLeftOpen` | A door that is opened and closed once more is no longer told of |
 | `showsTheWholeWayAlsoInFrontOfADoor` | The way that is shown goes on behind the door, and tells how much of all is done |
+| `looksForAnotherWayWhenDragonsBreathComesOntoTheRestOfIt` | When dragon's breath comes onto what is left of the way up to the next door, a new search is due, but not when it is behind the player or behind that door |
 | `hasTimeForOtherWaysOnlyWhenThereIsADoor` | The most ticks it can take: what the steps need, and with a door as many as a call may take |
 | `takesNoLongerThanACallMayOnALongWay` | On a long way without a door it is no more than that either |
 | `whenTheTimeIsUpItSaysWhichDoorsDidNotOpenAndHowToGoOn` | The error when they are over says where the player is, which doors did not open, and how to go on |

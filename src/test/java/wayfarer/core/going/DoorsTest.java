@@ -47,9 +47,11 @@ class DoorsTest {
 	@Test
 	void whatHurtsBesideThemIsSeen() {
 		DoorScene scene = DoorScene.of(DOOR);
-		scene.world.hurting(NORTH);
+		scene.world.hurting(NORTH).breathing(NORTH);
 		assertTrue(scene.look(List.of()).hurts(NORTH));
 		assertFalse(scene.look(List.of()).hurts(SOUTH));
+		assertTrue(scene.look(List.of()).breath().reach(NORTH));
+		assertFalse(scene.look(List.of()).breath().reach(SOUTH));
 	}
 
 	@Test

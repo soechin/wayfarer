@@ -1,5 +1,6 @@
 package wayfarer.core.going;
 
+import wayfarer.core.nav.Fumes;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.PathFinder;
@@ -31,6 +32,8 @@ public final class RouteSearch {
 	private final Map<Door, String> shut = new LinkedHashMap<>();
 	/** The places from which the player did not get up a wall, and why. */
 	private final Map<Pos, String> tooHigh = new LinkedHashMap<>();
+	/** Whether dragon's breath is all that was in the way when it looked last. */
+	private boolean breathes;
 
 	/**
 	 * Looks for the way that takes the least time. Cost: the search begins anew for each door on it that would let something come off or down. Design choice:
@@ -70,8 +73,10 @@ public final class RouteSearch {
 
 	private Found find(Grid world, Function<Pos, Door> closed, Lift lift, Pos start, Function<Doors, PathFinder.Result> way, Function<Doors, Door> there) {
 		while (true) {
-			Doors doors = new Doors(world, closed, shut.keySet(), without(lift));
+			Lift climbs = without(lift);
+			Doors doors = new Doors(world, closed, shut.keySet(), climbs);
 			PathFinder.Result result = way.apply(doors);
+			breathes = !result.found() && world.isBarredByBreath(through -> way.apply(new Doors(through, closed, shut.keySet(), climbs)).found());
 			if (!result.found()) {
 				if (doors.isBarred()) nameWhatBars(world, closed, lift, start, way);
 				boolean stands = result.failure() != PathFinder.Failure.START_NOT_STANDABLE;
@@ -149,8 +154,12 @@ public final class RouteSearch {
 			: "switch the lever beside the " + named + " with switch_block, or place one right beside it with place_block first";
 	}
 
-	/** An error that there is no way, with the doors that stay closed and the walls that the player did not get up. */
+	/**
+	 * An error that there is no way, with the doors that stay closed and the walls that the player did not get up, or with dragon's breath when only that is in
+	 * the way.
+	 */
 	public ToolResult withReasons(ToolResult error) {
+		if (breathes) return ToolResult.error(error.code(), error.reason() + "; " + Fumes.IN_THE_WAY, Fumes.GOES_AWAY + "call it again, or pick another target");
 		StringBuilder reasons = new StringBuilder();
 		shut.forEach((door, why) -> reasons.append("; ").append(door.name()).append(why));
 		tooHigh.forEach((foot, why) -> reasons.append("; you did not get up the wall from ").append(Coords.block(foot.x(), foot.y(), foot.z())).append(": ").append(why));

@@ -84,11 +84,12 @@ final class CrystalWays {
 			if (pillar.blocks().isEmpty() || way.foot().equals(place)) (whyNot(way) == null ? feet : others).put(way.foot(), way);
 			(whyNot(way.onTop()) == null ? feet : others).put(way.near(), way.onTop());
 		}
-		PathFinder.Result route = search(feet);
+		PathFinder.Result route = search(grid, feet);
 		if (route.failure() == PathFinder.Failure.START_NOT_STANDABLE) return Found.none(Walking.notStanding(player, ""));
 		if (!route.found()) {
-			PathFinder.Result other = search(others);
 			CrystalSpot any = ways.keySet().iterator().next();
+			if (grid.isBarredByBreath(through -> search(through, feet).found())) return Found.none(CrystalRules.breathing(text(any.crystal())));
+			PathFinder.Result other = search(grid, others);
 			return Found.none(other.found() ? whyNot(others.get(end(other))) : CrystalRules.noWay(text(any.crystal()), text(any.foot())));
 		}
 		CrystalSpot way = feet.get(end(route));
@@ -98,8 +99,8 @@ final class CrystalWays {
 	}
 
 	/** To the nearest to walk to. */
-	private PathFinder.Result search(Map<Pos, CrystalSpot> feet) {
-		return PathFinder.search(grid, place, Refuge.oneOf(feet.keySet()), PathFinder.MAX_VISITED);
+	private PathFinder.Result search(Grid world, Map<Pos, CrystalSpot> feet) {
+		return PathFinder.search(world, place, Refuge.oneOf(feet.keySet()), PathFinder.MAX_VISITED);
 	}
 
 	private Pos end(PathFinder.Result route) {
