@@ -26,6 +26,7 @@ import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.FLOOR;
 import static wayfarer.gametest.BlockScene.FRONT;
 import static wayfarer.gametest.BlockScene.NOWHERE;
+import static wayfarer.gametest.BlockScene.Y;
 import static wayfarer.gametest.BlockScene.build;
 import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.clear;
@@ -88,6 +89,9 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 
 	/** The nearest one is a lamb, and the next one is taken; then that has no wool any more. */
 	private static void shearsSheep(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		// The second sheep stands near the edge, and its wool flies about, once in a while beyond that.
+		String beyond = "fill 4 " + Y + " -3 9 " + Y + " 6 ";
+		server.runCommand(beyond + "stone");
 		carry(ctx, server, 0, List.of("stick", "shears"));
 		summon(ctx, server, "sheep", NEAR, "Age:-24000");
 		summon(ctx, server, "sheep", BESIDE, "Color:14b");
@@ -98,6 +102,7 @@ public class UseOnAnimalsGameTest implements FabricClientGameTest {
 		check("ERR NOT_ALLOWED | shears does nothing now to the sheep near you (too young: 1, sheared already: 1); the nearest is at " + NEAR_TEXT
 			+ AWAY + "; the wool comes back when a sheep eats grass", use(ctx, mcp, "shears", "sheep"), "on the same sheep");
 		removeAnimals(ctx, server);
+		server.runCommand(beyond + "air");
 	}
 
 	/** Shears would cut the lead and leave the wool on. When the player holds the lead, any click would only make them let go of it. */
