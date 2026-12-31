@@ -11,6 +11,7 @@ import wayfarer.core.observe.Box;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -79,6 +80,23 @@ class WaysOutTest {
 			for (int z = -SIDE; z <= SIDE; z++) grid.column(x, 1, z, 2);
 		}
 		return grid.set(0, 1, 0, Cell.SOLID);
+	}
+
+	/** The same rock with two slabs to jump up over, the lower one at the foot of the higher one. Whoever jumps there has the head three blocks above the lower one. */
+	private static TestGrid rockWithSlabs() {
+		Cell slab = Cell.of("oak_slab", false, false, 0.5);
+		return rockWithAStep().set(0, 2, 0, slab).set(1, 1, 0, slab);
+	}
+
+	@Test
+	void aBlockOverTheHeadOfWhoeverJumpsFromASlabPartsAboveFromBelow() {
+		Pos lower = new Pos(1, 1, 0);
+		assertTrue(parts(rockWithSlabs(), lower.up(3)));
+		assertFalse(parts(rockWithSlabs(), lower.up(4)), "above the head");
+		Grid after = rockWithSlabs().with(Map.of(lower.up(3), Cell.SOLID));
+		Pos top = new Pos(-SIDE, 3, 0);
+		assertEquals(Set.of(lower, new Pos(1, 1, -1), new Pos(1, 1, 1), new Pos(2, 1, 0)),
+			Set.copyOf(WaysOut.cutOff(after, lower.up(3), region(rockWithSlabs(), top)::has, region(after, top))), "the ground, for one on the rock");
 	}
 
 	private static boolean partsWithout(Grid grid, Pos block) {

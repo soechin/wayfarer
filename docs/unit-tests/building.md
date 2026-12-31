@@ -308,6 +308,7 @@ Which ways a building leaves open.
 | `aBlockPartsNothingThatWasNotOneBefore` | Where the player got to one side only, or to none |
 | `ofABlockInTwoPlacesBothAreInTheWay` | A door or a bed closes a way with either half |
 | `aStepThatIsDugPartsWhatIsAboveItFromWhatIsBelow` | The last step up to a rock parts it from the ground when it is dug; with another step, in a hollow, or without a rock it does not |
+| `aBlockOverTheHeadOfWhoeverJumpsFromASlabPartsAboveFromBelow` | Up over two slabs the head gets three blocks above the lower one: a block there parts the rock from the ground, and cuts the ground off for one on the rock; one block higher it does not |
 | `theWorldHasTheBlockInItsPlaceAlone` | The rest of the world stays as it is |
 | `whoeverGetsNoFartherThanTheBuildingIsClosedIn` | In a room without a door, but not where one place is outside of the building, on any side |
 | `whoeverIsInTheSmallerPartIsClosedIn` | On the smaller side of a closed wall, but not when both are equally large |

@@ -60,6 +60,12 @@ public final class Area {
 		return Collections.unmodifiableSet(places);
 	}
 
+	/** The places around these blocks between which there can be other steps once they have come or gone. All other steps stay as they are. */
+	public static Set<Pos> near(Collection<Pos> blocks) {
+		return blocks.stream().flatMap(block -> IntStream.rangeClosed(-ABOVE, BELOW).mapToObj(block::up)).flatMap(place -> Stream.concat(Stream.of(place), place.beside().stream()))
+			.collect(Collectors.toCollection(LinkedHashSet::new));
+	}
+
 	/** Whether a player gets from one of these places to all others. */
 	private static boolean isOne(Grid grid, Set<Pos> places) {
 		return places.size() < 2 || PathFinder.search(grid, places.iterator().next(), new Each(new HashSet<>(places)), PathFinder.MAX_VISITED).found();
@@ -73,8 +79,7 @@ public final class Area {
 	 * @param blocks where they have come or gone
 	 */
 	public boolean change(Grid grid, Collection<Pos> blocks) {
-		Set<Pos> near = blocks.stream().flatMap(block -> IntStream.rangeClosed(-ABOVE, BELOW).mapToObj(block::up))
-			.flatMap(place -> Stream.concat(Stream.of(place), place.beside().stream())).collect(Collectors.toCollection(LinkedHashSet::new));
+		Set<Pos> near = near(blocks);
 		// Only through water there are ways over what is no place to stand.
 		if (near.stream().anyMatch(grid::swims)) return near.stream().noneMatch(places::contains);
 		near.retainAll(places);

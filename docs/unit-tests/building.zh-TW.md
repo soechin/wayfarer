@@ -308,6 +308,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `aBlockPartsNothingThatWasNotOneBefore` | 玩家本來就只到得了其中一邊，或兩邊都到不了 |
 | `ofABlockInTwoPlacesBothAreInTheWay` | 門和床的任何一半都會擋住通路 |
 | `aStepThatIsDugPartsWhatIsAboveItFromWhatIsBelow` | 挖掉通往岩石的最後一階，上下就會隔開；還有另一階、只是挖出一格凹洞，或根本沒有岩石時不會 |
+| `aBlockOverTheHeadOfWhoeverJumpsFromASlabPartsAboveFromBelow` | 踩兩塊半磚往上跳時，頭會到比較低那塊上方三格：方塊放在那裡，岩石和地面就隔開了，在岩石上的人也下不到地面；再高一格就不會 |
 | `theWorldHasTheBlockInItsPlaceAlone` | 世界的其他地方維持不變 |
 | `whoeverGetsNoFartherThanTheBuildingIsClosedIn` | 在沒有門的房間裡算被關住；只要有一格在建築外面就不算，不管在哪一側 |
 | `whoeverIsInTheSmallerPartIsClosedIn` | 牆封起來後，在比較小的那一邊算被關住；兩邊一樣大時不算 |
