@@ -70,12 +70,20 @@ public final class RoadSearch {
 	}
 
 	/**
-	 * A place, and the step that leads there from the place before; both null at the start.
+	 * A place, and the step that leads there from the place before; null at the start.
 	 *
+	 * @param before the way until then, or null at the start
 	 * @param placed the blocks to place for it that are not placed for the places before
 	 * @param blocks how many blocks the player still carries then
 	 */
-	private record Node(Pos pos, Node parent, Step step, List<Pos> placed, int blocks, double cost, double estimate, long order) {
+	private record Node(Pos pos, Trail<Node> before, Step step, List<Pos> placed, int blocks, double cost, double estimate, long order) {
+		/** The way that ends here. What matters for the place is its floor, its room, and what is dug and placed for it. */
+		Trail<Node> way() {
+			List<Pos> blocks = new ArrayList<>(List.of(pos.down(1), pos.up(Paving.ROOM - 1)));
+			blocks.addAll(placed);
+			if (step != null) blocks.addAll(step.dig());
+			return new Trail<>(before, this, blocks);
+		}
 	}
 
 	private final Ground ground;
@@ -123,7 +131,7 @@ public final class RoadSearch {
 			if (trip.left(node.pos()) <= enough) return new Result(road(node), null, null, Set.of());
 			if (++visited > MAX_VISITED) return failed(Failure.SEARCH_LIMIT);
 			if (distance(node.pos()) < distance(nearest)) nearest = node.pos();
-			if (node.parent() == null || !isInRoomOfTarget(node.pos())) goOnFrom(node);
+			if (node.before() == null || !isInRoomOfTarget(node.pos())) goOnFrom(node);
 		}
 		return null;
 	}
@@ -137,7 +145,8 @@ public final class RoadSearch {
 
 	private void goOnFrom(Node node) {
 		double danger = Danger.factor(ground, node.pos());
-		Pos last = node.parent() == null ? before : node.parent().pos();
+		Pos last = node.before() == null ? before : node.before().last().pos();
+		Trail<Node> way = node.way();
 		boolean paved = node.step() != null && node.step().paves();
 		for (Step step : digging.steps(node.pos(), paved, corridor::contains)) {
 			Pos to = step.to();
@@ -146,7 +155,8 @@ public final class RoadSearch {
 			Double known = best.get(to);
 			// Before the blocks, as those take the longest to find out.
 			if (known != null && known <= cost) continue;
-			List<Pos> blocks = missing(node, step);
+			List<Node> near = way.near(step.blocks());
+			List<Pos> blocks = missing(near, step);
 			if (blocks.size() > node.blocks()) {
 				if (step.paves()) {
 					blocksRunOut = true;
@@ -155,27 +165,29 @@ public final class RoadSearch {
 				blocks = blocks.subList(0, node.blocks());
 			}
 			cost += blocks.size() * Paving.TICKS;
-			if (known != null && known <= cost || cutsItself(node, step)) continue;
-			add(to, node, step, blocks, node.blocks(), cost);
+			if (known != null && known <= cost || cutsItself(near, step)) continue;
+			add(to, way, step, blocks, node.blocks(), cost);
 		}
 	}
 
-	private void add(Pos pos, Node parent, Step step, List<Pos> placed, int carried, double cost) {
+	private void add(Pos pos, Trail<Node> before, Step step, List<Pos> placed, int carried, double cost) {
 		best.put(pos, cost);
 		boolean stranded = step != null && step.paves() && trip.left(pos) <= enough;
 		double estimate = trip.ticksLeft(pos) + (stranded ? Math.max(0, pos.y() - trip.target().y()) * STRANDED : 0);
-		open.add(new Node(pos, parent, step, placed, carried - placed.size(), cost, estimate, order++));
+		open.add(new Node(pos, before, step, placed, carried - placed.size(), cost, estimate, order++));
 	}
 
 	/**
-	 * The blocks that have to be placed for the step after {@code node}, without those that are placed on the way there. A side in the
+	 * The blocks that have to be placed for the step, without those that are placed on the way there. A side in the
 	 * room of a place on the way is none either: the world is searched as it is now, but by then that place has a floor below it. A floor
 	 * there is refused by {@link #cutsItself}.
+	 *
+	 * @param near the places on the way for which one of {@link Step#blocks} matters
 	 */
-	private static List<Pos> missing(Node node, Step step) {
+	private static List<Pos> missing(List<Node> near, Step step) {
 		List<Pos> missing = new ArrayList<>(step.floor());
 		missing.addAll(step.sides());
-		for (Node n = node; n != null && !missing.isEmpty(); n = n.parent()) {
+		for (Node n : near) {
 			missing.removeAll(n.placed());
 			Pos place = n.pos();
 			missing.removeIf(block -> isInRoom(block, place));
@@ -184,13 +196,15 @@ public final class RoadSearch {
 	}
 
 	/**
-	 * Whether the step would dig away the floor of the target or of a place on the way to {@code node}, needs one dug away on it, or
+	 * Whether the step would dig away the floor of the target or of a place on the way, needs one dug away on it, or
 	 * puts a block for its own floor into the room of one.
+	 *
+	 * @param near as for {@link #missing}
 	 */
-	private boolean cutsItself(Node node, Step step) {
+	private boolean cutsItself(List<Node> near, Step step) {
 		if (step.dig().contains(floor(trip.target()))) return true;
 		Pos floor = floor(step.to());
-		for (Node n = node; n != null; n = n.parent()) {
+		for (Node n : near) {
 			Pos place = n.pos();
 			if (step.dig().contains(floor(place)) || n.step() != null && n.step().dig().contains(floor)) return true;
 			if (step.floor().stream().anyMatch(block -> isInRoom(block, place))) return true;
@@ -229,7 +243,7 @@ public final class RoadSearch {
 
 	private static List<Step> road(Node end) {
 		List<Step> steps = new ArrayList<>();
-		for (Node n = end; n.parent() != null; n = n.parent()) steps.add(n.step());
+		for (Node n = end; n.before() != null; n = n.before().last()) steps.add(n.step());
 		Collections.reverse(steps);
 		return steps;
 	}

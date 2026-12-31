@@ -140,11 +140,12 @@ Which blocks have to be placed for a floor, and beside it.
 
 ## StepTest
 
-What a step counts for in the search.
+What a step counts for in the search, and which blocks matter for it.
 
 | Test | What it checks |
 |---|---|
 | `besideDangerOnlyTheWalkCountsForMore` | Beside danger the time to walk is multiplied, the time to dig is not |
+| `whatIsDugAndPlacedMattersAndTheFloorItLeadsTo` | The blocks that matter for a step are those that it digs and places, and the place that it leads to with the block below |
 
 ## CorridorTest
 
@@ -178,6 +179,16 @@ What is remembered of the way to a target.
 | `whatIsLeftIsTheLongerOfTheWayToTheSideAndTheWayUpOrDown` | The steps left are those to the side, or the height when that is more, up or down |
 | `aPlaceAboveOrBelowTheTargetCountsForMoreThanOneAtItsHeight` | What is left counts as twice the time to walk it, and each block up or down adds what a step up or down takes longer |
 | `remembersHowCloseItHasCome` | The closest it has been stays the same on a detour |
+
+## TrailTest
+
+Which places of a long way have to do with some blocks.
+
+| Test | What it checks |
+|---|---|
+| `findsEveryPlaceForWhichABlockMatters` | On a way that winds around in a small room (random, from a fixed seed), none is missing at any length up to 1000 places, and they come from the last one back |
+| `leavesOutWhatIsSomewhereElse` | On a straight way of 1000 places, a block beside it finds none, and one in the middle of it at most 10 |
+| `severalGoOnFromTheSamePlace` | Two ways that go on from the same place do not find each other's places |
 
 ## RoadSearchTest
 

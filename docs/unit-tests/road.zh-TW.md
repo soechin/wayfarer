@@ -140,11 +140,12 @@
 
 ## StepTest
 
-搜尋時一步算多少成本。
+搜尋時一步算多少成本，以及哪些方塊跟它有關。
 
 | 測試 | 檢查什麼 |
 |---|---|
 | `besideDangerOnlyTheWalkCountsForMore` | 旁邊有危險時，只有走路的時間會乘上倍數，挖的時間不變 |
+| `whatIsDugAndPlacedMattersAndTheFloorItLeadsTo` | 跟一步有關的方塊，是它要挖和要放的，加上它走到的位置和那下面一格 |
 
 ## CorridorTest
 
@@ -178,6 +179,16 @@
 | `whatIsLeftIsTheLongerOfTheWayToTheSideAndTheWayUpOrDown` | 剩下的步數是水平要走的步數；高度差比較大時算高度差，上下都一樣 |
 | `aPlaceAboveOrBelowTheTargetCountsForMoreThanOneAtItsHeight` | 剩下的路算成走路時間的兩倍，每高或低一格，再加上往上或往下一步多花的時間 |
 | `remembersHowCloseItHasCome` | 繞路時，曾經最接近目標的距離不會變 |
+
+## TrailTest
+
+一條很長的路上，哪些位置跟某些方塊有關。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `findsEveryPlaceForWhichABlockMatters` | 路在小房間裡繞來繞去（隨機，種子固定），長度到 1000 個位置為止都一個不漏，而且從最後一個往回排 |
+| `leavesOutWhatIsSomewhereElse` | 在 1000 個位置的直路上，旁邊的方塊找不到任何位置，路中間的方塊最多找到 10 個 |
+| `severalGoOnFromTheSamePlace` | 從同一個位置分出去的兩條路，不會找到對方的位置 |
 
 ## RoadSearchTest
 

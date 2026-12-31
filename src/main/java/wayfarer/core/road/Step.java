@@ -3,6 +3,7 @@ package wayfarer.core.road;
 import wayfarer.core.nav.Pos;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * A part of a road: from one place to a neighboring one.
@@ -17,6 +18,11 @@ public record Step(Pos from, Pos to, List<Pos> dig, List<Pos> floor, List<Pos> s
 	/** Whether the place that it leads to gets its floor from this step. */
 	boolean paves() {
 		return !floor.isEmpty();
+	}
+
+	/** All blocks that matter for it: what is dug and placed, and the floor of the place that it leads to, which is the block below or a partial one in the place itself. */
+	List<Pos> blocks() {
+		return Stream.of(dig, floor, sides, List.of(to, to.down(1))).flatMap(List::stream).toList();
 	}
 
 	/**
