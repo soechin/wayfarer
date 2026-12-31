@@ -212,6 +212,13 @@ Which road is chosen, and why there is none.
 | `walksBesideADropWithTooFewBlocksForTheSides` | On a ridge that is there already, 2 blocks do not end the way |
 | `doesNotLeadOutIntoTheAirHighAboveTheTarget` | Beside a mountain it bridges to a target on the same height; to one far below it goes through the mountain |
 | `crossesAShaftHighAboveTheTarget` | A shaft 2 blocks wide on the way is bridged, although the target is far below |
+| `overASeaOfLavaItStaysAtTheHeightOfTheTarget` | On a sea of lava whose other shore is not in sight, a bridge ends at the height of the target, whether that is as low as the shore or 4 blocks higher |
+| `getsDownFromACliffBeforeItLeadsOutOnABridge` | From a cliff 6 blocks high over such a sea, the road digs down to the height of the target first |
+| `leadsOutOnABridgeAboveTheTargetWhenThereIsNoOtherWay` | From the same cliff of planks, which it must not dig, it leads out on a bridge as high as the cliff |
+| `staysLowWhenEveryBridgeIsAboveTheTarget` | To a target 1 block lower than the lowest bridge over such a sea, it leads out on that one, and not on a higher one farther away from the lava |
+| `doesNotClimbToALedgeFartherAboveTheTargetThanTheBridge` | From a cliff of planks far above the target it leads out on a bridge as high as the cliff, although there is a ledge 16 blocks higher over the sea |
+| `doesNotDigUnderTheSeaFartherBelowTheTargetThanTheBridgeIsAbove` | With rock below the sea it leads out on a bridge 1 block above the target, and not into a tunnel 11 or more below |
+| `ratherEndsOnFirmGroundThanOnABridgeOfTheSameHeight` | It ends on a rock in the sea beside the straight line, and not on the bridge of the same height that it finds first |
 | `getsRightAboveAndBelowTheStart` | 3 blocks right above and right below the start there is a way |
 | `doesNotDigItsOwnFloorAwayToGetRightBelowTheStart` | 2 blocks below there is none from a full block, but there is one from soul sand, whose floor is a block higher |
 | `turnsBeforeItIsRightBelowTheTarget` | To a target 4 blocks ahead and 5 up it does not go straight on, which would take the floor from the target |

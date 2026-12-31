@@ -212,6 +212,13 @@
 | `walksBesideADropWithTooFewBlocksForTheSides` | 本來就有的窄脊，身上只有 2 塊方塊也走得過去 |
 | `doesNotLeadOutIntoTheAirHighAboveTheTarget` | 在山旁邊時，目標一樣高就搭橋過去；目標低很多就從山裡挖下去 |
 | `crossesAShaftHighAboveTheTarget` | 路上遇到 2 格寬的深洞會搭橋過去，就算目標在很下面 |
+| `overASeaOfLavaItStaysAtTheHeightOfTheTarget` | 熔岩海看不到對岸時，橋停在跟目標一樣高的地方；目標跟岸邊一樣低，或比岸邊高 4 格，都一樣 |
+| `getsDownFromACliffBeforeItLeadsOutOnABridge` | 從熔岩海邊 6 格高的懸崖出發時，會先往下挖到跟目標一樣高 |
+| `leadsOutOnABridgeAboveTheTargetWhenThereIsNoOtherWay` | 同樣的懸崖改用不能挖的木材蓋成時，會從崖頂直接搭橋出去 |
+| `staysLowWhenEveryBridgeIsAboveTheTarget` | 目標比熔岩海上最低的橋還低 1 格時，會走最低的那座橋，不會為了離熔岩遠一點而墊高 |
+| `doesNotClimbToALedgeFartherAboveTheTargetThanTheBridge` | 從比目標高很多的木材懸崖出發時，會搭一座跟懸崖一樣高的橋出去，不會爬到海上高出 16 格的岩架 |
+| `doesNotDigUnderTheSeaFartherBelowTheTargetThanTheBridgeIsAbove` | 熔岩海底下有岩石時，會走比目標高 1 格的橋，不會挖比目標低 11 格以上的隧道 |
+| `ratherEndsOnFirmGroundThanOnABridgeOfTheSameHeight` | 直線旁邊的海上有一塊岩石時，會停在岩石上，不會停在先找到、一樣高的橋上 |
 | `getsRightAboveAndBelowTheStart` | 起點正上方和正下方 3 格的地方都有路 |
 | `doesNotDigItsOwnFloorAwayToGetRightBelowTheStart` | 站在完整方塊上時，到不了正下方 2 格；站在靈魂砂上就可以，因為地面高了一格 |
 | `turnsBeforeItIsRightBelowTheTarget` | 目標在前方 4 格、往上 5 格時不會一直直走，那樣會挖掉目標的地面 |

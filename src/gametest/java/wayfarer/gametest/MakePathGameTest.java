@@ -49,7 +49,7 @@ import static wayfarer.gametest.RockScene.tunnel;
 /**
  * {@code make_path} in a rock high in the air: it digs a way out of a pit that can be walked in both directions, goes around lava
  * and blocks that do not break or that hold up a torch, digs plants that are in front, walks on out of a fire, places a bridge 3 blocks wide over a gap and
- * over a lake of lava, says when there are no blocks for one, lights a dark tunnel and gets back into it at a torch, answers after a part of a long way, leaves alone what a player has built,
+ * over a lake and a wide sea of lava, says when there are no blocks for one, lights a dark tunnel and gets back into it at a torch, answers after a part of a long way, leaves alone what a player has built,
  * and stops when paused.
  * Which way it takes is not checked, only what holds for every good one.
  */
@@ -96,6 +96,7 @@ public class MakePathGameTest implements FabricClientGameTest {
 			tellsWhyABlockCannotBePlaced(ctx, server, mcp);
 			widensTheRoadAtATargetInGrass(ctx, server, mcp);
 			bridgesALakeOfLava(ctx, server, mcp);
+			bridgesASeaOfLava(ctx, server, mcp);
 			lightsADarkTunnel(ctx, server, mcp);
 			joinsAWayAtATorch(ctx, server, mcp);
 			goesOnWhenATorchIsTakenBack(ctx, server, mcp);
@@ -303,6 +304,26 @@ public class MakePathGameTest implements FabricClientGameTest {
 		if (flowing > 0) throw new AssertionError("the lava of a lake should not flow, but it does in " + flowing + " places");
 	}
 
+	/**
+	 * So wide to each side and so far across that nothing but a bridge leads over it, and that whoever looks from its shore, or from the middle of the
+	 * bridge, does not see how it ends. All around it is made of what a road does not dig, and there are more blocks than the bridge takes.
+	 */
+	private static void bridgesASeaOfLava(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		rock(server);
+		int side = 16;
+		int end = GAP + 33;
+		BlockPos behind = new BlockPos(0, FEET, end + 2);
+		fill(server, CORNER, new BlockPos(SIDE, Y, GAP - 1), "oak_planks");
+		fill(server, new BlockPos(-side - 1, Y - 1, GAP - 1), new BlockPos(side + 1, Y, end + 4), "oak_planks");
+		fill(server, new BlockPos(-side, Y, GAP), new BlockPos(side, Y, end), "lava");
+		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(side, Y, end)).is(Blocks.LAVA));
+		teleport(ctx, server, 0, FEET, 0);
+		carry(ctx, server, 0, List.of("iron_pickaxe", "cobblestone 64", "cobblestone 64", "cobblestone 64"));
+		checkBridged(behind, makePath(ctx, mcp, behind), "over a sea of lava");
+		fill(server, new BlockPos(-side, Y, GAP), new BlockPos(side, Y + ABOVE, end), "air");
+		fill(server, new BlockPos(-side - 1, Y - 1, GAP - 1), new BlockPos(side + 1, Y, end + 4), "air");
+	}
+
 	/** Straight on through the rock, with more torches than it takes. */
 	private static void lightsADarkTunnel(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		tunnel(ctx, server, 1);
@@ -464,7 +485,11 @@ public class MakePathGameTest implements FabricClientGameTest {
 
 	/** How many blocks it placed, and whether it dug some, depends on the way it took. */
 	private static void checkBridged(String actual, String when) {
-		check("OK pos=" + text(BEHIND_THE_GAP) + " placed=n", actual.replaceFirst("( dug=[1-9]\\d*)? placed=[1-9]\\d*$", " placed=n"), when);
+		checkBridged(BEHIND_THE_GAP, actual, when);
+	}
+
+	private static void checkBridged(BlockPos expected, String actual, String when) {
+		check("OK pos=" + text(expected) + " placed=n", actual.replaceFirst("( dug=[1-9]\\d*)? placed=[1-9]\\d*$", " placed=n"), when);
 	}
 
 	private static void check(String expected, String actual, String when) {

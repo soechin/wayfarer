@@ -29,8 +29,9 @@ public final class RoadSearch {
 	 */
 	static final int AHEAD = 24;
 	/**
-	 * Design choice: the most places to look at. Measured: 9 of 10 searches that found a road took less than 7,000, and
-	 * the longest 24,929. Cost: a search that finds nothing often takes all of them.
+	 * Design choice: the most places to look at. Measured, before a search went on after an end that {@link #isStranded}: 9 of 10 searches
+	 * that found a road took less than 7,000, and the longest 24,929. Cost: a search often takes all of them when it finds nothing, and also
+	 * when it finds no other end than such a one.
 	 */
 	static final int MAX_VISITED = 25_000;
 	/**
@@ -38,13 +39,6 @@ public final class RoadSearch {
 	 * half as many turns, and hardly any right after another. Cost: roads take up to 5% longer, in one part of the Nether 25%.
 	 */
 	private static final int TURN = 20;
-	/**
-	 * Design choice: a road that is only found as far as a hanging place counts for so much more for each block that this is higher
-	 * than the target, because there is no step down through the air. Measured, with plenty of blocks: without this, 6 of the
-	 * 183 roads that arrive without any blocks led out into the air and got no further; with it, 1 did not arrive. Cost: where only a
-	 * bridge leads on, the search tries more places before it.
-	 */
-	private static final int STRANDED = 20;
 
 	/** Why there is no road. */
 	public enum Failure {
@@ -98,6 +92,8 @@ public final class RoadSearch {
 	private final PriorityQueue<Node> open = new PriorityQueue<>(Comparator.comparingDouble((Node n) -> n.cost() + n.estimate())
 		.thenComparingDouble(Node::estimate).thenComparingLong(Node::order));
 	private final Map<Pos, Double> best = new HashMap<>();
+	/** Of the ends found so far that are {@link #isStranded}, the one that is the least {@link #offTarget}, or null while there is none. */
+	private Node stranded;
 	private boolean blocksRunOut;
 	private long order;
 	private int visited;
@@ -128,7 +124,11 @@ public final class RoadSearch {
 		for (int i = 0; i < places; i++) {
 			Node node = next();
 			if (node == null) return failed(Failure.NO_WAY);
-			if (trip.left(node.pos()) <= enough) return new Result(road(node), null, null, Set.of());
+			if (trip.left(node.pos()) <= enough) {
+				int nearer = stranded == null ? 1 : offTarget(stranded) - offTarget(node);
+				if (nearer >= 0 && !isStranded(node)) return found(node);
+				if (nearer > 0) stranded = node;
+			}
 			if (++visited > MAX_VISITED) return failed(Failure.SEARCH_LIMIT);
 			if (distance(node.pos()) < distance(nearest)) nearest = node.pos();
 			if (node.before() == null || !isInRoomOfTarget(node.pos())) goOnFrom(node);
@@ -172,9 +172,25 @@ public final class RoadSearch {
 
 	private void add(Pos pos, Trail<Node> before, Step step, List<Pos> placed, int carried, double cost) {
 		best.put(pos, cost);
-		boolean stranded = step != null && step.paves() && trip.left(pos) <= enough;
-		double estimate = trip.ticksLeft(pos) + (stranded ? Math.max(0, pos.y() - trip.target().y()) * STRANDED : 0);
-		open.add(new Node(pos, before, step, placed, carried - placed.size(), cost, estimate, order++));
+		open.add(new Node(pos, before, step, placed, carried - placed.size(), cost, trip.ticksLeft(pos), order++));
+	}
+
+	/**
+	 * Whether a road that ends there leads out on a bridge higher than the target, from which it may never get down again, because there is no
+	 * step down through the air. Design choice: the search goes on then, and another end takes the place of this one only when it is less
+	 * {@link #offTarget}, or just as much but on firm ground. On a ledge far above the target or in a tunnel far below a sea, a road would get
+	 * stuck as well. Measured on 960 drawn seas of lava, 12 to 50 blocks wide, with targets up to 12 blocks below the top of the far shore: all
+	 * roads arrive, and 714 when each block too high counts for 20 ticks more instead, because a few steps farther away from the lava make up
+	 * for that, see {@link Danger}. On drawn ground like the Nether it is 498 of 507 instead of 479. Cost: where only such a bridge leads on,
+	 * each search tries all the places that it may, 25,000 instead of about 2,000. Long roads between islands in the air take 7% longer.
+	 */
+	private boolean isStranded(Node end) {
+		return end.pos().y() > trip.target().y() && end.step().paves();
+	}
+
+	/** How many blocks the end is above or below the target. */
+	private int offTarget(Node end) {
+		return Math.abs(end.pos().y() - trip.target().y());
 	}
 
 	/**
@@ -235,16 +251,18 @@ public final class RoadSearch {
 		return Goal.at(trip.target()).distance(pos);
 	}
 
+	/** Without a way to the target, or as far as that is known. */
 	private Result failed(Failure why) {
+		if (stranded != null) return found(stranded);
 		Set<Obstacle> obstacles = digging.obstacles();
 		if (blocksRunOut) obstacles.add(Obstacle.NO_BLOCKS);
 		return new Result(List.of(), why, nearest, obstacles);
 	}
 
-	private static List<Step> road(Node end) {
+	private static Result found(Node end) {
 		List<Step> steps = new ArrayList<>();
 		for (Node n = end; n.before() != null; n = n.before().last()) steps.add(n.step());
 		Collections.reverse(steps);
-		return steps;
+		return new Result(steps, null, null, Set.of());
 	}
 }

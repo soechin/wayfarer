@@ -151,6 +151,55 @@ class RoadSearchTest {
 		TestGround shaft = TestGround.rock(40, START).fill(new Pos(2, -40, 0), new Pos(3, 2, 0), TestGround.AIR).carrying(100);
 		assertTrue(search(shaft, new Pos(100, -60, 0)).steps().stream().anyMatch(Step::paves));
 	}
+
+	@Test
+	void overASeaOfLavaItStaysAtTheHeightOfTheTarget() {
+		assertEquals(1, places(search(seaFrom(0, TestGround.STONE), new Pos(100, 1, 0))).getLast().y());
+		assertEquals(5, places(search(seaFrom(0, TestGround.STONE), new Pos(100, 5, 0))).getLast().y(), "higher where the target is");
+	}
+
+	@Test
+	void getsDownFromACliffBeforeItLeadsOutOnABridge() {
+		Pos cliff = START.up(6);
+		Result result = search(seaFrom(6, TestGround.STONE), cliff, new Pos(100, 1, 0));
+		assertTrue(result.steps().getLast().paves());
+		assertEquals(1, places(result).getLast().y());
+	}
+
+	@Test
+	void leadsOutOnABridgeAboveTheTargetWhenThereIsNoOtherWay() {
+		Pos cliff = START.up(6);
+		Result result = search(seaFrom(6, TestGround.PLANKS), cliff, new Pos(100, 1, 0));
+		assertTrue(result.steps().getLast().paves());
+		assertEquals(cliff.y(), places(result).getLast().y());
+	}
+
+	@Test
+	void staysLowWhenEveryBridgeIsAboveTheTarget() {
+		assertEquals(1, places(search(seaFrom(0, TestGround.STONE), new Pos(100, 0, 0))).getLast().y());
+	}
+
+	@Test
+	void doesNotClimbToALedgeFartherAboveTheTargetThanTheBridge() {
+		Pos cliff = START.up(20);
+		TestGround ledge = seaFrom(20, TestGround.PLANKS).fill(new Pos(22, 36, -3), new Pos(28, 36, 3), TestGround.STONE);
+		assertEquals(cliff.y(), places(search(ledge, cliff, new Pos(100, 6, 0))).getLast().y());
+	}
+
+	@Test
+	void doesNotDigUnderTheSeaFartherBelowTheTargetThanTheBridgeIsAbove() {
+		TestGround sea = seaFrom(0, TestGround.STONE).fill(new Pos(-40, -20, -40), new Pos(40, -10, 40), TestGround.STONE);
+		assertEquals(1, places(search(sea, new Pos(100, 0, 0))).getLast().y());
+	}
+
+	@Test
+	void ratherEndsOnFirmGroundThanOnABridgeOfTheSameHeight() {
+		Pos cliff = START.up(6);
+		// Beside the straight bridge, so that this is found first.
+		TestGround rock = seaFrom(6, TestGround.PLANKS).set(26, 6, 2, TestGround.STONE);
+		assertEquals(new Pos(26, cliff.y(), 2), places(search(rock, cliff, new Pos(100, 1, 0))).getLast());
+	}
+
 	@Test
 	void getsRightAboveAndBelowTheStart() {
 		for (Pos target : List.of(START.up(3), START.down(3))) assertTrue(search(TestGround.rock(9, START), target).found(), "to " + target);
@@ -242,8 +291,18 @@ class RoadSearchTest {
 		assertTrue(PathFinder.find(ground, target, Goal.at(start)).found(), "back");
 	}
 
+	/** A shore with its top at {@code height}, made of that block, and lava from three blocks away as far as one can see. */
+	private static TestGround seaFrom(int height, TestGround.Block shore) {
+		return TestGround.air(40, START).carrying(1000).fill(new Pos(-40, -9, -40), new Pos(2, height, 40), shore)
+			.fill(new Pos(3, -9, -40), new Pos(40, 0, 40), TestGround.LAVA);
+	}
+
 	private static Result search(TestGround ground, Pos target) {
-		return new RoadSearch(ground, Trip.begin(START, target), null, START, NARROW).advance(ALL);
+		return search(ground, START, target);
+	}
+
+	private static Result search(TestGround ground, Pos start, Pos target) {
+		return new RoadSearch(ground, Trip.begin(start, target), null, start, NARROW).advance(ALL);
 	}
 
 	private static List<Pos> places(Result result) {
