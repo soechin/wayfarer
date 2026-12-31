@@ -261,7 +261,10 @@
 | `ofTwoBlowsAtOnceOnlyTheWorseOneCounts` | 10 刻內只算最痛的那一下，和原版一樣 |
 | `theLastHitStillCovers` | 玩家剛挨的那一下也算在內 |
 | `whatTheShieldStopsNeitherCostsNorCovers` | 擋下的不損血，之後那一下照算 |
-| `whatHardlyEverLandsCostsLittleAndDoesNotCover` | 很少打中的只算一點點，之後那一下照算 |
+| `whatMayLandCoversAsOftenAsItDoes` | 十次只打中一次的攻擊，也只有一成的機會讓 10 刻內的下一下少損血 |
+| `whetherOneLandsMattersForAllThatComeAfterIt` | 連續三下時，第一下有沒有打中，決定後面哪一下算數 |
+| `aBlowThatMayLandKeepsTheNextOneFromThrowingThemAsOftenAsItDoes` | 會把玩家打飛摔死的一下，前面那下沒打中的機會有多大，就有多大的機會摔死 |
+| `isWhatAllWaysComeToTogether` | 500 組隨機的連續攻擊，結果等於把每一下打中或沒打中的所有可能逐一算過 |
 | `onlyWhatHitsThemAnewThrowsThem` | 10 刻內接著挨的那一下不會把人打飛 |
 | `theyDieAsLikelyAsWhatIsLeftIsLost` | 失去剩下全部血量的機會有多大，就是死掉的機會 |
 | `aFallIsTheirEndAsLikelyAsItCostsAllThatIsLeft` | 被打飛有三成機會摔死，就是三成機會會死，而不是少三成的血 |

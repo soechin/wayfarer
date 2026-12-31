@@ -2,9 +2,13 @@ package wayfarer.core.attacking;
 
 import wayfarer.core.nav.Ground.Landing;
 
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.NavigableMap;
+import java.util.TreeMap;
 import java.util.function.ToDoubleFunction;
+import java.util.stream.DoubleStream;
 
 /**
  * Something that is about to hurt the player, whatever it is: the blow of a mob, an arrow or an explosion.
@@ -22,9 +26,7 @@ record Blow(int tick, double toward, double wide, double damage, List<Landing> f
 	/** Vanilla: how far beside where the player looks a shield stops things ({@code BlocksAttacks.DamageReduction.horizontalBlockingAngle}). */
 	private static final int SHIELDED = 90;
 	private static final int FULL_TURN = 360;
-	/** Design choice: what is less likely than this does not make the next ones cost less. Cost: two unlikely blows at once count as two. */
-	private static final double EVEN = 0.5;
-	/** Design choice: into so many parts the health is divided to work out how likely it is all lost. Cost: up to one of them is lost too much with each blow. */
+	/** Design choice: into so many parts the health is divided to work out how likely it is all lost. Cost: up to one of them is lost too much with each hit that no other one covers. */
 	private static final int PARTS = 40;
 	/** Rounding must not cost another part. */
 	private static final double EPSILON = 1e-6;
@@ -75,44 +77,88 @@ record Blow(int tick, double toward, double wide, double damage, List<Landing> f
 	 * @param health  what they have left
 	 */
 	static Toll toll(List<Blow> blows, ToDoubleFunction<Blow> stopped, Hurt hurt, double health) {
-		double loss = 0;
-		// How likely so many parts of it are left.
-		double[] left = new double[PARTS + 1];
-		left[PARTS] = 1;
-		int until = hurt.ticks();
-		double last = hurt.cost();
-		for (Blow blow : blows) {
-			double likely = blow.likely() * (1 - stopped.applyAsDouble(blow));
-			boolean covered = blow.tick() <= until;
-			double cost = covered ? Math.max(0, blow.damage() - last) : blow.damage();
-			List<Landing> falls = covered ? List.of() : blow.falls();
-			loss += likely * (cost + Falls.cost(falls));
-			take(left, cost, falls, likely, health);
-			if (likely < EVEN) continue;
-			last = covered ? Math.max(last, blow.damage()) : blow.damage();
-			if (!covered) until = blow.tick() + Weapon.RECOVERY - 1;
-		}
-		return new Toll(loss, left[0]);
+		Reckoning all = new Reckoning(blows, hurt, health);
+		for (Blow blow : blows.reversed()) all.add(blow, blow.likely() * (1 - stopped.applyAsDouble(blow)));
+		Rest rest = all.after(hurt.cost(), hurt.cost(), List.of(), 1, hurt.ticks());
+		return new Toll(rest.loss(), rest.dies()[PARTS]);
 	}
 
-	/** Takes that cost with that likelihood, and with it what one of the falls costs or none. */
-	private static void take(double[] left, double cost, List<Landing> falls, double likely, double health) {
-		int parts = parts(cost, health);
-		int[] thrown = falls.stream().mapToInt(fall -> parts(cost + fall.damage(), health)).toArray();
-		for (int i = 1; i < left.length; i++) {
-			double lands = left[i] * likely;
-			left[i] -= lands;
-			double stands = lands;
-			for (int f = 0; f < thrown.length; f++) {
-				double falling = lands * falls.get(f).likely();
-				left[Math.max(0, i - thrown[f])] += falling;
-				stands -= falling;
+	/**
+	 * What comes of some blows.
+	 *
+	 * @param loss the health that they cost on average
+	 * @param dies how likely they cost all of it, for each number of parts that is left before
+	 */
+	private record Rest(double loss, double[] dies) {
+	}
+
+	/**
+	 * Goes through blows from the last one to the first, and works out for each what comes of it and of those after it when no hit covers the player then. When it
+	 * misses, that is what comes of the next one, and when it lands, what comes of the first one after 10 ticks, and of the worst that lands until then. So what
+	 * has to be known is one {@link Rest} for each blow, and not one for each way in which all of them can land or miss.
+	 */
+	private static final class Reckoning {
+		private final double health;
+		/** What one of the blows or the last hit costs by itself, each once and the least first. */
+		private final double[] costs;
+		/** For each of these costs and each tick: how likely no such blow lands then, of those that it has been at. */
+		private final double[][] spared;
+		/** What comes of all blows from that tick on, when no hit covers the player then. */
+		private final NavigableMap<Integer, Rest> from = new TreeMap<>();
+
+		Reckoning(List<Blow> blows, Hurt hurt, double health) {
+			this.health = health;
+			costs = DoubleStream.concat(DoubleStream.of(hurt.cost()), blows.stream().mapToDouble(Blow::damage)).sorted().distinct().toArray();
+			int ticks = Math.max(hurt.ticks(), blows.isEmpty() ? 0 : blows.getLast().tick() + Weapon.RECOVERY);
+			spared = new double[costs.length][ticks + 1];
+			for (double[] all : spared) Arrays.fill(all, 1);
+			double[] dead = new double[PARTS + 1];
+			dead[0] = 1;
+			from.put(Integer.MAX_VALUE, new Rest(0, dead));
+		}
+
+		void add(Blow blow, double likely) {
+			if (likely == 0) return;
+			Rest misses = from.firstEntry().getValue();
+			Rest lands = after(blow.damage(), 0, blow.falls(), blow.tick(), blow.tick() + Weapon.RECOVERY - 1);
+			double[] dies = new double[PARTS + 1];
+			for (int i = 0; i < dies.length; i++) dies[i] = (1 - likely) * misses.dies()[i] + likely * lands.dies()[i];
+			from.put(blow.tick(), new Rest((1 - likely) * misses.loss() + likely * lands.loss(), dies));
+			spared[Arrays.binarySearch(costs, blow.damage())][blow.tick()] *= 1 - likely;
+		}
+
+		/**
+		 * What comes of a hit and all after it.
+		 *
+		 * @param cost what it costs by itself
+		 * @param paid what of that the player has lost already
+		 * @param tick from when on it covers them
+		 * @param last until when it does
+		 */
+		Rest after(double cost, double paid, List<Landing> falls, int tick, int last) {
+			Rest then = from.higherEntry(last).getValue();
+			double loss = then.loss() + Falls.cost(falls);
+			double[] dies = new double[PARTS + 1];
+			double stands = 1 - falls.stream().mapToDouble(Landing::likely).sum();
+			// How likely no blow that costs more lands meanwhile.
+			double none = 1;
+			for (int i = costs.length - 1; i >= 0 && costs[i] >= cost; i--) {
+				double misses = 1;
+				for (int t = tick; t <= last; t++) misses *= spared[i][t];
+				double worst = costs[i] == cost ? none : none * (1 - misses);
+				none *= misses;
+				double more = costs[i] - paid;
+				loss += worst * more;
+				lose(then, more, worst * stands, dies);
+				for (Landing fall : falls) lose(then, more + fall.damage(), worst * fall.likely(), dies);
 			}
-			left[Math.max(0, i - parts)] += stands;
+			return new Rest(loss, dies);
 		}
-	}
 
-	private static int parts(double cost, double health) {
-		return (int) Math.min(PARTS, Math.ceil(cost / health * PARTS - EPSILON));
+		private void lose(Rest then, double cost, double likely, double[] dies) {
+			if (likely == 0) return;
+			int parts = (int) Math.min(PARTS, Math.ceil(cost / health * PARTS - EPSILON));
+			for (int i = 0; i < dies.length; i++) dies[i] += likely * then.dies()[Math.max(0, i - parts)];
+		}
 	}
 }

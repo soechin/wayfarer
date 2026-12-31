@@ -261,7 +261,10 @@ What one blow costs, and several in a row.
 | `ofTwoBlowsAtOnceOnlyTheWorseOneCounts` | Within 10 ticks only the worst blow counts, as in vanilla |
 | `theLastHitStillCovers` | So does the last hit that the player has taken |
 | `whatTheShieldStopsNeitherCostsNorCovers` | What the shield stops costs nothing, and the next blow counts |
-| `whatHardlyEverLandsCostsLittleAndDoesNotCover` | What hardly ever lands costs as little, and the next blow counts |
+| `whatMayLandCoversAsOftenAsItDoes` | A blow that lands 1 time in 10 makes the next one cost less as often, for 10 ticks |
+| `whetherOneLandsMattersForAllThatComeAfterIt` | Of three blows, whether the first one lands decides which of the others counts |
+| `aBlowThatMayLandKeepsTheNextOneFromThrowingThemAsOftenAsItDoes` | A blow that would throw the player to their death does so as often as the one right before it misses |
+| `isWhatAllWaysComeToTogether` | 500 random rows of blows come to what all ways in which they can land or miss come to, one by one |
 | `onlyWhatHitsThemAnewThrowsThem` | A blow within 10 ticks after another one does not throw the player |
 | `theyDieAsLikelyAsWhatIsLeftIsLost` | The player dies as likely as all that is left is lost |
 | `aFallIsTheirEndAsLikelyAsItCostsAllThatIsLeft` | A blow that throws the player to their death one time in three is the end of them one time in three, not a third of their health |
