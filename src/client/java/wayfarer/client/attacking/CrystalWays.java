@@ -47,18 +47,18 @@ final class CrystalWays {
 	private final Pillar pillar;
 	private final Grid grid;
 	private final Pos place;
-	private final boolean falls;
+	private final Dragon dragon;
 
 	/**
 	 * @param pillar what the player has for it, and what is there of it already
-	 * @param falls  whether to reckon with a fall from up there, because the dragon is around and pushes players off
+	 * @param dragon the one that is around, which throws players off, so that they reckon with a fall from up there, or null
 	 */
-	CrystalWays(LocalPlayer player, Pillar pillar, Grid grid, Pos place, boolean falls) {
+	CrystalWays(LocalPlayer player, Pillar pillar, Grid grid, Pos place, Dragon dragon) {
 		this.player = player;
 		this.pillar = pillar;
 		this.grid = grid;
 		this.place = place;
-		this.falls = falls;
+		this.dragon = dragon;
 	}
 
 	/** The way whose foot is the nearest to walk to. When there is none, the answer is about the nearest crystal. */
@@ -111,7 +111,8 @@ final class CrystalWays {
 		String crystal = text(way.crystal());
 		if (needed(way) > pillar.carried()) return CrystalRules.fewBlocks(crystal, needed(way), pillar.carried());
 		if (ticks(way) > WaitLimits.LONGEST_CALL) return CrystalRules.slow(crystal, WaitLimits.LONGEST_CALL / WaitLimits.SECOND);
-		return falls && Carried.count(player, Items.WATER_BUCKET) == 0 ? CrystalRules.deep(crystal, way.height(), Health.left(player)) : null;
+		return dragon != null && Carried.count(player, Items.WATER_BUCKET) == 0
+			? CrystalRules.deep(crystal, way.height(), MobFacts.head(player, dragon.entity()), Health.left(player)) : null;
 	}
 
 	private static String text(Pos pos) {

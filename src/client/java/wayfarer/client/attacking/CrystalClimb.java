@@ -112,7 +112,7 @@ final class CrystalClimb implements Action {
 		Dragon dragon = anyway ? null : Dragon.around(player);
 		if (weak == null && dragon != null) weak = DragonRules.refusal(MobFacts.pass(player, dragon.entity()), Health.left(player), player.getMaxHealth());
 		if (weak != null) return weak;
-		CrystalWays.Found found = new CrystalWays(player, pillar, grid, place, dragon != null).find();
+		CrystalWays.Found found = new CrystalWays(player, pillar, grid, place, dragon).find();
 		crystal = found.crystal();
 		spot = found.spot();
 		return found.refused();

@@ -282,7 +282,12 @@ final class MobFacts {
 
 	/** What a pass of the ender dragon costs the player at most with what they wear. */
 	static double pass(LocalPlayer player, Mob dragon) {
-		return DragonRules.pass(hurts(player, dragon, DragonRules.HEAD), difficulty(player).scale(DragonRules.BREATH));
+		return DragonRules.pass(head(player, dragon), difficulty(player).scale(DragonRules.BREATH));
+	}
+
+	/** What a blow of its head costs them with what they wear. */
+	static double head(LocalPlayer player, Mob dragon) {
+		return hurts(player, dragon, DragonRules.HEAD);
 	}
 
 	static Difficulty difficulty(LocalPlayer player) {

@@ -29,7 +29,7 @@ public final class Fall {
 	}
 
 	/** The health that such a fall costs. Vanilla: {@code LivingEntity.calculateFallDamage}, without boots or a floor that make it less. */
-	static double damage(double blocks, double safe) {
+	public static double damage(double blocks, double safe) {
 		return Math.max(0, Math.floor(blocks + 1.0E-6 - safe));
 	}
 

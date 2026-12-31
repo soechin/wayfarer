@@ -2,6 +2,7 @@ package wayfarer.core.attacking;
 
 import wayfarer.core.building.BlockLines;
 import wayfarer.core.nav.Body;
+import wayfarer.core.nav.Fall;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
@@ -51,12 +52,16 @@ public final class CrystalRules {
 	 * Why the player had better not climb that high while the dragon is around, or null. Measured in the real end: with nothing to break
 	 * the fall, it pushed the player off in 5 of 6 climbs, each time to death. With a water_bucket nobody died of a fall in 12 rows of climbs, although it went on to do so.
 	 *
+	 * <p>Vanilla: what throws them off hurts them, too, and throws them up from there. Measured: a wing threw a player who stood on the ground up by 1.2 blocks, as
+	 * derived. Cost: whoever is hit again in the air gets higher, and can still die of that fall.
+	 *
 	 * @param high how many blocks they would stand on
+	 * @param blow what a blow of the head of the dragon costs them with what they wear, the hardest that can throw them off
 	 */
-	public static ToolResult deep(String crystal, int high, double health) {
-		int cost = high - Body.MAX_DROP;
-		return cost < health ? null : ToolResult.error(ErrorCode.NOT_ALLOWED, "the ender_dragon can push you off the way up to the end_crystal at " + crystal + ", a fall of "
-			+ high + " blocks that costs you " + cost + " health, and you have " + (int) Math.ceil(health) + " and no water_bucket to break it",
+	public static ToolResult deep(String crystal, int high, double blow, double health) {
+		int cost = (int) Math.ceil(blow + Fall.damage(high + Body.rise(Falls.UP), Body.SAFE_FALL_DISTANCE));
+		return cost < health ? null : ToolResult.error(ErrorCode.NOT_ALLOWED, "the ender_dragon can throw you off the way up to the end_crystal at " + crystal + ", and its blow and"
+			+ " the fall of " + high + " blocks cost you " + cost + " health together, and you have " + (int) Math.ceil(health) + " and no water_bucket to break the fall",
 			"get a water_bucket, which is then poured out by itself when you fall, and " + AGAIN + ". To climb up all the same, although it may kill you, call it with anyway=true");
 	}
 

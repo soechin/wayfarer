@@ -18,7 +18,7 @@ import java.util.stream.IntStream;
 /** Where a blow throws the player over a drop or into lava, and what that costs them, wherever they are on their path then. */
 final class Falls {
 	/** Vanilla: how fast a blow throws a player up who is on the ground ({@code LivingEntity.knockback}). */
-	private static final double UP = 0.4;
+	static final double UP = 0.4;
 	/** Vanilla: how fast a hoglin does besides on average, which is up to twice as fast ({@code HoglinBase.throwTarget}). */
 	private static final double HOGLIN_UP = 0.25;
 

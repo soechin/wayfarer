@@ -36,7 +36,7 @@ public final class Body {
 	 */
 	static final double MIN_SPEED = 0.003;
 	/** Vanilla: the default of {@code Attributes.SAFE_FALL_DISTANCE}. */
-	static final double SAFE_FALL_DISTANCE = 3.0;
+	public static final double SAFE_FALL_DISTANCE = 3.0;
 
 	/** Derived: the highest rise of a jump from the ground, see {@link #jumpHeight} (about 1.252). */
 	public static final double JUMP_HEIGHT = jumpHeight(0);

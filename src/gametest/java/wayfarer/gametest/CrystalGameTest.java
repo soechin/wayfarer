@@ -127,14 +127,14 @@ public class CrystalGameTest implements FabricClientGameTest {
 
 	/** The dragon hovers above, where it touches nothing. */
 	private static void doesNotRiskADeadlyFall(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		// The lowest from which a fall beside it costs all of the 20 health.
-		int high = 22;
+		// The lowest from which the blow and the fall beside it cost all of the 20 health.
+		int high = 11;
 		String crystal = text(pillar(ctx, server, 2, high, false));
 		carry(ctx, server, 0, List.of("dirt 30"));
-		server.runCommand("summon ender_dragon 0.5 " + (FEET + 2 * high) + " 0.5 {DragonPhase:10}");
+		server.runCommand("summon ender_dragon 0.5 " + (FEET + 4 * high) + " 0.5 {DragonPhase:10}");
 		ctx.waitFor(mc -> !mc.level.getEntitiesOfClass(EnderDragon.class, mc.player.getBoundingBox().inflate(80)).isEmpty());
-		check("ERR NOT_ALLOWED | the ender_dragon can push you off the way up to the end_crystal at " + crystal + ", a fall of 23 blocks that costs you 20 health, and you have "
-			+ "20 and no water_bucket to break it | hint=get a water_bucket, which is then poured out by itself when you fall, and " + AGAIN + ". To climb up all the same, "
+		check("ERR NOT_ALLOWED | the ender_dragon can throw you off the way up to the end_crystal at " + crystal + ", and its blow and the fall of 12 blocks cost you 20 health together, "
+			+ "and you have 20 and no water_bucket to break the fall | hint=get a water_bucket, which is then poured out by itself when you fall, and " + AGAIN + ". To climb up all the same, "
 			+ "although it may kill you, call it with anyway=true", mcp.call(ctx, "attack", crystal()), "with a dragon around and without a water_bucket");
 		// Killed, it would take 10 seconds to die.
 		server.runOnServer(s -> s.overworld().getEntitiesOfClass(EnderDragon.class, player(s).getBoundingBox().inflate(80)).forEach(EnderDragon::discard));

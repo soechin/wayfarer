@@ -557,7 +557,7 @@ When not to climb up to an end crystal, and the texts for the AI.
 | `saysThatThereIsNone` | The text when there is no end crystal |
 | `whoeverIsAlmostDeadDoesNotTryIt` | With 2 health or less it is refused |
 | `saysWhatIsMissingForTheWayUp` | The texts without room, with too few blocks, with none left, and when it would take too long |
-| `aFallThatWouldKillThemIsNotRisked` | With the dragon around, a height from which a fall would cost all of the health is refused, and one block less is not |
+| `aFallThatWouldKillThemIsNotRisked` | With the dragon around, a height from which its blow and the fall would together cost all of the health is refused, and one block less is not |
 | `saysWhereTheWayUpBegins` | Without a way, or too far away, the error says where the way up begins |
 | `saysWhyItDidNotExplode` | The texts when nothing hides the player, when it did not explode, when something else did it, and when they were moved off |
 | `anErrorSaysWhatIsStillThere` | An error says whether it has exploded and which blocks are left |

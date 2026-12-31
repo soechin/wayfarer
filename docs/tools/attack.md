@@ -199,7 +199,7 @@ OK killed=end_crystal pos=33,95,24 left=9 health=19 you=33,61,19
 - They do not step into [dragon's breath](README.md#dragons-breath), but wait until it is gone.
 - When something moves them off, they wait until they have landed, for at most 10 seconds, and then the answer is `NOT_KILLED`.
 
-**With the ender dragon around** it pushes the player off now and then. So the answer is `NOT_ALLOWED` when a fall from up there would cost them all of their health and they carry no `water_bucket`, which they [pour out by themselves](README.md#falls), and also when they have too little health for a pass of the [dragon](#the-ender-dragon). `anyway=true` climbs all the same.
+**With the ender dragon around** it throws the player off now and then. So the answer is `NOT_ALLOWED` when a blow of its head and the fall from up there would together cost them all of their health and they carry no `water_bucket`, which they [pour out by themselves](README.md#falls), and also when they have too little health for a pass of the [dragon](#the-ender-dragon). `anyway=true` climbs all the same.
 
 Measured in the End on normal difficulty, with a dragon that did as it liked, and up to 30 calls in a row. The player ate between them:
 
@@ -281,7 +281,7 @@ During a fight the player works that out again every second, with the health tha
   - All of the kind near the player are spared; the reason counts why.
   - The fight would likely kill the player, and `anyway` is not `true`.
   - End crystals heal the [ender dragon](#the-ender-dragon), and `anyway` is not `true`.
-  - An [end crystal](#end-crystals) was put there by a player, or would hurt somebody. Or the player has 2 health or less, the way up and down would take longer than a call, or a fall would kill them while the dragon is around.
+  - An [end crystal](#end-crystals) was put there by a player, or would hurt somebody. Or the player has 2 health or less, the way up and down would take longer than a call, or a blow of the dragon and the fall would kill them while it is around.
   - The player is in spectator mode.
 - `NOT_KILLED`
   - None came into reach for 10 seconds.
@@ -410,7 +410,7 @@ Not exploded:
 - `NOT_KILLED`: when the player is moved off the way up. The error names the blocks that are left.
 - `CANNOT_REACH`: when there is none.
 - `NO_ITEM`: with one block too few.
-- `NOT_ALLOWED`: one beside a pillar that is too high to dig the cobblestone away by hand in time, one that a player has placed, one with a villager beside it, and one so high that a fall would kill the player, with a dragon around and without a `water_bucket`.
+- `NOT_ALLOWED`: one beside a pillar that is too high to dig the cobblestone away by hand in time, one that a player has placed, one with a villager beside it, and one so high that a blow of the dragon and the fall would kill the player, with a dragon around and without a `water_bucket`.
 
 ### Not checked in the game
 

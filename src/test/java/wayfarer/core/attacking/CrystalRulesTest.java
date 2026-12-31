@@ -40,10 +40,11 @@ class CrystalRulesTest {
 
 	@Test
 	void aFallThatWouldKillThemIsNotRisked() {
-		assertNull(CrystalRules.deep("1,2,3", 22, 20), "3 blocks do no harm");
-		assertEquals("ERR NOT_ALLOWED | the ender_dragon can push you off the way up to the end_crystal at 1,2,3, a fall of 23 blocks that costs you 20 health, and you have 20 "
-			+ "and no water_bucket to break it | hint=get a water_bucket, which is then poured out by itself when you fall, and " + AGAIN + ". To climb up all the same, "
-			+ "although it may kill you, call it with anyway=true", CrystalRules.deep("1,2,3", 23, 20).text());
+		// 1.2 blocks up and then down again, of which 3 blocks do no harm.
+		assertNull(CrystalRules.deep("1,2,3", 11, 10, 20), "what is left of 20 health is 1");
+		assertEquals("ERR NOT_ALLOWED | the ender_dragon can throw you off the way up to the end_crystal at 1,2,3, and its blow and the fall of 12 blocks cost you 20 health together, "
+			+ "and you have 20 and no water_bucket to break the fall | hint=get a water_bucket, which is then poured out by itself when you fall, and " + AGAIN + ". To climb up all the same, "
+			+ "although it may kill you, call it with anyway=true", CrystalRules.deep("1,2,3", 12, 10, 20).text());
 	}
 
 	@Test
