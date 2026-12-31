@@ -55,8 +55,14 @@ public class ThrowEyeGameTest implements FabricClientGameTest {
 	/** How far the point is that the reply names, and how far the eye flies. */
 	private static final int AHEAD = 1000;
 	private static final int FLIGHT = 12;
-	/** How far to the side the second place is, as the description of the tool says. */
+	/** How far to the side the second place is, which the reply names as {@code side}. */
 	private static final int ASIDE = 200;
+	private static final String ASIDE_NEXT = " hint=\"go to side= (x,z) with goto, or when there is no way as far to the other side, and throw the next ender_eye there, 200"
+		+ " blocks or more from where you threw the others: the stronghold is where two of the ways cross\"";
+	private static final String SEARCH = "call find_blocks with blocks=end_portal_frame,stone_bricks; when it finds only stone_bricks, go in there and "
+		+ "call it again every 50 blocks on your way through the rooms; when it finds neither and gives no hint, "
+		+ "go 50 blocks down with make_path and call it again";
+	private static final String SEARCH_NEXT = " hint=\"" + SEARCH + "\"";
 	/** The ground of a flat world. Below y=0 an eye rises to a stronghold that is near. */
 	private static final int GROUND = -61;
 	/** Generating a stronghold can take longer than {@code waitFor} waits by itself (200 ticks). */
@@ -104,7 +110,10 @@ public class ThrowEyeGameTest implements FabricClientGameTest {
 	/** What the reply says to a player in the middle of the platform about a stronghold that is north of them. */
 	private static String way(BlockPos stronghold) {
 		Vec3 point = toward(stronghold, AHEAD);
-		return "OK used=ender_eye dir=n toward=" + Math.round(point.x) + "," + FEET + "," + Math.round(point.z);
+		Vec3 along = toward(stronghold, ASIDE);
+		// To the right of the way: what is north of the middle there is east of it here.
+		return "OK used=ender_eye dir=n toward=" + Math.round(point.x) + "," + FEET + "," + Math.round(point.z)
+			+ " side=" + Math.round(0.5 - (along.z - 0.5)) + "," + Math.round(0.5 + (along.x - 0.5));
 	}
 
 	private static Vec3 toward(BlockPos stronghold, int distance) {
@@ -121,13 +130,13 @@ public class ThrowEyeGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.hitResult instanceof BlockHitResult hit && hit.getBlockPos().equals(FLOOR));
 		String reply = throwEye(ctx, server, mcp, true);
 		String lies = server.computeOnServer(s -> text(around(player(s), ItemEntity.class).getFirst().blockPosition()));
-		check(way + " eye=" + lies + " left=2", reply, "with a stronghold far away");
+		check(way + " eye=" + lies + " left=2" + ASIDE_NEXT, reply, "with a stronghold far away");
 		if (!lies.contains("," + FEET + ",")) throw new AssertionError("the eye should lie on the stone, but is at " + lies);
 		expectCarried(ctx, server, "ender_eye 2, stick 1", "after one eye");
 		checkKeyboard(ctx, "after one eye");
 		clear(ctx, server);
 
-		check(way + " eye=broken left=1", throwEye(ctx, server, mcp, false), "with an eye that breaks");
+		check(way + " eye=broken left=1" + ASIDE_NEXT, throwEye(ctx, server, mcp, false), "with an eye that breaks");
 	}
 
 	/** What is where the eye comes down. An item flies some way from there by chance. */
@@ -148,7 +157,7 @@ public class ThrowEyeGameTest implements FabricClientGameTest {
 		var using = beginToThrow(ctx, server, mcp, true);
 		ctx.waitFor(mc -> !around(mc.player, ItemEntity.class).isEmpty());
 		server.runOnServer(s -> stop(around(player(s), ItemEntity.class).getFirst()));
-		check(way + " eye=broken left=1", mcp.await(ctx, "use", using), "when the eye falls on a cactus");
+		check(way + " eye=broken left=1" + ASIDE_NEXT, mcp.await(ctx, "use", using), "when the eye falls on a cactus");
 		fillLanding(server, stronghold, FEET, "air strict");
 	}
 
@@ -168,7 +177,7 @@ public class ThrowEyeGameTest implements FabricClientGameTest {
 			eye.setPos(there.add(0, 0.2, 0));
 			stop(eye);
 		});
-		check(way + " eye=" + text(landing) + " left=1", mcp.await(ctx, "use", using), "when the eye joins another one");
+		check(way + " eye=" + text(landing) + " left=1" + ASIDE_NEXT, mcp.await(ctx, "use", using), "when the eye joins another one");
 		int items = server.computeOnServer(s -> around(player(s), ItemEntity.class).size());
 		if (items != 1) throw new AssertionError("the eye should have joined the other one, but there are " + items + " items");
 	}
@@ -190,7 +199,7 @@ public class ThrowEyeGameTest implements FabricClientGameTest {
 		server.runOnServer(s -> ((EntityManager) player(s).level()).wayfarer$entityManager()
 			.updateChunkStatus(ChunkPos.containing(player(s).blockPosition()), Visibility.TICKING));
 		decide(ctx, server, mcp, using, false);
-		check(way + " eye=broken left=1", mcp.await(ctx, "use", using), "with an eye that is hidden at first");
+		check(way + " eye=broken left=1" + ASIDE_NEXT, mcp.await(ctx, "use", using), "with an eye that is hidden at first");
 	}
 
 	private static void seesThatThePlayerHasItAgain(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String way) {
@@ -198,20 +207,20 @@ public class ThrowEyeGameTest implements FabricClientGameTest {
 		var using = beginToThrow(ctx, server, mcp, true);
 		ctx.waitFor(mc -> !around(mc.player, ItemEntity.class).isEmpty());
 		server.runCommand("tp @e[type=item] @a[limit=1]");
-		check(way + " eye=picked_up left=2", mcp.await(ctx, "use", using), "when the eye falls on the player");
+		check(way + " eye=picked_up left=2" + ASIDE_NEXT, mcp.await(ctx, "use", using), "when the eye falls on the player");
 	}
 
 	private static void tellsTheWayWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String way) {
-		pauseOnTheWay(ctx, server, mcp, way, "when paused after the direction is clear");
+		pauseOnTheWay(ctx, server, mcp, way, ASIDE_NEXT, "when paused after the direction is clear");
 	}
 
 	/** Throws an eye and presses the key once it has flown some way. */
-	private static void pauseOnTheWay(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String expected, String when) {
+	private static void pauseOnTheWay(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String expected, String next, String when) {
 		carry(ctx, server, 0, List.of("ender_eye 2"));
 		var using = beginToThrow(ctx, server, mcp, false);
 		ctx.waitFor(mc -> around(mc.player, EyeOfEnder.class).stream().anyMatch(eye -> eye.distanceTo(mc.player) > 2));
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
-		check(expected + " left=1", mcp.await(ctx, "use", using), when);
+		check(expected + " left=1" + next, mcp.await(ctx, "use", using), when);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		ctx.waitTick();
 		expectOneThrown(ctx, server, when);
@@ -249,8 +258,8 @@ public class ThrowEyeGameTest implements FabricClientGameTest {
 	private static void tellsWhereTwoWaysCross(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, BlockPos stronghold) {
 		carry(ctx, server, 0, List.of("ender_eye 2"));
 		standOn(ctx, server, ASIDE, Y, 0);
-		check("OK used=ender_eye dir=n stronghold=" + stronghold.getX() + "," + stronghold.getZ() + " eye=broken left=1",
-			throwEye(ctx, server, mcp, false), "to the side of the first way");
+		check("OK used=ender_eye dir=n stronghold=" + stronghold.getX() + "," + stronghold.getZ() + " eye=broken left=1 hint=\"go to stronghold= (x,z) with goto, then "
+			+ SEARCH + "\"", throwEye(ctx, server, mcp, false), "to the side of the first way");
 	}
 
 	/** From high above, the eye dives. From the ground, which is below y=0, it rises. */
@@ -260,9 +269,9 @@ public class ThrowEyeGameTest implements FabricClientGameTest {
 		int z = stronghold.getZ() - 4;
 		String near = "OK used=ender_eye near=true stronghold=" + stronghold.getX() + "," + stronghold.getZ() + " eye=broken left=";
 		standOn(ctx, server, x, Y, z);
-		check(near + 1, throwEye(ctx, server, mcp, false), "high above a stronghold");
+		check(near + 1 + SEARCH_NEXT, throwEye(ctx, server, mcp, false), "high above a stronghold");
 		standOn(ctx, server, x, GROUND, z);
-		check(near + 0, throwEye(ctx, server, mcp, false), "beside a stronghold, below y=0");
+		check(near + 0 + SEARCH_NEXT, throwEye(ctx, server, mcp, false), "beside a stronghold, below y=0");
 	}
 
 	/** The place is the same as after the whole flight. From the ground, an eye that flies this far to the side rises like one to a stronghold far away. */
@@ -270,9 +279,9 @@ public class ThrowEyeGameTest implements FabricClientGameTest {
 		int x = stronghold.getX() + 11;
 		String near = "OK used=ender_eye near=true stronghold=" + stronghold.getX() + "," + stronghold.getZ();
 		standOn(ctx, server, x, Y, stronghold.getZ());
-		pauseOnTheWay(ctx, server, mcp, near, "when paused high above a stronghold");
+		pauseOnTheWay(ctx, server, mcp, near, SEARCH_NEXT, "when paused high above a stronghold");
 		standOn(ctx, server, x, GROUND, stronghold.getZ());
-		pauseOnTheWay(ctx, server, mcp, near, "when paused beside a stronghold, below y=0");
+		pauseOnTheWay(ctx, server, mcp, near, SEARCH_NEXT, "when paused beside a stronghold, below y=0");
 	}
 
 	/** Puts the player on a floor of their own, with nothing around their body. */

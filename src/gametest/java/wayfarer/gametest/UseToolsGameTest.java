@@ -166,7 +166,7 @@ public class UseToolsGameTest implements FabricClientGameTest {
 		check(seeds + "1] left=2", use(ctx, mcp, "wheat_seeds", FLOOR), "on an empty composter");
 		String reply = use(ctx, mcp, "wheat_seeds", FLOOR);
 		int level = server.computeOnServer(s -> s.overworld().getBlockState(FLOOR).getValue(ComposterBlock.LEVEL));
-		check(seeds + level + (level == 1 ? "] changed=false" : "]") + " left=1", reply, "with seeds on a composter");
+		check(seeds + level + (level == 1 ? "] changed=false left=1 hint=\"by chance it did not get any fuller: use another plant on it\"" : "] left=1"), reply, "with seeds on a composter");
 		expectCarried(ctx, server, "pumpkin_pie 2, stick 1, wheat_seeds 1", "after seeds");
 
 		place(ctx, server, FLOOR, "air");

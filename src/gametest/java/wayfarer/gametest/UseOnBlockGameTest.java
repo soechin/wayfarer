@@ -89,7 +89,7 @@ public class UseOnBlockGameTest implements FabricClientGameTest {
 	/** The block itself stays as it is, and what grows on it is up to chance. */
 	private static void growsGrass(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		place(ctx, server, GROUND, "grass_block");
-		check("OK used=bone_meal pos=" + text(GROUND) + " now=grass_block[snowy=false] changed=false left=1", use(ctx, mcp, "bone_meal", GROUND),
+		check("OK used=bone_meal pos=" + text(GROUND) + " now=grass_block[snowy=false] changed=false left=1 hint=\"that is always so with a grass_block: look for what has grown around it\"", use(ctx, mcp, "bone_meal", GROUND),
 			"on a grass block");
 		expectCarried(ctx, server, "bone_meal 1, stick 1", "after grass has grown");
 		clear(ctx, server);

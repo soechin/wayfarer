@@ -49,6 +49,19 @@ public final class UseRules {
 		return Count.refusal("count", count, MAX_COUNT);
 	}
 
+	/**
+	 * The next step when an item is used up and the block is as it was, or null when that depends.
+	 *
+	 * @param block its id, without {@code minecraft:}
+	 */
+	public static String unchanged(String block) {
+		return switch (block) {
+			case "composter" -> "by chance it did not get any fuller: use another plant on it";
+			case "grass_block" -> "that is always so with a grass_block: look for what has grown around it";
+			default -> null;
+		};
+	}
+
 	/** An error that comes after some uses that the server has confirmed. */
 	public static ToolResult after(ToolResult error, int done) {
 		return done == 0 ? error : error.adding("; before that, " + confirmed(done));

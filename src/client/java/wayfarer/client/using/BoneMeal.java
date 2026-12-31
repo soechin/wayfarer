@@ -18,6 +18,7 @@ import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.using.TargetRules;
+import wayfarer.core.using.UseRules;
 
 /** Makes a plant grow, or grass and flowers on a grass block. */
 record BoneMeal() implements OnTheBlock {
@@ -60,6 +61,6 @@ record BoneMeal() implements OnTheBlock {
 	@Override
 	public void tell(Kv reply, LocalPlayer player, Result result) {
 		reply.put("now", BlockSurroundings.described(result.now())).put("changed", result.changed() ? null : false)
-			.put("left", Carried.count(player, Items.BONE_MEAL));
+			.put("left", Carried.count(player, Items.BONE_MEAL)).quote("hint", result.changed() ? null : UseRules.unchanged(BlockSurroundings.id(result.now())));
 	}
 }

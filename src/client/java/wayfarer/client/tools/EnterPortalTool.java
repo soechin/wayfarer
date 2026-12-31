@@ -19,8 +19,6 @@ public final class EnterPortalTool {
 		props.add("x", Args.integerSchema("block x of the portal, not of its frame; east is +x"));
 		props.add("y", Args.integerSchema("block y of the portal"));
 		props.add("z", Args.integerSchema("block z of the portal; south is +z, north is -z"));
-		// Design choice: 50 blocks are less than find_blocks looks far, so nothing in between is left out. Cost: a stronghold deep down can take
-		// three searches.
 		registry.register("enter_portal",
 			"Takes you through an open portal to the other dimension: walks into the nether_portal or end_portal at x, y, z and waits until you are "
 				+ "on the other side. get_surroundings lists the portals near you, and any block of the portal will do. To open one first, call use: "

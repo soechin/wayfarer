@@ -66,7 +66,7 @@ got
 OK used=wheat on=cow pos=14,64,9 left=11
 OK used=bone n=4 on=wolf pos=12,64,5 tamed=true left=7
 OK used=beef n=5 on=wolf pos=12,64,5 health=40/40 left=2
-OK used=ender_eye dir=n toward=-173,64,-984 eye=-3,71,-11 left=11
+OK used=ender_eye dir=n toward=-173,64,-984 side=197,-34 eye=-3,71,-11 left=11 hint="go to side= (x,z) with goto, or when there is no way as far to the other side, and throw the next ender_eye there, 200 blocks or more from where you threw the others: the stronghold is where two of the ways cross"
 ```
 
 | 鍵 | 意思 |
@@ -78,7 +78,7 @@ OK used=ender_eye dir=n toward=-173,64,-984 eye=-3,71,-11 left=11
 | `carry` | 桶子或瓶子變成了什麼；玩家身上沒有時省略，例如創造模式裡裝滿的桶子倒完還是滿的 |
 | `changed` | 只有 `bone_meal` 和堆肥桶會有，而且只會是 `changed=false`：[骨粉](#用骨粉催熟)或[植物](#做骨粉)用掉了，但那個方塊和原本一樣 |
 | `opened` | 只有 `ender_eye` 會有，而且只會是 `opened=end_portal`：傳送門打開了 |
-| `dir`、`toward`、`near`、`stronghold`、`eye` | 只有丟出 `ender_eye` 時會有：[要塞的方向，以及眼睛在哪裡](#找要塞) |
+| `dir`、`toward`、`side`、`near`、`stronghold`、`eye` | 只有丟出 `ender_eye` 時會有：[要塞的方向，以及眼睛在哪裡](#找要塞) |
 | `cooking`、`done_in` | 只有[用營火煮食物](#用營火煮食物)會有：上面現在放著幾個，以及多久以後全部煮好 |
 | `left` | 用 `bone_meal`、`ender_eye`、`glass_bottle`、`honeycomb`、餵食和放進堆肥桶時，玩家還剩幾個 |
 | `baby` | 只有餵食會有，而且只會是 `baby=true`：吃的是幼年動物，牠會長得比較快，但不會生小孩 |
@@ -139,7 +139,7 @@ OK used=bone_meal pos=12,64,-3 now=oak_sapling[stage=0] changed=false left=10
 - 樹苗、蘑菇和杜鵑叢要看運氣，成功的機會不到一半。不管有沒有長，骨粉都會用掉，所以看到 `changed=false` 就再用一次，或給 [`count`](#連續用好幾次)。
 - 樹苗要成功兩次才會長成樹，每次的機會是 45%（原版）。給 `count=16` 時，大約 1000 棵裡只有 1 棵用完還是樹苗（推算）。
 - 樹還需要足夠的空間，空間不夠時骨粉會用掉，但什麼都長不出來。所以用了 16 次還是樹苗時，要先清掉它上面和旁邊的東西。
-- 用在 `grass_block` 上，草和花會長在它上面和周圍，方塊本身不變，所以一定是 `changed=false`。
+- 用在 `grass_block` 上，草和花會長在它上面和周圍，方塊本身不變，所以一定是 `changed=false`，`hint` 會叫 AI 看看周圍。
 - 兩格高的花也不會變，但玩家會多得到一朵。
 - 伺服器沒有用掉骨粉時，回傳 `NOT_USED`。例如只有一棵黑橡木樹苗時就會這樣，它要四棵排成正方形才會長。
 
@@ -165,7 +165,7 @@ OK used=honeycomb pos=12,64,-5 now=waxed_exposed_copper left=4
 
 ```
 OK used=wheat_seeds pos=12,64,-3 now=composter[level=3] left=20
-OK used=wheat_seeds pos=12,64,-3 now=composter[level=3] changed=false left=19
+OK used=wheat_seeds pos=12,64,-3 now=composter[level=3] changed=false left=19 hint="by chance it did not get any fuller: use another plant on it"
 OK used=wheat_seeds pos=12,64,-3 now=composter[level=0]
 got
 - bone_meal n=1
@@ -206,9 +206,9 @@ got
 ## 找要塞
 
 ```
-OK used=ender_eye dir=n toward=-173,64,-984 eye=-3,71,-11 left=11
-OK used=ender_eye dir=n stronghold=-304,-1728 eye=197,71,-11 left=10
-OK used=ender_eye near=true stronghold=-304,-1728 eye=broken left=9
+OK used=ender_eye dir=n toward=-173,64,-984 side=197,-34 eye=-3,71,-11 left=11 hint="go to side= (x,z) with goto, or when there is no way as far to the other side, and throw the next ender_eye there, 200 blocks or more from where you threw the others: the stronghold is where two of the ways cross"
+OK used=ender_eye dir=n stronghold=-304,-1728 eye=197,71,-11 left=10 hint="go to stronghold= (x,z) with goto, then call find_blocks with blocks=end_portal_frame,stone_bricks; when it finds only stone_bricks, go in there and call it again every 50 blocks on your way through the rooms; when it finds neither and gives no hint, go 50 blocks down with make_path and call it again"
+OK used=ender_eye near=true stronghold=-304,-1728 eye=broken left=9 hint="call find_blocks with blocks=end_portal_frame,stone_bricks; when it finds only stone_bricks, go in there and call it again every 50 blocks on your way through the rooms; when it finds neither and gives no hint, go 50 blocks down with make_path and call it again"
 ```
 
 位置和動物都不給時，會往空中丟出一顆 `ender_eye`。它會朝最近的要塞飛，工具會一直看著它，總共 4 到 6 秒，這段時間玩家站著不動。
@@ -217,13 +217,14 @@ OK used=ender_eye near=true stronghold=-304,-1728 eye=broken left=9
 |---|---|
 | `dir` | 要塞在哪個方位 |
 | `toward` | 正對那個方向 1000 格遠的一點，高度和玩家相同 |
-| `near` | 只會是 `near=true`，這時沒有上面兩個：要塞的起點就在水平 12 格以內 |
+| `side` | 這條路線右邊 200 格處的 `x` 和 `z`，到那裡再丟一顆，就會[直接說出要塞的位置](#兩條路線交叉的地方)。有 `toward` 時才有 |
+| `near` | 只會是 `near=true`，這時沒有上面三個：要塞的起點就在水平 12 格以內 |
 | `stronghold` | 要塞起點的 `x` 和 `z`。有 `near` 時才有，或在[兩顆眼睛的路線交叉](#兩條路線交叉的地方)時取代 `toward` |
 | `eye` | 眼睛掉在哪裡，用 [goto](goto.zh-TW.md) 走過去撿。眼睛沒了時是 `broken`：五顆裡會碎掉一顆，掉進熔岩、火裡或掉到仙人掌上也會毀掉；玩家已經撿回來時是 `picked_up` |
 
-- 要塞可能比 `toward` 近，也可能更遠。所以第二顆要到旁邊丟，就會直接說出要塞的位置。如果沒有說出來，就先走一段，大約 300 格，再丟下一顆。如果下一顆往回飛，要塞就在這兩個地方之間。
+- 要塞可能比 `toward` 近，也可能更遠。所以 `hint` 會叫 AI 到 `side` 丟第二顆，到不了就往另一邊走一樣遠，那顆會直接說出要塞的位置。如果沒有說出來，表示兩顆飛向不同的要塞，或要塞遠到 200 格還不夠：`hint` 會再叫 AI 做一次同樣的事，第三顆的路線會和前面其中一條交叉。
 - `near=true` 代表眼睛往下飛向要塞。眼睛一定會飛向 y=0，所以玩家在 y=0 以下時，它也可能往上飛。這時大約每 1000 顆只是指路的眼睛，會有一顆被誤認成很近。
-- 眼睛不會告訴你要塞有多深。要塞從一座樓梯開始，離 `stronghold` 不到 8 格。怎麼從那裡走到傳送門，寫在 [enter_portal](enter_portal.zh-TW.md#怎麼找到終界傳送門)。
+- 眼睛不會告訴你要塞有多深。要塞從一座樓梯開始，離 `stronghold` 不到 8 格。怎麼從那裡走到傳送門，寫在 [enter_portal](enter_portal.zh-TW.md#怎麼找到終界傳送門)；知道位置之後，`hint` 會說第一步。
 - 眼睛會穿過方塊。在地下或屋頂下丟，它可能會停在石頭裡，所以要在看得到天空的地方丟。
 - 如果過了 3 秒還在往下掉，例如掉下懸崖，`eye` 就是它當時的位置。
 - 一次呼叫只丟一顆。戰鬥、暫停或其他事情打斷時，如果眼睛才飛了不到半秒，錯誤會說已經丟出一顆；再晚一點，還是會回傳方向或位置，只是少了 `eye`，除非已經知道它掉在哪裡。發生了什麼事，下一次呼叫或[事件](README.zh-TW.md#事件)會說。
@@ -236,10 +237,10 @@ OK used=ender_eye near=true stronghold=-304,-1728 eye=broken left=9
 
 ### 兩條路線交叉的地方
 
-工具會記住每顆眼睛的路線。往第一條路線的旁邊走大約 200 格，再丟第二顆：兩條路線交叉的地方就是要塞，回傳內容會用 `stronghold` 說出來。
+工具會記住每顆眼睛的路線。走到 `side`，也就是第一條路線旁邊 200 格，再丟第二顆：兩條路線交叉的地方就是要塞，回傳內容會用 `stronghold` 說出來。
 
 - 這個位置是準確的。要塞一定從區塊的角落開始，所以只有交叉點剛好在這種角落時，工具才會說出來。
-- 離要塞 1700 格時，往旁邊走 60 格就夠；離 2700 格時要 150 格。離第一條路線太近，或只是沿著它往前走，還是會回傳 `toward`。
+- 離要塞 1700 格時，往旁邊走 60 格就夠；離 2700 格時要 150 格。`side` 的 200 格在離要塞 3100 格以內都夠，比世界中心到最近幾座要塞的距離還遠。離第一條路線太近，或只是沿著它往前走，還是會回傳 `toward`。
 - 如果第二顆飛向另一座要塞，交叉點不會有意義，也會回傳 `toward`。這種交叉點碰巧落在角落的機會，最多是二十分之一。到那裡再丟一顆就知道：沒有 `near=true` 就是錯的。
 - 玩家離開世界、在別的維度丟眼睛，或出現 `near=true` 之後，路線都會忘掉。去地獄再回來沒有影響。
 

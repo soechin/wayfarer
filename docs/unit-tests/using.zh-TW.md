@@ -22,6 +22,7 @@
 | `listsWhatAnimalsTakeToo` | 原因也會列出玩家帶著哪些能用在動物上的 |
 | `knowsWhatIsForPlaces` | 分得出哪些物品能用在位置上 |
 | `knowsWhatIsThrown` | 分得出哪些物品可以丟出去 |
+| `whenTheBlockStaysAsItWasTheNextStepDependsOnTheBlock` | 堆肥桶或草方塊沒有變時，提示會說下一步；樹苗沒有提示 |
 
 ## UseTargetTest
 
@@ -297,6 +298,9 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `theWaysAreForgottenWhenThePlayerLeavesTheWorld` | 忘掉之後，下一顆只說出方向 |
 | `theyAreForgottenInAnotherDimension` | 換了維度也一樣 |
 | `theyAreForgottenWhenAStrongholdIsFound` | 有一顆說很近之後，下一顆也一樣 |
+| `whileThePlaceIsNotKnownTheNextEyeIsToBeThrownToTheSide` | 只知道方向時，下一步是到 `side` 再丟一顆 |
+| `whereTheEyeSendsThePlayerTheNextOneTellsThePlaceUpToTheFarthestOfTheNearestStrongholds` | 要塞在 2848 格外時，在 `side` 丟的下一顆也會說出位置 |
+| `whenThePlaceIsKnownTheNextStepIsToGoThereAndToSearch` | 知道位置後，下一步是走過去找傳送門；有 `near` 時直接找 |
 
 ## EyeProgressTest
 

@@ -29,8 +29,8 @@ class EyeFlightTest {
 
 	@Test
 	void namesAPointFarAlongTheWay() {
-		assertEquals("OK dir=e toward=1010,64,-20", told(flown(12, 8, 0, true)));
-		assertEquals("OK dir=nw toward=-698,64,-728", told(flown(-6, 5, -6, false)));
+		assertEquals("OK dir=e toward=1010,64,-20 side=10,180", told(flown(12, 8, 0, true)));
+		assertEquals("OK dir=nw toward=-698,64,-728 side=151,-162", told(flown(-6, 5, -6, false)));
 	}
 
 	@Test

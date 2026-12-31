@@ -66,14 +66,11 @@ public final class UseTool {
 				+ "- bone on a wolf, cod or salmon on a cat, seeds on a parrot: tames it by chance, so it goes on until it is tame "
 				+ "(tamed=true) or none is left. For a wild cat you stand still 8 blocks away until it comes.\n"
 				+ "- meat or fish on your hurt wolf, cod or salmon on your hurt cat: heals it until it is whole (health=40/40) or none is left.\n"
-				+ "ender_eye alone, only in the overworld: throws it to find the nearest stronghold. dir= is the way there, and "
-				+ "toward= a point " + EyeFlight.AHEAD + " blocks that way; the stronghold can be nearer or farther. When the ways of eyes that "
-				+ "you threw at two places cross, stronghold=x,z in place of toward= is where it is. near=true: the stronghold begins at most "
-				+ (int) EyeFlight.FAR_OUT + " blocks from you. eye= is where the eye lies: go there to pick it up. eye=broken: one in five breaks.\n"
+				+ "ender_eye alone, only in the overworld: throws it to find the nearest stronghold. dir= is the way there, toward= a point " + EyeFlight.AHEAD
+				+ " blocks that way, stronghold=x,z the place itself once it is known, and hint= what to do next. eye= is where the eye lies: go there first to pick it up. eye=broken: one in five breaks.\n"
 				+ "The reply: now= what is at the position, carry= what the bucket or bottle has become, left= how many you still have, "
 				+ "n= how many were used. When something dropped, such as wool, you pick it up and go back: got lists that, and drops what is left, with "
-				+ "pos= where it lies and why=. changed=false: the item is used up, but the block is as it was. On a composter, use it again. On a "
-				+ "grass_block it is always so: look for what has grown around it.",
+				+ "pos= where it lies and why=. changed=false: the item is used up, but the block is as it was.",
 			ToolRegistry.Hints.USE, Args.schema(props, "x", "y", "z", "count", "entity"), (args, cancelled) -> {
 				String item = Args.text(args, "item");
 				UseTarget target = new UseTarget(Args.optionalInteger(args, "x"), Args.optionalInteger(args, "y"), Args.optionalInteger(args, "z"),

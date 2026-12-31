@@ -44,6 +44,12 @@ public record EyeFlight(Point from, Point to, boolean ended) {
 	 * one, so the AI has to throw again on the way.
 	 */
 	public static final int AHEAD = 1000;
+	/**
+	 * Design choice: how far to the side of the way of an eye the next one is to be thrown. Derived ({@link EyeCrossing}): the place where two ways cross is
+	 * exact enough up to 3100 blocks from there, farther than the nearest strongholds are from the middle of the world. Cost: one that is near takes a longer
+	 * walk than it needs, and one that is farther away a third eye.
+	 */
+	public static final int ASIDE = 200;
 
 	/** Whether it has flown far enough to tell anything. */
 	public boolean clear() {
@@ -66,7 +72,7 @@ public record EyeFlight(Point from, Point to, boolean ended) {
 	}
 
 	/**
-	 * Adds to the reply the way to a stronghold that is not near.
+	 * Adds to the reply the way to a stronghold that is not near, and when the place is not known, one to the right of the way from where the next eye tells it.
 	 *
 	 * @param stronghold the {@code x} and {@code z} where it begins, or null when that is not known
 	 * @param height     the {@code y} of the point on the way that is told then
@@ -75,7 +81,9 @@ public record EyeFlight(Point from, Point to, boolean ended) {
 		reply.put("dir", direction()).put("stronghold", stronghold);
 		if (stronghold != null) return;
 		double scale = AHEAD / out();
-		reply.put("toward", Math.round(from.x + (to.x - from.x) * scale) + "," + height + "," + Math.round(from.z + (to.z - from.z) * scale));
+		double aside = ASIDE / out();
+		reply.put("toward", Math.round(from.x + (to.x - from.x) * scale) + "," + height + "," + Math.round(from.z + (to.z - from.z) * scale))
+			.put("side", Math.round(from.x - (to.z - from.z) * aside) + "," + Math.round(from.z + (to.x - from.x) * aside));
 	}
 
 	/** The {@code x} and {@code z} of the corner of a chunk that the eye flies to when the stronghold is near, or null. No other one is so near on the same side. */

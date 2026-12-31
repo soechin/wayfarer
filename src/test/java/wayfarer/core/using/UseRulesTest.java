@@ -113,4 +113,11 @@ class UseRulesTest {
 		assertEquals("ERR INVALID_ARGUMENT | use does not work with dirt, nor with anything else you carry | hint=call place_block for it",
 			UseRules.refusal("dirt", List.of("dirt"), List.of(), "place_block").text());
 	}
+
+	@Test
+	void whenTheBlockStaysAsItWasTheNextStepDependsOnTheBlock() {
+		assertEquals("by chance it did not get any fuller: use another plant on it", UseRules.unchanged("composter"));
+		assertEquals("that is always so with a grass_block: look for what has grown around it", UseRules.unchanged("grass_block"));
+		assertNull(UseRules.unchanged("oak_sapling"));
+	}
 }

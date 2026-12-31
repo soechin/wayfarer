@@ -173,8 +173,8 @@ final class ThrowingEye implements Action {
 
 	private ToolResult told(EyeFlight flight) {
 		Kv reply = Kv.of("OK").put("used", Carried.id(Items.ENDER_EYE));
-		ways.tell(reply, flight, player.level().dimension().identifier().toString(), player.getBlockY());
-		return ToolResult.ok(reply.put("eye", fate(flight.ended())).put("left", Carried.count(player, Items.ENDER_EYE)));
+		String next = ways.tell(reply, flight, player.level().dimension().identifier().toString(), player.getBlockY());
+		return ToolResult.ok(reply.put("eye", fate(flight.ended())).put("left", Carried.count(player, Items.ENDER_EYE)).quote("hint", next));
 	}
 
 	/** Where the eye lies, or what else has become of it, or null when that is not known. */

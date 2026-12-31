@@ -66,7 +66,7 @@ got
 OK used=wheat on=cow pos=14,64,9 left=11
 OK used=bone n=4 on=wolf pos=12,64,5 tamed=true left=7
 OK used=beef n=5 on=wolf pos=12,64,5 health=40/40 left=2
-OK used=ender_eye dir=n toward=-173,64,-984 eye=-3,71,-11 left=11
+OK used=ender_eye dir=n toward=-173,64,-984 side=197,-34 eye=-3,71,-11 left=11 hint="go to side= (x,z) with goto, or when there is no way as far to the other side, and throw the next ender_eye there, 200 blocks or more from where you threw the others: the stronghold is where two of the ways cross"
 ```
 
 | Key | Meaning |
@@ -78,7 +78,7 @@ OK used=ender_eye dir=n toward=-173,64,-984 eye=-3,71,-11 left=11
 | `carry` | What a bucket or a bottle has become; left out when the player does not carry it, as in creative mode, where a full bucket stays full |
 | `changed` | Only for `bone_meal` and a composter, and only as `changed=false`: the block is as it was, though the [bone meal](#growing-with-bone-meal) or the [plant](#making-bone-meal) is used up |
 | `opened` | Only for `ender_eye`, and only as `opened=end_portal`: the portal is open |
-| `dir`, `toward`, `near`, `stronghold`, `eye` | Only for an `ender_eye` that was thrown: [the way to the stronghold, and where the eye is](#finding-a-stronghold) |
+| `dir`, `toward`, `side`, `near`, `stronghold`, `eye` | Only for an `ender_eye` that was thrown: [the way to the stronghold, and where the eye is](#finding-a-stronghold) |
 | `cooking`, `done_in` | Only for [food on a campfire](#cooking-on-a-campfire): how many pieces lie on it now, and after how long all of them are done |
 | `left` | For `bone_meal`, `ender_eye`, `glass_bottle`, `honeycomb`, food and what goes into a composter: how many the player still carries |
 | `baby` | Only for food, and only as `baby=true`: a young animal ate it. It grows faster, and has no young |
@@ -139,7 +139,7 @@ OK used=bone_meal pos=12,64,-3 now=oak_sapling[stage=0] changed=false left=10
 - A sapling, a mushroom or an azalea grows only by chance, in less than half of the cases. The bone meal is used up either way, so `changed=false` means: use it again, or give a [`count`](#using-it-several-times).
 - A sapling takes two uses that work, each with a chance of 45% (vanilla). With `count=16`, only about 1 in 1000 is still a sapling afterwards (derived).
 - A tree also needs room. Without it, bone meal is used up and nothing comes of it. So a sapling that is still there after 16 uses needs what is above and beside it to go first.
-- On a `grass_block`, grass and flowers grow on and around it. The block itself stays as it is, so it always has `changed=false`.
+- On a `grass_block`, grass and flowers grow on and around it. The block itself stays as it is, so it always has `changed=false`, with a `hint` to look around it.
 - A tall flower stays as it is, too. The player gets another one.
 - When the server uses up none, the answer is `NOT_USED`. A single dark oak sapling is such a case: it needs four in a square.
 
@@ -165,7 +165,7 @@ OK used=honeycomb pos=12,64,-5 now=waxed_exposed_copper left=4
 
 ```
 OK used=wheat_seeds pos=12,64,-3 now=composter[level=3] left=20
-OK used=wheat_seeds pos=12,64,-3 now=composter[level=3] changed=false left=19
+OK used=wheat_seeds pos=12,64,-3 now=composter[level=3] changed=false left=19 hint="by chance it did not get any fuller: use another plant on it"
 OK used=wheat_seeds pos=12,64,-3 now=composter[level=0]
 got
 - bone_meal n=1
@@ -206,9 +206,9 @@ got
 ## Finding a stronghold
 
 ```
-OK used=ender_eye dir=n toward=-173,64,-984 eye=-3,71,-11 left=11
-OK used=ender_eye dir=n stronghold=-304,-1728 eye=197,71,-11 left=10
-OK used=ender_eye near=true stronghold=-304,-1728 eye=broken left=9
+OK used=ender_eye dir=n toward=-173,64,-984 side=197,-34 eye=-3,71,-11 left=11 hint="go to side= (x,z) with goto, or when there is no way as far to the other side, and throw the next ender_eye there, 200 blocks or more from where you threw the others: the stronghold is where two of the ways cross"
+OK used=ender_eye dir=n stronghold=-304,-1728 eye=197,71,-11 left=10 hint="go to stronghold= (x,z) with goto, then call find_blocks with blocks=end_portal_frame,stone_bricks; when it finds only stone_bricks, go in there and call it again every 50 blocks on your way through the rooms; when it finds neither and gives no hint, go 50 blocks down with make_path and call it again"
+OK used=ender_eye near=true stronghold=-304,-1728 eye=broken left=9 hint="call find_blocks with blocks=end_portal_frame,stone_bricks; when it finds only stone_bricks, go in there and call it again every 50 blocks on your way through the rooms; when it finds neither and gives no hint, go 50 blocks down with make_path and call it again"
 ```
 
 With neither a position nor an animal, one `ender_eye` is thrown into the air. It flies toward the nearest stronghold, and the tool follows it. That takes 4 to 6 seconds, in which the player stands still.
@@ -217,13 +217,14 @@ With neither a position nor an animal, one `ender_eye` is thrown into the air. I
 |---|---|
 | `dir` | The compass direction of the stronghold |
 | `toward` | A point 1000 blocks in exactly that direction, at the height of the player |
-| `near` | Only as `near=true`, and without these two: the stronghold begins at most 12 blocks away to the side |
+| `side` | The `x` and `z` of a place 200 blocks to the right of that way, from where the next eye [tells the place itself](#where-two-ways-cross). Only with `toward` |
+| `near` | Only as `near=true`, and without these three: the stronghold begins at most 12 blocks away to the side |
 | `stronghold` | The `x` and `z` where it begins. Only with `near`, or instead of `toward` when [the ways of two eyes cross](#where-two-ways-cross) |
 | `eye` | Where the eye lies: go there with [goto](goto.md) to pick it up. `broken` when it is gone: one in five breaks, and one that falls into lava or fire or on a cactus is destroyed; `picked_up` when the player has it again |
 
-- The stronghold can be nearer or farther than `toward`. So throw the second eye to the side, where it tells the place itself. When it does not, go only a part of the way, some 300 blocks, and throw the next eye there. When that flies back, the stronghold is between the two places.
+- The stronghold can be nearer or farther than `toward`. So the `hint` says to throw the second eye at `side`, or as far to the other side when `side` cannot be reached, where it tells the place itself. When it does not, the two flew to different strongholds, or the place is too far away for 200 blocks: the `hint` says the same again, and the way of the third eye crosses one of the others.
 - With `near=true`, the eye went down to it. From below y=0, where it always goes to that height, it can also go up. Then about one eye in 1000 that only shows the way is taken for one that is near.
-- How deep the stronghold is, the eye does not tell. It begins with a staircase within 8 blocks of `stronghold`. How to get from there to the portal is described with [enter_portal](enter_portal.md#getting-to-the-end-portal).
+- How deep the stronghold is, the eye does not tell. It begins with a staircase within 8 blocks of `stronghold`. How to get from there to the portal is described with [enter_portal](enter_portal.md#getting-to-the-end-portal), and the `hint` begins with it once the place is known.
 - The eye flies through blocks. Thrown underground or below a roof, it can end up in rock, so throw it under the open sky.
 - While it still falls after 3 seconds, as down a cliff, `eye` is where it is then.
 - One call throws one eye. When a fight, a pause or anything else ends the call in the first half second of the flight, the error says that an eye was thrown. After that the reply tells the way or the place all the same, only without `eye`, unless that is known already. The next call or an [event](README.md#events) tells what has happened.
@@ -236,10 +237,10 @@ No eye is used up where there is no stronghold:
 
 ### Where two ways cross
 
-The tool remembers the way of each eye. Go some 200 blocks to the side of the first way, and throw a second eye there: the stronghold is where the two ways cross, and the reply has it as `stronghold`.
+The tool remembers the way of each eye. Go to `side`, 200 blocks beside the first way, and throw a second eye there: the stronghold is where the two ways cross, and the reply has it as `stronghold`.
 
 - That place is exact. Strongholds begin at the corner of a chunk, so the tool tells a crossing only when it is at such a corner.
-- 60 blocks to the side are enough 1700 blocks away from the stronghold, and 150 blocks 2700 away. Nearer to the first way, or farther along it, the reply has `toward` as before.
+- 60 blocks to the side are enough 1700 blocks away from the stronghold, and 150 blocks 2700 away. The 200 blocks of `side` are enough up to 3100 blocks away, farther than the nearest strongholds are from the middle of the world. Nearer to the first way, or farther along it, the reply has `toward` as before.
 - When the second eye flies to another stronghold, the ways cross nowhere in particular, and the reply has `toward`, too. By chance such a crossing can be at a corner, at most once in 20 times. An eye that is thrown there tells: without `near=true`, it was wrong.
 - The ways are forgotten when the player leaves the world, when an eye is thrown in another dimension, and after `near=true`. Going to the nether and back is no matter.
 

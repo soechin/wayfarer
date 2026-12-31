@@ -22,6 +22,7 @@ Which items `use` works with, and what the AI is told about the others.
 | `listsWhatAnimalsTakeToo` | The reason names what the player carries for animals, too |
 | `knowsWhatIsForPlaces` | It tells items for a place from others |
 | `knowsWhatIsThrown` | It tells items that can be thrown from others |
+| `whenTheBlockStaysAsItWasTheNextStepDependsOnTheBlock` | After an unchanged composter or grass block the hint names the next step; for a sapling there is none |
 
 ## UseTargetTest
 
@@ -297,6 +298,9 @@ Where the ways of two ender eyes cross.
 | `theWaysAreForgottenWhenThePlayerLeavesTheWorld` | After forgetting, an eye tells only the way |
 | `theyAreForgottenInAnotherDimension` | So does one in another dimension |
 | `theyAreForgottenWhenAStrongholdIsFound` | So does the next one after an eye that was near |
+| `whileThePlaceIsNotKnownTheNextEyeIsToBeThrownToTheSide` | As long as only the way is known, the next step is to throw one at `side` |
+| `whereTheEyeSendsThePlayerTheNextOneTellsThePlaceUpToTheFarthestOfTheNearestStrongholds` | From `side`, the next eye tells the place of a stronghold 2848 blocks away |
+| `whenThePlaceIsKnownTheNextStepIsToGoThereAndToSearch` | Once the place is known, the next step is to go there and look for the portal, and with `near` only to look |
 
 ## EyeProgressTest
 

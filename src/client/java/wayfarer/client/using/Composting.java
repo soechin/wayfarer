@@ -13,6 +13,7 @@ import wayfarer.client.world.Carried;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.using.TargetRules;
+import wayfarer.core.using.UseRules;
 
 /**
  * Puts a plant into a composter, or takes the bone meal out of a full one, which a player does with whatever they have in hand. Vanilla:
@@ -58,7 +59,7 @@ record Composting(Item item) implements OnTheBlock {
 	@Override
 	public void tell(Kv reply, LocalPlayer player, Result result) {
 		reply.put("now", BlockSurroundings.described(result.now())).put("changed", result.changed() ? null : false)
-			.put("left", drops(result) ? null : Carried.count(player, item));
+			.put("left", drops(result) ? null : Carried.count(player, item)).quote("hint", result.changed() ? null : UseRules.unchanged(BlockSurroundings.id(result.now())));
 	}
 
 	/** {@inheritDoc} That is the bone meal, when it was full. */
