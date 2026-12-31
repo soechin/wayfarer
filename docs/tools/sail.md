@@ -117,7 +117,7 @@ Between two calls the player sits in the boat, which lies still.
   - A click on the water or on the boat did nothing within 5 seconds, or none was possible for 3 seconds. The reason names what was in the way, such as a mob that has got to where the boat would come.
   - The walk to the water stopped, as with `goto`.
   - The AI cancelled the call. It does not see this reply.
-- `PAUSED`: the player paused the AI. The reason says where they are, and whether they sit in the boat, it lies on the water, or it is an item that they have not picked up yet. The next call goes on from there. When the boat [has to stay](#which-boat), the reason says why.
+- `PAUSED`: the player paused the AI. The reason says where they are, and whether they sit in the boat, it lies on the water, or it is an item that they have not picked up yet. The next call goes on from there. When the boat [has to stay](#which-boat), the reason says why. The next call does not know a boat that is an item by then. The player picks it up with `goto` when it is on land. In the water it is lost, unless it floats to them.
 - `ATTACKED`: a mob [attacked](README.md#fighting-back), but not while they rowed.
 - `IN_LAVA`: the player [got into lava](README.md#out-of-lava).
 - `DEAD`: the player is dead, or died meanwhile.

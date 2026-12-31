@@ -210,7 +210,7 @@ public class SailStopsGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> !mc.level.getEntitiesOfClass(ItemEntity.class, mc.player.getBoundingBox().inflate(8)).isEmpty());
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		String reply = mcp.await(ctx, "sail", sailing);
-		if (!reply.matches("ERR PAUSED \\| .*, and your oak_boat is an item at \\d,\\d+,1[2-5] that you have not picked up yet \\| hint=.*")) throw new AssertionError("a pause before the boat is picked up: " + reply);
+		if (!reply.matches("ERR PAUSED \\| .*, and your oak_boat is an item at \\d,\\d+,1[2-5] that you have not picked up yet; when that is on land, call goto there to pick it up, otherwise call craft for another one \\| hint=.*")) throw new AssertionError("a pause before the boat is picked up: " + reply);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		ctx.waitTick();
 

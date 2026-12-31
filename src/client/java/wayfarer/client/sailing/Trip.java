@@ -225,7 +225,8 @@ final class Trip implements Action {
 	/** Where the boat is, for the end of an error. */
 	private String boatNow() {
 		String dropped = taking == null ? null : taking.dropped();
-		if (dropped != null) return ", and your " + Boats.id(boat) + " is an item at " + dropped + " that you have not picked up yet";
+		if (dropped != null) return ", and your " + Boats.id(boat) + " is an item at " + dropped + " that you have not picked up yet; when that is on land, call goto there to pick it up,"
+			+ " otherwise call craft for another one";
 		if (boat == null || boat.isRemoved()) return "";
 		if (player.getVehicle() == boat) return ", in the " + Boats.id(boat);
 		String why = Boats.whyLeft(player, boat, own.is(boat));
