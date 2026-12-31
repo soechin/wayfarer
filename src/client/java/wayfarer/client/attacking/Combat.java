@@ -30,6 +30,7 @@ import wayfarer.core.attacking.FightProgress.Click;
 import wayfarer.core.attacking.Footwork.Choice;
 import wayfarer.core.attacking.Footwork.Goal;
 import wayfarer.core.attacking.Footwork.Step;
+import wayfarer.core.attacking.HuntProgress;
 import wayfarer.core.attacking.Hurt;
 import wayfarer.core.attacking.Patience;
 import wayfarer.core.control.WaitLimits;
@@ -65,11 +66,11 @@ final class Combat {
 	 *
 	 * @param mob     null when none is in reach
 	 * @param refused the reply when none of the kind that was asked for is in reach or coming, otherwise null
-	 * @param prey    an animal of that kind to go after, or null
+	 * @param prey    one of that kind to go after, such as an animal, because it does not come by itself, or null
 	 * @param more    whether any mob is after the player
 	 */
 	record Found(Mob mob, Vec3 aim, ToolResult refused, Mob prey, boolean more) {
-		/** Whether the player goes after an animal now, which they do only while nothing is after them. */
+		/** Whether the player goes after one now, which they do only while nothing is after them. */
 		boolean isHunt() {
 			return prey != null && !more;
 		}
@@ -260,7 +261,7 @@ final class Combat {
 		if (mobs.isEmpty() && found.mob() != null) hitNow(found);
 		else if (!found.isHunt() && step(mobs, found)) return state;
 		// Also in the tick of a hit, after which vanilla handles the use key.
-		if (!mobs.isEmpty() && steps.stands()) shield.raise();
+		if (!mobs.isEmpty() && !found.isHunt() && steps.stands()) shield.raise();
 		else shield.lower();
 		return state;
 	}
@@ -377,14 +378,16 @@ final class Combat {
 	/**
 	 * Looks for one of the wanted kind that the player can shoot, because there is no way to it, and has them fight it although it is not after them. To be
 	 * asked before the fight begins. Design choice: it looks only at those in sight, because the others cannot be shot. Cost: the player shoots one although
-	 * there may be a way to another one behind a wall.
+	 * there may be a way to another one behind a wall. When there is none to shoot, they can still go after one.
 	 */
 	boolean canShoot() {
 		Grid grid = Walking.around(player);
 		Pos place = Walking.place(player, grid);
 		course.tick(player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(Aim.FARTHEST), mob -> mob.isAlive() && mob.getType() == wanted
 			&& MobFacts.spared(mob) == null && MobFacts.hitsBack(mob) && player.hasLineOfSight(mob)), grid, place, archery, false);
-		return course.target() != null && !Course.hasLongWay(player, grid, place, course.target()) && angry.add(course.target());
+		if (course.target() != null && !Course.hasLongWay(player, grid, place, course.target())) return angry.add(course.target());
+		course.forget();
+		return false;
 	}
 
 	/**
@@ -437,14 +440,17 @@ final class Combat {
 		if (justClicked && ((AttackKey) Minecraft.getInstance()).wayfarer$attacked()) struck.put(clicked, player.level().getGameTime());
 		countOver();
 		Nearby.of(Mob.class, player).stream().filter(this::isAngry).forEach(angry::add);
-		List<Mob> mobs = Stream.concat(Nearby.of(Mob.class, player).stream().filter(mob -> mob.getType() == wanted || angry.contains(mob)),
-			angry.stream().filter(this::comes)).distinct().toList();
+		// Of the wanted kind also those that are far away, and the one that the player goes after already, however far it is by now.
+		Stream<Mob> kind = Stream.concat(Nearby.of(Mob.class, player, HuntProgress.FARTHEST).stream(), Stream.ofNullable(foe).filter(Mob::isAlive))
+			.filter(mob -> mob.getType() == wanted);
+		Stream<Mob> others = Stream.concat(Nearby.of(Mob.class, player).stream().filter(angry::contains), angry.stream().filter(this::comes));
+		List<Mob> mobs = Stream.concat(kind, others).distinct().toList();
 		List<MobSight> sights = mobs.stream().map(mob -> MobSight.of(player, mob)).toList();
 		List<Candidate> candidates = mobs.stream().map(mob -> {
 			MobSight sight = sights.get(mobs.indexOf(mob));
 			return new Candidate(sight.seen(mob), MobFacts.spared(mob), traits(mob, sight.aim() != null, cutOff.contains(mob)));
 		}).toList();
-		AttackRules.Choice choice = AttackRules.choose(wanted == null ? "mob" : MobSight.id(wanted), candidates, player.entityInteractionRange());
+		AttackRules.Choice choice = AttackRules.choose(wanted == null ? "mob" : MobSight.id(wanted), candidates);
 		boolean more = AttackRules.goesOn(candidates);
 		Mob prey = choice.prey() < 0 ? null : mobs.get(choice.prey());
 		Found found = choice.mob() < 0 ? new Found(null, null, choice.refused(), prey, more)
@@ -464,8 +470,10 @@ final class Combat {
 		Set<Trait> traits = EnumSet.noneOf(Trait.class);
 		if (mob.getType() == wanted) traits.add(Trait.WANTED);
 		if (MobFacts.hitsBack(mob)) traits.add(Trait.HITS_BACK);
-		if (angry.contains(mob) && (mob.getType() == wanted || inReach || comes(mob))) traits.add(Trait.ANGRY);
-		if (struck.containsKey(mob)) traits.add(Trait.STRUCK);
+		// One that is too far away to come soon they go after, as if it were calm.
+		boolean far = MobFacts.hitsBack(mob) && player.distanceTo(mob) > Nearby.RADIUS && !comes(mob);
+		if (angry.contains(mob) && !far && (mob.getType() == wanted || inReach || comes(mob))) traits.add(Trait.ANGRY);
+		if (struck.containsKey(mob) && !far) traits.add(Trait.STRUCK);
 		if (mob.hurtTime > 0) traits.add(Trait.RECOVERING);
 		if (mob.isBaby()) traits.add(Trait.YOUNG);
 		if (cutOff) traits.add(Trait.CUT_OFF);

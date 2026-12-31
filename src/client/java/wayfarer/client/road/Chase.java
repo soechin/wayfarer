@@ -20,7 +20,7 @@ import wayfarer.core.result.ToolResult;
 import java.util.HashSet;
 import java.util.Set;
 
-/** Goes after an animal until it is in reach, on ways that {@code goto} would take, too. Client thread only. */
+/** Goes after an animal or a calm mob until it is in reach, on ways that {@code goto} would take, too. Client thread only. */
 public final class Chase {
 	private final LocalPlayer player;
 	private final String otherwise;

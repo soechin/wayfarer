@@ -18,6 +18,7 @@ import wayfarer.client.world.Names;
 import wayfarer.client.world.Nearby;
 import wayfarer.core.attacking.FightOdds;
 import wayfarer.core.attacking.FightProgress;
+import wayfarer.core.attacking.HuntProgress;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
 import wayfarer.core.result.ErrorCode;
@@ -26,7 +27,6 @@ import wayfarer.core.result.ToolResult;
 
 import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
 /** Attacking a kind of mob until one is dead and no other mob is after the player. They go after it. */
@@ -38,6 +38,9 @@ final class Fight implements Dropping {
 	private static final String TO_OTHERS = "go to others, which get_surroundings lists also farther away, and call attack there; when there are none, ask"
 		+ " the user first, because this one may be the user's in a fence; when the user agrees, open the fence gate with switch_block, go in with goto,"
 		+ " then call attack again";
+	/** The same for a monster, which belongs to nobody. */
+	private static final String TO_OTHER_MONSTERS = "go to others, which find_mobs lists, and call attack there; when there are none, call goto to the place of this"
+		+ " one, then call attack again";
 
 	private final LocalPlayer player;
 	private final EntityType<?> kind;
@@ -55,7 +58,7 @@ final class Fight implements Dropping {
 		this.anyway = anyway;
 		course = new Course(player, null, !anyway);
 		combat = new Combat(player, kind, List.of(), course);
-		hunt = new Chase(player, TO_OTHERS, ErrorCode.NOT_KILLED, "attack");
+		hunt = new Chase(player, kind.getCategory().isFriendly() ? TO_OTHERS : TO_OTHER_MONSTERS, ErrorCode.NOT_KILLED, "attack");
 	}
 
 	@Override
@@ -102,20 +105,22 @@ final class Fight implements Dropping {
 	/** Why the player cannot attack any of the kind now, or had better not, or null. */
 	ToolResult refusal() {
 		Found found = combat.look(hunt.cutOff());
-		if (found.prey() != null) return null;
+		if (found.prey() != null && !MobFacts.hitsBack(found.prey())) return null;
 		if (found.refused() != null) {
-			if (!combat.canShoot()) return Objects.requireNonNullElse(combat.tooDangerous(), found.refused());
 			// It may come down, and others of its kind with it.
-			return anyway ? null : tooDangerous(course.target());
+			if (combat.canShoot()) return anyway ? null : tooDangerous(course.target(), true);
+			if (combat.tooDangerous() != null) return combat.tooDangerous();
+			if (found.prey() == null) return found.refused();
 		}
 		if (anyway) return null;
-		return Nearby.of(Mob.class, player).stream().filter(mob -> mob.getType() == kind && MobFacts.spared(mob) == null)
-			.min(Comparator.comparing(player::distanceToSqr)).filter(MobFacts::hitsBack).map(this::tooDangerous).orElse(null);
+		return Nearby.of(Mob.class, player, HuntProgress.FARTHEST).stream().filter(mob -> mob.getType() == kind && MobFacts.spared(mob) == null)
+			.min(Comparator.comparing(player::distanceToSqr)).filter(MobFacts::hitsBack).map(mob -> tooDangerous(mob, found.refused() == null)).orElse(null);
 	}
 
-	private ToolResult tooDangerous(Mob mob) {
+	/** @param here whether the player fights it where they are now, and does not go to it first */
+	private ToolResult tooDangerous(Mob mob, boolean here) {
 		String weapon = Weapons.name(player.getInventory().getItem(Weapons.best(player, mob)));
-		return FightOdds.refusal(MobSight.id(kind), weapon, MobFacts.foes(player, mob), Health.left(player));
+		return FightOdds.refusal(MobSight.id(kind), weapon, MobFacts.foes(player, mob, here), Health.left(player));
 	}
 
 	@Override
@@ -126,6 +131,11 @@ final class Fight implements Dropping {
 		if (!found.more() && !found.isHunt() && found.refused() != null) {
 			if (combat.blewUp()) return gone();
 			return hunt.noWay() != null ? hunt.noWay() : found.refused();
+		}
+		// On the way to a calm one things may have changed, and it is the first hit that begins the fight.
+		if (!anyway && !found.more() && found.mob() != null && MobFacts.hitsBack(found.mob())) {
+			ToolResult refused = tooDangerous(found.mob(), true);
+			if (refused != null) return refused;
 		}
 		FightProgress.State state = combat.tick(found);
 		if (state != FightProgress.State.FIGHTING) return combat.place() != null ? won() : combat.gotAway() ? gotAway() : gaveUp(state);

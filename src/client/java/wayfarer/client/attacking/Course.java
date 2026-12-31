@@ -114,6 +114,15 @@ final class Course {
 		return nowhere;
 	}
 
+	/** Lets go of where to go and what to shoot at, because the player goes somewhere else first. The next {@link #tick} looks anew. */
+	void forget() {
+		sinceLook = BETWEEN_LOOKS;
+		guide = null;
+		mob = null;
+		target = null;
+		leaving = false;
+	}
+
 	/**
 	 * Goes on, and looks for a new way once a second.
 	 *

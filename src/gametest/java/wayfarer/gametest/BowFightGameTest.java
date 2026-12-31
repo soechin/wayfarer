@@ -59,7 +59,7 @@ public class BowFightGameTest implements FabricClientGameTest {
 			server.runCommand("gamerule natural_health_regeneration false");
 			widen(ctx, server);
 			fightsByHandWhereThereIsAWay(ctx, server, mcp);
-			sendsTheAiToACalmMobFarAway(ctx, server, mcp);
+			walksToACalmMobFarAway(ctx, server, mcp);
 			server.runCommand("fill 0 " + FEET + " -9 0 " + (FEET + 4) + " -9 stone");
 			ctx.waitFor(mc -> !mc.level.isEmptyBlock(TOP.below()));
 			shootsBackAtAnArcherOnAPillar(ctx, server, mcp);
@@ -77,7 +77,7 @@ public class BowFightGameTest implements FabricClientGameTest {
 			raisesTheShieldWhereThereIsNoRoom(ctx, server, mcp);
 			hidesWhenItNeverGetsToShoot(ctx, server, mcp);
 			leavesTwoAloneThatWouldKillIt(ctx, server, mcp);
-			sendsTheAiTheLongWayRound(ctx, server, mcp);
+			walksTheLongWayRound(ctx, server, mcp);
 		}
 	}
 
@@ -91,10 +91,11 @@ public class BowFightGameTest implements FabricClientGameTest {
 	}
 
 	/** It is on the same floor, farther away than the player goes in a fight. */
-	private static void sendsTheAiToACalmMobFarAway(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+	private static void walksToACalmMobFarAway(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		begin(ctx, server, mcp, ARMED);
-		summon(ctx, server, "husk", new BlockPos(0, FEET, -28), "NoAI:1b,IsBaby:0b");
-		checkAttack(ctx, mcp, "husk", "ERR CANNOT_REACH \\| .*");
+		BlockPos husk = new BlockPos(0, FEET, -28);
+		summon(ctx, server, "husk", husk, "NoAI:1b,IsBaby:0b");
+		checkAttack(ctx, mcp, "husk", "OK killed=husk pos=" + BlockScene.text(husk) + " with=stone_sword health=20 .*");
 		expectArrows(server, 20, "at one to which the player can walk");
 		removeMobs(ctx, server);
 	}
@@ -156,7 +157,7 @@ public class BowFightGameTest implements FabricClientGameTest {
 		summon(ctx, server, "husk", TOP, "NoAI:1b,IsBaby:0b");
 		BlockPos between = new BlockPos(0, FEET + 3, -5);
 		summon(ctx, server, "zombified_piglin", between, "NoAI:1b,NoGravity:1b,IsBaby:0b,attributes:[{id:scale,base:2}]");
-		checkAttack(ctx, mcp, "husk", "ERR CANNOT_REACH \\| .*");
+		checkAttack(ctx, mcp, "husk", "ERR NO_PATH \\| .*");
 		expectArrows(server, 20, "with a calm mob in the way");
 		removeMobs(ctx, server);
 	}
@@ -219,14 +220,14 @@ public class BowFightGameTest implements FabricClientGameTest {
 	}
 
 	/** From its pillar a bridge leads away from the player to stairs, on a floor so wide that the player does not look for them in a fight. */
-	private static void sendsTheAiTheLongWayRound(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+	private static void walksTheLongWayRound(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		begin(ctx, server, mcp, ARMED);
 		server.runCommand("fill -30 " + BlockScene.Y + " -45 30 " + BlockScene.Y + " 15 stone");
 		server.runCommand("fill 0 " + TOP.below().getY() + " -30 0 " + TOP.below().getY() + " -10 stone");
 		for (int down = 1; down < TOP.getY() - FEET; down++) server.runCommand("setblock 0 " + (TOP.getY() - 1 - down) + " " + (-30 - down) + " stone");
 		ctx.waitFor(mc -> !mc.level.isEmptyBlock(new BlockPos(30, BlockScene.Y, -45)) && !mc.level.isEmptyBlock(new BlockPos(0, FEET, -34)));
 		summon(ctx, server, "husk", TOP, "NoAI:1b,IsBaby:0b");
-		checkAttack(ctx, mcp, "husk", "ERR CANNOT_REACH \\| .*");
+		checkAttack(ctx, mcp, "husk", "OK killed=husk pos=" + BlockScene.text(TOP) + " with=stone_sword health=20 .*");
 		expectArrows(server, 20, "at one to which there is a way around");
 		removeMobs(ctx, server);
 	}

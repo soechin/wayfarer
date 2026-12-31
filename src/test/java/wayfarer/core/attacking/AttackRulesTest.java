@@ -5,7 +5,6 @@ import wayfarer.core.attacking.AttackRules.Candidate;
 import wayfarer.core.attacking.AttackRules.Spared;
 import wayfarer.core.attacking.AttackRules.Trait;
 import wayfarer.core.observe.SeenMob;
-import wayfarer.core.result.NextStep;
 
 import java.util.List;
 import java.util.Set;
@@ -24,8 +23,6 @@ import static wayfarer.core.attacking.AttackRules.Trait.WANTED;
 import static wayfarer.core.attacking.AttackRules.Trait.YOUNG;
 
 class AttackRulesTest {
-	private static final double REACH = 3;
-
 	@Test
 	void theNearestIsHit() {
 		assertHit(1, near(2.5, WANTED), near(1, WANTED), near(2, WANTED));
@@ -72,21 +69,14 @@ class AttackRulesTest {
 	}
 
 	@Test
-	void oneThatDoesNotComeIsOutOfReach() {
-		assertEquals("ERR CANNOT_REACH | the next zombie to attack is at 1,2,3, 5.0 blocks away; you reach 3.0 blocks from your eyes"
-			+ " | hint=go closer with goto, then call it again", refused(far(9, null, WANTED, HITS_BACK), far(5, null, WANTED, HITS_BACK)));
+	void oneThatHitsBackButDoesNotComeIsPrey() {
+		assertPrey(1, far(9, null, WANTED, HITS_BACK), far(5, null, WANTED, HITS_BACK), far(4, null, WANTED, HITS_BACK, ANGRY));
+		assertPrey(0, far(2, "glass at 4,5,6", WANTED, HITS_BACK));
 	}
 
 	@Test
 	void anAnimalThatRunsAwayIsNotWaitedFor() {
-		assertEquals("ERR CANNOT_REACH | the next zombie to attack is at 1,2,3, 4.0 blocks away; you reach 3.0 blocks from your eyes"
-			+ " | hint=go closer with goto, then call it again", refused(far(4, null, WANTED, STRUCK)));
-	}
-
-	@Test
-	void saysWhatIsInFrontOfIt() {
-		assertEquals("ERR CANNOT_REACH | glass at 4,5,6 is in front of the zombie at 1,2,3 | hint=" + NextStep.from("a place from which nothing is between you and it"),
-			refused(far(2, "glass at 4,5,6", WANTED, HITS_BACK)));
+		assertPrey(0, far(4, null, WANTED, STRUCK));
 	}
 
 	@Test
@@ -124,7 +114,7 @@ class AttackRulesTest {
 
 	@Test
 	void theFightWithOneThatHitsBackIsNot() {
-		AttackRules.Choice choice = AttackRules.choose("zombie", List.of(near(1, HITS_BACK, ANGRY, RECOVERING), far(4, null, WANTED)), REACH);
+		AttackRules.Choice choice = AttackRules.choose("zombie", List.of(near(1, HITS_BACK, ANGRY, RECOVERING), far(4, null, WANTED)));
 		assertEquals(0, choice.mob());
 		assertEquals(-1, choice.prey());
 	}
@@ -132,12 +122,14 @@ class AttackRulesTest {
 	@Test
 	void oneThatThePlayerHasFoundNoWayToIsPassedOver() {
 		assertPrey(1, far(4, null, WANTED, CUT_OFF), far(9, null, WANTED));
+		assertPrey(1, far(4, null, WANTED, HITS_BACK, CUT_OFF), far(9, null, WANTED, HITS_BACK));
 		assertHit(1, near(1, WANTED, CUT_OFF), near(2, WANTED, YOUNG));
 	}
 
 	@Test
-	void whatHitsBackIsFarAwayOrSparedIsNoPrey() {
-		assertPrey(-1, far(5, null, WANTED, HITS_BACK), far(HuntProgress.FARTHEST + 0.1, null, WANTED), spared(5, Spared.NAMED));
+	void whatComesIsFarAwayOrSparedIsNoPrey() {
+		assertPrey(-1, far(5, null, WANTED, HITS_BACK, ANGRY), far(5, null, WANTED, HITS_BACK, STRUCK), far(HuntProgress.FARTHEST + 0.1, null, WANTED),
+			far(HuntProgress.FARTHEST + 0.1, null, WANTED, HITS_BACK), spared(5, Spared.NAMED));
 	}
 
 	@Test
@@ -148,9 +140,11 @@ class AttackRulesTest {
 	}
 
 	@Test
-	void saysHowFarAwayAnAnimalMayBe() {
-		assertEquals("ERR CANNOT_REACH | the next zombie to attack is at 1,2,3, 32.1 blocks away; attack goes after one that is at most 32 blocks away"
-			+ " | hint=go closer with goto, then call it again", refused(far(HuntProgress.FARTHEST + 0.1, null, WANTED)));
+	void saysHowFarAwayOneMayBe() {
+		String expected = "ERR CANNOT_REACH | the next zombie to attack is at 1,2,3, 32.1 blocks away; attack goes after one that is at most 32 blocks away"
+			+ " | hint=go closer with goto, then call it again";
+		assertEquals(expected, refused(far(HuntProgress.FARTHEST + 0.1, null, WANTED)));
+		assertEquals(expected, refused(far(HuntProgress.FARTHEST + 0.1, null, WANTED, HITS_BACK)));
 	}
 
 	@Test
@@ -178,19 +172,19 @@ class AttackRulesTest {
 	}
 
 	private static void assertHit(int expected, Candidate... mobs) {
-		AttackRules.Choice choice = AttackRules.choose("zombie", List.of(mobs), REACH);
+		AttackRules.Choice choice = AttackRules.choose("zombie", List.of(mobs));
 		assertNull(choice.refused());
 		assertEquals(expected, choice.mob());
 		assertEquals(-1, choice.prey());
 	}
 
 	private static void assertPrey(int expected, Candidate... mobs) {
-		AttackRules.Choice choice = AttackRules.choose("zombie", List.of(mobs), REACH);
+		AttackRules.Choice choice = AttackRules.choose("zombie", List.of(mobs));
 		assertEquals(expected, choice.prey());
 		assertEquals(-1, choice.mob());
 	}
 
 	private static String refused(Candidate... mobs) {
-		return AttackRules.choose("zombie", List.of(mobs), REACH).refused().text();
+		return AttackRules.choose("zombie", List.of(mobs)).refused().text();
 	}
 }

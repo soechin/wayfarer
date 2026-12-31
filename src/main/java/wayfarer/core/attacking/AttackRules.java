@@ -75,9 +75,9 @@ public final class AttackRules {
 			return isFair() && traits.contains(Trait.HITS_BACK) && (traits.contains(Trait.ANGRY) || traits.contains(Trait.STRUCK));
 		}
 
-		/** Whether the player goes after it. One that hits back is safer to wait for. */
+		/** Whether the player goes after it: an animal, or one that is calm or has not seen them. How to meet one that comes, the fight itself decides. */
 		private boolean isPrey() {
-			return isFair() && traits.contains(Trait.WANTED) && !traits.contains(Trait.HITS_BACK) && !traits.contains(Trait.CUT_OFF) && !isTooFar();
+			return isFair() && traits.contains(Trait.WANTED) && !comes() && !traits.contains(Trait.CUT_OFF) && !isTooFar();
 		}
 
 		/** Whether it is too far away to set out for it. How long they stay after it then, {@link HuntProgress} says. */
@@ -109,24 +109,20 @@ public final class AttackRules {
 	/**
 	 * What to hit.
 	 *
-	 * @param refused the reply when none of the kind that was asked for can be hit or is coming, otherwise null
+	 * @param refused the reply when none of the kind that was asked for can be hit or is coming, otherwise null. It counts when there is no prey either, and the
+	 *                player has not found out meanwhile that there is no way
 	 * @param mob     the index of the mob to hit among the candidates; -1 when none is in reach, or when there is prey
-	 * @param prey    the same of one to go after, which was asked for and does not hit back; -1 when there is none or a mob to hit
+	 * @param prey    the same of one to go after, which was asked for and does not come by itself; -1 when there is none or a mob to hit
 	 */
 	public record Choice(ToolResult refused, int mob, int prey) {
 	}
 
-	private static final String TO_ATTACK = "to attack";
-
 	private AttackRules() {
 	}
 
-	/**
-	 * @param mobs  all of the kind that are around, and the others that are after the player
-	 * @param reach how far the player reaches from their eyes, in blocks
-	 */
-	public static Choice choose(String kind, List<Candidate> mobs, double reach) {
-		ToolResult refused = refusal(kind, mobs.stream().filter(mob -> mob.traits().contains(Trait.WANTED)).toList(), reach);
+	/** @param mobs all of the kind that are around, and the others that are after the player */
+	public static Choice choose(String kind, List<Candidate> mobs) {
+		ToolResult refused = refusal(kind, mobs.stream().filter(mob -> mob.traits().contains(Trait.WANTED)).toList());
 		int hit = first(mobs, Candidate::isInReach);
 		int prey = first(mobs, Candidate::isPrey);
 		boolean goes = prey >= 0 && (hit < 0 || mobs.get(hit).isLeftFor(mobs.get(prey)));
@@ -143,14 +139,13 @@ public final class AttackRules {
 		return mobs.stream().anyMatch(Candidate::comes);
 	}
 
-	private static ToolResult refusal(String kind, List<Candidate> wanted, double reach) {
+	private static ToolResult refusal(String kind, List<Candidate> wanted) {
 		if (wanted.isEmpty()) return SeenMob.none(kind);
 		List<Candidate> fair = wanted.stream().filter(Candidate::isFair).toList();
 		if (fair.isEmpty()) return allSpared(kind, wanted);
 		if (fair.stream().anyMatch(mob -> mob.isInReach() || mob.comes())) return null;
 		Candidate next = fair.stream().min(Comparator.comparing(Candidate::distance)).orElseThrow();
-		return next.traits().contains(Trait.HITS_BACK) || !next.isTooFar() ? next.mob().outOfReach(kind, TO_ATTACK, reach)
-			: next.mob().tooFar(kind, TO_ATTACK, "attack goes after one that is at most " + HuntProgress.FARTHEST + " blocks away");
+		return next.mob().tooFar(kind, "to attack", "attack goes after one that is at most " + HuntProgress.FARTHEST + " blocks away");
 	}
 
 	private static ToolResult allSpared(String kind, List<Candidate> mobs) {

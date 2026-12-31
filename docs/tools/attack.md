@@ -60,7 +60,7 @@ The rest follows from how vanilla works:
 - **Several**: they hit them by turns, and step to where the others do not surround them.
 - **An archer**, which is whatever attacks from afar, such as a skeleton, a pillager or a blaze: they run to it and step out of the way of its arrows, also when a hit on it has to wait for that. [Fireballs](README.md#fireballs) they hit back, or stop with their shield. When there is no way to it, as to one on a tower, they [shoot back](#the-bow), and without a bow or with too little health for that they go where it does not see them. That is rather a place that none of the archers around would see, and only where there is none, one out of sight of those that see them now.
 - **A creeper**: they hit it, get more than 7 blocks away while it swells, and come back when it has stopped. If it explodes nevertheless, they are out of its range. With a shield, they stay behind it when other mobs would hurt them on the way, and then the creeper does explode.
-- **A calm neutral mob**, such as an enderman: it does not strike before it is hit, so they hit it as soon as it is in reach, without waiting for a good moment.
+- **A calm neutral mob**, such as an enderman: it does not strike before it is hit, so they [go to it](#hunting) and hit it as soon as it is in reach, without waiting for a good moment.
 - **What they cannot win**: they [get away](#when-the-fight-would-kill-the-player).
 
 For all of that:
@@ -88,24 +88,29 @@ With a shield in the off hand, where [equip](equip.md) puts it, the player raise
 
 ### Hunting
 
-An animal that does not hit back runs away from the first hit, and does not come by itself. That includes those that only hunt others, such as a fox or a frog. So the player goes after it, when it is at most 32 blocks away, as far as other tools [walk](README.md#getting-within-reach) to something:
+The player goes after one of the kind that was asked for when it does not come by itself and is at most 32 blocks away, as far as other tools [walk](README.md#getting-within-reach) to something:
+
+- **An animal that does not hit back**, which runs away from the first hit. That includes those that only hunt others, such as a fox or a frog.
+- **A mob that hits back but is calm** or has not seen them, such as an enderman. When there is no way to it and they can shoot it, they take [the bow](#the-bow) instead. Whether the fight [would kill them](#when-the-fight-would-kill-the-player) they work out before they set out, and again right before the first hit.
+
+How they go after it:
 
 - On the ways that [goto](goto.md) takes, through open doors, too, with the same rules for danger. They look for a new way at most once a second, when it has moved.
 - When it is in a place without a way for a moment, as in the middle of a jump, they go on to where it was.
-- They hit it with the full charge, which takes the fewest hits.
+- They hit an animal with the full charge, which takes the fewest hits.
 - One that was hit comes first, then grown ones, then young ones, which drop nothing. Of these, the nearest.
 - When there is no way to it, but it could walk to them, as from a ledge below, they go as near as they get, and hit it from there if they reach it.
 - One that could not walk to them either is likely in a fence, so they do not go near it for that.
 - One that they do not get to within 3 tries is left for the next, also when they come past it.
-- They stay after it however far it runs, and give up after 30 seconds. The reply says where it is by then, and where they are.
-- When a mob attacks meanwhile, they fight it first. If it cannot come, they go on with an animal that is in reach.
+- They stay after it however far it runs or teleports, and give up after 30 seconds. The reply says where it is by then, and where they are.
+- When a mob attacks meanwhile, also the one that they go after, they fight it first. If it cannot come, they go on with an animal that is in reach.
 
 ### The bow
 
 The player fights by hand wherever they can. They take a bow only for a mob that hits back and to which there is no way, such as a ghast, a blaze in the air or a skeleton on a tower. When there is a way to another one that is after them, they fight that one first.
 
 - They need a bow and any kind of arrow, and have to see the mob. It can be up to 64 blocks away.
-- They also shoot at one of the kind that was asked for when it is calm or has not seen them, if there is no way to any that they see. To such a one a long way around counts as well, and the answer is `CANNOT_REACH`. In a fight only a way counts that they find within about 20 blocks.
+- They also shoot at one of the kind that was asked for when it is calm or has not seen them, if there is no way to any that they see. To such a one a long way around counts as well, and they [take it](#hunting). In a fight only a way counts that they find within about 20 blocks.
 - They stand still, draw the bow fully and aim where the mob will be when the arrow gets there, by how it has moved in the last ticks. That takes a little more than a second for each arrow.
 - When an arrow or the like is about to hit them, they put the bow down and step out of its way, and then draw it anew. When they can shoot first and still step aside after that, they do. Where there is no room, as in a trench, they stand behind the shield in their off hand, if they have one. What can be hit back, such as the fireball of a ghast, [they hit back](README.md#fireballs). With a shield, they stop other fireballs with it, because one that misses sets fire to the ground.
 - When that has kept them from shooting for 5 seconds, as several archers at once can, they hide. Where there is nothing to hide behind, or with `anyway=true`, they shoot their next arrow whatever comes.
@@ -239,7 +244,8 @@ Before it begins, the tool works out what it will likely cost:
 - **How long it takes**, from its health and armor, and the best weapon of the player.
 - **What a shield stops**, when the player holds one: explosions, and the blows of what is not pushed away, except with an axe. The more mobs strike, the less often there is a moment to hit between their blows. That one strikes earlier than usual, while the shield is down for a hit, is counted as often as it was measured.
 - **Nobody who helps**: the wolves of the player, for example, are not counted. The odds are as if the player were alone, here and when they fight back by themselves, so with wolves beside them the tool is at most too careful.
-- **Which others join in**: hostile mobs that are after the player already, and the others of its kind for neutral mobs except endermen.
+- **Which others join in**: hostile mobs that are after the player already, and for neutral mobs except endermen the others of its kind around it.
+- **How much room there is** where the player stands. Before they [go to it](#hunting) there counts as enough, because that shows only where the fight begins.
 
 One hit more is added, because it depends on chance. When that is as much as the health of the player or more, it does nothing and answers the number. The golden hearts of absorption count as health here. With `anyway=true` it fights.
 
@@ -274,10 +280,9 @@ During a fight the player works that out again every second, with the health tha
 - `CANNOT_REACH`
   - There is none of the kind near the player.
   - There is no [end crystal](#end-crystals), no room beside it, or it is too far away for one call.
-  - It is out of reach and not after the player. An [animal to go after](#hunting) is more than 32 blocks away.
-  - Something is in front of it.
+  - The next one to [go after](#hunting) is more than 32 blocks away.
   - There is no way to where the [ender dragon](#the-ender-dragon) lands. The reason says where that is.
-- `NO_PATH`: there is no way to the animals, for the reasons of [goto](goto.md). It names the place of the nearest. When no way was found, the hint leads to others, as [in a fence](#what-it-does-not-hit). For an end crystal, it names where the way up begins.
+- `NO_PATH`: there is no way to those that the player [goes after](#hunting), for the reasons of [goto](goto.md). It names the place of the nearest. When no way was found, the hint leads to others: for an animal as [in a fence](#what-it-does-not-hit), and for a monster with `goto` to this one when there are none, which says what else to do. For an end crystal, it names where the way up begins.
 - `NO_ITEM`: there are too few blocks to get up to an [end crystal](#end-crystals). It says how many it takes.
 - `NOT_ALLOWED`
   - All of the kind near the player are spared; the reason counts why.
@@ -290,7 +295,7 @@ During a fight the player works that out again every second, with the health tha
   - An arrow or the like hurt the player, who gets neither to the archer nor behind something, and cannot shoot back.
   - The player got away, because the fight would have killed them.
   - The creeper blew up.
-  - The animal got away: it was not dead after 30 seconds.
+  - The one that they [went after](#hunting) got away: it was not in reach after 30 seconds.
   - 3 hits in a row did nothing.
   - The [ender dragon](#the-ender-dragon) is still alive, but the player has fought for long enough or has too little health for more, or it is out of sight.
   - The player was moved off the way up to an [end crystal](#end-crystals), it exploded before they hit it, or it did not explode.
@@ -321,6 +326,9 @@ Killed, with the reply as expected:
 - A cow 24 blocks away that is in the air for a while, as in a jump. The player walks on meanwhile.
 - A cow on a ledge below the floor, to which there is no way, but which could walk to the player.
 - A frog that is 5 blocks away.
+- A calm enderman that is 5 blocks away, and one that begins 24 blocks away and is moved to and fro as fast as one that strolls.
+- An enderman that is 40 blocks away all at once after the first hit, as when it teleports. The player goes after it and kills it there.
+- A husk behind glass. They go around that, and do not stop behind it once they have hit the husk.
 - A cow in reach, although a husk in a cage nearby has hurt the player during the fight, or was after them already before it.
 - A cow behind a wall with an open door in it.
 - A husk beside a villager, without the sword; the villager is unhurt.
@@ -329,9 +337,9 @@ Killed, with the reply as expected:
 
 Not attacked:
 
-- `NOT_ALLOWED`: a villager, a cow with a name, a tame horse, a warden without `anyway`, a wither skeleton of which one hit would kill the player, and anything in spectator mode.
-- `CANNOT_REACH`: a husk behind glass, one that is too far away, and a kind of which there is none.
-- `NO_PATH`: a cow in a fence.
+- `NOT_ALLOWED`: a villager, a cow with a name, a tame horse, a warden without `anyway`, a wither skeleton of which one hit would kill the player, and anything in spectator mode. When the player loses health on the way to a calm wither skeleton, they do not hit it either. For one of 9 zombified piglins 24 blocks away they do not even set out.
+- `CANNOT_REACH`: a kind of which there is none.
+- `NO_PATH`: a cow in a fence, and an enderman on a pillar.
 - `INVALID_ARGUMENT`: a mob that does not exist.
 
 ### FightMovesGameTest
@@ -360,17 +368,17 @@ Not attacked:
 With a stone sword, a bow and 20 arrows:
 
 - A skeleton to which there is a way is killed with the sword. No arrow is gone.
-- For a calm husk 28 blocks away on the same floor the answer is `CANNOT_REACH`. No arrow is gone.
+- To a calm husk 28 blocks away on the same floor they walk, and kill it with the sword. No arrow is gone.
 - A skeleton on a pillar shoots, and the player kills it with the bow.
 - With 7 health they go behind a wall instead, and the event says `stopped=out_of_reach`.
 - A calm husk on a pillar and a ghast 23 blocks away are killed with the bow when they are asked for, without losing any health.
 - A blaze is not shot when it would kill the player first. The answer is `NOT_ALLOWED` and names how much health it could cost.
-- With a calm zombified piglin in between, no arrow flies.
+- With a calm zombified piglin in between, no arrow flies, and the answer is `NO_PATH`.
 - When a husk comes while they shoot at a skeleton on a pillar, they kill it with the sword, and the skeleton with the bow.
 - When the bow breaks with an arrow, the fight goes on without it.
 - At a husk on a pillar that nothing hurts they shoot 3 arrows, and then the answer is `NOT_KILLED`.
 - When a skeleton comes down from its pillar after the first arrow, they kill it with the sword.
-- For a calm husk on a pillar to which a long way around leads over a bridge, the answer is `CANNOT_REACH`. No arrow is gone.
+- To a calm husk on a pillar to which a long way around leads over a bridge they walk, and kill it with the sword. No arrow is gone.
 - A skeleton on a pillar shoots straight at where the player stands, each time at a later moment of their own draw. They kill it with the bow and lose no health: on open ground they step aside, and in a hole of one block they raise the shield. When they see it raised, the server does as well, also right after a shot.
 - When two skeletons shoot so fast that there is never the time for an arrow, they go behind a wall. No arrow is gone, and the event says `stopped=out_of_reach`.
 - When two skeletons on pillars, which would kill them, draw their bows after such a fight, they do not begin another one.
@@ -419,6 +427,6 @@ Not exploded:
 
 - The whole fight with a dragon that does as it likes, and the end crystals while it flies around, because that depends on chance.
 - How often an arrow hits a mob that moves as it likes. That depends on chance.
-- Animals that move as they like. In the scenarios they stand still, or go to a certain place.
+- Animals and calm mobs that move as they like. In the scenarios they stand still, or are moved the same way each time.
 - How much health a fight against an archer or several mobs costs. That depends on chance.
 - The other reasons for `NOT_KILLED`, which the unit tests check. Pausing and leaving the world work as for every action, and `PlayerControlGameTest` checks that.

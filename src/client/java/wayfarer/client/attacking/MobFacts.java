@@ -204,21 +204,30 @@ final class MobFacts {
 		return sight.aim() != null || sight.blocker() == null && sight.distance() < soon && player.hasLineOfSight(mob);
 	}
 
-	/** What matters about the mobs to reckon with when the player fights this one: it, those that attack them already, and those that it calls. */
-	static List<Foe> foes(LocalPlayer player, Mob mob) {
+	/**
+	 * What matters about the mobs to reckon with when the player fights this one: it, those that attack them already, and those that it calls.
+	 *
+	 * @param here whether the fight is where the player is now. Design choice: before they go to it, there counts as room to push the mobs away, because how much
+	 *             there really is shows only where the fight begins. Cost: they can go there for nothing.
+	 */
+	static List<Foe> foes(LocalPlayer player, Mob mob, boolean here) {
 		// Vanilla: when a neutral mob is hurt, the others of its kind get angry, too (HurtByTargetGoal.setAlertOthers); only endermen fight alone.
 		boolean calls = mob instanceof NeutralMob && !(mob instanceof Enderman);
-		Stream<Mob> others = Nearby.of(Mob.class, player).stream()
-			.filter(other -> other != mob && (attacks(player, other) || calls && other.getType() == mob.getType() && spared(other) == null));
-		return Stream.concat(Stream.of(mob), others.sorted(Comparator.comparing(player::distanceToSqr))).map(one -> foe(player, one)).toList();
+		Stream<Mob> kin = !calls ? Stream.empty() : Nearby.of(Mob.class, mob).stream().filter(other -> other.getType() == mob.getType() && spared(other) == null);
+		Stream<Mob> others = Stream.concat(Nearby.of(Mob.class, player).stream().filter(other -> attacks(player, other)), kin).filter(other -> other != mob).distinct();
+		return Stream.concat(Stream.of(mob), others.sorted(Comparator.comparing(player::distanceToSqr))).map(one -> foe(player, one, here)).toList();
 	}
 
 	/** What matters about a mob for how the fight ends, also when it does not hit back. */
 	static Foe foe(LocalPlayer player, Mob mob) {
+		return foe(player, mob, true);
+	}
+
+	private static Foe foe(LocalPlayer player, Mob mob, boolean here) {
 		boolean hitsBack = hitsBack(mob);
 		// Vanilla: an angry piglin does not look angry for half a second after each blow (ZombieAttackGoal.tick).
 		boolean angry = mob.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(ANGER);
-		boolean room = hasRoom(player, mob, mob instanceof Creeper ? ROOM_FOR_A_CREEPER : ROOM);
+		boolean room = !here || hasRoom(player, mob, mob instanceof Creeper ? ROOM_FOR_A_CREEPER : ROOM);
 		// An axe, or the hit of a warden, keeps the player from raising the shield again for a while.
 		boolean blocked = hitsBack && Shield.isReady(player) && mob.getSecondsToDisableBlocking() == 0;
 		Attack attack = mob instanceof Creeper ? Attack.EXPLODES : shoots(mob) ? Attack.SHOOTS : Attack.HITS;

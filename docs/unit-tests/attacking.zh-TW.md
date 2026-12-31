@@ -15,9 +15,8 @@
 | `aGrownAnimalComesBeforeAYoungOne` | 先打成年的，即使幼年的比較近 |
 | `oneThatIsAngryIsWaitedFor` | 正在追玩家的還搆不到時，等牠過來 |
 | `oneThatWasPushedAwayIsWaitedFor` | 被推開的也等牠回來 |
-| `oneThatDoesNotComeIsOutOfReach` | 沒在追玩家的就是搆不到；原因會寫最近的在哪裡、有多遠 |
-| `anAnimalThatRunsAwayIsNotWaitedFor` | 被打後逃走的動物不等 |
-| `saysWhatIsInFrontOfIt` | 夠近但被擋住時，原因會寫是什麼擋住 |
+| `oneThatHitsBackButDoesNotComeIsPrey` | 會還手但沒在追玩家的，玩家會去追，前面有東西擋住時也一樣 |
+| `anAnimalThatRunsAwayIsNotWaitedFor` | 被打後逃走的動物不等，而是去追 |
 | `saysWhenThereIsNoneOfTheKind` | 沒有這種生物時會說明，即使有別的生物在攻擊 |
 | `countsWhyNoneMayBeHit` | 全都不能打時，依原因寫出各有幾隻 |
 | `anAnimalOutOfReachIsPrey` | 搆不到時，去追最近的成年動物 |
@@ -25,10 +24,10 @@
 | `aYoungOneInReachIsLeftForAGrownOne` | 有成年的可以追時，不打範圍內的幼年動物 |
 | `anotherOneInReachIsNot` | 範圍內有成年的就打，不去追別隻 |
 | `theFightWithOneThatHitsBackIsNot` | 先打會還手的，再去追動物 |
-| `oneThatThePlayerHasFoundNoWayToIsPassedOver` | 找不到路的動物不追，經過時也不打 |
-| `whatHitsBackIsFarAwayOrSparedIsNoPrey` | 會還手的、太遠的和不能打的都不追 |
+| `oneThatThePlayerHasFoundNoWayToIsPassedOver` | 找不到路的不追，經過時也不打 |
+| `whatComesIsFarAwayOrSparedIsNoPrey` | 會自己過來的、太遠的和不能打的都不追 |
 | `theOneThatIsHuntedStaysPreyHoweverFarAwayItIs` | 已經在追的動物跑到 32 格外也繼續追，但不會去追一開始就這麼遠的 |
-| `saysHowFarAwayAnAnimalMayBe` | 最近的動物太遠時，原因會寫最遠可以多遠 |
+| `saysHowFarAwayOneMayBe` | 最近的一隻太遠時，不管會不會還手，原因會寫最遠可以多遠 |
 | `theFightGoesOnWhileOneIsAfterThePlayer` | 殺死一隻後，附近還有生氣的或打過的，就繼續打 |
 | `theFightIsOverWhenNoneIsAfterThePlayer` | 動物、沒生氣的和不能打的，不會讓戰鬥繼續 |
 

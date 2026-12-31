@@ -8,10 +8,11 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Enderman;
+import net.minecraft.world.entity.monster.skeleton.WitherSkeleton;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
 import wayfarer.core.attacking.HuntProgress;
-import wayfarer.core.result.NextStep;
 
 import java.util.List;
 import java.util.regex.Matcher;
@@ -20,6 +21,7 @@ import java.util.regex.Pattern;
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.FLOOR;
 import static wayfarer.gametest.BlockScene.FRONT;
+import static wayfarer.gametest.BlockScene.Y;
 import static wayfarer.gametest.BlockScene.build;
 import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.clear;
@@ -43,7 +45,7 @@ import static wayfarer.gametest.MobScene.widen;
 public class AttackGameTest implements FabricClientGameTest {
 	private static final String FLOOR_TEXT = text(FLOOR);
 	private static final BlockPos BESIDE = FLOOR.east();
-	/** Out of reach. */
+	/** 5 blocks away, which is out of reach. */
 	private static final BlockPos FAR = FLOOR.south(3);
 	private static final String AWAY = " | hint=go on with goto, and call get_surroundings to look for others";
 
@@ -72,7 +74,12 @@ public class AttackGameTest implements FabricClientGameTest {
 			goesOnWithAnAnimalBesideAMobThatCannotCome(ctx, server, mcp);
 			sparesWhatStandsBesideTheMob(ctx, server, mcp);
 			doesNotHitWhatIsSpared(ctx, server, mcp);
-			doesNotHitThroughGlass(ctx, server, mcp);
+			goesAfterACalmMob(ctx, server, mcp);
+			goesAfterACalmMobThatWalks(ctx, server, mcp);
+			goesAfterOneThatTeleports(ctx, server, mcp);
+			asksAgainWhereTheFightWouldBegin(ctx, server, mcp);
+			reckonsWithThoseAroundTheMob(ctx, server, mcp);
+			goesAroundGlass(ctx, server, mcp);
 			asksBeforeAFightThatWouldKill(ctx, server, mcp);
 			reachesNoMob(ctx, server, mcp);
 		}
@@ -274,12 +281,98 @@ public class AttackGameTest implements FabricClientGameTest {
 		reset(ctx, server);
 	}
 
-	private static void doesNotHitThroughGlass(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+	private static void goesAfterACalmMob(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("stone_sword"));
+		summon(ctx, server, "enderman", FAR, "NoAI:1b");
+		checkWon("OK killed=enderman pos=" + text(FAR) + " with=stone_sword health=20", attack(ctx, mcp, "enderman", false), "on a calm enderman that is 5 blocks away");
+		reset(ctx, server);
+		// On a pillar, to which there is no way.
+		server.runCommand("fill 0 " + FEET + " -9 0 " + (FEET + 4) + " -9 stone");
+		BlockPos top = new BlockPos(0, FEET + 5, -9);
+		ctx.waitFor(mc -> !mc.level.isEmptyBlock(top.below()));
+		summon(ctx, server, "enderman", top, "NoAI:1b");
+		String reply = attack(ctx, mcp, "enderman", false);
+		if (!reply.startsWith("ERR NO_PATH | no walking route to " + text(top)) || !reply.contains("go to others, which find_mobs lists")) throw new AssertionError("attack on an enderman on a pillar: " + reply);
+		reset(ctx, server);
+		server.runCommand("fill 0 " + FEET + " -9 0 " + (FEET + 4) + " -9 air");
+		ctx.waitFor(mc -> mc.level.isEmptyBlock(top.below()));
+	}
+
+	/** A clay pigeon: the server moves it to and fro, as slowly as a calm enderman strolls. It begins farther away than what the AI is told of around the player. */
+	private static void goesAfterACalmMobThatWalks(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("stone_sword"));
+		BlockPos start = new BlockPos(0, FEET, -24);
+		summon(ctx, server, "enderman", start, "NoAI:1b");
+		JsonObject args = new JsonObject();
+		args.addProperty("entity", "enderman");
+		var hunt = mcp.send("attack", args);
+		for (int t = 0; !hunt.isDone(); t++) {
+			double x = start.getX() + 0.5 + 8 * Math.sin(t / 80.0);
+			server.runOnServer(s -> s.overworld().getEntitiesOfClass(Enderman.class, new AABB(start).inflate(16)).forEach(one -> one.setPos(x, one.getY(), one.getZ())));
+			ctx.waitTick();
+		}
+		String reply = mcp.await(ctx, "attack", hunt);
+		if (!reply.matches("OK killed=enderman pos=\\S+ with=stone_sword health=20 you=\\S+\ngot none=true")) throw new AssertionError("attack on a calm enderman that walks: " + reply);
+		reset(ctx, server);
+	}
+
+	/** Once the player has hit it, and farther away than they would set out for one. */
+	private static void goesAfterOneThatTeleports(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("stone_sword"));
+		server.runCommand("fill -3 " + Y + " -43 3 " + Y + " -31 stone");
+		ctx.waitFor(mc -> !mc.level.isEmptyBlock(new BlockPos(3, Y, -31)));
+		summon(ctx, server, "enderman", new BlockPos(0, FEET, -2), "NoAI:1b");
+		JsonObject args = new JsonObject();
+		args.addProperty("entity", "enderman");
+		var fight = mcp.send("attack", args);
+		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(Enderman.class, mc.player.getBoundingBox().inflate(8)).stream().anyMatch(one -> one.hurtTime > 0));
+		server.runCommand("tp @e[type=enderman,limit=1] 0.5 " + FEET + " -39.5");
+		String reply = mcp.await(ctx, "attack", fight);
+		if (!reply.matches("OK killed=enderman pos=\\S+ with=stone_sword health=20 you=\\S+,-3\\d\ngot none=true")) {
+			throw new AssertionError("attack on an enderman that teleports: " + reply);
+		}
+		server.runCommand("fill -3 " + Y + " -43 3 " + Y + " -31 air");
+		reset(ctx, server);
+	}
+
+	/** The player loses health on the way. */
+	private static void asksAgainWhereTheFightWouldBegin(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of());
+		summon(ctx, server, "wither_skeleton", new BlockPos(0, FEET, -14), "NoAI:1b,equipment:{mainhand:{id:stone_sword}}");
+		JsonObject args = new JsonObject();
+		args.addProperty("entity", "wither_skeleton");
+		var hunt = mcp.send("attack", args);
+		ctx.waitFor(mc -> mc.player.getZ() < -2);
+		server.runCommand("attribute @p max_health base set 8");
+		String reply = mcp.await(ctx, "attack", hunt);
+		if (!reply.startsWith("ERR NOT_ALLOWED | fighting the wither_skeleton with your bare hand could cost you 8 health, and you have 8 | ")) {
+			throw new AssertionError("attack on a wither skeleton with less health on the way: " + reply);
+		}
+		boolean unhurt = server.computeOnServer(s -> s.overworld().getEntitiesOfClass(WitherSkeleton.class, new AABB(BEHIND).inflate(16)).stream()
+			.allMatch(one -> one.getHealth() == one.getMaxHealth()));
+		if (!unhurt) throw new AssertionError("the wither skeleton should be unhurt");
+		heal(ctx, server);
+		reset(ctx, server);
+	}
+
+	/** Those that would join in are near the mob, and not near the player. */
+	private static void reckonsWithThoseAroundTheMob(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of());
+		for (int x = -4; x <= 4; x++) summon(ctx, server, "zombified_piglin", new BlockPos(x, FEET, -24), "NoAI:1b,IsBaby:0b");
+		String reply = attack(ctx, mcp, "zombified_piglin", false);
+		if (!reply.startsWith("ERR NOT_ALLOWED | fighting the zombified_piglin and the 8 other mobs that are after you with your bare hand could cost you ")) {
+			throw new AssertionError("attack on one of 9 zombified piglins: " + reply);
+		}
+		if (ctx.computeOnClient(mc -> mc.player.getZ()) < 0) throw new AssertionError("the player should not set out for a fight that would kill them");
+		reset(ctx, server);
+	}
+
+	private static void goesAroundGlass(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("stone_sword"));
 		place(ctx, server, FRONT.north(), "glass");
 		place(ctx, server, FLOOR.north(), "glass");
 		summon(ctx, server, "husk", FLOOR, "NoAI:1b");
-		check("ERR CANNOT_REACH | glass at " + text(FRONT.north()) + " is in front of the husk at " + FLOOR_TEXT
-			+ " | hint=" + NextStep.from("a place from which nothing is between you and it"), attack(ctx, mcp, "husk", false), "on a husk behind glass");
+		checkWon("OK killed=husk pos=" + FLOOR_TEXT + " with=stone_sword health=20", attack(ctx, mcp, "husk", false), "on a husk behind glass");
 		reset(ctx, server);
 		clear(ctx, server);
 	}
@@ -307,10 +400,15 @@ public class AttackGameTest implements FabricClientGameTest {
 		// Vanilla: 4 of its own, which is more than its kind begins with, and 4 of the sword.
 		check("ERR NOT_ALLOWED | fighting the wither_skeleton with your bare hand could cost you 8 health, and you have 8 | hint=go away from it with goto; to fight"
 			+ " although it may kill you, call attack again with anyway=true", attack(ctx, mcp, "wither_skeleton", false), "on a wither skeleton");
+		heal(ctx, server);
+		reset(ctx, server);
+	}
+
+	/** Gives the player all of their health back, and as much as in vanilla. */
+	private static void heal(ClientGameTestContext ctx, TestServerContext server) {
 		server.runCommand("attribute @p max_health base reset");
 		server.runCommand("effect give @a instant_health 1 5 true");
 		ctx.waitFor(mc -> mc.player.getHealth() == 20);
-		reset(ctx, server);
 	}
 
 	private static void reachesNoMob(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
@@ -318,9 +416,6 @@ public class AttackGameTest implements FabricClientGameTest {
 				+ " | hint=call find_mobs with zombie to look for one farther away, then go beside it with goto; when it finds none, go somewhere else and call it again", attack(ctx, mcp, "zombie", false), "on nothing");
 		check("ERR INVALID_ARGUMENT | there is no mob dragonfly | hint=write its id, such as zombie; get_surroundings lists the ids of what is around you",
 			attack(ctx, mcp, "dragonfly", false), "on what does not exist");
-		summon(ctx, server, "husk", FAR, "NoAI:1b");
-		String reply = attack(ctx, mcp, "husk", false);
-		if (!reply.startsWith("ERR CANNOT_REACH | the next husk to attack is at " + text(FAR) + ", ")) throw new AssertionError("attack on a husk far away: " + reply);
 		gameMode(ctx, server, GameType.SPECTATOR);
 		check("ERR NOT_ALLOWED | you cannot attack in spectator mode"
 				+ " | hint=ask the user to change that, then call it again", attack(ctx, mcp, "husk", false), "as a spectator");

@@ -24,10 +24,19 @@ public final class Nearby {
 	private Nearby() {
 	}
 
-	/** Those of a type that are alive and near enough to be told of. */
-	public static <E extends Entity> List<E> of(Class<E> type, LocalPlayer player) {
-		return player.level().getEntitiesOfClass(type, player.getBoundingBox().inflate(ANIMAL_RADIUS),
-			e -> e.isAlive() && e.position().distanceTo(player.position()) <= (isAnimal(e) ? ANIMAL_RADIUS : RADIUS));
+	/** Those of a type that are alive and near enough to the player, or to a mob, to be told of. */
+	public static <E extends Entity> List<E> of(Class<E> type, Entity middle) {
+		return of(type, middle, RADIUS);
+	}
+
+	/**
+	 * The same with another distance.
+	 *
+	 * @param radius how far away they are at most, except for animals
+	 */
+	public static <E extends Entity> List<E> of(Class<E> type, Entity middle, int radius) {
+		return middle.level().getEntitiesOfClass(type, middle.getBoundingBox().inflate(ANIMAL_RADIUS),
+			e -> e.isAlive() && e.position().distanceTo(middle.position()) <= (isAnimal(e) ? ANIMAL_RADIUS : radius));
 	}
 
 	/** Whether it is an animal to look for. Vanilla has hostile ones as well, such as the hoglin: those are mobs to keep away from. */

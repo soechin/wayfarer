@@ -3,7 +3,7 @@ package wayfarer.core.attacking;
 import wayfarer.core.control.WaitLimits;
 import wayfarer.core.going.Approach;
 
-/** Follows a player who goes after an animal, one game tick at a time, and tells when to find a new way to it and when to let it go. */
+/** Follows a player who goes after an animal or a calm mob, one game tick at a time, and tells when to find a new way to it and when to let it go. */
 public final class HuntProgress {
 	public enum State {
 		/** Go on as before. */
@@ -14,7 +14,7 @@ public final class HuntProgress {
 		GOT_AWAY
 	}
 
-	/** Design choice: how many blocks away an animal is at most for the player to set out, the same as for any other thing that a tool walks to. Cost: see there. */
+	/** Design choice: how many blocks away it is at most for the player to set out, the same as for any other thing that a tool walks to. Cost: see there. */
 	public static final int FARTHEST = Approach.MOST_BLOCKS;
 	/**
 	 * Design choice: only the time says when to give up. If it were how far away the animal is, one that is just near enough would be let go at its next step,

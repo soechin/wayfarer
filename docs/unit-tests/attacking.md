@@ -15,9 +15,8 @@ Which mob is hit, and what the AI is told when it is none.
 | `aGrownAnimalComesBeforeAYoungOne` | A grown animal is taken before a young one that is nearer |
 | `oneThatIsAngryIsWaitedFor` | One that is after the player is waited for when it is out of reach |
 | `oneThatWasPushedAwayIsWaitedFor` | So is one that a hit has pushed away |
-| `oneThatDoesNotComeIsOutOfReach` | One that is not after the player is out of reach; the reason says where and how far away the nearest is |
-| `anAnimalThatRunsAwayIsNotWaitedFor` | An animal that was hit and runs away is not waited for |
-| `saysWhatIsInFrontOfIt` | Near enough but hidden, the reason names what is in front of it |
+| `oneThatHitsBackButDoesNotComeIsPrey` | The player goes after one that hits back but is not after them, also when something is in front of it |
+| `anAnimalThatRunsAwayIsNotWaitedFor` | An animal that was hit and runs away is not waited for, but followed |
 | `saysWhenThereIsNoneOfTheKind` | Without any of the kind it says so, even if another mob attacks |
 | `countsWhyNoneMayBeHit` | When all are spared, the reason counts them by why |
 | `anAnimalOutOfReachIsPrey` | The player goes after the nearest grown animal that is out of reach |
@@ -25,10 +24,10 @@ Which mob is hit, and what the AI is told when it is none.
 | `aYoungOneInReachIsLeftForAGrownOne` | A young one in reach is not hit when there is a grown one to go after |
 | `anotherOneInReachIsNot` | A grown one in reach is hit, and nobody goes after another |
 | `theFightWithOneThatHitsBackIsNot` | A mob that hits back is fought before the player goes after an animal |
-| `oneThatThePlayerHasFoundNoWayToIsPassedOver` | An animal without a way to it is neither followed nor hit in passing |
-| `whatHitsBackIsFarAwayOrSparedIsNoPrey` | The player does not go after mobs that hit back, that are too far away or that are spared |
+| `oneThatThePlayerHasFoundNoWayToIsPassedOver` | One without a way to it is neither followed nor hit in passing |
+| `whatComesIsFarAwayOrSparedIsNoPrey` | The player does not go after mobs that come by themselves, that are too far away or that are spared |
 | `theOneThatIsHuntedStaysPreyHoweverFarAwayItIs` | The player stays after an animal that gets more than 32 blocks away, but does not set out for one that is so far away |
-| `saysHowFarAwayAnAnimalMayBe` | When the nearest animal is too far away, the reason says how far away it may be |
+| `saysHowFarAwayOneMayBe` | When the nearest one is too far away, whether it hits back or not, the reason says how far away it may be |
 | `theFightGoesOnWhileOneIsAfterThePlayer` | After a kill the fight goes on while an angry one, or one that was hit, is around |
 | `theFightIsOverWhenNoneIsAfterThePlayer` | Animals, calm mobs and spared ones do not keep it going |
 
