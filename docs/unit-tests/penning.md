@@ -106,6 +106,7 @@ What the player does next, by what is there now.
 | `leadsAroundAnAnimalThatWouldNotComeToTheGate` | Outside, that comes before going in, and after closing an open gate |
 | `goesOutToOneThatDoesNotComeToTheGate` | The player in the pen gets out for that, unless the animal is in after all |
 | `closesTheGateBehindTheAnimalBeforeItComesOffTheLead` | With the animal in the pen, the gate comes before the lead |
+| `goesInToAnAnimalOnTheLeadThatIsInThePenAlready` | The player outside goes in to take it off, instead of leading it around |
 | `goesOutAndClosesTheGate` | The way out, until nothing is left to do |
 | `whoGivesUpOnlyClosesTheGate` | After giving up, only an open gate is left to close |
 

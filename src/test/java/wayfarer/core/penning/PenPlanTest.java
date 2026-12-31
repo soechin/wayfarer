@@ -45,6 +45,24 @@ class PenPlanTest {
 		assertEquals(Next.GO_IN, next());
 	}
 
+	/** As when the user has led it there and gone out. No place in the pen draws it to the gate from there. */
+	@Test
+	void goesInToAnAnimalOnTheLeadThatIsInThePenAlready() {
+		led = true;
+		animal = true;
+		astray = true;
+		assertEquals(Next.TO_GATE, next());
+		before = true;
+		ready = true;
+		assertEquals(Next.OPEN, next());
+		open = true;
+		assertEquals(Next.GO_IN, next());
+		player = true;
+		assertEquals(Next.CLOSE, next());
+		open = false;
+		assertEquals(Next.UNTIE, next());
+	}
+
 	@Test
 	void closesTheGateBehindThem() {
 		led = true;

@@ -186,7 +186,7 @@ final class Bringing implements Action {
 		boolean at = !calledOff && animal != null && gate.isAt(PenWorld.footprint(animal));
 		boolean ready = isReady();
 		// Now that all of them stand, they see what comes of going in.
-		if (ready && isLed() && !isInside()) astray |= !PenWorld.drawing(player, pen, gate, animal).works(PenWorld.footprint(animal));
+		if (ready && isLed() && !isIn() && !isInside()) astray |= !PenWorld.drawing(player, pen, gate, animal).works(PenWorld.footprint(animal));
 		return new Facts(isLed(), isIn(), at, isInside(), PenWorld.isOpen(player.level(), gate), gate.isBefore(you, isInside()), ready, astray, givenUp != null);
 	}
 

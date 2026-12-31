@@ -106,6 +106,7 @@
 | `leadsAroundAnAnimalThatWouldNotComeToTheGate` | 在外面時，進去之前先做這件事；門開著就先關門 |
 | `goesOutToOneThatDoesNotComeToTheGate` | 在圍欄裡的玩家會為此出去，除非動物其實已經進來 |
 | `closesTheGateBehindTheAnimalBeforeItComesOffTheLead` | 動物進來後，先關門再解開拴繩 |
+| `goesInToAnAnimalOnTheLeadThatIsInThePenAlready` | 玩家在外面時會進去解開拴繩，不會牽著牠繞 |
 | `goesOutAndClosesTheGate` | 走出去的過程，直到沒有事要做 |
 | `whoGivesUpOnlyClosesTheGate` | 放棄之後，只剩把開著的門關上 |
 

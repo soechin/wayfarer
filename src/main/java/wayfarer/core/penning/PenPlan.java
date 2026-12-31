@@ -57,9 +57,9 @@ public final class PenPlan {
 		return now.animal() ? Next.NOTHING : Next.FETCH;
 	}
 
-	/** What the player outside does with an animal on the lead: they go in once it comes to the gate from where it is. */
+	/** What the player outside does with an animal on the lead: they go in once it comes to the gate from where it is, or when it is in the pen already. */
 	private static Next outside(Facts now) {
-		if (!now.astray()) return through(now, Next.GO_IN);
+		if (now.animal() || !now.astray()) return through(now, Next.GO_IN);
 		return now.open() ? Next.CLOSE : Next.LEAD_AROUND;
 	}
 

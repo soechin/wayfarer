@@ -25,6 +25,7 @@ import static wayfarer.gametest.BlockScene.text;
 import static wayfarer.gametest.PenScene.CORNER;
 import static wayfarer.gametest.PenScene.GATE;
 import static wayfarer.gametest.PenScene.GATE_TEXT;
+import static wayfarer.gametest.PenScene.INSIDE;
 import static wayfarer.gametest.PenScene.MEADOW;
 import static wayfarer.gametest.PenScene.OTHER_CORNER;
 import static wayfarer.gametest.PenScene.all;
@@ -68,6 +69,7 @@ public class PenAnimalGameTest implements FabricClientGameTest {
 			goesOnAfterAPauseInThePen(ctx, server, mcp);
 			closesTheGateAfterAPauseOnTheWayOut(ctx, server, mcp);
 			getsOutWhenTheLeadComesOff(ctx, server, mcp);
+			goesInToAnAnimalThatIsInAlready(ctx, server, mcp);
 			givesUpAnAnimalThatCannotFollow(ctx, server, mcp);
 			tellsWhenTheGateCannotBeClosed(ctx, server, mcp);
 			usesItemsOverTheFence(ctx, server, mcp);
@@ -272,6 +274,13 @@ public class PenAnimalGameTest implements FabricClientGameTest {
 		summon(ctx, server, "cow", at, "Age:0");
 		server.runOnServer(s -> one(s, "cow").setLeashedTo(player(s), true));
 		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(Mob.class, new AABB(at).inflate(3)).stream().anyMatch(mob -> mob.getLeashHolder() == mc.player));
+	}
+
+	/** As when the user has led it in, gone out and closed the gate. */
+	private static void goesInToAnAnimalThatIsInAlready(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		PenScene.build(ctx, server);
+		beginHolding(ctx, server, INSIDE, GATE.offset(3, 0, 2));
+		expectPenned(ctx, server, "cow", 1, "", call(ctx, mcp, "cow"));
 	}
 
 	/** It is on the lead, but in a fence of its own that is as wide as itself. */

@@ -68,7 +68,7 @@ Whatever ends the call, the player closes the gate if they still can, and the er
 ERR PAUSED | the user paused you while bringing cow into the pen with the gate at 0,64,5; the cow is at 0,64,4, on your lead; the gate at 0,64,5 was open, and you have clicked on it to close it just now; you are at -1,64,8 | hint=call get_status until it no longer says paused=true, then go on
 ```
 
-- The same call goes on from there: with the animal that is still on the lead, and out of the pen when the player is shut in with it. A gate that is open is closed first, also when there is no animal left to bring.
+- The same call goes on from there: with the animal that is still on the lead, and out of the pen when the player is shut in with it. When the animal on the lead is in the pen already and the player outside, they go in and take it off. A gate that is open is closed first, also when there is no animal left to bring.
 - The last click cannot wait for the server, so the error says that it was made, and not that the gate is closed.
 - While somebody stands between the posts, nobody can close the gate, and nor can the player while they are there themselves. The error says then that the gate is open.
 
@@ -139,6 +139,7 @@ A pen of 5 by 5 blocks on a platform at y=250. The animals have no goals of thei
 - Pressing B while the player is in the pen with the cow: the next call takes the lead off and gets the player out.
 - Pressing B while the player stands in the open gate on the way out: the error says that the gate is open. The next call closes it, although there is no other cow to bring.
 - The lead is cut while the gate is open: `NOT_PENNED`, and the gate is closed. The next call gets the player out of the pen, although they carry no lead.
+- A cow on the lead is in the pen already and the player outside: they go in and take it off.
 - A cow on the lead is shut in by a fence of its own: `NOT_PENNED` says that it does not follow.
 - A villager that nobody can push stands in the open gate: `NOT_PENNED` says so, before a cow is chosen. When the villager is gone, the next call closes it and brings the cow in.
 - A mob attacks while the gate is open: the player closes it before they fight.
