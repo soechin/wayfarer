@@ -31,6 +31,12 @@ public final class WaterSearch {
 	 * for getting up speed, and 37 to 41 to get out, to break it and to pick it up, or about 95 where they had to swim after it, which was every third time.
 	 */
 	private static final double HANDLING = 80;
+	/**
+	 * Design choice: what a boat is worth that has to stay on the water, in game ticks, see {@link Shore#picksUp()}. So a lower shore is the better one when it is up to 16
+	 * blocks away along the bank, there by boat and back on foot. Derived: a new one takes 5 planks, which are 2 logs, and each of them takes 60 ticks by hand (vanilla:
+	 * {@code Blocks.logProperties} and {@code BlockBehaviour.getDestroyProgress}). Cost: whoever needs no boat any more goes a longer way than they would have to.
+	 */
+	private static final double BOAT = 120;
 	private static final int[][] SIDES = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
 	private static final int[][] SLANTS = {{1, -1}, {1, 1}, {-1, 1}, {-1, -1}};
 
@@ -52,6 +58,15 @@ public final class WaterSearch {
 		public static Gain afloat(double now) {
 			return new Gain(Double.POSITIVE_INFINITY, now, Map.of());
 		}
+	}
+
+	/**
+	 * What came of a search.
+	 *
+	 * @param voyage  the best way, or null when there is none
+	 * @param noShore whether there is none because nobody gets out on what is beside the water nearer to the target, such as a bank that is too high
+	 */
+	public record Found(Voyage voyage, boolean noShore) {
 	}
 
 	private record Node(Pos pos, double cost, double estimate, long order) implements Comparable<Node> {
@@ -84,6 +99,10 @@ public final class WaterSearch {
 	private long order;
 	/** The best one so far, or null. */
 	private Ending ending;
+	/** Whether something is beside the water near enough to the target onto which nobody gets out. */
+	private boolean meetsBanks;
+	/** The same for a shore, whether it is worth it to go there by boat or not. */
+	private boolean meetsShores;
 
 	private WaterSearch(Waters waters, Grid land, Goal target, Gain gain) {
 		this.waters = waters.remembered();
@@ -93,16 +112,16 @@ public final class WaterSearch {
 	}
 
 	/**
-	 * The best way, or null when there is none.
+	 * Looks for the best way.
 	 *
 	 * @param starts where it can begin; those on no water count for nothing
 	 * @param target where the player wants to get to, at any height
 	 */
-	public static Voyage find(Waters waters, Grid land, Collection<Voyage.Start> starts, Goal target, Gain gain) {
+	public static Found find(Waters waters, Grid land, Collection<Voyage.Start> starts, Goal target, Gain gain) {
 		return new WaterSearch(waters, land, target, gain).find(starts);
 	}
 
-	private Voyage find(Collection<Voyage.Start> from) {
+	private Found find(Collection<Voyage.Start> from) {
 		for (Voyage.Start start : from) {
 			if (carries(start.corner()) && reach(start.corner(), start.ticks())) starts.put(start.corner(), start);
 		}
@@ -116,7 +135,7 @@ public final class WaterSearch {
 		}
 		// What it has not looked at is as unknown as what is not loaded. On open sea it gets no farther than this.
 		if (visited == PathFinder.MAX_VISITED) open.stream().filter(node -> !isOutdated(node)).forEach(this::onward);
-		return ending == null ? null : voyage();
+		return ending == null ? new Found(null, meetsBanks && !meetsShores) : new Found(voyage(), false);
 	}
 
 	/** Whether a quicker way to that corner has been found since. */
@@ -137,7 +156,7 @@ public final class WaterSearch {
 		if (Waters.around(at).anyMatch(target::reachedAt)) end(new Ending(at, Voyage.End.THERE, null, node.cost()));
 		Waters.around(at).flatMap(block -> block.beside().stream()).filter(block -> !waters.at(block).carries()).distinct().forEach(block -> {
 			if (waters.at(block) == Water.UNKNOWN) onward(node);
-			else ashore(node, Shore.beside(land, block));
+			else ashore(node, block);
 		});
 		for (int[] side : SIDES) go(node, at.offset(side[0], 0, side[1]), 1);
 		for (int[] slant : SLANTS) {
@@ -160,9 +179,15 @@ public final class WaterSearch {
 		if (target.distance(node.pos()) < gain.onward()) end(new Ending(node.pos(), Voyage.End.ONWARD, null, node.cost() + walk(node.pos())));
 	}
 
-	private void ashore(Node node, Pos shore) {
-		if (shore == null || target.distance(shore) >= gain.ashore()) return;
-		if (node.cost() + HANDLING < gain.walks().getOrDefault(shore, Double.POSITIVE_INFINITY)) end(new Ending(node.pos(), Voyage.End.SHORE, shore, node.cost() + walk(shore)));
+	private void ashore(Node node, Pos block) {
+		Shore shore = Shore.beside(land, node.pos(), block);
+		Pos to = shore == null ? block : shore.pos();
+		if (target.distance(to) >= gain.ashore()) return;
+		meetsBanks |= shore == null;
+		meetsShores |= shore != null;
+		if (shore == null) return;
+		double cost = node.cost() + (shore.picksUp() ? 0 : BOAT);
+		if (cost + HANDLING < gain.walks().getOrDefault(to, Double.POSITIVE_INFINITY)) end(new Ending(node.pos(), Voyage.End.SHORE, to, cost + walk(to)));
 	}
 
 	private double walk(Pos from) {

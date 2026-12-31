@@ -71,7 +71,7 @@ public class SailGameTest implements FabricClientGameTest {
 	/** The bank of the island is too high to get out onto it. */
 	private static void goesAroundAnIsland(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		List<String> rows = new ArrayList<>(river(14));
-		Collections.fill(rows.subList(8, 12), "#~~~~HHHHH~~~~#");
+		Collections.fill(rows.subList(8, 12), "#~~~~WWWWW~~~~#");
 		draw(ctx, server, rows);
 		teleport(ctx, server, 7, FEET, 0);
 		carry(ctx, server, 0, List.of("oak_boat"));

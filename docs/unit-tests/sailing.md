@@ -95,10 +95,14 @@ Where somebody gets out.
 
 | Test | What it checks |
 |---|---|
-| `getsOutOntoWhatIsAsHighAsTheWaterOrLower` | Onto ground as high as the water, one block lower, or half a block higher |
-| `doesNotGetUpOntoAHigherBank` | Not onto a bank that is one block higher, and not where the ground is far below |
+| `getsOutOntoWhatIsAsHighAsTheWaterOrLower` | Onto ground as high as the water, one block lower, or half a block higher, and not where the ground is far below |
+| `jumpsOntoABankThatIsOneBlockHigher` | Also with snow on it, but not with a slab on it, and not onto one that is two blocks higher |
 | `needsRoomForTheBody` | Not where the head hits |
+| `needsRoomAboveTheBoatForAJump` | Not where the head hits over any corner of the boat, unless they get out without a jump |
 | `endsOnlyWhereAWalkMayEnd` | Not beside what hurts, such as lava |
+| `getsOutOverTheTopOfTheBoatOntoAHigherBank` | Only onto a bank that is one block higher |
+| `holdsThePlayerFromWhenItBeginsToSink` | The top of the boat holds them when it is no lower than where it comes to rest and does not rise |
+| `picksUpWhatFloatsOnlyFromALowBank` | The boat can be picked up from ground up to half a block higher than the water, and out of the water, but not from a dirt path or a whole block above it |
 
 ## SwimOutTest
 
@@ -140,7 +144,10 @@ The part of a way that one call takes.
 | `whoIsOnLandGoesByBoatOnlyToGetNearer` | For somebody on land a shore or the edge of what is loaded has to be nearer to the target than they are |
 | `whereTheyGetToOnFootTheyGoByBoatOnlyWhenThatIsQuicker` | A shore to which they can walk counts only when the boat is quicker, with 80 ticks for all but the way |
 | `whoSitsInABoatGetsOutSomewhereAlsoFartherAway` | For somebody in a boat it can be farther away |
-| `thereIsNoneWithoutWaterOrAShore` | None from land, on a pond with high banks, or with nowhere to begin |
+| `thereIsNoneWithoutWaterOrAShore` | None from land, on a pond with banks two blocks high, or with nowhere to begin |
+| `landsOnABankOneBlockHigher` | A bank one block higher than the water is a shore |
+| `ratherLandsWhereThePlayerKeepsTheBoatWhenThatIsAboutAsNear` | A lower shore is the better one when it is up to 16 blocks away along the bank |
+| `saysWhenNobodyGetsOutNearerToTheTarget` | It says so when all banks nearer to the target are too high, and not when a way was found, when to walk is quicker, or when no bank is nearer |
 | `beginsWhereItIsQuickest` | It begins where the walk and the way together take the least time |
 | `aSearchHasALimit` | At its limit it ends nearer to the target, where it is not known how it goes on |
 | `onOpenSeaItGoesTowardTheTargetAsFarAsItHasLooked` | On open sea that gets farther than one call goes, whichever way the target is |

@@ -95,10 +95,14 @@
 
 | 測試 | 檢查什麼 |
 |---|---|
-| `getsOutOntoWhatIsAsHighAsTheWaterOrLower` | 和水一樣高、低一格，或高半格的地面 |
-| `doesNotGetUpOntoAHigherBank` | 高一格的岸不行，地面在很下面也不行 |
+| `getsOutOntoWhatIsAsHighAsTheWaterOrLower` | 和水一樣高、低一格，或高半格的地面可以，地面在很下面就不行 |
+| `jumpsOntoABankThatIsOneBlockHigher` | 上面有雪也可以，但有半磚就不行，高兩格的岸也不行 |
 | `needsRoomForTheBody` | 會撞到頭的地方不行 |
+| `needsRoomAboveTheBoatForAJump` | 在船的任何一角上方會撞到頭都不行，除非不用跳就能下船 |
 | `endsOnlyWhereAWalkMayEnd` | 會受傷的東西旁邊不行，例如熔岩 |
+| `getsOutOverTheTopOfTheBoatOntoAHigherBank` | 只有岸高一格時才先站到船上面 |
+| `holdsThePlayerFromWhenItBeginsToSink` | 船不低於靜止時的高度、也沒有往上浮時，才站得住人 |
+| `picksUpWhatFloatsOnlyFromALowBank` | 地面比水高半格以內，或人在水裡，都撿得到船；土徑和高一格的岸撿不到 |
 
 ## SwimOutTest
 
@@ -140,7 +144,10 @@
 | `whoIsOnLandGoesByBoatOnlyToGetNearer` | 人在陸地上時，岸或已載入範圍的盡頭要比現在更接近目標 |
 | `whereTheyGetToOnFootTheyGoByBoatOnlyWhenThatIsQuicker` | 走路也到得了的岸，只有坐船比較快才算，路程以外算 80 tick |
 | `whoSitsInABoatGetsOutSomewhereAlsoFartherAway` | 已經坐在船上時，岸可以比現在更遠 |
-| `thereIsNoneWithoutWaterOrAShore` | 從陸地出發、在岸太高的池塘裡，或沒有起點時，都沒有路 |
+| `thereIsNoneWithoutWaterOrAShore` | 從陸地出發、在岸高兩格的池塘裡，或沒有起點時，都沒有路 |
+| `landsOnABankOneBlockHigher` | 比水高一格的岸可以下船 |
+| `ratherLandsWhereThePlayerKeepsTheBoatWhenThatIsAboutAsNear` | 沿著岸邊 16 格以內有比較低的岸時，選那裡 |
+| `saysWhenNobodyGetsOutNearerToTheTarget` | 更接近目標的岸全都太高時會這樣說；找到路、走路比較快，或沒有更接近目標的岸時不會 |
 | `beginsWhereItIsQuickest` | 從走路加水路最快的地方出發 |
 | `aSearchHasALimit` | 到了上限時，停在離目標比較近、還不知道怎麼接下去的地方 |
 | `onOpenSeaItGoesTowardTheTargetAsFarAsItHasLooked` | 在開闊的海上，不管目標在哪個方向，都比一次呼叫划得更遠 |

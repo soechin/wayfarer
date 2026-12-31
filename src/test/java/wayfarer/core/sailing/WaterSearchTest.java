@@ -9,8 +9,11 @@ import wayfarer.core.sailing.WaterSearch.Gain;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -18,7 +21,7 @@ class WaterSearchTest {
 	private static final Gain ANY = Gain.afloat(Double.POSITIVE_INFINITY);
 
 	private static Voyage find(Sea sea, Pos start, Goal target, Gain gain) {
-		return WaterSearch.find(sea, sea.land(), List.of(new Voyage.Start(start, null, 0)), target, gain);
+		return WaterSearch.find(sea, sea.land(), List.of(new Voyage.Start(start, null, 0)), target, gain).voyage();
 	}
 
 	@Test
@@ -148,9 +151,58 @@ class WaterSearchTest {
 	@Test
 	void thereIsNoneWithoutWaterOrAShore() {
 		assertNull(find(Sea.open(9, 9), new Pos(0, 0, 0), new Goal(4, null, 30), ANY), "not on water");
-		Sea pond = Sea.of("HHHHHH", "H~~~~H", "H~~~~H", "HHHHHH");
+		Sea pond = Sea.of("WWWWWW", "W~~~~W", "W~~~~W", "WWWWWW");
 		assertNull(find(pond, new Pos(2, 0, 2), new Goal(4, null, 30), ANY), "the banks are too high");
-		assertNull(WaterSearch.find(pond, pond.land(), List.of(), new Goal(2, null, 2), ANY), "nowhere to begin");
+		assertNull(WaterSearch.find(pond, pond.land(), List.of(), new Goal(2, null, 2), ANY).voyage(), "nowhere to begin");
+	}
+
+	@Test
+	void landsOnABankOneBlockHigher() {
+		Sea river = Sea.of("HHHHHH", "H~~~~H", "H~~~~H", "HHHHHH");
+		Voyage voyage = find(river, new Pos(3, 0, 2), new Goal(3, null, 30), ANY);
+		assertEquals(End.SHORE, voyage.end());
+		assertEquals(new Pos(3, 2, 3), voyage.shore());
+	}
+
+	/** Derived: a boat is worth 120 ticks, and a block along the bank and back takes 7.1, so that is 16 blocks. */
+	@Test
+	void ratherLandsWhereThePlayerKeepsTheBoatWhenThatIsAboutAsNear() {
+		Pos start = new Pos(2, 0, 2);
+		Goal target = new Goal(2, null, 3);
+		assertEquals(new Pos(18, 1, 3), find(withALowShoreAt(18), start, target, ANY).shore());
+		assertEquals(new Pos(2, 2, 3), find(withALowShoreAt(19), start, target, ANY).shore());
+	}
+
+	/** A river with high banks but for one block of the southern one. */
+	private static Sea withALowShoreAt(int x) {
+		String row = "H" + "~".repeat(38) + "H";
+		return Sea.of("H".repeat(40), row, row, "H".repeat(x) + "#" + "H".repeat(39 - x));
+	}
+
+	@Test
+	void saysWhenNobodyGetsOutNearerToTheTarget() {
+		Goal target = new Goal(4, null, 30);
+		assertTrue(search(banks('W', 'W'), target, Gain.onFoot(30, Map.of())).noShore(), "both are too high");
+		assertTrue(search(banks('#', 'W'), target, Gain.onFoot(30, Map.of())).noShore(), "the one that they come from is not nearer");
+		assertFalse(search(banks('W', '#'), target, Gain.onFoot(30, Map.of())).noShore(), "a way was found");
+		assertFalse(search(banks('W', '#'), target, Gain.onFoot(30, everywhere())).noShore(), "to walk there is quicker");
+		assertFalse(search(banks('#', '#'), target, Gain.onFoot(1, Map.of())).noShore(), "all of it is farther away");
+		assertTrue(search(banks('W', 'W'), target, Gain.afloat(1)).noShore(), "from the boat");
+	}
+
+	/** The far bank within one tick. */
+	private static Map<Pos, Double> everywhere() {
+		return IntStream.range(0, 9).boxed().collect(Collectors.toMap(x -> new Pos(x, 1, 5), _ -> 1.0));
+	}
+
+	/** A river from the west to the east, whose ends are too high to get out. */
+	private static Sea banks(char near, char far) {
+		String row = "W~~~~~~~W";
+		return Sea.of(String.valueOf(near).repeat(9), row, row, row, row, String.valueOf(far).repeat(9));
+	}
+
+	private static WaterSearch.Found search(Sea sea, Goal target, Gain gain) {
+		return WaterSearch.find(sea, sea.land(), List.of(new Voyage.Start(new Pos(4, 0, 2), null, 0)), target, gain);
 	}
 
 	@Test
@@ -160,9 +212,9 @@ class WaterSearchTest {
 		Voyage.Start late = new Voyage.Start(new Pos(3, 0, 2), new Pos(2, 1, 0), 20);
 		Voyage.Start far = new Voyage.Start(new Pos(17, 0, 2), new Pos(17, 1, 0), 30);
 		Goal target = new Goal(3, null, 30);
-		assertEquals(near, WaterSearch.find(river, river.land(), List.of(far, near, late), target, ANY).start());
-		assertEquals(near, WaterSearch.find(river, river.land(), List.of(late, near), target, ANY).start());
-		assertEquals(far, WaterSearch.find(river, river.land(), List.of(near, far), new Goal(17, null, 8), ANY).start(), "it takes 35 ticks to row there from the other");
+		assertEquals(near, WaterSearch.find(river, river.land(), List.of(far, near, late), target, ANY).voyage().start());
+		assertEquals(near, WaterSearch.find(river, river.land(), List.of(late, near), target, ANY).voyage().start());
+		assertEquals(far, WaterSearch.find(river, river.land(), List.of(near, far), new Goal(17, null, 8), ANY).voyage().start(), "it takes 35 ticks to row there from the other");
 	}
 
 	/** Otherwise the game would stand still for a search over a whole ocean. */
@@ -191,9 +243,9 @@ class WaterSearchTest {
 	/** Water with one place to get out, in the corner that is the farthest from the target. */
 	private static Sea behindBanks(int size) {
 		String[] rows = new String[size];
-		for (int z = 1; z < size - 1; z++) rows[z] = "H" + "~".repeat(size - 2) + "H";
-		rows[0] = "H###" + "H".repeat(size - 4);
-		rows[size - 1] = "H".repeat(size);
+		for (int z = 1; z < size - 1; z++) rows[z] = "W" + "~".repeat(size - 2) + "W";
+		rows[0] = "W###" + "W".repeat(size - 4);
+		rows[size - 1] = "W".repeat(size);
 		return Sea.of(rows);
 	}
 }

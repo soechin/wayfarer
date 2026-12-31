@@ -12,6 +12,7 @@ import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Region;
 import wayfarer.core.sailing.Launch;
+import wayfarer.core.sailing.Shore;
 import wayfarer.core.sailing.Voyage;
 import wayfarer.core.sailing.WaterSearch;
 import wayfarer.core.sailing.WaterSearch.Gain;
@@ -33,10 +34,11 @@ record WaysOver(LocalPlayer player, Goal goal, double before, Predicate<LocalPla
 	/**
 	 * What was found for a player who is not in a boat.
 	 *
-	 * @param voyage the way, or null when there is none
-	 * @param beside the place that they get to the soonest from which they can get into a boat on the water, or null when there is none
+	 * @param found  what came of the search for a way
+	 * @param beside the place that they get to the soonest from which they can get into a boat on the water, or null when there is none. One from which they also pick
+	 *               it up when they break it comes first
 	 */
-	record OnFoot(Voyage voyage, Pos beside) {
+	record OnFoot(WaterSearch.Found found, Pos beside) {
 	}
 
 	static WaysOver of(LocalPlayer player, Goal goal, Predicate<LocalPlayer> underFire) {
@@ -55,7 +57,7 @@ record WaysOver(LocalPlayer player, Goal goal, double before, Predicate<LocalPla
 
 	/** The way for a player who sits in it, or null when there is none. */
 	Voyage afloat(AbstractBoat boat) {
-		return WaterSearch.find(waters(boat), new LevelGrid(player), Launch.afloat(Boats.read(boat), Boats.height(boat)), goal, Gain.afloat(before));
+		return WaterSearch.find(waters(boat), new LevelGrid(player), Launch.afloat(Boats.read(boat), Boats.height(boat)), goal, Gain.afloat(before)).voyage();
 	}
 
 	/** Whether it floats where it could go anywhere at all, and does not lie on land, for example. */
@@ -83,7 +85,8 @@ record WaysOver(LocalPlayer player, Goal goal, double before, Predicate<LocalPla
 		places.keySet().removeIf(one -> !one.sameColumn(place) && !PartWay.mayStop(grid, one) || PathFinder.tooFar(place, Goal.at(one)));
 		Waters waters = waters(boat);
 		List<Voyage.Start> starts = Launch.from(places, waters).stream().filter(start -> begins.test(start.corner()) && Launching.isOpen(player, grid, start)).toList();
-		Pos beside = starts.stream().filter(start -> waters.carries(start.corner())).min(Comparator.comparingDouble(Voyage.Start::ticks)).map(Voyage.Start::from).orElse(null);
+		Comparator<Voyage.Start> high = Comparator.comparing(start -> !Shore.picksUp(grid.floor(start.from()), start.corner().y()));
+		Pos beside = starts.stream().filter(start -> waters.carries(start.corner())).min(high.thenComparingDouble(Voyage.Start::ticks)).map(Voyage.Start::from).orElse(null);
 		return new OnFoot(WaterSearch.find(waters, new LevelGrid(player), starts, goal, Gain.onFoot(before, walks)), beside);
 	}
 }

@@ -41,7 +41,7 @@
 | 過河、過海 | ✅ | [sail](tools/sail.zh-TW.md)、[make_path](tools/make_path.zh-TW.md) | `make_path` 用搭橋的方式。玩家只有要上岸或撿船時才游泳 |
 | 潛水、在水下做事 | ⬜ | | |
 | 爬梯子、藤蔓和鷹架 | ✅ | [goto](tools/goto.zh-TW.md#梯子藤蔓和鷹架) | |
-| 坐船 | ✅ | [sail](tools/sail.zh-TW.md) | 不走冰面和流動的水 |
+| 坐船 | ✅ | [sail](tools/sail.zh-TW.md) | 不走冰面和流動的水。岸最多比水高一格，而且這種岸帶不走船 |
 | 騎馬、熾足獸之類的 | ⬜ | | |
 | 坐礦車 | ⬜ | | 鐵軌可以用 [place_block](tools/place_block.zh-TW.md) 鋪 |
 | 用鞘翅滑翔 | ⬜ | | [equip](tools/equip.zh-TW.md) 可以穿上鞘翅 |

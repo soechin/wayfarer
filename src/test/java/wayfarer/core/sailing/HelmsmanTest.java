@@ -26,7 +26,7 @@ class HelmsmanTest {
 	}
 
 	private static Voyage find(Sea sea, Pos start, Goal target) {
-		return WaterSearch.find(sea, sea.land(), List.of(new Voyage.Start(start, null, 0)), target, Gain.afloat(Double.POSITIVE_INFINITY));
+		return WaterSearch.find(sea, sea.land(), List.of(new Voyage.Start(start, null, 0)), target, Gain.afloat(Double.POSITIVE_INFINITY)).voyage();
 	}
 
 	private static boolean isOver(Helmsman helmsman, Voyage voyage, Boat boat) {
@@ -146,7 +146,7 @@ class HelmsmanTest {
 		for (double x = 3.1; x < 3.7; x += 0.1) {
 			for (int yaw = 0; yaw < 360; yaw += 45) {
 				Boat boat = new Boat(x, 3.5, yaw, 0, 0, 0);
-				Voyage voyage = WaterSearch.find(sea, sea.land(), Launch.afloat(boat, 0), new Goal(7, null, 20), Gain.afloat(Double.POSITIVE_INFINITY));
+				Voyage voyage = WaterSearch.find(sea, sea.land(), Launch.afloat(boat, 0), new Goal(7, null, 20), Gain.afloat(Double.POSITIVE_INFINITY)).voyage();
 				Helmsman helmsman = new Helmsman(voyage);
 				Keys pressed = Keys.NONE;
 				int ticks = 0;

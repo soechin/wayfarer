@@ -41,7 +41,7 @@ The stages of a world that begins from nothing, and the first thing in each that
 | Cross a river or a sea | ✅ | [sail](tools/sail.md), [make_path](tools/make_path.md) | `make_path` builds a bridge. The player swims only to get ashore or after their boat |
 | Dive, and work under water | ⬜ | | |
 | Climb ladders, vines and scaffolding | ✅ | [goto](tools/goto.md#ladders-vines-and-scaffolding) | |
-| Go by boat | ✅ | [sail](tools/sail.md) | Not on ice or flowing water |
+| Go by boat | ✅ | [sail](tools/sail.md) | Not on ice or flowing water. Onto banks at most one block higher than the water, and from those the boat stays behind |
 | Ride a horse, a strider and the like | ⬜ | | |
 | Go by minecart | ⬜ | | [place_block](tools/place_block.md) lays the rails |
 | Glide with an elytra | ⬜ | | [equip](tools/equip.md) puts it on |

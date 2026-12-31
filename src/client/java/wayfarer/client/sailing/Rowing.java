@@ -66,6 +66,11 @@ final class Rowing implements Action {
 		return voyage.end() == Voyage.End.SHORE ? (float) helmsman.yawAshore(Boats.read(boat)) : null;
 	}
 
+	/** The place on the shore onto which they get out there. */
+	Pos shore() {
+		return voyage.shore();
+	}
+
 	/** Whether the boat is at the target, which is on the water. */
 	boolean isThere() {
 		return voyage.end() == Voyage.End.THERE && helmsman.isThere(Boats.read(boat));

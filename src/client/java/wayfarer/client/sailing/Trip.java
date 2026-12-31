@@ -19,8 +19,10 @@ import wayfarer.core.nav.Way;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.sailing.SailReport;
+import wayfarer.core.sailing.Shore;
 import wayfarer.core.sailing.Voyage;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 /**
@@ -50,11 +52,12 @@ final class Trip implements Action {
 		this.own = own;
 	}
 
-	/** For a player who sits in a boat, or whose own boat floats beside where that way begins. */
+	/** For a player who sits in a boat or gets into it from where they are, or whose own boat floats beside where that way begins. */
 	static Trip in(LocalPlayer player, WaysOver ways, OwnBoat own, AbstractBoat boat, Voyage voyage) {
 		Trip trip = new Trip(player, ways, own);
 		trip.boat = boat;
-		trip.next = player.getVehicle() == boat ? () -> trip.row(voyage) : () -> trip.walk(voyage.start().from(), () -> trip.board(voyage));
+		Pos from = voyage.start().from();
+		trip.next = player.getVehicle() == boat ? () -> trip.row(voyage) : from == null ? () -> trip.board(voyage) : () -> trip.walk(from, () -> trip.board(voyage));
 		return trip;
 	}
 
@@ -69,7 +72,7 @@ final class Trip implements Action {
 	static Trip out(LocalPlayer player, WaysOver ways, OwnBoat own, AbstractBoat boat) {
 		Trip trip = new Trip(player, ways, own);
 		trip.boat = boat;
-		trip.next = () -> trip.getOut(null);
+		trip.next = () -> trip.begin(Ready.to(new GettingOut(player, boat, null, false)), trip::landed);
 		return trip;
 	}
 
@@ -104,15 +107,28 @@ final class Trip implements Action {
 		rowing = new Rowing(player, boat, ways, voyage, ticks);
 		begin(Ready.to(rowing), () -> {
 			Float yaw = rowing.yawAshore();
+			Pos to = rowing.shore();
 			int left = rowing.isThere() ? 0 : left();
 			rowing = null;
-			if (yaw != null) getOut(yaw);
+			if (yaw != null) begin(Ready.to(new GettingOut(player, boat, yaw, Shore.isOverTheTop(to, Boats.height(boat)))), () -> goAshore(to));
 			else reply = ToolResult.ok(SailReport.afloat(here(), left, Boats.id(boat)));
 		});
 	}
 
-	private void getOut(Float yaw) {
-		begin(Ready.to(new GettingOut(player, boat, yaw)), this::landed);
+	/** From the top of the boat they jump onto the shore in the same way as somebody who swims there leaps out of the water. */
+	private void goAshore(Pos to) {
+		Grid grid = Walking.around(player);
+		Pos place = Walking.place(player, grid);
+		// Also on top of the boat, because there is nothing but water below it.
+		if (!grid.swims(place)) {
+			landed();
+			return;
+		}
+		doing.begin(Ready.to(Walking.along(player, grid, Goal.at(to), place, List.of(to), false)), result -> {
+			if (result.ok()) next = this::landed;
+			// They have fallen into the water, for example. The next call begins with getting into the boat again.
+			else reply = result.adding(boatNow());
+		});
 	}
 
 	/** Takes the boat along, unless it has to stay. */
@@ -121,6 +137,10 @@ final class Trip implements Action {
 		Pos place = Walking.place(player, grid);
 		if (grid.standable(place)) shore = place;
 		String why = Boats.whyLeft(player, boat, own.is(boat));
+		if (why == null && !Shore.picksUp(grid.floor(place), Boats.height(boat))) {
+			own.put(boat);
+			why = SailReport.TOO_HIGH;
+		}
 		if (why != null) {
 			reply = told(why, "");
 			return;

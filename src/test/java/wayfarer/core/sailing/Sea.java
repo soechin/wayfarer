@@ -6,7 +6,7 @@ import wayfarer.core.nav.Pos;
 
 /**
  * A drawn world, seen from above, with x to the right and z down, both from 0 on. The water is at height 0. {@code ~} is water, {@code o} water with a lily pad,
- * {@code #} land as high as the water, {@code H} land that is one block higher, {@code !} a bubble column, and anything else is not loaded.
+ * {@code #} land as high as the water, {@code H} land that is one block higher, {@code W} land that is two blocks higher, {@code !} a bubble column, and anything else is not loaded.
  */
 final class Sea implements Waters {
 	private final String[] rows;
@@ -36,6 +36,7 @@ final class Sea implements Waters {
 			case '!' -> y <= 0 ? Cell.BUBBLES : Cell.OPEN;
 			case '#' -> y <= 0 ? Cell.SOLID : Cell.OPEN;
 			case 'H' -> y <= 1 ? Cell.SOLID : Cell.OPEN;
+			case 'W' -> y <= 2 ? Cell.SOLID : Cell.OPEN;
 			default -> Cell.UNLOADED;
 		};
 	}

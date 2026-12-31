@@ -23,7 +23,7 @@ import static wayfarer.gametest.BlockScene.Y;
 /**
  * What the {@code sail} scenarios share: water and land as they are drawn, and boats. A row of the drawing goes from west to east, and the first sign of the first row
  * is at x=0 and z=0: {@code ~} for water, {@code #} for land as high as the water, {@code H} for land one block higher,
- * {@code W} for a wall, {@code c} for sugar cane, which needs water beside it or it breaks at some time, and {@code o} for lower water that flows away from the water beside it.
+ * {@code W} for land or a wall two blocks higher, {@code c} for sugar cane, which needs water beside it or it breaks at some time, and {@code o} for lower water that flows away from the water beside it.
  */
 final class SailScene {
 	/** As much as any scenario needs. */

@@ -29,7 +29,7 @@ OK pos=128,62,-7 left=372 riding=oak_boat hint="call sail again with the same ta
 On the shore, without the boat:
 
 ```
-OK pos=7,63,15 left_boat="oak_chest_boat at 7,62,14" why="there may be something in its chest"
+OK pos=7,64,15 left=4 left_boat="oak_boat at 6,62,13" why="this bank is too high to pick it up from; it stays on the water until you call sail again" hint="call goto with the same target to go the rest of the way on foot; when water is in the way again, call sail again"
 ```
 
 | Key | Meaning |
@@ -46,8 +46,8 @@ OK pos=7,63,15 left_boat="oak_chest_boat at 7,62,14" why="there may be something
 1. **To the water.** The player walks there as [goto](goto.md) does, but opens no doors and does not sprint. Of all places from which they reach the water, it takes the one from which they are at the target the soonest. It is at most 64 blocks away, and no more than 30 seconds to walk. They reach the water from up to 2 blocks above it, and only from where nothing is in front of them, such as sugar cane: vanilla would put the boat down there, on land. Nor is there anything on the water where the boat comes, such as a lily pad or a mob, because vanilla puts none there then. Whoever is in the water already comes up and does all of it from there, and whoever is in the air comes down first.
 2. **Onto the water.** They put the boat onto the water with one click and get in with another. There is never a second click for either, so there is never a second boat.
 3. **Over the water**, see [below](#the-way-over-the-water).
-4. **Ashore.** The boat pushes against the shore until it rests, and the player gets out to that side. The ground there is at most as high as the water, or lower, and has room for the body and nothing that hurts. On a bank that is one block higher than the water, vanilla would put them on top of the boat instead.
-5. **The boat along.** They break it with what they have in hand and pick it up. In place of a spear they take something else in hand, or nothing, because a boat forgets the hits of most spears faster than they come (vanilla). In the water it floats away as an item, so they swim after it, up to 10 blocks and around corners, and then come ashore again. They also swim to the boat first when they cannot hit it from the shore, such as through sugar cane.
+4. **Ashore.** The boat pushes against the shore until it rests, and the player gets out to that side. The ground there has room for the body and nothing that hurts, and is at most 1 block higher than the water. On a bank that is a whole block higher, vanilla puts them on top of the boat instead, and they jump onto the bank from there, for which there has to be room above the boat, too. They get out onto it when the boat begins to sink as it bobs, for which they wait up to 24 ticks: when it rises meanwhile, they sink into it and cannot jump. Whoever falls into the water, because something has pushed them, ends the call with `STUCK`, and the next one begins with getting into the boat again.
+5. **The boat along.** On a bank a whole block higher than the water they leave the boat where it is, because nobody picks up from there what floats, and nobody gets back up there from the water. Otherwise they break it with what they have in hand and pick it up. In place of a spear they take something else in hand, or nothing, because a boat forgets the hits of most spears faster than they come (vanilla). In the water it floats away as an item, so they swim after it, up to 10 blocks and around corners, and then come ashore again. They also swim to the boat first when they cannot hit it from the shore, such as through sugar cane.
 
 A player who sits in a boat already begins with step 3. When the boat is on no water that carries it, they only get out of it and take it along.
 
@@ -58,7 +58,7 @@ A target on the water is reached when the boat rests there. The player stays in 
 | Boat | |
 |---|---|
 | Any boat, chest boat or raft that the player carries | It is taken |
-| The one that `sail` has put onto the water last, where it is not picked up yet, as after a pause | It is taken, when they get to it on foot and it has a free seat: one with a chest has a single one, any other has two |
+| The one that `sail` has put onto the water last, where it is not picked up yet, as after a pause or beside a high bank | It is taken, when they get to it on foot, or it is within reach of where they swim, and it has a free seat: one with a chest has a single one, any other has two |
 | The one in which the player sits, whoever has put it there | It is rowed. When a call ends before they could take it along, as with a pause, the next one takes it, too |
 | Any other | It is left alone, because it may be somebody else's |
 
@@ -67,6 +67,7 @@ When they have got out, they leave the boat there and say why, if:
 - `somebody else sits in it`, such as a pig.
 - `there may be something in its chest`: it has a chest, and `sail` has not put it there itself. To break it would spill what is in it.
 - `there is no room for it in the inventory`.
+- `this bank is too high to pick it up from; it stays on the water until you call sail again`. Lowering the bank beside the boat to the height of the water with [break_block](break_block.md) and calling `sail` again gets it back.
 - It did not break within 5 seconds.
 
 ## The way over the water
@@ -77,6 +78,7 @@ A search over the corners of blocks, choosing the way with which the player is a
 - **It keeps out of** water that flows, still water right beside lower water, which pulls a boat along as well, falls and bubble columns, of which those over magma pull a boat down, and of what is not loaded. Where one of them is near, the player rows so that the boat would come to rest before it if they let go of the keys. A boat that is in one already, such as at the edge of a current or under a low branch, they row out of it.
 - **It is only stopped by** land, ice, whatever is built, and other boats.
 - **Lily pads** it pushes away once it floats, as in vanilla. That takes time, so a way around them that is up to 4 blocks longer is taken.
+- **A shore where they keep the boat** is the better one when it is up to about 16 blocks away along the bank from one that is too high for that. A new boat would cost them about 6 seconds, for two logs by hand.
 - **To a shore that the player also gets to on foot** they go by boat only when that is quicker. Besides the way, a boat costs them about 4 seconds (measured) to put it onto the water, to turn it, to get out and to take it along.
 
 ### Rowing
@@ -109,7 +111,8 @@ Between two calls the player sits in the boat, which lies still.
 - `NO_PATH`
   - No water was found that they can walk to and that carries a boat. The hint is `goto` to a place beside such water, and [make_path](make_path.md) when there is none.
   - No way over the water was found that takes them nearer to the target and is quicker than to walk. The hint is `goto`, and [make_path](make_path.md) when that finds no way.
-  - They sit in a boat, and no shore was found where they can get out. The hint is to lower a bank within reach with `break_block`, which works from the boat, and to go to one first when there is none.
+  - All banks nearer to the target than the player are 2 blocks or more higher than the water, or have no room above them: the reason says so. The hint is the same.
+  - They sit in a boat, and no shore was found where they can get out, for the same reason. The hint is to lower a bank within reach with `break_block`, which works from the boat, and to go to one first when there is none.
   - They cannot walk at all, as with [goto](goto.md#errors), or the target is beyond the border of the world.
 - `STUCK`
   - The boat was broken, or something took the player out of it.
@@ -117,6 +120,7 @@ Between two calls the player sits in the boat, which lies still.
   - A click on the water or on the boat did nothing within 5 seconds, or none was possible for 3 seconds. The reason names what was in the way, such as a mob that has got to where the boat would come.
   - Somebody else was quicker to sit down in the boat, and it has no free seat. They do not click on it then, because that would open the chest of one that has any.
   - The walk to the water stopped, as with `goto`.
+  - They did not get from the top of the boat onto a high bank within 2.5 seconds. The reason says where the boat is.
   - The AI cancelled the call. It does not see this reply.
 - `PAUSED`: the player paused the AI. The reason says where they are, and whether they sit in the boat, it lies on the water, or it is an item that they have not picked up yet. The next call goes on from there. When the boat [has to stay](#which-boat), the reason says why. The next call does not know a boat that is an item by then. The player picks it up with `goto` when it is on land. In the water it is lost, unless it floats to them.
 - `ATTACKED`: a mob [attacked](README.md#fighting-back), but not while they rowed.
@@ -129,6 +133,8 @@ Between two calls the player sits in the boat, which lies still.
 With temporary scenarios that are not part of the tests:
 
 - **120 crossings of a river 12 blocks wide**, half of them in water 1 block deep and half in water 11 blocks deep: the player had the boat again after all of them. It took 7 ticks until they sat in it and 57 to 72 on the water. To get out and take the boat along took 37 to 42 ticks, or 79 to 108 where they swam after it, which was 36 times.
+- **100 crossings between banks one block higher than the water**, 20 each with a delay of 0, 1, 2, 3 and 5 ticks each way between the player and the server: they got onto the other bank each time. It took at most 54 ticks besides rowing. While they did not wait for the boat to sink yet, 12 of 80 failed. They also got through a gap in the bank that was 1 block wide, 15 times out of 15.
+- **A boat broken beside such a bank** 20 times: the player on the bank picked up none.
 - **Real oceans with 15 seeds** at midnight on normal difficulty, with targets 500 to 540 blocks away in four directions, while this tool was being made: the player got out 31 times, and had the boat again each time. A call that went on in the boat for 128 blocks took about 350 ticks on the open sea, and up to 448 around land. In one world the boat broke on the way, at night with a skeleton nearby; what broke it was not recorded. A boat that was pulled into a current and one that landed in sugar cane have a scenario now.
 - **12 more oceans** with a view distance of 16 chunks, at midnight on normal difficulty, with targets 500 blocks away: they got to the target on the water in 5 and got out on land on the way in 7, with the boat each time. In one of them they first died above an ocean monument while they waited there for the next call. Since a call does not end there any more, they passed the same one in one call, unhurt.
 - **Landing where a creeper is**, 80 times, without armor: they died 11 times when they fought it only once the boat had not moved for 1.5 seconds, and 3 times since they do as soon as it is at the shore.
@@ -137,6 +143,7 @@ With temporary scenarios that are not part of the tests:
 
 ## Limits
 
+- It does not get out onto a bank that is 2 blocks or more higher than the water, and brings no boat along from one that is 1 block higher.
 - The way on foot behind a shore is not looked at. When a mountain is there, another shore can be the better one.
 - It does not go through canals that are 1 block wide, over water that flows, or under what is lower than 2 blocks above the water. A boat on ice, on which it is faster, is not used either.
 - The player walks to water at most 64 blocks away, and only on ways that are open.
@@ -149,7 +156,7 @@ With temporary scenarios that are not part of the tests:
 On water that is drawn for each scenario, high above the ground. In all of them the reply says where the player is, and they have the boat again unless it says otherwise.
 
 - Over a straight river 12 blocks wide. On the other side the same call says that there is no way that is nearer.
-- Around an island with banks that are too high to get out.
+- Around an island with banks two blocks high, which is too high to get out.
 - Out of a bend whose way leads away from the target first.
 - With a chest boat and with a raft, from a bank one block higher than the water.
 - To a shore with sugar cane, through which nobody can hit the boat, and back from there.
@@ -165,12 +172,22 @@ On water that is drawn for each scenario, high above the ground. In all of them 
 - To a target on still water that pulls a boat into a gap in the bank: they do not stay there, and get out beside it.
 - To a far target in two calls, with `riding` and `left` after the first. With a skeleton that aims at them where the first one ended, a single call takes them ashore.
 
+### SailHighBanksGameTest
+
+Over a river 12 blocks wide whose banks are all one block higher than the water. The boat stays on the water, and the reply says where and why, unless it says otherwise.
+
+- There, and back in the same boat, with a boat, a chest boat and a raft.
+- From six places so near to the bank that the boat still bobs when they get there.
+- `PAUSED` on top of the boat, before they jump. The next call takes them onto the bank.
+- `STUCK` when something has taken them into the water before they jump. The next call takes them onto the bank.
+- After `break_block` has lowered the bank beside the boat, the next call takes the boat along.
+
 ### SailStopsGameTest
 
 - `NO_ITEM` without a boat, also when somebody else's lies beside the player.
 - `NO_PATH` without water.
 - `STUCK` when a cow gets to where the boat would come while they walk there: the reason names it.
-- `NO_PATH` between high banks, on foot and in the boat. After `break_block` has lowered the bank from the boat, the same call takes them ashore.
+- `NO_PATH` when the banks are two blocks higher than the water, on foot and in the boat: the reason says how high the ground may be. After `break_block` has lowered the bank by two blocks from the boat, the same call takes them ashore.
 - `PAUSED` on the water. The player stays in the boat and has the keyboard back. `goto` and `place_block` say that they sit in a boat. The same call then goes on.
 - Something takes the boat back again and again on the way to a shore: after 89 seconds the player still sits in it, and the reply says `riding`. The next call takes them ashore.
 - `PAUSED` right after they have got out. The next call takes the boat along, also one in which they sat already at first. Of a boat with a chest that was not theirs the reply says why it stays there.

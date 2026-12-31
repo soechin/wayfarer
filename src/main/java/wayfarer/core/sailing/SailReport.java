@@ -6,6 +6,8 @@ import wayfarer.core.result.Kv;
 public final class SailReport {
 	private static final String WALK_ON = "call goto with the same target to go the rest of the way on foot; when water is in the way again, call sail again";
 	private static final String SAIL_ON = "call sail again with the same target to go on from there";
+	/** Why the player leaves their own boat on the water, see {@link Shore#picksUp(double, int)}. */
+	public static final String TOO_HIGH = "this bank is too high to pick it up from; it stays on the water until you call sail again";
 
 	private SailReport() {
 	}

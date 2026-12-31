@@ -81,21 +81,25 @@ public class SailStopsGameTest implements FabricClientGameTest {
 	}
 
 	private static void refusesWithoutAShore(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		List<String> rows = new ArrayList<>(Collections.nCopies(12, "H~~~~~~~~~H"));
-		rows.addFirst("HHHHHHHHHHH");
-		rows.addLast("HHHHHHHHHHH");
+		List<String> rows = new ArrayList<>(Collections.nCopies(12, "W~~~~~~~~~W"));
+		rows.addFirst(" HHHHHHHHH ");
+		rows.addLast("WWWWWWWWWWW");
 		draw(ctx, server, rows);
 		teleport(ctx, server, 5, FEET + 1, 0);
 		carry(ctx, server, 0, List.of("oak_boat", "stone_pickaxe"));
-		check("ERR NO_PATH | no way over the water was found that takes you nearer to x=5 z=13 than you are and is quicker than to walk | hint=call goto with the same target, and make_path when goto finds no way",
-			mcp.call(ctx, "sail", target(5, 13)), "from a high bank to a high bank");
+		check("ERR NO_PATH | no shore was found where you can get out of a boat nearer to x=5 z=13 than you are: the ground there has to be at most 1 block higher than the water,"
+			+ " with 2 blocks of room above it | hint=call goto with the same target, and make_path when goto finds no way", mcp.call(ctx, "sail", target(5, 13)), "to a bank that is too high");
+		rows.set(0, "WWWWWWWWWWW");
+		draw(ctx, server, rows);
 		sit(ctx, server, "oak_boat", 5, 11, "");
-		check("ERR NO_PATH | you sit in a boat, and no shore was found where you can get out of it: the ground there has to be at most as high as the water, with 2 blocks of"
+		check("ERR NO_PATH | no shore was found where you can get out of the boat: the ground there has to be at most 1 block higher than the water, with 2 blocks of"
 			+ " room above it | hint=break_block the top of a bank within your reach, down to the height of the water, then call it again; when none is within your reach, call it with x and z"
 			+ " of water beside one first", mcp.call(ctx, "sail", target(5, 13)),
 			"in a basin");
-		String broken = mcp.call(ctx, "break_block", BlockScene.target(new BlockPos(5, FEET, 13)));
-		if (!broken.startsWith("OK broke=stone")) throw new AssertionError("the top of the bank should break from the boat: " + broken);
+		for (int y = FEET + 1; y >= FEET; y--) {
+			String broken = mcp.call(ctx, "break_block", BlockScene.target(new BlockPos(5, y, 13)));
+			if (!broken.startsWith("OK broke=stone")) throw new AssertionError("the top of the bank should break from the boat: " + broken);
+		}
 		check("OK pos=5," + FEET + ",13\ngot\n- oak_boat n=1", mcp.call(ctx, "sail", target(5, 13)), "after lowering the bank");
 	}
 
