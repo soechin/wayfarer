@@ -92,8 +92,8 @@ public final class Sailing {
 	private static ToolResult none(Goal goal, boolean water) {
 		if (!water) return ToolResult.error(ErrorCode.NO_PATH, "no water was found that you can walk to and that carries a boat: it needs still water 2 blocks wide with nothing"
 			+ " on it such as a lily_pad or a mob, and a place to stand beside it that is at most 1 block higher and where nothing such as sugar_cane is in front of you",
-			"call goto to a place beside such water, then call it again");
+			"call goto to a place beside such water, then call it again; when there is none, call make_path with the same target, which digs and places blocks");
 		return ToolResult.error(ErrorCode.NO_PATH, "no way over the water was found that takes you nearer to " + Walking.text(goal) + " than you are and is quicker than to walk",
-			"call goto with the same target");
+			"call goto with the same target, and make_path when goto finds no way");
 	}
 }

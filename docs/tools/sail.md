@@ -107,8 +107,8 @@ Between two calls the player sits in the boat, which lies still.
 - `NOT_IN_WORLD`: the player is not in a world, or left it on the way.
 - `NO_ITEM`: they carry no boat. When the one that `sail` has put onto the water still floats somewhere, the reason says where, and why it is of no use, such as that they do not get to it or that somebody else sits in it.
 - `NO_PATH`
-  - No water was found that they can walk to and that carries a boat.
-  - No way over the water was found that takes them nearer to the target and is quicker than to walk. The hint is `goto`.
+  - No water was found that they can walk to and that carries a boat. The hint is `goto` to a place beside such water, and [make_path](make_path.md) when there is none.
+  - No way over the water was found that takes them nearer to the target and is quicker than to walk. The hint is `goto`, and [make_path](make_path.md) when that finds no way.
   - They sit in a boat, and no shore was found where they can get out. The hint is to lower a bank within reach with `break_block`, which works from the boat, and to go to one first when there is none.
   - They cannot walk at all, as with [goto](goto.md#errors), or the target is beyond the border of the world.
 - `STUCK`

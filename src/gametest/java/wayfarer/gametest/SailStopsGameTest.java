@@ -77,7 +77,7 @@ public class SailStopsGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("oak_boat"));
 		check("ERR NO_PATH | no water was found that you can walk to and that carries a boat: it needs still water 2 blocks wide with nothing on it such as a"
 			+ " lily_pad or a mob, and a place to stand beside it that is at most 1 block higher and where nothing such as sugar_cane is in front of you | hint=call goto to a place beside such"
-			+ " water, then call it again", mcp.call(ctx, "sail", target(7, 7)), "without water");
+			+ " water, then call it again; when there is none, call make_path with the same target, which digs and places blocks", mcp.call(ctx, "sail", target(7, 7)), "without water");
 	}
 
 	private static void refusesWithoutAShore(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
@@ -87,7 +87,7 @@ public class SailStopsGameTest implements FabricClientGameTest {
 		draw(ctx, server, rows);
 		teleport(ctx, server, 5, FEET + 1, 0);
 		carry(ctx, server, 0, List.of("oak_boat", "stone_pickaxe"));
-		check("ERR NO_PATH | no way over the water was found that takes you nearer to x=5 z=13 than you are and is quicker than to walk | hint=call goto with the same target",
+		check("ERR NO_PATH | no way over the water was found that takes you nearer to x=5 z=13 than you are and is quicker than to walk | hint=call goto with the same target, and make_path when goto finds no way",
 			mcp.call(ctx, "sail", target(5, 13)), "from a high bank to a high bank");
 		sit(ctx, server, "oak_boat", 5, 11, "");
 		check("ERR NO_PATH | you sit in a boat, and no shore was found where you can get out of it: the ground there has to be at most as high as the water, with 2 blocks of"

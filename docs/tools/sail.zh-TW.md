@@ -107,8 +107,8 @@ OK pos=7,63,15 left_boat="oak_chest_boat at 7,62,14" why="there may be something
 - `NOT_IN_WORLD`：玩家不在世界裡，或中途離開世界。
 - `NO_ITEM`：沒有帶船。`sail` 放到水上的那一艘還浮在某處時，原因會寫出它在哪裡，以及為什麼用不了，例如走不到，或有別人坐在上面。
 - `NO_PATH`
-  - 找不到走得到、又能讓船浮著的水。
-  - 找不到能更接近目標、又比走路快的水路。提示是用 `goto`。
+  - 找不到走得到、又能讓船浮著的水。提示是用 `goto` 走到這種水旁邊；沒有這種水時，用 [make_path](make_path.zh-TW.md)。
+  - 找不到能更接近目標、又比走路快的水路。提示是用 `goto`；還是沒有路時，用 [make_path](make_path.zh-TW.md)。
   - 坐在船上，但找不到能下船的岸。提示是用 `break_block` 把手搆得到的岸挖低，坐在船上就能挖；搆不到任何岸時，先划到岸邊。
   - 完全不能走路，和 [goto](goto.zh-TW.md#錯誤) 一樣，或目標超出世界邊界。
 - `STUCK`

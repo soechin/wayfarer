@@ -64,7 +64,7 @@ public class SailGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, BlockScene.inTheInventory("oak_boat"));
 		sails(ctx, mcp, target(7, 19), 15, "oak_boat", "over a river");
 		expectCarried(ctx, server, "oak_boat 1, stick 9", "over a river");
-		check("ERR NO_PATH | no way over the water was found that takes you nearer to x=7 z=19 than you are and is quicker than to walk | hint=call goto with the same target",
+		check("ERR NO_PATH | no way over the water was found that takes you nearer to x=7 z=19 than you are and is quicker than to walk | hint=call goto with the same target, and make_path when goto finds no way",
 			mcp.call(ctx, "sail", target(7, 19)), "on the other side");
 	}
 
