@@ -5,17 +5,11 @@ import java.util.List;
 /** What it costs the player to shoot back at archers, one after the other. */
 public final class Duel {
 	/**
-	 * Vanilla: a skeleton shoots once in 40 ticks on normal difficulty ({@code AbstractSkeleton.NORMAL_ATTACK_INTERVAL}), a ghast in 60 ({@code
-	 * Ghast.GhastShootFireballGoal}), and a blaze three times in 178 ({@code Blaze.BlazeAttackGoal}).
-	 * Design choice: the same for all. Cost: on hard difficulty skeletons shoot twice as often, so the player loses more than was foreseen.
-	 */
-	static final int EVERY = 40;
-
-	/**
 	 * @param arrows how many arrows kill it
 	 * @param damage what one of its shots costs the player
+	 * @param every  how many game ticks go by from one of them to the next
 	 */
-	public record Archer(int arrows, double damage) {
+	public record Archer(int arrows, double damage, int every) {
 	}
 
 	private Duel() {
@@ -33,7 +27,7 @@ public final class Duel {
 		int arrows = 0;
 		for (Archer archer : archers) {
 			arrows += archer.arrows();
-			loss += archer.damage() * Math.ceilDiv(arrows * ticks, EVERY);
+			loss += archer.damage() * Math.ceilDiv(arrows * ticks, archer.every());
 		}
 		return loss;
 	}

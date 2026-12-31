@@ -19,6 +19,7 @@ Whether the player has enough health to stand and shoot back at archers.
 |---|---|
 | `eachArcherShootsUntilThePlayerHasKilledIt` | Each archer hits until the player has killed it and those before it, and one hit more is added |
 | `aShotThatHasBegunCounts` | An archer that dies before its next shot still counts with one |
+| `whoShootsMoreOftenCostsMore` | An archer that shoots more often costs more |
 | `whatDoesNotShootCostsNothing` | Without an archer it costs nothing |
 
 ## FlightTest

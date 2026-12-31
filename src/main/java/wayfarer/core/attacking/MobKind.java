@@ -99,6 +99,24 @@ public record MobKind(String id, boolean young, int size) {
 	}
 
 	/**
+	 * How many game ticks go by from one of its shots to the next. Vanilla: whatever shoots with a bow waits first ({@code AbstractSkeleton.getAttackInterval},
+	 * and {@code Bogged} and {@code Parched} for longer) and then draws it for 20 ({@code RangedBowAttackGoal.tick}). A ghast shoots once in 60 ({@code
+	 * Ghast.GhastShootFireballGoal}), a blaze three times in 178 ({@code Blaze.BlazeAttackGoal}), and a drowned with a trident once in 40 ({@code
+	 * Drowned.DrownedTridentAttackGoal}). Design choice: all without a bow count like that drowned. Cost: most of them shoot less often, so the player hides from
+	 * some that they would have beaten.
+	 *
+	 * @param hard whether the world is on hard difficulty, where those with a bow wait for 20 ticks less
+	 */
+	public int shotEvery(boolean hard) {
+		int waits = switch (id) {
+			case "skeleton", "stray", "wither_skeleton" -> 40;
+			case "bogged", "parched" -> 70;
+			default -> 0;
+		};
+		return waits == 0 ? 40 : waits - (hard ? 20 : 0) + 20;
+	}
+
+	/**
 	 * By how much to multiply its movement speed for how fast it comes at the player.
 	 *
 	 * @param shoots whether it attacks from afar, for which all have a modifier of 1 (vanilla: {@code RangedBowAttackGoal} and the like)

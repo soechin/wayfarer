@@ -19,6 +19,7 @@
 |---|---|
 | `eachArcherShootsUntilThePlayerHasKilledIt` | 每個弓手都一直射中，直到牠和排在前面的都死掉，總共再多算一次 |
 | `aShotThatHasBegunCounts` | 在下一次射擊前就死掉的弓手，也算射中一次 |
+| `whoShootsMoreOftenCostsMore` | 射得越頻繁的弓手，損失的血越多 |
 | `whatDoesNotShootCostsNothing` | 沒有弓手就不會損失血量 |
 
 ## FlightTest

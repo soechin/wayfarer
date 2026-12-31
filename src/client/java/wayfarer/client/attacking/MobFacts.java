@@ -237,6 +237,11 @@ final class MobFacts {
 		return mob instanceof HoglinBase && mob.isBaby() ? EVERY_WHEN_YOUNG : EVERY.getOrDefault(mob.getType(), Patience.ROUND);
 	}
 
+	/** How many game ticks go by from one of its shots to the next. */
+	static int shotEvery(LocalPlayer player, Mob mob) {
+		return kind(mob).shotEvery(difficulty(player) == Difficulty.HARD);
+	}
+
 	/** What one hit, arrow or explosion of it costs the player with what they wear. */
 	private static double damage(LocalPlayer player, Mob mob, boolean room) {
 		if (shoots(mob)) return shot(player, mob, mob);

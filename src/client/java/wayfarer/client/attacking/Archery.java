@@ -74,7 +74,7 @@ final class Archery {
 
 	/** How much health it could cost the player to stand and shoot until all these archers are dead. */
 	double cost(List<Mob> archers) {
-		return Duel.cost(archers.stream().map(mob -> new Archer(arrows(mob), MobFacts.shot(player, mob, mob))).toList(), Bow.DRAWN + 1);
+		return Duel.cost(archers.stream().map(mob -> new Archer(arrows(mob), MobFacts.shot(player, mob, mob), MobFacts.shotEvery(player, mob))).toList(), Bow.DRAWN + 1);
 	}
 
 	/** How many arrows kill it at most. */

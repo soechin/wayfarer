@@ -102,6 +102,7 @@ What vanilla makes of a mob beyond what all of its kind have.
 | `aPolarBearComesFasterAlsoBeforeItIsAngry` | So does a polar bear, whether it is angry already or not |
 | `someGetFasterWhenTheyGetAngry` | For an enderman and a grown zombified piglin that are not angry yet, it counts how fast they are then |
 | `slimesAndMagmaCubesAreSlowerThanTheirSpeedSays` | A slime and a magma cube come as fast as measured, which is much slower than their movement speed says |
+| `whatShootsWithABowDoesSoMoreOftenOnHard` | What shoots with a bow does so more often on hard, and anything else as often at any difficulty |
 | `aWardenComesFaster` | So does a warden, which is hardly slower than a player who sprints |
 
 ## FightOddsTest

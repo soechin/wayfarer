@@ -138,6 +138,16 @@ class MobKindTest {
 		assertEquals(0.08, Pursuit.step(0.6 * sized("magma_cube", 4).pace(false, true)), 0.01);
 	}
 
+	/** They wait for a while and then draw the bow, which takes a second. */
+	@Test
+	void whatShootsWithABowDoesSoMoreOftenOnHard() {
+		assertEquals(60, grown("skeleton").shotEvery(false));
+		assertEquals(40, grown("skeleton").shotEvery(true));
+		assertEquals(90, grown("bogged").shotEvery(false));
+		assertEquals(70, grown("parched").shotEvery(true));
+		assertEquals(40, grown("drowned").shotEvery(true));
+	}
+
 	private static MobKind grown(String id) {
 		return new MobKind(id, false, 0);
 	}

@@ -111,7 +111,7 @@ The player fights by hand wherever they can. They take a bow only for a mob that
 - After each arrow they look again. One that has come down to them, or to which there is a way now, they fight by hand.
 - In water and on a ladder they do not shoot, because nobody knows from there where there is a way.
 - They shoot only when the arrow meets nothing else on its way that must not be hit: a player, [what is spared](#what-it-does-not-hit), or a mob of another kind that is not after them. An arrow that would end in a decorated pot, a chorus flower or TNT is not shot either.
-- They shoot only when their health lasts until all archers that see them are dead: as if each hit with every shot, one in 2 seconds, and with one shot more. Most of these miss a player who steps aside, so that is rather too careful. Otherwise they hide, or the answer to the call is `NOT_ALLOWED`. `anyway=true` shoots all the same.
+- They shoot only when their health lasts until all archers that see them are dead: as if each hit with every shot, as often as its kind shoots, and with one shot more. A skeleton shoots every 3 seconds, and on hard every 2. Most of these miss a player who steps aside, so that is rather too careful. Otherwise they hide, or the answer to the call is `NOT_ALLOWED`. `anyway=true` shoots all the same.
 - After 3 arrows in a row that have not hurt it they leave it. So now and then they leave a phantom that they could hit: without this limit, arrows hurt phantoms 1393 times, and 66 of these times it took more than 3.
 - Not shot are those that an arrow does not hurt: endermen, breezes, a closed shulker, and a wither with half of its health or less.
 - A bow that is enchanted and about to break is spared.
