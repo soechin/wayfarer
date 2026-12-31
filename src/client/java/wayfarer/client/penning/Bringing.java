@@ -4,13 +4,16 @@ import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.animal.Animal;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Dropping;
+import wayfarer.client.control.Hand;
 import wayfarer.client.control.Ready;
 import wayfarer.client.control.SmallThings;
 import wayfarer.client.nav.Walking;
 import wayfarer.client.switching.Switching;
 import wayfarer.client.world.BlockSurroundings;
+import wayfarer.client.world.Carried;
 import wayfarer.client.world.MobSight;
 import wayfarer.client.world.Names;
 import wayfarer.core.control.WaitLimits;
@@ -32,6 +35,7 @@ import wayfarer.core.result.ToolResult;
 import wayfarer.core.road.CallTime;
 import wayfarer.core.switching.SwitchRules;
 
+import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -195,7 +199,18 @@ final class Bringing implements Action {
 		return gate.isSnug(PenWorld.footprint(player)) && motions.isGoodToOpen(animal, waited);
 	}
 
+	/**
+	 * Vanilla: animals follow whoever holds what they eat ({@code TemptGoal}), so those in the pen would crowd behind the gate. Cost: what is in the off hand
+	 * stays there and draws them all the same.
+	 */
+	private void putFoodAway() {
+		List<Mob> others = PenWorld.in(player.level(), pen);
+		int slot = Carried.slot(player, stack -> others.stream().noneMatch(mob -> mob instanceof Animal one && one.isFood(stack)));
+		if (slot >= 0) Hand.hold(player, slot);
+	}
+
 	private void begin(PenPlan.Next next) {
+		putFoodAway();
 		boolean inside = isInside();
 		Pos before = inside ? gate.inside() : gate.outside();
 		switch (next) {

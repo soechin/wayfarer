@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.PauseControls;
 import wayfarer.core.control.WaitLimits;
@@ -71,6 +72,7 @@ public class PenAnimalGameTest implements FabricClientGameTest {
 			getsOutWhenTheLeadComesOff(ctx, server, mcp);
 			closesAnOpenGateBeforeGoingInWithTheAnimal(ctx, server, mcp);
 			goesInToAnAnimalThatIsInAlready(ctx, server, mcp);
+			drawsNoAnimalToTheGateWithFood(ctx, server, mcp);
 			givesUpAnAnimalThatCannotFollow(ctx, server, mcp);
 			tellsWhenTheGateCannotBeClosed(ctx, server, mcp);
 			usesItemsOverTheFence(ctx, server, mcp);
@@ -293,6 +295,19 @@ public class PenAnimalGameTest implements FabricClientGameTest {
 		PenScene.build(ctx, server);
 		beginHolding(ctx, server, INSIDE, GATE.offset(3, 0, 2));
 		expectPenned(ctx, server, "cow", 1, "", call(ctx, mcp, "cow"));
+	}
+
+	/** An animal with a will of its own would come to the gate for it. */
+	private static void drawsNoAnimalToTheGateWithFood(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		PenScene.build(ctx, server);
+		beginHolding(ctx, server, MEADOW, BlockScene.START);
+		summon(ctx, server, "sheep", CORNER, "Age:0");
+		carry(ctx, server, 0, List.of("wheat", "stick"));
+		var bringing = send(mcp, "cow");
+		until(ctx, server, bringing, PenScene::isOpen, "the gate was open");
+		if (server.computeOnServer(s -> player(s).getMainHandItem().is(Items.WHEAT))) throw new AssertionError("the player should not hold wheat while the gate is open");
+		server.runCommand("clear @a wheat");
+		expectPenned(ctx, server, "cow", 2, "", mcp.await(ctx, "pen_animal", bringing));
 	}
 
 	/** It is on the lead, but in a fence of its own that is as wide as itself. */
