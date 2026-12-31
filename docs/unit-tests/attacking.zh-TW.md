@@ -504,6 +504,32 @@
 | `whoeverWasThrownAwayComesAgainFromThere` | 被打飛之後，從落點重新算 |
 | `whoeverAHitDoesNotMoveDoesNotCome` | 挨打但沒有被推動，不算靠近 |
 
+## DragonFlightTest
+
+龍衝過來時會怎麼飛，跟一隻真的龍的紀錄比對。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `fliesAsARealOneDid` | 20、40、60 刻之後，跟真的龍當時的位置最多差一格 |
+| `goesOnStraightWhereNobodyKnowsWhereItWantsToGo` | 沒有目標時照直線飛 |
+| `turnsAndClimbsNoFasterThanItCan` | 一刻只能轉一點、升一點，目標在正後方或正上方時也一樣 |
+| `whereItWantsToGoItHardlyMoves` | 已經在目標上時，沒有方向可以飛 |
+| `aDirectionIsTheSameAfterAWholeTurn` | 方向都換算成 -180 到 180 度 |
+
+## SweepTest
+
+玩家站著或走過去時，龍會不會碰到。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aChargeTouchesWhoeverStays` | 真的龍衝過來時，站著不動的人會被碰到，時間跟實際最多差 2 刻 |
+| `whoeverRunsFarEnoughToTheSideInTimeIsNotTouched` | 往旁邊跑 14 格就夠，5 格不夠；到牠來之前 10 刻才跑就來不及 |
+| `aChargeGoesOnBehindThePlayer` | 站在牠的目標後面的人也會被碰到 |
+| `aChargeThatNeverGetsThereEndsToo` | 目標非常遠時，只往後算一段時間 |
+| `oneThatFliesOnTouchesWhatIsInItsWay` | 照直線飛的龍，會碰到所看時間內路上的人，不會碰到在旁邊、上面或下面的人 |
+| `whereItIsOrWillBeItIsNotAway` | 牠現在的位置和接下來會到的地方都不算離開，就算照預測那時已經飛過了 |
+| `goesAlongTheWayAtTheirSpeed` | 路有轉彎時，看的是玩家走路或衝刺到那時在哪裡 |
+
 ## DragonProgressTest
 
 打終界龍時，玩家接下來做什麼。
@@ -515,6 +541,7 @@
 | `whenTheyHaveHealedOnTheWayTheyGoOn` | 途中血又夠了，就繼續打 |
 | `afterAWhileTheyGoAwayOnceItFliesAndStopThere` | 打了一陣子之後，等牠飛起來才停，牠正在降落或停著時不停 |
 | `noCallTakesLongerThanTheAiWaits` | 不管牠在做什麼，都在一次呼叫的時間內結束 |
+| `whatTheyNeedToGetOutOfItsWayCountsToo` | 躲開牠花的時間也算在裡面 |
 | `whenItIsDeadTheyWaitForTheWayBack` | 牠死的時候，不管血剩多少，都等到牠消失後再一秒；牠完全沒血了才靠近 |
 | `theyDoNotWaitForTheWayBackLongerThanTheAiWaits` | 但不會超過一次呼叫的時間 |
 | `oneThatIsGoneForAMomentComesBack` | 不知道牠在哪裡時，等牠 10 秒 |

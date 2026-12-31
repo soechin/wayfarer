@@ -18,6 +18,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 
+import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.Y;
 import static wayfarer.gametest.BlockScene.build;
@@ -71,7 +72,9 @@ public class DragonGameTest implements FabricClientGameTest {
 			keepsAwayFromItsHeadWhenItBreathes(ctx, server, mcp);
 			fightsWhatElseAttacks(ctx, server, mcp);
 			shootsAtTheOneThatFlies(ctx, server, mcp);
-			stopsBehindTheShieldWhenOneFliesPast(ctx, server, mcp);
+			getsOutOfTheWayOfOneThatCharges(ctx, server, mcp);
+			getsOutOfTheWayDuringAnAction(ctx, server, mcp);
+			stopsBehindTheShieldWithoutRoom(ctx, server, mcp);
 			goesAwayWithTooLittleHealth(ctx, server, mcp);
 			doesNotStopBesideOneThatFlies(ctx, server, mcp);
 			refusesWhatIsOfNoUse(ctx, server, mcp);
@@ -150,26 +153,63 @@ public class DragonGameTest implements FabricClientGameTest {
 		removeMobs(ctx, server);
 	}
 
-	/** It comes from the side and flies straight on, above them and one block beside them, so low that its wings and its head touch them. */
-	private static void stopsBehindTheShieldWhenOneFliesPast(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+	/** While the AI thinks, they go away from where it flies and come back, and the shield that they carry stays as it was. */
+	private static void getsOutOfTheWayOfOneThatCharges(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		begin(ctx, server, mcp, List.of());
 		server.runCommand("item replace entity @a weapon.offhand with shield");
-		int far = 30;
-		Vec3 above = Vec3.atBottomCenterOf(START.above(2).south());
-		summonDragon(ctx, server, 200, above.x - far, above.y, above.z, CIRCLES);
-		for (int x = -far; x <= far; x++) {
-			Vec3 place = above.add(x, 0, 0);
-			server.runOnServer(s -> s.overworld().getEntitiesOfClass(EnderDragon.class, ALL).forEach(dragon -> put(dragon, place)));
-			ctx.waitTick();
-		}
+		charges(ctx, server, START);
+		ctx.waitFor(mc -> mc.player.position().distanceTo(Vec3.atBottomCenterOf(START)) < 1);
+		checkUntouched(server, "that has charged");
+	}
+
+	/** The same on their way toward it, which they finish afterwards. */
+	private static void getsOutOfTheWayDuringAnAction(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		begin(ctx, server, mcp, List.of());
+		var walk = mcp.send("goto", GotoDriver.target(START.getX() - 20, FEET, START.getZ()));
+		charges(ctx, server, START);
+		check("OK pos=" + (START.getX() - 20) + "," + FEET + "," + START.getZ(), mcp.await(ctx, "goto", walk), "that has charged during a walk");
+		checkUntouched(server, "that has charged during a walk");
+		server.runCommand("item replace entity @a weapon.offhand with air");
+	}
+
+	/** On a single block high above the floor there is nowhere to go. */
+	private static void stopsBehindTheShieldWithoutRoom(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		begin(ctx, server, mcp, List.of());
+		server.runCommand("item replace entity @a weapon.offhand with shield");
+		BlockPos top = START.above(10);
+		place(ctx, server, top.below(), "stone");
+		GotoDriver.teleport(ctx, server, top.getX(), top.getY(), top.getZ());
+		charges(ctx, server, top);
 		Vec3 stands = ctx.computeOnClient(mc -> mc.player.position());
 		float health = server.computeOnServer(s -> player(s).getHealth());
-		if (health != 20 || stands.distanceTo(Vec3.atBottomCenterOf(START)) > 0.1) {
+		if (health != 20 || stands.distanceTo(Vec3.atBottomCenterOf(top)) > 0.1) {
 			throw new AssertionError("behind a shield a dragon that flies past should do nothing to the player, but they are at " + stands + " with health=" + health);
 		}
-		removeMobs(ctx, server);
 		ctx.waitFor(mc -> !mc.player.isUsingItem());
 		server.runCommand("item replace entity @a weapon.offhand with air");
+		place(ctx, server, top.below(), "air");
+	}
+
+	/**
+	 * One comes from the side and flies straight on, above somebody who stands there and one block beside them, so low that its wings and its head would touch them.
+	 * To get out of its way, they need 40 ticks, and it is foretold a little faster than it is, so it begins twice as far away.
+	 */
+	private static void charges(ClientGameTestContext ctx, TestServerContext server, BlockPos at) {
+		int far = 80;
+		Vec3 above = Vec3.atBottomCenterOf(at.above(2).south());
+		summonDragon(ctx, server, 200, above.x - far, above.y, above.z, CIRCLES);
+		for (int x = -far; x <= 30; x++) {
+			Vec3 place = above.add(x, 0, 0);
+			server.runOnServer(s -> s.overworld().getEntitiesOfClass(EnderDragon.class, ALL.inflate(64)).forEach(dragon -> put(dragon, place)));
+			ctx.waitTick();
+		}
+		removeMobs(ctx, server);
+	}
+
+	private static void checkUntouched(TestServerContext server, String what) {
+		float health = server.computeOnServer(s -> player(s).getHealth());
+		int wear = server.computeOnServer(s -> player(s).getOffhandItem().getDamageValue());
+		if (health != 20 || wear != 0) throw new AssertionError("a dragon " + what + " touched the player: health=" + health + ", wear of the shield " + wear);
 	}
 
 	/** They lose the health on the way to the dragon, and are thrown up as by its wings, so that there is no way from where they are at that moment. */
@@ -359,11 +399,15 @@ public class DragonGameTest implements FabricClientGameTest {
 
 	/**
 	 * Holds it in one place as it flies, until an arrow has killed it or the fight is over. The player sees it from the side, where its body, its neck and its head
-	 * lie beside each other, and none of them is in the way to another. It is after something straight ahead, because its neck bends when it wants to turn.
+	 * lie beside each other, and none of them is in the way to another. It is after something straight ahead, because its neck bends when it wants to turn. The player is
+	 * told that it flies in circles, or they would get out of the way of its charge.
 	 */
 	private static void hold(ClientGameTestContext ctx, TestServerContext server, Vec3 place, BooleanSupplier over) {
 		while (!over.getAsBoolean() && server.computeOnServer(s -> s.overworld().getEntitiesOfClass(EnderDragon.class, ALL).stream().anyMatch(dragon -> dragon.getHealth() > 1))) {
-			server.runOnServer(s -> s.overworld().getEntitiesOfClass(EnderDragon.class, ALL).forEach(dragon -> put(dragon, place)));
+			server.runOnServer(s -> s.overworld().getEntitiesOfClass(EnderDragon.class, ALL).forEach(dragon -> {
+				put(dragon, place);
+				dragon.getEntityData().set(EnderDragon.DATA_PHASE, CIRCLES);
+			}));
 			ctx.waitTick();
 		}
 	}

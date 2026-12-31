@@ -147,6 +147,7 @@ The stages of a world that begins from nothing, and the first thing in each that
 | Shoot end crystals | ✅ | [shoot](tools/shoot.md) | |
 | Climb up to end crystals and let them explode by hand | ✅ | [attack](tools/attack.md#end-crystals) | |
 | Fight the ender dragon | ✅ | [attack](tools/attack.md#the-ender-dragon) | Its end crystals come first |
+| Get out of the way of the ender dragon | ✅ | [By themselves](tools/README.md#a-dragon-that-flies-at-the-player) | |
 | Get out of dragon's breath and walk around it | ✅ | [By themselves](tools/README.md#dragons-breath) | |
 | Keep from looking calm endermen in the eyes | ✅ | [By themselves](tools/README.md#calm-endermen) | |
 | Attack players, villagers, golems and tame animals | 🚫 | [attack](tools/attack.md#what-it-does-not-hit) | |

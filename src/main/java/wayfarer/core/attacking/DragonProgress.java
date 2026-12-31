@@ -57,6 +57,11 @@ public final class DragonProgress {
 	private int gone;
 	private boolean died;
 
+	/** The fight has waited for a tick, such as while the player got out of its way. That counts, too, so that the call ends in time. */
+	public void waited() {
+		ticks++;
+	}
+
 	/**
 	 * What to do in this tick.
 	 *

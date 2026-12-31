@@ -151,7 +151,7 @@ It flies in circles, and lands now and then on the fountain in the middle of the
 
 - They wait 17 to 19 blocks away from the middle. It does not come that far when it lands, and still looks for them there.
 - When it sits, they run to its head and hit that or its neck. In vanilla only these take the full damage, all other parts a quarter. When they get to neither, they hit what is in reach.
-- They stand where neither its breath nor its head or neck gets to them, as far as there is such a place. On the way there they keep away from the head and the neck, too, rather through a few blocks of breath: a touch takes 10 health at once, and the breath 3 a second. They pass through there only when there is no other way. Its wings push them away now and then, unless they carry a shield, which they [raise by themselves](README.md#fireballs) when it flies at them.
+- They stand where neither its breath nor its head or neck gets to them, as far as there is such a place. On the way there they keep away from the head and the neck, too, rather through a few blocks of breath: a touch takes 10 health at once, and the breath 3 a second. They pass through there only when there is no other way. When it flies at them, they [get out of its way](README.md#a-dragon-that-flies-at-the-player), or raise the shield when there is no time for that. Its wings still push them away now and then.
 - While it flies and is not more than 40 blocks away, they shoot at it if they carry a [bow](#the-bow) and arrows. They aim at its neck, where an arrow takes its full damage, and at another part when no arrow gets there. In vanilla arrows do nothing to it while it sits.
 - What else attacks them meanwhile, they fight first, in the same way as always, and then go on with the dragon.
 - They keep out of clouds of its breath, and go away from where one of its fireballs is about to hit. Between two calls they [do so by themselves](README.md#dragons-breath).
@@ -392,7 +392,8 @@ With a dragon that sits in one place, and an iron sword:
 - When it breathes at them, they get out of the cloud without touching its head or its neck, and then kill it.
 - When a husk attacks meanwhile, they kill that, too, and the reply says `also=husk`.
 - One that is held in the air 24 blocks away is killed with the only arrow, which has to hit its neck or its head for that.
-- When one flies past so low that its wings and its head touch the player, who holds a shield, they stop behind that and neither lose health nor move.
+- When one charges, on a fixed path so low that its wings and its head would touch the player, they get out of its way and come back. They lose no health, and their shield is as new. The same during a `goto`, which gets to its target afterwards.
+- On a single block high above the floor they stop behind their shield instead, and neither lose health nor move.
 - When the player loses health on the way to it and is thrown into the air, the answer is `NOT_KILLED`, and they are then 17 to 19 blocks away from the middle.
 - With too little health they do not stop as long as it flies right beside them.
 - `NOT_ALLOWED`: while there is an end crystal, and with too little health. With `anyway=true` they kill it all the same.

@@ -163,6 +163,11 @@ final class DragonFight implements Action {
 		return WaitLimits.LONGEST_CALL;
 	}
 
+	@Override
+	public void afterAnAside() {
+		progress.waited();
+	}
+
 	/** It fights whatever else attacks the player, and keeps them out of the breath. */
 	@Override
 	public boolean outlasts(Interruption why) {

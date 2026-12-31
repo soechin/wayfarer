@@ -10,7 +10,10 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /** The ender dragon that the player knows of. Client thread only. */
 public record DragonSight(EnderDragon entity) {
@@ -49,16 +52,11 @@ public record DragonSight(EnderDragon entity) {
 	}
 
 	/**
-	 * Whether it flies and touches whoever is there when it goes on from that place along that way. The one that sits is left out: it only hurts who goes to its
-	 * head.
+	 * Where one that flies hurts whoever is there, around its own place. Nowhere when it sits, because it only hurts who goes to its head then.
 	 */
-	public static boolean passes(EnderDragon dragon, Vec3 from, Vec3 way, AABB body) {
-		if (dragon.isDeadOrDying() || dragon.getPhaseManager().getCurrentPhase().isSitting()) return false;
-		for (EnderDragonPart part : dragon.getSubEntities()) {
-			AABB reach = reach(part);
-			if (reach != null && reach.move(from.subtract(dragon.position())).expandTowards(way).intersects(body)) return true;
-		}
-		return false;
+	public static List<AABB> reaches(EnderDragon dragon) {
+		if (dragon.isDeadOrDying() || dragon.getPhaseManager().getCurrentPhase().isSitting()) return List.of();
+		return Stream.of(dragon.getSubEntities()).map(DragonSight::reach).filter(Objects::nonNull).map(reach -> reach.move(dragon.position().scale(-1))).toList();
 	}
 
 	/** Where that part of one that flies hurts, or null for one that does not. */

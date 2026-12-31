@@ -30,11 +30,12 @@ import wayfarer.core.result.ToolResult;
 
 import java.util.List;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 /** Finds routes for the player and walks them, one {@link Walk} at a time. Client thread only. */
 public final class Walking {
 	/** One walk: a {@link Follower} says every tick which keys the {@link WalkInput} presses. */
-	private record Walk(LocalPlayer player, Goal goal, Follower route, boolean sprints, WalkInput input) implements Action {
+	private record Walk(LocalPlayer player, Goal goal, Follower route, Predicate<LocalPlayer> sprints, WalkInput input) implements Action {
 		@Override
 		public String doing() {
 			return "walking to " + text(goal);
@@ -73,7 +74,7 @@ public final class Walking {
 					if (!Float.isNaN(move.yaw())) player.setYRot(move.yaw());
 					player.setXRot(Gaze.pitch(route.way(), player.getXRot()));
 					if (move.sneak()) input.sneak(move.keys(), move.jump());
-					else input.set(move.keys(), move.jump(), sprints && move.sprint() && hasFoodToSprint(player));
+					else input.set(move.keys(), move.jump(), move.sprint() && sprints.test(player));
 					yield null;
 				}
 			};
@@ -226,15 +227,21 @@ public final class Walking {
 	 * @param keepsToSteps see {@link Walker}
 	 */
 	public static Action along(LocalPlayer player, Grid grid, Goal goal, Pos start, List<Pos> route, boolean keepsToSteps) {
-		return along(player, grid, goal, start, route, keepsToSteps, false);
+		return along(player, grid, goal, start, route, keepsToSteps, _ -> false);
 	}
 
 	/** The same for a player who does not keep to the steps, and sprints where there is room and as long as they have the food for it. */
 	public static Action sprinting(LocalPlayer player, Grid grid, Goal goal, Pos start, List<Pos> route) {
-		return along(player, grid, goal, start, route, false, true);
+		return along(player, grid, goal, start, route, false, Walking::hasFoodToSprint);
 	}
 
-	private static Action along(LocalPlayer player, Grid grid, Goal goal, Pos start, List<Pos> route, boolean keepsToSteps, boolean sprints) {
+	/** The same for one who has to get away, and sprints as long as vanilla lets them. */
+	public static Action running(LocalPlayer player, Grid grid, Goal goal, Pos start, List<Pos> route) {
+		return along(player, grid, goal, start, route, false, runner -> runner.getFoodData().hasEnoughFood());
+	}
+
+	private static Action along(LocalPlayer player, Grid grid, Goal goal, Pos start, List<Pos> route, boolean keepsToSteps,
+			Predicate<LocalPlayer> sprints) {
 		return new Walk(player, goal, Follower.of(grid, BlockSurroundings.pos(player.blockPosition()), start, route, keepsToSteps), sprints, new WalkInput());
 	}
 

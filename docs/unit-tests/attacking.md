@@ -504,6 +504,32 @@ Whether somebody comes, or only moves.
 | `whoeverWasThrownAwayComesAgainFromThere` | After a blow, it counts from where that has thrown them |
 | `whoeverAHitDoesNotMoveDoesNotCome` | A blow that does not move them does not make them come |
 
+## DragonFlightTest
+
+Where a dragon that charges flies, against what was written down of a real one.
+
+| Test | What it checks |
+|---|---|
+| `fliesAsARealOneDid` | 20, 40 and 60 ticks later it is at most a block away from where the real one was |
+| `goesOnStraightWhereNobodyKnowsWhereItWantsToGo` | Without a target it flies straight on |
+| `turnsAndClimbsNoFasterThanItCan` | It turns and climbs only a little in a tick, also when the target is behind it or right above it |
+| `whereItWantsToGoItHardlyMoves` | At its target there is no direction to fly to |
+| `aDirectionIsTheSameAfterAWholeTurn` | Directions are told from -180 up to 180 degrees |
+
+## SweepTest
+
+Whether a dragon touches the player where they are or go.
+
+| Test | What it checks |
+|---|---|
+| `aChargeTouchesWhoeverStays` | The charge of a real dragon touches whoever stays when it really did, give or take 2 ticks |
+| `whoeverRunsFarEnoughToTheSideInTimeIsNotTouched` | 14 blocks to the side are enough, 5 are not, and 10 ticks before it comes it is too late |
+| `aChargeGoesOnBehindThePlayer` | It also touches whoever stands behind the place that it charges at |
+| `aChargeThatNeverGetsThereEndsToo` | A charge at something very far away is reckoned with only for a while |
+| `oneThatFliesOnTouchesWhatIsInItsWay` | One that flies straight on touches what is in its way in the time that is looked at, and not who is beside, above or below it |
+| `whereItIsOrWillBeItIsNotAway` | It is not away from where it is now or will be, also when it should be past by then |
+| `goesAlongTheWayAtTheirSpeed` | On a way with corners, what counts is where the player is by then, walking or sprinting |
+
 ## DragonProgressTest
 
 What the player does next in the fight with the ender dragon.
@@ -515,6 +541,7 @@ What the player does next in the fight with the ender dragon.
 | `whenTheyHaveHealedOnTheWayTheyGoOn` | When they have enough again on the way, they go on |
 | `afterAWhileTheyGoAwayOnceItFliesAndStopThere` | After a while the fight stops when it has flown up, not while it lands or sits |
 | `noCallTakesLongerThanTheAiWaits` | A fight ends in the time that a call may take, whatever it does |
+| `whatTheyNeedToGetOutOfItsWayCountsToo` | The time in which they get out of its way counts for that, too |
 | `whenItIsDeadTheyWaitForTheWayBack` | When it dies, they wait until it is gone and a second longer, however little health they have. They go near only when it has no health left |
 | `theyDoNotWaitForTheWayBackLongerThanTheAiWaits` | But no longer than a call may take |
 | `oneThatIsGoneForAMomentComesBack` | When they do not know where it is, they wait 10 seconds for it |

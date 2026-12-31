@@ -1,0 +1,201 @@
+package wayfarer.client.attacking;
+
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.ClientInput;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
+import wayfarer.client.attacking.DragonPassing.Passing;
+import wayfarer.client.control.Action;
+import wayfarer.client.control.Action.Interruption;
+import wayfarer.client.control.Aside;
+import wayfarer.client.control.UseKey;
+import wayfarer.client.nav.Walking;
+import wayfarer.client.world.Breath;
+import wayfarer.client.world.PlayerMotion;
+import wayfarer.core.attacking.Fireball;
+import wayfarer.core.attacking.Refuge;
+import wayfarer.core.attacking.Sweep;
+import wayfarer.core.control.WaitLimits;
+import wayfarer.core.going.PartWay;
+import wayfarer.core.nav.Danger;
+import wayfarer.core.nav.Goal;
+import wayfarer.core.nav.Grid;
+import wayfarer.core.nav.PathFinder;
+import wayfarer.core.nav.Pos;
+import wayfarer.core.nav.Way;
+import wayfarer.core.nav.Way.Spot;
+import wayfarer.core.result.ToolResult;
+
+import java.util.Comparator;
+import java.util.List;
+import java.util.function.Predicate;
+
+/**
+ * Lets the player get out of the way of the ender dragon, whatever they are doing, and come back when it has flown past. They raise their shield only where they do
+ * not get away in time, because it wears off fast. Measured with a dragon that charged from 18 blocks away and more: a charge took 211 of the 336 that a shield lasts
+ * on average (24 charges) when they always raised it, and 45 like this (48 charges, of which 35 did not touch them). Client thread only.
+ */
+public final class DragonDodging implements Aside {
+	/** Design choice: enough for all places within 20 blocks, and to get out of 7 charges took 7 to 20. Cost: they do not find one behind a longer way around. */
+	private static final int MOST_PLACES = 2000;
+	/** Design choice: how long to wait after a search that has found nothing, because it is the longest one. Cost: they find a way so much later. */
+	private static final int BETWEEN_LOOKS = WaitLimits.SECOND / 2;
+
+	private final Attackers attackers;
+	private final DragonPassing dragons = new DragonPassing();
+	/** Null while no dragon is in the way of the player. It knows the player and with them their whole world, so none is kept longer. */
+	private Moves moves;
+	private int untilLook;
+
+	public DragonDodging(Attackers attackers) {
+		this.attackers = attackers;
+		ClientTickEvents.START_CLIENT_TICK.register(mc -> {
+			if (mc.player == null) moves = null;
+		});
+	}
+
+	@Override
+	public Taken takes(LocalPlayer player, Action during) {
+		List<Passing> passing = dragons.next(player);
+		if (moves != null && moves.player != player) moves = null;
+		if (untilLook > 0) untilLook--;
+		if (moves == null && passing.isEmpty() || !isPossible(player)) {
+			moves = null;
+			return Taken.NO;
+		}
+		if (moves == null) moves = new Moves(player);
+		Taken taken = moves.next(passing, during);
+		if (taken == Taken.NO) moves = null;
+		return taken;
+	}
+
+	/**
+	 * Whoever jumps over a gap has to get to the other side, and whoever is in lava out of it. Vanilla: no shield stops the breath of the dragon, so whoever is in that
+	 * gets out of it instead.
+	 */
+	private boolean isPossible(LocalPlayer player) {
+		boolean flies = PlayerMotion.inTheAir(player) && (moves == null || moves.walk == null);
+		return !flies && !player.isSpectator() && !player.getAbilities().invulnerable && !player.isSleeping() && !player.isInLava() && !Breath.hurts(player);
+	}
+
+	@Override
+	public ClientInput input() {
+		return moves.walk.input();
+	}
+
+	/** From when a dragon is about to touch the player until they are back. */
+	private final class Moves {
+		private final LocalPlayer player;
+		private final Grid grid;
+		/** Where they were. */
+		private final Pos from;
+		/** Whether they have left that place, or wait there. */
+		private boolean away;
+		private Action walk;
+		/** Whether that walk leads back. */
+		private boolean returns;
+		/** Whether they stay where they are, behind their shield if they have one, until it is away. */
+		private boolean guards;
+
+		Moves(LocalPlayer player) {
+			this.player = player;
+			grid = Walking.around(player);
+			from = Walking.place(player, grid);
+		}
+
+		Taken next(List<Passing> passing, Action during) {
+			List<Spot> way = ahead(away ? walk : during);
+			boolean fast = away ? runs() : player.isSprinting();
+			Passing first = passing.stream().min(Comparator.comparingInt(one -> touches(one, way, fast))).orElse(null);
+			int touched = first == null ? Sweep.NEVER : touches(first, way, fast);
+			guards &= !isAway(passing, List.of(here()));
+			boolean getsAway = !guards && touched != Sweep.NEVER && getsAway(passing);
+			guards |= !getsAway && touched <= Fireball.NOTICE;
+			if (guards && Shield.isReady(player)) {
+				walk = null;
+				new Shield(player).raise();
+				player.lookAt(EntityAnchorArgument.Anchor.EYES, first.from());
+				return Taken.STANDING;
+			}
+			if (touched == Sweep.NEVER) return away ? goesOn(passing, during) : Taken.NO;
+			return getsAway || walk != null ? walks() : away ? Taken.STANDING : Taken.NO;
+		}
+
+		private Spot here() {
+			return new Spot(player.getX(), player.getY(), player.getZ());
+		}
+
+		/** Whether none of them gets to one of these places from now on. */
+		private static boolean isAway(List<Passing> passing, List<Spot> places) {
+			return passing.stream().allMatch(one -> one.sweep().isAwayFrom(places));
+		}
+
+		private int touches(Passing dragon, List<Spot> way, boolean sprints) {
+			return dragon.sweep().touches(here(), way, sprints);
+		}
+
+		private boolean runs() {
+			return player.getFoodData().hasEnoughFood();
+		}
+
+		/** Where that leads. Cost: what they stop for on the way, such as a block to dig, is left out, so that they get out of the way later. */
+		private static List<Spot> ahead(Action doing) {
+			Way way = doing == null ? null : doing.way();
+			return way == null ? List.of() : way.ahead().stream().skip(1).toList();
+		}
+
+		/** Begins to go to the nearest place where it does not get to them, which can be the one where they are; answers whether there is one. */
+		private boolean getsAway(List<Passing> passing) {
+			if (untilLook > 0) return false;
+			Grid now = Walking.around(player);
+			Pos place = Walking.place(player, now);
+			Predicate<Pos> fits = p -> passing.stream().allMatch(one -> touches(one, List.of(Spot.of(now, p)), runs()) == Sweep.NEVER)
+				&& (p.equals(place) || PartWay.mayStop(now, p) && !Danger.isDeadly(now, p));
+			PathFinder.Result way = player.isPassenger() ? null
+				: PathFinder.search(now, place, Refuge.around(place, 0, Double.POSITIVE_INFINITY, fits, _ -> false), MOST_PLACES);
+			if (way == null || !way.found()) {
+				untilLook = BETWEEN_LOOKS;
+				return false;
+			}
+			goes(now, place, way.steps(), false);
+			return true;
+		}
+
+		private void goes(Grid now, Pos place, List<Pos> steps, boolean back) {
+			away = true;
+			returns = back;
+			walk = steps.isEmpty() ? null : Walking.running(player, now, Goal.at(steps.getLast()), place, steps);
+			// Vanilla: whoever uses an item is slow.
+			if (player.isUsingItem()) ((UseKey) Minecraft.getInstance()).wayfarer$letGo();
+		}
+
+		private Taken walks() {
+			if (walk == null) return Taken.STANDING;
+			ToolResult ended = walk.tick();
+			if (ended == null) return Taken.MOVING;
+			walk = null;
+			// Whoever does not get back goes on from there.
+			return returns && !ended.ok() ? Taken.NO : Taken.STANDING;
+		}
+
+		/** The dragon does not get to them. Whoever is attacked by something else while they wait fights that. */
+		private Taken goesOn(List<Passing> passing, Action during) {
+			if (walk != null && !returns) return walks();
+			if (!attackers.of(player).isEmpty()) return Taken.NO;
+			if (walk != null && isAway(passing, ahead(walk))) return walks();
+			walk = null;
+			Grid now = Walking.around(player);
+			Pos place = Walking.place(player, now);
+			// A fight goes where it wants to.
+			if (place.equals(from) || during != null && during.outlasts(Interruption.ATTACKED)) {
+				return isAway(passing, List.of(Spot.of(grid, from))) ? Taken.NO : Taken.STANDING;
+			}
+			PathFinder.Result way = PathFinder.search(now, place, Goal.at(from), MOST_PLACES);
+			if (!way.found()) return Taken.NO;
+			if (!isAway(passing, way.steps().stream().map(step -> Spot.of(now, step)).toList())) return Taken.STANDING;
+			goes(now, place, way.steps(), true);
+			return walks();
+		}
+	}
+}

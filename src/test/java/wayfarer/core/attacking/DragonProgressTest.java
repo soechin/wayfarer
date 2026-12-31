@@ -53,6 +53,13 @@ class DragonProgressTest {
 	}
 
 	@Test
+	void whatTheyNeedToGetOutOfItsWayCountsToo() {
+		pass(WaitLimits.LONGEST_CALL - 10, Dragon.FLIES);
+		for (int i = 0; i < 9; i++) progress.waited();
+		assertEquals(Next.ENOUGH, progress.tick(Dragon.FLIES, false, false));
+	}
+
+	@Test
 	void whenItIsDeadTheyWaitForTheWayBack() {
 		assertEquals(Next.WAIT, progress.tick(Dragon.DIES, true, false), "it still hurts them");
 		assertEquals(Next.WATCH, progress.tick(Dragon.DEAD, true, false));
