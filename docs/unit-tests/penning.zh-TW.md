@@ -74,6 +74,8 @@
 | `waitsForASlowOneAsLongAsItComes` | 3 秒內有靠近半格的，就繼續等 |
 | `goesBackToOneThatDoesNotCome` | 沒有靠近的，玩家走回去，到 3 格以內再繼續 |
 | `givesUpOneThatNeverComes` | 走回去 3 次後就放棄，不再改變 |
+| `givesUpOneThatTheyDoNotGetBackTo` | 10 秒內沒有走回牠那裡，也算三次裡的一次 |
+| `givesUpOneToWhichThereIsNoWay` | 沒有路走回去時也算一次 |
 
 ## LeadRulesTest
 

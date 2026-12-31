@@ -75,8 +75,9 @@ final class Leading implements Action {
 			case WALK -> walk(goal);
 			case WAIT -> null;
 			case FETCH -> {
-				// However that ends: the animal can have gone on meanwhile, and one to which there is no way may still come.
-				walk(Goal.at(BlockSurroundings.pos(animal.blockPosition())));
+				// When that ends otherwise, the animal has gone on meanwhile, or something was in the way.
+				ToolResult result = walk(Goal.at(BlockSurroundings.pos(animal.blockPosition())));
+				if (result != null && result.code() == ErrorCode.NO_PATH) pace.noWay();
 				yield null;
 			}
 			case GIVE_UP -> ToolResult.error(ErrorCode.NOT_PENNED, "it does not follow you");

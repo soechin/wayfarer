@@ -74,6 +74,8 @@ Going no faster than the animal follows.
 | `waitsForASlowOneAsLongAsItComes` | One that comes half a block nearer in 3 seconds is waited for |
 | `goesBackToOneThatDoesNotCome` | For another one they go back, up to 3 blocks, and then on |
 | `givesUpOneThatNeverComes` | After 3 times they give up, for good |
+| `givesUpOneThatTheyDoNotGetBackTo` | A time when they are not back at it within 10 seconds counts as one of the three |
+| `givesUpOneToWhichThereIsNoWay` | So does one when there is no way back to it |
 
 ## LeadRulesTest
 

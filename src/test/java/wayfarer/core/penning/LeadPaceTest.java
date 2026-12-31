@@ -51,4 +51,26 @@ class LeadPaceTest {
 		assertEquals(State.GIVE_UP, after(2 + WaitLimits.BLOCKED, 7));
 		assertEquals(State.GIVE_UP, after(1, 2));
 	}
+
+	@Test
+	void givesUpOneThatTheyDoNotGetBackTo() {
+		assertEquals(State.WAIT, after(1, 7));
+		for (int i = 0; i < LeadPace.MOST_FETCHES; i++) {
+			assertEquals(State.FETCH, after(1 + WaitLimits.BLOCKED, 7));
+			assertEquals(State.FETCH, after(LeadPace.LONGEST_FETCH, 7));
+			assertEquals(State.WAIT, after(1, 7), "that takes too long");
+		}
+		assertEquals(State.GIVE_UP, after(1 + WaitLimits.BLOCKED, 7));
+	}
+
+	@Test
+	void givesUpOneToWhichThereIsNoWay() {
+		assertEquals(State.WAIT, after(1, 7));
+		for (int i = 0; i < LeadPace.MOST_FETCHES; i++) {
+			assertEquals(State.FETCH, after(1 + WaitLimits.BLOCKED, 7));
+			pace.noWay();
+			assertEquals(State.WAIT, after(1, 7), "it may still come");
+		}
+		assertEquals(State.GIVE_UP, after(1 + WaitLimits.BLOCKED, 7));
+	}
 }

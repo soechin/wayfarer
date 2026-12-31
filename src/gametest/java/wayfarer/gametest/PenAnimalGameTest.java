@@ -68,6 +68,7 @@ public class PenAnimalGameTest implements FabricClientGameTest {
 			goesOnAfterAPauseInThePen(ctx, server, mcp);
 			closesTheGateAfterAPauseOnTheWayOut(ctx, server, mcp);
 			getsOutWhenTheLeadComesOff(ctx, server, mcp);
+			givesUpAnAnimalThatCannotFollow(ctx, server, mcp);
 			tellsWhenTheGateCannotBeClosed(ctx, server, mcp);
 			usesItemsOverTheFence(ctx, server, mcp);
 			closesTheGateWhenAttacked(ctx, server, mcp);
@@ -262,6 +263,27 @@ public class PenAnimalGameTest implements FabricClientGameTest {
 		if (!reply.contains("you carry no lead")) throw new AssertionError("without the lead: was <" + reply + ">");
 		expectClosed(server);
 		if (server.computeOnServer(PenScene::isPlayerIn)) throw new AssertionError("the player should be out of the pen after: " + reply);
+	}
+
+	/** With a cow on the lead, which is the one that the player gets back at the end. */
+	private static void beginHolding(ClientGameTestContext ctx, TestServerContext server, BlockPos at, BlockPos you) {
+		carry(ctx, server, 0, List.of("stick"));
+		GotoDriver.teleport(ctx, server, you.getX(), FEET, you.getZ());
+		summon(ctx, server, "cow", at, "Age:0");
+		server.runOnServer(s -> one(s, "cow").setLeashedTo(player(s), true));
+		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(Mob.class, new AABB(at).inflate(3)).stream().anyMatch(mob -> mob.getLeashHolder() == mc.player));
+	}
+
+	/** It is on the lead, but in a fence of its own that is as wide as itself. */
+	private static void givesUpAnAnimalThatCannotFollow(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		PenScene.build(ctx, server);
+		BlockPos alone = new BlockPos(9, FEET, -3);
+		server.runCommand("fill 8 " + FEET + " -4 10 " + FEET + " -2 oak_fence");
+		BlockScene.place(ctx, server, alone, "air");
+		PenScene.waitForBlocks(ctx, server);
+		beginHolding(ctx, server, alone, alone.west(4));
+		expect("ERR NOT_PENNED \\| it does not follow you; the cow is at " + text(alone) + ", on your lead; the gate at " + GATE_TEXT + " is closed; you are at " + POS
+			+ Pattern.quote(GOES_ON), call(ctx, mcp, "cow"));
 	}
 
 	/** It is no animal of the pen, and nobody can push it. The gate comes first, so that no cow has been chosen yet. */

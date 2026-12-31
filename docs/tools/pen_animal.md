@@ -49,7 +49,7 @@ escaped
 
 ## How it goes
 
-- The player walks on ways that [goto](goto.md) would take, too, and waits whenever the lead gets taut. When the animal does not come for 3 seconds, they go back to it, up to 3 times in a walk.
+- The player walks on ways that [goto](goto.md) would take, too, and waits whenever the lead gets taut. When the animal does not come for 3 seconds, they go back to it, up to 3 times in a walk. A time when they find no way to it, or are not there within 10 seconds, counts as well. After that the call ends and says that it does not follow.
 - **At the gate** animals get out within about half a second after it opens, past the side of the player. So the player stands right at the closed gate, in its middle, before they open it from there: nothing but a chicken or its young fits past them then.
 - They wait until no animal in the pen walks, for at most 10 seconds. One that is on its way when the gate opens finds the way out at once.
 - The player goes in alone first and closes the gate. The animal waits outside on the lead. From the right place in the pen the lead draws it up to the closed gate, and only then the player opens that again. So the gate is open for the animal for about a second, and the animal fills it.
@@ -139,6 +139,7 @@ A pen of 5 by 5 blocks on a platform at y=250. The animals have no goals of thei
 - Pressing B while the player is in the pen with the cow: the next call takes the lead off and gets the player out.
 - Pressing B while the player stands in the open gate on the way out: the error says that the gate is open. The next call closes it, although there is no other cow to bring.
 - The lead is cut while the gate is open: `NOT_PENNED`, and the gate is closed. The next call gets the player out of the pen, although they carry no lead.
+- A cow on the lead is shut in by a fence of its own: `NOT_PENNED` says that it does not follow.
 - A villager that nobody can push stands in the open gate: `NOT_PENNED` says so, before a cow is chosen. When the villager is gone, the next call closes it and brings the cow in.
 - A mob attacks while the gate is open: the player closes it before they fight.
 - `use` shears a sheep and milks and feeds a cow in the second row behind the fence. The player stays outside, and the gate closed.
