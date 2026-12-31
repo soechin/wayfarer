@@ -139,7 +139,7 @@ abstract class DigWork implements Action {
 		access = new Access(player, _ -> false);
 	}
 
-	/** Looks at all of the place anew, also for the {@link #columns}; answers how many blocks are still to be done. */
+	/** Takes in all that has changed in the place, also for the {@link #columns}; answers how many blocks are still to be done. */
 	abstract int lookAgain();
 
 	/** What can be done now, as it was at the last look. */

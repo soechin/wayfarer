@@ -18,6 +18,7 @@ import java.util.Map;
  */
 final class GrownTrees {
 	private final Map<Pos, Boolean> logs = new HashMap<>();
+	private int found;
 
 	/** Forgets those that did not belong to a tree, which can have changed since the last call. */
 	void lookAgain() {
@@ -37,7 +38,13 @@ final class GrownTrees {
 		List<Pos> tree = Vein.around(log, List.of(), at -> kind.equals(lode(level, at)));
 		boolean grown = tree.stream().anyMatch(at -> logs.getOrDefault(at, false) || Trees.hasLeaves(level, BlockSurroundings.at(at)));
 		tree.forEach(at -> logs.put(at, grown));
+		found++;
 		return grown;
+	}
+
+	/** How many trees were found so far. One more can say of a log that was known before that it has grown, too. */
+	int found() {
+		return found;
 	}
 
 	private static Lode lode(Level level, Pos pos) {

@@ -1,5 +1,6 @@
 package wayfarer.client.building;
 
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Clearable;
@@ -11,7 +12,9 @@ import wayfarer.client.breaking.Tools;
 import wayfarer.client.road.NaturalDigging;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
+import wayfarer.client.world.ChangedBlocks;
 import wayfarer.core.building.BlockLines;
+import wayfarer.core.building.Hold;
 import wayfarer.core.building.LevelRules;
 import wayfarer.core.building.TearList;
 import wayfarer.core.building.TearRules;
@@ -20,14 +23,18 @@ import wayfarer.core.nav.Pos;
 import wayfarer.core.observe.Box;
 import wayfarer.core.road.NaturalBlocks;
 
-import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.SortedMap;
+import java.util.SortedSet;
+import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /** What is to be taken down in the world: which of the named blocks still stand, and which of them stay. Client thread only. */
 final class TearSite extends Plot {
@@ -49,6 +56,12 @@ final class TearSite extends Plot {
 	/** The helper blocks that an earlier call has left, each with its id. Whatever they are made of, the world has not made them. */
 	private final Map<Pos, String> placed;
 	private final Box box;
+	private final ChangedBlocks changes;
+	/** What was known at the last look of the kinds of block that are there. */
+	private final Map<BlockState, Kind> kinds = new IdentityHashMap<>();
+	/** The blocks that were to go then, and those that were to stay, helper blocks among them. */
+	private final SortedSet<Pos> going = new TreeSet<>(Pos.UPWARD);
+	private final SortedMap<Pos, BlockLines.Block> staying = new TreeMap<>(Pos.UPWARD);
 	/** The blocks to take away at the last look. */
 	private Set<Pos> go = Set.of();
 	/** Whether a block holds only on others. */
@@ -64,6 +77,7 @@ final class TearSite extends Plot {
 		this.natural = natural;
 		this.placed = placed;
 		box = list.box();
+		changes = new ChangedBlocks((ClientLevel) player.level(), box);
 	}
 
 	@Override
@@ -83,29 +97,39 @@ final class TearSite extends Plot {
 	}
 
 	/**
-	 * Looks at all of it. What is known of a kind of block holds for one look, because the tools change.
+	 * What there is to do in all of it. It looks only at the blocks that can have changed since the last time, and those beside them.
 	 *
 	 * @param isHelper whether a block is there only for the work, whatever it is made of
 	 */
 	Todo look(Predicate<Pos> isHelper) {
-		Todo todo = new Todo(new LinkedHashSet<>(), new ArrayList<>());
-		Map<BlockState, Kind> kinds = new IdentityHashMap<>();
-		for (Pos place : list.places()) {
-			BlockState there = state(place);
-			if (there.isAir() && !there.is(Blocks.VOID_AIR) || isHelper.test(place)) continue;
-			Kind kind = kinds.computeIfAbsent(there, this::kind);
-			String id = kind.known().id();
-			// Nobody knows whether it is one of them, but it can be.
-			if (!there.is(Blocks.VOID_AIR) && !list.names(place, id, kind.item()) || comesWithAnother(place, there, id)) continue;
-			Pos other = otherHalf(place);
-			boolean staysWhole = other != null && list.leavesOpen(other) && state(other).is(there.getBlock());
-			String why = staysWhole ? BlockSurroundings.name(player.level(), BlockSurroundings.at(other)) + NaturalBlocks.GOES_WITH_IT
-				: TearRules.stays(kind.known(), beside(BlockSurroundings.at(place)), natural || isPlaced(place));
-			if (why == null) todo.go().add(place);
-			else todo.stay().add(new BlockLines.Block(place, id, why));
+		Set<Pos> changed = changes.sinceLastTime();
+		if (changed == null || !kinds.entrySet().stream().allMatch(kind -> kind.getValue().equals(kind(kind.getKey())))) {
+			// The tools change, and with them what there is to know of a kind of block.
+			kinds.clear();
+			list.places().forEach(this::look);
+		} else {
+			changed.stream().flatMap(place -> Stream.concat(Stream.of(place), Hold.around(place).stream())).filter(list.places()::contains).forEach(this::look);
 		}
-		go = todo.go();
-		return todo;
+		go = going.stream().filter(isHelper.negate()).collect(Collectors.toCollection(LinkedHashSet::new));
+		return new Todo(go, staying.values().stream().filter(block -> !isHelper.test(block.pos())).toList());
+	}
+
+	/** Takes note of what is to become of the block in that place. */
+	private void look(Pos place) {
+		going.remove(place);
+		staying.remove(place);
+		BlockState there = state(place);
+		if (there.isAir() && !there.is(Blocks.VOID_AIR)) return;
+		Kind kind = kinds.computeIfAbsent(there, this::kind);
+		String id = kind.known().id();
+		// Nobody knows whether it is one of them, but it can be.
+		if (!there.is(Blocks.VOID_AIR) && !list.names(place, id, kind.item()) || comesWithAnother(place, there, id)) return;
+		Pos other = otherHalf(place);
+		boolean staysWhole = other != null && list.leavesOpen(other) && state(other).is(there.getBlock());
+		String why = staysWhole ? BlockSurroundings.name(player.level(), BlockSurroundings.at(other)) + NaturalBlocks.GOES_WITH_IT
+			: TearRules.stays(kind.known(), beside(BlockSurroundings.at(place)), natural || isPlaced(place));
+		if (why == null) going.add(place);
+		else staying.put(place, new BlockLines.Block(place, id, why));
 	}
 
 	/** Whether one of these is there. */

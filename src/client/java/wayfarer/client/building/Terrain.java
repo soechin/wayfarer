@@ -1,5 +1,6 @@
 package wayfarer.client.building;
 
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.LeavesBlock;
@@ -8,6 +9,7 @@ import wayfarer.client.breaking.Tools;
 import wayfarer.client.road.NaturalDigging;
 import wayfarer.client.road.Trees;
 import wayfarer.client.world.BlockSurroundings;
+import wayfarer.client.world.ChangedBlocks;
 import wayfarer.client.world.LevelGrid;
 import wayfarer.core.building.BlockLines;
 import wayfarer.core.building.LevelArea;
@@ -18,6 +20,7 @@ import wayfarer.core.observe.Box;
 import wayfarer.core.road.NaturalBlocks;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -34,20 +37,36 @@ final class Terrain extends Plot {
 	 * @param stay what is not as it should be, and stays so
 	 */
 	record Todo(Set<Pos> dig, List<Pos> fill, List<BlockLines.Block> stay) {
+		private Todo() {
+			this(new LinkedHashSet<>(), new ArrayList<>(), new ArrayList<>());
+		}
+
 		int size() {
 			return dig.size() + fill.size();
+		}
+
+		private void add(Todo more) {
+			dig.addAll(more.dig);
+			fill.addAll(more.fill);
+			stay.addAll(more.stay);
 		}
 	}
 
 	private final LevelArea area;
 	private final GrownTrees trees;
 	private final LevelGrid grid;
+	private final ChangedBlocks changes;
+	/** What there was to do at the last look in each column, by its lowest place. */
+	private final Map<Pos, Todo> columns = new HashMap<>();
+	/** What was known then of the kinds of block that are there. */
+	private final Map<BlockState, LevelRules.Kind> kinds = new IdentityHashMap<>();
 
 	Terrain(LocalPlayer player, LevelArea area, GrownTrees trees) {
 		super(player);
 		this.area = area;
 		this.trees = trees;
 		grid = new LevelGrid(player);
+		changes = new ChangedBlocks((ClientLevel) player.level(), area.all());
 	}
 
 	@Override
@@ -60,25 +79,61 @@ final class Terrain extends Plot {
 		return Map.of(place, area.frees(place) ? Cell.OPEN : Cell.SOLID);
 	}
 
-	/** Looks at all of it. What is known of a kind of block holds for one look, because the tools change. */
+	/** What there is to do in all of it. It looks only at the columns that can have changed since the last time. */
 	Todo look() {
-		Todo todo = new Todo(new LinkedHashSet<>(), new ArrayList<>(), new ArrayList<>());
-		Map<BlockState, LevelRules.Kind> kinds = new IdentityHashMap<>();
-		Box all = area.all();
 		trees.forgetGone(player.level());
-		// From the top down, because what is built holds what carries it, also when it stands right on top of the area.
-		for (BlockPos column : BlockPos.betweenClosed(all.x1(), all.y1(), all.z1(), all.x2(), all.y1(), all.z2())) {
-			BlockPos above = column.atY(all.y2() + 1);
-			LevelRules.Kind there = kind(above, kinds);
-			String onTop = LevelRules.rightAbove(there, isGrown(there, above));
-			for (int y = all.y2(); y >= all.y1(); y--) onTop = look(column.atY(y), onTop, kinds, todo);
+		forget(changes.sinceLastTime());
+		Box all = area.all();
+		Todo todo;
+		do {
+			todo = new Todo();
+			int found = trees.found();
+			for (BlockPos column : BlockPos.betweenClosed(all.x1(), all.y1(), all.z1(), all.x2(), all.y1(), all.z2())) {
+				todo.add(columns.computeIfAbsent(BlockSurroundings.pos(column), _ -> look(column)));
+			}
+			// With one more tree, logs in any other column can have grown, too.
+			if (trees.found() != found) columns.clear();
+		} while (columns.isEmpty());
+		return todo;
+	}
+
+	/**
+	 * Forgets what there was to do in the columns where a block has changed, and in those beside them, because what is beside a block counts as well.
+	 *
+	 * @param changed null when that can be anywhere
+	 */
+	private void forget(Set<Pos> changed) {
+		if (changed == null || !kinds.entrySet().stream().allMatch(kind -> isStill(kind.getKey(), kind.getValue()))) {
+			columns.clear();
+			kinds.clear();
+			return;
 		}
+		for (Pos place : changed) {
+			Pos column = new Pos(place.x(), area.all().y1(), place.z());
+			columns.remove(column);
+			column.beside().forEach(columns::remove);
+		}
+	}
+
+	/** Whether that is still what there is to know of a kind of block. The tools change, and so does the shape of a few blocks that stay the same, such as an opening shulker box. */
+	private boolean isStill(BlockState state, LevelRules.Kind before) {
+		return !state.getBlock().hasDynamicShape() && before.equals(kind(state, player.blockPosition()));
+	}
+
+	/** What there is to do in one column. */
+	private Todo look(BlockPos column) {
+		Todo todo = new Todo();
+		// From the top down, because what is built holds what carries it, also when it stands right on top of the area.
+		BlockPos above = column.atY(area.all().y2() + 1);
+		LevelRules.Kind there = kind(above);
+		String onTop = LevelRules.rightAbove(there, isGrown(there, above));
+		for (int y = area.all().y2(); y >= area.all().y1(); y--) onTop = look(column.atY(y), onTop, todo);
 		return todo;
 	}
 
 	/** The same for one place; answers what may be built and stands on top of the next one below, or null. */
-	private String look(BlockPos at, String onTop, Map<BlockState, LevelRules.Kind> kinds, Todo todo) {
-		LevelRules.Kind kind = kind(at, kinds);
+	private String look(BlockPos at, String onTop, Todo todo) {
+		LevelRules.Kind kind = kind(at);
 		boolean floor = at.getY() == area.floor().y1();
 		if (!floor && kind.isNothing()) return null;
 		Pos pos = BlockSurroundings.pos(at);
@@ -99,7 +154,7 @@ final class Terrain extends Plot {
 		return !NaturalBlocks.LOGS.contains(kind.id()) || trees.isGrown(player.level(), BlockSurroundings.pos(at));
 	}
 
-	private LevelRules.Kind kind(BlockPos at, Map<BlockState, LevelRules.Kind> kinds) {
+	private LevelRules.Kind kind(BlockPos at) {
 		return kinds.computeIfAbsent(player.level().getBlockState(at), state -> kind(state, at));
 	}
 

@@ -17,7 +17,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 
-/** A piece of the world with work to do in it. It looks anew each time. Client thread only. */
+/** A piece of the world with work to do in it. It always tells how things are now. Client thread only. */
 abstract class Plot {
 	final LocalPlayer player;
 

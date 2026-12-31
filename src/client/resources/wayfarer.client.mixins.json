@@ -9,6 +9,7 @@
 		"BrewSoundsMixin",
 		"CameraMixin",
 		"CauseOfDeathMixin",
+		"ChangedBlocksMixin",
 		"DeathMessageMixin",
 		"FarmlandInvoker",
 		"FinishedItemMixin",
