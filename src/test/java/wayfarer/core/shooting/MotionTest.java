@@ -17,8 +17,7 @@ class MotionTest {
 			if (tick < Motion.EVERY) continue;
 			int then = tick - Motion.AGE;
 			expect(0.2, -0.1, 0.3, motion.drift());
-			// By then it has not always been told where it is now, but as often one tick more as one less.
-			if (tick % Motion.EVERY == 2) expect(0.2 * (then - 1), 5 - 0.1 * (then - 1), 0.3 * (then - 1), motion.place());
+			expect(0.2 * then, 5 - 0.1 * then, 0.3 * then, motion.place());
 		}
 	}
 

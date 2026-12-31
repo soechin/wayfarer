@@ -47,7 +47,7 @@ How a mob moves, although the client shows it in jumps.
 
 | Test | What it checks |
 |---|---|
-| `isEvenAlthoughTheClientShowsItInJumps` | The mean of the last ticks is how fast it really moves, and where it was a tick ago |
+| `isEvenAlthoughTheClientShowsItInJumps` | The mean of the last ticks is how fast it really moves, and where it was two ticks ago |
 | `standsStillAsLongAsNothingElseIsKnown` | Before it has been seen for that long, it counts as standing still |
 
 ## ShotProgressTest

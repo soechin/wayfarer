@@ -236,16 +236,20 @@ public class BowFightGameTest implements FabricClientGameTest {
 	 * so that every one that misses was aimed wrongly. Measured with one that flew at the player: a ghast moves up to 0.26 blocks in a tick.
 	 */
 	private static void hitsWhatMoves(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		hitsPigeon(ctx, server, mcp, "across", new Vec3(-10, FEET + 6, 11), new Vec3(0.15, 0, 0));
-		hitsPigeon(ctx, server, mcp, "fast across", new Vec3(-20, FEET + 6, 9), new Vec3(0.3, 0, 0));
-		hitsPigeon(ctx, server, mcp, "toward the player", new Vec3(2, FEET + 8, 14), new Vec3(0, 0, -0.08));
-		hitsPigeon(ctx, server, mcp, "up and away", new Vec3(-5, FEET + 5, 7), new Vec3(0.08, 0.04, 0.03));
+		// Vanilla: a blaze has 20 health, and an arrow takes 6 or more.
+		hitsPigeon(ctx, server, mcp, "across", new Vec3(-10, FEET + 6, 11), new Vec3(0.15, 0, 0), 20, 4);
+		hitsPigeon(ctx, server, mcp, "fast across", new Vec3(-20, FEET + 6, 9), new Vec3(0.3, 0, 0), 20, 4);
+		hitsPigeon(ctx, server, mcp, "toward the player", new Vec3(2, FEET + 8, 14), new Vec3(0, 0, -0.08), 20, 4);
+		hitsPigeon(ctx, server, mcp, "up and away", new Vec3(-5, FEET + 5, 7), new Vec3(0.08, 0.04, 0.03), 20, 4);
+		// So fast that an arrow misses it which comes a tick too late.
+		hitsPigeon(ctx, server, mcp, "across as fast as a dragon", new Vec3(-30, FEET + 6, 9), new Vec3(1, 0, 0), 6, 1);
 	}
 
-	private static void hitsPigeon(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String how, Vec3 from, Vec3 perTick) {
+	private static void hitsPigeon(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String how, Vec3 from, Vec3 perTick,
+			int health, int arrows) {
 		begin(ctx, server, mcp, ARMED);
 		BlockPos start = BlockPos.containing(from);
-		summon(ctx, server, "blaze", start, "NoAI:1b,NoGravity:1b");
+		summon(ctx, server, "blaze", start, "NoAI:1b,NoGravity:1b,Health:" + health + "f");
 		JsonObject args = new JsonObject();
 		args.addProperty("entity", "blaze");
 		// Without armor, a player would not live to kill one that has a will of its own.
@@ -259,8 +263,7 @@ public class BowFightGameTest implements FabricClientGameTest {
 		String reply = mcp.await(ctx, "attack", fight);
 		if (!reply.startsWith("OK killed=blaze ") || !reply.contains(" with=bow health=20\n")) throw new AssertionError("a blaze that flies " + how + ": " + reply);
 		int shot = 20 - server.computeOnServer(s -> count(player(s), "arrow"));
-		// Vanilla: a blaze has 20 health, and an arrow takes 6 or more.
-		if (shot > 4) throw new AssertionError("a blaze that flies " + how + " took " + shot + " arrows, so " + (shot - 4) + " or more have missed");
+		if (shot > arrows) throw new AssertionError("a blaze that flies " + how + " took " + shot + " arrows, so " + (shot - arrows) + " or more have missed");
 		removeMobs(ctx, server);
 	}
 

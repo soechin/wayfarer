@@ -18,8 +18,8 @@ import java.util.Map;
 final class DragonShots {
 	/**
 	 * What the player shoots at first: its neck, then its head, where arrows count in full, and then the largest of the rest. Measured at one that did as it liked,
-	 * within {@link DragonRules#FARTHEST_SHOT} and without end crystals: 858 arrows at the neck first took 3.1 health each, and 639 at the largest part first, which
-	 * is the body, took 1.9. Of 100 arrows, 74 and 69 hit it, because one that misses the neck often hits the body behind it.
+	 * within {@link DragonRules#FARTHEST_SHOT} and without end crystals, still with an aim that was a tick late: 858 arrows at the neck first took 3.1 health each,
+	 * and 639 at the largest part first, which is the body, took 1.9. Of 100 arrows, 74 and 69 hit it, because one that misses the neck often hits the body behind it.
 	 */
 	private static final Comparator<EnderDragonPart> FIRST = Comparator.<EnderDragonPart, Boolean>comparing(part -> !DragonSight.isVital(part))
 		.thenComparing(part -> -part.getBoundingBox().getSize());

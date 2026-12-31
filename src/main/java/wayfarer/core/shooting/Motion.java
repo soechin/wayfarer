@@ -10,8 +10,11 @@ import java.util.Deque;
 public final class Motion {
 	/** Vanilla: in how many ticks the server tells once where a mob is ({@code EntityType.Builder.updateInterval}). */
 	static final int EVERY = 3;
-	/** Derived: how many ticks old {@link #place} is, when the client knows at once what the server tells: the mean of 0, 1 and 2. */
-	public static final int AGE = (EVERY - 1) / 2;
+	/**
+	 * Derived: how many ticks old {@link #place} is, when the client knows at once what the server tells. It is the mean of the places in the last three ticks, which
+	 * is one tick ago on average, and each of them was 0, 1 or 2 ticks old by then, which is one more.
+	 */
+	public static final int AGE = EVERY - 1;
 
 	/** A place, or how far something moves. */
 	public record Point(double x, double y, double z) {

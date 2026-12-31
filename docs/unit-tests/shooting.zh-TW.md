@@ -47,7 +47,7 @@
 
 | 測試 | 檢查什麼 |
 |---|---|
-| `isEvenAlthoughTheClientShowsItInJumps` | 最近幾個 tick 的平均，就是牠真正的速度，以及一個 tick 前的位置 |
+| `isEvenAlthoughTheClientShowsItInJumps` | 最近幾個 tick 的平均，就是牠真正的速度，以及兩個 tick 前的位置 |
 | `standsStillAsLongAsNothingElseIsKnown` | 看到牠的時間還不夠長時，當作站著不動 |
 
 ## ShotProgressTest
