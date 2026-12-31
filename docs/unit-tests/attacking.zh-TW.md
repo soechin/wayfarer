@@ -132,7 +132,8 @@
 | `anExplosionIsWorseWithAWallBehindTheCreeper` | 背後有牆時離得比較近，炸得比較痛 |
 | `beyondTwiceItsRadiusAnExplosionDoesNothing` | 超過爆炸半徑的兩倍就不會受傷，和原版一樣 |
 | `thePlayerNeedsOneHitMoreThanTheFightCosts` | 血量要多過戰鬥的損失再加一下 |
-| `thePlayerGetsAwayFromWhatIsSlower` | 跑得過豬布獸，跑不過終界使者、伏守者和弓手 |
+| `whomTheFightWouldKillLeavesWhatIsSlower` | 會被打死時，離開豬布獸，但不會想逃離終界使者和伏守者；撐得過就留下來打 |
+| `anArcherIsNoReasonToStayWithWhatKillsThem` | 比較慢的生物裡有弓手，而會打死玩家的是近戰攻擊時，會離開；光是箭就會射死時不會 |
 | `aHungryPlayerGetsAwayFromFewer` | 太餓不能衝刺時，只跑得過殭屍 |
 | `aFightThatThePlayerSurvivesIsNotRefused` | 血量夠時不會拒絕 |
 | `aFightThatCouldKillThePlayerIsRefused` | 不夠時拒絕，並寫出兩個數字 |

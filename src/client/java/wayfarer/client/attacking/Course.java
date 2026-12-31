@@ -175,7 +175,7 @@ final class Course {
 
 	private boolean isTooDangerous(List<Mob> mobs) {
 		List<Foe> foes = mobs.stream().map(one -> MobFacts.foe(player, one)).toList();
-		return !FightOdds.survives(foes, Health.left(player)) && FightOdds.canGetAway(foes, player.getAttributeBaseValue(Attributes.MOVEMENT_SPEED), player.getFoodData().hasEnoughFood());
+		return FightOdds.isToLeave(foes, Health.left(player), player.getAttributeBaseValue(Attributes.MOVEMENT_SPEED), player.getFoodData().hasEnoughFood());
 	}
 
 	private boolean goToOneOf(List<Mob> mobs, Grid grid, Pos place) {

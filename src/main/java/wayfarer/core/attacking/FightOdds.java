@@ -8,6 +8,8 @@ import wayfarer.core.result.ToolResult;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -267,15 +269,19 @@ public final class FightOdds {
 	}
 
 	/**
-	 * Whether a player who goes away from them is faster than each. Nobody is faster than arrows. Measured: to go away from four skeletons on open
-	 * ground cost 5 to 20 health, and to fight them 0 to 9.
+	 * Whether the player had better go away from them than fight: they do not have the health for it, what kills them are the blows, and they are faster than each
+	 * that strikes them. Arrows come whether they stay or go, so they are no reason for either. Measured: to go away from four skeletons on open ground cost 5
+	 * to 20 health, and to fight them 0 to 9.
 	 *
 	 * @param speed   the movement speed of the player as the attribute, without sprinting
 	 * @param sprints whether they are not too hungry to sprint
 	 */
-	public static boolean canGetAway(List<Foe> foes, double speed, boolean sprints) {
+	public static boolean isToLeave(List<Foe> foes, double health, double speed, boolean sprints) {
+		Map<Boolean, List<Foe>> shoots = foes.stream().collect(Collectors.partitioningBy(foe -> foe.attack() == Attack.SHOOTS));
+		List<Foe> others = shoots.get(false);
+		boolean blowsKill = !survives(foes, health) && (survives(shoots.get(true), health) || !survives(others, health));
 		double step = WALK * speed / Body.MOVEMENT_SPEED * (sprints ? Stride.SPRINT : 1);
-		return foes.stream().allMatch(foe -> foe.attack() != Attack.SHOOTS && foe.step() < step * GAINS);
+		return blowsKill && others.stream().allMatch(foe -> foe.step() < step * GAINS);
 	}
 
 	/**

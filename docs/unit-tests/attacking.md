@@ -132,7 +132,8 @@ How much health a fight will likely cost.
 | `anExplosionIsWorseWithAWallBehindTheCreeper` | With a wall behind it, it is closer, and the explosion hurts more |
 | `beyondTwiceItsRadiusAnExplosionDoesNothing` | Beyond twice its radius an explosion does nothing, as in vanilla |
 | `thePlayerNeedsOneHitMoreThanTheFightCosts` | The player needs more health than the fight costs and one hit |
-| `thePlayerGetsAwayFromWhatIsSlower` | They get away from a hoglin, but not from an enderman, a warden or an archer |
+| `whomTheFightWouldKillLeavesWhatIsSlower` | Whom the fight would kill gets away from a hoglin, but not from an enderman or a warden, and whoever survives it stays |
+| `anArcherIsNoReasonToStayWithWhatKillsThem` | With an archer among slower mobs whose blows are what kills, they leave; when the arrows alone kill, they stay |
 | `aHungryPlayerGetsAwayFromFewer` | Too hungry to sprint, only from a zombie |
 | `aFightThatThePlayerSurvivesIsNotRefused` | A fight for which the health is enough is not refused |
 | `aFightThatCouldKillThePlayerIsRefused` | Another one is refused, with both numbers |

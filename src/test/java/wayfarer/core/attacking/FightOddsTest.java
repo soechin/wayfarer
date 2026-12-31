@@ -170,18 +170,29 @@ class FightOddsTest {
 	}
 
 	@Test
-	void thePlayerGetsAwayFromWhatIsSlower() {
-		assertTrue(FightOdds.canGetAway(List.of(ZOMBIE, HOGLIN), 0.1, true));
-		assertFalse(FightOdds.canGetAway(List.of(ZOMBIE, ANGRY_ENDERMAN), 0.1, true));
-		assertFalse(FightOdds.canGetAway(List.of(ZOMBIE, SKELETON), 0.1, true), "arrows are faster");
-		assertFalse(FightOdds.canGetAway(List.of(foe(100, 30, 0.3 * 1.2, 1, true, 2, Attack.HITS, false)), 0.1, true), "a warden is hardly slower");
+	void whomTheFightWouldKillLeavesWhatIsSlower() {
+		assertTrue(FightOdds.isToLeave(List.of(ZOMBIE, HOGLIN), 1, 0.1, true));
+		assertFalse(FightOdds.isToLeave(List.of(ZOMBIE, HOGLIN), 20, 0.1, true), "they survive it");
+		assertFalse(FightOdds.isToLeave(List.of(ZOMBIE, ANGRY_ENDERMAN), 1, 0.1, true));
+		assertFalse(FightOdds.isToLeave(List.of(foe(100, 30, 0.3 * 1.2, 1, true, 2, Attack.HITS, false)), 1, 0.1, true), "a warden is hardly slower");
+	}
+
+	/** Two zombies on a stairway cost up to 21 health, a skeleton up to 12, and all of them up to 30. */
+	@Test
+	void anArcherIsNoReasonToStayWithWhatKillsThem() {
+		List<Foe> all = List.of(ZOMBIE_ON_STAIRS, ZOMBIE_ON_STAIRS, SKELETON);
+		assertTrue(FightOdds.isToLeave(all, 25, 0.1, true), "they would survive the zombies alone, and the skeleton alone");
+		assertTrue(FightOdds.isToLeave(all, 15, 0.1, true), "the zombies alone would kill them");
+		assertTrue(FightOdds.isToLeave(all, 5, 0.1, true), "each would kill them alone");
+		assertFalse(FightOdds.isToLeave(List.of(SKELETON, SKELETON), 5, 0.1, true), "nobody gets away from arrows");
+		assertFalse(FightOdds.isToLeave(List.of(ZOMBIE, SKELETON), 12, 0.1, true), "the arrows alone would kill them, and the zombie would not");
 	}
 
 	/** A hoglin walks 3.9 blocks a second and a player 4.3, or 5.6 when they sprint. */
 	@Test
 	void aHungryPlayerGetsAwayFromFewer() {
-		assertFalse(FightOdds.canGetAway(List.of(HOGLIN), 0.1, false));
-		assertTrue(FightOdds.canGetAway(List.of(ZOMBIE), 0.1, false));
+		assertFalse(FightOdds.isToLeave(List.of(HOGLIN), 1, 0.1, false));
+		assertTrue(FightOdds.isToLeave(List.of(ZOMBIE), 1, 0.1, false));
 	}
 
 	@Test
