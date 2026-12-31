@@ -237,6 +237,7 @@ Before it begins, the tool works out what it will likely cost:
 - **An explosion**: only when there is no room to get away from the creeper.
 - **How long it takes**, from its health and armor, and the best weapon of the player.
 - **What a shield stops**, when the player holds one: explosions, and the blows of what is not pushed away, except with an axe. The more mobs strike, the less often there is a moment to hit between their blows. That one strikes earlier than usual, while the shield is down for a hit, is counted as often as it was measured.
+- **Nobody who helps**: the wolves of the player, for example, are not counted. The odds are as if the player were alone, here and when they fight back by themselves, so with wolves beside them the tool is at most too careful.
 - **Which others join in**: hostile mobs that are after the player already, and the others of its kind for neutral mobs except endermen.
 
 One hit more is added, because it depends on chance. When that is as much as the health of the player or more, it does nothing and answers the number. The golden hearts of absorption count as health here. With `anyway=true` it fights.
