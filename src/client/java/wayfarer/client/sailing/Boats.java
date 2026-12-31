@@ -10,6 +10,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.phys.Vec3;
+import wayfarer.client.mixin.SeatInvoker;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.MobSight;
@@ -51,6 +52,11 @@ final class Boats {
 	/** Such as {@code oak_boat at 1,2,3}. */
 	static String name(AbstractBoat boat) {
 		return id(boat) + " at " + BlockSurroundings.text(boat.blockPosition());
+	}
+
+	/** Whether the player could get into it, which has one seat with a chest and two without one. */
+	static boolean hasSeat(AbstractBoat boat, LocalPlayer player) {
+		return ((SeatInvoker) boat).wayfarer$canAddPassenger(player);
 	}
 
 	/**

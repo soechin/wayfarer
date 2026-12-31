@@ -54,6 +54,7 @@ public class SailStopsGameTest implements FabricClientGameTest {
 			staysInTheBoatWhenTheTimeIsUp(ctx, server, mcp);
 			takesItsBoatAlongLater(ctx, server, mcp);
 			saysWhereItsBoatIs(ctx, server, mcp);
+			opensNoChestOfABoat(ctx, server, mcp);
 			stopsWhenTheBoatIsGone(ctx, server, mcp);
 			rowsOnWhenAMobHits(ctx, server, mcp);
 			fightsBackInTheBoat(ctx, server, mcp);
@@ -227,6 +228,35 @@ public class SailStopsGameTest implements FabricClientGameTest {
 		String at = ctx.computeOnClient(mc -> BlockScene.text(SailScene.boats(mc.level.entitiesForRendering()).getFirst().blockPosition()));
 		check("ERR NO_ITEM | you carry no boat, and your oak_boat at " + at + " is of no use: you do not get to it from here | hint=when there is land right beside that boat, call goto"
 			+ " there, then call it again; when there is none, call craft for one, such as oak_boat, then call it again", mcp.call(ctx, "sail", target(7, 32)), "with the boat in the middle of the river");
+	}
+
+	/** Vanilla: a click on a chest boat in which somebody sits opens its chest ({@code AbstractChestBoat.interact}). */
+	private static void opensNoChestOfABoat(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		draw(ctx, server, behindAWall());
+		teleport(ctx, server, 7, FEET, 7);
+		carry(ctx, server, 0, List.of("oak_chest_boat"));
+		var sailing = mcp.send("sail", target(7, 24));
+		ctx.waitFor(mc -> mc.player.isPassenger());
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		mcp.await(ctx, "sail", sailing);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		server.runCommand("ride @p dismount");
+		server.runCommand("tp @e[type=oak_chest_boat] 7.5 " + (Y + 0.6) + " 9.3");
+		server.runCommand("summon pig 1 " + FEET + " 1 {NoAI:1b}");
+		teleport(ctx, server, 7, FEET, 0);
+		sailing = mcp.send("sail", target(7, 24));
+		ctx.waitFor(mc -> mc.player.getZ() > 2);
+		server.runCommand("ride @e[type=pig,limit=1] mount @e[type=oak_chest_boat,limit=1]");
+		check("ERR STUCK | you did not get into the oak_chest_boat at 7," + Y + ",9, because somebody else sits in it | hint=call it again with the same target; when that fails too,"
+			+ " pick another target", mcp.await(ctx, "sail", sailing), "with a pig that was quicker");
+		checkNoScreen(ctx, "with a pig that was quicker");
+		check("ERR NO_ITEM | you carry no boat, and your oak_chest_boat at 7," + Y + ",9 is of no use: somebody else sits in it | hint=call craft for one, such as oak_boat, then call it"
+			+ " again", mcp.call(ctx, "sail", target(7, 24)), "with a pig in the boat");
+		checkNoScreen(ctx, "with a pig in the boat");
+	}
+
+	private static void checkNoScreen(ClientGameTestContext ctx, String when) {
+		if (ctx.computeOnClient(mc -> mc.gui.screen() != null)) throw new AssertionError(when + ": no screen should be open");
 	}
 
 	private static void stopsWhenTheBoatIsGone(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

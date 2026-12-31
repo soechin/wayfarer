@@ -52,14 +52,20 @@ final class Boarding implements Action {
 		if (boat.isRemoved()) return ToolResult.error(ErrorCode.STUCK, "the " + Boats.name(boat) + " is gone");
 		return switch (click.tick(use.clicked(), player.getVehicle() == boat)) {
 			case CLICKING -> {
+				// Vanilla: a click on a chest boat without a free seat opens its chest (AbstractChestBoat.interact).
+				if (!Boats.hasSeat(boat, player)) yield notIn();
 				use.click();
 				yield null;
 			}
 			case WAITING -> null;
 			case DONE -> ToolResult.ok("boarded");
 			case BLOCKED -> ToolResult.error(ErrorCode.STUCK, use.obstacle());
-			case NOTHING -> ToolResult.error(ErrorCode.STUCK, "you did not get into the " + Boats.name(boat) + (boat.isVehicle() ? ", because somebody else sits in it" : ""));
+			case NOTHING -> notIn();
 		};
+	}
+
+	private ToolResult notIn() {
+		return ToolResult.error(ErrorCode.STUCK, "you did not get into the " + Boats.name(boat) + (boat.isVehicle() ? ", because somebody else sits in it" : ""));
 	}
 
 	@Override

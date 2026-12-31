@@ -58,7 +58,7 @@ A target on the water is reached when the boat rests there. The player stays in 
 | Boat | |
 |---|---|
 | Any boat, chest boat or raft that the player carries | It is taken |
-| The one that `sail` has put onto the water last, where it is not picked up yet, as after a pause | It is taken, when they get to it on foot |
+| The one that `sail` has put onto the water last, where it is not picked up yet, as after a pause | It is taken, when they get to it on foot and it has a free seat: one with a chest has a single one, any other has two |
 | The one in which the player sits, whoever has put it there | It is rowed. When a call ends before they could take it along, as with a pause, the next one takes it, too |
 | Any other | It is left alone, because it may be somebody else's |
 
@@ -105,7 +105,7 @@ Between two calls the player sits in the boat, which lies still.
 ## Errors
 
 - `NOT_IN_WORLD`: the player is not in a world, or left it on the way.
-- `NO_ITEM`: they carry no boat. When the one that `sail` has put onto the water still floats somewhere, the reason says where, and why it is of no use, such as that they do not get to it.
+- `NO_ITEM`: they carry no boat. When the one that `sail` has put onto the water still floats somewhere, the reason says where, and why it is of no use, such as that they do not get to it or that somebody else sits in it.
 - `NO_PATH`
   - No water was found that they can walk to and that carries a boat.
   - No way over the water was found that takes them nearer to the target and is quicker than to walk. The hint is `goto`.
@@ -115,6 +115,7 @@ Between two calls the player sits in the boat, which lies still.
   - The boat was broken, or something took the player out of it.
   - The boat got no farther for 3 seconds, twice in a row, with another way looked for in between, or no way leads on any more.
   - A click on the water or on the boat did nothing within 5 seconds, or none was possible for 3 seconds. The reason names what was in the way, such as a mob that has got to where the boat would come.
+  - Somebody else was quicker to sit down in the boat, and it has no free seat. They do not click on it then, because that would open the chest of one that has any.
   - The walk to the water stopped, as with `goto`.
   - The AI cancelled the call. It does not see this reply.
 - `PAUSED`: the player paused the AI. The reason says where they are, and whether they sit in the boat, it lies on the water, or it is an item that they have not picked up yet. The next call goes on from there. When the boat [has to stay](#which-boat), the reason says why. The next call does not know a boat that is an item by then. The player picks it up with `goto` when it is on land. In the water it is lost, unless it floats to them.
@@ -173,6 +174,7 @@ On water that is drawn for each scenario, high above the ground. In all of them 
 - `PAUSED` right after they have got out. The next call takes the boat along, also one in which they sat already at first. Of a boat with a chest that was not theirs the reply says why it stays there.
 - `PAUSED` while the broken boat floats as an item: the reply says where.
 - `NO_ITEM` when their boat floats in the middle of the river and they do not sit in it: the reply says where it is.
+- `STUCK` when a pig sits down in their boat with a chest while they walk there, and `NO_ITEM` for the next call. No chest opens.
 - `STUCK` when the boat is gone.
 - A mob hits them while they row: they row on and get ashore.
 - A mob hits them in the boat while the AI thinks: they kill it, and still sit in the boat.

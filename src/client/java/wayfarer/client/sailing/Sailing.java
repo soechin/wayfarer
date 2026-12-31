@@ -23,7 +23,7 @@ import java.util.function.Predicate;
 
 /** Takes the player over water in their boat, one {@link Trip} at a time. Client thread only. */
 public final class Sailing {
-	/** The hint for one whose boat still floats somewhere, before what it says to one who has none. */
+	/** The hint for one whose boat floats where they do not get to it, before what it says to one who has none. */
 	private static final String BESIDE_IT = "when there is land right beside that boat, call goto there, then call it again; when there is none, ";
 
 	private final PlayerControl control;
@@ -71,17 +71,18 @@ public final class Sailing {
 		int slot = Carried.slot(player, Boats::isBoat);
 		AbstractBoat floating = own.near(player);
 		String noUse = "";
+		String next = "";
 		// One in which a mob has sat down has room for them as a rule, but the one that they carry is the better one then.
 		if (floating != null && (slot < 0 || !floating.isVehicle())) {
 			WaysOver.OnFoot found = ways.onFoot(grid, place, floating);
-			if (found.voyage() != null) return control.start(player, Trip.in(player, ways, own, floating, found.voyage()), cancelled);
+			if (found.voyage() != null && Boats.hasSeat(floating, player)) return control.start(player, Trip.in(player, ways, own, floating, found.voyage()), cancelled);
 			String why = found.beside() == null ? "you do not get to it from here" : Boats.whyLeft(player, floating, true);
 			// They need it no more, as when something came in between before they could take it along.
 			if (why == null) return control.start(player, Trip.back(player, ways, own, floating, found.beside()), cancelled);
 			noUse = ", and your " + Boats.name(floating) + " is of no use: " + why;
+			if (found.beside() == null) next = BESIDE_IT;
 		}
-		if (slot < 0) return Started.answered(ToolResult.error(ErrorCode.NO_ITEM, "you carry no boat" + noUse, (noUse.isEmpty() ? "" : BESIDE_IT)
-			+ "call craft for one, such as oak_boat, then call it again"));
+		if (slot < 0) return Started.answered(ToolResult.error(ErrorCode.NO_ITEM, "you carry no boat" + noUse, next + "call craft for one, such as oak_boat, then call it again"));
 		Item item = player.getInventory().getItem(slot).getItem();
 		WaysOver.OnFoot found = ways.onFoot(grid, place, item);
 		if (found.voyage() == null) return Started.answered(none(ways.goal(), found.beside() != null));
