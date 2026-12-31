@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.item.Item;
@@ -14,6 +15,7 @@ import wayfarer.client.control.Dropping;
 import wayfarer.client.control.Hand;
 import wayfarer.client.control.WalkInput;
 import wayfarer.client.world.BlockSurroundings;
+import wayfarer.client.world.Carried;
 import wayfarer.client.world.ItemFlight;
 import wayfarer.client.world.ItemsAround;
 import wayfarer.client.world.LevelGrid;
@@ -37,7 +39,9 @@ import java.util.stream.Stream;
  * Breaks a boat, and swims to the item that floats away then, until the player picks it up. Where they cannot hit the boat, they first go to it. They hit it in every
  * tick with what they have in hand, as somebody does who clicks as fast as they can. Vanilla: a boat breaks when it has taken more than 40 damage, and a hit does 10 times that of the weapon. It loses 1 in each
  * tick ({@code VehicleEntity.hurtServer}, {@code AbstractBoat.tick}), so with a hit only every time that the weapon is ready again a hoe would never break it. A hit
- * that is not ready at all still does a fifth ({@code Player.baseDamageScaleFactor}), 2 with the bare hand. Client thread only.
+ * that is not ready at all still does a fifth ({@code Player.baseDamageScaleFactor}), 2 with the bare hand. A spear hits only when it is ready ({@code
+ * Player.cannotAttackWithItem}), so they take something else in hand, or nothing. Measured: with one of wood, stone, copper or gold the boat did not break in 5 seconds.
+ * Client thread only.
  */
 final class TakingBoat implements Dropping {
 	/** Derived: with the bare hand it takes less than 40 ticks. The rest is for the way to it, for a mob in between, and for a server that answers late. */
@@ -105,7 +109,8 @@ final class TakingBoat implements Dropping {
 			return null;
 		}
 		input.set(Keys.NONE, false, false);
-		if (Hand.busy(player) != null) return null;
+		int slot = Carried.slot(player, stack -> !stack.has(DataComponents.PIERCING_WEAPON));
+		if (slot < 0 || !Hand.hold(player, slot)) return null;
 		player.lookAt(EntityAnchorArgument.Anchor.EYES, aim);
 		((AttackKey) Minecraft.getInstance()).wayfarer$attack(boat);
 		return null;

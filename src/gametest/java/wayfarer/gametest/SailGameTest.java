@@ -52,6 +52,7 @@ public class SailGameTest implements FabricClientGameTest {
 			getsOutOfABoatOnLand(ctx, server, mcp);
 			staysOnTheWater(ctx, server, mcp);
 			staysNowhereInACurrent(ctx, server, mcp);
+			breaksTheBoatWithNoSpear(ctx, server, mcp);
 			goesFarInParts(ctx, server, mcp);
 		}
 	}
@@ -150,6 +151,14 @@ public class SailGameTest implements FabricClientGameTest {
 		teleport(ctx, server, 7, FEET, 0);
 		carry(ctx, server, 0, List.of("oak_boat"));
 		sails(ctx, mcp, target(7, 19), 15, "oak_boat", "beside a cow in the water");
+	}
+
+	/** Vanilla: a boat forgets the hits of a wooden one faster than it can hit again. */
+	private static void breaksTheBoatWithNoSpear(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		draw(ctx, server, river(6));
+		carry(ctx, server, 0, List.of("wooden_spear"));
+		sit(ctx, server, "oak_boat", 7, 5, "");
+		sails(ctx, mcp, target(7, 13), 9, "oak_boat", "with a spear in hand");
 	}
 
 	private static void beginsWhereItSwims(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

@@ -47,7 +47,7 @@ OK pos=7,63,15 left_boat="oak_chest_boat at 7,62,14" why="there may be something
 2. **Onto the water.** They put the boat onto the water with one click and get in with another. There is never a second click for either, so there is never a second boat.
 3. **Over the water**, see [below](#the-way-over-the-water).
 4. **Ashore.** The boat pushes against the shore until it rests, and the player gets out to that side. The ground there is at most as high as the water, or lower, and has room for the body and nothing that hurts. On a bank that is one block higher than the water, vanilla would put them on top of the boat instead.
-5. **The boat along.** They break it with what they have in hand and pick it up. In the water it floats away as an item, so they swim after it, up to 10 blocks and around corners, and then come ashore again. They also swim to the boat first when they cannot hit it from the shore, such as through sugar cane.
+5. **The boat along.** They break it with what they have in hand and pick it up. In place of a spear they take something else in hand, or nothing, because a boat forgets the hits of most spears faster than they come (vanilla). In the water it floats away as an item, so they swim after it, up to 10 blocks and around corners, and then come ashore again. They also swim to the boat first when they cannot hit it from the shore, such as through sugar cane.
 
 A player who sits in a boat already begins with step 3. When the boat is on no water that carries it, they only get out of it and take it along.
 
@@ -132,6 +132,7 @@ With temporary scenarios that are not part of the tests:
 - **Real oceans with 15 seeds** at midnight on normal difficulty, with targets 500 to 540 blocks away in four directions, while this tool was being made: the player got out 31 times, and had the boat again each time. A call that went on in the boat for 128 blocks took about 350 ticks on the open sea, and up to 448 around land. In one world the boat broke on the way, at night with a skeleton nearby; what broke it was not recorded. A boat that was pulled into a current and one that landed in sugar cane have a scenario now.
 - **12 more oceans** with a view distance of 16 chunks, at midnight on normal difficulty, with targets 500 blocks away: they got to the target on the water in 5 and got out on land on the way in 7, with the boat each time. In one of them they first died above an ocean monument while they waited there for the next call. Since a call does not end there any more, they passed the same one in one call, unhurt.
 - **Landing where a creeper is**, 80 times, without armor: they died 11 times when they fought it only once the boat had not moved for 1.5 seconds, and 3 times since they do as soon as it is at the shore.
+- **With a spear in hand**, one time each: the boat did not break within 5 seconds with one of wood, stone, copper or gold, and did with one of iron, diamond or netherite.
 - **The search** in the last 4 of these worlds: half of 63 from the boat took less than 42 ms, and the longest took 72. The longest from land took 106, on a shore with 702 places to begin from. That is up to 2 ticks for which the game stands still.
 
 ## Limits
@@ -159,6 +160,7 @@ On water that is drawn for each scenario, high above the ground. In all of them 
 - From under a low branch, where no boat goes by itself.
 - They leave a boat with a chest that was not theirs, one with a pig in it, and one for which there is no room.
 - Out of a boat that stands on land.
+- With a wooden spear in hand: they have the boat again all the same.
 - To a target on the water, where they stay in the boat.
 - To a target on still water that pulls a boat into a gap in the bank: they do not stay there, and get out beside it.
 - To a far target in two calls, with `riding` and `left` after the first. With a skeleton that aims at them where the first one ended, a single call takes them ashore.
