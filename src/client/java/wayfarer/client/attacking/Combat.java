@@ -384,7 +384,7 @@ final class Combat {
 		Pos place = Walking.place(player, grid);
 		course.tick(player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(Aim.FARTHEST), mob -> mob.isAlive() && mob.getType() == wanted
 			&& MobFacts.spared(mob) == null && MobFacts.hitsBack(mob) && player.hasLineOfSight(mob)), grid, place, archery, false);
-		return course.target() != null && !Course.hasLongWay(grid, place, course.target()) && angry.add(course.target());
+		return course.target() != null && !Course.hasLongWay(player, grid, place, course.target()) && angry.add(course.target());
 	}
 
 	/**

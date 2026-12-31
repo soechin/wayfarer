@@ -34,14 +34,13 @@ public record MobSight(Vec3 aim, double distance, String blocker) {
 	/** The same for a player who has their eyes there and reaches so far. */
 	public static MobSight of(LocalPlayer player, Vec3 eye, double reach, Entity mob) {
 		AABB body = mob.getBoundingBox();
-		Vec3 size = new Vec3(body.getXsize(), body.getYsize(), body.getZsize());
 		AABB inside = inside(mob);
 		Vec3 nearest = new Vec3(Math.clamp(eye.x, inside.minX, inside.maxX), Math.clamp(eye.y, inside.minY, inside.maxY),
 			Math.clamp(eye.z, inside.minZ, inside.maxZ));
 		double distance = nearest.distanceTo(eye);
 		if (distance >= reach) return new MobSight(null, distance, null);
 		String blocker = null;
-		for (Vec3 point : Stream.concat(Sight.POINTS.stream().map(part -> body.getCenter().add(part.multiply(size))), Stream.of(nearest)).toList()) {
+		for (Vec3 point : Stream.concat(points(body), Stream.of(nearest)).toList()) {
 			Vec3 end = eye.add(point.subtract(eye).normalize().scale(reach));
 			// As vanilla finds what is in the crosshair (LocalPlayer.pick): the nearest entity up to the first block.
 			BlockHitResult block = player.level().clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
@@ -52,6 +51,17 @@ public record MobSight(Vec3 aim, double distance, String blocker) {
 				: BlockSurroundings.name(player.level(), block.getBlockPos());
 		}
 		return new MobSight(null, distance, blocker);
+	}
+
+	private static Stream<Vec3> points(AABB body) {
+		Vec3 size = new Vec3(body.getXsize(), body.getYsize(), body.getZsize());
+		return Sight.POINTS.stream().map(part -> body.getCenter().add(part.multiply(size)));
+	}
+
+	/** Whether a player who has their eyes there sees any of it past the blocks in between, however far away it is. */
+	public static boolean isOpen(LocalPlayer player, Vec3 eye, Entity mob) {
+		return points(mob.getBoundingBox()).anyMatch(point ->
+			player.level().clip(new ClipContext(eye, point, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getType() == HitResult.Type.MISS);
 	}
 
 	/** The part of its body that the player aims at, which leaves out the rim. */

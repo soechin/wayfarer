@@ -81,7 +81,7 @@ final class Course {
 		if (new Course(player, null, true).isTooDangerous(mobs)) return false;
 		Grid grid = Walking.around(player);
 		Archery archery = new Archery(player);
-		return way(grid, Walking.place(player, grid), beside(mob)).found() || archery.canShoot(mob) && archery.cost(inSight(player, mobs)) < Health.left(player);
+		return way(grid, Walking.place(player, grid), beside(player, grid, mob)).found() || archery.canShoot(mob) && archery.cost(inSight(player, mobs)) < Health.left(player);
 	}
 
 	/** The archers of these that see the player. */
@@ -144,7 +144,7 @@ final class Course {
 		List<Mob> others = byDistance.stream().filter(one -> !MobFacts.shoots(one)).toList();
 		// The bow is only for those to which there is no way, so the player first fights the others by hand. In water and on a ladder that is not known.
 		Mob far = !stands ? null : byDistance.stream().filter(archery::canShoot).findFirst()
-			.filter(_ -> others.stream().noneMatch(one -> way(grid, place, beside(one)).found())).orElse(null);
+			.filter(_ -> others.stream().noneMatch(one -> way(grid, place, beside(player, grid, one)).found())).orElse(null);
 		List<Mob> seen = inSight(player, archers);
 		if (far != null) {
 			double cost = archery.cost(seen);
@@ -179,17 +179,17 @@ final class Course {
 	}
 
 	private boolean goToOneOf(List<Mob> mobs, Grid grid, Pos place) {
-		mob = mobs.stream().filter(one -> find(grid, place, beside(one))).findFirst().orElse(null);
+		mob = mobs.stream().filter(one -> find(grid, place, beside(player, grid, one))).findFirst().orElse(null);
 		return mob != null;
 	}
 
 	/** Whether there is a way to it after all, although it takes the player longer than they would go in a fight. This takes about a tick. */
-	static boolean hasLongWay(Grid grid, Pos place, Mob mob) {
-		return PathFinder.search(grid, place, beside(mob), PathFinder.MAX_VISITED).found();
+	static boolean hasLongWay(LocalPlayer player, Grid grid, Pos place, Mob mob) {
+		return PathFinder.search(grid, place, beside(player, grid, mob), PathFinder.MAX_VISITED).found();
 	}
 
-	private static PathFinder.Target beside(Mob mob) {
-		return Refuge.beside(pos(mob), mob.getBbHeight());
+	private static PathFinder.Target beside(LocalPlayer player, Grid grid, Mob mob) {
+		return Refuge.beside(pos(mob), mob.getBbHeight(), p -> MobSight.isOpen(player, eyes(player, grid, p, 0, 0), mob));
 	}
 
 	private static PathFinder.Result way(Grid grid, Pos place, PathFinder.Target to) {
@@ -208,19 +208,23 @@ final class Course {
 		if (guide == null) return null;
 		Pos next = guide.next(ground, place, player.getX(), player.getZ());
 		double reach = mob == null ? 0 : MobSight.reachBeside(player, mob, 0);
-		// Whoever is too high above it or too far below goes on to the end of the way, however near it is.
-		if (reach == 0 || !next.equals(guide.end())) return new Footwork.Goal(next.x() + 0.5, next.z() + 0.5, IN_PLACE);
+		// Whoever is too high above it or too far below, or has something like glass in front of it, goes on to the end of the way, however near it is.
+		if (reach == 0 || !next.equals(guide.end()) || !MobSight.isOpen(player, player.getEyePosition(), mob)) return new Footwork.Goal(next.x() + 0.5, next.z() + 0.5, IN_PLACE);
 		return new Footwork.Goal(mob.getX(), mob.getZ(), reach + WIDTH * mob.getBbWidth() - CLOSER);
 	}
 
 	/**
-	 * Whether the archer could shoot at a player who stands there, also when they do not stand right in the middle. On a block that is not quite full, such as soul
-	 * sand, they stand higher than its bottom.
+	 * Where the player has their eyes when they stand there, so far beside the middle. On a block that is not quite full, such as soul sand, they stand higher than
+	 * its bottom.
 	 */
+	private static Vec3 eyes(LocalPlayer player, Grid grid, Pos place, double x, double z) {
+		return new Vec3(place.x() + 0.5 + x, Way.Spot.of(grid, place).y() + player.getEyeHeight(Pose.STANDING), place.z() + 0.5 + z);
+	}
+
+	/** Whether the archer could shoot at a player who stands there, also when they do not stand right in the middle. */
 	private boolean sees(Mob archer, Grid grid, Pos place) {
-		double feet = Way.Spot.of(grid, place).y();
 		return Stream.of(-HALF_WIDTH, HALF_WIDTH).anyMatch(x -> Stream.of(-HALF_WIDTH, HALF_WIDTH).anyMatch(z -> {
-			Vec3 eyes = new Vec3(place.x() + 0.5 + x, feet + player.getEyeHeight(Pose.STANDING), place.z() + 0.5 + z);
+			Vec3 eyes = eyes(player, grid, place, x, z);
 			return player.level().clip(new ClipContext(archer.getEyePosition(), eyes, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, archer))
 				.getType() == HitResult.Type.MISS;
 		}));

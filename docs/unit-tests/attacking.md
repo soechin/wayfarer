@@ -236,7 +236,7 @@ Where the player goes in a fight.
 
 | Test | What it checks |
 |---|---|
-| `besideAMobThePlayerReachesIt` | Beside a mob is where the player reaches it |
+| `besideAMobThePlayerReachesIt` | Beside a mob is where the player reaches it, with nothing like glass in between |
 | `fromAboveThePlayerGetsCloserToALowMob` | From a ledge the player gets closer to a low mob than to a high one, or down to it |
 | `theWayToAMobIsAtLeastTheStepsUntilItIsInReach` | The way there is never estimated too long |
 | `awayIsFarFromAllOfThem` | Away is 20 blocks from all of them |

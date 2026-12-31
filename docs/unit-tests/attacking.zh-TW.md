@@ -236,7 +236,7 @@
 
 | 測試 | 檢查什麼 |
 |---|---|
-| `besideAMobThePlayerReachesIt` | 走到搆得到生物的地方 |
+| `besideAMobThePlayerReachesIt` | 走到搆得到生物、中間也沒有玻璃之類的東西擋住的地方 |
 | `fromAboveThePlayerGetsCloserToALowMob` | 站在高處時，矮的生物要走得更近，或下去才打得到 |
 | `theWayToAMobIsAtLeastTheStepsUntilItIsInReach` | 不會把過去的路估得太長 |
 | `awayIsFarFromAllOfThem` | 離開是離每一隻都有 20 格 |

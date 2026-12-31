@@ -40,9 +40,10 @@ public final class Refuge {
 	 * A place next to a mob, from which the player can hit it.
 	 *
 	 * @param height how high it is, as from above the player reaches less far to a low one
+	 * @param open   whether nothing like a pane of glass is between that place and the mob
 	 */
-	public static Target beside(Pos mob, double height) {
-		return new Beside(mob, height);
+	public static Target beside(Pos mob, double height, Predicate<Pos> open) {
+		return new Beside(mob, height, open);
 	}
 
 	/**
@@ -121,11 +122,12 @@ public final class Refuge {
 		}
 	}
 
-	private record Beside(Pos mob, double height) implements Target {
+	private record Beside(Pos mob, double height, Predicate<Pos> open) implements Target {
 		@Override
 		public boolean reachedAt(Pos p) {
 			double above = Math.max(0, p.y() + EYES - mob.y() - height);
-			return p.stepsToColumn(mob) <= BESIDE && Math.abs(p.y() - mob.y()) <= BESIDE && Math.hypot(p.stepsToColumn(mob), above) <= FightOdds.PLAYER_REACH;
+			return p.stepsToColumn(mob) <= BESIDE && Math.abs(p.y() - mob.y()) <= BESIDE && Math.hypot(p.stepsToColumn(mob), above) <= FightOdds.PLAYER_REACH
+				&& open.test(p);
 		}
 
 		@Override
