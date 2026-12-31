@@ -101,6 +101,11 @@ abstract class Plot {
 		return player.level().getHeight(Heightmap.Types.MOTION_BLOCKING, place.x(), place.z()) > place.y() + 2;
 	}
 
+	/** The height from which on there is only air. Vanilla: the lowest one of the world where nothing is loaded ({@code Level.getHeight}). */
+	int surface(int x, int z) {
+		return player.level().getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+	}
+
 	/** Whether a block is there when the work is done that nobody can walk through. */
 	boolean fills(Pos place) {
 		return false;

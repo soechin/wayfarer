@@ -363,16 +363,17 @@ final class Look {
 		});
 	}
 
-	/** The places at the building, and right beside it, where there can be something to stand on now: those with a block, and those above one. */
-	private Set<Pos> floors() {
+	/** The places at the building, and right beside it, where there can be something to stand on now, also on a pillar: those with a block, and those above one. */
+	Set<Pos> floors() {
 		if (floors == null) {
 			floors = new LinkedHashSet<>();
 			Box box = plot.box();
 			for (int x = box.x1() - 1; x <= box.x2() + 1; x++) {
 				for (int z = box.z1() - 1; z <= box.z2() + 1; z++) {
-					boolean below = ground.cell(x, box.y1() - 1, z).kind() != Cell.Kind.OPEN;
-					for (int y = box.y1(); y <= box.y2() + 1; y++) {
-						boolean here = ground.cell(x, y, z).kind() != Cell.Kind.OPEN;
+					int highest = Math.min(box.y2() + 1, plot.surface(x, z));
+					boolean below = highest >= box.y1() && blocks.cell(x, box.y1() - 1, z).kind() != Cell.Kind.OPEN;
+					for (int y = box.y1(); y <= highest; y++) {
+						boolean here = blocks.cell(x, y, z).kind() != Cell.Kind.OPEN;
 						if (below || here) floors.add(new Pos(x, y, z));
 						below = here;
 					}

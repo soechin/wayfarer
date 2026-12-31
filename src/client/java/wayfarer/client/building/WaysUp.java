@@ -6,7 +6,6 @@ import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Region;
-import wayfarer.core.observe.Box;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -54,12 +53,11 @@ final class WaysUp {
 	private final Look look;
 
 	/**
-	 * @param box     what the building takes up
 	 * @param near    what is near something to do
 	 * @param stands  tells where no pillar is of use
 	 * @param farther whether to look all around the building, and for what else one gets onto it from, such as the roof on which a tower goes; that takes longer
 	 */
-	WaysUp(Look look, Box box, Vicinity near, Helpers helpers, Stands stands, boolean farther) {
+	WaysUp(Look look, Vicinity near, Helpers helpers, Stands stands, boolean farther) {
 		this.look = look;
 		int size = helpers.hold(look.place) ? helpers.pillar().size() : 0;
 		Pos foot = helpers.foot(look.place);
@@ -70,15 +68,7 @@ final class WaysUp {
 		int lowest = lowest(all.keySet());
 		// On top of the pillar that they have left, the player is on the way down. They need no second one to get there.
 		Predicate<Pos> isUp = to -> !all.containsKey(to) && !look.isTop(to) && look.grid.standable(to) && !look.grid.isDoorway(to);
-		Set<Pos> tops = new LinkedHashSet<>();
-		for (int x = box.x1() - 1; x <= box.x2() + 1; x++) {
-			for (int z = box.z1() - 1; z <= box.z2() + 1; z++) {
-				for (int y = box.y1(); y <= box.y2() + 1; y++) {
-					Pos to = new Pos(x, y, z);
-					if (near.has(to) && isUp.test(to)) tops.add(to);
-				}
-			}
-		}
+		Set<Pos> tops = look.floors().stream().filter(to -> near.has(to) && isUp.test(to)).collect(Collectors.toCollection(LinkedHashSet::new));
 		if (farther) {
 			for (Pos to : List.copyOf(tops)) {
 				if (around.values().stream().noneMatch(part -> part.has(to))) around(to).ticks().keySet().stream().filter(isUp).forEach(tops::add);

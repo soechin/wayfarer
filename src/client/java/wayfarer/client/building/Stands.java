@@ -9,7 +9,6 @@ import wayfarer.core.building.Vicinity;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
-import wayfarer.core.observe.Box;
 import wayfarer.core.road.Around;
 
 import java.util.ArrayList;
@@ -56,8 +55,7 @@ final class Stands {
 	private final LocalPlayer player;
 	private final Helpers helpers;
 	private final boolean asksFirst;
-	/** What the building takes up onto which the player may step from a pillar, or null. */
-	private final Box box;
+	private final boolean ontoBuilding;
 	/** Where there was nothing to do in a stage, although it can seem so from elsewhere, until something is done. */
 	private final Set<Bare> bare = new HashSet<>();
 	private boolean upInVain;
@@ -72,11 +70,11 @@ final class Stands {
 	private final InVain noWayUp;
 
 	/**
-	 * @param asksFirst whether to ask what may be done before looking whether it is in sight, because there that is what takes less time
-	 * @param box       what the building takes up onto which the player may step from a pillar, or null for none
+	 * @param asksFirst    whether to ask what may be done before looking whether it is in sight, because there that is what takes less time
+	 * @param ontoBuilding whether the player may step from a pillar onto what is there of a building
 	 */
-	Stands(LocalPlayer player, Helpers helpers, boolean asksFirst, Box box) {
-		this.box = box;
+	Stands(LocalPlayer player, Helpers helpers, boolean asksFirst, boolean ontoBuilding) {
+		this.ontoBuilding = ontoBuilding;
 		this.player = player;
 		this.helpers = helpers;
 		this.asksFirst = asksFirst;
@@ -99,7 +97,7 @@ final class Stands {
 	/** From now on looks for ways up all around, too, when there is one; answers whether that is new. */
 	boolean lookFarther(Look look, Reachable tasks) {
 		if (farther) return false;
-		farther = new WaysUp(look, box, near(tasks), helpers, this, true).isAny();
+		farther = new WaysUp(look, near(tasks), helpers, this, true).isAny();
 		return farther;
 	}
 
@@ -208,7 +206,7 @@ final class Stands {
 	StandSearch search(Look look, Reachable tasks, Stage stage, May may, boolean arrived, int highest) {
 		if (tasks.touching().findAny().isEmpty() || !look.grid.standable(look.place)) return new StandSearch(List.of());
 		Vicinity near = near(tasks);
-		WaysUp up = box == null ? null : new WaysUp(look, box, near, helpers, this, farther && helpers.hold(look.place));
+		WaysUp up = ontoBuilding ? new WaysUp(look, near, helpers, this, farther && helpers.hold(look.place)) : null;
 		Map<Pos, Double> places = up == null ? look.region().ticks() : up.ticks();
 		List<Supplier<? extends StandSearch.Way>> ways = new ArrayList<>(choices(look, tasks, stage, may, places, highest, up));
 		if (helpers.hold(look.place)) return new StandSearch(ways);
@@ -219,13 +217,13 @@ final class Stands {
 			int higher = elsewhere.test(place) ? higher(look.blocks, tasks, stage, may, highest, place) : -1;
 			return arrived && higher >= 0 && !look.leavesWayOut(place) ? -1 : higher;
 		}));
-		if (farther && box != null && helpers.left().isEmpty()) ways.add(() -> new FarUp(farUp(look, tasks, stage, may, near)));
+		if (farther && ontoBuilding && helpers.left().isEmpty()) ways.add(() -> new FarUp(farUp(look, tasks, stage, may, near)));
 		return new StandSearch(ways);
 	}
 
 	/** Looks for a pillar anywhere over which the player gets to where something can be done. */
 	private StandSearch farUp(Look look, Reachable tasks, Stage stage, May may, Vicinity near) {
-		WaysUp up = new WaysUp(look, box, near, helpers, this, true);
+		WaysUp up = new WaysUp(look, near, helpers, this, true);
 		Map<Pos, Double> places = new LinkedHashMap<>(up.ticks());
 		places.keySet().removeIf(place -> up.to(place) == null);
 		return new StandSearch(choices(look, tasks, stage, may, places, 0, up));
@@ -242,8 +240,8 @@ final class Stands {
 
 	/** The same only for the places on the building to which a player gets over the pillar on which they stand. */
 	StandSearch over(Look look, Reachable tasks, Stage stage, May may) {
-		if (box == null || tasks.touching().findAny().isEmpty()) return new StandSearch(List.of());
-		WaysUp up = new WaysUp(look, box, near(tasks), helpers, this, farther);
+		if (!ontoBuilding || tasks.touching().findAny().isEmpty()) return new StandSearch(List.of());
+		WaysUp up = new WaysUp(look, near(tasks), helpers, this, farther);
 		Map<Pos, Double> places = new LinkedHashMap<>(up.ticks());
 		places.keySet().removeIf(place -> up.to(place) == null || !up.to(place).foot().equals(helpers.foot(look.place)));
 		return new StandSearch(choices(look, tasks, stage, may, places, 0, up));
@@ -266,7 +264,7 @@ final class Stands {
 	 */
 	private List<Supplier<Choice>> choices(Look look, Reachable tasks, Stage stage, May may, Map<Pos, Double> places, int highest, WaysUp up) {
 		May comesBack = up == null ? may : (task, place, higher) -> may.place(task, place, higher) && !up.cuts(place, task.pos());
-		List<Reachable> layers = (box == null ? List.of(tasks) : tasks.layers()).stream().filter(layer -> layer.touching().findAny().isPresent()).toList();
+		List<Reachable> layers = (ontoBuilding ? tasks.layers() : List.of(tasks)).stream().filter(layer -> layer.touching().findAny().isPresent()).toList();
 		return layers.stream().flatMap(layer -> (up == null || highest <= 0 ? Stream.of(highest) : Stream.of(0, highest))
 			.map(most -> choice(look, layer, stage, comesBack, places, most, up))).toList();
 	}

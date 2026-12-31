@@ -125,7 +125,7 @@ abstract class DigWork implements Action {
 		this.plot = plot;
 		this.error = error;
 		helpers = new Helpers(player, plot);
-		stands = new Stands(player, helpers, false, null);
+		stands = new Stands(player, helpers, false, false);
 		moving = new Moving(player, doing, helpers, stands, progress);
 		Box box = plot.box();
 		// The player also breaks the helper blocks on which they stand beside the work. Measured with 96 walls 11 high: that is far enough for what drops from

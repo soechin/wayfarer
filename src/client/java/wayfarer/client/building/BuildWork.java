@@ -214,7 +214,7 @@ final class BuildWork implements Action {
 		rooms = new Rooms(site, finished);
 		helpers = new Helpers(player, site);
 		helpers.takeOver(before);
-		stands = new Stands(player, helpers, true, site.box());
+		stands = new Stands(player, helpers, true, true);
 		moving = new Moving(player, doing, helpers, stands, progress);
 		Pos here = BlockSurroundings.pos(player.blockPosition());
 		site.left().stream().min(Comparator.comparingDouble(here::distance)).ifPresent(this::begin);
