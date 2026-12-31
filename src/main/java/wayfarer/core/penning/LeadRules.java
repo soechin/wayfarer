@@ -59,9 +59,10 @@ public final class LeadRules {
 	/**
 	 * An animal whose lead the player holds.
 	 *
-	 * @param pos where it is, such as {@code 1,2,3}
+	 * @param width of a grown one of the kind, in blocks
+	 * @param pos   where it is, such as {@code 1,2,3}
 	 */
-	public record Held(String kind, String pos) {
+	public record Held(String kind, double width, String pos) {
 	}
 
 	/**
@@ -98,7 +99,13 @@ public final class LeadRules {
 		if (held.isEmpty() || held.size() == 1 && held.getFirst().kind().equals(kind)) return null;
 		String all = held.stream().map(one -> one.kind() + " at " + one.pos()).collect(Collectors.joining(", "));
 		String reason = "you hold the lead of " + all + " already, and this tool leads one animal at a time";
-		return ToolResult.error(ErrorCode.NOT_ALLOWED, reason, held.size() == 1 ? "call it with kind=" + held.getFirst().kind() + " first"
-			: "ask the user to take all but one off the lead, then call it again");
+		return ToolResult.error(ErrorCode.NOT_ALLOWED, reason, hint(held));
+	}
+
+	/** This tool does not bring in one that is too wide either, so that has to come off the lead. */
+	private static String hint(List<Held> held) {
+		if (held.size() > 1) return "ask the user to take all but one off the lead, then call it again";
+		Held one = held.getFirst();
+		return PenRules.tooWide(one.kind(), one.width()) == null ? "call it with kind=" + one.kind() + " first" : "ask the user to take it off the lead, then call it again";
 	}
 }

@@ -49,7 +49,7 @@ final class AnimalChoice {
 	Chosen held() {
 		List<Mob> held = Nearby.of(Mob.class, player).stream().filter(mob -> mob.getLeashHolder() == player).toList();
 		ToolResult refused = LeadRules.refusal(MobSight.id(kind), held.stream()
-			.map(mob -> new Held(MobSight.id(mob.getType()), BlockSurroundings.text(mob.blockPosition()))).toList());
+			.map(mob -> new Held(MobSight.id(mob.getType()), mob.getType().getWidth(), BlockSurroundings.text(mob.blockPosition()))).toList());
 		return held.isEmpty() ? null : new Chosen(held.getFirst(), refused);
 	}
 

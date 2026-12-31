@@ -85,6 +85,7 @@ Which animal is taken, and what the errors say.
 | `doesNotSetOutForOneThatIsFarAway` | One that is 32 blocks away is taken, and a farther one is refused |
 | `goesOnWithOneOfTheKindThatThePlayerHoldsAlready` | One of the kind on the lead is no reason to refuse |
 | `leadsOneAnimalAtATime` | One of another kind is, and so are several |
+| `oneThatFitsThroughNoGateHasToComeOffTheLead` | For a horse on the lead the hint does not name its kind, because that would be refused as well |
 
 ## PenPlanTest
 

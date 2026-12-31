@@ -92,6 +92,13 @@ public class PenAnimalRefusalGameTest implements FabricClientGameTest {
 		check("ERR NOT_ALLOWED | you hold the lead of pig at " + pig + " already, and this tool leads one animal at a time | hint=call it with kind=pig first",
 			call(ctx, mcp, "cow"), "with a pig on the lead");
 		MobScene.removeMobs(ctx, server);
+		summon(ctx, server, "horse", MEADOW, "Age:0");
+		server.runOnServer(s -> one(s, "horse").setLeashedTo(player(s), true));
+		ctx.waitTicks(2);
+		String horse = server.computeOnServer(s -> text(one(s, "horse").blockPosition()));
+		check("ERR NOT_ALLOWED | you hold the lead of horse at " + horse + " already, and this tool leads one animal at a time | hint=ask the user to take it off the lead, "
+			+ "then call it again", call(ctx, mcp, "cow"), "with a horse on the lead");
+		MobScene.removeMobs(ctx, server);
 	}
 
 	private static void needsALead(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

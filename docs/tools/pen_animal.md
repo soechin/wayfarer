@@ -99,7 +99,7 @@ ERR PAUSED | the user paused you while bringing cow into the pen with the gate a
 - `NOT_ALLOWED`
   - None of the kind that is near is to be led into the pen. The error says why.
   - The kind does not fit through a gate.
-  - The player holds the lead of another kind, or of several animals.
+  - The player holds the lead of another kind, or of several animals. The hint says which kind to bring in first, or, for several and for a kind that does not fit through a gate, what the user has to take off the lead.
   - The fence is not closed. The error names a place that an animal gets to.
   - The pen has no gate that can be used, is too small, or has several open gates.
   - The player is in spectator mode.
@@ -146,7 +146,7 @@ At the same pen, every reply is as expected:
 
 - No such kind, no cow near, a horse, and a villager.
 - Wolves that are young, tame, tied to a fence, in the pen, and in another pen, one of each.
-- A pig on the lead when a cow is asked for.
+- A pig on the lead when a cow is asked for, and a horse.
 - No lead, and one that lies near.
 - A place in the fence, a gap in the fence, two open gates, no gate, and a pen of two rows.
 - A fence between the player and the pen.

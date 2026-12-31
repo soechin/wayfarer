@@ -85,6 +85,7 @@
 | `doesNotSetOutForOneThatIsFarAway` | 32 格遠的可以，再遠就拒絕 |
 | `goesOnWithOneOfTheKindThatThePlayerHoldsAlready` | 已經牽著一隻同種的，不會拒絕 |
 | `leadsOneAnimalAtATime` | 牽著別種的，或牽著好幾隻，會拒絕 |
+| `oneThatFitsThroughNoGateHasToComeOffTheLead` | 牽著馬時，提示不會叫 AI 改牽馬，因為那也會被拒絕 |
 
 ## PenPlanTest
 

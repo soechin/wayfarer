@@ -13,6 +13,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 class LeadRulesTest {
+	private static final double COW = 0.9;
+	private static final double HORSE = 1.3964844;
+
 	private static Candidate cow(double distance, Unfit unfit) {
 		return new Candidate(new SeenMob("1,2,3", distance, true, null), unfit);
 	}
@@ -59,14 +62,21 @@ class LeadRulesTest {
 	@Test
 	void goesOnWithOneOfTheKindThatThePlayerHoldsAlready() {
 		assertNull(LeadRules.refusal("cow", List.of()));
-		assertNull(LeadRules.refusal("cow", List.of(new Held("cow", "1,2,3"))));
+		assertNull(LeadRules.refusal("cow", List.of(new Held("cow", COW, "1,2,3"))));
 	}
 
 	@Test
 	void leadsOneAnimalAtATime() {
 		assertEquals("ERR NOT_ALLOWED | you hold the lead of pig at 1,2,3 already, and this tool leads one animal at a time | hint=call it with kind=pig first",
-			LeadRules.refusal("cow", List.of(new Held("pig", "1,2,3"))).text());
+			LeadRules.refusal("cow", List.of(new Held("pig", COW, "1,2,3"))).text());
 		assertEquals("ERR NOT_ALLOWED | you hold the lead of cow at 1,2,3, cow at 4,5,6 already, and this tool leads one animal at a time | hint=ask the user to take "
-			+ "all but one off the lead, then call it again", LeadRules.refusal("cow", List.of(new Held("cow", "1,2,3"), new Held("cow", "4,5,6"))).text());
+			+ "all but one off the lead, then call it again", LeadRules.refusal("cow", List.of(new Held("cow", COW, "1,2,3"), new Held("cow", COW, "4,5,6"))).text());
+	}
+
+	/** This tool would refuse to go on with it, too. */
+	@Test
+	void oneThatFitsThroughNoGateHasToComeOffTheLead() {
+		assertEquals("ERR NOT_ALLOWED | you hold the lead of horse at 1,2,3 already, and this tool leads one animal at a time | hint=ask the user to take it off the lead, "
+			+ "then call it again", LeadRules.refusal("cow", List.of(new Held("horse", HORSE, "1,2,3"))).text());
 	}
 }
