@@ -148,7 +148,8 @@ final class Steps {
 	 */
 	Choice choose(List<Mob> mobs, Ground ground, Pos place, Goal goal, boolean leaves, Fighter me) {
 		List<Foe> foes = mobs.stream().map(mob -> MobFacts.foe(player, mob)).toList();
-		List<Melee> near = IntStream.range(0, foes.size()).mapToObj(i -> melee(mobs.get(i), foes.get(i), FightOdds.worth(foes, i), me)).toList();
+		double[] worth = FightOdds.worth(foes);
+		List<Melee> near = IntStream.range(0, foes.size()).mapToObj(i -> melee(mobs.get(i), foes.get(i), worth[i], me)).toList();
 		List<Blast> blasts = IntStream.range(0, foes.size()).filter(i -> MobFacts.swells(mobs.get(i)))
 			.mapToObj(i -> new Blast(i, Shield.untilBlast((Creeper) mobs.get(i)), far -> MobFacts.blast(player, (Creeper) mobs.get(i), far))).toList();
 		Charge charge = mobs.isEmpty() ? NO_WEAPON : Weapons.charge(player, mobs.getFirst());

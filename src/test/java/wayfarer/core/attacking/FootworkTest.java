@@ -236,7 +236,7 @@ class FootworkTest {
 	private static Step beforeADrop(Hurl hurl, int quiet) {
 		Ground edge = new Ground((_, y, z) -> y == 0 && z >= -6 ? Cell.SOLID : Cell.OPEN);
 		Foe ravager = new Foe(20, 0.35, 0.75, true, 2, new Strikes(Attack.HITS, 12, 20, true, hurl));
-		Melee mob = worth(FightOdds.worth(List.of(ravager), 0), melee(new At(0.5, 0.5 + 3), 0.975, 2.1, 3, 0, quiet, ravager));
+		Melee mob = worth(FightOdds.worth(List.of(ravager))[0], melee(new At(0.5, 0.5 + 3), 0.975, 2.1, 3, 0, quiet, ravager));
 		return choose(edge, Fights.around(List.of(mob), List.of(), List.of(), null, false, 0)).step();
 	}
 
@@ -261,7 +261,7 @@ class FootworkTest {
 	/** With a bare hand, right after a hit, at the end of a corridor. Behind the mob they would be safe, but they do not get there. */
 	@Test
 	void doesNotTryToRunThroughAMob() {
-		Melee mob = worth(FightOdds.worth(List.of(ZOMBIE_ON_STAIRS), 0), zombie(0.5, 0.5 + 0.7, 10, 16, ZOMBIE_ON_STAIRS));
+		Melee mob = worth(FightOdds.worth(List.of(ZOMBIE_ON_STAIRS))[0], zombie(0.5, 0.5 + 0.7, 10, 16, ZOMBIE_ON_STAIRS));
 		Me me = new Me(5, 0, new Charge(4, 2), 20, Hurt.NOT);
 		Ground corridor = new Ground((x, y, z) -> y == 0 || x != 0 || z < 0 ? Cell.SOLID : Cell.OPEN);
 		assertTrue(choose(corridor, new Around(List.of(mob), List.of(), List.of(), null, false, me, Patience.ANY_TIME)).step().stands());
@@ -284,7 +284,7 @@ class FootworkTest {
 			int since = t - hit;
 			int recovering = since < 2 ? 0 : Math.max(0, 2 + Weapon.RECOVERY - since);
 			Melee mob = new Melee(new At(0.5, 1.5), 0.3, 1.43, _ -> 3, _ -> true, recovering, Math.max(0, blow + 1 + JUST_STRUCK - t), since < 2 ? 2 - since : Melee.NOT_SENT,
-				since >= 2 && recovering == 0, FightOdds.worth(List.of(ZOMBIE_ON_STAIRS), 0), ZOMBIE_ON_STAIRS);
+				since >= 2 && recovering == 0, FightOdds.worth(List.of(ZOMBIE_ON_STAIRS))[0], ZOMBIE_ON_STAIRS);
 			Me me = new Me(Math.max(0, Footwork.OPEN - (t - raised)), since < 2 ? 1 : 0, new Charge(1.6, since), 20, Hurt.NOT);
 			Choice choice = choose(PIT, new Around(List.of(mob), List.of(), List.of(), null, false, me, Patience.ANY_TIME));
 			assertTrue(choice.step().stands());
@@ -421,13 +421,13 @@ class FootworkTest {
 
 	/** Behind the shield, with a zombie beside them that nothing pushes away. */
 	private static Choice onStairs(int within, int quiet, int ready, double health) {
-		Melee mob = worth(FightOdds.worth(List.of(ZOMBIE_ON_STAIRS), 0), zombie(0.5, 0.5 + 1, 0, quiet, ZOMBIE_ON_STAIRS));
+		Melee mob = worth(FightOdds.worth(List.of(ZOMBIE_ON_STAIRS))[0], zombie(0.5, 0.5 + 1, 0, quiet, ZOMBIE_ON_STAIRS));
 		return choose(PIT, new Around(List.of(mob), List.of(), List.of(), null, false, new Me(0, ready, CHARGED, health, Hurt.NOT), within));
 	}
 
 	private static Choice vindicator(int hits) {
 		Foe foe = foe(hits, 13, 0.35, 0, false, 2, Attack.HITS, false);
-		Melee mob = worth(FightOdds.worth(List.of(foe), 0), zombie(0.5, 0.5 + 1.9, 0, 4, foe));
+		Melee mob = worth(FightOdds.worth(List.of(foe))[0], zombie(0.5, 0.5 + 1.9, 0, 4, foe));
 		return choose(FLAT, new Around(List.of(mob), List.of(), List.of(), null, false, new Me(Footwork.UNGUARDED, 0, CHARGED, 10, Hurt.NOT), Patience.ANY_TIME));
 	}
 

@@ -129,6 +129,8 @@
 | `whatStrikesWithoutAPauseStrikesTheOneWhoHitsIt` | 像史萊姆這樣一直在攻擊的，每打牠一下就挨一下 |
 | `whatStrikesSeldomCostsLess` | 每 40 刻才攻擊一次的，損血是每 20 刻一次的一半 |
 | `aHitIsWorthWhatItSaves` | 打中一下的價值，是之後的戰鬥少損失多少血，不算箭 |
+| `aHitSavesWhatAllThatAreLeftDoMeanwhile` | 有好幾隻時，打中一下省下牠和排在牠後面的在下一次打中前造成的損失；打死牠的那一下，還省下打前面那幾隻時牠會造成的損失 |
+| `toKillOneOfMoreThanAreKeptOffSavesABlow` | 超過 4 隻時，打死一隻就少挨一下；沒超過就不省 |
 | `anExplosionIsWorseWithAWallBehindTheCreeper` | 背後有牆時離得比較近，炸得比較痛 |
 | `beyondTwiceItsRadiusAnExplosionDoesNothing` | 超過爆炸半徑的兩倍就不會受傷，和原版一樣 |
 | `thePlayerNeedsOneHitMoreThanTheFightCosts` | 血量要多過戰鬥的損失再加一下 |

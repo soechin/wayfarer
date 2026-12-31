@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-import java.util.stream.Stream;
 
 /**
  * What a fight can cost, for a player who steps out of the way of blows and arrows and hits each time it counts, see {@link Footwork}. The rules
@@ -87,16 +86,6 @@ public final class FightOdds {
 			return strikes.blocked();
 		}
 
-		/** Whether it gets to the player between two hits, and strikes them there. */
-		private boolean stays() {
-			return attack() == Attack.HITS && !isKeptOff();
-		}
-
-		/** Whether it would do so if the player did not keep it off. */
-		private boolean isHeld() {
-			return attack() == Attack.HITS && isKeptOff();
-		}
-
 		/** Whether it may strike again before its time, see {@link Melee#EARLY}. */
 		boolean isHasty() {
 			return every() == Patience.ROUND;
@@ -119,6 +108,62 @@ public final class FightOdds {
 			Melee hit = new Melee(new At(0, PLAYER_REACH + HALF_WIDTH - closer), HALF_WIDTH, Melee.MOB_REACH + 2 * HALF_WIDTH, _ -> PLAYER_REACH, _ -> true, Weapon.RECOVERY, 0,
 				Melee.NOT_SENT, false, 0, this);
 			return hit.room(hit.walk(back), back, back.ticks()) > 0;
+		}
+	}
+
+	/**
+	 * One of them, with what takes long to work out and stays as it is in the whole fight.
+	 *
+	 * @param held whether it would get to the player between two hits and strike them there if they did not keep it off
+	 */
+	private record Known(Foe foe, boolean held) {
+		Known(Foe foe) {
+			this(foe, foe.attack() == Attack.HITS && foe.isKeptOff());
+		}
+
+		/** Whether it does so. */
+		boolean stays() {
+			return foe.attack() == Attack.HITS && !held;
+		}
+
+		/** The same one after one more hit. */
+		Known hit() {
+			return new Known(foe.hit(), held);
+		}
+	}
+
+	/**
+	 * Those that get to the player while they hit others, and strike them.
+	 *
+	 * @param worst   the most that a blow costs that no shield stops
+	 * @param open    what all of these blows cost from one hit of the player to the next
+	 * @param early   what those cost on average that come before their time while the shield is down
+	 * @param stopped the most that a blow costs that a shield stops
+	 * @param count   how many strike like that
+	 * @param every   how many game ticks after one of these blows the next one of the same mob comes at the soonest
+	 */
+	private record Crowd(double worst, double open, double early, double stopped, int count, int every) {
+		static final Crowd NOBODY = new Crowd(0, 0, 0, 0, 0, Integer.MAX_VALUE);
+
+		/** The same ones and that one. */
+		Crowd with(Foe foe) {
+			return foe.blocked() ? new Crowd(worst, open, early + early(foe), Math.max(stopped, foe.damage()), count + 1, Math.min(every, foe.every()))
+				: new Crowd(Math.max(worst, foe.damage()), open + foe.damage() * Weapon.RECOVERY / foe.every(), early, stopped, count, every);
+		}
+
+		/** The health that one hit on that one costs the player, who gets it in as soon as it counts, or behind a shield in the best moment of a round. */
+		double price(Known target) {
+			Foe foe = target.foe();
+			// Behind a shield the player hits the target right after it has struck.
+			Crowd all = target.stays() && (!foe.blocked() || foe.every() <= Footwork.OPEN) ? with(foe) : this;
+			// Vanilla: however many strike, only one hit in 10 ticks counts, or the worst one (LivingEntity.hurtServer).
+			double unguarded = Math.min(all.worst, all.open);
+			// Behind a shield the player lets the target come, also when they could keep it off.
+			return unguarded + early + early(foe) + all.stopped * withoutGap(all.count, all.every);
+		}
+
+		private static double early(Foe foe) {
+			return foe.attack() == Attack.HITS && foe.blocked() && foe.isHasty() ? foe.damage() * EARLY : 0;
 		}
 	}
 
@@ -182,45 +227,29 @@ public final class FightOdds {
 	 */
 	static double loss(List<Foe> foes) {
 		List<Foe> archers = foes.stream().filter(foe -> foe.attack() == Attack.SHOOTS).toList();
-		return melee(foes) + archers.stream().mapToDouble(Foe::damage).sum() + ARROWS_MORE * worst(archers);
+		return melee(foes.stream().map(Known::new).toList()) + archers.stream().mapToDouble(Foe::damage).sum() + ARROWS_MORE * worst(archers);
 	}
 
 	/** What it costs without the arrows. */
-	private static double melee(List<Foe> foes) {
+	private static double melee(List<Known> foes) {
 		double loss = 0;
-		int held = 0;
-		for (int i = 0; i < foes.size(); i++) {
-			Foe foe = foes.get(i);
+		long held = foes.stream().filter(Known::held).count();
+		// From the last one to the first, because those that come after one strike the player while they hit that one.
+		Crowd others = Crowd.NOBODY;
+		for (Known one : foes.reversed()) {
+			Foe foe = one.foe();
 			if (foe.attack() == Attack.EXPLODES) {
 				// Measured: with room the player gets away from it in time, in 31 of 32 fights. On a stairway one of 16 cost 16 health, and behind a
 				// shield none of 8 in a tunnel or on flat ground cost anything.
 				loss += foe.hits() > 1 && !foe.room() && !foe.blocked() ? foe.damage() : 0;
-			} else if (foe.isHeld() && ++held > HELD_AT_ONCE) {
+			} else if (one.held() && held-- > HELD_AT_ONCE) {
 				loss += foe.damage();
 			}
+			loss += foe.hits() * others.price(one);
 			// Where there is no room, as on a stairway, they come one after the other.
-			loss += foe.hits() * price(foe, foes.subList(i + 1, foes.size()).stream().filter(Foe::room).toList());
+			if (one.stays() && foe.room()) others = others.with(foe);
 		}
 		return loss;
-	}
-
-	/**
-	 * The health that one hit costs the player, who gets it in as soon as it counts, or behind a shield in the best moment of a round.
-	 *
-	 * @param target the one that they hit
-	 * @param others those that can get to the player meanwhile
-	 */
-	private static double price(Foe target, List<Foe> others) {
-		List<Foe> open = Stream.concat(Stream.of(target), others.stream()).filter(foe -> foe.stays() && !foe.blocked()).toList();
-		// The player hits the target right after it has struck.
-		Stream<Foe> again = Stream.of(target).filter(foe -> foe.every() <= Footwork.OPEN);
-		List<Foe> held = Stream.concat(again, others.stream()).filter(foe -> foe.stays() && foe.blocked()).toList();
-		// Vanilla: however many strike, only one hit in 10 ticks counts, or the worst one (LivingEntity.hurtServer).
-		double unguarded = Math.min(worst(open), open.stream().mapToDouble(foe -> foe.damage() * Weapon.RECOVERY / foe.every()).sum());
-		// Behind a shield the player lets the target come, also when they could keep it off.
-		Stream<Foe> near = Stream.concat(Stream.of(target).filter(foe -> foe.attack() == Attack.HITS), others.stream().filter(Foe::stays));
-		double early = near.filter(foe -> foe.blocked() && foe.isHasty()).mapToDouble(foe -> foe.damage() * EARLY).sum();
-		return unguarded + early + worst(held) * withoutGap(held.size(), held.stream().mapToInt(Foe::every).min().orElse(1));
 	}
 
 	/**
@@ -239,15 +268,19 @@ public final class FightOdds {
 	}
 
 	/**
-	 * The health that one more hit on that one of them saves the player. Arrows do not count: most hit before the player is at the archer, and no hit
-	 * brings that back. Measured: of the arrows of two skeletons 27 of 645 hit a player without a shield, but 70 of 1010 when to kill an archer counted as
-	 * one arrow less, because then they went on into an arrow to kill it a moment sooner.
+	 * The health that one more hit saves the player, for each of them if that is the one that they hit. Arrows do not count: most hit before the player is at the
+	 * archer, and no hit brings that back. Measured: of the arrows of two skeletons 27 of 645 hit a player without a shield, but 70 of 1010 when to kill an archer
+	 * counted as one arrow less, because then they went on into an arrow to kill it a moment sooner.
 	 */
-	public static double worth(List<Foe> foes, int mob) {
-		List<Foe> after = new ArrayList<>(foes);
-		if (foes.get(mob).hits() > 1) after.set(mob, foes.get(mob).hit());
-		else after.remove(mob);
-		return melee(foes) - melee(after);
+	public static double[] worth(List<Foe> foes) {
+		List<Known> now = foes.stream().map(Known::new).toList();
+		double all = melee(now);
+		return IntStream.range(0, foes.size()).mapToDouble(i -> {
+			List<Known> after = new ArrayList<>(now);
+			if (foes.get(i).hits() > 1) after.set(i, now.get(i).hit());
+			else after.remove(i);
+			return all - melee(after);
+		}).toArray();
 	}
 
 	/** The most that a single hit of any of them costs. */

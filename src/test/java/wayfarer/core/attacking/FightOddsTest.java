@@ -9,6 +9,7 @@ import wayfarer.core.attacking.FightOdds.Strikes;
 import java.util.Collections;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -97,9 +98,9 @@ class FightOddsTest {
 	/** A hoglin does not strike before its time. */
 	@Test
 	void behindTheShieldAHitCostsOnlyWhatStrikesTooEarly() {
-		assertEquals(3 * EARLY, FightOdds.worth(List.of(foe(6, 3, 0.23, 0, true, 1.25, Attack.HITS, true)), 0), 1e-9, "also when it could be kept off");
-		assertEquals(0, FightOdds.worth(List.of(new Foe(6, 0.23, 0, false, 1.25, new Strikes(Attack.HITS, 3, 40, true, Hurl.AS_USUAL))), 0));
-		assertEquals(0, FightOdds.worth(List.of(foe(6, 4, 0.23, 0, false, 1.25, Attack.SHOOTS, true)), 0));
+		assertEquals(3 * EARLY, FightOdds.worth(List.of(foe(6, 3, 0.23, 0, true, 1.25, Attack.HITS, true)))[0], 1e-9, "also when it could be kept off");
+		assertEquals(0, FightOdds.worth(List.of(new Foe(6, 0.23, 0, false, 1.25, new Strikes(Attack.HITS, 3, 40, true, Hurl.AS_USUAL))))[0]);
+		assertEquals(0, FightOdds.worth(List.of(foe(6, 4, 0.23, 0, false, 1.25, Attack.SHOOTS, true)))[0]);
 	}
 
 	/** An archer does not come near, so it does not belong to those that are held off. */
@@ -143,9 +144,29 @@ class FightOddsTest {
 
 	@Test
 	void aHitIsWorthWhatItSaves() {
-		assertEquals(10 / 20.0 * 3, FightOdds.worth(List.of(ZOMBIE_ON_STAIRS), 0), 1e-9);
-		assertEquals(0, FightOdds.worth(List.of(ZOMBIE), 0));
-		assertEquals(0, FightOdds.worth(List.of(foe(1, 4, 0.25, 0, true, 1.25, Attack.SHOOTS, false)), 0), "its arrows came before the player was at it");
+		assertEquals(10 / 20.0 * 3, FightOdds.worth(List.of(ZOMBIE_ON_STAIRS))[0], 1e-9);
+		assertEquals(0, FightOdds.worth(List.of(ZOMBIE))[0]);
+		assertEquals(0, FightOdds.worth(List.of(foe(1, 4, 0.25, 0, true, 1.25, Attack.SHOOTS, false)))[0], "its arrows came before the player was at it");
+	}
+
+	/** Two endermen strike together, but only one of their blows counts. Each strikes once in two hits of the player. */
+	@Test
+	void aHitSavesWhatAllThatAreLeftDoMeanwhile() {
+		Foe nearlyDead = foe(1, 7, 0.45, 0, true, 0.1, Attack.HITS, false);
+		assertWorth(List.of(ENDERMAN_BELOW_A_CEILING, ENDERMAN_BELOW_A_CEILING), 7, 7 / 2.0);
+		assertWorth(List.of(ENDERMAN_BELOW_A_CEILING, nearlyDead), 7, 7 / 2.0 + 11 * 7 / 2.0);
+		assertWorth(List.of(nearlyDead, ENDERMAN_BELOW_A_CEILING), 7, 7 / 2.0);
+	}
+
+	@Test
+	void toKillOneOfMoreThanAreKeptOffSavesABlow() {
+		Foe nearlyDead = foe(1, 3, 0.23, 0, true, 1.25, Attack.HITS, false);
+		assertWorth(List.of(ZOMBIE, ZOMBIE, ZOMBIE, ZOMBIE, nearlyDead), 0, 0, 0, 0, 3);
+		assertWorth(List.of(nearlyDead, ZOMBIE, ZOMBIE, ZOMBIE), 0, 0, 0, 0);
+	}
+
+	private static void assertWorth(List<Foe> foes, double... each) {
+		assertArrayEquals(each, FightOdds.worth(foes), 1e-9);
 	}
 
 	@Test

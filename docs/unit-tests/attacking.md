@@ -129,6 +129,8 @@ How much health a fight will likely cost.
 | `whatStrikesWithoutAPauseStrikesTheOneWhoHitsIt` | What strikes all the time, as a slime does, gets in a blow with each hit |
 | `whatStrikesSeldomCostsLess` | A mob that strikes every 40 ticks costs half as much as one that does so every 20 |
 | `aHitIsWorthWhatItSaves` | A hit is worth what the rest of the fight costs less after it, without the arrows |
+| `aHitSavesWhatAllThatAreLeftDoMeanwhile` | Of several mobs, a hit saves what it and those behind it do until the next hit, and the last hit on one also what it does during the hits on those before it |
+| `toKillOneOfMoreThanAreKeptOffSavesABlow` | With more than 4 around, to kill one saves a blow; with fewer nothing |
 | `anExplosionIsWorseWithAWallBehindTheCreeper` | With a wall behind it, it is closer, and the explosion hurts more |
 | `beyondTwiceItsRadiusAnExplosionDoesNothing` | Beyond twice its radius an explosion does nothing, as in vanilla |
 | `thePlayerNeedsOneHitMoreThanTheFightCosts` | The player needs more health than the fight costs and one hit |
