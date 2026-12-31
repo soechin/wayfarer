@@ -122,6 +122,7 @@ The lines about which block is where.
 | `whatIsUnknownIsNoAirAndComesLast` | What is not loaded or outside the world does not count as air, and its lines come after the blocks |
 | `theLongestReplyWithTwoKindsIsWhatTheLimitSays` | 1000 blocks without equal neighbors, far away from the middle of the world, take about 18,000 characters |
 | `placesInAnyOrderAreJoined` | Single places, in whatever order, are joined into boxes from the bottom up; none are none |
+| `theLongestRowOfADesignIsOneBox` | A row of 32,768 blocks, as many as a design can have, is joined without an overflow of the stack |
 
 ## AreaReaderTest
 

@@ -88,8 +88,12 @@ public final class AreaList {
 
 	/** The box, longer in one direction as far as there is only this kind, and nothing that is in another box already. */
 	private static Box grown(Box box, int dx, int dy, int dz, String kind, Map<Box, String> left) {
+		Box grown = box;
 		Box next = box.beside(dx, dy, dz);
-		boolean same = next.places().stream().allMatch(place -> kind.equals(left.get(place)));
-		return same ? grown(box.with(next), dx, dy, dz, kind, left) : box;
+		while (next.places().stream().allMatch(place -> kind.equals(left.get(place)))) {
+			grown = grown.with(next);
+			next = grown.beside(dx, dy, dz);
+		}
+		return grown;
 	}
 }

@@ -122,6 +122,7 @@ AI 要看的範圍。
 | `whatIsUnknownIsNoAirAndComesLast` | 沒有載入或在世界之外的不算空氣，排在方塊後面 |
 | `theLongestReplyWithTwoKindsIsWhatTheLimitSays` | 1000 格相鄰的都不同，又離世界中心很遠時，大約 18,000 個字元 |
 | `placesInAnyOrderAreJoined` | 一格一格的位置不管順序，都會由下往上合併成範圍；沒有位置就沒有範圍 |
+| `theLongestRowOfADesignIsOneBox` | 一排 32,768 格（一份設計最多能有的格數）能合併成一個範圍，不會讓堆疊溢位 |
 
 ## AreaReaderTest
 

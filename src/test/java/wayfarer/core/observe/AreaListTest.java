@@ -5,6 +5,7 @@ import wayfarer.core.nav.Pos;
 
 import java.util.List;
 import java.util.Map;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -69,6 +70,12 @@ class AreaListTest {
 		List<Pos> places = List.of(new Pos(2, 65, 0), new Pos(1, 64, 0), new Pos(7, 64, 0), new Pos(2, 64, 0), new Pos(1, 65, 0));
 		assertEquals("1..2,64..65,0;7,64,0", Box.text(AreaList.joined(places)));
 		assertEquals(List.of(), AreaList.joined(List.of()));
+	}
+
+	@Test
+	void theLongestRowOfADesignIsOneBox() {
+		List<Pos> row = IntStream.rangeClosed(1, AreaReader.MAX_PLACES).mapToObj(x -> new Pos(x, 64, 0)).toList();
+		assertEquals("1..32768,64,0", Box.text(AreaList.joined(row)));
 	}
 
 	/** Checks what comes after the first line for one layer at y=0: {@code #} is stone, {@code d} dirt and {@code .} air. */
