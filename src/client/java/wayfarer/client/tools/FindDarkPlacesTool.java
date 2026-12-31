@@ -32,8 +32,8 @@ public final class FindDarkPlacesTool {
 				+ "40 by 20 by 40; for a larger area, call it once for each part. The reply has a line for each of two kinds. dark_always are places where "
 				+ "monsters appear by day as well, such as in a cave or a closed room. dark_at_night are places that the sky lights by day, so that monsters "
 				+ "appear there only at night and in a thunderstorm. n= is how many there are, pos=, dir= and dist= are the position, compass direction and "
-				+ "distance of the nearest one, and others= the positions of up to " + (NearbyList.MAX_EACH - 1) + " more. Each position is the free place above the floor, "
-				+ "where a torch can go with place_block. The positions of one line are at least " + Torches.LIGHT + " blocks apart, because the light of a torch ends "
+				+ "distance of the nearest one, and others= the positions of up to " + (NearbyList.MAX_EACH - 1) + " more. Each position is the place above the floor. "
+				+ "The positions of one line are at least " + Torches.LIGHT + " blocks apart, because the light of a torch ends "
 				+ "there. The places in between are only counted: once there is light at the positions, call it again to see what is left. none=true means that there is no such place "
 				+ "in the box. partly_loaded=true means that your game does not know the light in a part of the box: go closer with goto, and call it again. "
 				+ "Some monsters do not go by light and appear in bright places as well, such as slimes, phantoms and most of those in the nether.",

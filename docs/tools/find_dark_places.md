@@ -31,7 +31,7 @@ OK from=-14,60,-30 to=25,79,9
 | `none` | `true` when there is no such place |
 | `partly_loaded` | `true` when the game does not know [the light in a part of the box](#what-the-game-knows); left out otherwise |
 
-A place is the free block above the floor, where a torch can go.
+A place is the block above the floor.
 
 ### Which places it names
 
