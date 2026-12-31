@@ -1,5 +1,6 @@
 package wayfarer.client.building;
 
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -11,6 +12,7 @@ import wayfarer.client.control.SmallThings;
 import wayfarer.client.nav.Walking;
 import wayfarer.client.road.NaturalDigging;
 import wayfarer.client.world.BlockSurroundings;
+import wayfarer.client.world.ChangedBlocks;
 import wayfarer.client.world.PlayerMotion;
 import wayfarer.core.building.BlockLines;
 import wayfarer.core.building.BuildReport;
@@ -161,7 +163,11 @@ final class BuildWork implements Action {
 	/** What the building means for walking when it is finished. */
 	private final Map<Pos, Cell> finished;
 	/** The areas of the world by then, as far as they are known. Nothing that is placed of the building changes them, but a helper block does. */
-	private final Areas whenFinished = new Areas();
+	private Areas whenFinished = new Areas();
+	/** Where something has come or gone since the last look, also what is not the player's work. */
+	private final ChangedBlocks changes;
+	/** The {@link Look#pillars} at the last look. */
+	private Set<Pos> pillars = Set.of();
 	private final Views.Found views = new Views.Found();
 	private final Rooms rooms;
 	/** The places that get the same block next. */
@@ -215,6 +221,7 @@ final class BuildWork implements Action {
 		helpers = new Helpers(player, site);
 		helpers.takeOver(before);
 		stands = new Stands(player, helpers, true, true);
+		changes = new ChangedBlocks((ClientLevel) player.level(), Look.around(player, site));
 		moving = new Moving(player, doing, helpers, stands, progress);
 		Pos here = BlockSurroundings.pos(player.blockPosition());
 		site.left().stream().min(Comparator.comparingDouble(here::distance)).ifPresent(this::begin);
@@ -290,6 +297,7 @@ final class BuildWork implements Action {
 			return go(seen);
 		}
 		Look look = new Look(player, site, helpers, moving.throughDoors());
+		takeIn(look);
 		if (look.grid.swims(look.place)) return ashore(look);
 		if (moving.comesDown()) return null;
 		widest = Math.max(widest, look.wide());
@@ -311,6 +319,24 @@ final class BuildWork implements Action {
 		seen = new Seen(player.position(), player.tickCount, places, look, tasks, EnumSet.noneOf(Stage.class));
 		looksAgain = false;
 		return go(seen);
+	}
+
+	/** Forgets what was found out about the world by the time the building is finished, or a layer has its turn, as far as something has changed there. */
+	private void takeIn(Look look) {
+		Set<Pos> changed = changes.sinceLastTime();
+		if (changed == null) {
+			lasting = null;
+			whenFinished = new Areas();
+			turns = null;
+			return;
+		}
+		// By then the pillars are gone, so that nothing changes when the player goes up or down on one.
+		List<Pos> others = changed.stream().filter(place -> !pillars.contains(place) && !look.pillars().contains(place) || look.cleared().cell(place).kind() != Cell.Kind.OPEN).toList();
+		pillars = look.pillars();
+		if (others.isEmpty()) return;
+		lasting = null;
+		whenFinished.changed(others);
+		if (turns != null) others.forEach(turns::changed);
 	}
 
 	/** Begins the next small thing, or thinks on; answers the reply when the work is over. */
@@ -510,9 +536,6 @@ final class BuildWork implements Action {
 	private void worked(Pos block, boolean isOfTheWork) {
 		moving.worked(isOfTheWork ? block : null);
 		if (stretch == null && isOfTheWork) begin(block);
-		lasting = null;
-		whenFinished.changed(List.of(block));
-		turns.changed(block);
 		parts = null;
 		changed = true;
 		helpless.clear();

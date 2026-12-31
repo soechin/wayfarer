@@ -1,7 +1,6 @@
 package wayfarer.client.building;
 
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -40,8 +39,6 @@ final class Turns {
 	/** The same without what is held up. */
 	private Map<Pos, Cell> finished;
 	private final Predicate<Pos> isThere;
-	/** Where there was a block at the last look. */
-	private final Set<Pos> there = new HashSet<>();
 	/** On how many helper blocks the player got up then. */
 	private int wayUp;
 	private final Map<Integer, Turn> turns = new HashMap<>();
@@ -86,7 +83,6 @@ final class Turns {
 			this.heldUp = heldUp;
 			finished = new HashMap<>(all);
 			finished.keySet().removeAll(heldUp);
-			there.clear();
 			turns.clear();
 		}
 		if (wayUp != this.wayUp) turns.clear();
@@ -96,9 +92,7 @@ final class Turns {
 		below.clear();
 		Grid cleared = look.cleared();
 		finished.forEach((place, cell) -> {
-			boolean is = isThere.test(place);
-			if (!is) lowest = Math.min(lowest, place.y());
-			if (is ? there.add(place) : there.remove(place)) changed(place);
+			if (!isThere.test(place)) lowest = Math.min(lowest, place.y());
 			if (!cleared.cell(place).equals(cell)) missing.computeIfAbsent(place.y(), _ -> new HashMap<>()).put(place, cell);
 		});
 		places.clear();
@@ -110,7 +104,7 @@ final class Turns {
 		return this;
 	}
 
-	/** Takes note that something has come to that place, or gone from there, such as a helper block, which is no part of the building. */
+	/** Takes note that something has come to that place, or gone from there, of the building or not. */
 	void changed(Pos block) {
 		boolean isOfBuilding = finished.containsKey(block);
 		turns.forEach((layer, turn) -> {

@@ -53,11 +53,9 @@ final class Look {
 	private final Pos base;
 	/** The place on top of the last pillar that they have left, or null. */
 	private final Pos top;
-	/** The blocks of the pillar on which the player stands, and of those that they have left. */
 	private final Set<Pos> pillars;
 	/** The other helper blocks. The player stands on them and walks over them, too, but they go as well before the work is done. */
 	private final Set<Pos> beside;
-	/** What the building takes up, and the places from which the player does something there. */
 	private final Box around;
 	/** The world without the pillar on which the player stands, but with those that they have left. */
 	private final Grid standing;
@@ -90,9 +88,7 @@ final class Look {
 	/** @param blocks as {@link #blocks} */
 	Look(LocalPlayer player, Plot plot, Helpers helpers, Grid blocks) {
 		this.plot = plot;
-		int reach = (int) Math.ceil(player.blockInteractionRange());
-		Box box = plot.box();
-		around = new Box(box.x1() - reach, box.y1(), box.z1() - reach, box.x2() + reach, box.y2(), box.z2() + reach);
+		around = around(player, plot);
 		this.blocks = blocks.remembered();
 		grid = this.blocks.andBack();
 		place = Walking.place(player, grid);
@@ -107,6 +103,18 @@ final class Look {
 		pillars = Stream.concat(left.stream().flatMap(List::stream), pillar.stream()).collect(Collectors.toSet());
 		ground = without(pillars);
 		beside = helpers.beside();
+	}
+
+	/** What a building takes up, and the places from which the player does something there. */
+	static Box around(LocalPlayer player, Plot plot) {
+		int reach = (int) Math.ceil(player.blockInteractionRange());
+		Box box = plot.box();
+		return new Box(box.x1() - reach, box.y1(), box.z1() - reach, box.x2() + reach, box.y2(), box.z2() + reach);
+	}
+
+	/** The blocks of the pillar on which the player stands, and of those that they have left. */
+	Set<Pos> pillars() {
+		return pillars;
 	}
 
 	private Grid without(Set<Pos> gone) {
