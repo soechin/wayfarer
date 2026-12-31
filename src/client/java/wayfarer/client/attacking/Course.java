@@ -150,18 +150,27 @@ final class Course {
 			double cost = archery.cost(seen);
 			if (!mayLeave || cost < Health.left(player)) {
 				// Whoever cannot hide shoots all the same.
-				if (!mayLeave || !heldUp || !hides(seen, grid, place)) target = far;
+				if (!mayLeave || !heldUp || !hides(archers, seen, grid, place)) target = far;
 				return;
 			}
 			tooMuch = cost;
 		}
-		if (hides(seen, grid, place)) return;
+		if (hides(archers, seen, grid, place)) return;
 		nowhere = !goToOneOf(others, grid, place) && !seen.isEmpty();
 	}
 
-	/** Whether there is a place where none of these archers sees the player, who then goes there. */
+	/**
+	 * Whether there is a place where no archer sees the player, or else none of those that see them now. If so, they go there. Otherwise a step out of the sight of
+	 * one could take them into that of another one, which has its bow drawn already, and so on to and fro.
+	 *
+	 * @param seen those of them that see the player now
+	 */
+	private boolean hides(List<Mob> archers, List<Mob> seen, Grid grid, Pos place) {
+		return !seen.isEmpty() && (hides(archers, grid, place) || seen.size() < archers.size() && hides(seen, grid, place));
+	}
+
 	private boolean hides(List<Mob> archers, Grid grid, Pos place) {
-		return !archers.isEmpty() && find(grid, place, Refuge.hidden(p -> archers.stream().anyMatch(archer -> sees(archer, grid, p))));
+		return find(grid, place, Refuge.hidden(p -> archers.stream().anyMatch(archer -> sees(archer, grid, p))));
 	}
 
 	private boolean isTooDangerous(List<Mob> mobs) {

@@ -58,7 +58,7 @@ The rest follows from how vanilla works:
 
 - **A mob that hits**: every hit that counts pushes it away, however little it hurts, and counts again after 10 game ticks. The player also reaches farther than most mobs. So they hit it as soon as it is in reach, step back while it recovers if it would get to them, and step up to it when it does not come.
 - **Several**: they hit them by turns, and step to where the others do not surround them.
-- **An archer**, which is whatever attacks from afar, such as a skeleton, a pillager or a blaze: they run to it and step out of the way of its arrows, also when a hit on it has to wait for that. [Fireballs](README.md#fireballs) they hit back, or stop with their shield. When there is no way to it, as to one on a tower, they [shoot back](#the-bow), and without a bow or with too little health for that they go where it does not see them.
+- **An archer**, which is whatever attacks from afar, such as a skeleton, a pillager or a blaze: they run to it and step out of the way of its arrows, also when a hit on it has to wait for that. [Fireballs](README.md#fireballs) they hit back, or stop with their shield. When there is no way to it, as to one on a tower, they [shoot back](#the-bow), and without a bow or with too little health for that they go where it does not see them. That is rather a place that none of the archers around would see, and only where there is none, one out of sight of those that see them now.
 - **A creeper**: they hit it, get more than 7 blocks away while it swells, and come back when it has stopped. If it explodes nevertheless, they are out of its range. With a shield, they stay behind it when other mobs would hurt them on the way, and then the creeper does explode.
 - **A calm neutral mob**, such as an enderman: it does not strike before it is hit, so they hit it as soon as it is in reach, without waiting for a good moment.
 - **What they cannot win**: they [get away](#when-the-fight-would-kill-the-player).
@@ -338,6 +338,7 @@ Not attacked:
 - When a skeleton aims with its bow from 9 blocks away, the player goes there and kills it.
 - On the tip of a stalagmite, they step down first, and then go to the husk that has hurt them and kill it.
 - When a skeleton on a pillar shoots, the player goes behind a wall. The event says `stopped=out_of_reach`.
+- When another skeleton is after them that does not see them yet, they go where neither of the two sees them.
 - What a husk drops meanwhile where the skeleton sees it, they leave there. The event says where that is.
 - For a husk that cannot come over a drop, they wait 10 seconds. The event says `stopped=out_of_reach`, and no other fight begins right after it. When it stands before them, they kill it at once.
 - They get more than 16 blocks away from an angry zombified piglin whose blow would kill them, although it does not look angry for a moment. The event says `stopped=got_away`.

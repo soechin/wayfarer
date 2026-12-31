@@ -63,6 +63,7 @@ public class FightMovesGameTest implements FabricClientGameTest {
 			goesToAnArcher(ctx, server, mcp);
 			getsDownFromAStalagmite(ctx, server, mcp);
 			hidesFromAnArcherItCannotGetTo(ctx, server, mcp);
+			hidesFromAnArcherThatDoesNotSeeItYet(ctx, server, mcp);
 			leavesWhatLiesBeforeAnArcher(ctx, server, mcp);
 			waitsOnlyOnceForWhatDoesNotCome(ctx, server, mcp);
 			getsDownToWhatIsBelow(ctx, server, mcp, "husk", 2, 7, 12);
@@ -162,6 +163,30 @@ public class FightMovesGameTest implements FabricClientGameTest {
 		String told = mcp.call(ctx, "get_status");
 		if (!told.endsWith("\n- attacked by=skeleton stopped=out_of_reach with=none health=19")) throw new AssertionError("a look while hiding: " + told);
 		takeTheArcherAway(ctx, server);
+	}
+
+	/**
+	 * Another archer sees whoever hides behind the nearest wall, though not where the player stands now, because of a wall between them. At its own feet neither sees
+	 * them. It is so near that it could shoot at them all the way, because the player does not reckon with one that is too far away for that.
+	 */
+	private static void hidesFromAnArcherThatDoesNotSeeItYet(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		BlockPos other = new BlockPos(3, FEET + 5, 6);
+		begin(ctx, server, mcp, List.of());
+		server.runCommand("fill -1 " + FEET + " 1 1 " + (FEET + 3) + " 1 stone");
+		place(ctx, server, other.below(), "stone");
+		summon(ctx, server, "skeleton", other, "NoAI:1b,equipment:{mainhand:{id:bow}}");
+		anger(ctx, server, other);
+		putAnArcher(ctx, server);
+		anger(ctx, server, ON_PILLAR);
+		isShotAndHides(ctx, server);
+		ctx.waitFor(mc -> mc.player.input instanceof KeyboardInput, LONG);
+		checkTold(ctx, mcp, "- attacked by=skeleton stopped=out_of_reach with=none health=19");
+		if (ctx.computeOnClient(mc -> mc.level.getEntitiesOfClass(Mob.class, new AABB(ON_PILLAR).minmax(new AABB(other))).stream().anyMatch(mc.player::hasLineOfSight))) {
+			throw new AssertionError("neither of the archers should see the player");
+		}
+		takeTheArcherAway(ctx, server);
+		server.runCommand("fill -1 " + FEET + " 1 3 " + other.getY() + " " + other.getZ() + " air");
+		ctx.waitFor(mc -> mc.level.isEmptyBlock(other.below()) && mc.level.isEmptyBlock(new BlockPos(-1, FEET, 1)));
 	}
 
 	/** While they hide, a husk dies that was after them, too. What it drops lies where the archer sees it. */
