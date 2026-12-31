@@ -37,7 +37,7 @@ public final class MineTool {
 			"Mines ore, fells trees and digs ground or rock until it has count blocks, and picks up what drops. With the right tool it rounds count up to a "
 				+ "whole: the whole vein, the whole tree, or whole rows of a tunnel and all of the stairs down to it. Without it, such as logs without an axe or "
 				+ "dirt without a shovel, it takes exactly count. Ore and rock need a pickaxe that is good enough: without one nothing is dug, and the error names the one to craft.\n"
-				+ "It uses the best tool that you carry, and one with silk touch last. To choose another one, such as a pickaxe with fortune for diamond_ore, give tool or enchantment. "
+				+ "It uses the best tool that you carry, and one with silk touch last. To choose another one, give tool or enchantment. "
 				+ "Only such a tool is used then for the blocks that count, and the best one for what is in the way. You have to carry it, and the block has to drop something with "
 				+ "it; the error lists the tools that you carry.\n"
 				+ "For a vein or a tree, give x, y and z of one ore block, one log of a tree with leaves, or one "
