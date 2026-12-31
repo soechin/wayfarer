@@ -167,21 +167,37 @@ public class SailStopsGameTest implements FabricClientGameTest {
 		return args;
 	}
 
-	/** A pause right after they have got out. */
+	/** A pause right after they have got out, of a boat that they have put there and of one in which they sat already. */
 	private static void takesItsBoatAlongLater(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		for (boolean sat : new boolean[] {false, true}) {
+			draw(ctx, server, river(12));
+			teleport(ctx, server, 7, FEET, 2);
+			carry(ctx, server, 0, List.of(sat ? "stick" : "oak_boat"));
+			if (sat) sit(ctx, server, "oak_boat", 7, 5, "");
+			String reply = pausedOnTheShore(ctx, mcp);
+			// Its middle is where two rows of blocks of water meet.
+			if (!reply.matches("ERR PAUSED \\| .*, and your oak_boat at \\d,\\d+,1[34] stays on the water until you call sail again \\| hint=.*")) throw new AssertionError("a pause on the shore: " + reply);
+			sails(ctx, mcp, target(7, 19), 15, "oak_boat", "after a pause on the shore, sat=" + sat);
+		}
 		draw(ctx, server, river(12));
-		teleport(ctx, server, 7, FEET, 2);
-		carry(ctx, server, 0, List.of("oak_boat"));
+		carry(ctx, server, 0, List.of("stick"));
+		sit(ctx, server, "oak_chest_boat", 7, 5, "");
+		String reply = pausedOnTheShore(ctx, mcp);
+		if (!reply.matches("ERR PAUSED \\| .*, and the oak_chest_boat at \\d,\\d+,1[34] stays there: there may be something in its chest \\| hint=.*")) {
+			throw new AssertionError("a pause beside a boat that they leave there: " + reply);
+		}
+	}
+
+	/** Over a river 12 blocks wide. */
+	private static String pausedOnTheShore(ClientGameTestContext ctx, McpTestClient mcp) {
 		var sailing = mcp.send("sail", target(7, 19));
 		ctx.waitFor(mc -> mc.player.isPassenger());
 		ctx.waitFor(mc -> !mc.player.isPassenger());
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		String reply = mcp.await(ctx, "sail", sailing);
-		// Its middle is where two rows of blocks of water meet.
-		if (!reply.matches("ERR PAUSED \\| .*, and your oak_boat at \\d,\\d+,1[34] stays on the water until you call sail again \\| hint=.*")) throw new AssertionError("a pause on the shore: " + reply);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		ctx.waitTick();
-		sails(ctx, mcp, target(7, 19), 15, "oak_boat", "after a pause on the shore");
+		return reply;
 	}
 
 	/** Broken but not picked up yet when the pause comes, and out of reach in the middle of the river. */

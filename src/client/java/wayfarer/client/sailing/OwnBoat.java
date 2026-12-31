@@ -3,7 +3,10 @@ package wayfarer.client.sailing;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 
-/** The boat that the player has put onto the water last. With that they may go on, also when they have got out of it: one that they know nothing of can be somebody else's. */
+/**
+ * The boat that the player has put onto the water last, or for which a reply has said last that they come back for it. With that they may go on, also when they have
+ * got out of it: one that they know nothing of can be somebody else's.
+ */
 final class OwnBoat {
 	private AbstractBoat last;
 

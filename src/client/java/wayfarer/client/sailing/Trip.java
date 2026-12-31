@@ -227,6 +227,11 @@ final class Trip implements Action {
 		String dropped = taking == null ? null : taking.dropped();
 		if (dropped != null) return ", and your " + Boats.id(boat) + " is an item at " + dropped + " that you have not picked up yet";
 		if (boat == null || boat.isRemoved()) return "";
-		return player.getVehicle() == boat ? ", in the " + Boats.id(boat) : ", and your " + Boats.name(boat) + " stays on the water until you call sail again";
+		if (player.getVehicle() == boat) return ", in the " + Boats.id(boat);
+		String why = Boats.whyLeft(player, boat, own.is(boat));
+		if (why != null) return ", and the " + Boats.name(boat) + " stays there: " + why;
+		// They can have sat in it before the call, and then the next one would not know it.
+		own.put(boat);
+		return ", and your " + Boats.name(boat) + " stays on the water until you call sail again";
 	}
 }

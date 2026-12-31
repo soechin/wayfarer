@@ -59,7 +59,7 @@ A target on the water is reached when the boat rests there. The player stays in 
 |---|---|
 | Any boat, chest boat or raft that the player carries | It is taken |
 | The one that `sail` has put onto the water last, where it is not picked up yet, as after a pause | It is taken, when they get to it on foot |
-| The one in which the player sits, whoever has put it there | It is rowed |
+| The one in which the player sits, whoever has put it there | It is rowed. When a call ends before they could take it along, as with a pause, the next one takes it, too |
 | Any other | It is left alone, because it may be somebody else's |
 
 When they have got out, they leave the boat there and say why, if:
@@ -117,7 +117,7 @@ Between two calls the player sits in the boat, which lies still.
   - A click on the water or on the boat did nothing within 5 seconds, or none was possible for 3 seconds. The reason names what was in the way, such as a mob that has got to where the boat would come.
   - The walk to the water stopped, as with `goto`.
   - The AI cancelled the call. It does not see this reply.
-- `PAUSED`: the player paused the AI. The reason says where they are, and whether they sit in the boat, it lies on the water, or it is an item that they have not picked up yet. The next call goes on from there.
+- `PAUSED`: the player paused the AI. The reason says where they are, and whether they sit in the boat, it lies on the water, or it is an item that they have not picked up yet. The next call goes on from there. When the boat [has to stay](#which-boat), the reason says why.
 - `ATTACKED`: a mob [attacked](README.md#fighting-back), but not while they rowed.
 - `IN_LAVA`: the player [got into lava](README.md#out-of-lava).
 - `DEAD`: the player is dead, or died meanwhile.
@@ -170,7 +170,7 @@ On water that is drawn for each scenario, high above the ground. In all of them 
 - `NO_PATH` between high banks, on foot and in the boat. After `break_block` has lowered the bank from the boat, the same call takes them ashore.
 - `PAUSED` on the water. The player stays in the boat and has the keyboard back. `goto` and `place_block` say that they sit in a boat. The same call then goes on.
 - Something takes the boat back again and again on the way to a shore: after 89 seconds the player still sits in it, and the reply says `riding`. The next call takes them ashore.
-- `PAUSED` right after they have got out. The next call takes the boat along.
+- `PAUSED` right after they have got out. The next call takes the boat along, also one in which they sat already at first. Of a boat with a chest that was not theirs the reply says why it stays there.
 - `PAUSED` while the broken boat floats as an item: the reply says where.
 - `NO_ITEM` when their boat floats in the middle of the river and they do not sit in it: the reply says where it is.
 - `STUCK` when the boat is gone.
