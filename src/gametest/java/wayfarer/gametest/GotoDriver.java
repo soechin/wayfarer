@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.phys.AABB;
@@ -30,12 +31,15 @@ final class GotoDriver {
 			&& !mc.level.getBlockState(feet.below()).isAir());
 	}
 
-	/** Puts the player on top of the nether, in the middle of the block, and waits until they stand there. */
+	/**
+	 * Puts the player on top of the nether, in the middle of the block, and waits until they stand there and the client has the chunks around them. Vanilla: while
+	 * one beside the player is missing, it does not notice that they are in lava ({@code Entity.touchingUnloadedChunk}).
+	 */
 	static void teleportAboveTheNether(ClientGameTestContext ctx, TestServerContext server, int x, int z) {
 		server.runCommand("execute in minecraft:the_nether run tp @a " + (x + 0.5) + " " + ABOVE_THE_NETHER + " " + (z + 0.5));
 		BlockPos feet = new BlockPos(x, ABOVE_THE_NETHER, z);
 		ctx.waitFor(mc -> mc.player != null && mc.player.level().dimension().equals(Level.NETHER) && mc.player.onGround()
-			&& mc.player.blockPosition().equals(feet), NETHER_TICKS);
+			&& mc.player.blockPosition().equals(feet) && ChunkPos.rangeClosed(ChunkPos.containing(feet), 1).allMatch(one -> mc.level.getChunkSource().hasChunk(one.x(), one.z())), NETHER_TICKS);
 	}
 
 	/** Lets the player rise from the floor on which their feet are at that height, until the effect is cleared, and waits until they are well above it. */
