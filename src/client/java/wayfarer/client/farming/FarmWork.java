@@ -33,6 +33,7 @@ import wayfarer.core.farming.Tally;
 import wayfarer.core.farming.Wish;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
+import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
@@ -45,6 +46,7 @@ import wayfarer.core.road.CallTime;
 import wayfarer.core.road.RoadProgress;
 
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -98,7 +100,12 @@ final class FarmWork extends SmallSteps {
 
 	/** The blocks that the client knows, for one who walks around in a field: around doors, and only where they can walk back. */
 	static Grid around(LocalPlayer player) {
-		return Walking.around(player).withoutDoorways().andBack();
+		return around(player, Map.of());
+	}
+
+	/** The same with these blocks. */
+	private static Grid around(LocalPlayer player, Map<Pos, Cell> cells) {
+		return Walking.around(player).withoutDoorways().with(cells).andBack();
 	}
 
 	/** The field as it would be with its ground at that height. */
@@ -274,6 +281,29 @@ final class FarmWork extends SmallSteps {
 	 * work comes to an end. Cost: the player has to be nearer to it, or on the other side, when farm is called again.
 	 */
 	private void leaveOutOfReach(Grid grid, Pos place, Lanes.Patch patch, List<Field.Place> open) {
+		Set<Pos> within = within(grid, place, patch, open);
+		Map<Pos, String> gates = gates(place, patch, open.stream().filter(one -> !within.contains(one.ground())).toList());
+		open.stream().map(Field.Place::ground).filter(ground -> patch.has(ground) || !within.contains(ground))
+			.forEach(ground -> attempts.giveUp(ground, FieldRules.noWay(gates.get(ground))));
+	}
+
+	/**
+	 * For those of these places to which a way leads through one closed fence gate: where that is. Cost: one more search for each gate, and of two gates one behind
+	 * the other neither is found.
+	 */
+	private Map<Pos, String> gates(Pos place, Lanes.Patch patch, List<Field.Place> beyond) {
+		Map<Pos, String> gates = new HashMap<>();
+		for (BlockPos gate : look.gates(area)) {
+			List<Field.Place> rest = beyond.stream().filter(one -> !gates.containsKey(one.ground())).toList();
+			if (rest.isEmpty()) break;
+			Grid open = around(player, Map.of(BlockSurroundings.pos(gate), Cell.OPEN));
+			within(open, place, patch, rest).forEach(ground -> gates.put(ground, BlockSurroundings.text(gate)));
+		}
+		return gates;
+	}
+
+	/** The ground of those that the player gets at from somewhere. */
+	private Set<Pos> within(Grid grid, Pos place, Lanes.Patch patch, List<Field.Place> open) {
 		Set<Pos> within = new HashSet<>();
 		PathFinder.search(grid, place, new Around(patch.middle(), 0, p -> {
 			if (area.isBeside(p)) {
@@ -282,8 +312,7 @@ final class FarmWork extends SmallSteps {
 			}
 			return false;
 		}), PathFinder.MAX_VISITED);
-		String why = FieldRules.noWay(look.gate(area));
-		open.stream().map(Field.Place::ground).filter(ground -> patch.has(ground) || !within.contains(ground)).forEach(ground -> attempts.giveUp(ground, why));
+		return within;
 	}
 
 	/** The ground of the first of these that the player gets at from the middle of that place, or null. */

@@ -36,6 +36,7 @@ public class FarmGameTest implements FabricClientGameTest {
 	private static final String AGAIN = ", then call farm again with the same arguments";
 	private static final String WET = "farmland[moisture=7]";
 	private static final String RIPE = "wheat[age=7]";
+	private static final String NO_WAY = "call goto to one of these places, which opens doors; when it finds no way, follow its hint until you are there" + AGAIN;
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
@@ -62,6 +63,7 @@ public class FarmGameTest implements FabricClientGameTest {
 			leavesTheDark(ctx, server, mcp);
 			tellsOfAClosedGate(ctx, server, mcp);
 			leavesThePartBehindAFence(ctx, server, mcp);
+			leavesThePartBehindWater(ctx, server, mcp);
 			leavesAFieldThatIsABlockDeeper(ctx, server, mcp);
 			tellsWhereTheGroundIs(ctx, server, mcp);
 		}
@@ -312,6 +314,7 @@ public class FarmGameTest implements FabricClientGameTest {
 		if (!ctx.computeOnClient(mc -> mc.level.getBlockState(gate).is(Blocks.OAK_FENCE_GATE))) throw new AssertionError("the gate should still be there");
 	}
 
+	/** Beside it is a pen for animals, whose gate does not lead there. */
 	private static void leavesThePartBehindAFence(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, -5, 0);
 		for (BlockPos ground : List.of(new BlockPos(-3, Y, -1), new BlockPos(2, Y, -1))) {
@@ -321,12 +324,41 @@ public class FarmGameTest implements FabricClientGameTest {
 		}
 		for (int x : new int[] {1, 4}) fill(ctx, server, new BlockPos(x, FEET, -2), new BlockPos(x, FEET, 2), "oak_fence");
 		for (int z : new int[] {-2, 2}) fill(ctx, server, new BlockPos(1, FEET, z), new BlockPos(4, FEET, z), "oak_fence");
+		fill(ctx, server, new BlockPos(1, FEET, 3), new BlockPos(4, FEET, 5), "oak_fence");
+		fill(ctx, server, new BlockPos(2, FEET, 3), new BlockPos(3, FEET, 4), "air");
+		placeAsGenerated(ctx, server, new BlockPos(1, FEET, 4), "oak_fence_gate[facing=east]");
 		carry(ctx, server, 0, List.of("wheat_seeds 12"));
 		String reply = mcp.call(ctx, "farm", area(-3, -1, 3, 1, Y));
 		checkStart("OK harvested=12 planted=12 tilled=0 growing=12 dry=18 left=6 pos=", reply, "with a part behind a fence");
 		if (!reply.contains("\nleft\n- wheat n=6 at=2..3,251,-1..1 why=\"no way leads to it from where you are\"")) {
 			throw new AssertionError("with a part behind a fence: it should name that part, but was <" + reply + ">");
 		}
+	}
+
+	/** The player is inside the fence already, so its gate leads nowhere. What the hints say gets them over the water. */
+	private static void leavesThePartBehindWater(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, 6);
+		fill(ctx, server, new BlockPos(-4, FEET, -2), new BlockPos(4, FEET, 2), "oak_fence");
+		fill(ctx, server, new BlockPos(-3, FEET, -1), new BlockPos(3, FEET, 1), "air");
+		placeAsGenerated(ctx, server, new BlockPos(-4, FEET, 0), "oak_fence_gate[facing=east]");
+		for (int x : new int[] {-3, 1}) {
+			fill(ctx, server, new BlockPos(x, Y, -1), new BlockPos(x + 2, Y, 1), WET);
+			fill(ctx, server, new BlockPos(x, FEET, -1), new BlockPos(x + 2, FEET, 1), RIPE);
+		}
+		fill(ctx, server, new BlockPos(0, Y, -1), new BlockPos(0, Y, 1), "water");
+		BlockScene.standAt(ctx, server, -2.5, Y + 0.9375, 0.5);
+		carry(ctx, server, 0, List.of("wheat_seeds 18", "dirt 16"));
+		String reply = mcp.call(ctx, "farm", area(-3, -1, 3, 1, Y));
+		checkStart("OK harvested=9 planted=9 tilled=0 growing=9 left=9 pos=", reply, "with a part behind water");
+		if (!reply.contains(" hint=\"" + NO_WAY + "\"\n") || !reply.contains("\nleft\n- wheat n=9 at=1..3,251,-1..1 why=\"no way leads to it from where you are\"")) {
+			throw new AssertionError("with a part behind water: no gate leads there, but the reply was <" + reply + ">");
+		}
+		BlockPos there = new BlockPos(1, FEET, 0);
+		String none = mcp.call(ctx, "goto", target(there));
+		checkStart("ERR NO_PATH | ", none, "over the water");
+		if (!none.contains("otherwise make_path with the same target")) throw new AssertionError("over the water: the hint should go on, but was <" + none + ">");
+		checkStart("OK pos=1,", mcp.call(ctx, "make_path", target(there)), "over the water");
+		checkStart("OK harvested=9 planted=9 tilled=0 growing=18 pos=", mcp.call(ctx, "farm", area(-3, -1, 3, 1, Y)), "behind the water");
 	}
 
 	/** From the edge the player would reach the first row, but what it drops would stay down there, where they do not jump. */
@@ -337,7 +369,7 @@ public class FarmGameTest implements FabricClientGameTest {
 		fill(ctx, server, new BlockPos(-1, Y, -1), new BlockPos(1, Y, 1), RIPE);
 		carry(ctx, server, 0, List.of());
 		check("ERR NOT_FARMED | nothing was harvested, tilled or planted, and 9 blocks are left: wheat n=9 at=-1..1,250,-1..1 why=\"no way leads to it from where you are\"; you are at "
-			+ "-2,251,0 | hint=call goto to one of these places, which opens doors or says what is in the way" + AGAIN, mcp.call(ctx, "farm", area(-1, -1, 1, 1, Y - 1)),
+			+ "-2,251,0 | hint=" + NO_WAY, mcp.call(ctx, "farm", area(-1, -1, 1, 1, Y - 1)),
 			"a block deeper");
 	}
 

@@ -116,7 +116,7 @@ public final class FieldRules {
 	/**
 	 * Why a place stays that the player does not get to.
 	 *
-	 * @param gate where a closed fence gate is beside the field, or null
+	 * @param gate where a closed fence gate is through which a way leads to the place, or null
 	 */
 	public static String noWay(String gate) {
 		return NO_WAY + (gate == null ? "" : GATE + gate);
@@ -132,7 +132,7 @@ public final class FieldRules {
 		if (why.startsWith(NO_SEEDS)) return "get more " + why.substring(NO_SEEDS.length()) + AGAIN;
 		if (!why.startsWith(NO_WAY)) return null;
 		int gate = why.indexOf(GATE);
-		return gate < 0 ? "call goto to one of these places, which opens doors or says what is in the way" + AGAIN
+		return gate < 0 ? "call goto to one of these places, which opens doors; when it finds no way, follow its hint until you are there" + AGAIN
 			: "open the fence gate at " + why.substring(gate + GATE.length()) + " with switch_block, call goto to a place behind it, close it with switch_block" + AGAIN;
 	}
 

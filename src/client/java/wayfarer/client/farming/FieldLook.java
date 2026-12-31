@@ -20,13 +20,15 @@ import wayfarer.core.farming.Wish;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.observe.Box;
 
+import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 
 /** Looks at the ground of a field and at what grows on it. Client thread only. */
 final class FieldLook {
 	/**
-	 * Design choice: how far from the field a fence gate is taken for the one that leads into it, so that there can be a path between the field and its fence.
-	 * Cost: of one farther away the AI learns only that no way leads to the field.
+	 * Design choice: how far from the field a fence gate can be to be tried as the one that leads into it, so that there can be a path between the field and its
+	 * fence. Cost: of one farther away the AI learns only that no way leads to the field.
 	 */
 	private static final int GATE = 3;
 
@@ -74,13 +76,13 @@ final class FieldLook {
 		return player.level().getBlockState(ground).is(Blocks.FARMLAND) && !FarmlandInvoker.wayfarer$isNearWater(player.level(), ground);
 	}
 
-	/** Where a closed fence gate is in or beside the field, the nearest one to the player, or null. */
-	String gate(FieldArea area) {
+	/** The closed fence gates in and beside the field, the nearest one to the player first. */
+	List<BlockPos> gates(FieldArea area) {
 		Box crops = area.crops();
 		BlockPos from = new BlockPos(crops.x1() - GATE, crops.y1(), crops.z1() - GATE);
 		BlockPos to = new BlockPos(crops.x2() + GATE, crops.y2(), crops.z2() + GATE);
 		return BlockPos.betweenClosedStream(from, to).map(BlockPos::immutable).filter(this::isClosedGate)
-			.min((one, other) -> Double.compare(one.distSqr(player.blockPosition()), other.distSqr(player.blockPosition()))).map(BlockSurroundings::text).orElse(null);
+			.sorted(Comparator.comparingDouble(gate -> gate.distSqr(player.blockPosition()))).toList();
 	}
 
 	private boolean isClosedGate(BlockPos pos) {

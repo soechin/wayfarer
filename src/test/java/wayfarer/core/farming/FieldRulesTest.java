@@ -175,7 +175,7 @@ class FieldRulesTest {
 	@Test
 	void whereNoWayLeadsAClosedGateIsNamed() {
 		assertEquals("no way leads to it from where you are", FieldRules.noWay(null));
-		assertEquals("call goto to one of these places, which opens doors or says what is in the way" + AGAIN, FieldRules.hint(FieldRules.noWay(null)));
+		assertEquals("call goto to one of these places, which opens doors; when it finds no way, follow its hint until you are there" + AGAIN, FieldRules.hint(FieldRules.noWay(null)));
 		assertEquals("no way leads to it from where you are, and closed fence gates stay closed, such as the one at 1,64,-2", FieldRules.noWay("1,64,-2"));
 		assertEquals("open the fence gate at 1,64,-2 with switch_block, call goto to a place behind it, close it with switch_block" + AGAIN,
 			FieldRules.hint(FieldRules.noWay("1,64,-2")));
