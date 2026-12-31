@@ -30,8 +30,7 @@ public final class RoadSearch {
 	static final int AHEAD = 24;
 	/**
 	 * Design choice: the most places to look at. Measured, before a search went on after an end that {@link #isStranded}: 9 of 10 searches
-	 * that found a road took less than 7,000, and the longest 24,929. Cost: a search often takes all of them when it finds nothing, and also
-	 * when it finds no other end than such a one.
+	 * that found a road took less than 7,000, and the longest 24,929. Cost: a search that finds nothing often takes all of them.
 	 */
 	static final int MAX_VISITED = 25_000;
 	/**
@@ -144,12 +143,14 @@ public final class RoadSearch {
 	}
 
 	private void goOnFrom(Node node) {
+		boolean paved = node.step() != null && node.step().paves();
+		if (paved && isHigherThanNeeded(node.pos())) return;
 		double danger = Danger.factor(ground, node.pos());
 		Pos last = node.before() == null ? before : node.before().last().pos();
 		Trail<Node> way = node.way();
-		boolean paved = node.step() != null && node.step().paves();
 		for (Step step : digging.steps(node.pos(), paved, corridor::contains)) {
 			Pos to = step.to();
+			if (step.paves() && isHigherThanNeeded(to)) continue;
 			double turn = last == null || node.pos().straightOn(last, to) ? 0 : TURN;
 			double cost = node.cost() + step.cost(danger) + turn + slope.ticks(to);
 			Double known = best.get(to);
@@ -181,11 +182,21 @@ public final class RoadSearch {
 	 * {@link #offTarget}, or just as much but on firm ground. On a ledge far above the target or in a tunnel far below a sea, a road would get
 	 * stuck as well. Measured on 960 drawn seas of lava, 12 to 50 blocks wide, with targets up to 12 blocks below the top of the far shore: all
 	 * roads arrive, and 714 when each block too high counts for 20 ticks more instead, because a few steps farther away from the lava make up
-	 * for that, see {@link Danger}. On drawn ground like the Nether it is 498 of 507 instead of 479. Cost: where only such a bridge leads on,
-	 * each search tries all the places that it may, 25,000 instead of about 2,000. Long roads between islands in the air take 7% longer.
+	 * for that, see {@link Danger}. On drawn ground like the Nether it is 498 of 507 instead of 479. Cost: long
+	 * roads between islands in the air take 7% longer.
 	 */
 	private boolean isStranded(Node end) {
 		return end.pos().y() > trip.target().y() && end.step().paves();
+	}
+
+	/**
+	 * Whether a bridge there is higher than one that leads on already, and that one is above the target itself. As no step leads down through the
+	 * air, there is nothing better to find on it. Measured on a sea of lava 100 blocks wide with the target below its surface: a search looks at
+	 * 2,900 places, the first one at 7,500, and without this at all {@link #MAX_VISITED}. Cost: a rock that only a higher bridge leads to, and that
+	 * the road could get down through, is not found. This happened on none of 507 drawn roads on ground like the Nether.
+	 */
+	private boolean isHigherThanNeeded(Pos bridge) {
+		return stranded != null && bridge.y() > stranded.pos().y();
 	}
 
 	/** How many blocks the end is above or below the target. */

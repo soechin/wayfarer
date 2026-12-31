@@ -216,6 +216,8 @@ Which road is chosen, and why there is none.
 | `getsDownFromACliffBeforeItLeadsOutOnABridge` | From a cliff 6 blocks high over such a sea, the road digs down to the height of the target first |
 | `leadsOutOnABridgeAboveTheTargetWhenThereIsNoOtherWay` | From the same cliff of planks, which it must not dig, it leads out on a bridge as high as the cliff |
 | `staysLowWhenEveryBridgeIsAboveTheTarget` | To a target 1 block lower than the lowest bridge over such a sea, it leads out on that one, and not on a higher one farther away from the lava |
+| `looksForNoHigherBridgeOnceOneLeadsOnAboveTheTarget` | Over such a sea, where every bridge is above the target, it is done after less than half of the places that it may look at |
+| `bridgesOverAWallInTheSeaThatItCannotGoAround` | A wall of planks across the sea, 2 blocks higher than the bridge, is crossed on a bridge as high as the wall |
 | `doesNotClimbToALedgeFartherAboveTheTargetThanTheBridge` | From a cliff of planks far above the target it leads out on a bridge as high as the cliff, although there is a ledge 16 blocks higher over the sea |
 | `doesNotDigUnderTheSeaFartherBelowTheTargetThanTheBridgeIsAbove` | With rock below the sea it leads out on a bridge 1 block above the target, and not into a tunnel 11 or more below |
 | `ratherEndsOnFirmGroundThanOnABridgeOfTheSameHeight` | It ends on a rock in the sea beside the straight line, and not on the bridge of the same height that it finds first |

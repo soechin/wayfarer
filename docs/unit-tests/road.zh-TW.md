@@ -216,6 +216,8 @@
 | `getsDownFromACliffBeforeItLeadsOutOnABridge` | 從熔岩海邊 6 格高的懸崖出發時，會先往下挖到跟目標一樣高 |
 | `leadsOutOnABridgeAboveTheTargetWhenThereIsNoOtherWay` | 同樣的懸崖改用不能挖的木材蓋成時，會從崖頂直接搭橋出去 |
 | `staysLowWhenEveryBridgeIsAboveTheTarget` | 目標比熔岩海上最低的橋還低 1 格時，會走最低的那座橋，不會為了離熔岩遠一點而墊高 |
+| `looksForNoHigherBridgeOnceOneLeadsOnAboveTheTarget` | 在同樣的熔岩海上，每座橋都比目標高時，看過的位置不到上限的一半就找完了 |
+| `bridgesOverAWallInTheSeaThatItCannotGoAround` | 一道橫過整片海、比橋高 2 格的木板牆，會用一座跟牆一樣高的橋跨過去 |
 | `doesNotClimbToALedgeFartherAboveTheTargetThanTheBridge` | 從比目標高很多的木材懸崖出發時，會搭一座跟懸崖一樣高的橋出去，不會爬到海上高出 16 格的岩架 |
 | `doesNotDigUnderTheSeaFartherBelowTheTargetThanTheBridgeIsAbove` | 熔岩海底下有岩石時，會走比目標高 1 格的橋，不會挖比目標低 11 格以上的隧道 |
 | `ratherEndsOnFirmGroundThanOnABridgeOfTheSameHeight` | 直線旁邊的海上有一塊岩石時，會停在岩石上，不會停在先找到、一樣高的橋上 |

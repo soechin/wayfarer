@@ -130,7 +130,7 @@ It takes what costs the fewest game ticks, in the time that walking takes and di
 
 The way found is a good one, but not always the best one by this count.
 
-No step leads down through the air, so whoever is on a bridge higher than the target may never get down from it. When a search finds such a bridge, it looks on for a way that ends nearer to the height of the target, or just as near but on firm ground, and takes the bridge only when there is none. So from a cliff over a sea of lava, a road first digs down to the height of the target, and then crosses. It neither climbs to a ledge far above the target nor digs a tunnel far below the sea.
+No step leads down through the air, so whoever is on a bridge higher than the target may never get down from it. When a search finds such a bridge, it looks on for a way that ends nearer to the height of the target, or just as near but on firm ground, and takes the bridge only when there is none. It does not try any bridge that is higher than that one. So from a cliff over a sea of lava, a road first digs down to the height of the target, and then crosses. It neither climbs to a ledge far above the target nor digs a tunnel far below the sea.
 
 Lava less than 5 blocks below the feet counts as beside the way, also on a bridge whose sides keep the player off it. So a bridge to a higher target goes up as soon as it begins, and another one can go up by a block, which takes a few blocks more.
 
@@ -138,7 +138,7 @@ Lava less than 5 blocks below the feet counts as beside the way, also on a bridg
 
 - It looks for a way that gets 24 steps nearer, uses the first 8 steps of it, and then looks again. On a detour it uses more of them, until it is nearer to the target than before, so that it does not go in circles.
 - It stays within 4 blocks beside the straight line to the target. Only when there is no way there, it tries 8, and then 16.
-- Each of these searches tries at most 25,000 places. The player stands still while it looks: 7 ticks or less in 9 of 10 cases, 4 seconds at most (both calculated, the first from searches on natural terrain). Where only a bridge higher than the target leads on, such as over a sea of lava to a target below its surface, it takes 25 ticks each time.
+- Each of these searches tries at most 25,000 places. The player stands still while it looks: 7 ticks or less in 9 of 10 cases, 4 seconds at most (both calculated, the first from searches on natural terrain).
 
 ## Digging
 
@@ -248,7 +248,7 @@ When it ends for any reason, the keyboard input comes back.
 - It can cut through the floor of an earlier road, or put a block into the room above it, although that counts for more. With 64 of each kind of block, 5 of 2,987 roads could not be walked back, and a second road cut 4 of 2,976 (measured outside the game on saved terrain).
 - Blocks can run out on the way, and leave the player where it does not go on. With 64 blocks, 3 of 184 ways were not found to the end that are found without any (measured outside the game).
 - Where one call ends on a bridge and the next begins, a block beside the road can be missing (1 of 30 times on natural terrain).
-- A road can still end on a bridge or a ledge above the target from which no step leads down. This happened to 9 of 507 roads over drawn ground like the Nether, with plenty of blocks (measured outside the game).
+- A road can still end on a bridge or a ledge above the target from which no step leads down, such as after a wall in the sea that it must not dig and had to bridge over. This happened to 9 of 507 roads over drawn ground like the Nether, with plenty of blocks (measured outside the game).
 - Gravel that comes down beside the way can block or take away a part of the road that was walked already.
 - A call knows nothing of the one before. After a long detour, the next call can lead back into the same dead end; `left` then does not get less.
 - Where nothing has to be dug, the player still stops every 8 steps to look for the next part. Each stop costs 3 ticks on flat ground (measured), and more where the search takes longer.

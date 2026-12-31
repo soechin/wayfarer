@@ -13,6 +13,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -177,6 +178,20 @@ class RoadSearchTest {
 	@Test
 	void staysLowWhenEveryBridgeIsAboveTheTarget() {
 		assertEquals(1, places(search(seaFrom(0, TestGround.STONE), new Pos(100, 0, 0))).getLast().y());
+	}
+
+	@Test
+	void looksForNoHigherBridgeOnceOneLeadsOnAboveTheTarget() {
+		RoadSearch search = new RoadSearch(seaFrom(0, TestGround.STONE), Trip.begin(START, new Pos(100, 0, 0)), null, START, NARROW);
+		assertNotNull(search.advance(RoadSearch.MAX_VISITED / 2), "it does not try them all");
+	}
+
+	@Test
+	void bridgesOverAWallInTheSeaThatItCannotGoAround() {
+		TestGround sea = seaFrom(0, TestGround.STONE).fill(new Pos(12, -9, -40), new Pos(12, 2, 40), TestGround.PLANKS);
+		Result result = search(sea, new Pos(100, 0, 0));
+		assertTrue(result.steps().getLast().paves());
+		assertEquals(3, places(result).getLast().y(), "as high as the wall, from which no step leads down");
 	}
 
 	@Test
