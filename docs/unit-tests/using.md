@@ -63,6 +63,7 @@ Which of several animals an item is used on.
 | `countsWhyItDoesNothingToAny` | When the item does nothing to any, the reason counts them by why, and the hint sends the player to others farther away |
 | `tellsWhatHelpsToKnowAboutEachReason` | The hint also tells what helps to know about each reason, such as when the wool comes back |
 | `tellsWhyAnAnimalIsNotTamed` | The same for one that is tame already, and for a wolf that is angry, with when to call it again |
+| `tellsWhyAPetIsNotHealed` | The same for a pet that is not hurt, and for one that is somebody else's |
 | `saysHowAShyOneComesToThePlayer` | Too far away from one that runs away from players, the reason says when it comes by itself |
 | `saysWhenNoShyOneComes` | When none has come, the reason says for how long the player stood still |
 | `tellsWhyAPiglinTakesNoGold` | The same for piglins: a brute, one that is after somebody, and one that holds gold already. When to call it again comes before the search for others, and what is only good to know after it |

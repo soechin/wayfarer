@@ -63,6 +63,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `countsWhyItDoesNothingToAny` | 對每一隻都沒有用時，原因會寫出各種理由有幾隻，提示會叫玩家去遠一點的地方找 |
 | `tellsWhatHelpsToKnowAboutEachReason` | 提示也會附上每種理由有用的資訊，例如羊毛什麼時候長回來 |
 | `tellsWhyAnAnimalIsNotTamed` | 已經馴服的，以及正在生氣的狼也一樣，後者會說什麼時候再呼叫一次 |
+| `tellsWhyAPetIsNotHealed` | 沒受傷的寵物和別人的寵物也一樣 |
 | `saysHowAShyOneComesToThePlayer` | 離會逃走的動物太遠時，原因會說怎樣牠才會自己過來 |
 | `saysWhenNoShyOneComes` | 一隻都沒有過來時，原因會說玩家站了多久 |
 | `tellsWhyAPiglinTakesNoGold` | 豬布林也一樣：豬布林蠻兵、正在追打別人的，以及手上已經有黃金的。什麼時候再呼叫一次，寫在去找別隻之前；只是有用的資訊寫在後面 |

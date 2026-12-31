@@ -42,7 +42,7 @@
 | [trade](docs/tools/trade.zh-TW.md) | 和搆得到的村民或流浪商人買賣，或列出他們的交易項目、價錢和還能交易幾次 |
 | [equip](docs/tools/equip.zh-TW.md) | 穿上玩家帶著的裝備、把盾牌或其他東西拿到非慣用手，或把它們收起來 |
 | [drop](docs/tools/drop.zh-TW.md) | 丟掉物品，空出物品欄 |
-| [use](docs/tools/use.zh-TW.md) | 用桶子舀水和熔岩、倒水和熔岩，也能做出黑曜石；還能用瓶子裝水、點火、點亮地獄傳送門、用骨粉催熟、放終界之眼、犁地、剝樹皮、替銅上蠟、雕南瓜、用堆肥桶做骨粉、丟出終界之眼找要塞，以及剪羊毛、擠奶和餵動物 |
+| [use](docs/tools/use.zh-TW.md) | 用桶子舀水和熔岩、倒水和熔岩，也能做出黑曜石；還能用瓶子裝水、點火、點亮地獄傳送門、用骨粉催熟、放終界之眼、犁地、剝樹皮、替銅上蠟、雕南瓜、用堆肥桶做骨粉、丟出終界之眼找要塞，以及剪羊毛、擠奶、餵動物、馴服動物和治療你的寵物 |
 | [switch_block](docs/tools/switch_block.zh-TW.md) | 開關搆得到的門、地板門和柵欄門，切換控制桿，按下按鈕，設定中繼器之類的方塊 |
 | [fish](docs/tools/fish.zh-TW.md) | 用玩家帶著的釣竿在岸邊釣魚 |
 | [barter](docs/tools/barter.zh-TW.md) | 把金錠給豬布林，回傳牠丟出什麼 |

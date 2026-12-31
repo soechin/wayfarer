@@ -6,6 +6,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.piglin.PiglinAi;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BucketItem;
@@ -20,6 +21,7 @@ import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.control.Ready;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.MobSight;
+import wayfarer.client.world.Nearby;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.using.EyeRules;
 import wayfarer.core.using.EyeWays;
@@ -84,7 +86,7 @@ public final class Using {
 		}
 		if (target.animal() != null) {
 			EntityType<?> kind = kinds.stream().filter(one -> MobSight.id(one).equals(target.animal())).findFirst().orElseThrow();
-			OnAnimal use = OnAnimal.of(item).stream().filter(one -> one.kinds().contains(kind)).findFirst().orElseThrow();
+			OnAnimal use = onAnimal(player, item, kind);
 			UsingOnAnimal action = new UsingOnAnimal(player, kind, item, use, uses);
 			ToolResult impossible = use.refusal(player);
 			Started outOfReach = impossible != null ? Started.answered(uses.after(impossible)) : action.refusal();
@@ -93,6 +95,13 @@ public final class Using {
 		Use use = use(player, item, there);
 		Started outOfReach = Started.refused(() -> Hindrance.of(player, pos, true, use.aim(player, pos).refused()));
 		return outOfReach != null ? outOfReach : control.start(player, then.after(player, new UsingOnPlace(player, pos, item, first(player, item), use, count == null ? 1 : count)), cancelled);
+	}
+
+	/** What the item does to one of those around, or could do to one of the kind if there is none. */
+	private static OnAnimal onAnimal(LocalPlayer player, Item item, EntityType<?> kind) {
+		List<Animal> around = Nearby.of(Animal.class, player).stream().filter(animal -> animal.getType() == kind).toList();
+		List<OnAnimal> uses = OnAnimal.of(item).stream().filter(use -> use.kinds().contains(kind)).toList();
+		return uses.stream().filter(use -> around.stream().anyMatch(animal -> use.unfit(animal) == null)).findFirst().orElse(uses.getFirst());
 	}
 
 	/** Uses an item that the player carries on a place; or why that is not possible. */

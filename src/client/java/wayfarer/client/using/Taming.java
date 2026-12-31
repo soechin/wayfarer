@@ -52,6 +52,11 @@ record Taming(Item food) implements OnAnimal {
 	}
 
 	@Override
+	public int patience(LocalPlayer player, EntityType<?> kind) {
+		return Luring.patience(player, kind);
+	}
+
+	@Override
 	public void tell(Kv reply, LocalPlayer player, Animal animal) {
 		reply.put("tamed", isTame(animal)).put("left", Carried.count(player, food));
 	}

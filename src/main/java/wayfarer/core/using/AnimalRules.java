@@ -34,6 +34,7 @@ public final class AnimalRules {
 		/** Only pets have this one and the next ones. */
 		WILD("not tame", "use tames a wolf with bone, a cat with cod or salmon, and a parrot with seeds"),
 		NOT_YOURS("somebody else's", null),
+		NOT_HURT("not hurt", "a pet is healed only when it is hurt, and get_surroundings tells its health then"),
 		OBEYS("doing so already", null),
 		/** Vanilla: {@code SitWhenOrderedToGoal.canUse}, and for a parrot {@code Parrot.mobInteract}. */
 		NOT_ON_GROUND("not on dry ground", "a pet does so only on dry ground: call order_pet again when it is there", true);

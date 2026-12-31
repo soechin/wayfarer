@@ -27,7 +27,7 @@ import static wayfarer.gametest.BlockScene.expectCarried;
 import static wayfarer.gametest.BlockScene.player;
 import static wayfarer.gametest.BlockScene.text;
 
-/** Pets of the player: how the lists tell them from other animals, and that they sit down and get up. None of them walks by itself. */
+/** Pets of the player: how the lists tell them from other animals, that they sit down and get up, and that food heals them. None of them walks by itself. */
 public class PetGameTest implements FabricClientGameTest {
 	private static final String FOREIGN = "NoAI:1b,Owner:[I;1,2,3,4]";
 	private static final String OTHERS = "go on with goto, and call get_surroundings to look for others";
@@ -57,6 +57,10 @@ public class PetGameTest implements FabricClientGameTest {
 			tellsNoneInWaterToSit(ctx, server, mcp);
 			saysWhenItDidNotObey(ctx, server, mcp);
 			saysWhenItEndsEarly(ctx, server, mcp);
+			healsUntilItIsWhole(ctx, server, mcp);
+			healsWithAllThatThereIs(ctx, server, mcp);
+			feedsNoneThatIsNotHurt(ctx, server, mcp);
+			healsACatBeforeItTamesOne(ctx, server, mcp);
 		} finally {
 			// The game goes on with the next test, and an event keeps what is registered.
 			forbidden = false;
@@ -221,6 +225,81 @@ public class PetGameTest implements FabricClientGameTest {
 		String begin = "ERR PAUSED | the user paused you while telling the wolf to sit down, after a click that the server had not confirmed yet | ";
 		if (!reply.startsWith(begin)) throw new AssertionError("order_pet when paused: expected <" + begin + "...> but was <" + reply + ">");
 		MobScene.removeMobs(ctx, server);
+	}
+
+	/** Vanilla: beef gives a wolf 6 of its health, twice of what it is worth to a player. */
+	private static void healsUntilItIsWhole(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		own(ctx, server, "wolf", FLOOR);
+		hurt(ctx, server, FLOOR, 12);
+		carry(ctx, server, 0, List.of("stick", "beef 7"));
+		UseDriver.check("OK used=beef n=5 on=wolf pos=" + text(FLOOR) + " health=40/40 left=2", use(ctx, mcp, "beef", "wolf"), "beef on a hurt wolf");
+		expectCarried(ctx, server, "beef 2, stick 1", "after healing a wolf");
+		expectHealth(server, FLOOR, 40, "after beef");
+		expectSitting(server, FLOOR, false, "after beef");
+		MobScene.removeMobs(ctx, server);
+		BlockPos far = FLOOR.south(4);
+		own(ctx, server, "wolf", far);
+		hurt(ctx, server, far, 30);
+		BlockScene.expectWalked(ctx, server, "OK used=beef n=2 on=wolf pos=" + text(far) + " health=40/40 left=0 ", use(ctx, mcp, "beef", "wolf"), "beef on a hurt wolf 6 blocks away");
+		MobScene.removeMobs(ctx, server);
+	}
+
+	private static void healsWithAllThatThereIs(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		own(ctx, server, "wolf", FLOOR);
+		hurt(ctx, server, FLOOR, 12);
+		carry(ctx, server, 0, List.of("stick", "beef 2"));
+		UseDriver.check("OK used=beef n=2 on=wolf pos=" + text(FLOOR) + " health=24/40 left=0", use(ctx, mcp, "beef", "wolf"), "two beef on a hurt wolf");
+		expectHealth(server, FLOOR, 24, "after two beef");
+		MobScene.removeMobs(ctx, server);
+	}
+
+	private static void feedsNoneThatIsNotHurt(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("stick", "beef 3"));
+		String nothing = "ERR NOT_ALLOWED | beef does nothing now to the wolf near you (%s: 1); the nearest is at " + text(FLOOR) + " | hint=" + OTHERS + "%s";
+		own(ctx, server, "wolf", FLOOR);
+		UseDriver.check(nothing.formatted("not hurt", "; a pet is healed only when it is hurt, and get_surroundings tells its health then"), use(ctx, mcp, "beef", "wolf"), "beef on a whole wolf");
+		MobScene.removeMobs(ctx, server);
+		MobScene.summon(ctx, server, "wolf", FLOOR, FOREIGN + ",Health:3f");
+		UseDriver.check(nothing.formatted("somebody else's", ""), use(ctx, mcp, "beef", "wolf"), "beef on somebody else's hurt wolf");
+		expectHealth(server, FLOOR, 3, "somebody else's");
+		MobScene.removeMobs(ctx, server);
+		MobScene.summon(ctx, server, "wolf", FLOOR, "NoAI:1b,Health:3f");
+		UseDriver.check(nothing.formatted("not tame", "; use tames a wolf with bone, a cat with cod or salmon, and a parrot with seeds"), use(ctx, mcp, "beef", "wolf"), "beef on a wild hurt wolf");
+		expectCarried(ctx, server, "beef 3, stick 1", "after no wolf was fed");
+		MobScene.removeMobs(ctx, server);
+	}
+
+	/** The wild one is nearer. It gets nothing as long as the player's own is hurt. Vanilla: cod gives a cat 2 of its health. */
+	private static void healsACatBeforeItTamesOne(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		BlockPos own = FLOOR.east();
+		MobScene.summon(ctx, server, "cat", FLOOR, "NoAI:1b");
+		own(ctx, server, "cat", own);
+		hurt(ctx, server, own, 7);
+		carry(ctx, server, 0, List.of("stick", "cod 2"));
+		UseDriver.check("OK used=cod n=2 on=cat pos=" + text(own) + " health=10/10 left=0", use(ctx, mcp, "cod", "cat"), "cod with a wild cat and a hurt one");
+		carry(ctx, server, 0, List.of("stick", "cod 64"));
+		String reply = use(ctx, mcp, "cod", "cat");
+		if (!reply.startsWith("OK used=cod ") || !reply.contains(" on=cat pos=" + text(FLOOR) + " tamed=")) {
+			throw new AssertionError("use cod when only the wild cat is left: it should be for that one, but was <" + reply + ">");
+		}
+		MobScene.removeMobs(ctx, server);
+	}
+
+	private static void hurt(ClientGameTestContext ctx, TestServerContext server, BlockPos pos, float health) {
+		server.runOnServer(s -> pet(s.overworld(), pos).setHealth(health));
+		ctx.waitFor(mc -> pet(mc.level, pos).getHealth() == health);
+	}
+
+	private static void expectHealth(TestServerContext server, BlockPos pos, float expected, String when) {
+		float health = server.computeOnServer(s -> pet(s.overworld(), pos).getHealth());
+		if (health != expected) throw new AssertionError("a pet " + when + ": its health should be " + expected + " but is " + health);
+	}
+
+	private static String use(ClientGameTestContext ctx, McpTestClient mcp, String item, String kind) {
+		JsonObject args = new JsonObject();
+		args.addProperty("item", item);
+		args.addProperty("entity", kind);
+		return mcp.call(ctx, "use", args);
 	}
 
 	/** Summons a pet of the player that does nothing by itself but to sit down and to get up as it is told. */

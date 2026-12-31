@@ -46,6 +46,8 @@ Give either all of `x`, `y` and `z`, or `entity`, or none of them [to throw an `
 | `bone` | `wolf` | [Tames it](#taming) |
 | `cod`, `salmon` | `cat` | The same |
 | seeds, such as `wheat_seeds` | `parrot` | The same |
+| meat and fish, such as `beef` | `wolf` | [Heals one of the player's own](#healing-a-pet) that is hurt |
+| `cod`, `salmon` | `cat` | The same |
 
 ### On neither
 
@@ -63,13 +65,14 @@ got
 
 OK used=wheat on=cow pos=14,64,9 left=11
 OK used=bone n=4 on=wolf pos=12,64,5 tamed=true left=7
+OK used=beef n=5 on=wolf pos=12,64,5 health=40/40 left=2
 OK used=ender_eye dir=n toward=-173,64,-984 eye=-3,71,-11 left=11
 ```
 
 | Key | Meaning |
 |---|---|
 | `used` | The item that was used |
-| `n` | Only with `count` and for [taming](#taming): how often it was used; left out when that is once |
+| `n` | Only with `count`, for [taming](#taming) and for [healing](#healing-a-pet): how often it was used; left out when that is once |
 | `on` | The kind of animal. `pos` is where it stood when the server confirmed it |
 | `now` | Only for a place: what was at `pos` when the server confirmed it: `air`, `water`, `obsidian`, `fire`, `nether_portal`. Except for buckets, water in bottles, fire and food on a campfire with its properties: `wheat[age=5]`. Between other sources, water that was taken is back soon after |
 | `carry` | What a bucket or a bottle has become; left out when the player does not carry it, as in creative mode, where a full bucket stays full |
@@ -80,6 +83,7 @@ OK used=ender_eye dir=n toward=-173,64,-984 eye=-3,71,-11 left=11
 | `left` | For `bone_meal`, `ender_eye`, `glass_bottle`, `honeycomb`, food and what goes into a composter: how many the player still carries |
 | `baby` | Only for food, and only as `baby=true`: a young animal ate it. It grows faster, and has no young |
 | `tamed` | Only for [taming](#taming): whether the animal is tame. With `tamed=false`, the item is used up |
+| `health` | Only for [healing](#healing-a-pet): what the pet has now and what it can have |
 
 When something drops, such as the wool, the player [picks it up](README.md#picking-up-what-drops) and goes back. `got` is what they have picked up, and `drops` what still lies there and why. That is so for `shears`, a full composter, a hoe on `rooted_dirt` and bone meal on a tall flower.
 
@@ -254,8 +258,8 @@ OK used=ender_eye pos=1023,30,-514 now=end_portal_frame[eye=true,facing=south] o
 With several of a kind around, the tool takes the nearest one:
 
 - that the player can see and reach, which is up to 3 blocks from their eyes. When there is none, they [walk to where they reach one](README.md#getting-within-reach);
-- to which the item does something. Sheep without wool, young ones for shears and buckets, armadillos that are rolled up, and wolves, cats and parrots that are tame already or angry are passed over;
-- that is grown, when it is fed or tamed. A young one gets something only when no grown one takes it.
+- to which the item does something. Sheep without wool, young ones for shears and buckets, armadillos that are rolled up, and wolves, cats and parrots that are tame already or angry are passed over. So are pets that are not hurt or not the player's own, for what [heals](#healing-a-pet);
+- that is grown, when it is fed, healed or tamed. A young one gets something only when no grown one takes it.
 
 When it is none of them, the error says where the next one is and how far away, or why the item does nothing to them:
 
@@ -303,8 +307,8 @@ A wolf, a cat or a parrot that is tame belongs to the player.
 - Each item tames the animal only by chance (vanilla): a bone and a fish in one of 3 cases, seeds in one of 10. So one call goes on until the animal is tame or the player has none left, and at most 64 times.
 - With several of a kind around, each item goes to the nearest one then. That makes no difference, because the chance is always the same.
 - When the animal walks away in between, the player goes after it, as far as one call [walks](README.md#getting-within-reach).
-- A tame wolf or cat sits down where it is, and stays there until its owner clicks on it with an empty hand. No tool does that yet.
-- One that is tame already is refused, whomever it belongs to, and so is a wolf that is angry.
+- A tame wolf or cat sits down where it is, and stays there until its owner tells it to get up: [order_pet](order_pet.md).
+- One that is tame already is not tamed again, whomever it belongs to, and neither is a wolf that is angry.
 
 ### Cats that run away
 
@@ -316,6 +320,23 @@ A cat that is not tame runs away from a player who comes near, and comes by itse
 - In peaceful difficulty and in creative mode no cat runs away, so the player walks right up to it.
 
 Measured in a field with some trees, with animals that moved by themselves, once per animal: 46 of 48 wolves 5 to 15 blocks away were tame after one call, and the other 2 after a second one. Of 96 cats 12 to 20 blocks away, 72 were tame after one call and 95 after a second one. The call that tamed one took 4 to 18 seconds, half of them less than 10. When a call ended without that, the player had walked as far or set out as often as one call does, and the cat had run on.
+
+## Healing a pet
+
+```
+OK used=beef n=5 on=wolf pos=12,64,5 health=40/40 left=2
+OK used=cod on=cat pos=10,64,-9 health=8/10 left=0
+```
+
+What a wolf or a cat eats heals it when it is the player's own and hurt:
+
+- A wolf eats all meat and fish that players eat, raw or cooked, rotten flesh, pufferfish and rabbit stew. A cat eats raw cod and raw salmon. (Vanilla: the tags `wolf_food` and `cat_food`.)
+- A wolf gets back twice as much health as the food is worth to a player, such as 6 for beef and 16 for cooked beef. A cat gets back as much as it is worth to them, 2 for both fish. A tame wolf has 40 health when it is whole, and a cat 10.
+- One call goes on until the pet is whole or the player has none left, and at most 64 times. When it walks away in between, the player goes after it. With several that are hurt, each piece goes to the nearest one then.
+- [get_surroundings](get_surroundings.md#tame-animals) and [find_mobs](find_mobs.md) tell which pets are hurt, such as `wolf[yours,health=12/40]`.
+- **One that is not hurt is not fed**: in vanilla it would then be ready to have young. The reason says so, such as `beef does nothing now to the wolf near you (not hurt: 1)`.
+- **Fish for a cat** heals or tames. While one of the player's own that is near is hurt, it is for that one, even when a wild cat is nearer.
+- Pets of others are left alone.
 
 ## How it uses an item
 
@@ -352,7 +373,7 @@ Until the click, everything is checked again in each tick. When it is no longer 
 
 The client changes the place by itself first, and the server may undo it. So the reply comes only when the server has answered. Bone meal and plants for a composter count as used when the block has changed or the server has used one up, and a bottle or food on a campfire only when that is so.
 
-On an animal it is confirmed when the server has shown that the sheep has no wool, that the animal is tame, or that a bucket or some food was used up.
+On an animal it is confirmed when the server has shown that the sheep has no wool, that the animal is tame, or that a bucket or some food was used up. In creative mode nothing is used up, so there the tool waits for half a second after each piece that heals or tames.
 
 ## What it does not do
 
@@ -411,7 +432,7 @@ They are lit with their own position, and may stand beside something that burns,
 
 ### Animals
 
-- **Wolves, cats, horses** and others that have to be tamed or won over first are not fed, neither before nor after that. Of these, only wolves, cats and parrots can be [tamed](#taming): a horse is tamed by riding it.
+- **Wolves, cats, horses** and others that have to be tamed or won over first are not fed so that they have young, neither before nor after that. Of these, only wolves, cats and parrots can be [tamed](#taming): a horse is tamed by riding it. Only the player's own wolves and cats are [healed](#healing-a-pet); no food heals a parrot, and horses, llamas and nautiluses, which some food heals, are left out.
 - **Hoglins** are not fed, because they attack.
 - **Pandas** are not fed, because they also eat bamboo when nothing comes of it, and **happy ghasts** are not, because only young ones eat.
 - **On a lead**: no shears, which would cut the lead. When the player holds the lead, nothing else either, because they would let go of it.
@@ -606,9 +627,18 @@ On the same platform. The animals have no AI, and the test moves them. It decide
 - A wolf that the fourth bone tames, and one that none of three does.
 - A wolf that walks 4 blocks away in between: the player goes after it, and `n` counts all bones.
 - Pressing B in between, also while the player goes after a wolf: the error says how many bones were used up.
-- `NOT_ALLOWED`: a wolf and a cat of somebody else, and an angry wolf.
+- `NOT_ALLOWED`: a wolf and a cat of somebody else, and an angry wolf. For the cat the reason is that it is somebody else's, because cod could heal it.
 - A cat 14 blocks away, where there are monsters: the player stands still between 6 and 10 blocks from it with the cod in hand, also after it has gone on, and tames it once it is there.
 - A cat behind the player: they never turn or move so fast that it would scare a cat. It does not come, and the answer is `NOT_USED`.
+
+### PetGameTest
+
+The pets do not walk.
+
+- A wolf with 12 of 40 health gets 5 of 7 beef and is whole, also on the server. It still stands. To one 6 blocks away the player walks.
+- With 2 beef it has 24 of 40 then, and `left=0`.
+- `NOT_ALLOWED`, and no beef is gone: a wolf that is not hurt, and a hurt one that is somebody else's or wild.
+- A hurt cat of the player's gets the cod, although a wild one is nearer. The next call is for the wild one.
 
 ### ThrowEyeGameTest
 

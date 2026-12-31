@@ -97,6 +97,13 @@ class AnimalRulesTest {
 	}
 
 	@Test
+	void tellsWhyAPetIsNotHealed() {
+		String answer = "ERR NOT_ALLOWED | wheat does nothing now to the cow near you (%s: 1); the nearest is at 1,2,3 | hint=go on with goto, and call get_surroundings to look for others%s";
+		assertEquals(answer.formatted("not hurt", "; a pet is healed only when it is hurt, and get_surroundings tells its health then"), refused(unfit(1, Unfit.NOT_HURT)));
+		assertEquals(answer.formatted("somebody else's", ""), refused(unfit(1, Unfit.NOT_YOURS)));
+	}
+
+	@Test
 	void saysHowAShyOneComesToThePlayer() {
 		assertEquals("ERR CANNOT_REACH | the next cat to use cod on is at 1,2,3, 12.4 blocks away; a wild one runs away from you, and comes to you when you stand"
 			+ " still at most 9 blocks away with cod in hand | hint=go closer with goto, then call it again",

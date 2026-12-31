@@ -191,9 +191,10 @@ public class TameGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("stick", "bone", "cod"));
 		for (String kind : List.of("wolf", "cat")) {
 			String item = kind.equals("wolf") ? "bone" : "cod";
-			// Somebody else's.
+			// What a cat likes also heals one, but only the player's own.
+			String why = kind.equals("wolf") ? "tamed already" : "somebody else's";
 			summon(ctx, server, kind, NEAR, "Owner:[I;1,2,3,4]");
-			check("ERR NOT_ALLOWED | " + item + " does nothing now to the " + kind + " near you (tamed already: 1); the nearest is at " + text(NEAR) + AWAY,
+			check("ERR NOT_ALLOWED | " + item + " does nothing now to the " + kind + " near you (" + why + ": 1); the nearest is at " + text(NEAR) + AWAY,
 				use(ctx, mcp, item, kind), "on a tame " + kind);
 			MobScene.removeMobs(ctx, server);
 		}

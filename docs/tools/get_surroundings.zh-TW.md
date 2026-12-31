@@ -94,7 +94,7 @@ blocks r=16
 | `sitting` | 牠坐著，會留在原地。沒坐著時省略 |
 | `health` | 剩下的血量和滿血的血量。只有玩家自己的寵物受傷時才寫，這時牠自己一行 |
 
-用 [order_pet](order_pet.zh-TW.md) 可以讓寵物坐下或站起來。
+用 [order_pet](order_pet.zh-TW.md) 可以讓寵物坐下或站起來，用 [use](use.zh-TW.md#治療寵物) 可以治療。
 
 ## 掉落物
 

@@ -94,7 +94,7 @@ A tame animal has more in brackets, so that it stands apart from the wild ones o
 | `sitting` | It sits, and so stays where it is. Left out when it does not |
 | `health` | What it has left and what it can have. Only for one of the player's own that is hurt, which has a line of its own then |
 
-[order_pet](order_pet.md) has a pet sit down or get up.
+[order_pet](order_pet.md) has a pet sit down or get up, and [use](use.md#healing-a-pet) heals one.
 
 ## Drops
 

@@ -10,6 +10,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
+import wayfarer.client.world.Nearby;
 import wayfarer.core.control.WaitLimits;
 
 import java.util.List;
@@ -45,28 +46,33 @@ final class Luring {
 	private Luring() {
 	}
 
+	/** Whether the animal runs away from this player. */
+	static boolean isNeeded(LocalPlayer player, Animal animal) {
+		return !Nearby.isTame(animal) && isNeeded(player, animal.getType());
+	}
+
 	/**
-	 * Whether an animal of the kind runs away from this player. Vanilla: only cats that are not tamed do ({@code Cat.CatAvoidEntityGoal}), and nobody runs away from
-	 * whom monsters leave alone ({@code TargetingConditions.test}).
+	 * Whether one of the kind that is not tame does. Vanilla: of those only cats ({@code Cat.CatAvoidEntityGoal}), and nobody runs away from whom monsters leave alone
+	 * ({@code TargetingConditions.test}).
 	 */
-	static boolean isNeeded(LocalPlayer player, EntityType<?> kind) {
+	private static boolean isNeeded(LocalPlayer player, EntityType<?> kind) {
 		return kind == EntityTypes.CAT && player.canBeSeenAsEnemy() && player.level().getDifficulty() != Difficulty.PEACEFUL;
 	}
 
-	/** For how many game ticks the player waits in a call until they can click on an animal of the kind. */
+	/** For how many game ticks the player waits in a call until they can click on one of the kind that is not tame. */
 	static int patience(LocalPlayer player, EntityType<?> kind) {
 		return isNeeded(player, kind) ? PATIENCE : WaitLimits.BLOCKED;
 	}
 
 	/** The first of these that comes to the player by itself when it is at most so many blocks away, or null. */
 	static Animal coming(LocalPlayer player, List<Animal> animals, double from) {
-		return animals.stream().filter(animal -> isNeeded(player, animal.getType()) && animal.closerThan(player, from) && !animal.closerThan(player, STOPS))
+		return animals.stream().filter(animal -> isNeeded(player, animal) && animal.closerThan(player, from) && !animal.closerThan(player, STOPS))
 			.findFirst().orElse(null);
 	}
 
 	/** Turns the player toward a point, or a bit that way when the animal is so near that more would scare it. */
 	static void turn(LocalPlayer player, Animal animal, Vec3 to) {
-		if (!isNeeded(player, animal.getType()) || !animal.closerThan(player, SCARED)) {
+		if (!isNeeded(player, animal) || !animal.closerThan(player, SCARED)) {
 			player.lookAt(EntityAnchorArgument.Anchor.EYES, to);
 			return;
 		}

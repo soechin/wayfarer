@@ -59,7 +59,7 @@ final class UsingOnAnimal implements Dropping {
 		this.item = item;
 		this.use = use;
 		this.uses = uses;
-		patience = Luring.patience(player, kind);
+		patience = use.patience(player, kind);
 		progress = uses.progress(patience);
 	}
 
@@ -181,7 +181,7 @@ final class UsingOnAnimal implements Dropping {
 		Hindrance hindrance = found.hindrance();
 		String before = UseRules.confirmed(progress.uses());
 		Animal next = found.tooFar() ? found.others().getFirst() : null;
-		if (next == null || !Luring.isNeeded(player, kind)) return new Hindrance(after(hindrance.reply()), hindrance.at(), hindrance.tooFar(), 0, before);
+		if (next == null || !Luring.isNeeded(player, next)) return new Hindrance(after(hindrance.reply()), hindrance.at(), hindrance.tooFar(), 0, before);
 		SeenMob seen = new SeenMob(BlockSurroundings.text(next.blockPosition()), next.distanceTo(player), false, null);
 		return new Hindrance(after(AnimalRules.shy(Carried.id(item), MobSight.id(kind), seen, (int) Luring.NEAR)), hindrance.at(), true, Luring.NEAR, before);
 	}

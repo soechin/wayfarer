@@ -94,6 +94,7 @@
 | 馴服狼、貓和鸚鵡 | ✅ | [use](tools/use.zh-TW.md#馴服) | |
 | 馴服馬之類的 | ⬜ | | |
 | 讓馴服的狼、貓或鸚鵡坐下、站起來 | ✅ | [order_pet](tools/order_pet.zh-TW.md) | |
+| 用食物治療馴服的狼或貓 | ✅ | [use](tools/use.zh-TW.md#治療寵物) | |
 | 採蜂蜜和蜂巢 | ✅ | [use](tools/use.zh-TW.md#蜂蜜和蜂巢) | |
 | 釣魚 | ✅ | [fish](tools/fish.zh-TW.md) | |
 
