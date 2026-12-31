@@ -55,8 +55,8 @@ public final class TearDownTool {
 				+ "frames and paintings that hang on a block come off with it, and what they drop is picked up, too. For a single block, call break_block. "
 				+ "The reply comes when it is done, or after about " + WorkProgress.MAX_TICKS / WaitLimits.SECOND / 60 + " minutes, in which it takes down about 120 blocks with "
 				+ "iron tools: broke= is how many blocks it has taken down, left= how many still stand, with a line under left for each kind that says where and why=. "
-				+ "none_there=true means that none of them stands there any more. Call it again with the same blocks to go on. stopped=inventory_full means "
-				+ "that you have to put things into a chest or drop some first. To reach what is high up, it stands on a pillar of blocks that you carry, such as "
+				+ "none_there=true means that none of them stands there any more. "
+				+ "To reach what is high up, it stands on a pillar of blocks that you carry, such as "
 				+ "dirt, as high as it has to be, and takes it away again; when you carry too few, why= says how many it takes. helper_blocks are those that it "
 				+ "could not take away any more: remove them with break_block. When an error names them, the next call there takes them away and brings "
 				+ "you down from them.",

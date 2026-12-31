@@ -7,7 +7,6 @@ import wayfarer.client.attacking.Attacking;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.road.PickingUp;
 import wayfarer.core.attacking.HuntProgress;
-import wayfarer.core.control.WaitLimits;
 import wayfarer.core.shooting.Aim;
 import wayfarer.mcp.Args;
 import wayfarer.mcp.ToolRegistry;
@@ -42,9 +41,7 @@ public final class AttackTool {
 				+ "if more than one; pos= where the last one died; also= other kinds that you killed; with= your weapon, none for a bare hand; "
 				+ "health= what you have left. After the fight you pick up what dropped, as far as you can walk there and back, and stay there: you= is "
 				+ "where you are now. got lists what you have picked up, or got none=true, and drops what is left, with pos= and others= where it lies "
-				+ "and why= the reason. The ender_dragon takes several calls: it is hit by hand where it lands, and each call ends after at "
-				+ "most " + WaitLimits.LONGEST_CALL / WaitLimits.SECOND + " seconds with NOT_KILLED and how much health it has left. As long as there are end_crystals, "
-				+ "which heal it, the answer is NOT_ALLOWED. An end_crystal on its pillar it lets explode by hand: it gets you up beside it on blocks that you carry, such as "
+				+ "and why= the reason. The ender_dragon takes several calls: it is hit by hand where it lands, once the end_crystals, which heal it, are gone. An end_crystal on its pillar it lets explode by hand: it gets you up beside it on blocks that you carry, such as "
 				+ "end_stone or dirt, hides you behind one of them, hits the crystal, and brings you down again over the blocks, which it takes away. In that reply, left= is "
 				+ "how many others you know of, and helper_blocks are those of the way up that are still there.",
 			ToolRegistry.Hints.USE, Args.schema(props, "anyway"), (args, cancelled) -> {

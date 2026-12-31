@@ -39,10 +39,10 @@ public final class LevelGroundTool {
 				+ "back, and the last steps that lead out of a pit. It fills one block deep with blocks that you carry (" + String.join(", ", FloorBlocks.ALL)
 				+ "), or in creative mode takes by itself, like those beside the hole if you have them. The reply comes when it is done, or after about "
 				+ WorkProgress.MAX_TICKS / WaitLimits.SECOND / 60 + " minutes, in which it digs about 250 blocks of dirt with an iron shovel or 160 of stone with an "
-				+ "iron pickaxe: dug= and placed= are how many blocks it has dug and placed, left= how many are still to do; "
-				+ "call it again with the same arguments to go on. The lines under left say where those are and why= they stay. above= is how many natural "
-				+ "blocks lie right on top of the area: the ceiling of a room, or the rest of a hill for which height was too small. stopped=inventory_full "
-				+ "means that you have to put things into a chest or drop some first. To reach higher, it stands on a pillar of "
+				+ "iron pickaxe: dug= and placed= are how many blocks it has dug and placed, left= how many are still to do. "
+				+ "The lines under left say where those are and why= they stay. above= is how many natural "
+				+ "blocks lie right on top of the area: the ceiling of a room, or the rest of a hill for which height was too small. "
+				+ "To reach higher, it stands on a pillar of "
 				+ "blocks that you carry, such as dirt, as high as it has to be, and takes it away again; when you carry too few, why= says how many it takes. "
 				+ "helper_blocks are those that it could not take away any more: remove them with break_block. When an error names them, the next call there "
 				+ "takes them away and brings you down from them.",

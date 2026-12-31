@@ -41,7 +41,7 @@ public final class FarmTool {
 				+ "confirmed, growing= is how many crops are not ripe yet, empty= how many blocks of farmland have nothing on them because plant was left out, and not_empty= on how many "
 				+ "something else stands, which the lines under not_empty name. dry= is how many blocks of farmland have no water within 4 blocks to a side, at their height or one "
 				+ "above: crops grow more slowly there, and without one it turns back into dirt. left= is what is still to be done, and the lines under left say where and why= it is "
-				+ "left; call it again with the same arguments to go on. The lines under got say of what you carry more than before, those under drops what still lies there.",
+				+ "left. The lines under got say of what you carry more than before, those under drops what still lies there.",
 			ToolRegistry.Hints.BREAK, Args.schema(props, "plant", "leave_ripe"), (args, cancelled) -> {
 				int x1 = Args.integer(args, "x1");
 				int z1 = Args.integer(args, "z1");
