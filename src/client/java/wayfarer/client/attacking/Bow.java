@@ -33,12 +33,8 @@ final class Bow {
 	static final int DRAWN = BowItem.MAX_DRAW_DURATION + 2;
 	/** Vanilla: what an arrow does at least that flies as fast as from a bow that is fully drawn ({@code AbstractArrow.onHitEntity}), before armor. */
 	static final double DAMAGE = 2 * 3;
-	/**
-	 * How many ticks lie between where the player knows the mark to be and when the arrow begins to fly. Derived: one because they look there in this tick and
-	 * shoot in the next one, and one each until the client hears of the server and the server of the client. Cost: over a slow connection it is more, and
-	 * arrows at what moves fast miss.
-	 */
-	private static final int LATE = Motion.AGE + 3;
+	/** The player looks there in this tick and shoots in the next one, but {@link ArrowPath} counts the first tick of the flight itself. */
+	private static final int LATE = Motion.LATE;
 	/** Design choice: how often the way of an arrow to something that moves is worked out anew. Each time it is off by less than a tenth of before. */
 	private static final int ROUNDS = 3;
 

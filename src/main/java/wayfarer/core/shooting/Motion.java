@@ -15,6 +15,12 @@ public final class Motion {
 	 * is one tick ago on average, and each of them was 0, 1 or 2 ticks old by then, which is one more.
 	 */
 	public static final int AGE = EVERY - 1;
+	/**
+	 * Derived: how many ticks lie between {@link #place} and when it counts what the player does now: {@link #AGE}, one each until the client hears of the server and
+	 * the server of the client, and one until mobs move there again. Measured: of 33 arrows at what flew evenly, 32 went through its middle, and one was a tick
+	 * early. Cost: over a slow connection it is more, and what the player does comes too late for what moves fast.
+	 */
+	public static final int LATE = AGE + 3;
 
 	/** A place, or how far something moves. */
 	public record Point(double x, double y, double z) {

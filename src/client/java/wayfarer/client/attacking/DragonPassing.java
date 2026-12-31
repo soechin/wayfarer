@@ -14,12 +14,8 @@ import java.util.stream.Collectors;
 
 /** Sees when an ender dragon flies at the player. Client thread only. */
 final class DragonPassing {
-	/**
-	 * Measured: how many ticks lie between {@link Motion#place} and when the server reckons with a look at it. One flew by right above the player with 1 block in a
-	 * tick. When they turned around 3, 5 and 6 ticks ahead of it, its wings hit them once, once and never. Cost: over a slow connection it is more, and one that is
-	 * right above them can still hit them once.
-	 */
-	private static final int LATE = 6;
+	/** Vanilla: a shield stops what comes from where the head faces ({@code LivingEntity.applyItemBlocking}), and that follows a look a tick later ({@code Player.aiStep}). */
+	private static final int LATE = Motion.LATE + 1;
 
 	private final Map<EnderDragon, Motion> motions = new HashMap<>();
 	/** In which tick of the player this was asked last. */
