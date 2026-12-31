@@ -81,9 +81,12 @@ public final class Falling implements Aside {
 		return move == Splash.Move.NOTHING ? Taken.NO : Taken.SNEAKING;
 	}
 
-	/** Whether they fall freely, it can hurt them, and they have the water for it. */
+	/**
+	 * Whether they fall freely, it can hurt them, and they have the water for it. Vanilla: what they climb slows them down, and a fall begins anew below it
+	 * ({@code LivingEntity.handleOnClimbable}).
+	 */
 	private static boolean falls(LocalPlayer player) {
-		return !player.onGround() && player.getDeltaMovement().y < 0 && !player.isInWater() && !player.isInLava() && !player.isPassenger()
+		return !player.onGround() && player.getDeltaMovement().y < 0 && !player.onClimbable() && !player.isInWater() && !player.isInLava() && !player.isPassenger()
 			&& !player.isFallFlying() && !player.getAbilities().flying && !player.getAbilities().invulnerable && !player.hasEffect(MobEffects.SLOW_FALLING)
 			&& player.mayBuild() && Carried.slot(player, stack -> stack.is(Items.WATER_BUCKET)) >= 0
 			&& !player.level().environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, player.blockPosition());

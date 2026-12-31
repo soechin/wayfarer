@@ -70,6 +70,7 @@ public class GotoLaddersGameTest implements FabricClientGameTest {
 			climbsToWhatIsOutOfReach(ctx, server, mcp);
 			tellsWhoeverHangsWithNoWayOff(ctx, server, mcp);
 			getsOutOfAnArmOfScaffolding(ctx, server, mcp);
+			getsDownWithAWaterBucket(ctx, server, mcp);
 		}
 	}
 
@@ -296,6 +297,17 @@ public class GotoLaddersGameTest implements FabricClientGameTest {
 			checkStart("OK pos=" + text(START), mcp.call(ctx, tool, target(START)), "by " + tool + " out of an arm of scaffolding");
 			unhurt(ctx, "after " + tool + " out of an arm of scaffolding");
 		}
+	}
+
+	/** The water is for a fall, and whoever climbs does not fall. */
+	private static void getsDownWithAWaterBucket(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		house(ctx, server, LADDER);
+		carry(ctx, server, 0, List.of("water_bucket"));
+		mcp.call(ctx, "get_status");
+		upAndDown(ctx, mcp, UPSTAIRS, "a ladder with a water bucket");
+		clear(ctx, server);
+		for (int i = 0; i < RUNGS; i++) place(ctx, server, FOOT.above(i), "scaffolding[distance=0]");
+		upAndDown(ctx, mcp, FOOT.above(RUNGS), "scaffolding with a water bucket");
 	}
 
 	private static void upAndDown(ClientGameTestContext ctx, McpTestClient mcp, BlockPos end, String on) {

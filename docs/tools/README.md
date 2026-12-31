@@ -354,7 +354,7 @@ A player who falls so far that it hurts, which is 4 blocks or more, pours a buck
 
 - In the last second of the fall they take the bucket in hand and sneak, because water would go into leaves or a slab otherwise. They pour it as soon as the ground is within reach.
 - They need a bucket of water anywhere in the inventory, and a game mode in which they may place blocks.
-- They leave it when they come down in water or lava, glide, fly, ride, fall slowly, or are where water evaporates, as in the nether.
+- They leave it when they come down in water or lava, climb down a ladder or the like, glide, fly, ride, fall slowly, or are where water evaporates, as in the nether.
 
 Measured:
 
