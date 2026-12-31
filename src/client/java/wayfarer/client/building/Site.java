@@ -445,12 +445,13 @@ final class Site extends Plot {
 		}).contains(new Pos(beside.x() - place.x(), beside.y() - place.y(), beside.z() - place.z()));
 	}
 
-	/** The commands that bring their blocks to those of the places that are {@code chosen}, for so many boxes at most. */
-	List<FillCommands.Command> commands(Predicate<Pos> chosen, int most) {
-		return FillCommands.next(design, place -> chosen.test(place) ? put(place) : null, most);
+	/** The commands that bring their blocks to those of the places that are {@code chosen}. */
+	FillCommands commands(Predicate<Pos> chosen) {
+		return new FillCommands(design, chosen);
 	}
 
-	private FillCommands.Put put(Pos place) {
+	/** How the block comes to {@code place} with a command as things are now. */
+	FillCommands.Put put(Pos place) {
 		BlockState state = standing(place);
 		Pos way = toSecond(state);
 		String second = way == null ? null : BlockStateParser.serialize(state.hasProperty(BlockStateProperties.BED_PART)

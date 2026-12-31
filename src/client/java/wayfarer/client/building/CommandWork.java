@@ -83,6 +83,8 @@ final class CommandWork implements Action {
 	private final Map<Pos, String> kept = new HashMap<>();
 	/** The places that were seen with their block after it was asked for, with how many items that would have taken. */
 	private final Map<Pos, Integer> built = new HashMap<>();
+	/** What is still to be asked for of all that was open when the player looked last at the whole design. */
+	private FillCommands commands;
 	/** What was asked for last, with how many items that would take. */
 	private Map<Pos, Integer> sent = Map.of();
 	/** Until when to wait for what was asked for last. */
@@ -108,6 +110,7 @@ final class CommandWork implements Action {
 		this.site = site;
 		this.helpers = new HashMap<>(helpers);
 		this.remember = remember;
+		commands = site.commands(_ -> false);
 		home = player.position();
 		flew = player.getAbilities().flying;
 		count(site.needs());
@@ -177,7 +180,9 @@ final class CommandWork implements Action {
 		missing.removeIf(site::isDone);
 		if (!missing.isEmpty() && player.tickCount < until) return false;
 		sent.forEach((place, items) -> {
-			if (!missing.contains(place)) built.put(place, items);
+			if (missing.contains(place)) return;
+			built.put(place, items);
+			left -= items;
 		});
 		// Where the server does nothing at all, it is the same thing that goes wrong, wherever that is.
 		if (missing.size() == sent.size()) progress.failed(new Pos(site.box().x1(), site.box().y1(), site.box().z1()));
@@ -186,8 +191,12 @@ final class CommandWork implements Action {
 		return true;
 	}
 
-	/** Sends the next commands, or goes to where there is more to do; answers whether there is anything to do or to wait for. */
+	/**
+	 * Sends the next commands, or goes to where there is more to do; answers whether there is anything to do or to wait for. It looks at the whole design again
+	 * only when all that was open the last time has had its turn.
+	 */
 	private boolean goesOn() {
+		if (sendNext()) return true;
 		List<Need> needs = site.needs();
 		count(needs);
 		boolean clears = clearHelpers();
@@ -216,13 +225,19 @@ final class CommandWork implements Action {
 		return true;
 	}
 
-	/** Asks for those of the places that can get their block now; answers whether there are any. */
+	/** Begins to ask for those of the places that can get their block now; answers whether there are any. */
 	private boolean send(List<Pos> places, Predicate<Pos> chosen) {
 		Set<Pos> now = new HashSet<>(places);
-		List<Command> commands = site.commands(place -> now.contains(place) && chosen.test(place) && isPossible(place), MOST);
-		if (commands.isEmpty()) return false;
+		commands = site.commands(place -> now.contains(place) && chosen.test(place));
+		return sendNext();
+	}
+
+	/** Asks for the next of them, as many as go at once; answers whether there are any. */
+	private boolean sendNext() {
+		List<Command> next = commands.next(place -> isPossible(place) ? site.put(place) : null, MOST);
+		if (next.isEmpty()) return false;
 		sent = new HashMap<>();
-		for (Command command : commands) {
+		for (Command command : next) {
 			run(command.text());
 			for (Pos place : command.places()) sent.computeIfAbsent(place, _ -> site.itemsLeft(place));
 		}
@@ -232,8 +247,9 @@ final class CommandWork implements Action {
 		return true;
 	}
 
-	/** Whether a command may bring the block there now, and it would stay. */
+	/** Whether the block is missing, and a command may bring it there now, and it would stay. */
 	private boolean isPossible(Pos place) {
+		if (!isKnown(place) || site.isDone(place)) return false;
 		if (tries.getOrDefault(place, 0) >= MAX_TRIES || !isFree(place) || site.falls(place) || site.wakes(place) || !site.holdsNow(place)) return false;
 		if (!progress.isDue(place)) return false;
 		if (site.places(place).stream().noneMatch(site::isOccupied)) return true;

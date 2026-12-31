@@ -72,6 +72,10 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `blocksOfOneBoxThatStandInDifferentWaysAreNotOneCommand` | 地上的火把之間有一支在牆上 |
 | `secondHalvesComeRightAfterTheFirstOnes` | 一排床：先放全部床尾，再放全部床頭 |
 | `noMoreBoxesThanAskedFor` | 到了數量就停，在一行中間也一樣 |
+| `onlyWhatIsChosenComes` | 沒有選到的格子不管那裡有什麼，都不在任何指令裡 |
+| `theRestComesNextInTheOrderOfTheDesign` | 每次都從上次停的地方接下去，最後一次什麼都沒有 |
+| `whatIsThereByNowIsLeftOutOfTheRest` | 上次放不下的範圍，輪到它時會再看一次，已經不需要方塊的那一格會把它拆開 |
+| `noPlaceIsAskedAgainForEachCall` | 500 個範圍的棋盤，每次十個：每一格最多問兩次，不是每次都問 |
 | `aBlockIsTakenAwayWithAir` | 收掉墊腳方塊的指令 |
 
 ## HoldTest

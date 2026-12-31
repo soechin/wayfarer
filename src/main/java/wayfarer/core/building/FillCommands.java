@@ -4,11 +4,14 @@ import wayfarer.core.nav.Pos;
 import wayfarer.core.observe.AreaList;
 import wayfarer.core.observe.Box;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
  * The commands with which the blocks of a design come into their places: one for each box that the design has. Only the places that need a block are in them,
@@ -33,30 +36,37 @@ public final class FillCommands {
 	public record Command(String text, List<Pos> places) {
 	}
 
-	private FillCommands() {
+	/** The places that have not had their turn yet, in the order of the design: those of each box that it has, or of a box that was one too many before. */
+	private final Deque<List<Pos>> left = new ArrayDeque<>();
+
+	/** @param chosen the places that are to get their blocks */
+	public FillCommands(Blueprint design, Predicate<Pos> chosen) {
+		for (List<Pos> written : design.written()) left.add(written.stream().filter(chosen).toList());
 	}
 
 	/**
-	 * The next commands, in the order of the design.
+	 * The next commands, in the order of the design, or none when no place is left that gets a block. A place has its turn only once, unless its box was one too many.
 	 *
-	 * @param puts what comes to a place now, or null when nothing does
+	 * @param puts what comes to a place now, or null when nothing does. It is asked only when it is the turn of the place, because what is there and around it changes meanwhile
 	 * @param most how many boxes at most
 	 */
-	public static List<Command> next(Blueprint design, Function<Pos, Put> puts, int most) {
+	public List<Command> next(Function<Pos, Put> puts, int most) {
 		List<Command> commands = new ArrayList<>();
-		int boxes = 0;
-		for (List<Pos> written : design.written()) {
+		int room = most;
+		while (room > 0 && !left.isEmpty()) {
 			Map<Put, List<Pos>> same = new LinkedHashMap<>();
-			for (Pos place : written) {
+			for (Pos place : left.removeFirst()) {
 				Put put = puts.apply(place);
 				if (put != null) same.computeIfAbsent(put, _ -> new ArrayList<>()).add(place);
 			}
+			Deque<List<Pos>> tooMany = new ArrayDeque<>();
 			for (Map.Entry<Put, List<Pos>> each : same.entrySet()) {
 				for (Box box : AreaList.joined(each.getValue())) {
-					if (boxes++ == most) return commands;
-					add(commands, each.getKey(), box);
+					if (room-- > 0) add(commands, each.getKey(), box);
+					else tooMany.push(box.blocks().toList());
 				}
 			}
+			tooMany.forEach(left::push);
 		}
 		return commands;
 	}

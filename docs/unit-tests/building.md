@@ -72,6 +72,10 @@ The commands that bring the blocks of a design to their places.
 | `blocksOfOneBoxThatStandInDifferentWaysAreNotOneCommand` | A torch on a wall among torches on the floor |
 | `secondHalvesComeRightAfterTheFirstOnes` | A row of beds: first all feet, then all heads |
 | `noMoreBoxesThanAskedFor` | It ends after so many, also in the middle of a line |
+| `onlyWhatIsChosenComes` | Places that are not chosen are in no command, whatever is there |
+| `theRestComesNextInTheOrderOfTheDesign` | Each call goes on where the one before has ended, and the last one has nothing |
+| `whatIsThereByNowIsLeftOutOfTheRest` | A box that was one too many is looked at again when it is its turn, and splits around a place that needs nothing any more |
+| `noPlaceIsAskedAgainForEachCall` | A checkerboard of 500 boxes, ten with each call: each place is asked at most twice, not once for each call |
 | `aBlockIsTakenAwayWithAir` | The command for a helper block |
 
 ## HoldTest
