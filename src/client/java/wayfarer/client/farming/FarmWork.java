@@ -204,7 +204,7 @@ final class FarmWork extends SmallSteps {
 		BlockPos ground = BlockSurroundings.at(one.ground());
 		return switch (one.plan().work()) {
 			case HARVEST -> Breaking.ready(player, ground.above());
-			case TILL -> Using.onPlace(player, pack.toTill(), ground);
+			case TILL -> Using.onPlace(player, pack::toTill, ground);
 			default -> Placing.ready(player, ground.above(), new WantedBlock(one.plan().crop().seed(), Map.of()));
 		};
 	}

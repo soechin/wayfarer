@@ -29,6 +29,7 @@ import wayfarer.core.using.UseTarget;
 import java.util.List;
 import java.util.concurrent.Future;
 import java.util.function.Function;
+import java.util.function.IntSupplier;
 import java.util.stream.Stream;
 
 /** Uses an item that the player carries on the world. Client thread only. */
@@ -91,14 +92,32 @@ public final class Using {
 		}
 		Use use = use(player, item, there);
 		Started outOfReach = Started.refused(() -> Hindrance.of(player, pos, true, use.aim(player, pos).refused()));
-		return outOfReach != null ? outOfReach : control.start(player, then.after(player, new UsingOnPlace(player, pos, item, use, count == null ? 1 : count)), cancelled);
+		return outOfReach != null ? outOfReach : control.start(player, then.after(player, new UsingOnPlace(player, pos, item, first(player, item), use, count == null ? 1 : count)), cancelled);
 	}
 
 	/** Uses an item that the player carries on a place; or why that is not possible. */
 	public static Ready onPlace(LocalPlayer player, Item item, BlockPos pos) {
+		return onPlace(player, item, first(player, item), pos);
+	}
+
+	/**
+	 * The same with one certain stack.
+	 *
+	 * @param slot where in the inventory that is, asked again and again because it moves when the player takes it in hand
+	 */
+	public static Ready onPlace(LocalPlayer player, IntSupplier slot, BlockPos pos) {
+		return onPlace(player, player.getInventory().getItem(slot.getAsInt()).getItem(), slot, pos);
+	}
+
+	private static Ready onPlace(LocalPlayer player, Item item, IntSupplier slot, BlockPos pos) {
 		Use use = use(player, item, player.level().getBlockState(pos));
 		ToolResult impossible = use.aim(player, pos).refused();
-		return impossible != null ? Ready.answered(impossible) : Ready.to(new UsingOnPlace(player, pos, item, use, 1));
+		return impossible != null ? Ready.answered(impossible) : Ready.to(new UsingOnPlace(player, pos, item, slot, use, 1));
+	}
+
+	/** Tells the slot of the item, the one in hand if possible. */
+	private static IntSupplier first(LocalPlayer player, Item item) {
+		return () -> Carried.slot(player, stack -> stack.is(item));
 	}
 
 	/** What the player does with an item that is for a place, where {@code there} is now. */

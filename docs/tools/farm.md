@@ -74,7 +74,7 @@ These are listed under `left`, each with its reason, and the rest is done all th
 |---|---|
 | A ripe crop for which the inventory has no room | Put things into a chest, or drop some toward a place outside the field |
 | Ground to plant without seeds. It tills only as many blocks as there are seeds for, and farmland that is there already gets them first, as long as the player gets to it | Get more of them |
-| Dirt and grass blocks without a hoe, or when the only one is about to break and worth a repair | Craft a hoe, or repair the one |
+| Dirt and grass blocks without a hoe, or when every one is about to break and worth a repair | Craft a hoe, or repair one |
 | Ground that is too dark for a crop to grow, with a light level below 9, also where it has just harvested one. Nether wart needs no light | Place torches |
 | What no way leads to. The player goes over [open ways](goto.md) and opens no doors nor fence gates. When a way leads there through one closed gate that is at most 3 blocks from the field, the reason names it | Open the gate, go in, and close it behind the player. Without such a gate, go to one of these places with `goto`, which opens doors, and with `make_path` when `goto` finds no way |
 | What the game has not loaded | Go there with `goto` |
@@ -128,7 +128,6 @@ How long it takes, each measured twice:
 - A crop that is there already and not ripe counts under `growing` in the dark as well. With a light level of exactly 8 it holds, but does not grow until there is more light.
 - An item that flies over a fence stays there, and is listed under `drops`.
 - Where it harvests one crop and `plant` names another, the first one is planted again. To change what grows there, harvest with `plant=none` first.
-- Of several hoes of the same kind it looks only at the first one.
 - It does not watch out for mobs.
 
 ## Errors
@@ -160,6 +159,7 @@ On a floor at y=250. After each field, all blocks on the ground and in it are as
 - 7 by 7 grass blocks and dirt around a block of water, with carrots: 45 blocks are tilled and planted, and nothing is dry. Short grass, a torch and a path stay, and the first two are listed.
 - Five seeds for 3 blocks of farmland and 15 of dirt: the farmland is planted, only 2 are tilled, and the reply says what is missing.
 - 15 seeds for 12 blocks of dirt, with 18 of farmland behind a fence: the 12 are tilled and planted, and the farmland is listed with its reason.
+- A diamond hoe that is about to break, and a new one behind it: only the new one is used.
 - `leave_ripe=true` around ripe wheat, and `plant=none`: only planted, and only harvested.
 - Pressing B in the middle stops it, the error says how much is done, and the keyboard input is back. The next call plants what the first one has harvested, although `plant` is left out, and all 25 wheat are picked up.
 - Pressing B right after the first hit, before the server hears of it: the error counts nothing as harvested. The next call plants that place again as well, and fetches what the crop has dropped, which lies at the other end of the area by then.
@@ -180,5 +180,5 @@ On a floor at y=250. After each field, all blocks on the ground and in it are as
 ### Not checked in the game
 
 - A mob that attacks. Every action ends in the same way then; [README](README.md#tests-of-shared-rules) says where that is checked.
-- `stopped=`, a hoe that is about to break, and what is not loaded. They are rules of [FarmReportTest](../unit-tests/farming.md#farmreporttest) and [FieldRulesTest](../unit-tests/farming.md#fieldrulestest).
+- `stopped=`, the reason when there is no other hoe than one that is about to break, and what is not loaded. They are rules of [FarmReportTest](../unit-tests/farming.md#farmreporttest) and [FieldRulesTest](../unit-tests/farming.md#fieldrulestest).
 - Farmland that turns back into dirt, because that depends on chance. The rule is in `FieldRulesTest`.

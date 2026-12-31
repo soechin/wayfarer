@@ -2,7 +2,7 @@ package wayfarer.client.farming;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import wayfarer.client.road.Gathering;
 import wayfarer.client.world.Carried;
@@ -12,6 +12,7 @@ import wayfarer.core.farming.FieldRules.Hoe;
 import wayfarer.core.farming.Supplies;
 
 import java.util.Comparator;
+import java.util.stream.IntStream;
 
 /** What the player carries for a field, as it is when it is asked. Client thread only. */
 final class Pack implements Supplies {
@@ -35,21 +36,22 @@ final class Pack implements Supplies {
 
 	@Override
 	public Hoe hoe() {
-		Item hoe = toTill();
-		return hoe == null ? Hoe.NONE : wear(hoe) == Wear.NEARLY_BROKEN ? Hoe.WEARS_OUT : Hoe.GOOD;
+		int slot = toTill();
+		return slot < 0 ? Hoe.NONE : wear(slot) == Wear.NEARLY_BROKEN ? Hoe.WEARS_OUT : Hoe.GOOD;
 	}
 
 	/**
-	 * The hoe to till with, or null without one: the one that is the least pity, as for the tools to dig with. Cost: of several of the same kind only the one
-	 * is looked at that would be used, so a good one can hide behind one that is about to break.
+	 * The inventory slot with the hoe to till with, or -1 without one: the one that is the least pity, as for the tools to dig with, and of several like that the
+	 * one in hand, then the first.
 	 */
-	Item toTill() {
-		return player.getInventory().getNonEquipmentItems().stream().filter(stack -> stack.is(ItemTags.HOES)).map(ItemStack::getItem).distinct()
-			.min(Comparator.comparing(this::wear)).orElse(null);
+	int toTill() {
+		Inventory inventory = player.getInventory();
+		return IntStream.range(0, Inventory.INVENTORY_SIZE).filter(slot -> inventory.getItem(slot).is(ItemTags.HOES)).boxed()
+			.min(Comparator.comparing(this::wear).thenComparing(slot -> slot != inventory.getSelectedSlot())).orElse(-1);
 	}
 
-	private Wear wear(Item hoe) {
-		ItemStack stack = player.getInventory().getItem(Carried.slot(player, one -> one.is(hoe)));
+	private Wear wear(int slot) {
+		ItemStack stack = player.getInventory().getItem(slot);
 		Integer uses = Carried.uses(stack);
 		return uses == null ? Wear.NONE : Wear.of(Carried.precious(stack), stack.isEnchanted(), false, 1, uses);
 	}

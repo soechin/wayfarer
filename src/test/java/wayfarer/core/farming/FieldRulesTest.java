@@ -141,7 +141,7 @@ class FieldRulesTest {
 	void tillingTakesAHoeThatIsNotWorthARepairWhenItIsAboutToBreak() {
 		Plan till = done(Work.TILL, Crop.CARROTS);
 		assertEquals("you carry no hoe to make farmland of it", FieldRules.lack(till, carrying(3, Hoe.NONE, true), 0));
-		assertEquals("the only hoe that you carry is about to break, and worth a repair", FieldRules.lack(till, carrying(3, Hoe.WEARS_OUT, true), 0));
+		assertEquals("every hoe that you carry is about to break, and worth a repair", FieldRules.lack(till, carrying(3, Hoe.WEARS_OUT, true), 0));
 	}
 
 	@Test
@@ -167,7 +167,7 @@ class FieldRulesTest {
 		assertEquals("place torches beside it with place_block" + AGAIN, FieldRules.hint(TOO_DARK));
 		assertEquals("put things into a chest, or drop some toward a place outside the field" + AGAIN, FieldRules.hint("the inventory has no room for what it drops"));
 		assertEquals("craft a hoe" + AGAIN, FieldRules.hint("you carry no hoe to make farmland of it"));
-		assertEquals("repair that hoe, or craft another one" + AGAIN, FieldRules.hint("the only hoe that you carry is about to break, and worth a repair"));
+		assertEquals("repair a hoe, or craft another one" + AGAIN, FieldRules.hint("every hoe that you carry is about to break, and worth a repair"));
 		assertEquals("get more wheat_seeds" + AGAIN, FieldRules.hint("you carry no more wheat_seeds"));
 		assertNull(FieldRules.hint("the server put wheat at 1,64,0 back"));
 	}

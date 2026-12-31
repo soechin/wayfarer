@@ -25,11 +25,15 @@ import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.using.UseRules;
 
+import java.util.function.IntSupplier;
+
 /** Using an item on one place, once or several times, until the server has confirmed it. The player stands still. */
 final class UsingOnPlace implements Dropping {
 	private final LocalPlayer player;
 	private final BlockPos pos;
 	private final Item item;
+	/** The inventory slot to take it from. */
+	private final IntSupplier slot;
 	private final Use use;
 	private final SneakInput sneaking = new SneakInput();
 	private final ClientInput standing = new RestInput();
@@ -49,10 +53,11 @@ final class UsingOnPlace implements Dropping {
 	/** What the last use has brought, or null before that. */
 	private Use.Result last;
 
-	UsingOnPlace(LocalPlayer player, BlockPos pos, Item item, Use use, int times) {
+	UsingOnPlace(LocalPlayer player, BlockPos pos, Item item, IntSupplier slot, Use use, int times) {
 		this.player = player;
 		this.pos = pos;
 		this.item = item;
+		this.slot = slot;
 		this.use = use;
 		this.times = times;
 	}
@@ -144,11 +149,11 @@ final class UsingOnPlace implements Dropping {
 		if (missing != null) return missing;
 		Use.Aim aim = use.aim(player, pos);
 		if (aim.at() == null) return aim.refused();
-		Hand.hold(player, Carried.slot(player, stack -> stack.is(item)));
+		boolean held = Hand.hold(player, slot.getAsInt());
 		player.lookAt(EntityAnchorArgument.Anchor.EYES, player.getEyePosition().add(aim.at().subtract(use.eyes(player))));
 		boolean aimed = use.sneaks() ? sneaking.aimed() : looked;
 		looked = true;
-		if (!aimed || !player.getMainHandItem().is(item) || !use.press(player, pos)) return null;
+		if (!aimed || !held || !player.getMainHandItem().is(item) || !use.press(player, pos)) return null;
 		before = player.level().getBlockState(pos);
 		hand = Before.of(player, item);
 		changes().wayfarer$watch(pos);

@@ -15,7 +15,7 @@ public final class FieldRules {
 	private static final String TOO_DARK = "it is too dark there for crops, which grow only with a light level of " + LIGHT + " or more";
 	private static final String NO_ROOM = "the inventory has no room for what it drops";
 	private static final String NO_HOE = "you carry no hoe to make farmland of it";
-	private static final String HOE_WEARS_OUT = "the only hoe that you carry is about to break, and worth a repair";
+	private static final String HOE_WEARS_OUT = "every hoe that you carry is about to break, and worth a repair";
 	private static final String NO_SEEDS = "you carry no more ";
 	private static final String NO_WAY = "no way leads to it from where you are";
 	private static final String GATE = ", and closed fence gates stay closed, such as the one at ";
@@ -46,7 +46,7 @@ public final class FieldRules {
 	/** Which hoe the player has. */
 	public enum Hoe {
 		NONE,
-		/** Only one that is about to break and too good for that. */
+		/** Only such that are about to break and too good for that. */
 		WEARS_OUT,
 		GOOD
 	}
@@ -131,7 +131,7 @@ public final class FieldRules {
 		if (why.equals(TOO_DARK)) return "place torches beside it with place_block" + AGAIN;
 		if (why.equals(NO_ROOM)) return "put things into a chest, or drop some toward a place outside the field" + AGAIN;
 		if (why.equals(NO_HOE)) return "craft a hoe" + AGAIN;
-		if (why.equals(HOE_WEARS_OUT)) return "repair that hoe, or craft another one" + AGAIN;
+		if (why.equals(HOE_WEARS_OUT)) return "repair a hoe, or craft another one" + AGAIN;
 		if (why.startsWith(NO_SEEDS)) return "get more " + why.substring(NO_SEEDS.length()) + AGAIN;
 		if (!why.startsWith(NO_WAY)) return null;
 		int gate = why.indexOf(GATE);

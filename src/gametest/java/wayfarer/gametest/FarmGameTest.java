@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.PauseControls;
@@ -55,6 +56,7 @@ public class FarmGameTest implements FabricClientGameTest {
 			makesAFieldAroundWater(ctx, server, mcp);
 			tillsNoMoreThanThereAreSeedsFor(ctx, server, mcp);
 			keepsNoSeedsForFarmlandThatIsOutOfReach(ctx, server, mcp);
+			tillsWithTheBestHoeOfAKind(ctx, server, mcp);
 			plantsWithoutHarvesting(ctx, server, mcp);
 			harvestsWithoutPlanting(ctx, server, mcp);
 			goesOnAfterAPause(ctx, server, mcp);
@@ -180,6 +182,17 @@ public class FarmGameTest implements FabricClientGameTest {
 		checkStart("OK harvested=0 planted=12 tilled=12 growing=12 dry=30 left=18 pos=", reply, "with farmland behind a fence");
 		checkEnd("\nleft\n- farmland n=18 at=2..7,250,-1..1 why=\"no way leads to it from where you are\"", reply, "with farmland behind a fence");
 		expectCarried(ctx, server, "wheat_seeds 3, wooden_hoe 1", "with farmland behind a fence");
+	}
+
+	/** The one that is about to break comes first in the inventory, and stays as it is. */
+	private static void tillsWithTheBestHoeOfAKind(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -3, 0);
+		fill(ctx, server, new BlockPos(-1, Y, 0), new BlockPos(1, Y, 0), "dirt");
+		carry(ctx, server, 0, List.of("diamond_hoe[damage=1555]", "wheat_seeds 3", "diamond_hoe"));
+		checkStart("OK harvested=0 planted=3 tilled=3 growing=3 dry=3 pos=", mcp.call(ctx, "farm", planting("wheat_seeds", -1, 0, 1, 0)), "with a worn and a new hoe");
+		List<Integer> damage = server.computeOnServer(s -> BlockScene.player(s).getInventory().getNonEquipmentItems().stream().filter(item -> BlockScene.isItem(item, "diamond_hoe"))
+			.map(ItemStack::getDamageValue).toList());
+		if (!damage.equals(List.of(1555, 3))) throw new AssertionError("only the new hoe should have been used, but the damage of the two is " + damage);
 	}
 
 	private static void plantsWithoutHarvesting(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
