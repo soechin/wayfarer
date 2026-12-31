@@ -444,7 +444,7 @@ class PathFinderTest {
 	}
 
 	/** Ground with a doorway that takes longer to go through from the west to the east, and where no route can end. */
-	private record Toll(Grid ground, Pos place, double delay) implements Grid {
+	record Toll(Grid ground, Pos place, double delay) implements Grid {
 		/** On flat ground. */
 		Toll(Pos place, double delay) {
 			this(TestGrid.flat(-5, 5, 0), place, delay);

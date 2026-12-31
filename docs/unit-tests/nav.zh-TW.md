@@ -509,6 +509,19 @@
 | `aDoorwayIsOnePlace` | 搜尋會從每一側走進門口，但門口還是只算一個地方，記的是最短的那條路 |
 | `nobodyGetsAnywhereFromWhereNobodyCanStand` | 從半空中出發時一格都沒有 |
 
+## WaysTest
+
+從某一格走得到哪裡，又從哪裡走得回來。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theyLeadToWhatOneCanWalkToAndBack` | 平地上走得過去也走得回來，但上不了牆 |
+| `outOfAFieldTheyDoNotLeadBack` | 從田裡上得到旁邊的方塊，但沒有人會從那裡往下跳回田裡 |
+| `whereTheyLeadFromADoorwayDependsOnTheSideFromWhichOneComesIn` | 一個不能由西往東穿過的門口：只能往西走，而且走不回來；門口旁邊有地方可以折回時，往東也走得到 |
+| `nobodyGetsBackIntoADoorwayAsIfTheySetOutThere` | 從門口出發可以走到兩側，但從兩側走回來都不算回到起點 |
+| `overAPlaceThatIsLeftOutTheyGoOnFromTheSideFromWhichOneComes` | 門口這一格不列入時，跨過它之後的下一格：從東邊過得到西邊，從西邊只回得到起點 |
+| `theyEndAfterSoManyPlaces` | 平原很大時找不到最遠的角落，近一點的還是找得到 |
+
 ## AreaTest
 
 彼此都走得過去也走得回來的地方，以及放上或拿走方塊之後它們怎麼變。
@@ -521,6 +534,8 @@
 | `whereNothingIsLeftAroundItItIsLookedForAnew` | 方塊附近再也沒有地方可站時，要重新找 |
 | `besideWaterItIsLookedForAnew` | 方塊附近有水，或原本是它擋住水時，要重新找 |
 | `nobodyStandsInTheAir` | 從半空中出發時一格都沒有 |
+| `whereNoStepLeadsBackItIsLookedForAnew` | 進田的路被擋住、只剩出田的路時，要重新找 |
+| `withFieldsItIsWhatALookFromTheSamePlaceFinds` | 在 100 個隨機世界裡放上或拿走方塊和田，每個世界最多 60 次，結果都和從最初那一格重新找一遍一樣 |
 | `itIsWhatALookAllAroundFinds` | 在 300 個隨機世界裡放上或拿走方塊，每個世界最多 60 次，結果都和全部重新找一遍一樣 |
 
 ## StepsTest

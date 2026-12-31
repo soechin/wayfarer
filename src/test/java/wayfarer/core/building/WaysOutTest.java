@@ -1,6 +1,8 @@
 package wayfarer.core.building;
 
 import org.junit.jupiter.api.Test;
+import wayfarer.core.going.Door;
+import wayfarer.core.going.RouteSearch;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.PathFinder;
@@ -11,7 +13,9 @@ import wayfarer.core.observe.Box;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.Set;
+import java.util.function.Predicate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -21,6 +25,7 @@ class WaysOutTest {
 	private static final int SIDE = 5;
 	private static final Pos GAP = new Pos(0, 1, 0);
 	private static final Pos SOUTH = new Pos(0, 1, 3);
+	private static final Cell FARMLAND = Cell.of("farmland", false, false, 0.9375);
 	private static final Box WALL = new Box(-SIDE, 1, 0, SIDE, 3, 0);
 
 	/** A floor with a wall across it that has one gap, two blocks high. */
@@ -109,6 +114,114 @@ class WaysOutTest {
 		assertFalse(partsWithout(rockWithAStep().set(0, 1, 2, Cell.SOLID), GAP), "there is another step");
 		assertFalse(partsWithout(rockWithAStep(), new Pos(-SIDE, 2, 0)), "a hollow in the rock is no more than a step deep");
 		assertFalse(partsWithout(TestGrid.flat(-SIDE, SIDE, 0).set(0, 1, 0, Cell.SOLID), GAP), "a single block leads nowhere");
+	}
+
+	/** A field in a corner of the ground, moved to the east by so much, and beside it a block from which nobody jumps down onto it, because that would destroy the crop. */
+	private static Grid field(int east) {
+		TestGrid grid = TestGrid.flat(0, 1 + east, 0);
+		for (int x = 0; x <= 1 + east; x++) {
+			for (int z = 0; z <= 1 + east; z++) {
+				if (x < east || z > 1) grid.set(x, 0, z, Cell.AVOID);
+			}
+		}
+		return grid.set(east, 1, 0, Cell.SOLID).set(east, 1, 1, Cell.SOLID).set(1 + east, 0, 0, FARMLAND);
+	}
+
+	@Test
+	void whereAStepDoesNotLeadBackItIsTheSameWhereverTheFieldIs() {
+		for (int east = 0; east < 8; east++) {
+			Grid field = field(east);
+			Predicate<Pos> reached = region(field, new Pos(east, 2, 0))::has;
+			assertTrue(reached.test(new Pos(1 + east, 0, 0)), "over the ground beside it");
+			assertTrue(WaysOut.parts(field, Map.of(new Pos(1 + east, 2, 1), Cell.SOLID), reached), "a block over that ground");
+			assertTrue(WaysOut.parts(field, Map.of(new Pos(1 + east, 1, 1), Cell.AVOID), reached), "a fence on it");
+			// From then on one gets out of the field, and not back.
+			Grid fenced = field.with(Map.of(new Pos(1 + east, 1, 1), Cell.AVOID));
+			reached = region(fenced, new Pos(1 + east, 0, 0))::has;
+			assertTrue(reached.test(new Pos(east, 2, 0)));
+			assertFalse(WaysOut.parts(fenced, Map.of(new Pos(east, 4, 0), Cell.SOLID), reached), "above the heads");
+			assertTrue(WaysOut.parts(fenced, Map.of(new Pos(1 + east, 3, 0), Cell.SOLID), reached), "over whoever jumps out of the field");
+		}
+	}
+
+	/** Between the ground and a platform there is a wall with two steps in it, which are not part of what counts, and the higher one is over a block that is still to come. */
+	@Test
+	void whatDoesNotCountIsAWayAllTheSame() {
+		TestGrid grid = TestGrid.flat(-SIDE, SIDE, 0);
+		for (int x = -SIDE; x <= SIDE; x++) {
+			grid.column(x, 1, 0, x == 0 ? 1 : x == 1 ? 2 : 4);
+			for (int z = -SIDE; z < 0; z++) grid.column(x, 1, z, x == 1 ? 2 : 4);
+		}
+		Pos block = new Pos(1, 3, 0);
+		Region region = region(grid, SOUTH);
+		assertTrue(region.has(new Pos(1, 3, -1)));
+		Predicate<Pos> counts = place -> region.has(place) && place.z() != 0;
+		assertTrue(WaysOut.parts(grid, Map.of(block, Cell.SOLID), counts), "the platform from the ground");
+		assertFalse(WaysOut.parts(grid, Map.of(block, Cell.SOLID), counts.and(place -> place.z() > 0)), "the ground alone is still one");
+		// On top of the wall beside it, where the player gets only over a pillar.
+		Pos top = new Pos(2, 5, 0);
+		assertFalse(WaysOut.parts(grid, Map.of(block.up(1), Cell.SOLID), place -> place.equals(top) || counts.test(place) && place.z() > 0), "nor was it ever one with that");
+	}
+
+	/**
+	 * A closed door that the player opens, a place to the west of its doorway, where the closed leaf is, and the ground in front of it, from which they also get to
+	 * that place past the {@link #GAP}.
+	 *
+	 * @param open where the leaf is once the door is open
+	 */
+	private static Grid besideADoor(Cell open) {
+		TestGrid grid = TestGrid.flat(-SIDE, SIDE, 0);
+		Pos doorway = GAP.offset(1, 0, -1);
+		for (int x = -1; x <= 2; x++) grid.column(x, 1, -2, 3);
+		grid.column(-1, 1, -1, 3).column(-1, 1, 0, 3).column(2, 1, -1, 3).door(doorway.x(), doorway.y(), doorway.z(), -1, 0);
+		Door door = new Door(doorway, "oak_door", Cell.doorway(-1, 0), open, true, Set.of(), null);
+		return new RouteSearch().doors(grid, half -> half.sameColumn(doorway) ? door : null);
+	}
+
+	/** From the ground nobody gets through the doorway to the west when the open leaf is in the way there, although whoever stands in it gets there. */
+	@Test
+	void aDoorwayIsAWayOnlyForWhoComesFromTheRightSide() {
+		assertTrue(parts(besideADoor(Cell.doorway(0, 1)), Map.of(GAP, Cell.SOLID, GAP.up(1), Cell.SOLID)), "the open leaf is toward the ground");
+		assertFalse(parts(besideADoor(Cell.doorway(0, -1)), Map.of(GAP, Cell.SOLID, GAP.up(1), Cell.SOLID)), "it is on the other side");
+	}
+
+	/** So it takes no longer in a large room than in a small one. */
+	@Test
+	void whereThePlayerGetsToLessThanTwoOfThemNothingIsLookedFor() {
+		TestGrid wall = wallWithAGap();
+		Grid near = (x, y, z) -> {
+			assertTrue(Math.abs(x - GAP.x()) <= 1 && Math.abs(z - GAP.z()) <= 1, "no look at " + x + "," + z);
+			return wall.cell(x, y, z);
+		};
+		Map<Pos, Cell> block = Map.of(GAP, Cell.SOLID);
+		assertFalse(WaysOut.parts(near, block, _ -> false));
+		assertFalse(WaysOut.parts(near, block, GAP.offset(0, 0, 1)::equals));
+	}
+
+	/** In random worlds, from and to all of the places that the player gets to. */
+	@Test
+	void itIsWhatALookFromEachPlaceTells() {
+		List<Cell> kinds = List.of(Cell.SOLID, Cell.SOLID, Cell.SOLID, Cell.of("oak_slab", false, false, 0.5), FARMLAND, Cell.AVOID, Cell.OPEN);
+		int parted = 0;
+		Random random = new Random(5);
+		for (int world = 0; world < 400; world++) {
+			TestGrid grid = TestGrid.flat(-2, 2, 0);
+			for (int x = -2; x <= 2; x++) {
+				for (int z = -2; z <= 2; z++) grid.set(x, random.nextInt(3), z, kinds.get(random.nextInt(kinds.size())));
+			}
+			Set<Pos> reached = region(grid, GAP).ticks().keySet();
+			for (int i = 0; i < 10; i++) {
+				Map<Pos, Cell> come = Map.of(new Pos(random.nextInt(5) - 2, random.nextInt(5), random.nextInt(5) - 2), kinds.get(random.nextInt(kinds.size())));
+				Grid after = grid.with(come);
+				boolean parts = reached.stream().filter(after::standable).anyMatch(from -> {
+					Region then = region(after, from);
+					return region(grid, from).ticks().keySet().stream().anyMatch(to -> after.standable(to) && !then.has(to));
+				});
+				assertEquals(parts, WaysOut.parts(grid, come, reached::contains), "world " + world + ", " + come);
+				if (parts) parted++;
+			}
+		}
+		assertTrue(parted > 100, "only " + parted);
 	}
 
 	@Test

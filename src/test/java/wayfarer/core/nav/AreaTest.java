@@ -15,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AreaTest {
 	private static final Pos START = new Pos(0, 1, 0);
+	private static final Cell FARMLAND = Cell.of("farmland", false, false, 0.9375);
 
 	private static Set<Pos> places(Grid grid, Pos start) {
 		return Region.around(grid.andBack(), start, Integer.MAX_VALUE).ticks().keySet();
@@ -69,6 +70,44 @@ class AreaTest {
 	@Test
 	void nobodyStandsInTheAir() {
 		assertTrue(Area.around(TestGrid.flat(-1, 1, 0).andBack(), START.up(5)).places().isEmpty());
+	}
+
+	/** A field in a corner of the ground, and beside it a block from which nobody jumps down onto it. They walk there along the other side, until a block is over that. */
+	@Test
+	void whereNoStepLeadsBackItIsLookedForAnew() {
+		Pos high = new Pos(0, 2, 0);
+		Pos field = new Pos(1, 0, 0);
+		Grid grid = TestGrid.flat(0, 1, 0).set(0, 1, 0, Cell.SOLID).set(0, 1, 1, Cell.SOLID).set(1, 0, 0, FARMLAND);
+		Area area = Area.around(grid.andBack(), high);
+		assertTrue(area.places().contains(field));
+		Pos over = new Pos(1, 2, 1);
+		Grid then = grid.with(Map.of(over, Cell.SOLID));
+		assertTrue(places(then, field).contains(high));
+		assertFalse(places(then, high).contains(field));
+		assertFalse(area.change(then.andBack(), List.of(over)));
+	}
+
+	/** The same with fields, as long as one can stand where the first look began. */
+	@Test
+	void withFieldsItIsWhatALookFromTheSamePlaceFinds() {
+		int kept = 0;
+		Random random = new Random(5);
+		for (int world = 0; world < 100; world++) {
+			Map<Pos, Cell> built = new HashMap<>();
+			Area area = Area.around(TestGrid.flat(-3, 3, 0).andBack(), START);
+			for (int turn = 0; turn < 60; turn++) {
+				Pos at = new Pos(random.nextInt(7) - 3, random.nextInt(4), random.nextInt(7) - 3);
+				built.put(at, at.y() == 0 ? FARMLAND : List.of(Cell.SOLID, Cell.SOLID, Cell.OPEN).get(random.nextInt(3)));
+				Grid grid = TestGrid.flat(-3, 3, 0).with(built);
+				boolean isOne = area.change(grid.andBack(), List.of(at));
+				if (!grid.standable(START)) break;
+				if (isOne) {
+					assertEquals(places(grid, START), area.places(), "world " + world + ", turn " + turn);
+					kept++;
+				} else area = Area.around(grid.andBack(), START);
+			}
+		}
+		assertTrue(kept > 1_500, "only " + kept);
 	}
 
 	/** Whatever is built, and dug, it is the same as when all of it is looked for anew. */

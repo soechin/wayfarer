@@ -306,9 +306,14 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `aBlockThatOneCanWalkAroundPartsNothing` | 空地上，或還有另一個缺口時，不會隔開 |
 | `theWayAroundCanBeAsLongAsALargeBuildingIsWide` | 牆的遠端有缺口就算繞得過去，不管離多遠 |
 | `aBlockPartsNothingThatWasNotOneBefore` | 玩家本來就只到得了其中一邊，或兩邊都到不了 |
+| `whereThePlayerGetsToLessThanTwoOfThemNothingIsLookedFor` | 方塊旁邊玩家到得了的位置只有一格或一格都沒有時，只會看緊鄰的方塊，所以房間再大，要看的也一樣多 |
 | `ofABlockInTwoPlacesBothAreInTheWay` | 門和床的任何一半都會擋住通路 |
 | `aStepThatIsDugPartsWhatIsAboveItFromWhatIsBelow` | 挖掉通往岩石的最後一階，上下就會隔開；還有另一階、只是挖出一格凹洞，或根本沒有岩石時不會 |
 | `aBlockOverTheHeadOfWhoeverJumpsFromASlabPartsAboveFromBelow` | 踩兩塊半磚往上跳時，頭會到比較低那塊上方三格：方塊放在那裡，岩石和地面就隔開了，在岩石上的人也下不到地面；再高一格就不會 |
+| `whereAStepDoesNotLeadBackItIsTheSameWhereverTheFieldIs` | 田出得來，但沒有人會往下跳進去：在八個位置上，擋住進田或出田的路都算把田和旁邊的方塊隔開，兩條都沒擋住的方塊不算 |
+| `whatDoesNotCountIsAWayAllTheSame` | 蓋到一半的牆上有台階，台階本身不列入，但把它封起來一樣會隔開平台和地面；只剩地面時不算隔開，本來就走不到的地方也不算 |
+| `aDoorwayIsAWayOnlyForWhoComesFromTheRightSide` | 門口旁邊有一格，另一條通往那裡的路被方塊封起來時，如果打開的門板會擋路，那一格就跟外面隔開了；門板轉到另一側時不算隔開 |
+| `itIsWhatALookFromEachPlaceTells` | 在 400 個有半磚、田和柵欄的隨機世界裡，從每一格各看一遍，只要有一格原本走得到、放了方塊後走不到，就算隔開，結果都一樣 |
 | `theWorldHasTheBlockInItsPlaceAlone` | 世界的其他地方維持不變 |
 | `whoeverGetsNoFartherThanTheBuildingIsClosedIn` | 在沒有門的房間裡算被關住；只要有一格在建築外面就不算，不管在哪一側 |
 | `whoeverIsInTheSmallerPartIsClosedIn` | 牆封起來後，在比較小的那一邊算被關住；兩邊一樣大時不算 |

@@ -3,53 +3,66 @@ package wayfarer.core.building;
 import wayfarer.core.nav.Area;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Grid;
-import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Region;
+import wayfarer.core.nav.Ways;
 import wayfarer.core.observe.Box;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 /** Which ways a building leaves open to the player, so that nobody walls themselves in while there is something else to do. */
 public final class WaysOut {
-	/** Ends when all of these places were reached. */
-	private record Each(Set<Pos> missing) implements PathFinder.Target {
-		@Override
-		public boolean reachedAt(Pos p) {
-			missing.remove(p);
-			return missing.isEmpty();
-		}
-
-		/** Where they are says nothing about the way there. */
-		@Override
-		public double distance(Pos p) {
-			return missing.size();
-		}
-
-		@Override
-		public double estimate(Pos p) {
-			return 0;
-		}
-	}
-
 	private WaysOut() {
 	}
 
 	/**
-	 * Whether a block would part places beside it between which one can walk now. The same when it is {@link Cell#OPEN}, for one that is dug.
+	 * Whether a block would part places beside it: one can walk from one to the other now, and no more by then. The same when it is {@link Cell#OPEN}, for one
+	 * that is dug.
 	 *
 	 * @param grid    the world as it is
 	 * @param cells   what the block means for walking, in each place that it takes
 	 * @param reached where the player gets to now
 	 */
 	public static boolean parts(Grid grid, Map<Pos, Cell> cells, Predicate<Pos> reached) {
+		Grid now = grid.andBack();
 		Grid after = grid.with(cells).andBack();
 		Set<Pos> near = Area.near(cells.keySet());
-		near.removeIf(place -> !reached.test(place) || !after.standable(place));
-		return near.size() > 1 && !PathFinder.search(after, near.iterator().next(), new Each(near), PathFinder.MAX_VISITED).found();
+		Set<Pos> left = near.stream().filter(after::standable).collect(Collectors.toSet());
+		List<Pos> places = left.stream().filter(reached).toList();
+		if (places.size() < 2) return false;
+		// Whoever still gets to where a step led, or several over what is gone, gets everywhere. So what is far away is looked at only when that is lost.
+		List<Ways> known = new ArrayList<>();
+		for (Pos from : left) {
+			Ways ways = from(after, from, known);
+			for (Pos to : Ways.next(now, from, near, place -> !left.contains(place))) {
+				if (!ways.leadTo(to)) return reached.test(from) && reached.test(to) || areParted(now, after, places);
+			}
+		}
+		return false;
+	}
+
+	/** The {@code known} ways that lead back from there, or else new ones, which are known from then on. As most lead back, one search does for nearly all places. */
+	private static Ways from(Grid grid, Pos from, List<Ways> known) {
+		return known.stream().filter(some -> some.leadBackFrom(from)).findFirst().orElseGet(() -> {
+			Ways ways = new Ways(grid, from);
+			known.add(ways);
+			return ways;
+		});
+	}
+
+	/** The same for these places alone, however far around the way from one to another led. */
+	private static boolean areParted(Grid now, Grid after, List<Pos> places) {
+		List<Ways> known = new ArrayList<>();
+		return places.stream().anyMatch(from -> {
+			Ways before = new Ways(now, from);
+			Ways then = from(after, from, known);
+			return places.stream().anyMatch(to -> !then.leadTo(to) && before.leadTo(to));
+		});
 	}
 
 	/**

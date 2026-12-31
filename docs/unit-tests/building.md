@@ -306,9 +306,14 @@ Which ways a building leaves open.
 | `aBlockThatOneCanWalkAroundPartsNothing` | On open ground, or when there is another gap |
 | `theWayAroundCanBeAsLongAsALargeBuildingIsWide` | A gap at the far end of a wall is a way around, however far away it is |
 | `aBlockPartsNothingThatWasNotOneBefore` | Where the player got to one side only, or to none |
+| `whereThePlayerGetsToLessThanTwoOfThemNothingIsLookedFor` | Where the player gets to one place beside the block or to none, only the blocks right around it are looked at, so that it takes as long in a large room as in a small one |
 | `ofABlockInTwoPlacesBothAreInTheWay` | A door or a bed closes a way with either half |
 | `aStepThatIsDugPartsWhatIsAboveItFromWhatIsBelow` | The last step up to a rock parts it from the ground when it is dug; with another step, in a hollow, or without a rock it does not |
 | `aBlockOverTheHeadOfWhoeverJumpsFromASlabPartsAboveFromBelow` | Up over two slabs the head gets three blocks above the lower one: a block there parts the rock from the ground, and cuts the ground off for one on the rock; one block higher it does not |
+| `whereAStepDoesNotLeadBackItIsTheSameWhereverTheFieldIs` | Nobody jumps down onto a field that they get out of: at eight places, whatever closes the way to it or the way out of it parts it from the block beside it, and a block that closes neither does not |
+| `whatDoesNotCountIsAWayAllTheSame` | A step in a half built wall parts a platform from the ground when it is closed, although the steps themselves do not count; nor does the ground, nor what one could not walk to before |
+| `aDoorwayIsAWayOnlyForWhoComesFromTheRightSide` | A place beside the doorway of a closed door is parted from the ground when a block closes the other way there and the open leaf is in the way; it is not when the leaf turns to the other side |
+| `itIsWhatALookFromEachPlaceTells` | In 400 random worlds with slabs, fields and fences, a block parts places when a look from each of them finds one to which the player got before, and no more after it |
 | `theWorldHasTheBlockInItsPlaceAlone` | The rest of the world stays as it is |
 | `whoeverGetsNoFartherThanTheBuildingIsClosedIn` | In a room without a door, but not where one place is outside of the building, on any side |
 | `whoeverIsInTheSmallerPartIsClosedIn` | On the smaller side of a closed wall, but not when both are equally large |

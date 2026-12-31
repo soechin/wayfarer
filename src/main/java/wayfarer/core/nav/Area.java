@@ -4,7 +4,6 @@ import java.util.ArrayDeque;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Deque;
-import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -12,8 +11,8 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
- * Some places, from each of which a player gets to every other. When a block comes or goes, only what is around it is looked at again, so that this takes no
- * longer in a large building than in a small one.
+ * All places that a player gets to from one of them. As a rule they get from each to every other, but not where a step does not lead back. When a block comes or
+ * goes, only what is around it is looked at again, so that this takes no longer in a large building than in a small one.
  */
 public final class Area {
 	/**
@@ -23,26 +22,6 @@ public final class Area {
 	private static final int ABOVE = 3;
 	/** Derived: how far below it. Nobody gets back up more than 1.25, so that they step down onto the second one at most. */
 	private static final int BELOW = 2;
-
-	/** Ends when all of these places were reached. */
-	private record Each(Set<Pos> missing) implements PathFinder.Target {
-		@Override
-		public boolean reachedAt(Pos p) {
-			missing.remove(p);
-			return missing.isEmpty();
-		}
-
-		/** Where they are says nothing about the way there. */
-		@Override
-		public double distance(Pos p) {
-			return missing.size();
-		}
-
-		@Override
-		public double estimate(Pos p) {
-			return 0;
-		}
-	}
 
 	private final Set<Pos> places;
 
@@ -66,9 +45,11 @@ public final class Area {
 			.collect(Collectors.toCollection(LinkedHashSet::new));
 	}
 
-	/** Whether a player gets from one of these places to all others. */
+	/** Whether a player gets from each of these places to all others. */
 	private static boolean isOne(Grid grid, Set<Pos> places) {
-		return places.size() < 2 || PathFinder.search(grid, places.iterator().next(), new Each(new HashSet<>(places)), PathFinder.MAX_VISITED).found();
+		Pos first = places.iterator().next();
+		Ways ways = new Ways(grid, first);
+		return places.stream().allMatch(place -> ways.leadTo(place) && (ways.leadBackFrom(place) || new Ways(grid, place).leadTo(first)));
 	}
 
 	/**

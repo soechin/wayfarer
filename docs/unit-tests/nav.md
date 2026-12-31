@@ -509,6 +509,19 @@ Where a player can walk to.
 | `aDoorwayIsOnePlace` | A doorway counts as one place with its shortest way, although the search comes in from each side |
 | `nobodyGetsAnywhereFromWhereNobodyCanStand` | From the middle of the air there are none |
 
+## WaysTest
+
+Where a player gets to from one place, and from where they get back.
+
+| Test | What it checks |
+|---|---|
+| `theyLeadToWhatOneCanWalkToAndBack` | On flat ground there and back, but not onto a wall |
+| `outOfAFieldTheyDoNotLeadBack` | Up from a field onto the block beside it, and from there nobody jumps down onto it |
+| `whereTheyLeadFromADoorwayDependsOnTheSideFromWhichOneComesIn` | Through a doorway that is no way from the west to the east they lead only to the west, and do not lead back; with room to turn round beside it they lead to the east as well |
+| `nobodyGetsBackIntoADoorwayAsIfTheySetOutThere` | From a start in a doorway they lead to both sides, and from there none leads back to it |
+| `overAPlaceThatIsLeftOutTheyGoOnFromTheSideFromWhichOneComes` | The next places that count, over a doorway that is left out: from the east the one to the west, and from the west none but the start |
+| `theyEndAfterSoManyPlaces` | On a wide plain the far corner is not found, and what is nearer still is |
+
 ## AreaTest
 
 Places between which the player gets to and fro, and what becomes of them when a block comes or goes.
@@ -521,6 +534,8 @@ Places between which the player gets to and fro, and what becomes of them when a
 | `whereNothingIsLeftAroundItItIsLookedForAnew` | So they are when nobody can stand any more where the block has come |
 | `besideWaterItIsLookedForAnew` | So they are when there is water around the block, or when it held the water back |
 | `nobodyStandsInTheAir` | From there, there are none |
+| `whereNoStepLeadsBackItIsLookedForAnew` | When the way to a field is closed and only the way out of it is left, they are to be looked for anew |
+| `withFieldsItIsWhatALookFromTheSamePlaceFinds` | In 100 random worlds in which up to 60 times a block or a field comes or goes, they are what a look from the first place finds |
 | `itIsWhatALookAllAroundFinds` | In 300 random worlds in which up to 60 times some blocks come or go, they are the same as when all of them are looked for anew |
 
 ## StepsTest
