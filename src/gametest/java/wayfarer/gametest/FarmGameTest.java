@@ -53,6 +53,7 @@ public class FarmGameTest implements FabricClientGameTest {
 			plantsTheSameAgain(ctx, server, mcp);
 			makesAFieldAroundWater(ctx, server, mcp);
 			tillsNoMoreThanThereAreSeedsFor(ctx, server, mcp);
+			keepsNoSeedsForFarmlandThatIsOutOfReach(ctx, server, mcp);
 			plantsWithoutHarvesting(ctx, server, mcp);
 			harvestsWithoutPlanting(ctx, server, mcp);
 			goesOnAfterAPause(ctx, server, mcp);
@@ -162,6 +163,20 @@ public class FarmGameTest implements FabricClientGameTest {
 			throw new AssertionError("with too few seeds: it should say so, but was <" + reply + ">");
 		}
 		expectCarried(ctx, server, "wooden_hoe 1", "with too few seeds");
+	}
+
+	/** The seeds are fewer than the blocks of farmland behind the fence, and more than those to till in front of it. */
+	private static void keepsNoSeedsForFarmlandThatIsOutOfReach(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -5, 0);
+		fill(ctx, server, new BlockPos(-3, Y, -1), new BlockPos(0, Y, 1), "dirt");
+		fill(ctx, server, new BlockPos(1, FEET, -3), new BlockPos(8, FEET, 3), "oak_fence");
+		fill(ctx, server, new BlockPos(2, FEET, -2), new BlockPos(7, FEET, 2), "air");
+		fill(ctx, server, new BlockPos(2, Y, -1), new BlockPos(7, Y, 1), WET);
+		carry(ctx, server, 0, List.of("wheat_seeds 15", "wooden_hoe"));
+		String reply = mcp.call(ctx, "farm", planting("wheat_seeds", -3, -1, 7, 1));
+		checkStart("OK harvested=0 planted=12 tilled=12 growing=12 dry=30 left=18 pos=", reply, "with farmland behind a fence");
+		checkEnd("\nleft\n- farmland n=18 at=2..7,250,-1..1 why=\"no way leads to it from where you are\"", reply, "with farmland behind a fence");
+		expectCarried(ctx, server, "wheat_seeds 3, wooden_hoe 1", "with farmland behind a fence");
 	}
 
 	private static void plantsWithoutHarvesting(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

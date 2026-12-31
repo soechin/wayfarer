@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 /** A field as it is now, with what is to be done in it. */
@@ -39,15 +40,16 @@ public final class Field {
 
 	private final List<Place> places;
 	private final Supplies supplies;
-	/** In how many places each crop can be planted without tilling. */
+	/** In how many places the player will still plant each crop without tilling. */
 	private final Map<Crop, Integer> waiting = new EnumMap<>(Crop.class);
 	/** Why something is not done for lack of supplies. */
 	private final Map<Plan, String> lacks = new HashMap<>();
 
-	public Field(List<Place> places, Supplies supplies) {
+	/** @param open whether the player may still get at the place that has this ground, rather than having given it up */
+	public Field(List<Place> places, Supplies supplies, Predicate<Pos> open) {
 		this.places = places;
 		this.supplies = supplies;
-		of(Work.PLANT).forEach(place -> waiting.merge(place.plan().crop(), 1, Integer::sum));
+		of(Work.PLANT).filter(place -> open.test(place.ground())).forEach(place -> waiting.merge(place.plan().crop(), 1, Integer::sum));
 	}
 
 	/** What the player can do now with what they carry. */

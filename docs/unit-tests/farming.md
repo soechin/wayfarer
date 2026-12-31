@@ -66,6 +66,7 @@ A field as it is now.
 |---|---|
 | `whatCanBeDoneIsApartFromWhatIsLeft` | Without room for wheat and with a single seed, only the farmland can be planted; ripe wheat and dirt are left |
 | `groundIsTilledWithMoreSeedsThanThereIsFarmlandWaiting` | Two seeds, and one block of farmland that waits |
+| `noSeedsAreKeptForFarmlandThatIsGivenUp` | With one seed, dirt is tilled only once both blocks of farmland are given up |
 | `theReasonIsWhatIsMissingAndOtherwiseWhatWentWrong` | Each with its place: the crop, or the ground for it |
 | `whatIsCarriedIsLookedAtOnceForAllOfAKind` | The inventory is asked once for three ripe wheat |
 | `whatStandsOnTheGroundIsNamed` | With the place above the ground |

@@ -44,7 +44,7 @@ class FarmReportTest {
 	private static FarmReport report(Tally done, Wish wish, Soil... soils) {
 		List<Place> places = new ArrayList<>();
 		for (Soil soil : soils) places.add(new Place(new Pos(places.size(), 63, 0), soil, FieldRules.plan(soil, null, wish)));
-		Field field = new Field(places, EMPTY_HANDS);
+		Field field = new Field(places, EMPTY_HANDS, _ -> true);
 		return new FarmReport(done, field, field.left(_ -> null));
 	}
 

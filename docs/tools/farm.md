@@ -73,7 +73,7 @@ These are listed under `left`, each with its reason, and the rest is done all th
 | What | Next step |
 |---|---|
 | A ripe crop for which the inventory has no room | Put things into a chest, or drop some toward a place outside the field |
-| Ground to plant without seeds. It tills only as many blocks as there are seeds for, and farmland that is there already gets them first | Get more of them |
+| Ground to plant without seeds. It tills only as many blocks as there are seeds for, and farmland that is there already gets them first, as long as the player gets to it | Get more of them |
 | Dirt and grass blocks without a hoe, or when the only one is about to break and worth a repair | Craft a hoe, or repair the one |
 | Ground on which a crop would not hold, because the light level there is below 8. Nether wart needs no light | Place torches |
 | What no way leads to. The player goes over [open ways](goto.md) and opens no doors nor fence gates. When a way leads there through one closed gate that is at most 3 blocks from the field, the reason names it | Open the gate, go in, and close it behind the player. Without such a gate, go to one of these places with `goto`, which opens doors, and with `make_path` when `goto` finds no way |
@@ -157,6 +157,7 @@ On a floor at y=250. After each field, all blocks on the ground and in it are as
 - A row of each of the five crops, and one of melon stems: all 35 are harvested and planted again, each with its own seeds, and the stems stay.
 - 7 by 7 grass blocks and dirt around a block of water, with carrots: 45 blocks are tilled and planted, and nothing is dry. Short grass, a torch and a path stay, and the first two are listed.
 - Five seeds for 3 blocks of farmland and 15 of dirt: the farmland is planted, only 2 are tilled, and the reply says what is missing.
+- 15 seeds for 12 blocks of dirt, with 18 of farmland behind a fence: the 12 are tilled and planted, and the farmland is listed with its reason.
 - `leave_ripe=true` around ripe wheat, and `plant=none`: only planted, and only harvested.
 - Pressing B in the middle stops it, the error says how much is done, and the keyboard input is back. The next call plants what the first one has harvested, although `plant` is left out, and all 25 wheat are picked up.
 - Pressing B right after the first hit, before the server hears of it: the error counts nothing as harvested. The next call plants that place again as well, and fetches what the crop has dropped, which lies at the other end of the area by then.

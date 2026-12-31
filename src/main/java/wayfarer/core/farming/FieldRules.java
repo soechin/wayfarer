@@ -83,7 +83,7 @@ public final class FieldRules {
 	/**
 	 * Why the player does not do it with what they carry, or null.
 	 *
-	 * @param waiting in how many places the same can be planted already without tilling. More are tilled only for the seeds that are left after those, because
+	 * @param waiting in how many places the same will still be planted without tilling. More are tilled only for the seeds that are left after those, because
 	 *                farmland without a crop turns back when it is dry
 	 */
 	static String lack(Plan plan, Supplies supplies, int waiting) {

@@ -23,6 +23,7 @@ import wayfarer.core.observe.Box;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
 /** Looks at the ground of a field and at what grows on it. Client thread only. */
 final class FieldLook {
@@ -43,9 +44,12 @@ final class FieldLook {
 		this.owed = owed;
 	}
 
-	/** @param ground the blocks that the crops stand on */
-	Field at(Box ground, Supplies supplies) {
-		return new Field(ground.blocks().map(this::place).toList(), supplies);
+	/**
+	 * @param ground the blocks that the crops stand on
+	 * @param open   as for {@link Field}
+	 */
+	Field at(Box ground, Supplies supplies, Predicate<Pos> open) {
+		return new Field(ground.blocks().map(this::place).toList(), supplies, open);
 	}
 
 	private Field.Place place(Pos ground) {

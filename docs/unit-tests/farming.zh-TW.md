@@ -66,6 +66,7 @@
 |---|---|
 | `whatCanBeDoneIsApartFromWhatIsLeft` | 放不下小麥、只有一顆種子時，只有耕地能種；成熟的小麥和泥土算還沒做完 |
 | `groundIsTilledWithMoreSeedsThanThereIsFarmlandWaiting` | 兩顆種子，一格等著種的耕地 |
+| `noSeedsAreKeptForFarmlandThatIsGivenUp` | 只有一顆種子時，要兩格耕地都放棄了才會去犁泥土 |
 | `theReasonIsWhatIsMissingAndOtherwiseWhatWentWrong` | 各自寫出位置：作物那一格，或要種的地面 |
 | `whatIsCarriedIsLookedAtOnceForAllOfAKind` | 三株成熟的小麥只看一次物品欄 |
 | `whatStandsOnTheGroundIsNamed` | 寫的是地面上方那一格 |

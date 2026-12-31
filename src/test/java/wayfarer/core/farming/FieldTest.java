@@ -9,6 +9,7 @@ import wayfarer.core.nav.Pos;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -52,9 +53,13 @@ class FieldTest {
 
 	/** One place beside the other, from x=0 on. */
 	private static Field field(Supplies supplies, Soil... soils) {
+		return field(supplies, _ -> true, soils);
+	}
+
+	private static Field field(Supplies supplies, Predicate<Pos> open, Soil... soils) {
 		List<Place> places = new ArrayList<>();
 		for (Soil soil : soils) places.add(new Place(ground(places.size()), soil, FieldRules.plan(soil, null, CARROTS)));
-		return new Field(places, supplies);
+		return new Field(places, supplies, open);
 	}
 
 	private static Pos ground(int x) {
@@ -75,6 +80,12 @@ class FieldTest {
 	@Test
 	void groundIsTilledWithMoreSeedsThanThereIsFarmlandWaiting() {
 		assertEquals(List.of(ground(0), ground(1), ground(2)), grounds(field(new Bag(2), FARMLAND, DIRT, DIRT).todo()));
+	}
+
+	@Test
+	void noSeedsAreKeptForFarmlandThatIsGivenUp() {
+		assertEquals(List.of(ground(0), ground(1)), grounds(field(new Bag(1), ground -> ground.x() > 0, FARMLAND, FARMLAND, DIRT).todo()));
+		assertEquals(List.of(ground(0), ground(1), ground(2)), grounds(field(new Bag(1), ground -> ground.x() > 1, FARMLAND, FARMLAND, DIRT).todo()));
 	}
 
 	@Test

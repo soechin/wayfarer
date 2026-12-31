@@ -110,7 +110,7 @@ final class FarmWork extends SmallSteps {
 
 	/** The field as it would be with its ground at that height. */
 	Field lookAt(int y) {
-		return look.at(area.ground().moved(0, y - area.ground().y1(), 0), pack);
+		return look.at(area.ground().moved(0, y - area.ground().y1(), 0), pack, attempts::isOpen);
 	}
 
 	Field field() {
