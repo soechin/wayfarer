@@ -44,4 +44,12 @@ class VoyageTest {
 		assertSame(away, away.part(new Goal(-50, null, 0), Voyage.FARTHEST, 50));
 		assertEquals(new Pos(111, 0, 0), away.part(new Goal(200, null, 0), 10, 90).last());
 	}
+
+	/** Otherwise they would get out in the middle of the water. */
+	@Test
+	void oneThatIsCutShortEndsAtNoShore() {
+		Voyage cut = of(0, 20).cutShort();
+		assertEquals(Voyage.End.PART, cut.end());
+		assertNull(cut.shore());
+	}
 }

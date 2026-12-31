@@ -123,6 +123,7 @@ The part of a way that one call takes.
 | `aShortOneIsTakenAsAWhole` | A way of up to 128 blocks is not cut |
 | `aLongOneEndsOnTheWay` | A longer one ends after 128, on the water |
 | `aPartEndsNearerToTheTargetThanThePlayerWas` | It goes on until it is nearer to the target than the player was at first |
+| `oneThatIsCutShortEndsAtNoShore` | When the time is up on the way to a shore, it ends on the water |
 
 ## WaterSearchTest
 

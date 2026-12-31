@@ -135,7 +135,10 @@ final class Rowing implements Action {
 			case ROW -> row(now);
 			case LOOK_AGAIN -> lookAgain();
 			case STUCK -> stuck("the boat gets no farther; you sit in it at " + here(), null);
-			case TOO_LATE -> ToolResult.ok("rowed");
+			case TOO_LATE -> {
+				voyage = voyage.cutShort();
+				yield ToolResult.ok("rowed");
+			}
 		};
 	}
 

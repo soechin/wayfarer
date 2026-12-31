@@ -123,6 +123,7 @@
 | `aShortOneIsTakenAsAWhole` | 128 格以內的路線不會切開 |
 | `aLongOneEndsOnTheWay` | 更長的在 128 格後停在水上 |
 | `aPartEndsNearerToTheTargetThanThePlayerWas` | 會繼續走到比出發時更接近目標的地方 |
+| `oneThatIsCutShortEndsAtNoShore` | 往岸邊的途中時間到了，就停在水上 |
 
 ## WaterSearchTest
 

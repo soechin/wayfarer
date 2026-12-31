@@ -58,6 +58,11 @@ public record Voyage(Start start, List<Pos> corners, End end, Pos shore) {
 		return this;
 	}
 
+	/** The same for a call that has to end before it gets to the last corner, wherever the boat is then: nobody gets out there, also when a shore is at the end. */
+	public Voyage cutShort() {
+		return new Voyage(start, corners, End.PART, null);
+	}
+
 	public Pos last() {
 		return corners.getLast();
 	}

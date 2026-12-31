@@ -169,6 +169,7 @@ On water that is drawn for each scenario, high above the ground. In all of them 
 - `STUCK` when a cow gets to where the boat would come while they walk there: the reason names it.
 - `NO_PATH` between high banks, on foot and in the boat. After `break_block` has lowered the bank from the boat, the same call takes them ashore.
 - `PAUSED` on the water. The player stays in the boat and has the keyboard back. `goto` and `place_block` say that they sit in a boat. The same call then goes on.
+- Something takes the boat back again and again on the way to a shore: after 89 seconds the player still sits in it, and the reply says `riding`. The next call takes them ashore.
 - `PAUSED` right after they have got out. The next call takes the boat along.
 - `PAUSED` while the broken boat floats as an item: the reply says where.
 - `NO_ITEM` when their boat floats in the middle of the river and they do not sit in it: the reply says where it is.

@@ -51,6 +51,7 @@ public class SailStopsGameTest implements FabricClientGameTest {
 			refusesWithoutAShore(ctx, server, mcp);
 			saysWhatIsInTheWayOfTheBoat(ctx, server, mcp);
 			stopsWhenPaused(ctx, server, mcp);
+			staysInTheBoatWhenTheTimeIsUp(ctx, server, mcp);
 			takesItsBoatAlongLater(ctx, server, mcp);
 			saysWhereItsBoatIs(ctx, server, mcp);
 			stopsWhenTheBoatIsGone(ctx, server, mcp);
@@ -116,6 +117,25 @@ public class SailStopsGameTest implements FabricClientGameTest {
 		MobScene.summon(ctx, server, "cow", cow, "NoAI:1b");
 		check("ERR STUCK | cow at " + BlockScene.text(cow) + " is in the way of putting your oak_boat onto the water | hint=call it again with the same target; when that fails"
 			+ " too, pick another target", mcp.await(ctx, "sail", sailing), "with a cow where the boat would come");
+	}
+
+	/** Something takes the boat back all the time, so that it gets on just enough not to count as held up, see {@code RowProgress}. */
+	private static void staysInTheBoatWhenTheTimeIsUp(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		draw(ctx, server, river(30));
+		carry(ctx, server, 0, List.of("stick"));
+		sit(ctx, server, "oak_boat", 7, 5, "");
+		var sailing = mcp.send("sail", target(7, 37));
+		for (int t = 0; !sailing.isDone(); t++) {
+			double z = 5 + t / 90.0;
+			if (t % 10 == 0) ctx.runOnClient(mc -> SailScene.boats(mc.level.entitiesForRendering()).forEach(boat -> boat.setPos(7, boat.getY(), z)));
+			ctx.waitTick();
+		}
+		String reply = mcp.await(ctx, "sail", sailing);
+		checkRides(ctx, true, "when the time is up: " + reply);
+		BlockPos at = ctx.computeOnClient(mc -> mc.player.blockPosition());
+		int left = 7 - at.getX() + 37 - at.getZ();
+		check("OK pos=" + BlockScene.text(at) + " left=" + left + " riding=oak_boat hint=\"call sail again with the same target to go on from there\"", reply, "when the time is up");
+		sails(ctx, mcp, target(7, 37), 33, "oak_boat", "after the time was up");
 	}
 
 	private static void stopsWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
