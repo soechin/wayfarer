@@ -71,6 +71,7 @@ public class DragonGameTest implements FabricClientGameTest {
 			keepsAwayFromItsHeadWhenItBreathes(ctx, server, mcp);
 			fightsWhatElseAttacks(ctx, server, mcp);
 			shootsAtTheOneThatFlies(ctx, server, mcp);
+			stopsBehindTheShieldWhenOneFliesPast(ctx, server, mcp);
 			goesAwayWithTooLittleHealth(ctx, server, mcp);
 			doesNotStopBesideOneThatFlies(ctx, server, mcp);
 			refusesWhatIsOfNoUse(ctx, server, mcp);
@@ -147,6 +148,28 @@ public class DragonGameTest implements FabricClientGameTest {
 		hold(ctx, server, new Vec3(0, HIGH + 12, -8), fight::isDone);
 		check("OK killed=ender_dragon with=bow health=20" + WON, mcp.await(ctx, "attack", fight), "that flies");
 		removeMobs(ctx, server);
+	}
+
+	/** It comes from the side and flies straight on, above them and one block beside them, so low that its wings and its head touch them. */
+	private static void stopsBehindTheShieldWhenOneFliesPast(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		begin(ctx, server, mcp, List.of());
+		server.runCommand("item replace entity @a weapon.offhand with shield");
+		int far = 30;
+		Vec3 above = Vec3.atBottomCenterOf(START.above(2).south());
+		summonDragon(ctx, server, 200, above.x - far, above.y, above.z, CIRCLES);
+		for (int x = -far; x <= far; x++) {
+			Vec3 place = above.add(x, 0, 0);
+			server.runOnServer(s -> s.overworld().getEntitiesOfClass(EnderDragon.class, ALL).forEach(dragon -> put(dragon, place)));
+			ctx.waitTick();
+		}
+		Vec3 stands = ctx.computeOnClient(mc -> mc.player.position());
+		float health = server.computeOnServer(s -> player(s).getHealth());
+		if (health != 20 || stands.distanceTo(Vec3.atBottomCenterOf(START)) > 0.1) {
+			throw new AssertionError("behind a shield a dragon that flies past should do nothing to the player, but they are at " + stands + " with health=" + health);
+		}
+		removeMobs(ctx, server);
+		ctx.waitFor(mc -> !mc.player.isUsingItem());
+		server.runCommand("item replace entity @a weapon.offhand with air");
 	}
 
 	/** They lose the health on the way to the dragon, and are thrown up as by its wings, so that there is no way from where they are at that moment. */
@@ -340,15 +363,17 @@ public class DragonGameTest implements FabricClientGameTest {
 	 */
 	private static void hold(ClientGameTestContext ctx, TestServerContext server, Vec3 place, BooleanSupplier over) {
 		while (!over.getAsBoolean() && server.computeOnServer(s -> s.overworld().getEntitiesOfClass(EnderDragon.class, ALL).stream().anyMatch(dragon -> dragon.getHealth() > 1))) {
-			server.runOnServer(s -> s.overworld().getEntitiesOfClass(EnderDragon.class, ALL).forEach(dragon -> {
-				dragon.getPhaseManager().setPhase(EnderDragonPhase.CHARGING_PLAYER);
-				dragon.getPhaseManager().getPhase(EnderDragonPhase.CHARGING_PLAYER).setTarget(place.add(50, 0, 0));
-				dragon.setDeltaMovement(Vec3.ZERO);
-				dragon.setYRot(90);
-				dragon.setPos(place);
-			}));
+			server.runOnServer(s -> s.overworld().getEntitiesOfClass(EnderDragon.class, ALL).forEach(dragon -> put(dragon, place)));
 			ctx.waitTick();
 		}
+	}
+
+	private static void put(EnderDragon dragon, Vec3 place) {
+		dragon.getPhaseManager().setPhase(EnderDragonPhase.CHARGING_PLAYER);
+		dragon.getPhaseManager().getPhase(EnderDragonPhase.CHARGING_PLAYER).setTarget(place.add(50, 0, 0));
+		dragon.setDeltaMovement(Vec3.ZERO);
+		dragon.setYRot(90);
+		dragon.setPos(place);
 	}
 
 	private static void breathe(ClientGameTestContext ctx, TestServerContext server, double x, double z, int radius) {

@@ -326,10 +326,11 @@ It holds under the same conditions as to [fight back](#fighting-back) while the 
 
 ## Fireballs
 
-A fireball gets to the player before the AI can answer, and its push throws them off a narrow bridge. So while the AI plays, the player deals with it by themselves. That is no fight: what they are doing waits for a moment and goes on, whether it is an action, a fight or a thought of the AI, and nobody is told.
+A fireball gets to the player before the AI can answer, and its push throws them off a narrow bridge. So does the ender dragon as it flies past. So while the AI plays, the player deals with it by themselves. That is no fight: what they are doing waits for a moment and goes on, whether it is an action, a fight or a thought of the AI, and nobody is told.
 
 - **What can be hit back**, which is the fireball of a ghast and the wind charge of a breeze: they look at who has shot it, and hit it as soon as it is in reach. It flies back, and a ghast dies of its own fireball. It takes 2 game ticks, with anything in hand but a spear.
 - **What cannot**, such as the fireball of a blaze and the skull of a wither: they stop, look at it and raise the [shield in their off hand](equip.md), half a second before it hits. What a shield stops neither burns nor pushes them. Without a shield there, they go on. They also go on in the air, as over a gap, and in lava. While they fight mobs that strike, they do not stop for it: each step is then weighed against the blows and the fireball together, so that they step aside, block or hit, whatever costs the least.
+- **The ender dragon** when it flies at them: they stop, look at it and raise the shield half a second before its wings, its neck or its head touch them, whatever they are doing. Measured: without a shield a wing threw a player who just stood there 13 blocks away, and with one it neither hurt nor moved them. They go on in its breath, which no shield stops, in the air and in lava.
 
 It holds under the same conditions as to [fight back](#fighting-back) while the AI thinks. What the player shoots themselves, or another player, is left alone.
 
@@ -731,6 +732,8 @@ A skeleton on a pillar shoots every 2 seconds, always right at the player, and t
 - While the AI thinks, during `goto`, `make_path` over a drop, `break_block`, `eat` and a fight, the player hits the fireball of a ghast back. It kills the ghast, the player keeps all of their health, and the action succeeds.
 - The same with three shots of a blaze and a shield, which hurt them neither and set nobody on fire. In the fight they go on hitting the husk while the shots come.
 - While the AI is paused, the fireball hits the player.
+
+That they raise the shield against the ender dragon is checked by [DragonGameTest](attack.md#dragongametest).
 
 ### FallingGameTest
 

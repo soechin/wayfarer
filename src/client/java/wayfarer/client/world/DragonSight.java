@@ -20,6 +20,14 @@ public record DragonSight(EnderDragon entity) {
 	private static final Set<String> VITAL = Set.of("head", "neck");
 	/** Vanilla: how near to them it hurts, also while it sits ({@code EnderDragon.aiStep}). */
 	private static final double TOUCHES = 1;
+	/**
+	 * Vanilla: the name of each of its wings, which throw whoever is near to them, but not while it sits, and how near that is, to a side, up and down
+	 * ({@code EnderDragon.aiStep}).
+	 */
+	private static final String WING = "wing";
+	private static final double WING_ASIDE = 4;
+	private static final double WING_ABOVE = 0;
+	private static final double WING_BELOW = 4;
 
 	/** The nearest one, or null. */
 	public static DragonSight of(LocalPlayer player) {
@@ -38,6 +46,27 @@ public record DragonSight(EnderDragon entity) {
 			if (isVital(part) && part.parentMob.getPhaseManager().getCurrentPhase().isSitting() && part.getBoundingBox().inflate(TOUCHES).intersects(body)) return true;
 		}
 		return false;
+	}
+
+	/**
+	 * Whether it flies and touches whoever is there when it goes on from that place along that way. The one that sits is left out: it only hurts who goes to its
+	 * head.
+	 */
+	public static boolean passes(EnderDragon dragon, Vec3 from, Vec3 way, AABB body) {
+		if (dragon.isDeadOrDying() || dragon.getPhaseManager().getCurrentPhase().isSitting()) return false;
+		for (EnderDragonPart part : dragon.getSubEntities()) {
+			AABB reach = reach(part);
+			if (reach != null && reach.move(from.subtract(dragon.position())).expandTowards(way).intersects(body)) return true;
+		}
+		return false;
+	}
+
+	/** Where that part of one that flies hurts, or null for one that does not. */
+	private static AABB reach(EnderDragonPart part) {
+		AABB box = part.getBoundingBox();
+		if (isVital(part)) return box.inflate(TOUCHES);
+		return part.name.equals(WING) ? new AABB(box.minX - WING_ASIDE, box.minY - WING_BELOW, box.minZ - WING_ASIDE,
+			box.maxX + WING_ASIDE, box.maxY + WING_ABOVE, box.maxZ + WING_ASIDE) : null;
 	}
 
 	/** Around where it lands. */
