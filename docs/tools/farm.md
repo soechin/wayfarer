@@ -123,6 +123,7 @@ How long it takes, each measured twice:
 - It cannot tell whose field it is: it harvests that of a village as well.
 - A field with steps takes one call for each layer.
 - A field that is reached only by a step of a block down onto its farmland counts as one to which no way leads, because [whoever lands there can trample it](goto.md). From its edge the player takes nothing either, as what drops would stay down there.
+- From below, beside a field that is two blocks higher, the player harvests only with `plant=none`: they do not see the top of the ground, so they could not plant anything there again.
 - Of a field that water cuts in two from one fence to the other, only the side of the player is looked after, because [walking](goto.md) neither leads into water nor jumps over gaps. The other side is listed under `left`, and [make_path](make_path.md) leads over the water.
 - A crop that is there already and not ripe counts under `growing` in the dark as well. With a light level of exactly 8 it holds, but does not grow until there is more light.
 - An item that flies over a fence stays there, and is listed under `drops`.
@@ -171,6 +172,7 @@ On a floor at y=250. After each field, all blocks on the ground and in it are as
 - A field of which a part is behind a fence, beside a pen with a closed gate: the 12 wheat in front of it are harvested, and the 6 behind it are listed. The reason names no gate, because that of the pen does not lead there.
 - A field behind a fence that water cuts in two, with the player on one side: that side is harvested, and the reason for the other one does not name the closed gate behind the player. What the hints say, step by step, leads over the water to the rest of the harvest.
 - A field one block deeper than the floor around it: the exact error, and nothing is harvested from the edge.
+- A field two blocks higher than the floor around it: the exact error. With `plant=none`, the 8 carrots at its edge are harvested from below.
 - Stone, the top of the world, the y of the crops in place of that of the ground, and a field in which nothing is ripe: the exact replies.
 
 [FarmingGameTest](place_block.md#farminggametest) checks the same work with one call for each block.

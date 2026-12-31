@@ -234,8 +234,15 @@ final class FarmWork extends SmallSteps {
 	private boolean isAt(Field.Place one, Pos place, Vec3 feet) {
 		if (one.ground().distance(place) > Access.BESIDE || !attempts.mayTry(one.ground(), place) || !getsDrops(one, feet)) return false;
 		BlockPos block = BlockSurroundings.at(one.block());
-		if (one.plan().work() == FieldRules.Work.HARVEST) return Sight.from(player, feet.add(0, player.getEyeHeight(Pose.STANDING), 0), block).aim() != null;
+		if (one.plan().work() == FieldRules.Work.HARVEST) {
+			return (!wish.again() || isAbove(one, feet)) && Sight.from(player, feet.add(0, player.getEyeHeight(Pose.STANDING), 0), block).aim() != null;
+		}
 		return !Sight.side(player, SneakInput.eyes(player, feet), block, Direction.UP).isEmpty();
+	}
+
+	/** Whether the player with the feet there gets to see the top of the ground once the crop is gone. Otherwise they could harvest it, but not plant it again. */
+	private boolean isAbove(Field.Place one, Vec3 feet) {
+		return SneakInput.eyes(player, feet).y > one.ground().up(1).y();
 	}
 
 	/**

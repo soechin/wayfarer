@@ -68,6 +68,7 @@ public class FarmGameTest implements FabricClientGameTest {
 			leavesThePartBehindAFence(ctx, server, mcp);
 			leavesThePartBehindWater(ctx, server, mcp);
 			leavesAFieldThatIsABlockDeeper(ctx, server, mcp);
+			leavesWhatItCannotPlantAgainFromBelow(ctx, server, mcp);
 			tellsWhereTheGroundIs(ctx, server, mcp);
 		}
 	}
@@ -403,6 +404,20 @@ public class FarmGameTest implements FabricClientGameTest {
 		check("ERR NOT_FARMED | nothing was harvested, tilled or planted, and 9 blocks are left: wheat n=9 at=-1..1,250,-1..1 why=\"no way leads to it from where you are\"; you are at "
 			+ "-2,251,0 | hint=" + NO_WAY, mcp.call(ctx, "farm", area(-1, -1, 1, 1, Y - 1)),
 			"a block deeper");
+	}
+
+	/** From beside a field two blocks high the player sees the crops, but not the top of the ground. */
+	private static void leavesWhatItCannotPlantAgainFromBelow(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -2, 0);
+		fill(ctx, server, new BlockPos(-1, FEET, -1), new BlockPos(1, FEET, 1), "stone");
+		fill(ctx, server, new BlockPos(-1, FEET + 1, -1), new BlockPos(1, FEET + 1, 1), WET);
+		fill(ctx, server, new BlockPos(-1, FEET + 2, -1), new BlockPos(1, FEET + 2, 1), "carrots[age=7]");
+		carry(ctx, server, 0, List.of("carrot"));
+		check("ERR NOT_FARMED | nothing was harvested, tilled or planted, and 9 blocks are left: carrots n=9 at=-1..1,253,-1..1 why=\"no way leads to it from where you are\"; you are "
+			+ "at -2,251,0 | hint=" + NO_WAY, mcp.call(ctx, "farm", area(-1, -1, 1, 1, FEET + 1)), "from below");
+		JsonObject harvest = area(-1, -1, 1, 1, FEET + 1);
+		harvest.addProperty("plant", "none");
+		checkStart("OK harvested=8 planted=0 tilled=0 empty=8 dry=9 left=1 pos=", mcp.call(ctx, "farm", harvest), "from below without planting");
 	}
 
 	private static void tellsWhereTheGroundIs(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
