@@ -273,6 +273,18 @@ class HelmsmanTest {
 		assertEquals(0, helmsman.yawAshore(new Boat(10.5, 18.3, 170, 0, 0, 0)), 1e-9);
 	}
 
+	/** One who jumps from the top of a boat comes 0.78 blocks forward before they are lower than the bank, so from 1.6 blocks away they fall back onto the boat. */
+	@Test
+	void getsOutBelowAHighBankOnlyWhereTheBoatTouchesIt() {
+		Sea sea = Sea.of("HHHHHHHH", "H~~~~~~H", "H~~~~~~H", "H~~~~~~H", "H~~~~~~H", "HHHHHHHH");
+		Voyage voyage = find(sea, new Pos(4, 0, 2), new Goal(4, null, 80));
+		assertEquals(new Pos(4, 2, 5), voyage.shore());
+		Helmsman helmsman = new Helmsman(voyage);
+		assertFalse(helmsman.isAshore(new Boat(4.2, 3.9, 0, 0, 0, 0)), "too far away to jump, but near enough for a lower bank");
+		assertTrue(helmsman.isAshore(new Boat(4.2, 4.3, 0, 0, 0, 0)), "right beside it");
+		for (int yaw = 0; yaw < 360; yaw += 45) sail(sea, new Pos(4, 0, 4), yaw, new Goal(4, null, 80));
+	}
+
 	@Test
 	void aTargetOnTheWaterHasNoShore() {
 		Helmsman helmsman = new Helmsman(find(Sea.open(20, 20), new Pos(10, 0, 5), new Goal(10, null, 10)));

@@ -33,6 +33,11 @@ public class SailHighBanksGameTest implements FabricClientGameTest {
 	private static final int SOUTH = 15;
 	/** The last one on the northern bank. */
 	private static final int NORTH = 2;
+	/**
+	 * Within so many ticks after they have got out they are on the bank. Measured: 10 when the first jump gets them there. Derived: one that misses it takes 12 until they
+	 * are back on the boat, so a second one gets them there after 20 at the soonest.
+	 */
+	private static final int ONE_JUMP = 15;
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
@@ -73,13 +78,22 @@ public class SailHighBanksGameTest implements FabricClientGameTest {
 		}
 	}
 
-	/** So near to the bank that it still bobs up and down when they get there, each time in another part of that. */
+	/**
+	 * So near to the bank that it still bobs up and down when they get there, each time in another part of that. Their first jump takes them onto the bank: whoever falls
+	 * back onto the boat is put back by the server again and again, and only luck gets them there in time.
+	 */
 	private static void getsOutWhileTheBoatBobs(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		for (int i = 0; i < 6; i++) {
 			drawRiver(ctx, server);
 			carry(ctx, server, 0, List.of("stick"));
 			sit(ctx, server, "oak_boat", 7, 11 + i / 2.0, "");
-			lands(ctx, mcp, target(7, 19), SOUTH, "oak_boat", "from z=" + (11 + i / 2.0));
+			String when = "from z=" + (11 + i / 2.0);
+			var sailing = mcp.send("sail", target(7, 19));
+			waitUntilOut(ctx);
+			ctx.waitTicks(ONE_JUMP);
+			double height = ctx.computeOnClient(mc -> mc.player.getY());
+			if (height != FEET + 1) throw new AssertionError(when + ": the first jump should take the player onto the bank, but their feet are at y=" + height);
+			checkLanded(ctx, target(7, 19), SOUTH, "oak_boat", mcp.await(ctx, "sail", sailing), when);
 		}
 	}
 
@@ -141,7 +155,10 @@ public class SailHighBanksGameTest implements FabricClientGameTest {
 
 	/** Calls {@code sail}, which takes the player onto the high bank in the row of blocks at z at once, and leaves the boat on the water. */
 	private static void lands(ClientGameTestContext ctx, McpTestClient mcp, JsonObject target, int z, String kind, String when) {
-		String reply = mcp.call(ctx, "sail", target);
+		checkLanded(ctx, target, z, kind, mcp.call(ctx, "sail", target), when);
+	}
+
+	private static void checkLanded(ClientGameTestContext ctx, JsonObject target, int z, String kind, String reply, String when) {
 		BlockPos at = ctx.computeOnClient(mc -> mc.player.blockPosition());
 		if (at.getY() != FEET + 1 || at.getZ() != z || !ctx.computeOnClient(mc -> mc.player.onGround())) {
 			throw new AssertionError(when + ": the player should be on the bank at z=" + z + " but is at " + at + ": " + reply);

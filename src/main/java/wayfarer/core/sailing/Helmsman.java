@@ -41,6 +41,13 @@ public final class Helmsman {
 	 */
 	private static final double EDGE = 0.1;
 	private static final double SLOW = EDGE / 2;
+	/**
+	 * Derived: how far the middle of the block on the shore is at most from that of a boat from whose top they jump onto it. That is where the two touch, and {@link
+	 * #NEAR} more. Measured: one who jumps from standing still comes 0.78 blocks forward while their feet are above the bank, so they get onto it from up to 1.58
+	 * blocks away. Who falls back onto the boat jumps again only by luck: the server has it some 0.00007 blocks higher than the client, takes the player to be inside it
+	 * and puts them back again and again.
+	 */
+	private static final double JUMPS = Boat.HALF + 0.5 + NEAR;
 
 	/** A point that the boat goes to. */
 	private record At(double x, double z) {
@@ -199,13 +206,15 @@ public final class Helmsman {
 	/**
 	 * Whether somebody who looks there gets onto the shore if they get out now. Vanilla: they come to stand {@link #OUT} blocks from the middle of the boat, to the side
 	 * to which they look the most, and turn no farther from where the boat looks than {@link #TURNS} ({@code AbstractBoat.getDismountLocationForPassenger}, {@code
-	 * clampRotation}).
+	 * clampRotation}). Onto a bank for which they get out on top of the boat, they jump from its middle.
 	 */
 	public boolean isAshore(Boat boat) {
 		if (voyage.shore() == null || boat.speed() > SLOW || angle(boat.yaw(), yawAshore(boat)) > TURNS) return false;
 		double dx = way.getLast().x() - boat.x();
 		double dz = way.getLast().z() - boat.z();
-		double out = OUT / Math.max(Math.abs(dx), Math.abs(dz));
+		double far = Math.max(Math.abs(dx), Math.abs(dz));
+		if (Shore.isOverTheTop(voyage.shore(), y) && far > JUMPS) return false;
+		double out = OUT / far;
 		return Math.max(Math.abs(dx - dx * out), Math.abs(dz - dz * out)) <= 0.5 - EDGE;
 	}
 

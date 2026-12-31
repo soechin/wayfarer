@@ -50,6 +50,7 @@
 | `comesBackToTheShoreThatItWasPushedAwayFrom` | 頂著岸邊時被推開也一樣，也會說出正頂著岸 |
 | `saysHowFarItStillIs` | 路線還剩幾格，而且最多往前看 16 格 |
 | `getsOutOnlyWhereThatIsOnTheShore` | 船停了、夠近、在正確的方塊旁邊，而且沒有背對岸時才下船 |
+| `getsOutBelowAHighBankOnlyWhereTheBoatTouchesIt` | 岸比水高一格時，船碰到岸才下船，而且不管船朝哪個方向都到得了那裡 |
 | `aTargetOnTheWaterHasNoShore` | 目標在水上時不下船 |
 
 ## LaunchTest

@@ -50,6 +50,7 @@ Which keys to press. Each of these tests rows a boat with the calculation above,
 | `comesBackToTheShoreThatItWasPushedAwayFrom` | The same at the shore, where it pushes against the land, and says so |
 | `saysHowFarItStillIs` | How many blocks of the way are left, and that it looks at most 16 blocks ahead |
 | `getsOutOnlyWhereThatIsOnTheShore` | The player gets out only when the boat rests, near enough, beside the right block and does not look away from it |
+| `getsOutBelowAHighBankOnlyWhereTheBoatTouchesIt` | Below a bank one block higher than the water, the player gets out only where the boat touches it, and the boat gets there whichever way it looks |
 | `aTargetOnTheWaterHasNoShore` | At a target on the water nobody gets out |
 
 ## LaunchTest
