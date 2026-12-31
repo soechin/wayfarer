@@ -19,6 +19,7 @@ What a pen is, who is in it, and where in it the player waits for the animal and
 | `whoeverHopsOrStandsOnASlabThereIsInAsWell` | So is one in a jump or half a block lower, but not one that stands on something high |
 | `thePlayerWaitsWhereTheAnimalGetsClearOfTheGate` | The place to lead the animal in is off to the side, and none from which it would stop between the posts |
 | `aSmallPenHasNoSuchPlace` | A pen of 3 by 3 has none, and one that is 1 wide and 4 deep has |
+| `thePlayerWaitsOnlyWhereTheyGetTo` | A place in water is passed over, and there is none when something keeps the player from all of them |
 | `theLeadComesOffFarFromTheGate` | That is 6 blocks away from the gate, or as far as the pen goes |
 | `aPenCanHaveMoreThanOneGate` | Gates in two sides are both found, with the way in from each |
 

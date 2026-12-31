@@ -82,19 +82,14 @@ public final class Penning {
 		ToolResult none = null;
 		Comparator<Gate> nearest = Comparator.comparingDouble(gate -> BlockSurroundings.at(gate.pos()).distToCenterSqr(player.position()));
 		for (Gate gate : open.isEmpty() ? pen.gates().stream().sorted(nearest).toList() : open) {
-			ToolResult refused = refusal(player, pen, gate, inside);
-			if (refused == null) return Ready.to(new Bringing(player, kind, chosen == null ? null : chosen.animal(), pen, gate, choice, then));
+			Grid grid = Walking.around(player);
+			Pos waits = pen.waitingPlace(gate, grid);
+			ToolResult refused = waits == null ? PenRules.tooSmall(gate)
+				: Walking.to(player, grid, Goal.at(inside ? gate.inside() : gate.outside()), Leading.WITH_GOTO).answer();
+			if (refused == null) return Ready.to(new Bringing(player, kind, chosen == null ? null : chosen.animal(), pen, gate, waits, choice, then));
 			if (none == null) none = refused;
 		}
 		return Ready.answered(none);
-	}
-
-	/** Why the player does not go through that gate with an animal, or null. */
-	private static ToolResult refusal(LocalPlayer player, Enclosure pen, Gate gate, boolean inside) {
-		if (pen.waitingPlaces(gate).isEmpty()) return PenRules.tooSmall(gate);
-		Grid grid = Walking.around(player);
-		Pos before = inside ? gate.inside() : gate.outside();
-		return Walking.to(player, grid, Goal.at(before), Leading.WITH_GOTO).answer();
 	}
 
 	/** Why the player cannot put any animal on a lead, or null. */

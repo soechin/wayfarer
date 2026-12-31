@@ -61,6 +61,7 @@ public class PenAnimalGameTest implements FabricClientGameTest {
 			leadsOneAroundTheCornerToTheGate(ctx, server, mcp);
 			walksOnADirtPath(ctx, server, mcp);
 			takesACarpetOnTheFenceForNoGap(ctx, server, mcp);
+			leadsItToAPlaceThatThePlayerGetsTo(ctx, server, mcp);
 			shutsTheGateBeforeAnotherOneGetsOut(ctx, server, mcp);
 			tellsWhoGotOut(ctx, server, mcp);
 			goesOnAfterAPauseAtTheOpenGate(ctx, server, mcp);
@@ -95,13 +96,18 @@ public class PenAnimalGameTest implements FabricClientGameTest {
 	private static void leadsOneAroundTheCornerToTheGate(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		for (BlockPos from : List.of(GATE.offset(5, 0, -3), GATE.offset(-3, 0, -3))) {
 			begin(ctx, server);
-			server.runCommand("fill -3 " + FEET + " -12 -1 " + FEET + " -6 air");
-			server.runCommand("fill -1 " + FEET + " -12 -1 " + FEET + " -6 oak_fence");
-			PenScene.waitForBlocks(ctx, server);
+			moveGateToCorner(ctx, server);
 			summon(ctx, server, "cow", from, "Age:0");
 			expectPenned(ctx, server, "cow", 1, "", call(ctx, mcp, "cow"));
 			if (server.computeOnServer(s -> one(s, "cow").getX() < -0.5)) throw new AssertionError("the cow from " + text(from) + " should be in the pen");
 		}
+	}
+
+	/** The pen is only as wide as from the gate to its east side then. */
+	private static void moveGateToCorner(ClientGameTestContext ctx, TestServerContext server) {
+		server.runCommand("fill -3 " + FEET + " -12 -1 " + FEET + " -6 air");
+		server.runCommand("fill -1 " + FEET + " -12 -1 " + FEET + " -6 oak_fence");
+		PenScene.waitForBlocks(ctx, server);
 	}
 
 	/** It is a little lower than the ground under the gate, on both sides of it. */
@@ -119,6 +125,18 @@ public class PenAnimalGameTest implements FabricClientGameTest {
 		begin(ctx, server);
 		BlockScene.place(ctx, server, GATE.offset(2, 1, 0), "white_carpet");
 		summon(ctx, server, "cow", MEADOW, "Age:0");
+		expectPenned(ctx, server, "cow", 1, "", call(ctx, mcp, "cow"));
+	}
+
+	/**
+	 * An animal gets onto a cauldron. This one is where the player would wait otherwise, and the cow stops in the gate unless they go on from where they have
+	 * opened it.
+	 */
+	private static void leadsItToAPlaceThatThePlayerGetsTo(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		begin(ctx, server);
+		moveGateToCorner(ctx, server);
+		BlockScene.place(ctx, server, GATE.offset(2, 0, -3), "cauldron");
+		summon(ctx, server, "cow", GATE.south(3), "Age:0");
 		expectPenned(ctx, server, "cow", 1, "", call(ctx, mcp, "cow"));
 	}
 

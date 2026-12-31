@@ -155,6 +155,19 @@ class EnclosureTest {
 		assertEquals(List.of(new Pos(0, 1, 4)), narrow.waitingPlaces(narrow.gates().getFirst()), "as deep as the hint says");
 	}
 
+	/** As with water, or a hopper: animals get into that and onto it. */
+	@Test
+	void thePlayerWaitsOnlyWhereTheyGetTo() {
+		Enclosure pen = pen(2, 5);
+		Gate gate = pen.gates().getFirst();
+		assertEquals(new Pos(-2, 1, 3), pen.waitingPlace(gate, world()));
+		TestGrid water = world().set(-2, 1, 3, Cell.WATER);
+		assertEquals(new Pos(2, 1, 3), pen.waitingPlace(gate, water));
+		TestGrid cutOff = world();
+		for (int x = -2; x <= 2; x++) cutOff.set(x, 1, 2, Cell.AVOID);
+		assertNull(pen.waitingPlace(gate, cutOff));
+	}
+
 	@Test
 	void theLeadComesOffFarFromTheGate() {
 		Enclosure large = pen(4, 12);

@@ -44,7 +44,7 @@ escaped
 - It is what an animal can walk to from `x`, `y`, `z` while all gates are closed. Something higher than a jump has to be all around it, such as a fence, and it has at most 1024 places to stand.
 - A carpet on the fence is no gap. A player can hop over the fence there, but an animal never looks for a way onto a fence, a wall or a gate.
 - It has a fence gate with a place to stand on both sides of it at the same height. A dirt path, which is a little lower, will do. With several, it takes the nearest one from which there is a way, or the one that is open.
-- An animal on a slack lead stays up to 4 blocks behind the player. So the pen has to go at least 4 blocks straight in behind the gate, or 3 with 2 blocks to the side. In a smaller one the animal would stop in the gate.
+- An animal on a slack lead stays up to 4 blocks behind the player. So the pen has to go at least 4 blocks straight in behind the gate, or 3 with 2 blocks to the side. In a smaller one the animal would stop in the gate. The player has to get to that place, so it is not in water and not on a hopper.
 - The gate can be anywhere in a side of the pen, also right in a corner. In front of it, the animal needs about 4 blocks of open ground, see [Limits](#limits).
 
 ## How it goes
@@ -132,6 +132,7 @@ A pen of 5 by 5 blocks on a platform at y=250. The animals have no goals of thei
 - With a gate in the corner of a pen, a cow is brought in that stands around the corner, and one that stands in front of the longer side.
 - A cow is brought in over a dirt path that goes through the gate.
 - A cow is brought into a pen with a carpet on the fence.
+- With a gate in the corner and a cauldron in the place where the player would wait for the cow, they wait in another one, and it is brought in.
 - A chicken comes into the way of the cow as soon as the gate is open for that. The gate is closed in less than 3 seconds, and the chicken is still in the pen. When it has gone away again, the cow is brought in.
 - A pig that is put into the pen after the call has begun, and taken out of it while the gate is open: `escaped` says where it is.
 - Pressing B while the gate is open for the cow: the gate is closed, and the error says that the player has clicked on it and that the cow is on the lead. The next call brings it in.

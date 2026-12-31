@@ -7,6 +7,7 @@ import wayfarer.client.control.Action;
 import wayfarer.client.control.RestInput;
 import wayfarer.core.control.WaitLimits;
 import wayfarer.core.hud.Phrase;
+import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Way;
 import wayfarer.core.penning.Enclosure;
 import wayfarer.core.penning.Gate;
@@ -27,13 +28,14 @@ final class LeadingIn implements Action {
 	private final Action walk;
 	private int waited;
 
-	LeadingIn(LocalPlayer player, Mob animal, Enclosure pen, Motions motions, Gate gate) {
+	/** @param place where the player goes, see {@link Enclosure#waitingPlace} */
+	LeadingIn(LocalPlayer player, Mob animal, Enclosure pen, Motions motions, Gate gate, Pos place) {
 		this.player = player;
 		this.animal = animal;
 		this.pen = pen;
 		this.motions = motions;
 		this.gate = gate;
-		walk = new Leading(player, animal, pen.waitingPlaces(gate).getFirst());
+		walk = new Leading(player, animal, place);
 	}
 
 	@Override

@@ -2,7 +2,9 @@ package wayfarer.core.penning;
 
 import wayfarer.core.nav.Body;
 import wayfarer.core.nav.Cell;
+import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
+import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Region;
 import wayfarer.core.observe.Coords;
@@ -143,9 +145,20 @@ public record Enclosure(Set<Pos> places, List<Gate> gates) {
 	 * Where the player can wait in the pen so that an animal on the lead comes in and gets clear of the gate, the best first: it is hidden behind the animal as a
 	 * rule, so the best places are off to the side, from where it is not far to one that sees the gate past the animal. Of these, the nearest come first.
 	 */
-	public List<Pos> waitingPlaces(Gate gate) {
+	List<Pos> waitingPlaces(Gate gate) {
 		Comparator<Pos> best = Comparator.comparingDouble(p -> Math.max(0, gate.depth(p.x() + 0.5, p.z() + 0.5) - beside(gate, p)));
 		return places.stream().filter(p -> comesOn(gate, p)).sorted(best.thenComparing(p -> gate.pos().distance(p)).thenComparing(Pos.UPWARD)).toList();
+	}
+
+	/**
+	 * The first of them that the player gets to from behind the gate, or null when there is none. Animals get to some where the player does not, such as into
+	 * water or onto a hopper.
+	 *
+	 * @param player the world for them
+	 */
+	public Pos waitingPlace(Gate gate, Grid player) {
+		Pos behind = player.nearestPlace(gate.inside());
+		return waitingPlaces(gate).stream().filter(p -> PathFinder.find(player, behind, Goal.at(p)).found()).findFirst().orElse(null);
 	}
 
 	/** Whether an animal that gets into the gate goes on until it is clear of it when the player is in that place. */

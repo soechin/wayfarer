@@ -58,6 +58,8 @@ final class Bringing implements Action {
 	private final EntityType<?> kind;
 	private final Enclosure pen;
 	private final Gate gate;
+	/** Where the player goes on to in the pen, so that the animal comes in after them, see {@link Enclosure#waitingPlace}. */
+	private final Pos waits;
 	private final Dropping.PickedUp then;
 	private final AnimalChoice choice;
 	private final Motions motions;
@@ -97,12 +99,13 @@ final class Bringing implements Action {
 	 * @param animal the one that is on the player's lead already, or null
 	 * @param then   how the player gets the lead back
 	 */
-	Bringing(LocalPlayer player, EntityType<?> kind, Mob animal, Enclosure pen, Gate gate, AnimalChoice choice, Dropping.PickedUp then) {
+	Bringing(LocalPlayer player, EntityType<?> kind, Mob animal, Enclosure pen, Gate gate, Pos waits, AnimalChoice choice, Dropping.PickedUp then) {
 		this.player = player;
 		this.kind = kind;
 		this.animal = animal;
 		this.pen = pen;
 		this.gate = gate;
+		this.waits = waits;
 		this.choice = choice;
 		this.then = then;
 		motions = new Motions(player, pen);
@@ -200,7 +203,7 @@ final class Bringing implements Action {
 			case PRESS -> press();
 			case LEAD_AROUND -> leadAround();
 			case OPEN -> open(inside);
-			case LEAD_IN -> doing.begin(Ready.to(new LeadingIn(player, animal, pen, motions, gate)), this::ledIn);
+			case LEAD_IN -> doing.begin(Ready.to(new LeadingIn(player, animal, pen, motions, gate, waits)), this::ledIn);
 			case GO_IN -> goThrough(gate.inside(), THROUGH);
 			case GO_OUT -> goThrough(gate.outside(), -THROUGH);
 			case WELCOME -> openInTime(() -> Ready.to(new Welcoming(player, animal, pen, motions, gate)), this::welcomed);

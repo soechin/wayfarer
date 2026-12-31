@@ -9,7 +9,7 @@ import java.util.stream.Collectors;
 
 /** Why the player does not bring an animal into a pen, whichever animal it is. */
 public final class PenRules {
-	/** Derived: so deep, there is a place straight behind the gate from which {@link Enclosure#waitingPlaces} draws the animal in. */
+	/** Derived: so deep, there is a place straight behind the gate from which {@link Enclosure#waitingPlace} draws the animal in. */
 	public static final int DEEP = 4;
 	/**
 	 * Measured: how many blocks before the gate have to be free. With a wall that left 1 or 2, 84 of 109 animals came in, with one that left 3, 68 of 71, and with
@@ -39,7 +39,7 @@ public final class PenRules {
 			"close all but one with switch_block, then call it again");
 	}
 
-	/** When there is no place in the pen from which an animal on the lead comes in and gets clear of the gate. */
+	/** When the player gets to no place in the pen from which an animal on the lead comes in and gets clear of the gate. */
 	public static ToolResult tooSmall(Gate gate) {
 		return ToolResult.error(ErrorCode.NOT_ALLOWED, "the pen is too small: an animal on a lead stays up to 4 blocks behind you, so that it would stop in the gate at "
 			+ text(gate), "make the pen at least " + DEEP + " blocks deep behind that gate, then call it again");
