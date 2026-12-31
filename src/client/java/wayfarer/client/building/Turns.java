@@ -1,13 +1,14 @@
 package wayfarer.client.building;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.NavigableMap;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.function.Predicate;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Cell;
@@ -20,15 +21,18 @@ import wayfarer.core.nav.Region;
  * they get to while they place one layer, they begin with the next one. One for each building. Client thread only.
  */
 final class Turns {
-	/** What was found for a layer. */
+	/** What was found for a layer, until something changes in the world by then. */
 	private static final class Turn {
-		/** What was there already from this layer on, because nothing else in the building changes the answer. */
-		private Set<Pos> above = Set.of();
 		/** Those of the world by then. */
 		private final Areas areas = new Areas();
 		/** From where the player began the last time, and where they got to. */
 		private Set<Pos> from;
 		private Set<Pos> places;
+
+		private void changed(Pos block) {
+			areas.changed(List.of(block));
+			from = null;
+		}
 	}
 
 	private final Map<Pos, Cell> all;
@@ -36,6 +40,10 @@ final class Turns {
 	/** The same without what is held up. */
 	private Map<Pos, Cell> finished;
 	private final Predicate<Pos> isThere;
+	/** Where there was a block at the last look. */
+	private final Set<Pos> there = new HashSet<>();
+	/** On how many helper blocks the player got up then. */
+	private int wayUp;
 	private final Map<Integer, Turn> turns = new HashMap<>();
 	/** The same as far as it was asked for since the world was looked at last. */
 	private final Map<Integer, Set<Pos>> places = new HashMap<>();
@@ -46,7 +54,9 @@ final class Turns {
 	private final Map<Region, Map<Integer, Map<Integer, Set<Pos>>>> parted = new IdentityHashMap<>();
 	private final Map<Set<Pos>, Map<Integer, Map<Integer, Set<Pos>>>> partedBy = new HashMap<>();
 	private final Map<Integer, Grid> worlds = new HashMap<>();
-	/** What belongs below each layer, without what is held up. */
+	/** For each layer, what is still to come to it before the world is as it is when the building is finished, without what is held up. */
+	private final NavigableMap<Integer, Map<Pos, Cell>> missing = new TreeMap<>();
+	/** The same for all that is below a layer. */
 	private final Map<Integer, Map<Pos, Cell>> below = new HashMap<>();
 	private Look look;
 	/** Where the player gets to now. As long as that stays the same, it is the same set, which tells that nothing is to be looked for again. */
@@ -68,17 +78,29 @@ final class Turns {
 	 * Goes by how the world looks now.
 	 *
 	 * @param heldUp where no block comes for now, such as where a mob is in the way: nobody gets up over what may never be there
+	 * @param wayUp  over how many helper blocks they get up at the most
 	 */
-	Turns look(Look look, Set<Pos> heldUp) {
+	Turns look(Look look, Set<Pos> heldUp, int wayUp) {
 		this.look = look;
 		if (!heldUp.equals(this.heldUp)) {
 			this.heldUp = heldUp;
 			finished = new HashMap<>(all);
 			finished.keySet().removeAll(heldUp);
+			there.clear();
 			turns.clear();
-			below.clear();
 		}
-		lowest = finished.keySet().stream().filter(isThere.negate()).mapToInt(Pos::y).min().orElse(Integer.MAX_VALUE);
+		if (wayUp != this.wayUp) turns.clear();
+		this.wayUp = wayUp;
+		lowest = Integer.MAX_VALUE;
+		missing.clear();
+		below.clear();
+		Grid cleared = look.cleared();
+		finished.forEach((place, cell) -> {
+			boolean is = isThere.test(place);
+			if (!is) lowest = Math.min(lowest, place.y());
+			if (is ? there.add(place) : there.remove(place)) changed(place);
+			if (!cleared.cell(place).equals(cell)) missing.computeIfAbsent(place.y(), _ -> new HashMap<>()).put(place, cell);
+		});
 		places.clear();
 		parted.clear();
 		partedBy.clear();
@@ -90,9 +112,10 @@ final class Turns {
 
 	/** Takes note that something has come to that place, or gone from there, such as a helper block, which is no part of the building. */
 	void changed(Pos block) {
-		turns.values().forEach(turn -> {
-			turn.areas.changed(List.of(block));
-			turn.from = null;
+		boolean isOfBuilding = finished.containsKey(block);
+		turns.forEach((layer, turn) -> {
+			// When it is the turn of a layer, what belongs below it is there anyway.
+			if (!isOfBuilding || block.y() >= layer) turn.changed(block);
 		});
 	}
 
@@ -117,17 +140,8 @@ final class Turns {
 		return turn.places;
 	}
 
-	/** What is known of a layer, as far as it still holds. */
 	private Turn turn(int layer) {
-		Set<Pos> above = finished.keySet().stream().filter(place -> place.y() >= layer && isThere.test(place)).collect(Collectors.toSet());
-		Turn turn = turns.computeIfAbsent(layer, _ -> new Turn());
-		if (!turn.above.equals(above)) {
-			Set<Pos> before = turn.above;
-			turn.areas.changed(Stream.concat(above.stream().filter(place -> !before.contains(place)), before.stream().filter(place -> !above.contains(place))).toList());
-			turn.above = above;
-			turn.from = null;
-		}
-		return turn;
+		return turns.computeIfAbsent(layer, _ -> new Turn());
 	}
 
 	/**
@@ -148,6 +162,10 @@ final class Turns {
 	}
 
 	private Map<Pos, Cell> below(int layer) {
-		return below.computeIfAbsent(layer, _ -> finished.entrySet().stream().filter(block -> block.getKey().y() < layer).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)));
+		return below.computeIfAbsent(layer, _ -> {
+			Map<Pos, Cell> all = new HashMap<>();
+			missing.headMap(layer).values().forEach(all::putAll);
+			return all;
+		});
 	}
 }

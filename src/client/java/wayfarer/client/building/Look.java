@@ -61,6 +61,7 @@ final class Look {
 	private final Box around;
 	/** The world without the pillar on which the player stands, but with those that they have left. */
 	private final Grid standing;
+	private Grid cleared;
 	/** For each world that was asked for, the same without what is farther from the building. */
 	private final Map<Grid, Grid> near = new IdentityHashMap<>();
 	private Map<Pos, WayBack> backs;
@@ -290,13 +291,19 @@ final class Look {
 		return firm.computeIfAbsent(region, _ -> region.ticks().keySet().stream().filter(place -> !beside.contains(place.down(1))).collect(Collectors.toCollection(LinkedHashSet::new)));
 	}
 
+	/** The world without helper blocks. */
+	Grid cleared() {
+		if (cleared == null) cleared = without(Stream.concat(pillars.stream(), beside.stream()).collect(Collectors.toSet()));
+		return cleared;
+	}
+
 	/**
-	 * The world without helper blocks when the work is done.
+	 * The same when the work is done.
 	 *
 	 * @param finished what the work means for walking by then
 	 */
 	Grid finished(Map<Pos, Cell> finished) {
-		return without(Stream.concat(pillars.stream(), beside.stream()).collect(Collectors.toSet())).with(finished).remembered();
+		return finished.isEmpty() ? cleared() : cleared().with(finished).remembered();
 	}
 
 	/**

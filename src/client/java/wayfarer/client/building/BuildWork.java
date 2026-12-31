@@ -301,7 +301,7 @@ final class BuildWork implements Action {
 		if (turns == null) turns = new Turns(finished, site::isSolid);
 		Set<Pos> heldUp = places.stream().filter(place -> !progress.isDue(place) || !attempts.isOpen(place)).flatMap(place -> site.places(place).stream()).collect(Collectors.toSet());
 		Views from = new Views(player, site, helpers, look.ground, look.finished(finished), look.region().ticks().keySet(), lasting,
-			turns.look(look, heldUp), higher, views);
+			turns.look(look, heldUp, helpers.wayUp()), higher, views);
 		stands.comeLater(from::comesLater);
 		if (parts == null || !parts.keySet().containsAll(places)) {
 			parts = Part.of(places, place -> site.isDoor(place) && from.comesLater(place), place -> site.kind(place).furnishes && from.comesLater(place), site::isSolid);
