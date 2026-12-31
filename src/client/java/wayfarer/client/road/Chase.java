@@ -30,7 +30,7 @@ public final class Chase {
 	private final Set<Mob> cutOff = new HashSet<>();
 	/** Why there is no way to the first of these, which was the nearest, or null. */
 	private ToolResult noWay;
-	/** The walk to where the animal was when the player looked last, or null. */
+	/** The walk to where it was when the player last found a way, or null. */
 	private Action walk;
 	private BlockPos end;
 
@@ -66,7 +66,7 @@ public final class Chase {
 		walk = null;
 	}
 
-	/** Goes on toward the animal; answers why the player gives it up, or null. */
+	/** Goes on toward it; answers why the player gives it up, or null. */
 	public ToolResult tick(Mob prey) {
 		HuntProgress.State state = progress.tick(walk != null, walk == null ? 0 : Math.sqrt(prey.blockPosition().distSqr(end)));
 		if (state == HuntProgress.State.GOT_AWAY) return noWay != null ? noWay : gotAway(prey);
@@ -76,14 +76,19 @@ public final class Chase {
 	}
 
 	private void look(Mob prey) {
-		end = prey.blockPosition();
 		Grid grid = Walking.around(player);
-		Pos at = BlockSurroundings.pos(end);
+		Pos at = BlockSurroundings.pos(prey.blockPosition());
 		Ready ready = Walking.to(player, grid, Goal.at(at), otherwise);
-		walk = ready.action();
+		Action way = ready.action();
 		// From there they may reach it, as from the edge above a ledge, and it may come out of where it is.
-		if (walk == null && !Pen.shutsIn(grid, at, Walking.place(player, grid))) walk = Walking.closer(player, grid, Goal.at(at));
-		if (!progress.isCutOff(walk != null)) return;
+		if (way == null && !Pen.shutsIn(grid, at, Walking.place(player, grid))) way = Walking.closer(player, grid, Goal.at(at));
+		// Without a new way they go on to where it was, because it may only be in the middle of a jump.
+		if (way != null) {
+			walk = way;
+			end = prey.blockPosition();
+		}
+		if (!progress.isCutOff(way != null)) return;
+		walk = null;
 		cutOff.add(prey);
 		if (noWay == null) noWay = ready.answer();
 	}

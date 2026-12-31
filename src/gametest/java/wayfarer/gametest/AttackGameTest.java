@@ -66,6 +66,7 @@ public class AttackGameTest implements FabricClientGameTest {
 			raisesTheShield(ctx, server, mcp);
 			goesAfterAnAnimal(ctx, server, mcp);
 			staysAfterAnAnimalThatGoesFartherAway(ctx, server, mcp);
+			goesOnWhileItIsInTheAir(ctx, server, mcp);
 			hitsAnAnimalOnALedge(ctx, server, mcp);
 			goesAfterAnAnimalThatHurtsOnlyItsPrey(ctx, server, mcp);
 			goesOnWithAnAnimalBesideAMobThatCannotCome(ctx, server, mcp);
@@ -170,6 +171,26 @@ public class AttackGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.player.getZ() < 6.4);
 		server.runCommand("tp @e[type=cow,limit=1] 0.5 " + FEET + " " + (then.getZ() + 0.5));
 		checkWon("OK killed=cow pos=" + text(then) + " with=stone_sword health=20", mcp.await(ctx, "attack", hunt), "on a cow that goes farther away");
+		reset(ctx, server);
+	}
+
+	/** As in the middle of a high jump, where there is no way to it. The player looks for a new way once a second. */
+	private static void goesOnWhileItIsInTheAir(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("stone_sword"));
+		BlockPos cow = new BlockPos(0, FEET, -24);
+		summon(ctx, server, "cow", cow, "NoAI:1b");
+		JsonObject args = new JsonObject();
+		args.addProperty("entity", "cow");
+		var hunt = mcp.send("attack", args);
+		ctx.waitFor(mc -> mc.player.getZ() < -3);
+		server.runCommand("tp @e[type=cow,limit=1] 0.5 " + (FEET + 3) + " " + (cow.getZ() + 0.5));
+		double before = ctx.computeOnClient(mc -> mc.player.getZ());
+		ctx.waitTicks(30);
+		double gone = before - ctx.computeOnClient(mc -> mc.player.getZ());
+		// Vanilla: whoever walks gets on by 0.216 blocks in a tick, so by 6.5 in this time. Who stops for a second gets on by less than half of that.
+		if (gone < 5) throw new AssertionError("the player should go on while the cow is in the air, but went " + gone + " blocks");
+		server.runCommand("tp @e[type=cow,limit=1] 0.5 " + FEET + " " + (cow.getZ() + 0.5));
+		checkWon("OK killed=cow pos=" + text(cow) + " with=stone_sword health=20", mcp.await(ctx, "attack", hunt), "on a cow that was in the air");
 		reset(ctx, server);
 	}
 

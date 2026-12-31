@@ -91,6 +91,7 @@ With a shield in the off hand, where [equip](equip.md) puts it, the player raise
 An animal that does not hit back runs away from the first hit, and does not come by itself. That includes those that only hunt others, such as a fox or a frog. So the player goes after it, when it is at most 32 blocks away, as far as other tools [walk](README.md#getting-within-reach) to something:
 
 - On the ways that [goto](goto.md) takes, through open doors, too, with the same rules for danger. They look for a new way at most once a second, when it has moved.
+- When it is in a place without a way for a moment, as in the middle of a jump, they go on to where it was.
 - They hit it with the full charge, which takes the fewest hits.
 - One that was hit comes first, then grown ones, then young ones, which drop nothing. Of these, the nearest.
 - When there is no way to it, but it could walk to them, as from a ledge below, they go as near as they get, and hit it from there if they reach it.
@@ -317,6 +318,7 @@ Killed, with the reply as expected:
 - A cow that is 5 blocks away, and not the calf next to the player. The player has got its meat, stays there, and the reply says where that is.
 - A cow that is free, although one in a fence is nearer.
 - A cow that is 32 blocks away, and goes 3 blocks farther once the player is on the way.
+- A cow 24 blocks away that is in the air for a while, as in a jump. The player walks on meanwhile.
 - A cow on a ledge below the floor, to which there is no way, but which could walk to the player.
 - A frog that is 5 blocks away.
 - A cow in reach, although a husk in a cage nearby has hurt the player during the fight, or was after them already before it.
