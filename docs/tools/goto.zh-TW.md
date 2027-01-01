@@ -415,7 +415,7 @@ ERR PAUSED | the user paused you; stopped at 0,64,2; left open: oak_door at 0,64
 ERR PAUSED | the user paused you; stopped at 0,65,1; blocks that you placed to climb and that are still there: 0,64,1 | hint=call get_status until it no longer says paused=true, then go on
 ```
 
-只有 `goto` 會爬牆。其他會走路的工具都用繞的，去撿[掉落物](README.zh-TW.md#撿起掉落物)時也一樣。
+只有 `goto` 和[戰鬥](attack.zh-TW.md#走到生物那裡)時會爬牆。其他會走路的工具都用繞的，去撿[掉落物](README.zh-TW.md#撿起掉落物)時也一樣。
 
 ### 階梯和往下半格
 

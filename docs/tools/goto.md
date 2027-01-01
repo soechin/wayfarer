@@ -415,7 +415,7 @@ When the call ends in the middle of it, the blocks stay, and the error names the
 ERR PAUSED | the user paused you; stopped at 0,65,1; blocks that you placed to climb and that are still there: 0,64,1 | hint=call get_status until it no longer says paused=true, then go on
 ```
 
-Only `goto` climbs walls. The other tools that walk go around, and so does the way to what has [dropped](README.md#picking-up-what-drops).
+Only `goto` and a [fight](attack.md#the-way-to-a-mob) get the player up walls. The other tools that walk go around, and so does the way to what has [dropped](README.md#picking-up-what-drops).
 
 ### Stairs and steps down
 

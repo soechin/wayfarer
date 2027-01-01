@@ -118,6 +118,15 @@ class RouteSearchTest {
 		assertEquals(PathFinder.Failure.START_NOT_STANDABLE, search.find(scene.world, scene::closed, START.up(1), south).result().failure());
 	}
 
+	/** As in a fight, where a wall is climbed and a way that is too long does not count. */
+	@Test
+	void theNearestPlaceThatFitsIsFoundOverAWallWithinSoManyPlaces() {
+		DoorScene scene = new DoorScene().plateau(0, 2).carrying(1);
+		Around south = new Around(END.up(2), 1, place -> place.z() > 0);
+		assertEquals(1, search.find(scene.world, scene::closed, scene.lift, START, south, PathFinder.MAX_VISITED).route().climbs().size());
+		assertEquals(PathFinder.Failure.TOO_FAR_TO_SEARCH, search.find(scene.world, scene::closed, scene.lift, START, south, 2).result().failure());
+	}
+
 	@Test
 	void withoutAWayTheNextStepIsToMakeOne() {
 		assertEquals(MAKE_ONE, search.otherwise(Goal.at(END)));

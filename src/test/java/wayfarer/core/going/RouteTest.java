@@ -9,6 +9,8 @@ import wayfarer.core.switching.SwitchRules;
 
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -176,5 +178,52 @@ class RouteTest {
 		assertEquals(List.of(), route.climbs());
 		assertEquals(6 * Walker.STEP_TICKS + 2 * Walker.maxTicks(1), route.maxTicks());
 		assertEquals(5 * Walker.STEP_TICKS + 2 * Walker.maxTicks(1), route(scene, 1, 3, 5).maxTicks(), "from its foot");
+	}
+
+	@Test
+	void theFirstHurdleIsADoorAndBehindItTheNextWall() {
+		DoorScene scene = DoorScene.of(DOOR).plateau(3, 2).carrying(9);
+		Hurdle.Leg toTheDoor = route(scene, -2, 4, 3).leg(_ -> true);
+		assertEquals(List.of(new Pos(0, 1, -1)), toTheDoor.steps());
+		assertEquals(new Hurdle.Shut(new Pos(0, 1, -1), DOOR), toTheDoor.next());
+		Hurdle.Leg toTheWall = route(scene.open(DOOR), -2, 4, 3).leg(_ -> true);
+		assertEquals(List.of(new Pos(0, 1, -1), new Pos(0, 1, 0), new Pos(0, 1, 1), new Pos(0, 1, 2)), toTheWall.steps());
+		assertEquals(new Hurdle.Wall(new Pos(0, 1, 2), 1), toTheWall.next());
+	}
+
+	@Test
+	void anOpenDoorwayIsPassedFromPlaceToPlace() {
+		DoorScene scene = DoorScene.of(DOOR).open(DOOR);
+		Hurdle.Leg leg = route(scene, -2, 3).leg(place -> !scene.world.isDoorway(place));
+		assertEquals(new Hurdle.Leg(List.of(new Pos(0, 1, -1)), new Hurdle.Narrow(new Pos(0, 1, -1), List.of(new Pos(0, 1, 0), new Pos(0, 1, 1)))), leg);
+		assertEquals(new Hurdle.Leg(List.of(), new Hurdle.Narrow(new Pos(0, 1, 0), List.of(new Pos(0, 1, 1)))), route(scene, 0, 3).leg(place -> !scene.world.isDoorway(place)),
+			"from inside");
+	}
+
+	@Test
+	void withoutAHurdleItGoesToTheEnd() {
+		Hurdle.Leg leg = route(new DoorScene(), -1, 1).leg(_ -> true);
+		assertEquals(List.of(new Pos(0, 1, 0), new Pos(0, 1, 1)), leg.steps());
+		assertNull(leg.next());
+		assertEquals(List.of(), route(new DoorScene(), 0, 0).leg(_ -> true).steps());
+	}
+
+	@Test
+	void aLadderIsOneHurdleUpToTheFloorAboveAndDownAgain() {
+		DoorScene scene = new DoorScene().plateau(2, 4).carrying(9);
+		for (int y = 1; y <= 4; y++) scene.world.set(0, y, 1, Cell.climbable(0, 1));
+		Predicate<Pos> stands = place -> scene.world.cell(place).kind() != Cell.Kind.CLIMBABLE;
+		Hurdle.Leg up = route(scene, -1, 3, 5).leg(stands);
+		assertEquals(List.of(new Pos(0, 1, 0)), up.steps());
+		List<Pos> rungs = List.of(new Pos(0, 1, 1), new Pos(0, 2, 1), new Pos(0, 3, 1), new Pos(0, 4, 1));
+		assertEquals(new Hurdle.Narrow(new Pos(0, 1, 0), Stream.concat(rungs.stream(), Stream.of(new Pos(0, 5, 2))).toList()), up.next());
+		assertEquals(new Hurdle.Narrow(rungs.getFirst(), List.of(rungs.get(1), rungs.get(2), rungs.get(3), new Pos(0, 5, 2))), route(scene, 1, 3, 5).leg(stands).next(),
+			"from its foot");
+		assertEquals(new Hurdle.Narrow(rungs.getLast(), List.of(new Pos(0, 5, 2))), scene.find(new RouteSearch(), rungs.getLast(), new Pos(0, 5, 3)).route().leg(stands).next(),
+			"from its highest rung");
+		Route down = scene.find(new RouteSearch(), new Pos(0, 5, 2), new Pos(0, 1, 0)).route();
+		assertEquals(new Hurdle.Narrow(new Pos(0, 5, 2), Stream.concat(rungs.reversed().stream(), Stream.of(new Pos(0, 1, 0))).toList()), down.leg(stands).next());
+		Route toItsFoot = scene.find(new RouteSearch(), new Pos(0, 5, 2), rungs.getFirst()).route();
+		assertEquals(new Hurdle.Narrow(new Pos(0, 5, 2), rungs.reversed()), toItsFoot.leg(stands).next());
 	}
 }

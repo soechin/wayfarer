@@ -7,6 +7,8 @@ import wayfarer.client.attacking.Attacking;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.road.PickingUp;
 import wayfarer.core.attacking.HuntProgress;
+import wayfarer.core.going.Lift;
+import wayfarer.core.nav.Body;
 import wayfarer.core.shooting.Aim;
 import wayfarer.mcp.Args;
 import wayfarer.mcp.ToolRegistry;
@@ -30,9 +32,10 @@ public final class AttackTool {
 				+ "players, villagers, wandering traders, golems, allays, and mobs that are tame, have a name or are on a lead. One "
 				+ "call does the whole fight: it takes the best weapon that you carry, moves you, and fights whatever else attacks you. It fights by "
 				+ "hand; a mob that hits back and to which there is no way, such as a ghast, it shoots from up to " + (int) Aim.FARTHEST + " blocks away when you carry a "
-				+ "bow and arrows. For one more of the kind, call it again. It goes after one of the kind by itself where the way is open, when it is at most "
-				+ HuntProgress.FARTHEST + " blocks away from you, also when it is calm or has not seen you, such as a cow or an enderman. Go through a closed door with "
-				+ "goto first. It moves you up to an archer, and away from a creeper while it swells. When you attack one of a group, such as zombified_piglin, wolf or "
+				+ "bow and arrows. For one more of the kind, call it again. It goes after one of the kind by itself when it is at most "
+				+ HuntProgress.FARTHEST + " blocks away from you, also when it is calm or has not seen you, such as a cow or an enderman. To a monster it takes the ways of "
+				+ "goto: through closed doors, which it closes again, and up walls of up to " + (Lift.MOST + Body.CLIMB) + " blocks on blocks that you carry. To an animal it goes only where the "
+				+ "way is open: go through a closed door with goto first. It moves you up to an archer, and away from a creeper while it swells. When you attack one of a group, such as zombified_piglin, wolf or "
 				+ "bee, the others near it attack you, too. Young animals drop nothing, so it takes them last. Animals in a fence may belong "
 				+ "to the user. It stays outside of a closed fence, but hits an animal in it that is within " + REACH + " blocks of you: stand "
 				+ "farther away from the fence, and it goes to those outside. When the fight would likely kill you, the answer is NOT_ALLOWED with "
@@ -40,7 +43,8 @@ public final class AttackTool {
 				+ "faster, and the answer says where you are. The reply: killed= the kind, or died= when something else killed it; n= how many of it "
 				+ "if more than one; pos= where the last one died; also= other kinds that you killed; with= your weapon, none for a bare hand; "
 				+ "health= what you have left. After the fight you pick up what dropped, as far as you can walk there and back, and stay there: you= is "
-				+ "where you are now. got lists what you have picked up, or got none=true, and drops what is left, with pos= and others= where it lies "
+				+ "where you are now. left_open= is a door that is still open behind you: close it with switch_block. left_blocks= are blocks from a climb that are still "
+				+ "there. got lists what you have picked up, or got none=true, and drops what is left, with pos= and others= where it lies "
 				+ "and why= the reason. The ender_dragon takes several calls: it is hit by hand where it lands, once the end_crystals, which heal it, are gone. An end_crystal on its pillar it lets explode by hand: it gets you up beside it on blocks that you carry, such as "
 				+ "end_stone or dirt, hides you behind one of them, hits the crystal, and brings you down again over the blocks, which it takes away. In that reply, left= is "
 				+ "how many others you know of, and helper_blocks are those of the way up that are still there.",

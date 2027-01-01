@@ -8,6 +8,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.food.FoodConstants;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.attacking.Combat.Found;
+import wayfarer.client.control.Action;
 import wayfarer.client.control.Dropping;
 import wayfarer.client.control.Hand;
 import wayfarer.client.road.Chase;
@@ -58,7 +59,13 @@ final class Fight implements Dropping {
 		this.anyway = anyway;
 		course = new Course(player, null, !anyway);
 		combat = new Combat(player, kind, List.of(), course);
-		hunt = new Chase(player, kind.getCategory().isFriendly() ? TO_OTHERS : TO_OTHER_MONSTERS, ErrorCode.NOT_KILLED, "attack");
+		boolean friendly = kind.getCategory().isFriendly();
+		hunt = new Chase(player, friendly ? null : course.hurdles(), friendly ? TO_OTHERS : TO_OTHER_MONSTERS, ErrorCode.NOT_KILLED, "attack");
+	}
+
+	/** The fight and what comes after it, see {@link ClosingDoors}. */
+	Action with(Dropping.PickedUp then) {
+		return new ClosingDoors(then.after(player, this), course.hurdles(), combat::isInPeace);
 	}
 
 	@Override

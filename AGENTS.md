@@ -33,6 +33,7 @@ Choose the next feature in this order:
 - **What wears off the shield fast is stepped aside from first**, such as the charge of the ender dragon. The shield is for when there is no time or no room for that.
 - **`goto` and `make_path` stay two tools**: `goto` uses the ways that are there, `make_path` makes one. Neither takes over the work of the other, and `make_path` does not refuse because `goto` would find a way. The AI tends to prefer `make_path` and then digs up the terrain. So a text names `make_path` only where digging or bridging is to be expected, such as on the way to ore or out of a pit, and `goto` before it where a way may be there already. All other texts name `goto` alone, which says itself when to call `make_path`.
 - **The bow is only for enemies that the player cannot get to.** Where there is a way, they fight by hand. `attack` and fighting back decide that by themselves, so `shoot` refuses mobs and names `attack`.
+- **A fight takes the same ways as `goto`**: through closed doors, which are closed again afterwards, and up walls of 2 or 3 blocks on placed blocks. So there is one rule for where the player gets.
 - **The ender dragon is fought with a sword.** Endless arrows are rare, so that has to be enough. A bow is only a help while it flies, from at most 40 blocks away.
 
 ## Architecture

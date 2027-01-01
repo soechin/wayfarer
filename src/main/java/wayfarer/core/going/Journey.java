@@ -5,7 +5,6 @@ import wayfarer.core.nav.Fumes;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Way;
-import wayfarer.core.observe.Coords;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
@@ -16,7 +15,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -234,13 +232,9 @@ public final class Journey {
 	 * @param closed whether the player sees that a door is not open any more, because somebody else has closed or broken it since
 	 */
 	public ToolResult arrived(String pos, Predicate<Door> closed) {
+		Leftovers left = new Leftovers(leftOpen.stream().filter(closed.negate()).toList(), leftBlocks);
 		return ToolResult.ok(Kv.of("OK").put("pos", pos).put("left", route.left() == 0 ? null : route.left())
-			.put("left_open", texts(leftOpen.stream().filter(closed.negate()))).put("one_way", texts(oneWay.stream()))
-			.put("left_blocks", leftBlocks.isEmpty() ? null : blocks(";")).quote("hint", route.goOn()));
-	}
-
-	private String blocks(String between) {
-		return leftBlocks.stream().map(block -> Coords.block(block.x(), block.y(), block.z())).collect(Collectors.joining(between));
+			.put("left_open", left.openTexts()).put("one_way", Leftovers.texts(List.copyOf(oneWay))).put("left_blocks", left.blockTexts()).quote("hint", route.goOn()));
 	}
 
 	/**
@@ -252,12 +246,6 @@ public final class Journey {
 		return Stream.concat(leftOpen.stream(), toClose.stream().map(Opened::door)).filter(closed.negate());
 	}
 
-	/** Where these doors are, or null without any. */
-	private static String texts(Stream<Door> doors) {
-		String texts = doors.map(Door::text).collect(Collectors.joining(";"));
-		return texts.isEmpty() ? null : texts;
-	}
-
 	/**
 	 * The error of a call that ends early, with the doors that the player has left open, and with those that they do not get open again. Cost: one of
 	 * these is missing when the walk ends before the next stop behind it.
@@ -265,14 +253,8 @@ public final class Journey {
 	 * @param closed as for {@link #arrived}
 	 */
 	public ToolResult ended(ToolResult error, Predicate<Door> closed) {
-		return error.adding(names("; left open: ", open(closed))).adding(names("; does not open from this side: ", oneWay.stream()))
-			.adding(leftBlocks.isEmpty() ? "" : "; blocks that you placed to climb and that are still there: " + blocks(", "));
-	}
-
-	/** These doors with what to say of them, or nothing without any. */
-	private static String names(String what, Stream<Door> doors) {
-		String names = doors.map(Door::name).collect(Collectors.joining(", "));
-		return names.isEmpty() ? "" : what + names;
+		Leftovers left = new Leftovers(open(closed).toList(), leftBlocks);
+		return error.adding(left.openNames()).adding(Leftovers.names("; does not open from this side: ", List.copyOf(oneWay))).adding(left.blockNames());
 	}
 
 	/**

@@ -475,6 +475,7 @@
 | `whenTheAnimalHasMovedANewWayIsLookedForButNotTooOften` | 動物移動後，每秒重新找一次路 |
 | `whenItHasHardlyMovedTheWayIsStillGood` | 移動不超過 2 格時不用重找 |
 | `afterTheWalkANewWayIsLookedFor` | 走到底之後重新找路 |
+| `pastADoorOrUpAWallANewWayIsLookedForAtOnce` | 過了門或上了牆，馬上重新找路 |
 | `onlyTheTimeEndsIt` | 不管跑多遠，追了 30 秒才放棄 |
 | `withoutAWaySeveralTimesInARowItIsLeftForAnother` | 連續 3 次找不到路就換一隻，新的那隻也有 3 次機會 |
 

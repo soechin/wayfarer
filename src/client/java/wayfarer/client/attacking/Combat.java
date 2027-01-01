@@ -16,9 +16,11 @@ import wayfarer.client.control.Hand;
 import wayfarer.client.nav.SteppingDown;
 import wayfarer.client.nav.Walking;
 import wayfarer.client.attacking.Steps.Fighter;
+import wayfarer.client.road.Hurdles;
 import wayfarer.client.world.Health;
 import wayfarer.client.world.MobSight;
 import wayfarer.client.world.Nearby;
+import wayfarer.client.world.PlayerMotion;
 import wayfarer.core.attacking.Approach;
 import wayfarer.core.attacking.AttackRules;
 import wayfarer.core.attacking.AttackRules.Candidate;
@@ -34,6 +36,7 @@ import wayfarer.core.attacking.HuntProgress;
 import wayfarer.core.attacking.Hurt;
 import wayfarer.core.attacking.Patience;
 import wayfarer.core.control.WaitLimits;
+import wayfarer.core.going.Hurdle;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Ground;
 import wayfarer.core.nav.Pos;
@@ -101,6 +104,10 @@ final class Combat {
 	private final Ashore ashore;
 	/** Whether they are on their way out of the water. */
 	private boolean swims;
+	/** Whether they open something, climb it or close it. */
+	private boolean passes;
+	/** Whether any mob was after them in the last tick. */
+	private boolean besieged;
 	/** Whether a mob that hits is near, so that they are not to stand still for what is shot at them. */
 	private boolean pressed;
 	/** Those that the player has hit, and when they did so last, in game time. */
@@ -159,6 +166,7 @@ final class Combat {
 	}
 
 	ClientInput input() {
+		if (passes) return course.hurdles().input();
 		if (steppingDown) return down.input();
 		if (swims) return ashore.input();
 		return steppingBack ? footing.input() : steps.input();
@@ -204,6 +212,11 @@ final class Combat {
 		return course.isLeaving() && (gone || !alive().isEmpty());
 	}
 
+	/** Whether the player has time for something else, because nothing is after them any more. */
+	boolean isInPeace() {
+		return !besieged && !course.isLeaving() && archers().isEmpty();
+	}
+
 	/** Has the player stand still in the coming tick, for when they have nothing to do but wait. */
 	void rest() {
 		justClicked = false;
@@ -211,6 +224,7 @@ final class Combat {
 		steppingDown = false;
 		goesDown = false;
 		swims = false;
+		passes = false;
 		pressed = false;
 		steps.rest();
 		shield.lower();
@@ -246,6 +260,13 @@ final class Combat {
 		boolean shot = source != null && source.getEntity() != null && source.getDirectEntity() != source.getEntity();
 		FightProgress.State state = progress.tick(click, reacted, found.mob() != null || found.isHunt() || hasShot, angry.stream().anyMatch(this::comes), shot);
 		hasShot = false;
+		passes = !found.isHunt() && state == FightProgress.State.FIGHTING && goesOnPassing(found);
+		if (passes) {
+			rest();
+			passes = true;
+			sinceClick++;
+			return state;
+		}
 		steppingBack = !found.isHunt() && !goesDown && footing.isSteppingBack(player);
 		goesDown = false;
 		swims = false;
@@ -264,6 +285,33 @@ final class Combat {
 		if (!mobs.isEmpty() && !found.isHunt() && steps.stands()) shield.raise();
 		else shield.lower();
 		return state;
+	}
+
+	/**
+	 * Goes on with what the player opens, climbs or closes; answers whether they are still about it. They let go of it for a mob that they can hit, unless they are
+	 * in the air, or want to get away.
+	 */
+	private boolean goesOnPassing(Found found) {
+		Hurdles hurdles = course.hurdles();
+		if (!hurdles.isBusy()) return false;
+		if (found.mob() != null && !course.isLeaving() && !PlayerMotion.inTheAir(player)) hurdles.stop();
+		else hurdles.goOn();
+		if (!hurdles.isBusy()) course.forget();
+		return hurdles.isBusy();
+	}
+
+	/**
+	 * Begins with what is in the way, or closes a door that the player has gone through; answers whether they do. Design choice: only when nothing is near that they
+	 * have to watch, and the mob to which they go does not come by itself. Cost: what shoots at them meanwhile hits them, for a second or two up a wall.
+	 */
+	private boolean beginsToPass(List<Mob> threats, Found found) {
+		Hurdles hurdles = course.hurdles();
+		Hurdle here = course.hurdleHere();
+		boolean quiet = found.mob() == null && !archery.isTooLate(threats);
+		if (here != null && (course.isLeaving() || quiet && (course.mob() == null || steps.isStill(course.mob())))) hurdles.begin(here);
+		else if (!quiet || course.places().isEmpty() || !hurdles.closes(course.places())) return false;
+		if (!hurdles.isBusy()) course.forget();
+		return hurdles.isBusy();
 	}
 
 	/** All that the player has to do with now: those that are after them or were hit, and the one that they can hit, such as an animal. */
@@ -303,6 +351,12 @@ final class Combat {
 			return true;
 		}
 		course.tick(threats, grid, place, archery, evasion.isHeldUp());
+		passes = beginsToPass(threats, found);
+		if (passes) {
+			shield.lower();
+			archery.lower();
+			return true;
+		}
 		if (course.target() != null && found.mob() == null && !archery.isTooLate(threats)) {
 			Step aside = evades(threats, player.isPassenger() ? Steps.NO_GROUND : new Ground(grid), place);
 			if (aside == null) {
@@ -385,7 +439,7 @@ final class Combat {
 		Pos place = Walking.place(player, grid);
 		course.tick(player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(Aim.FARTHEST), mob -> mob.isAlive() && mob.getType() == wanted
 			&& MobFacts.spared(mob) == null && MobFacts.hitsBack(mob) && player.hasLineOfSight(mob)), grid, place, archery, false);
-		if (course.target() != null && !Course.hasLongWay(player, grid, place, course.target())) return angry.add(course.target());
+		if (course.target() != null && !course.hasLongWay(course.target())) return angry.add(course.target());
 		course.forget();
 		return false;
 	}
@@ -452,6 +506,7 @@ final class Combat {
 		}).toList();
 		AttackRules.Choice choice = AttackRules.choose(wanted == null ? "mob" : MobSight.id(wanted), candidates);
 		boolean more = AttackRules.goesOn(candidates);
+		besieged = more;
 		Mob prey = choice.prey() < 0 ? null : mobs.get(choice.prey());
 		Found found = choice.mob() < 0 ? new Found(null, null, choice.refused(), prey, more)
 			: new Found(mobs.get(choice.mob()), sights.get(choice.mob()).aim(), choice.refused(), prey, more);

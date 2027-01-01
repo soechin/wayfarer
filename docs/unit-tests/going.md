@@ -41,6 +41,7 @@ A closed trapdoor above a ladder, which is a door for whoever climbs.
 | `upwardsItIsOpenedFromTheLadderAndClosedFromBesideIt` | Up, it is opened from two blocks below and closed from the first place beside it, whichever half of its block it is in |
 | `downwardsItIsOpenedFromBesideItAndClosedFromTheLadder` | Down, it is the other way round |
 | `thePlayerStopsToOpenItAndToCloseIt` | The steps of the walk: to the place below it, open, through it, close, on |
+| `theLadderUpToItAndTheTrapdoorAreTwoHurdles` | In a fight the player climbs up to the trapdoor first, and then opens it |
 | `whoeverWalksOverItLeavesItClosed` | The way across it is straight and opens nothing |
 | `whoeverStandsOnItStepsOffFirst` | From the top of it the way down leads to a place beside it first |
 | `theLadderCanGoOnAboveIt` | In the middle of a long ladder, with a floor beside it: past it in both directions, and to and from that floor. It is closed from two blocks above it then |
@@ -80,6 +81,10 @@ A route with the doors and the walls to climb on it.
 | `findsTheWallsThatAreTooHighForAJump` | A wall is found on the route with its foot and the blocks it takes, and a step of one block is none |
 | `theWayOutOfWaterIsNoWall` | Out of the water onto the shore there is no climb |
 | `aLadderIsNoWallAndTheWalkAfterItHasItsOwnTime` | A ladder on the way is no wall to climb with blocks, and the walk after it can begin with a step into the middle |
+| `theFirstHurdleIsADoorAndBehindItTheNextWall` | In a fight the way ends at the first closed door, and once that is open, at the first wall to climb |
+| `anOpenDoorwayIsPassedFromPlaceToPlace` | An open doorway is passed from place to place, from in front of it or from inside |
+| `withoutAHurdleItGoesToTheEnd` | Without any of these it goes to the end, also when the player is there already |
+| `aLadderIsOneHurdleUpToTheFloorAboveAndDownAgain` | A ladder is climbed in one go, up to the floor above it, down to the one below, and from its foot or its highest rung |
 | `eachDoorAddsTwoClicksAndTwoWalksToThem` | How long a route can take at most, with a door and without |
 | `aDeepFallAddsItsTime` | The time for a route counts how long a deep fall on it takes |
 | `showsWhatIsAheadToTheEnd` | What is shown of it: all places that are left, where it ends and how much is done |
@@ -98,6 +103,7 @@ Which way is chosen when there are doors or walls to climb, and what an error sa
 | `whoWalksAroundForLongerOpensWhatAClickOpens` | For work with many walks a closed door is a way when a click opens it, but not with a pressure plate, with a torch on it, or when it did not open before |
 | `withoutAWayTheNextStepIsToMakeOne` | When there is no way, the hint is make_path with the same target; when no height was given, it asks for one |
 | `theNearestPlaceThatFitsIsFoundThroughADoorAndOverNoWall` | To the nearest place that fits it leads through a closed door, and not over a wall, although there are blocks to climb it. When the door did not open or the player stands nowhere, there is a reason |
+| `theNearestPlaceThatFitsIsFoundOverAWallWithinSoManyPlaces` | In a fight it also leads over a wall, and a way that is too long does not count |
 | `aDoorThatStaysClosedIsOpenedBeforeAWayIsMade` | With a door that stays closed, the hint names switch_block first, and make_path after it |
 | `anIronDoorThatStaysClosedTakesItsPlateOrALever` | For an iron door the hint is to break what it holds, or to use a lever when its plate did not open it; with one more door that opens by hand, it is that one |
 | `anIronDoorIsAWallThatNobodyNames` | An iron door without a pressure plate bars the way, and the error stays as it is |
@@ -169,6 +175,16 @@ What the player does next on the way, and which doors and blocks they have left.
 | `looksForAnotherWayWhenThePlayerDoesNotGetUp` | After a climb that failed comes another route, from where the player is |
 | `tellsOfTheBlocksThatAreStillThere` | Blocks that could not be taken away again are in the reply and in errors |
 | `closesADoorBeforeItClimbs` | A door right before a wall is closed first |
+
+## LeftoversTest
+
+How a reply tells of the doors that a fight has left open and of the blocks that were placed to climb.
+
+| Test | What it checks |
+|---|---|
+| `aReplyNamesThemInItsFirstLine` | A reply names them at the end of its first line, whether it has one line or several |
+| `anErrorNamesThemInItsReason` | An error names them at the end of its reason, before the hint |
+| `withoutAnyAReplyStaysAsItIs` | Without any, a reply and an error stay as they are |
 
 ## ApproachTest
 

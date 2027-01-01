@@ -14,6 +14,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -94,6 +95,39 @@ public record Route(List<Pos> places, List<Passage> doors, Set<Integer> doorways
 	Route upTo(int index, int left, String goOn) {
 		return new Route(places.subList(0, index + 1), doors.stream().filter(door -> door.doorway() < index).toList(),
 			doorways.stream().filter(doorway -> doorway < index).collect(Collectors.toSet()), climbs.stream().filter(climb -> climb.foot() < index).toList(), left, goOn);
+	}
+
+	/**
+	 * The way up to the first hurdle on it.
+	 *
+	 * @param hasRoom whether that is a place for somebody who does not climb, and none in a doorway
+	 */
+	public Hurdle.Leg leg(Predicate<Pos> hasRoom) {
+		for (int at = 0; at <= last(); at++) {
+			Hurdle next = hurdle(at, hasRoom);
+			if (next != null) return new Hurdle.Leg(places.subList(1, at + 1), next);
+		}
+		return new Hurdle.Leg(places.subList(1, places.size()), null);
+	}
+
+	private Hurdle hurdle(int at, Predicate<Pos> hasRoom) {
+		Passage passage = passage(at);
+		if (passage != null) return new Hurdle.Shut(places.get(at), passage.door());
+		Climb climb = climb(at);
+		if (climb != null && climb.foot() == at) return new Hurdle.Wall(places.get(at), climb.blocks());
+		if (at == last() || !isNarrow(at, hasRoom) && !isNarrow(at + 1, hasRoom)) return null;
+		int end = at + 1;
+		while (end < last() && isNarrow(end, hasRoom) && passage(end) == null) end++;
+		return new Hurdle.Narrow(places.get(at), places.subList(at + 1, end + 1));
+	}
+
+	private boolean isNarrow(int index, Predicate<Pos> hasRoom) {
+		return climbsTo(index) || !hasRoom.test(places.get(index));
+	}
+
+	/** The door that the player opens from the place with that index, or null. */
+	private Passage passage(int at) {
+		return doors.stream().filter(door -> door.from() == at).findFirst().orElse(null);
 	}
 
 	/** How many blocks the player needs for all walls together. */

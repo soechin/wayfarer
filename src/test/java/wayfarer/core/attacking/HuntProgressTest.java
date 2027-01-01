@@ -39,6 +39,14 @@ class HuntProgressTest {
 	}
 
 	@Test
+	void pastADoorOrUpAWallANewWayIsLookedForAtOnce() {
+		progress.tick(false, 0);
+		assertEquals(State.GO_ON, progress.tick(true, 0));
+		progress.lookAtOnce();
+		assertEquals(State.LOOK_AGAIN, progress.tick(false, 0));
+	}
+
+	@Test
 	void onlyTheTimeEndsIt() {
 		for (int i = 0; i < HuntProgress.MAX_TICKS; i++) assertNotEquals(State.GOT_AWAY, progress.tick(true, 2 * HuntProgress.FARTHEST));
 		assertEquals(State.GOT_AWAY, progress.tick(true, 0));

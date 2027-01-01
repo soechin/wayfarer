@@ -41,6 +41,7 @@
 | `upwardsItIsOpenedFromTheLadderAndClosedFromBesideIt` | 往上時，從下面兩格打開，從旁邊第一個位置關上，不管它在方塊的哪一半 |
 | `downwardsItIsOpenedFromBesideItAndClosedFromTheLadder` | 往下時反過來 |
 | `thePlayerStopsToOpenItAndToCloseIt` | 走路的步驟：走到它下面、打開、穿過去、關上、繼續走 |
+| `theLadderUpToItAndTheTrapdoorAreTwoHurdles` | 打鬥時，玩家先爬到活板門下面，再打開它 |
 | `whoeverWalksOverItLeavesItClosed` | 從上面走過去是直的，什麼都不開 |
 | `whoeverStandsOnItStepsOffFirst` | 從它上面往下走時，會先走到旁邊 |
 | `theLadderCanGoOnAboveIt` | 在長梯子的中間、旁邊有地板時：往上往下都穿得過去，也能到那層地板、從那裡出發。這時從它上面兩格關上 |
@@ -80,6 +81,10 @@
 | `findsTheWallsThatAreTooHighForAJump` | 找得到路上的牆、牆腳在哪裡、要墊幾塊；一格高的台階不算 |
 | `theWayOutOfWaterIsNoWall` | 從水裡上岸不算爬牆 |
 | `aLadderIsNoWallAndTheWalkAfterItHasItsOwnTime` | 路上的梯子不算要墊方塊的牆；下梯子後會多算走進格子中間的時間 |
+| `theFirstHurdleIsADoorAndBehindItTheNextWall` | 打鬥時，路先走到第一扇關著的門；門開了以後，走到第一道要爬的牆 |
+| `anOpenDoorwayIsPassedFromPlaceToPlace` | 開著的門一格一格走過去，從門前或門裡開始都一樣 |
+| `withoutAHurdleItGoesToTheEnd` | 沒有這些東西時一路走到底，玩家已經在終點時也一樣 |
+| `aLadderIsOneHurdleUpToTheFloorAboveAndDownAgain` | 梯子一次爬完：往上到上面的地板，往下到下面的地板，從梯腳或最高一格開始也一樣 |
 | `eachDoorAddsTwoClicksAndTwoWalksToThem` | 有門和沒有門時，一條路線最多要多久 |
 | `aDeepFallAddsItsTime` | 路線的時間會算進往下掉很深所花的時間 |
 | `showsWhatIsAheadToTheEnd` | 畫面上顯示的內容：剩下的每一格、終點，以及走了多少 |
@@ -98,6 +103,7 @@
 | `whoWalksAroundForLongerOpensWhatAClickOpens` | 要來回走很多趟的工作裡，點一下就開的門是通路；要靠壓力板的、上面有火把的，和之前沒打開的都不是 |
 | `withoutAWayTheNextStepIsToMakeOne` | 沒有路時，提示是用同一個目標呼叫 make_path；沒填高度時，會請 AI 補上 |
 | `theNearestPlaceThatFitsIsFoundThroughADoorAndOverNoWall` | 去最近的合適位置時會穿過關著的門，但不翻牆，就算帶著可以墊的方塊也一樣。門打不開，或玩家沒有站在地上時，會有原因 |
+| `theNearestPlaceThatFitsIsFoundOverAWallWithinSoManyPlaces` | 打鬥時路也會翻過牆，太長的路不算 |
 | `aDoorThatStaysClosedIsOpenedBeforeAWayIsMade` | 有門打不開時，提示先說 switch_block，再說 make_path |
 | `anIronDoorThatStaysClosedTakesItsPlateOrALever` | 鐵門的提示是破壞門上的東西；壓力板沒把門打開時，則是用控制桿。如果還有一扇能用手開的門，提示就是開那一扇 |
 | `anIronDoorIsAWallThatNobodyNames` | 沒有壓力板的鐵門會擋路，錯誤維持原樣 |
@@ -169,6 +175,16 @@
 | `looksForAnotherWayWhenThePlayerDoesNotGetUp` | 沒爬上去時，從玩家的位置改走別的路 |
 | `tellsOfTheBlocksThatAreStillThere` | 拆不掉的方塊會寫在回傳內容和錯誤裡 |
 | `closesADoorBeforeItClimbs` | 牆前面有門時，先把門關上再爬 |
+
+## LeftoversTest
+
+回傳怎麼寫出打鬥時還開著的門，以及為了爬牆墊的方塊。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `aReplyNamesThemInItsFirstLine` | 回傳把它們寫在第一行最後，不管有一行還是好幾行 |
+| `anErrorNamesThemInItsReason` | 錯誤把它們寫在原因最後，提示之前 |
+| `withoutAnyAReplyStaysAsItIs` | 沒有這些時，回傳和錯誤都不變 |
 
 ## ApproachTest
 

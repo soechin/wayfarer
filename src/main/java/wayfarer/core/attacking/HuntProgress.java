@@ -47,6 +47,11 @@ public final class HuntProgress {
 		return State.LOOK_AGAIN;
 	}
 
+	/** Has the player look for a new way in the next tick, because they have got past something and the old one has ended there. */
+	public void lookAtOnce() {
+		sinceLook = BETWEEN_LOOKS;
+	}
+
 	/** Takes note of whether there was a way; answers whether to leave this animal for another, because there was none several times in a row. */
 	public boolean isCutOff(boolean found) {
 		withoutAWay = found ? 0 : withoutAWay + 1;

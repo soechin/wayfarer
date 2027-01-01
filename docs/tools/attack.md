@@ -27,6 +27,10 @@ got
 | `with` | What is in hand now, `none` for the bare hand |
 | `health` | The health that is left |
 | `you` | The block in which the player's feet are now; left out when that is where they were before the call |
+| `left_open` | The doors that they have opened on [the way](#the-way-to-a-mob) and that are still open, as with [goto](goto.md#reply); left out when there are none |
+| `left_blocks` | The blocks that they have placed to climb and that are still there; several are separated by `;`. Left out when there are none |
+
+An error names the last two in its reason.
 
 The reply for an [end crystal](#end-crystals) has its own keys, which are told there.
 
@@ -65,7 +69,7 @@ The rest follows from how vanilla works:
 
 For all of that:
 
-- They walk through [open doors](goto.md#doors), and out of a doorway in which they stand, but open none.
+- They get to a mob [wherever `goto` gets](#the-way-to-a-mob).
 - They sprint only when they are not too hungry for it, as in vanilla.
 - In water, they swim ashore first, and on the way hit only what comes into reach, because they are slow there and can hardly step aside. A shore counts that they find within about 20 blocks.
 - In water without such a shore, and up on a ladder or a vine, they do not step aside, turn to the nearest mob or archer, and hit and block as on the ground. They slide down the ladder to the floor meanwhile. Where it ends so high that the fall would hurt, they hold on.
@@ -75,6 +79,18 @@ For all of that:
 - A player who leans out over a drop that would hurt them, or that has no floor to land on, as to place a block there, first steps back.
 - While the player uses an item, it waits, for at most 3 seconds. An [open screen](README.md#while-a-screen-is-open) does not matter.
 - The mob that is hit has a red outline, see [On the screen](README.md#on-the-screen).
+
+### The way to a mob
+
+Where [goto](goto.md) gets, the player gets in a fight, too:
+
+- **Doors** and trapdoors above a ladder they open by [the same rules](goto.md#opening-doors). They close them once they are through and go on to somewhere else. When nothing is after them any more and they have picked up what dropped, they go back to those that are still open and close them, for at most 10 seconds.
+- **Ladders and the like** they climb.
+- **Walls of 2 and 3 blocks** they climb with [blocks under their feet](goto.md#climbing-walls). In a fight these blocks stay, because to dig them away takes time. Measured, that gets them up 2 blocks in 26 ticks and 3 blocks in 37 to 39.
+
+They begin with a closed door or a wall only when nothing is in reach or about to hit them, and the mob to which they go does not come by itself. What shoots at them can hit them meanwhile. When a mob comes into reach, they leave it at that and fight. After each door and each wall they look for the way anew, because the mob has moved.
+
+A door that only a pressure plate opens counts as a wall here: it closes again before they have looked for the way on.
 
 ### The shield
 
@@ -95,7 +111,7 @@ The player goes after one of the kind that was asked for when it does not come b
 
 How they go after it:
 
-- On the ways that [goto](goto.md) takes, through open doors, too, with the same rules for danger. They look for a new way at most once a second, when it has moved.
+- On [the ways of `goto`](#the-way-to-a-mob), with the same rules for danger. To an animal, also one that hits back such as a wolf, they go only where the way is open: one behind a closed door or up on a wall may belong to somebody. They look for a new way at most once a second, when it has moved.
 - When it is in a place without a way for a moment, as in the middle of a jump, they go on to where it was.
 - They hit an animal with the full charge, which takes the fewest hits.
 - One that was hit comes first, then grown ones, then young ones, which drop nothing. Of these, the nearest.
@@ -361,7 +377,18 @@ Not attacked:
 - With vines around them that hang down to the floor, they walk out of these to a husk, and kill it.
 - So they do from the foot of a ladder.
 - They go through an open door to a husk that does not move, with the hinge on either side.
-- Behind a closed door they do not try to walk through it. The event says `stopped=out_of_reach`.
+- Through a closed door of oak they go to a husk as well, and kill it. Behind one of iron they do not try to walk through it, and the event says `stopped=out_of_reach`.
+
+### FightWaysGameTest
+
+The mob does not move. It is a husk that has hurt the player, or a calm enderman for which the AI calls `attack`; behind the door, on the walls and on the ladder it is first the one and then the other:
+
+- Behind a closed door: the player opens it, kills the mob, and the door is closed afterwards. Also with a shield in the off hand.
+- So near behind it that they hit it from the doorway. The door is closed afterwards, too.
+- After pressing B behind the door that they have opened, the error says `left open: oak_door`.
+- On a wall of 2 and of 3 blocks, with dirt: they get up and kill it, and `left_blocks` says where the 1 or 2 blocks are. Without blocks the event says `stopped=out_of_reach`.
+- On a wall of 5 blocks with a ladder.
+- `NO_PATH`: a cow behind a closed door, which stays closed, and a cow on a wall of 2 blocks, for which no block is placed.
 
 ### BowFightGameTest
 

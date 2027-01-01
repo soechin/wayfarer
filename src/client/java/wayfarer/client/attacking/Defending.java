@@ -62,7 +62,7 @@ public final class Defending implements Reflex {
 		Defense defense = new Defense(player, foes, toward, this.attackers);
 		by = defense.by();
 		news.begin(Reaction.fight(by));
-		return then.after(player, defense);
+		return defense.with(then);
 	}
 
 	/** One who rides stays where they are, so they fight only what they can hit from there. To wait for another one would only keep the AI from getting away. */

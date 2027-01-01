@@ -14,6 +14,9 @@ final class Lifting {
 	/** Measured in the walks of {@link Pillar#ticks}: how many ticks it takes besides to stop at the foot, to go to the edge up there and to set out again. */
 	private static final int REST = 19;
 
+	/** Measured: how many ticks it takes to place one block and to stand on it. In 4 climbs, 26 for one and the jump onto the wall, and 37 to 39 for two. */
+	private static final int RAISE = 13;
+
 	private Lifting() {
 	}
 
@@ -21,6 +24,13 @@ final class Lifting {
 	static Lift of(LocalPlayer player, Grid grid) {
 		Pillar pillar = Pillar.of(player);
 		return player.mayBuild() && pillar.carried() > 0 ? new Lift(pillar.carried(), (foot, needed) -> ticks(player, grid, pillar, foot, needed)) : Lift.NONE;
+	}
+
+	/** The same for blocks that stay there, so that it takes only the time to place them. */
+	static Lift toStay(LocalPlayer player, Grid grid) {
+		Pillar pillar = Pillar.of(player);
+		return player.mayBuild() && pillar.carried() > 0
+			? new Lift(pillar.carried(), (foot, needed) -> pillar.fits(grid, foot, needed) ? needed * RAISE : Double.POSITIVE_INFINITY) : Lift.NONE;
 	}
 
 	/** Getting up a wall. */

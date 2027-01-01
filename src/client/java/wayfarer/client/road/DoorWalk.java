@@ -154,7 +154,7 @@ public final class DoorWalk implements Action {
 			}
 			case Journey.Next.Open(Door door) -> begin(open(door));
 			case Journey.Next.Await(Door door) -> journey.awaited(isOpen(door)) ? next() : null;
-			case Journey.Next.Close(Door door) -> begin(Switching.ready(player, half(door), SwitchRules.CLOSED));
+			case Journey.Next.Close(Door door) -> begin(Switching.ready(player, half(player, door), SwitchRules.CLOSED));
 			case Journey.Next.Climb(Pos foot, Pos top, int blocks) -> begin(Ready.to(Lifting.climb(player, foot, top, blocks)));
 			case Journey.Next.LookAgain() -> lookAgain();
 			case Journey.Next.Arrived() -> journey.arrived(here(), this::isClosed);
@@ -169,7 +169,7 @@ public final class DoorWalk implements Action {
 	/** Looks once more at what the door holds, because the route can be older. */
 	private Ready open(Door door) {
 		ToolResult refusal = door.refusal(WayAhead.holds(player.level(), lower(door)));
-		return refusal == null ? Switching.ready(player, half(door), SwitchRules.OPEN) : Ready.answered(refusal);
+		return refusal == null ? Switching.ready(player, half(player, door), SwitchRules.OPEN) : Ready.answered(refusal);
 	}
 
 	private ToolResult lookAgain() {
@@ -180,7 +180,7 @@ public final class DoorWalk implements Action {
 	}
 
 	/** The half of the door to click on: the lower one, unless the player only sees or reaches the other one. A trapdoor is only one block. */
-	private BlockPos half(Door door) {
+	static BlockPos half(LocalPlayer player, Door door) {
 		BlockPos lower = lower(door);
 		return door.isHatch() || BlockClick.spot(player, lower) != null ? lower : lower.above();
 	}

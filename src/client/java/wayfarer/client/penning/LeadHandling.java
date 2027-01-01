@@ -47,7 +47,7 @@ final class LeadHandling implements Dropping {
 		this.player = player;
 		this.animal = animal;
 		this.on = on;
-		chase = new Chase(player, BESIDE_IT, ErrorCode.NOT_PENNED, "pen_animal");
+		chase = new Chase(player, null, BESIDE_IT, ErrorCode.NOT_PENNED, "pen_animal");
 	}
 
 	@Override

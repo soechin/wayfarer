@@ -13,6 +13,7 @@ import wayfarer.core.result.ToolResult;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -113,6 +114,14 @@ class TrapdoorsTest {
 		assertEquals(new Next.Close(LOW), journey.next());
 		journey.closed(SWITCHED, false);
 		assertEquals(new Next.Walk(EDGE, List.of(UP)), journey.next());
+	}
+
+	@Test
+	void theLadderUpToItAndTheTrapdoorAreTwoHurdles() {
+		Predicate<Pos> stands = place -> !List.of(FOOT, FOOT.up(1), BELOW, HATCH.down(1), HATCH).contains(place);
+		Hurdle.Leg up = find(LOW, DOWN, UP).route().leg(stands);
+		assertEquals(new Hurdle.Narrow(new Pos(-1, 1, 0), List.of(FOOT, FOOT.up(1), BELOW)), up.next());
+		assertEquals(new Hurdle.Leg(List.of(), new Hurdle.Shut(BELOW, LOW)), find(LOW, BELOW, UP).route().leg(stands));
 	}
 
 	@Test

@@ -7,6 +7,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.attacking.Combat.Found;
+import wayfarer.client.control.Action;
 import wayfarer.client.control.Dropping;
 import wayfarer.client.world.MobSight;
 import wayfarer.client.world.Names;
@@ -28,6 +29,7 @@ final class Defense implements Dropping {
 	private final LocalPlayer player;
 	private final String by;
 	private final Phrase title;
+	private final Course course;
 	private final Combat combat;
 	private final Attackers watch;
 	/** Those that were still after the player at the end, but out of reach. */
@@ -50,7 +52,13 @@ final class Defense implements Dropping {
 		this.watch = watch;
 		by = attackers.stream().map(mob -> MobSight.id(mob.getType())).distinct().collect(Collectors.joining(","));
 		title = HudText.FIGHTING_OFF.of(HudText.all(attackers.stream().map(mob -> Names.of(mob.getType())).distinct().toList()));
-		combat = new Combat(player, null, attackers, new Course(player, toward, true));
+		course = new Course(player, toward, true);
+		combat = new Combat(player, null, attackers, course);
+	}
+
+	/** The fight and what comes after it, see {@link ClosingDoors}. */
+	Action with(Dropping.PickedUp then) {
+		return new ClosingDoors(then.after(player, this), course.hurdles(), combat::isInPeace);
 	}
 
 	/** The kinds of mobs with which it began. */

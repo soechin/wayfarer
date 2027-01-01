@@ -350,22 +350,24 @@ public class FightMovesGameTest implements FabricClientGameTest {
 	/** The husk does not come, so they have to leave the doorway to hit it. */
 	private static void fightsInADoorway(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		for (int z : new int[] {-4, 4}) {
-			doorway(ctx, server, 0, "facing=south,open=true");
+			doorway(ctx, server, 0, "oak_door", "facing=south,open=true");
 			fightAHusk(ctx, server, mcp, z, "- attacked by=husk killed=husk with=stone_sword health=19");
 		}
 	}
 
 	private static void goesThroughADoorway(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		for (String hinge : List.of("left", "right")) {
-			doorway(ctx, server, -2, "facing=south,open=true,hinge=" + hinge);
+			doorway(ctx, server, -2, "oak_door", "facing=south,open=true,hinge=" + hinge);
 			fightAHusk(ctx, server, mcp, -6, "- attacked by=husk killed=husk with=stone_sword health=19");
 		}
 	}
 
-	/** The door is closed, with its leaf to the north of the player, who stands beside it in the same block. */
+	/** The door is closed, with its leaf to the north of the player, who stands beside it in the same block. One of iron does not open by hand. */
 	private static void knowsThatALeafIsInTheWay(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		doorway(ctx, server, 0, "facing=south");
+		doorway(ctx, server, 0, "iron_door", "facing=south");
 		fightAHusk(ctx, server, mcp, -4, "- attacked by=husk stopped=out_of_reach with=stone_sword health=19");
+		doorway(ctx, server, 0, "oak_door", "facing=south");
+		fightAHusk(ctx, server, mcp, -4, "- attacked by=husk killed=husk with=stone_sword health=19");
 	}
 
 	/** One that does not move and has just hurt the player, who is not pushed. */
@@ -382,10 +384,10 @@ public class FightMovesGameTest implements FabricClientGameTest {
 	}
 
 	/** A wall from west to east with a door in it. */
-	private static void doorway(ClientGameTestContext ctx, TestServerContext server, int z, String properties) {
+	private static void doorway(ClientGameTestContext ctx, TestServerContext server, int z, String door, String properties) {
 		server.runCommand("fill -12 " + FEET + " " + z + " 12 " + (FEET + 2) + " " + z + " stone");
 		ctx.waitFor(mc -> BlockPos.betweenClosedStream(-12, FEET, z, 12, FEET + 2, z).noneMatch(mc.level::isEmptyBlock));
-		placeDoor(ctx, server, new BlockPos(0, FEET, z), "oak_door", properties);
+		placeDoor(ctx, server, new BlockPos(0, FEET, z), door, properties);
 	}
 
 	/** Puts the player in the middle with full health, and has the AI look, so that they defend themselves. */

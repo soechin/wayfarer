@@ -55,7 +55,7 @@ public final class Attacking {
 		}
 		Fight fight = new Fight(player, kind, anyway);
 		ToolResult refused = fight.refusal();
-		return refused != null ? Started.answered(refused) : control.start(player, then.after(player, fight), cancelled);
+		return refused != null ? Started.answered(refused) : control.start(player, fight.with(then), cancelled);
 	}
 
 	private Started atCrystal(LocalPlayer player, boolean anyway, Future<?> cancelled) {

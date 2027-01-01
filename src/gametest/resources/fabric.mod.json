@@ -98,6 +98,7 @@
 			"wayfarer.gametest.AttackGameTest",
 			"wayfarer.gametest.DefenseGameTest",
 			"wayfarer.gametest.FightMovesGameTest",
+			"wayfarer.gametest.FightWaysGameTest",
 			"wayfarer.gametest.DodgeGameTest",
 			"wayfarer.gametest.BowFightGameTest",
 			"wayfarer.gametest.EndermanGameTest",

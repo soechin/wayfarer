@@ -475,6 +475,7 @@ When the player looks for a new way to an animal, and when they let it go.
 | `whenTheAnimalHasMovedANewWayIsLookedForButNotTooOften` | When the animal has moved, a new way is looked for once a second |
 | `whenItHasHardlyMovedTheWayIsStillGood` | When it has moved at most 2 blocks, it is not |
 | `afterTheWalkANewWayIsLookedFor` | At the end of the way, a new one is looked for |
+| `pastADoorOrUpAWallANewWayIsLookedForAtOnce` | Past a door or up a wall, a new one is looked for at once |
 | `onlyTheTimeEndsIt` | It is let go after 30 seconds, and not before, however far it runs |
 | `withoutAWaySeveralTimesInARowItIsLeftForAnother` | Without a way 3 times in a row it is left for another, which gets as many tries |
 

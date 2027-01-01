@@ -268,7 +268,7 @@ A mob kills the player within seconds, and the AI needs that long to answer. So 
 | `killed`, `n` | The kinds that were killed, and how many mobs altogether if more than one |
 | `died` | The kinds that died of something else, such as the sun, a fall or another mob. One that the player has hit in the last 5 seconds counts as killed, as in vanilla |
 | `stopped` | Why it ended otherwise: `gone` when one has gone away, `out_of_reach` when something still is, such as an archer from which the player hides, `got_away` when the fight would have killed them, `blew_up` for a creeper, `paused`, `died` when the player did, `other_dimension` when a portal took them away, `in_lava` when they [got into lava](#out-of-lava), `in_breath` when they got into [dragon's breath](#dragons-breath), or a reason from [attack](attack.md#errors) such as `no_effect` |
-| `with`, `health` | As in the reply of attack |
+| `with`, `health`, `left_open`, `left_blocks` | As in the [reply of attack](attack.md#reply) |
 | `got` | The kinds of items that the player has [picked up](#picking-up-what-drops) during the fight and after it; left out when there are none. They pick nothing up when they have got away, or while something is still after them that they do not get to |
 | `drops` | The kinds of items that [the mobs dropped](attack.md#drops) and that still lie there, because there was no room for them or no safe way there and back, because something else attacked meanwhile, or because something that they did not get to was still after them; left out when there are none, or when the player is in another dimension by now. How many there are, [get_surroundings](get_surroundings.md#drops) tells |
 | `pos`, `others` | The blocks in which they lie, the nearest first |

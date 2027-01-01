@@ -134,6 +134,11 @@ final class Steps {
 		for (Mob mob : mobs) loaded.put(mob, Shot.loadedFor(loaded.get(mob), CrossbowItem.isCharged(mob.getMainHandItem()), LOADED));
 	}
 
+	/** Whether it has not come nearer for a while. */
+	boolean isStill(Mob mob) {
+		return still.getOrDefault(mob, 0) > STANDS;
+	}
+
 	private boolean comes(Mob mob) {
 		return approaches.computeIfAbsent(mob, _ -> new Approach(STANDS)).comes(new At(mob.getX(), mob.getZ()), new At(player.getX(), player.getZ()), mob.hurtTime > 0);
 	}
@@ -217,7 +222,7 @@ final class Steps {
 		double half = mob.getBbWidth() / 2;
 		boolean calm = me.calm().contains(mob);
 		// A creeper that swells and an archer stay where they are.
-		boolean stays = calm || still.get(mob) > STANDS || MobFacts.swells(mob) || MobFacts.shoots(mob);
+		boolean stays = calm || isStill(mob) || MobFacts.swells(mob) || MobFacts.shoots(mob);
 		return new Melee(new At(mob.getX(), mob.getZ()), half, mob instanceof Creeper ? SWELLS_WITHIN : half + Melee.MOB_REACH + Body.HALF_WIDTH,
 			higher -> MobSight.reachBeside(player, mob, higher) - half + MobSight.inside(mob).getXsize() / 2, higher -> !stays || mob instanceof Creeper || isLevel(mob, higher), mob.hurtTime, calm ? Melee.CALM : shield.quiet(mob),
 			mob == me.sent() ? Math.max(0, Melee.UNTIL_HIT - me.since()) : Melee.NOT_SENT, me.open().contains(mob), worth, stays ? foe.standing() : foe,

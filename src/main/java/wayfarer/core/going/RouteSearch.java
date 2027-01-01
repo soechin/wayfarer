@@ -70,7 +70,12 @@ public final class RouteSearch {
 
 	/** The same as {@link #find} for a target that is not one certain place, and for a player who climbs no walls. */
 	public Found find(Grid world, Function<Pos, Door> closed, Pos start, PathFinder.Target target) {
-		return find(world, closed, Lift.NONE, start, doors -> PathFinder.searchAfloat(doors, start, target, PathFinder.MAX_VISITED), _ -> null);
+		return find(world, closed, Lift.NONE, start, target, PathFinder.MAX_VISITED);
+	}
+
+	/** @param most how many places to try, at most {@link PathFinder#MAX_VISITED} */
+	public Found find(Grid world, Function<Pos, Door> closed, Lift lift, Pos start, PathFinder.Target target, int most) {
+		return find(world, closed, lift, start, doors -> PathFinder.searchAfloat(doors, start, target, most), _ -> null);
 	}
 
 	private Found find(Grid world, Function<Pos, Door> closed, Lift lift, Pos start, Function<Doors, PathFinder.Result> way, Function<Doors, Door> there) {
@@ -127,12 +132,12 @@ public final class RouteSearch {
 	}
 
 	/** Climbs no wall from that place from now on, because the player did not get up there. */
-	void tooHigh(Pos foot, String why) {
+	public void tooHigh(Pos foot, String why) {
 		tooHigh.put(foot, why);
 	}
 
 	/** Leads around the door from now on, because it did not open. */
-	void shut(Door door, String why) {
+	public void shut(Door door, String why) {
 		shut.put(door, " did not open: " + why);
 	}
 

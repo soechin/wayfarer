@@ -268,7 +268,7 @@ drops
 | `killed`、`n` | 殺死的種類；總共超過一隻時寫幾隻 |
 | `died` | 不是玩家殺死的種類，例如被太陽燒死、摔死，或被其他生物打死。5 秒內被玩家打過的算玩家殺死的，和原版一樣 |
 | `stopped` | 沒有正常打完的原因：有生物離開了是 `gone`；還有但搆不到是 `out_of_reach`，例如正在躲弓手；會打死玩家所以離開了是 `got_away`；苦力怕爆炸是 `blew_up`，還有 `paused`、玩家死亡的 `died`、傳送門把玩家帶走的 `other_dimension`、[碰到熔岩](#離開熔岩)的 `in_lava`、碰到[龍之吐息](#龍之吐息)的 `in_breath`，以及 [attack](attack.zh-TW.md#錯誤) 會停下來的原因，例如 `no_effect` |
-| `with`、`health` | 和 attack 的回傳內容相同 |
+| `with`、`health`、`left_open`、`left_blocks` | 和 [attack 的回傳內容](attack.zh-TW.md#回傳內容)相同 |
 | `got` | 打的時候和打完之後[撿到](#撿起掉落物)的物品種類；沒有時省略。逃走時，或還有搆不到的生物在追玩家時，不撿 |
 | `drops` | [生物掉的](attack.zh-TW.md#掉落物)、還在地上的物品種類：背包裝不下、沒有安全的路可以來回，這時又有別的生物來攻擊，或還有搆不到的生物在追玩家；沒有，或玩家已經換了維度時省略。各有幾個，[get_surroundings](get_surroundings.zh-TW.md#掉落物) 會說 |
 | `pos`、`others` | 掉在哪些方塊，近的在前 |

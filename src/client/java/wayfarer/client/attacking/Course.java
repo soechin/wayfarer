@@ -8,6 +8,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.nav.Walking;
+import wayfarer.client.road.Hurdles;
 import wayfarer.client.world.Health;
 import wayfarer.client.world.MobSight;
 import wayfarer.core.attacking.FightOdds;
@@ -15,6 +16,7 @@ import wayfarer.core.attacking.FightOdds.Foe;
 import wayfarer.core.attacking.Footwork;
 import wayfarer.core.attacking.Refuge;
 import wayfarer.core.control.WaitLimits;
+import wayfarer.core.going.Hurdle;
 import wayfarer.core.nav.Body;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
@@ -49,9 +51,14 @@ final class Course {
 	private final LocalPlayer player;
 	private final Goal toward;
 	private final boolean mayLeave;
+	private final Hurdles hurdles;
 	private int sinceLook = BETWEEN_LOOKS;
 	/** The way there, or null when there is nowhere to go. */
 	private Guide guide;
+	/** What is at the end of it to open or to climb, or null. */
+	private Hurdle next;
+	/** All places on the way, also behind that. */
+	private List<Pos> places = List.of();
 	/** The mob to go to, or null. */
 	private Mob mob;
 	/** The mob to shoot at, or null. */
@@ -67,6 +74,7 @@ final class Course {
 	 */
 	Course(LocalPlayer player, Goal toward, boolean mayLeave) {
 		this.player = player;
+		hurdles = new Hurdles(player);
 		this.toward = toward;
 		this.mayLeave = mayLeave;
 	}
@@ -78,15 +86,33 @@ final class Course {
 	 * @param mobs all that are after them, among them this one, as they would reckon with in that fight
 	 */
 	static boolean canFight(LocalPlayer player, Mob mob, List<Mob> mobs) {
-		if (new Course(player, null, true).isTooDangerous(mobs)) return false;
-		Grid grid = Walking.around(player);
+		Course course = new Course(player, null, true);
+		if (course.isTooDangerous(mobs)) return false;
 		Archery archery = new Archery(player);
-		return way(grid, Walking.place(player, grid), beside(player, grid, mob)).found() || archery.canShoot(mob) && archery.cost(inSight(player, mobs)) < Health.left(player);
+		return course.leadsTo(mob, MOST_PLACES) || archery.canShoot(mob) && archery.cost(inSight(player, mobs)) < Health.left(player);
 	}
 
 	/** The archers of these that see the player. */
 	private static List<Mob> inSight(LocalPlayer player, List<Mob> mobs) {
 		return mobs.stream().filter(MobFacts::shoots).filter(player::hasLineOfSight).toList();
+	}
+
+	/** How the player gets through doors and up walls on the way. */
+	Hurdles hurdles() {
+		return hurdles;
+	}
+
+	/** What the player has to open or to climb to get on, when they are right in front of it, or null. */
+	Hurdle hurdleHere() {
+		if (next == null || !Walking.place(player, hurdles.grid()).equals(next.from())) return null;
+		// A block comes only to where no part of the player is beside it.
+		boolean inside = !(next instanceof Hurdle.Wall) || Math.max(Math.abs(player.getX() - next.from().x() - 0.5), Math.abs(player.getZ() - next.from().z() - 0.5)) <= IN_PLACE;
+		return inside ? next : null;
+	}
+
+	/** All places on the way, or none when there is nowhere to go. */
+	List<Pos> places() {
+		return guide == null ? List.of() : places;
 	}
 
 	/** Whether the player is getting away from the mobs. */
@@ -118,6 +144,7 @@ final class Course {
 	void forget() {
 		sinceLook = BETWEEN_LOOKS;
 		guide = null;
+		next = null;
 		mob = null;
 		target = null;
 		leaving = false;
@@ -136,7 +163,7 @@ final class Course {
 		if (target() != null && archery.isBusy()) return;
 		boolean gone = mob != null && !mob.isAlive() || target != null && !target.isAlive();
 		if (sinceLook <= BETWEEN_LOOKS && !gone && !(heldUp && target != null)) return;
-		boolean stands = grid.standable(place);
+		boolean stands = grid.standable(place) || hurdles.hangs();
 		// Whoever is in the air finds no way to anywhere, so they keep to the one that they have, and look again as soon as they stand.
 		if (!stands && guide != null && !gone && !Steps.hangs(player)) return;
 		sinceLook = stands ? 0 : BETWEEN_LOOKS;
@@ -145,15 +172,16 @@ final class Course {
 		target = null;
 		tooMuch = 0;
 		guide = null;
+		next = null;
 		List<Mob> byDistance = mobs.stream().sorted(Comparator.comparing(player::distanceToSqr)).toList();
-		leaving = mayLeave && !mobs.isEmpty() && isTooDangerous(byDistance) && find(grid, place, Refuge.awayFrom(mobs.stream().map(Course::pos).toList(), place, toward));
+		leaving = mayLeave && !mobs.isEmpty() && isTooDangerous(byDistance) && find(place, Refuge.awayFrom(mobs.stream().map(Course::pos).toList(), place, toward));
 		if (leaving) return;
 		List<Mob> archers = byDistance.stream().filter(MobFacts::shoots).toList();
 		if (goToOneOf(archers, grid, place)) return;
 		List<Mob> others = byDistance.stream().filter(one -> !MobFacts.shoots(one)).toList();
-		// The bow is only for those to which there is no way, so the player first fights the others by hand. In water and on a ladder that is not known.
+		// The bow is only for those to which there is no way, so the player first fights the others by hand. In water that is not known.
 		Mob far = !stands ? null : byDistance.stream().filter(archery::canShoot).findFirst()
-			.filter(_ -> others.stream().noneMatch(one -> way(grid, place, beside(player, grid, one)).found())).orElse(null);
+			.filter(_ -> others.stream().noneMatch(one -> leadsTo(one, MOST_PLACES))).orElse(null);
 		List<Mob> seen = inSight(player, archers);
 		if (far != null) {
 			double cost = archery.cost(seen);
@@ -179,7 +207,7 @@ final class Course {
 	}
 
 	private boolean hides(List<Mob> archers, Grid grid, Pos place) {
-		return find(grid, place, Refuge.hidden(p -> archers.stream().anyMatch(archer -> sees(archer, grid, p))));
+		return find(place, Refuge.hidden(p -> archers.stream().anyMatch(archer -> sees(archer, grid, p))));
 	}
 
 	private boolean isTooDangerous(List<Mob> mobs) {
@@ -188,37 +216,39 @@ final class Course {
 	}
 
 	private boolean goToOneOf(List<Mob> mobs, Grid grid, Pos place) {
-		mob = mobs.stream().filter(one -> find(grid, place, beside(player, grid, one))).findFirst().orElse(null);
+		mob = mobs.stream().filter(one -> find(place, beside(player, grid, one))).findFirst().orElse(null);
 		return mob != null;
 	}
 
 	/** Whether there is a way to it after all, although it takes the player longer than they would go in a fight. This takes about a tick. */
-	static boolean hasLongWay(LocalPlayer player, Grid grid, Pos place, Mob mob) {
-		return PathFinder.search(grid, place, beside(player, grid, mob), PathFinder.MAX_VISITED).found();
+	boolean hasLongWay(Mob mob) {
+		return leadsTo(mob, PathFinder.MAX_VISITED);
+	}
+
+	private boolean leadsTo(Mob mob, int most) {
+		return hurdles.to(beside(player, Walking.around(player), mob), most).found();
 	}
 
 	private static PathFinder.Target beside(LocalPlayer player, Grid grid, Mob mob) {
 		return Refuge.beside(pos(mob), mob.getBbHeight(), p -> MobSight.isOpen(player, eyes(player, grid, p, 0, 0), mob));
 	}
 
-	private static PathFinder.Result way(Grid grid, Pos place, PathFinder.Target to) {
-		return PathFinder.search(grid, place, to, MOST_PLACES);
-	}
-
-	private boolean find(Grid grid, Pos place, PathFinder.Target to) {
-		PathFinder.Result way = way(grid, place, to);
+	private boolean find(Pos place, PathFinder.Target to) {
+		Hurdles.Way way = hurdles.to(to, MOST_PLACES);
 		if (!way.found()) return false;
-		guide = new Guide(way.steps().isEmpty() ? List.of(place) : way.steps(), Footwork.AHEAD);
+		next = way.leg().next();
+		places = way.places();
+		guide = new Guide(way.leg().steps().isEmpty() ? List.of(place) : way.leg().steps(), Footwork.AHEAD);
 		return true;
 	}
 
 	/** Where to go in this tick, or null. */
 	Footwork.Goal goal(Ground ground, Pos place) {
 		if (guide == null) return null;
-		Pos next = guide.next(ground, place, player.getX(), player.getZ());
-		double reach = mob == null ? 0 : MobSight.reachBeside(player, mob, 0);
-		// Whoever is too high above it or too far below, or has something like glass in front of it, goes on to the end of the way, however near it is.
-		if (reach == 0 || !next.equals(guide.end()) || !MobSight.isOpen(player, player.getEyePosition(), mob)) return new Footwork.Goal(next.x() + 0.5, next.z() + 0.5, IN_PLACE);
+		Pos to = guide.next(ground, place, player.getX(), player.getZ());
+		double reach = mob == null || next != null ? 0 : MobSight.reachBeside(player, mob, 0);
+		// Whoever is too high above it or too far below, has something like glass in front of it or a door to open, goes on to the end of the way, however near it is.
+		if (reach == 0 || !to.equals(guide.end()) || !MobSight.isOpen(player, player.getEyePosition(), mob)) return new Footwork.Goal(to.x() + 0.5, to.z() + 0.5, IN_PLACE);
 		return new Footwork.Goal(mob.getX(), mob.getZ(), reach + WIDTH * mob.getBbWidth() - CLOSER);
 	}
 
