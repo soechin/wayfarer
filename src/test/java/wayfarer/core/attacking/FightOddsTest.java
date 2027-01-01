@@ -103,6 +103,17 @@ class FightOddsTest {
 		assertEquals(0, FightOdds.worth(List.of(foe(6, 4, 0.23, 0, false, 1.25, Attack.SHOOTS, true)))[0]);
 	}
 
+	/** As on a stairway, in iron helmet and chestplate on hard. */
+	@Test
+	void behindTheShieldNobodyLeavesACreeperThatTheyWouldNotSurviveWithoutIt() {
+		Foe open = foe(4, 20.6, 0.25, 0, false, 1.25, Attack.EXPLODES, false);
+		Foe blocked = foe(4, 20.6, 0.25, 0, false, 1.25, Attack.EXPLODES, true);
+		assertTrue(FightOdds.isToLeave(List.of(open), 20, 0.1, true));
+		assertFalse(FightOdds.isToLeave(List.of(blocked), 20, 0.1, true));
+		assertTrue(FightOdds.survives(List.of(blocked), 1));
+		assertFalse(FightOdds.survives(List.of(blocked, ZOMBIE), 3), "the zombie may still hit");
+	}
+
 	/** An archer does not come near, so it does not belong to those that are held off. */
 	@Test
 	void archersDoNotMakeTheOthersCostMore() {

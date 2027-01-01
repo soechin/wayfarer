@@ -122,6 +122,7 @@
 | `aCreeperExplodesOnlyWhereThereIsNoRoomAndNotWhenTheFirstHitKillsIt` | 沒有空間時才會被苦力怕炸到，除非一下就打死 |
 | `aShieldStopsAnExplosionAndWhatOneMobDoesWhereThereIsNoRoom` | 有盾時，爆炸不會損血，單獨一隻殭屍只有提早出手才會打中 |
 | `behindTheShieldAHitCostsOnlyWhatStrikesTooEarly` | 放下盾來打時，只會被提早出手的打中 |
+| `behindTheShieldNobodyLeavesACreeperThatTheyWouldNotSurviveWithoutIt` | 沒盾會被苦力怕炸死時，有盾就留下來打 |
 | `archersDoNotMakeTheOthersCostMore` | 弓手不算在要擋在外面的裡面 |
 | `theMoreMobsStrikeTheFewerGapsThereAreForAHit` | 三隻以內總找得到放下盾來打的空檔，越多隻越難找 |
 | `howLikelyThereIsNoGap` | 有幾隻時，沒有空檔的機會各是多少 |

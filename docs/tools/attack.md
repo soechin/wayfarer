@@ -232,7 +232,7 @@ Before it begins, the tool works out what it will likely cost:
 - **Which others join in**: hostile mobs that are after the player already, and for neutral mobs except endermen the others of its kind around it.
 - **How much room there is** where the player stands. Before they [go to it](#hunting) there counts as enough, because that shows only where the fight begins.
 
-One hit more is added, because it depends on chance. When that is as much as the health of the player or more, it does nothing and answers the number. The golden hearts of absorption count as health here. With `anyway=true` it fights.
+One hit more is added, because it depends on chance. An explosion that the shield stops is not such a hit, because it is seen long before. When that is as much as the health of the player or more, it does nothing and answers the number. The golden hearts of absorption count as health here. With `anyway=true` it fights.
 
 During a fight the player works that out again every second, with the health that is left. When it is too much, they get away:
 

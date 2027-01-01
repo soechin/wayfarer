@@ -283,9 +283,12 @@ public final class FightOdds {
 		}).toArray();
 	}
 
-	/** The most that a single hit of any of them costs. */
+	/**
+	 * The most that a single hit of any of them costs. What comes by chance is a blow that is too early or an arrow. An explosion is seen long before, so a shield
+	 * that stops it leaves nothing to chance.
+	 */
 	private static double worst(List<Foe> foes) {
-		return foes.stream().mapToDouble(Foe::damage).max().orElse(0);
+		return foes.stream().filter(foe -> foe.attack() != Attack.EXPLODES || !foe.blocked()).mapToDouble(Foe::damage).max().orElse(0);
 	}
 
 	/**

@@ -122,6 +122,7 @@ How much health a fight will likely cost.
 | `aCreeperExplodesOnlyWhereThereIsNoRoomAndNotWhenTheFirstHitKillsIt` | A creeper costs its explosion only where there is no room, unless one hit kills it |
 | `aShieldStopsAnExplosionAndWhatOneMobDoesWhereThereIsNoRoom` | Behind a shield an explosion costs nothing there, and a single zombie only what it strikes too early |
 | `behindTheShieldAHitCostsOnlyWhatStrikesTooEarly` | A hit from behind a shield costs what strikes too early while it is down |
+| `behindTheShieldNobodyLeavesACreeperThatTheyWouldNotSurviveWithoutIt` | With a shield they stay and fight a creeper whose explosion would kill them without one |
 | `archersDoNotMakeTheOthersCostMore` | Archers do not count among those that are kept off |
 | `theMoreMobsStrikeTheFewerGapsThereAreForAHit` | Up to three that strike leave a gap in which to hit from behind a shield, more leave one less often |
 | `howLikelyThereIsNoGap` | How likely there is none, for a few mobs written out |
