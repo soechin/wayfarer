@@ -536,7 +536,7 @@ Long work then **winds up**: it begins nothing new, puts in order what it would 
 ```
 OK built=41 left=63 stopped=event pos=14,64,-7 hint="decide first what to do about what has happened; to go on, call build again with the same arguments"
 left
-- oak_planks n=63 at=10..18,67..69,-3
+- oak_planks n=63 at=10..18,67..73,-3
 events
 - player_to_bed name=Alex sleeping=1 needed=2 hint="the night passes as soon as needed= players sleep; to be one of them, call sleep"
 ```

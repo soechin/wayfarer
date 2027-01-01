@@ -34,7 +34,7 @@ got
 - cobblestone n=104
 - oak_door n=1
 left
-- cobblestone n=84 at=9..19,64,-6..-1;9,65,-6..4 cut=true
+- cobblestone n=84 at=9..19,64,-6..-1;9,65..66,-6..2
 - chest at=17,65,3 why="it can have something in it"
 - oak_log at=9,65,4 why="the world itself makes blocks of this kind, and natural=true is not set"
 drops

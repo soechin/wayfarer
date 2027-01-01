@@ -22,7 +22,7 @@ got
 - cobblestone n=120
 - dirt n=41
 left
-- stone n=36 at=2..5,64..65,-8..-4 cut=true
+- stone n=36 at=2..5,64,-8..-4;2..5,65,-8..-5
 - stone at=7,65,-3 why="water is beside it, which would flow out"
 - water at=8,65,-3 why="level_ground takes away no water"
 ```
