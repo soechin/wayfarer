@@ -162,14 +162,17 @@ AI 寫下的內容裡，哪裡要放什麼。
 
 | 測試 | 檢查什麼 |
 |---|---|
-| `theyAreWhatALookAtAllOfItFinds` | 在 30 個隨機世界裡各放上或拿走方塊 60 次，結果都和把整棟建築重看一遍一樣；從別的地方出發、只是設想放上幾塊，或玩家被關住時也一樣 |
+| `theyAreWhatALookAtAllOfItFinds` | 在 30 個隨機世界裡各放上或拿走方塊 60 次，結果都和把整棟建築重看一遍一樣；從別的地方出發、只是設想放上幾塊，或玩家被關住時也一樣。進不去的房間也是如此 |
 | `onlyOverAPillarThePlayerGetsOntoARoof` | 輔助方塊夠多才上得去，墊高的那一格被擋住就上不去 |
 | `onlyWhereAPlaceHasComeTheyHaveGrown` | 方塊上面新的那一格算新的，放了半磚的那一格也算，旁邊的地面不算 |
 | `noPillarLeadsToADoorway` | 沒有人會從墊高的方塊踏進門口 |
 | `noPillarLeadsToWhatIsNotAtTheBuilding` | 在建築的上方、下方和旁邊，只有從那裡出發的人才到得了 |
 | `whoeverIsClosedInGetsToWhatIsThere` | 在沒有出路的房間裡，整個房間都到得了 |
+| `aRoomUnderTheOpenSkyIsNotClosed` | 沒有門的小屋是進不去的房間；拿掉屋頂就不是，上方高處有一塊方塊時又算 |
+| `aClosedRoomIsLookedAtAgainOnlyWhereSomethingHasChanged` | 兩間進不去的房間裡，放了地毯的那一格算新的，另一間的那一格不算；之後再問一次，沒有新的 |
+| `aCaveThatTheBuildingClosesIsClosed` | 地板蓋住通往洞穴的階梯之後，整個洞穴都算進不去的房間 |
 | `whoeverGetsAwayFromSomewhereIsNotElsewhere` | 可能在兩間關著的房間裡時，打開其中一間就只算那一間；再關起來又兩間都算 |
-| `aBlockTakesNoLongerInAHighTowerThanInALowOne` | 在 32 層的塔裡放一塊，要看的方塊數和 8 層的完全一樣；放在牆頂時會隨底下的牆高增加，因為原本站在那裡的人現在到了牆頂 |
+| `aBlockTakesNoLongerInAHighTowerThanInALowOne` | 在 32 層的塔裡放一塊，要看的方塊數和 8 層的完全一樣，連同找進不去的房間要看的；放在牆頂時會隨底下的牆高增加，因為原本站在那裡的人現在到了牆頂 |
 
 ## TurnsTest
 
@@ -188,6 +191,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | 測試 | 檢查什麼 |
 |---|---|
 | `theyAreTheSamePlacesWhichChangeWithTheWorld` | 補上缺口後，後面就到不了；改從後面出發，到得了的就換成那一邊 |
+| `aRoofBehindAClosedGapIsOverAClosedRoom` | 屋頂底下的那一格是進不去的房間，缺口重新打開後就不是 |
 | `withHigherPillarsTheyAreLookedForAnew` | 輔助方塊比上次多就上得了柱子，變少就上不去 |
 | `whatComesIsAskedForWithoutWaitingForIt` | 先問一塊放下去會封住什麼，問完之後什麼都沒變 |
 | `whatIsReachedOverAPillarStaysSoWhenAWayIsClosed` | 還沒放的柱子，頂上要墊輔助方塊才上得去；別處的缺口被封住後，那裡仍然算到得了 |

@@ -50,6 +50,17 @@ class WaysInTest {
 	}
 
 	@Test
+	void aRoofBehindAClosedGapIsOverAClosedRoom() {
+		TestGrid world = wall().set(NORTH.x(), NORTH.y() + 2, NORTH.z(), Cell.SOLID);
+		WaysIn ways = new WaysIn();
+		look(ways, world.with(CLOSED), Set.of(SOUTH));
+		assertEquals(Set.of(NORTH), ReachTest.all(ways.closed(GAP)));
+		GAP.forEach(ways::changed);
+		look(ways, world, Set.of(SOUTH));
+		assertEquals(Set.of(), ReachTest.all(ways.closed(GAP)));
+	}
+
+	@Test
 	void withHigherPillarsTheyAreLookedForAnew() {
 		Grid post = TestGrid.flat(-5, 5, 0).column(0, 1, 0, 3);
 		Pos top = new Pos(0, 4, 0);

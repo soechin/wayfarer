@@ -23,7 +23,7 @@ public final class Cubes {
 	}
 
 	/** Takes one away that is there. */
-	void remove(Pos place) {
+	public void remove(Pos place) {
 		cubes.get(cube(place)).remove(place);
 	}
 

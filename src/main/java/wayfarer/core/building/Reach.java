@@ -45,9 +45,18 @@ public final class Reach implements Places {
 	 */
 	public record Work(Box box, int wayUp, IntBinaryOperator air) {
 		/** Whether nothing of the building is around the player there, or above them, so that they get away, be it over helper blocks. */
-		public boolean isOutside(Grid world, Pos place) {
-			return !WaysOut.isAt(box, place) || IntStream.range(place.y() + 2, Math.min(box.y2() + 1, air.applyAsInt(place.x(), place.z())))
-				.allMatch(y -> world.cell(place.x(), y, place.z()).kind() == Cell.Kind.OPEN);
+		private boolean isOutside(Grid world, Pos place) {
+			return !WaysOut.isAt(box, place) || isFree(world, place, Math.min(box.y2() + 1, air.applyAsInt(place.x(), place.z())));
+		}
+
+		/** Whether nothing at all is above the player there, be it of the building or not. */
+		private boolean isUnderSky(Grid world, Pos place) {
+			return isFree(world, place, air.applyAsInt(place.x(), place.z()));
+		}
+
+		/** Whether nothing is above the player there up to that height. */
+		private static boolean isFree(Grid world, Pos place, int top) {
+			return IntStream.range(place.y() + 2, top).allMatch(y -> world.cell(place.x(), y, place.z()).kind() == Cell.Kind.OPEN);
 		}
 	}
 
@@ -87,6 +96,10 @@ public final class Reach implements Places {
 	private int open;
 	/** When each place was reached that was not before. */
 	private final Map<Pos, Integer> reached = new HashMap<>();
+	/** See {@link #closed}; null as long as nobody has asked for them. */
+	private ComeAndGone closed;
+	/** The places that can have come to these since somebody has asked for them last, or gone from there. */
+	private final Set<Pos> unsure = new LinkedHashSet<>();
 	private int time;
 	private int lowest = Integer.MAX_VALUE;
 	private Grid world;
@@ -134,6 +147,7 @@ public final class Reach implements Places {
 		areas.change(world, blocks);
 		places.forEach(areas::find);
 		places.stream().filter(place -> areas.at(place) != null).forEach(this::note);
+		if (closed != null) unsure.addAll(places);
 		return settle();
 	}
 
@@ -291,7 +305,28 @@ public final class Reach implements Places {
 		// In the order in which they have moved. That of Set.copyOf is another one each time the game runs, and so would be the way in which something is built.
 		Set<Pos> changed = new LinkedHashSet<>(moved);
 		moved.clear();
+		if (closed != null) unsure.addAll(changed);
 		return changed;
+	}
+
+	/**
+	 * The places in rooms into which the player does not get. One under the open sky is in none. These are the same places each time, which change with the world as
+	 * soon as somebody asks for them again. Whether a place is one of them follows from the blocks at it, from the first one above it and from whether its area is
+	 * reached. So only where that has changed it is looked at again.
+	 *
+	 * @param blocks where there is something in this world that is still to come. Where the player gets to now and no more by then, one of these is in the way, so that
+	 *               what it cuts off begins right around it, such as a cave under the building
+	 */
+	public Places closed(Collection<Pos> blocks) {
+		if (closed == null) {
+			Areas.near(blocks).forEach(areas::find);
+			settle();
+			closed = new ComeAndGone();
+			tallies.keySet().forEach(area -> unsure.addAll(area.places()));
+		}
+		if (!unsure.isEmpty()) closed.look(unsure, place -> areas.at(place) != null && !has(place) && !work.isUnderSky(world, place));
+		unsure.clear();
+		return closed;
 	}
 
 	@Override

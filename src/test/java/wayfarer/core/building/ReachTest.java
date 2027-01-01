@@ -25,6 +25,7 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ReachTest {
@@ -42,7 +43,11 @@ class ReachTest {
 	}
 
 	private static Reach reach(Box box, int wayUp, Grid grid, Collection<Pos> from) {
-		return new Reach(new Reach.Work(box, wayUp, (_, _) -> Integer.MAX_VALUE), grid.andBack(), floors(box), from::contains, from);
+		return reach(box, wayUp, 99, grid, from);
+	}
+
+	private static Reach reach(Box box, int wayUp, int air, Grid grid, Collection<Pos> from) {
+		return new Reach(new Reach.Work(box, wayUp, (_, _) -> air), grid.andBack(), floors(box), from::contains, from);
 	}
 
 	private static Reach reach(Grid grid, Pos... from) {
@@ -82,16 +87,30 @@ class ReachTest {
 		return all;
 	}
 
+	/** The places at the building in rooms into which nobody gets, found the same way. */
+	private static Set<Pos> closedAnew(Grid world, Set<Pos> reached, int air) {
+		return floors(BOX).stream().filter(place -> !reached.contains(place) && world.standable(place)
+			&& IntStream.range(place.y() + 2, air).anyMatch(y -> !isFree(world, new Pos(place.x(), y, place.z())))).collect(Collectors.toSet());
+	}
+
+	private static Set<Pos> atTheBuilding(Places places) {
+		return all(places).stream().filter(floors(BOX)::contains).collect(Collectors.toSet());
+	}
+
 	@Test
 	void theyAreWhatALookAtAllOfItFinds() {
 		int changed = 0;
 		int closedIn = 0;
+		int closedOnes = 0;
 		for (int seed = 0; seed < 30; seed++) {
 			Random random = new Random(seed);
 			Map<Pos, Cell> built = new HashMap<>();
 			Grid ground = TestGrid.flat(-SIDE, SIDE, 0);
 			Set<Pos> from = new HashSet<>(Set.of(new Pos(random.nextInt(-SIDE, SIDE), 1, random.nextInt(-SIDE, SIDE))));
-			Reach reach = new Reach(new Reach.Work(BOX, WAY_UP, (_, _) -> BOX.y2() + 1), ground.andBack(), floors(BOX), from::contains, from);
+			int air = BOX.y2() + 1;
+			Reach reach = new Reach(new Reach.Work(BOX, WAY_UP, (_, _) -> air), ground.andBack(), floors(BOX), from::contains, from);
+			Places closed = reach.closed(Set.of());
+			assertEquals(Set.of(), all(closed));
 			for (int turn = 0; turn < 60; turn++) {
 				String when = "seed " + seed + ", turn " + turn;
 				Set<Pos> before = all(reach);
@@ -135,9 +154,19 @@ class ReachTest {
 				assertFalse(reach.hasGrown(LOW, HIGH, reach.time()), when);
 				if (!now.equals(before)) changed++;
 				if (now.size() < 30) closedIn++;
+				if (random.nextInt(3) == 0) continue;
+				Set<Pos> closedBefore = atTheBuilding(closed);
+				int closedTime = closed.time();
+				assertSame(closed, reach.closed(Set.of()), when);
+				Set<Pos> closedNow = closedAnew(grid, now, air);
+				assertEquals(closedNow, atTheBuilding(closed), when);
+				assertTrue(floors(BOX).stream().allMatch(place -> closed.has(place) == closedNow.contains(place) && closed.between(place, place).contains(place) == closedNow.contains(place)), when);
+				assertTrue(closedNow.stream().allMatch(place -> closedBefore.contains(place) || closed.hasGrown(place, place, closedTime)), when);
+				assertFalse(closed.hasGrown(LOW, HIGH, closed.time()), when);
+				if (!closedNow.equals(closedBefore)) closedOnes++;
 			}
 		}
-		assertTrue(changed > 500 && closedIn > 20, changed + " and " + closedIn);
+		assertTrue(changed > 500 && closedIn > 20 && closedOnes > 50, changed + ", " + closedIn + " and " + closedOnes);
 	}
 
 	/** Four walls around the middle, so many blocks high, and a roof on them. */
@@ -207,6 +236,62 @@ class ReachTest {
 		assertFalse(reach(hut(), inside, new Pos(4, 1, 4)).has(inside), "when they can be outside as well, they do not stay there");
 	}
 
+	/** Whoever builds a tower that is too high for a pillar does not get onto its top, but nothing would be closed in there. */
+	@Test
+	void aRoomUnderTheOpenSkyIsNotClosed() {
+		Pos inside = new Pos(0, 1, 0);
+		Set<Pos> from = Set.of(new Pos(4, 1, 4));
+		Reach reach = reach(BOX, 0, 9, hut(), from);
+		Places closed = reach.closed(Set.of());
+		assertEquals(Set.of(inside), all(closed), "the room, and not the roof");
+		Pos above = new Pos(0, 4, 0);
+		reach.change(hut().set(0, 4, 0, Cell.OPEN).andBack(), List.of(above), from::contains, Set.of());
+		assertEquals(Set.of(), all(reach.closed(Set.of())));
+		reach.change(hut().set(0, 4, 0, Cell.OPEN).set(0, 8, 0, Cell.SOLID).andBack(), List.of(new Pos(0, 8, 0)), from::contains, Set.of());
+		assertEquals(Set.of(inside), all(reach.closed(Set.of())), "under what is there above the building, such as a tree");
+	}
+
+	/** So whoever found nothing there looks again from a floor that is another one now. */
+	@Test
+	void aClosedRoomIsLookedAtAgainOnlyWhereSomethingHasChanged() {
+		Set<Pos> from = Set.of(new Pos(4, 1, 4));
+		TestGrid two = TestGrid.flat(-SIDE, SIDE, 0);
+		for (int x = -2; x <= 2; x++) {
+			for (int z = -1; z <= 1; z++) {
+				if (z != 0 || x % 2 == 0) two.column(x, 1, z, 2);
+				two.set(x, 3, z, Cell.SOLID);
+			}
+		}
+		Pos one = new Pos(-1, 1, 0);
+		Pos other = new Pos(1, 1, 0);
+		Reach reach = reach(BOX, 0, 9, two, from);
+		Places closed = reach.closed(Set.of());
+		assertEquals(Set.of(one, other), all(closed));
+		int time = closed.time();
+		reach.change(two.with(Map.of(one, Cell.of("oak_carpet", false, false, 0.0625))).andBack(), List.of(one), from::contains, Set.of());
+		assertSame(closed, reach.closed(Set.of()));
+		assertTrue(closed.hasGrown(one, one, time));
+		assertFalse(closed.hasGrown(other, other, time));
+		int then = closed.time();
+		reach.closed(Set.of());
+		assertEquals(then, closed.time(), "nothing has changed");
+	}
+
+	/** Steps lead down through a hole in the ground into a cave, and the floor of the building goes over the hole. */
+	@Test
+	void aCaveThatTheBuildingClosesIsClosed() {
+		TestGrid cave = TestGrid.flat(-9, 9, 0);
+		for (int x = 0; x <= 2; x++) cave.set(x, 0, 0, Cell.OPEN);
+		cave.set(0, -1, 0, Cell.SOLID).set(1, -2, 0, Cell.SOLID);
+		for (int x = 2; x <= 5; x++) cave.set(x, -3, 0, Cell.SOLID);
+		Set<Pos> from = Set.of(new Pos(8, 1, 8));
+		Set<Pos> inside = Set.of(new Pos(1, -1, 0), new Pos(2, -2, 0), new Pos(3, -2, 0), new Pos(4, -2, 0), new Pos(5, -2, 0));
+		assertTrue(all(reach(new Box(0, 1, -1, 3, 1, 1), 0, 9, cave, from)).containsAll(inside));
+		List<Pos> floor = IntStream.rangeClosed(0, 3).boxed().flatMap(x -> IntStream.rangeClosed(-1, 1).mapToObj(z -> new Pos(x, 1, z))).toList();
+		floor.forEach(block -> cave.set(block.x(), block.y(), block.z(), Cell.SOLID));
+		assertEquals(inside, all(reach(new Box(0, 1, -1, 3, 1, 1), 0, 9, cave, from).closed(floor)), "also farther away than the building");
+	}
+
 	/** Two places closed in, one of which is opened and closed again. */
 	@Test
 	void whoeverGetsAwayFromSomewhereIsNotElsewhere() {
@@ -247,12 +332,13 @@ class ReachTest {
 		return grid;
 	}
 
-	/** How many blocks are looked at when these come, and when they are gone again. */
+	/** How many blocks are looked at when these come, and when they are gone again, also for the closed rooms. */
 	private static List<Integer> looks(Reach reach, Grid grid, Set<Pos> from, List<Pos> blocks) {
 		List<Integer> looks = new ArrayList<>();
 		for (Grid then : List.of(grid.with(blocks.stream().collect(Collectors.toMap(block -> block, _ -> Cell.SOLID))), grid)) {
 			CountedGrid counted = new CountedGrid(then);
 			reach.change(counted.andBack(), blocks, from::contains, Set.of());
+			reach.closed(Set.of());
 			looks.add(counted.looks());
 		}
 		return looks;
@@ -268,6 +354,7 @@ class ReachTest {
 			Reach reach = reach(new Box(-3, 1, -3, 3, storeys * 4, 3), WAY_UP, grid, from);
 			assertTrue(reach.has(new Pos(0, storeys * 4 + 1, 0)), "the steps lead up to the roof");
 			assertTrue(reach.has(new Pos(0, 17, 3)), "and to the sill of a window");
+			reach.closed(Set.of());
 			looks.add(Stream.of(List.of(new Pos(0, 17, 0)), List.of(new Pos(0, 17, 3)), List.of(new Pos(0, 17, 2), new Pos(0, 18, 2))).map(blocks -> looks(reach, grid, from, blocks)).toList());
 			onTheWall.addAll(looks(reach, grid, from, List.of(new Pos(3, storeys * 4 + 1, 3))));
 		}

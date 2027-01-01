@@ -96,11 +96,6 @@ abstract class Plot {
 		return null;
 	}
 
-	/** Whether there is anything now above a player who stands there, however far up. */
-	boolean isCovered(Pos place) {
-		return player.level().getHeight(Heightmap.Types.MOTION_BLOCKING, place.x(), place.z()) > place.y() + 2;
-	}
-
 	/** The height from which on there is only air. Vanilla: the lowest one of the world where nothing is loaded ({@code Level.getHeight}). */
 	int surface(int x, int z) {
 		return player.level().getHeight(Heightmap.Types.WORLD_SURFACE, x, z);

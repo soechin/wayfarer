@@ -30,7 +30,7 @@ public record Scene(Box box, int wayUp, IntBinaryOperator surface, Grid cleared,
 	}
 
 	/** @param air the height from which on there is nothing of what is done by then */
-	public Reach.Work work(int air) {
+	private Reach.Work work(int air) {
 		// What is kept from look to look does not keep the scene.
 		IntBinaryOperator now = surface;
 		return new Reach.Work(box, wayUp, (x, z) -> Math.max(now.applyAsInt(x, z), air));

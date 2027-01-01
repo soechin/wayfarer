@@ -314,7 +314,7 @@ final class BuildWork implements Action {
 		if (lasting == null) {
 			Grid then = look.finished(finished);
 			lasting = whenFinished.look(look.scene(), then, site.box().y2() + 1, finished.keySet(), look.outside(then));
-			rooms.look(look.closedRooms(then, lasting, finished.keySet()));
+			rooms.look(whenFinished.closed(finished.keySet()));
 		}
 		if (turns == null) turns = new Turns(finished, site::isSolid);
 		Set<Pos> heldUp = places.stream().filter(place -> !progress.isDue(place) || !attempts.isOpen(place)).flatMap(place -> site.places(place).stream()).collect(Collectors.toSet());

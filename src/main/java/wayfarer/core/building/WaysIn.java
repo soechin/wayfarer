@@ -46,6 +46,11 @@ public final class WaysIn {
 		return reach;
 	}
 
+	/** The places in rooms into which they do not get, see {@link Reach#closed}. */
+	public Places closed(Collection<Pos> blocks) {
+		return reach.closed(blocks);
+	}
+
 	/** The same when some blocks are there as well, in that world. */
 	public Places with(Scene scene, Grid world, Collection<Pos> blocks) {
 		return reach.with(scene.atWork(world), blocks);

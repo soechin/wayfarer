@@ -162,14 +162,17 @@ Where the player gets to in one world, on foot and over a pillar, and what becom
 
 | Test | What it checks |
 |---|---|
-| `theyAreWhatALookAtAllOfItFinds` | In 30 random worlds in which 60 times blocks come or go, the places are the same as when the whole building is looked at anew; also from other places, with some blocks that are only thought of, and for whoever is closed in |
+| `theyAreWhatALookAtAllOfItFinds` | In 30 random worlds in which 60 times blocks come or go, the places are the same as when the whole building is looked at anew; also from other places, with some blocks that are only thought of, and for whoever is closed in. So are the closed rooms |
 | `onlyOverAPillarThePlayerGetsOntoARoof` | With enough helper blocks they do, and not when something is in the way of the pillar |
 | `onlyWhereAPlaceHasComeTheyHaveGrown` | A new place on a block counts as new, and one where a slab has come, but not the ground around it |
 | `noPillarLeadsToADoorway` | Nobody steps from a pillar into a doorway |
 | `noPillarLeadsToWhatIsNotAtTheBuilding` | Above, below and beside it only whoever begins there is there |
 | `whoeverIsClosedInGetsToWhatIsThere` | In a room without a way out they get to all of the room |
+| `aRoomUnderTheOpenSkyIsNotClosed` | A hut without a door is a closed room, without its roof it is none, and with a block high above it, it is one again |
+| `aClosedRoomIsLookedAtAgainOnlyWhereSomethingHasChanged` | A carpet in one of two closed rooms makes that place count as new, and not the one in the other room. Whoever asks again after that finds nothing new |
+| `aCaveThatTheBuildingClosesIsClosed` | A floor over the steps into a cave makes all of the cave a closed room |
 | `whoeverGetsAwayFromSomewhereIsNotElsewhere` | Of two closed rooms in which they can be, only the one counts that is opened; when it is closed again, both do |
-| `aBlockTakesNoLongerInAHighTowerThanInALowOne` | In a tower of 32 storeys a block takes exactly as many looks at blocks as in one of 8; on top of a wall it grows with the height of the wall below it, because whoever stood there is on top now |
+| `aBlockTakesNoLongerInAHighTowerThanInALowOne` | In a tower of 32 storeys a block takes exactly as many looks at blocks as in one of 8, those for the closed rooms included; on top of a wall it grows with the height of the wall below it, because whoever stood there is on top now |
 
 ## TurnsTest
 
@@ -188,6 +191,7 @@ Where the player gets to from outside, which goes on from the last look.
 | Test | What it checks |
 |---|---|
 | `theyAreTheSamePlacesWhichChangeWithTheWorld` | A gap that is closed takes what is behind it away, and who begins behind it gets to that side instead |
+| `aRoofBehindAClosedGapIsOverAClosedRoom` | The place under it is a closed room, and with the gap open again it is none |
 | `withHigherPillarsTheyAreLookedForAnew` | With more helper blocks than at the last look they get onto a post, and with fewer no more |
 | `whatComesIsAskedForWithoutWaitingForIt` | What a block would close is told, and nothing has changed after that |
 | `whatIsReachedOverAPillarStaysSoWhenAWayIsClosed` | The top of a post that is still to come, onto which they get only over helper blocks, still counts when a block closes a gap elsewhere |

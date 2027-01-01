@@ -40,15 +40,15 @@ final class Rooms {
 	/** All that is still to come and can be placed only from inside, as things were at the last look, for each place that it takes. */
 	private Map<Pos, Late> late = Map.of();
 	/** The places in these rooms where a player can stand. */
-	private Nearby closed = new Nearby(Set.of());
+	private Places closed = new Nearby(Set.of());
 
 	Rooms(Site site) {
 		this.site = site;
 	}
 
 	/** @param closed the places in these rooms where a player can stand, as things are now */
-	void look(Set<Pos> closed) {
-		this.closed = new Nearby(closed);
+	void look(Places closed) {
+		this.closed = closed;
 	}
 
 	/** Takes note that something has come to these places, or gone from there, or that nobody knows where, when it is null. */

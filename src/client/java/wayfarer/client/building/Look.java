@@ -4,8 +4,6 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.DoorBlock;
 import wayfarer.client.nav.Walking;
-import wayfarer.core.building.Places;
-import wayfarer.core.building.Reach;
 import wayfarer.core.building.Scene;
 import wayfarer.core.building.WaysOut;
 import wayfarer.core.nav.Cell;
@@ -341,20 +339,6 @@ final class Look {
 		if (away == null) away = region().ticks().keySet().stream().filter(place -> !plot.isWithin(place)).toList().reversed();
 		Grid then = scene().atWork(world);
 		return away.stream().filter(then::standable).findFirst().map(Set::of).orElse(Set.of());
-	}
-
-	/**
-	 * The places in rooms into which nobody gets when the work is done, also when a part of such a room is there already. A place under the open sky is in none.
-	 *
-	 * @param world   how it is by then
-	 * @param lasting where the player gets to by then
-	 * @param blocks  where the blocks of the work are
-	 */
-	Set<Pos> closedRooms(Grid world, Places lasting, Set<Pos> blocks) {
-		Grid then = scene().atWork(world);
-		Reach.Work work = scene().work(plot.box().y2() + 1);
-		return Stream.of(region().ticks().keySet(), floors(), blocks).flatMap(Set::stream).flatMap(place -> Stream.of(place, place.up(1)))
-			.filter(place -> !lasting.has(place) && then.standable(place) && (!work.isOutside(then, place) || plot.isCovered(place))).collect(Collectors.toSet());
 	}
 
 	/** The places at the building, and right beside it, where there can be something to stand on now, also on a pillar: those with a block, and those above one. */
