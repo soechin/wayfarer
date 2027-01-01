@@ -10,21 +10,28 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * What the player wears or holds that is about to break, so that the AI can change or repair it in time. It is told again whenever
- * there are fewer uses left. The client thread says what the player uses, and the MCP threads take the news when they answer.
+ * What the player wears or holds that is wearing out, so that the AI can change or repair it in time. It is told at each {@link Durability#step step}
+ * on the way down. The client thread says what the player uses, and the MCP threads take the news when they answer.
  *
  * <p>Items are told apart by their id only. Cost: when the player changes back and forth between two of the same item, the one with
  * fewer uses is told each time.
  */
 public final class WearNews implements News {
-	private List<Item> now = List.of();
-	/** By the id of the item, the uses left that the AI knows of, or more if there have been more since, as after a repair. */
+	/** @param max how often a new one can be used; that of what does not wear out does not matter */
+	public record Used(Item item, int max) {
+		private int step() {
+			return Durability.step(item.uses(), max);
+		}
+	}
+
+	private List<Used> now = List.of();
+	/** By the id of the item, the step that the AI knows of, or a higher one if there have been more uses since, as after a repair. */
 	private final Map<String, Integer> known = new HashMap<>();
 
 	/** @param now what the player wears and holds; what does not wear out does not matter */
-	public synchronized void see(List<Item> now) {
-		this.now = now.stream().filter(item -> item.uses() != null).toList();
-		for (Item item : this.now) known.computeIfPresent(item.id(), (_, uses) -> Math.max(uses, item.uses()));
+	public synchronized void see(List<Used> now) {
+		this.now = now.stream().filter(used -> used.item().uses() != null).toList();
+		for (Used used : this.now) known.computeIfPresent(used.item().id(), (_, step) -> Math.max(step, used.step()));
 	}
 
 	/** The player has left the world; in the next one they have other things. */
@@ -37,13 +44,15 @@ public final class WearNews implements News {
 	@Override
 	public synchronized List<String> take() {
 		List<String> lines = new ArrayList<>();
-		for (Item item : now) {
-			Integer before = known.put(item.id(), item.uses());
-			if (item.uses() > Durability.LAST_USES || before != null && before <= item.uses()) continue;
+		for (Used used : now) {
+			Item item = used.item();
+			int step = used.step();
+			Integer before = known.put(item.id(), step);
+			if (step == Durability.PLENTY || before != null && before <= step) continue;
 			lines.add(Kv.of("wearing_out").put("item", item.id()).put("uses", item.uses())
 				.put("in_hand", item.place() == Place.IN_HAND ? true : null)
 				.put("offhand", item.place() == Place.OFFHAND ? true : null)
-				.put("worn", item.place() == Place.WORN ? true : null).quote("hint", "replace it, or repair it with anvil").toString());
+				.put("worn", item.place() == Place.WORN ? true : null).quote("hint", "before uses= is 0, repair it with anvil or get another one").toString());
 		}
 		return lines;
 	}

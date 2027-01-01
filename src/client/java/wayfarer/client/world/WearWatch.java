@@ -35,9 +35,9 @@ public final class WearWatch {
 				warning.forget();
 				return;
 			}
-			List<ItemList.Item> used = used(mc.player);
+			List<WearNews.Used> used = used(mc.player);
 			news.see(used);
-			ItemList.Item worn = warning.see(used, shown.getAsBoolean() && !mc.gui.hud.isHidden());
+			ItemList.Item worn = warning.see(used.stream().map(WearNews.Used::item).toList(), shown.getAsBoolean() && !mc.gui.hud.isHidden());
 			if (worn != null) notice.tell(HudText.WEARS_OUT.of(Names.of(Carried.item(worn.id())), String.valueOf(worn.uses())));
 		});
 	}
@@ -46,13 +46,17 @@ public final class WearWatch {
 	 * What the player wears, and what is in hand unless it is something to wear, which does not wear out there. Of what is in the off hand
 	 * only a shield counts, because no tool uses anything else there.
 	 */
-	private static List<ItemList.Item> used(LocalPlayer player) {
-		List<ItemList.Item> items = new ArrayList<>();
+	private static List<WearNews.Used> used(LocalPlayer player) {
+		List<WearNews.Used> items = new ArrayList<>();
 		ItemStack held = player.getMainHandItem();
-		if (Carried.placeToWear(player, held) == null) items.add(Carried.listed(held, Place.IN_HAND));
+		if (Carried.placeToWear(player, held) == null) items.add(used(held, Place.IN_HAND));
 		for (EquipmentSlot slot : EquipmentSlot.VALUES) {
-			items.add(Carried.listed(Carried.worn(player, slot), slot == EquipmentSlot.OFFHAND ? Place.OFFHAND : Place.WORN));
+			items.add(used(Carried.worn(player, slot), slot == EquipmentSlot.OFFHAND ? Place.OFFHAND : Place.WORN));
 		}
 		return items;
+	}
+
+	private static WearNews.Used used(ItemStack stack, Place place) {
+		return new WearNews.Used(Carried.listed(stack, place), stack.getMaxDamage());
 	}
 }

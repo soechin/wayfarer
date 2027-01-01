@@ -17,8 +17,10 @@ import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.target;
 
-/** The next reply tells when what the player wears or holds is about to break, each time there are fewer uses left. */
+/** The next reply tells when what the player wears or holds is wearing out, at 20 and 10 % of its uses and then at each percent less. */
 public class WearNewsGameTest implements FabricClientGameTest {
+	private static final String NEXT = " hint=\"before uses= is 0, repair it with anvil or get another one\"";
+
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
 		McpTestClient mcp;
@@ -30,23 +32,28 @@ public class WearNewsGameTest implements FabricClientGameTest {
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			var server = world.getServer();
 			build(ctx, server);
-			tellsOfArmorEachTimeItGetsWorse(ctx, server, mcp);
+			tellsOfArmorAtEachStep(ctx, server, mcp);
 			tellsNothingOfArmorThatIsChanged(ctx, server, mcp);
 			tellsOfTheToolInHand(ctx, server, mcp);
 		}
 	}
 
-	private static void tellsOfArmorEachTimeItGetsWorse(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+	private static void tellsOfArmorAtEachStep(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of());
 		// Vanilla: an iron helmet breaks at 165 damage.
-		wear(ctx, server, "iron_helmet[damage=154]", 11);
-		check("", news(mcp.call(ctx, "get_status")), "with 11 uses left");
-		hurt(ctx, server, 10);
-		check("- wearing_out item=iron_helmet uses=10 worn=true hint=\"replace it, or repair it with anvil\"", news(mcp.call(ctx, "get_status")), "after being hurt");
-		check("", news(mcp.call(ctx, "get_status")), "when nothing has happened since");
-		hurt(ctx, server, 9);
-		hurt(ctx, server, 8);
-		check("- wearing_out item=iron_helmet uses=8 worn=true hint=\"replace it, or repair it with anvil\"", news(mcp.call(ctx, "get_surroundings")), "after being hurt twice");
+		wear(ctx, server, "iron_helmet[damage=131]", 34);
+		check("", news(mcp.call(ctx, "get_status")), "with more than 20 %");
+		hurt(ctx, server, 33);
+		check("- wearing_out item=iron_helmet uses=33 worn=true" + NEXT, news(mcp.call(ctx, "get_status")), "with 20 %");
+		hurt(ctx, server, 32);
+		check("", news(mcp.call(ctx, "get_status")), "with less than 20 %");
+		wear(ctx, server, "iron_helmet[damage=148]", 17);
+		check("", news(mcp.call(ctx, "get_status")), "with more than 10 %");
+		hurt(ctx, server, 16);
+		check("- wearing_out item=iron_helmet uses=16 worn=true" + NEXT, news(mcp.call(ctx, "get_status")), "with less than 10 %");
+		hurt(ctx, server, 15);
+		hurt(ctx, server, 14);
+		check("- wearing_out item=iron_helmet uses=14 worn=true" + NEXT, news(mcp.call(ctx, "get_surroundings")), "after being hurt twice");
 	}
 
 	/** The old helmet comes to where the new one was, which is in hand. */
@@ -61,13 +68,13 @@ public class WearNewsGameTest implements FabricClientGameTest {
 	private static void tellsOfTheToolInHand(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		// Vanilla: a stone pickaxe breaks at 131 damage. The other one is not in use.
 		carry(ctx, server, 0, List.of("stone_pickaxe[damage=128]", "stone_axe[damage=128]"));
-		check("- wearing_out item=stone_pickaxe uses=3 in_hand=true hint=\"replace it, or repair it with anvil\"", news(mcp.call(ctx, "get_status")), "with a worn-out pickaxe in hand");
+		check("- wearing_out item=stone_pickaxe uses=3 in_hand=true" + NEXT, news(mcp.call(ctx, "get_status")), "with a worn-out pickaxe in hand");
 		place(ctx, server, FRONT, "stone");
 		String told = news(mcp.call(ctx, "break_block", target(FRONT)));
 		ctx.waitFor(mc -> uses(mc.player.getMainHandItem()) == 2);
 		// The server can tell of the pickaxe a moment after the block.
 		told += news(mcp.call(ctx, "get_status"));
-		check("- wearing_out item=stone_pickaxe uses=2 in_hand=true hint=\"replace it, or repair it with anvil\"", told, "after breaking a block");
+		check("- wearing_out item=stone_pickaxe uses=2 in_hand=true" + NEXT, told, "after breaking a block");
 	}
 
 	/**

@@ -123,7 +123,7 @@ public class AnvilGameTest implements FabricClientGameTest {
 		Map<String, Object> two = Map.of("item", "iron_sword", "with", "iron_ingot", "count", 2);
 		check("OK done=false item=iron_sword uses=174 uses_now=50 costs_levels=2 level=12 takes=iron_ingot n=2 carried=5", look(ctx, mcp, two), "with two");
 		checkDone(ctx, server, mcp, two, "OK done=true item=iron_sword uses=174 level=10 took=iron_ingot n=2", "with two");
-		check(174, server.computeOnServer(s -> uses(player(s).getMainHandItem())), "the uses of the sword in hand");
+		check(174, server.computeOnServer(s -> uses(player(s).getInventory().getItem(0))), "the uses of the sword");
 		expectCarried(ctx, server, "iron_ingot 6, iron_sword 1", "after repairing");
 		checkLevel(ctx, server, 10, "after repairing");
 		checkKeyboard(ctx, "after repairing");
@@ -302,7 +302,7 @@ public class AnvilGameTest implements FabricClientGameTest {
 		server.runOnServer(s -> player(s).experienceLevel = 0);
 		check("ERR NOT_CHANGED | the server did not do it, so nothing has changed; it may not allow it" + AGAIN, apply(ctx, mcp, REPAIR), "when the server does nothing");
 		expectCarried(ctx, server, "iron_ingot 5, iron_sword 1", "after the server did nothing");
-		check(50, server.computeOnServer(s -> uses(player(s).getMainHandItem())), "the uses of the sword that the server did not repair");
+		check(50, server.computeOnServer(s -> uses(player(s).getInventory().getItem(0))), "the uses of the sword that the server did not repair");
 		clear(ctx, server);
 	}
 
@@ -398,7 +398,7 @@ public class AnvilGameTest implements FabricClientGameTest {
 		start(ctx, server, "anvil", 12, List.of(WORN_SWORD, "iron_ingot 5"));
 		String reply = pause(ctx, mcp, true, ticks);
 		String when = "when paused " + ticks + " ticks after the anvil opened to repair";
-		boolean repaired = server.computeOnServer(s -> uses(player(s).getMainHandItem())) == 250;
+		boolean repaired = server.computeOnServer(s -> uses(player(s).getInventory().getItem(0))) == 250;
 		String maybe = PAUSED + MAYBE + RESUME;
 		List<String> possible = repaired ? List.of(maybe, PAUSED + "; before that it was done: iron_sword uses=250" + RESUME,
 			"OK done=true item=iron_sword uses=250 level=8 took=iron_ingot n=4" + anvil(server, "anvil")) : List.of(PAUSED + RESUME, maybe);
@@ -553,7 +553,8 @@ public class AnvilGameTest implements FabricClientGameTest {
 	private static void start(ClientGameTestContext ctx, TestServerContext server, String block, int level, List<String> items) {
 		place(ctx, server, FLOOR, block);
 		level(ctx, server, level);
-		carry(ctx, server, 0, items);
+		// With an empty hand, because the replies would tell of a worn sword in it, too.
+		carry(ctx, server, Inventory.SELECTION_SIZE - 1, items);
 	}
 
 	/** Does it, and checks the reply, also what it says about the anvil. */

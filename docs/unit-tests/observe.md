@@ -236,21 +236,22 @@ The lines about what the player carries.
 
 ## DurabilityTest
 
-When something that wears out is kept for a repair.
+When something that wears out is kept for a repair, and how far it is worn out.
 
 | Test | What it checks |
 |---|---|
 | `whatIsPreciousOrEnchantedIsToBeRepairedBeforeItBreaks` | With few uses left it is kept; with one more it is not |
 | `anythingElseIsUsedUntilItBreaks` | Few uses left do not matter for ordinary things |
+| `aStepBeginsWithTheFirstUseThatIsNotMoreThanItsPercentage` | The steps of 20 %, 10 % and less, for 1561 and for 59 uses |
 
 ## WearNewsTest
 
-When the AI hears that something it uses is about to break.
+When the AI hears that something it uses is wearing out.
 
 | Test | What it checks |
 |---|---|
-| `whatIsAboutToBreakIsToldEachTimeItGetsLess` | It is told with few uses left, not again while they stay the same, and again when there are fewer |
-| `onlyWhatIsLeftNowIsTold` | What came in between is left out |
+| `itIsToldAtTwentyPercentAtTenAndThenAtEachPercentLess` | From the first to the last use, it is told at just these |
+| `onlyWhatIsLeftNowIsTold` | What came in between is left out, and nothing is told twice |
 | `afterARepairItIsToldAgain` | More uses are no news, but fewer than that are |
 | `aShieldIsInTheOffHand` | A shield is marked with `offhand=true` |
 | `eachItemHasItsOwnLine` | What is in hand and what is worn each have a line, marked as such |

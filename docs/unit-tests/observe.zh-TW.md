@@ -236,21 +236,22 @@ AI 要看的範圍。
 
 ## DurabilityTest
 
-會磨損的東西什麼時候該留著修。
+會磨損的東西什麼時候該留著修，以及磨損到哪個程度。
 
 | 測試 | 檢查什麼 |
 |---|---|
 | `whatIsPreciousOrEnchantedIsToBeRepairedBeforeItBreaks` | 珍貴或附魔的剩幾次就壞時要留著，多一次就不用 |
 | `anythingElseIsUsedUntilItBreaks` | 普通的東西不管剩幾次都照用 |
+| `aStepBeginsWithTheFirstUseThatIsNotMoreThanItsPercentage` | 20%、10% 和以下各級從第幾次開始，以共 1561 次和 59 次的東西為例 |
 
 ## WearNewsTest
 
-AI 什麼時候會知道正在用的東西快壞了。
+AI 什麼時候會知道正在用的東西磨損了。
 
 | 測試 | 檢查什麼 |
 |---|---|
-| `whatIsAboutToBreakIsToldEachTimeItGetsLess` | 剩幾次就壞時通知；次數沒變就不再說，變少時再說 |
-| `onlyWhatIsLeftNowIsTold` | 中間經過的次數不說 |
+| `itIsToldAtTwentyPercentAtTenAndThenAtEachPercentLess` | 從第一次用到最後一次，只在這些時候通知 |
+| `onlyWhatIsLeftNowIsTold` | 中間經過的次數不說，同樣的也不說兩次 |
 | `afterARepairItIsToldAgain` | 次數變多不通知，之後再變少才說 |
 | `aShieldIsInTheOffHand` | 盾牌標示 `offhand=true` |
 | `eachItemHasItsOwnLine` | 手上的和穿著的各一行，並標示出來 |

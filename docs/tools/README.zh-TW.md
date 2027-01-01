@@ -120,7 +120,7 @@ events
 - time_changed time=dusk
 - weather_changed weather=rain
 - smelt_done pos=1,64,-3 smelted=raw_iron n=13
-- wearing_out item=iron_helmet uses=8 worn=true hint="replace it, or repair it with anvil"
+- wearing_out item=iron_helmet uses=14 worn=true hint="before uses= is 0, repair it with anvil or get another one"
 - inventory_full hint="make room with drop, chest or place_block"
 ```
 
@@ -139,7 +139,7 @@ events
 | `inventory_full` | 只有 `hint`。物品欄的最後一個空格沒了 |
 | `notes` | `n` 是有幾則[筆記](read_notes.zh-TW.md#什麼時候呼叫)，或 `unreadable=true`。玩家剛進入世界或 AI 剛連線時會有 |
 
-- 每個事件只說一次。只有 `wearing_out` 會在次數變少時再說，`attacked` 和 `in_lava` 在結束之前每次都說。
+- 每個事件只說一次。只有 `wearing_out` 會隨著磨損再說，`attacked` 和 `in_lava` 在結束之前每次都說。
 - 錯誤維持一行，事件留到下一次成功。
 
 時段和天氣，說的都是主世界：
@@ -151,7 +151,7 @@ events
 
 `wearing_out` 說的是玩家穿著的裝備、非慣用手的盾牌和手上的工具快壞了。裝備拿在手上時不會磨損，所以不算：
 
-- 剩 10 次以下時通知，之後只要比上次說的少，就再通知。
+- 剩 20% 時通知一次，剩 10% 時再一次，之後每少 1% 通知一次。一件東西最多通知 11 次。
 - 上次成功之後被打了好幾下時，只有一行，寫現在剩幾次。
 - 修好之後，次數再變少時才又通知。
 - 一下就壞掉，或在下一次成功之前就壞掉的不會說。`get_status` 裡會少了那一件。
@@ -785,7 +785,7 @@ AI 結束連線或重新連上來時也一樣：舊連線還在做的事一律�
 
 ### WearNewsGameTest
 
-- 剩 11 次的頭盔不通知。受傷一次後通知，沒再受傷就不重複；再受傷兩次後只有一行，寫剩 8 次。
+- 鐵頭盔共有 165 次，剩 33 次和 16 次時各通知一次，多一次或剛低於 20% 時都不通知。再受傷兩次後只有一行，寫剩 14 次。
 - `equip` 把快壞的頭盔換成新的時，回傳內容不會提到舊的那頂，雖然它就在手上。
 - 剩 3 次的石鎬拿在手上時通知，用它破壞一格方塊後再通知一次。沒拿在手上的斧頭不通知。
 

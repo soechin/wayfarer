@@ -120,7 +120,7 @@ events
 - time_changed time=dusk
 - weather_changed weather=rain
 - smelt_done pos=1,64,-3 smelted=raw_iron n=13
-- wearing_out item=iron_helmet uses=8 worn=true hint="replace it, or repair it with anvil"
+- wearing_out item=iron_helmet uses=14 worn=true hint="before uses= is 0, repair it with anvil or get another one"
 - inventory_full hint="make room with drop, chest or place_block"
 ```
 
@@ -139,7 +139,7 @@ events
 | `inventory_full` | Only a `hint`. The last empty slot of the inventory is gone |
 | `notes` | `n`, how many [notes](read_notes.md#when-to-call-it) there are, or `unreadable=true`. It comes when the player has entered the world or the AI has connected |
 
-- Each event is told once. Only `wearing_out` comes again, with fewer uses, and `attacked` and `in_lava` as long as that goes on.
+- Each event is told once. Only `wearing_out` comes again, the more it wears out, and `attacked` and `in_lava` as long as that goes on.
 - An error stays one line. The events wait for the next success.
 
 Time of day and weather, which are those of the overworld:
@@ -151,7 +151,7 @@ Time of day and weather, which are those of the overworld:
 
 `wearing_out` is for what the player wears, the shield in their off hand, and the tool in their hand. Armor in hand does not wear out:
 
-- It comes when there are 10 uses or fewer left, and again whenever there are fewer than the AI was told.
+- It comes when 20 % of its uses are left, again at 10 %, and then at each percent less. That is up to 11 times for each item.
 - When there have been several hits since the last success, there is one line with the uses left now.
 - After a repair, it comes again once the uses get less.
 - What breaks all at once, or before the next success, is not told. It is missing in `get_status`.
@@ -785,7 +785,7 @@ For what is too far away or behind something, on a long floor at y=250, mostly w
 
 ### WearNewsGameTest
 
-- A helmet with 11 uses left is not told. Once the player is hurt it is, but not again while nothing happens. After being hurt twice more, there is one line with 8 uses.
+- An iron helmet, which has 165 uses, is told with 33 and with 16 uses left, and not with one more or just below. After being hurt twice more, there is one line with 14 uses.
 - When `equip` changes a helmet that is about to break for a new one, its reply does not tell of the old one, which is in hand then.
 - A stone pickaxe with 3 uses left is told when it is in hand, and again after breaking a block with it. An axe that is not in hand is not told.
 

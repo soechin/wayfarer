@@ -3,28 +3,31 @@ package wayfarer.core.observe;
 import org.junit.jupiter.api.Test;
 import wayfarer.core.observe.ItemList.Item;
 import wayfarer.core.observe.ItemList.Place;
+import wayfarer.core.observe.WearNews.Used;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class WearNewsTest {
 	private static final List<String> NOTHING = List.of();
-	private static final String NEXT = " hint=\"replace it, or repair it with anvil\"";
+	private static final String NEXT = " hint=\"before uses= is 0, repair it with anvil or get another one\"";
 
 	private final WearNews news = new WearNews();
 
-	private List<String> takeWith(Item... items) {
+	private List<String> takeWith(Used... items) {
 		news.see(List.of(items));
 		return news.take();
 	}
 
-	private static Item helmet(Integer uses) {
-		return new Item("iron_helmet", 1, uses, Place.WORN);
+	/** Of 200 uses, so that 2 are one percent. */
+	private static Used helmet(Integer uses) {
+		return new Used(new Item("iron_helmet", 1, uses, Place.WORN), 200);
 	}
 
-	private static Item pickaxe(int uses) {
-		return new Item("iron_pickaxe", 1, uses, Place.IN_HAND);
+	private static Used pickaxe(int uses) {
+		return new Used(new Item("iron_pickaxe", 1, uses, Place.IN_HAND), 200);
 	}
 
 	private static List<String> helmetWearsOut(int uses) {
@@ -32,46 +35,51 @@ class WearNewsTest {
 	}
 
 	@Test
-	void whatIsAboutToBreakIsToldEachTimeItGetsLess() {
-		assertEquals(NOTHING, takeWith(helmet(Durability.LAST_USES + 1)));
-		assertEquals(helmetWearsOut(Durability.LAST_USES), takeWith(helmet(Durability.LAST_USES)));
-		assertEquals(NOTHING, takeWith(helmet(Durability.LAST_USES)));
-		assertEquals(helmetWearsOut(Durability.LAST_USES - 1), takeWith(helmet(Durability.LAST_USES - 1)));
+	void itIsToldAtTwentyPercentAtTenAndThenAtEachPercentLess() {
+		List<Integer> told = new ArrayList<>();
+		for (int uses = 200; uses > 0; uses--) {
+			List<String> lines = takeWith(helmet(uses));
+			if (lines.equals(helmetWearsOut(uses))) told.add(uses);
+			else assertEquals(NOTHING, lines);
+		}
+		assertEquals(List.of(40, 20, 18, 16, 14, 12, 10, 8, 6, 4, 2), told);
 	}
 
 	@Test
 	void onlyWhatIsLeftNowIsTold() {
-		news.see(List.of(helmet(9)));
-		news.see(List.of(helmet(8)));
-		assertEquals(helmetWearsOut(7), takeWith(helmet(7)));
+		takeWith(helmet(41));
+		news.see(List.of(helmet(40)));
+		news.see(List.of(helmet(20)));
+		assertEquals(helmetWearsOut(15), takeWith(helmet(15)));
+		assertEquals(NOTHING, takeWith(helmet(15)));
 	}
 
 	@Test
 	void afterARepairItIsToldAgain() {
-		takeWith(helmet(5));
-		assertEquals(NOTHING, takeWith(helmet(9)));
-		assertEquals(helmetWearsOut(8), takeWith(helmet(8)));
+		takeWith(helmet(10));
+		assertEquals(NOTHING, takeWith(helmet(18)));
+		assertEquals(helmetWearsOut(16), takeWith(helmet(16)));
 		news.see(List.of(helmet(100)));
-		assertEquals(helmetWearsOut(8), takeWith(helmet(8)));
+		assertEquals(helmetWearsOut(16), takeWith(helmet(16)));
 	}
 
 	@Test
 	void aShieldIsInTheOffHand() {
-		assertEquals(List.of("wearing_out item=shield uses=4 offhand=true" + NEXT), takeWith(new Item("shield", 1, 4, Place.OFFHAND)));
+		assertEquals(List.of("wearing_out item=shield uses=4 offhand=true" + NEXT), takeWith(new Used(new Item("shield", 1, 4, Place.OFFHAND), 336)));
 	}
 
 	@Test
 	void eachItemHasItsOwnLine() {
-		assertEquals(List.of("wearing_out item=iron_pickaxe uses=3 in_hand=true" + NEXT, "wearing_out item=iron_helmet uses=5 worn=true" + NEXT),
-			takeWith(pickaxe(3), helmet(5)));
-		assertEquals(List.of("wearing_out item=iron_pickaxe uses=2 in_hand=true" + NEXT), takeWith(pickaxe(2), helmet(5)));
+		assertEquals(List.of("wearing_out item=iron_pickaxe uses=6 in_hand=true" + NEXT, "wearing_out item=iron_helmet uses=10 worn=true" + NEXT),
+			takeWith(pickaxe(6), helmet(10)));
+		assertEquals(List.of("wearing_out item=iron_pickaxe uses=4 in_hand=true" + NEXT), takeWith(pickaxe(4), helmet(10)));
 	}
 
 	@Test
 	void whatIsPutAwayIsNotToldUntilItIsUsedAgain() {
-		takeWith(pickaxe(5));
+		takeWith(pickaxe(10));
 		assertEquals(NOTHING, takeWith());
-		assertEquals(NOTHING, takeWith(pickaxe(5)));
+		assertEquals(NOTHING, takeWith(pickaxe(10)));
 	}
 
 	@Test
