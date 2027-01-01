@@ -149,7 +149,7 @@ A door is a leaf on one side of its block, as high and as wide as the block and 
 - The player can cross every side of that block but the one with the leaf. So as a rule an open door leaves the way free, and a closed one does not.
 - `goto` [opens](#opening-doors) closed doors of wood and copper that are in the way.
 - It goes through a closed iron door only over a [pressure plate](#pressure-plates) of wood or stone. Any other closed iron door bars the way, and so does an open door whose leaf is across it. The route then leads around.
-- Closed fence gates stay closed, because animals would get out, and so do closed trapdoors, but for those [above a ladder](#trapdoors-above-a-ladder). [switch_block](switch_block.md) opens them.
+- Closed fence gates stay closed, because animals would get out, and so do closed trapdoors, but for those [above a ladder](#trapdoors-above-a-ladder). [switch_block](switch_block.md) opens them. When there would be a way through a closed gate, the error says where it is, and the hint is to open it.
 - The player can set out in a doorway, and stop in one when the door is open. A closed door is no target, whatever it is made of. The error says so, and its hint is to pick a place in front of the door or behind it. Without `y`, that is the error when the player cannot walk to any other height there.
 - The route does not drop into a doorway, because the player could land on the leaf.
 
@@ -628,6 +628,7 @@ On the same platform. The whole reply is exactly as expected each time, and the 
 - An open door stays open. A door that only a pressure plate can open is walked through, and the plate closes it.
 - With a gap in the wall right beside the door, the player walks around and the door stays closed. With the gap 3 blocks away, they go through the door.
 - A closed iron door, also with a pressure plate of iron in front of it: the `NO_PATH` error.
+- In a pen with a closed gate: the error names the gate, and after `switch_block` there the same `goto` gets out.
 - Through an iron door with a pressure plate on both sides, back with a turn on the plate, and through once more, with the leaf on either side of the block, the hinge on either side, and plates of stone and of oak: the plates close the door each time.
 - An iron door with a pressure plate on one side only: the reply names it as `one_way`, and there is no way back.
 - A pressure plate that does not open the door: the error says so after 3 seconds, and its hint names a lever.

@@ -1,5 +1,6 @@
 package wayfarer.gametest;
 
+import com.google.gson.JsonObject;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -78,6 +79,7 @@ public class GotoOpensDoorsGameTest implements FabricClientGameTest {
 			looksForAnotherWayWhenAPressurePlateDoesNothing(ctx, server, mcp);
 			takesAShortDetourInstead(ctx, server, mcp);
 			doesNotOpenOtherDoors(ctx, server, mcp);
+			namesTheGateOfAPen(ctx, server, mcp);
 			looksForAnotherWayWhenTheServerKeepsItClosed(ctx, server, mcp);
 			looksForAnotherWayWhenAMobIsInFrontOfIt(ctx, server, mcp);
 			tellsOfADoorThatItCannotClose(ctx, server, mcp);
@@ -312,6 +314,22 @@ public class GotoOpensDoorsGameTest implements FabricClientGameTest {
 		check(SHUT_IN + "; " + DOOR + " did not open: wall_torch at " + text(torch) + " would come off or down with it; switch_block opens it all the same"
 			+ "; stopped at " + text(BEFORE) + OPEN_IT, mcp.await(ctx, "goto", walk), "with a torch that somebody puts on the door meanwhile");
 		expectOnServer(server, torch, "wall_torch", "on a door that goto left alone after all");
+		clear(ctx, server);
+	}
+
+	private static void namesTheGateOfAPen(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		clear(ctx, server);
+		server.runCommand("fill -2 " + FEET + " -2 2 " + FEET + " 2 oak_fence hollow");
+		server.runCommand("fill -1 " + FEET + " -1 1 " + FEET + " 1 air");
+		place(ctx, server, FLOOR, "oak_fence_gate[facing=south]");
+		teleport(ctx, server, 0, FEET, 0);
+		goes(ctx, mcp, BEYOND, "ERR NO_PATH | no walking route to " + text(BEYOND) + ": you cannot walk out of the area you are in; the nearest place you can reach is "
+			+ text(BEFORE) + "; the fence gate at " + text(FLOOR) + " stays closed, because animals could get out | hint=open the fence gate that is named here with"
+			+ " switch_block" + IN_VAIN, "in a pen");
+		JsonObject open = target(FLOOR);
+		open.addProperty("state", "open");
+		check("OK block=oak_fence_gate pos=" + text(FLOOR) + " state=open", mcp.call(ctx, "switch_block", open), "switch_block from inside");
+		goes(ctx, mcp, BEYOND, "OK pos=" + text(BEYOND), "out of the pen through its open gate");
 		clear(ctx, server);
 	}
 

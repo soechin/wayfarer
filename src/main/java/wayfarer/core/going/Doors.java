@@ -81,6 +81,8 @@ public final class Doors implements Grid {
 	private final Map<Pos, List<Through>> ways = new HashMap<>();
 	/** Whether one of them is none that the player opens. */
 	private boolean barred;
+	/** Whether a closed fence gate was seen. */
+	private boolean gated;
 	/** Whether a fire was seen. */
 	private boolean burns;
 
@@ -100,6 +102,7 @@ public final class Doors implements Grid {
 	public Cell cell(int x, int y, int z) {
 		Cell cell = world.cell(x, y, z);
 		if (cell.isTrapdoor()) notice(new Pos(x, y, z));
+		gated |= cell.isGate();
 		if (cell.kind() == Cell.Kind.FIRE) {
 			burns = true;
 			return Cell.TO_PUT_OUT;
@@ -121,6 +124,11 @@ public final class Doors implements Grid {
 	/** Whether there is a closed trapdoor around the places that were looked at, below which they climb, and which they do not open. */
 	boolean isBarred() {
 		return barred;
+	}
+
+	/** Whether a closed fence gate is around the places that were looked at. */
+	boolean isGated() {
+		return gated;
 	}
 
 	/**

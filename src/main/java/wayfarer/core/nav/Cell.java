@@ -10,7 +10,7 @@ import java.util.Set;
  *              partial one, and 0 where there is nothing to stand on
  * @param sideX the x offset of the neighbor on the side that matters: for stairs the one they go down to, for a doorway the
  *              one that the leaf of the door is toward, for a ladder the one that it hangs on, for a closed trapdoor the one
- *              that its hinge is on; otherwise 0
+ *              that its hinge is on, for a closed fence gate the one that it faces; otherwise 0
  * @param sideZ the z offset of that neighbor
  */
 public record Cell(Kind kind, double top, int sideX, int sideZ) {
@@ -154,6 +154,16 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 		return new Cell(Kind.CLIMBABLE, 0, sideX, sideZ);
 	}
 
+	/** A closed fence gate, which is avoided like the fence around it, and faces the neighbor at this offset. */
+	public static Cell gate(int faceX, int faceZ) {
+		return new Cell(Kind.AVOID, 0, faceX, faceZ);
+	}
+
+	/** Whether it is a closed {@link #gate}. */
+	public boolean isGate() {
+		return kind == Kind.AVOID && (sideX != 0 || sideZ != 0);
+	}
+
 	/** Whether it is a closed {@link #trapdoor}. */
 	public boolean isTrapdoor() {
 		return kind == Kind.FLOOR && (sideX != 0 || sideZ != 0);
@@ -214,8 +224,8 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 	}
 
 	/**
-	 * The one place that decides what a loaded block is; only {@link #stairs}, a {@link #doorway}, a {@link #trapdoor}, a {@link #WATERFALL} and what is
-	 * {@link Kind#CLIMBABLE} are told apart by the caller.
+	 * The one place that decides what a loaded block is; only {@link #stairs}, a {@link #doorway}, a {@link #trapdoor}, a {@link #gate}, a {@link #WATERFALL}
+	 * and what is {@link Kind#CLIMBABLE} are told apart by the caller.
 	 *
 	 * @param id          block id without {@code minecraft:}
 	 * @param fluid       whether the block holds water or lava, including waterlogged blocks

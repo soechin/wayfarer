@@ -114,6 +114,8 @@
 | `theNearestPlaceThatFitsIsFoundThroughADoorAndOverNoWall` | 去最近的合適位置時會穿過關著的門，但不翻牆，就算帶著可以墊的方塊也一樣。門打不開，或玩家沒有站在地上時，會有原因 |
 | `theNearestPlaceThatFitsIsFoundOverAWallWithinSoManyPlaces` | 打鬥時路也會翻過牆，太長的路不算 |
 | `aDoorThatStaysClosedIsOpenedBeforeAWayIsMade` | 有門打不開時，提示先說 switch_block，再說 make_path |
+| `aFenceGateOnTheWayIsOpenedBeforeAWayIsMade` | 關著的柵欄門也一樣，錯誤會說它在哪裡；牆上有缺口時就走那裡 |
+| `aFenceGateThatLeadsNowhereIsNotNamed` | 不在去目標的路上的柵欄門，不算原因 |
 | `anIronDoorThatStaysClosedTakesItsPlateOrALever` | 鐵門的提示是破壞門上的東西；壓力板沒把門打開時，則是用控制桿。如果還有一扇能用手開的門，提示就是開那一扇 |
 | `anIronDoorIsAWallThatNobodyNames` | 沒有壓力板的鐵門會擋路，錯誤維持原樣 |
 | `anIronDoorIsAWayOverItsPressurePlateAndNotBack` | 只有一側有壓力板時，從那一側有路、回來沒有路；關著的門不能當目標 |

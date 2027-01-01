@@ -114,6 +114,8 @@ Which way is chosen when there are doors or walls to climb, and what an error sa
 | `theNearestPlaceThatFitsIsFoundThroughADoorAndOverNoWall` | To the nearest place that fits it leads through a closed door, and not over a wall, although there are blocks to climb it. When the door did not open or the player stands nowhere, there is a reason |
 | `theNearestPlaceThatFitsIsFoundOverAWallWithinSoManyPlaces` | In a fight it also leads over a wall, and a way that is too long does not count |
 | `aDoorThatStaysClosedIsOpenedBeforeAWayIsMade` | With a door that stays closed, the hint names switch_block first, and make_path after it |
+| `aFenceGateOnTheWayIsOpenedBeforeAWayIsMade` | The same with a closed fence gate, and the error says where it is; with a gap in the wall, that is the way |
+| `aFenceGateThatLeadsNowhereIsNotNamed` | One that is not on a way to the goal is no reason |
 | `anIronDoorThatStaysClosedTakesItsPlateOrALever` | For an iron door the hint is to break what it holds, or to use a lever when its plate did not open it; with one more door that opens by hand, it is that one |
 | `anIronDoorIsAWallThatNobodyNames` | An iron door without a pressure plate bars the way, and the error stays as it is |
 | `anIronDoorIsAWayOverItsPressurePlateAndNotBack` | With a plate on one side there is a route from there and none back, and the closed door is no target |

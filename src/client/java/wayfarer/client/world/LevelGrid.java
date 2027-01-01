@@ -10,6 +10,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.ScaffoldingBlock;
 import net.minecraft.world.level.block.StairBlock;
@@ -207,6 +208,10 @@ public final class LevelGrid implements Grid {
 		Cell cell = Cell.of(id, fluid, shape.isEmpty(), full ? 1 : flatTop(shape));
 		if (cell.equals(Cell.WATER) && state.getFluidState().isFalling()) return Cell.WATERFALL;
 		if (state.getBlock() instanceof DoorBlock && !fluid && !shape.isEmpty()) return doorway(shape, cell);
+		if (state.getBlock() instanceof FenceGateBlock && cell.equals(Cell.AVOID)) {
+			Direction front = state.getValue(FenceGateBlock.FACING);
+			return Cell.gate(front.getStepX(), front.getStepZ());
+		}
 		if (cell.kind() != Cell.Kind.FLOOR) return cell;
 		if (state.getBlock() instanceof TrapDoorBlock) {
 			// Vanilla: open, it stands on the side that it does not face (TrapDoorBlock.SHAPES), and it turns around that one.

@@ -9,9 +9,12 @@ import wayfarer.core.nav.Pos;
 import wayfarer.core.observe.Coords;
 import wayfarer.core.result.ToolResult;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -36,6 +39,8 @@ public final class RouteSearch {
 	private final Map<Pos, String> tooHigh = new LinkedHashMap<>();
 	/** The fires that the player did not put out, and why. */
 	private final Map<Pos, String> burning = new LinkedHashMap<>();
+	/** The closed fence gates on the way that there would be if they were open, when it found none the last time. */
+	private final Set<Pos> gates = new LinkedHashSet<>();
 	/** Whether dragon's breath is all that was in the way when it looked last. */
 	private boolean breathes;
 
@@ -83,6 +88,7 @@ public final class RouteSearch {
 	}
 
 	private Found find(Grid around, Function<Pos, Door> closed, Lift lift, Pos start, Function<Doors, PathFinder.Result> way, Function<Doors, Door> there) {
+		gates.clear();
 		Grid world = around.with(burning.keySet().stream().collect(Collectors.toMap(Function.identity(), _ -> Cell.HARMFUL)));
 		while (true) {
 			Lift climbs = without(lift);
@@ -91,6 +97,7 @@ public final class RouteSearch {
 			breathes = !result.found() && world.isBarredByBreath(through -> way.apply(new Doors(through, closed, shut.keySet(), climbs)).found());
 			if (!result.found()) {
 				if (doors.isBarred()) nameWhatBars(world, closed, lift, start, way);
+				if (doors.isGated()) nameGates(world, closed, climbs, start, way);
 				boolean stands = result.failure() != PathFinder.Failure.START_NOT_STANDABLE;
 				return new Found(null, result, stands ? there.apply(doors) : null);
 			}
@@ -115,6 +122,16 @@ public final class RouteSearch {
 		if (!result.found()) return;
 		Route.of(open, start, result.steps()).doors().stream().filter(passage -> passage.door().isHatch()).map(passage -> closed.apply(passage.door().pos()))
 			.filter(hatch -> hatch.staysClosed() != null).forEach(hatch -> shut.put(hatch, hatch.staysClosed()));
+	}
+
+	/** Takes note of the closed fence gates on the way that there would be if they were open. */
+	private void nameGates(Grid world, Function<Pos, Door> closed, Lift climbs, Pos start, Function<Doors, PathFinder.Result> way) {
+		Doors open = new Doors(world.with((x, y, z) -> {
+			Cell cell = world.cell(x, y, z);
+			return cell.isGate() ? Cell.OPEN : cell;
+		}), closed, shut.keySet(), climbs);
+		PathFinder.Result result = way.apply(open);
+		if (result.found()) Route.of(open, start, result.steps()).places().stream().filter(place -> world.cell(place).isGate()).forEach(gates::add);
 	}
 
 	/**
@@ -152,14 +169,17 @@ public final class RouteSearch {
 	}
 
 	/**
-	 * What else there is to do when no way was found to walk to the goal. A door that stays closed comes first, because behind it no block has to be
-	 * dug or placed.
+	 * What else there is to do when no way was found to walk to the goal. A door or a fence gate that stays closed comes first, because behind it no block has to
+	 * be dug or placed.
 	 */
 	public String otherwise(Goal goal) {
 		String target = goal.y() != null ? "the same target" : "the same x and z and with the y where your feet are to be";
 		String dig = "call sail when water is in the way, otherwise make_path with " + target + ", which digs and places blocks";
 		List<Door> toOpen = shut.keySet().stream().filter(Door::leadsOn).toList();
-		return toOpen.isEmpty() ? dig : opening(toOpen) + ", then call goto again; when that fails too, " + dig;
+		List<String> first = new ArrayList<>();
+		if (!toOpen.isEmpty()) first.add(opening(toOpen));
+		if (!gates.isEmpty()) first.add("open the fence gate that is named here with switch_block");
+		return first.isEmpty() ? dig : String.join(", and ", first) + ", then call goto again; when that fails too, " + dig;
 	}
 
 	/** How to get a door open that stays closed, or out of the way what keeps it so. Nobody opens one of iron by hand. */
@@ -172,13 +192,14 @@ public final class RouteSearch {
 	}
 
 	/**
-	 * An error that there is no way, with the doors that stay closed, the walls that the player did not get up and the fires that they did not put out, or with dragon's breath when only that is in
-	 * the way.
+	 * An error that there is no way, with the doors and fence gates that stay closed, the walls that the player did not get up and the fires that they did not put
+	 * out, or with dragon's breath when only that is in the way.
 	 */
 	public ToolResult withReasons(ToolResult error) {
 		if (breathes) return ToolResult.error(error.code(), error.reason() + "; " + Fumes.IN_THE_WAY, Fumes.GOES_AWAY + "call it again, or pick another target");
 		StringBuilder reasons = new StringBuilder();
 		shut.forEach((door, why) -> reasons.append("; ").append(door.name()).append(why));
+		gates.forEach(gate -> reasons.append("; the fence gate at ").append(Coords.block(gate.x(), gate.y(), gate.z())).append(" stays closed, because animals could get out"));
 		tooHigh.forEach((foot, why) -> reasons.append("; you did not get up the wall from ").append(Coords.block(foot.x(), foot.y(), foot.z())).append(": ").append(why));
 		burning.forEach((fire, why) -> reasons.append("; you did not put out the fire at ").append(Coords.block(fire.x(), fire.y(), fire.z())).append(": ").append(why));
 		return error.adding(reasons.toString());

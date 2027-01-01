@@ -160,6 +160,28 @@ class RouteSearchTest {
 			search.otherwise(Goal.at(END)));
 	}
 
+	/** One in the wall is on the way to the end. The other one is beside the start, where no way leads. */
+	@Test
+	void aFenceGateOnTheWayIsOpenedBeforeAWayIsMade() {
+		DoorScene scene = new DoorScene().wall(0);
+		scene.world.set(1, 1, 0, Cell.gate(0, 1)).set(1, 2, 0, Cell.OPEN).set(3, 1, -2, Cell.gate(1, 0));
+		assertNull(scene.find(search, START, END).route());
+		assertEquals("ERR NO_PATH | no way; the fence gate at 1,1,0 stays closed, because animals could get out | hint=look around", search.withReasons(NO_WAY).text());
+		assertEquals("open the fence gate that is named here with switch_block, then call goto again; when that fails too, " + MAKE_ONE, search.otherwise(Goal.at(END)));
+		scene.gap(4, 0);
+		assertEquals(0, doors(scene.find(search, START, END)), "a way around");
+		assertEquals(NO_WAY, search.withReasons(NO_WAY));
+	}
+
+	@Test
+	void aFenceGateThatLeadsNowhereIsNotNamed() {
+		DoorScene scene = new DoorScene().wall(0);
+		scene.world.set(3, 1, -2, Cell.gate(1, 0));
+		assertNull(scene.find(search, START, END).route());
+		assertEquals(NO_WAY, search.withReasons(NO_WAY));
+		assertEquals(MAKE_ONE, search.otherwise(Goal.at(END)));
+	}
+
 	/** Nobody opens it by hand, so the hint is no click on the door itself. */
 	@Test
 	void anIronDoorThatStaysClosedTakesItsPlateOrALever() {
