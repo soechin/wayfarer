@@ -294,6 +294,23 @@ class DiggingTest {
 		return new Digging(ground).steps(START, false, side -> side.sameColumn(EAST)).stream().map(Step::to).toList();
 	}
 
+	/** Nobody can stand there whatever is dug around it. What goes away or nobody knows yet is no reason, nor is a floor to stand on. */
+	@Test
+	void whatMustStayInTheRoomAtATargetKeepsEveryRoadFromIt() {
+		Pos target = new Pos(2, 1, 0);
+		assertNull(KeptBlock.at(TestGround.rock(3, START), target), "stone");
+		assertEquals(new KeptBlock(target, Obstacle.UNBREAKABLE), KeptBlock.at(TestGround.flat(3).set(target, TestGround.BEDROCK), target));
+		assertEquals(new KeptBlock(target.up(1), Obstacle.NOT_NATURAL), KeptBlock.at(TestGround.flat(3).set(target.up(1), TestGround.PLANKS), target), "at the head");
+		assertEquals(new KeptBlock(target, Obstacle.NOT_NATURAL),
+			KeptBlock.at(TestGround.flat(3).set(target, TestGround.PLANKS).set(target.up(1), TestGround.BEDROCK), target), "the lowest");
+		Pos inTheAir = target.up(5);
+		assertEquals(new KeptBlock(inTheAir, Obstacle.NOT_NATURAL), KeptBlock.at(TestGround.flat(3).set(inTheAir, TestGround.PLANKS), inTheAir), "without a floor");
+		assertNull(KeptBlock.at(TestGround.flat(3).set(target, TestGround.FARMLAND), target), "a partial floor");
+		assertNull(KeptBlock.at(TestGround.flat(3).set(target, TestGround.LAVA), target), "lava");
+		assertNull(KeptBlock.at(TestGround.flat(3).set(target, TestGround.TORCH), target), "a torch");
+		assertNull(KeptBlock.at(TestGround.flat(3), new Pos(9, 1, 0)), "not loaded");
+	}
+
 	private static void assertStays(Obstacle why, TestGround ground, Pos to) {
 		Digging digging = new Digging(ground);
 		assertNull(digging.step(START, to));

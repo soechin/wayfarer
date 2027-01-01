@@ -126,6 +126,7 @@
 | `aFloorInTheRoomAboveAnotherOneCostsMore` | 放地板的地方離下面能站的地面不到三格空間時，成本也比較高 |
 | `doesNotStepIntoDragonsBreathButOutOfIt` | 不會走進龍之吐息，走在地上或挖過去都一樣；已經在裡面的玩家走得出來 |
 | `goesOverAFloorThatBurnsButDownFromItOnlyWithHealthToSpare` | 路會經過岩漿塊，但比較花時間；血夠才會從岩漿塊往下走 |
+| `whatMustStayInTheRoomAtATargetKeepsEveryRoadFromIt` | 目標那一格裡不是天然的或挖不掉的方塊，會說出最低的那一塊；水和岩漿、不滿一格的地面、還沒載入的都不算 |
 
 ## PavingTest
 

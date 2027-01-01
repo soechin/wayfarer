@@ -20,6 +20,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+import static wayfarer.gametest.BlockScene.place;
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.Y;
 import static wayfarer.gametest.BlockScene.awaitWhileConfirmed;
@@ -105,6 +106,7 @@ public class MakePathGameTest implements FabricClientGameTest {
 			goesOnWhenATorchIsTakenBack(ctx, server, mcp);
 			answersAfterAPartOfALongWay(ctx, server, mcp);
 			staysWithinTheBorder(ctx, server, mcp);
+			saysWhatIsAtTheTarget(ctx, server, mcp);
 			leavesAloneWhatPlayersBuild(ctx, server, mcp);
 			stopsWhenPaused(ctx, server, mcp);
 		}
@@ -429,6 +431,23 @@ public class MakePathGameTest implements FabricClientGameTest {
 		check("ERR NO_PATH | " + text(beyond) + " is beyond the border of the world | hint=call get_surroundings to look around, then pick another target",
 			makePath(ctx, mcp, beyond), "beyond the border");
 		GotoDriver.noBorder(ctx, server);
+	}
+
+	/** Without that, it would look for a way around the block in vain. The one in the rock beside it leads there. */
+	private static void saysWhatIsAtTheTarget(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		rock(server);
+		BlockPos target = new BlockPos(0, Y - 3, 4);
+		place(ctx, server, target.above(), "oak_planks");
+		teleport(ctx, server, 0, FEET, 0);
+		carry(ctx, server, 0, List.of("iron_pickaxe"));
+		String at = " | hint=call make_path with a place beside it as the target";
+		check("ERR NO_PATH | no way ends at " + text(target) + ", because oak_planks at " + text(target.above()) + " is in that place, and make_path digs only natural blocks"
+			+ at + "; when you want to stand in its place, call break_block for it from there", makePath(ctx, mcp, target), "to planks at the height of the head");
+		place(ctx, server, target, "bedrock");
+		check("ERR NO_PATH | no way ends at " + text(target) + ", because bedrock at " + text(target) + " is in that place, and you cannot break it" + at, makePath(ctx, mcp, target), "to bedrock");
+		BlockPos beside = target.north();
+		String way = makePath(ctx, mcp, beside);
+		if (!way.startsWith("OK pos=" + text(beside) + " dug=")) throw new AssertionError("make_path to beside the bedrock: " + way);
 	}
 
 	private static void leavesAloneWhatPlayersBuild(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

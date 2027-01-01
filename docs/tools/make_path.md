@@ -266,6 +266,7 @@ When it ends for any reason, the keyboard input comes back.
 - `NO_PATH`
   - There is no way, or none was found within the search limit. It neither digs nor walks beyond the border of the world.
   - The target is beyond that border.
+  - A block that is not natural or that the player cannot break, such as bedrock, is at the target itself, at the height of the feet or of the head. The reason names it, and nobody looks for a way. While the target is not loaded yet, a later call says so.
   - The player is in water without a [shore](goto.md#out-of-water) to swim to.
   - The player is not in a place to stand, or still in the air after 3 seconds. The reason then names the block under them, or the cobweb in which they hang.
   - The player is in a doorway. `goto` leads out of it.
@@ -319,6 +320,7 @@ Not arriving:
 
 - Shut in by planks with an open door between them, with 64 cobblestone: the reply is exactly the `NO_PATH` error, which names blocks that are not natural. No plank is broken.
 - In front of a wall of bedrock that goes on as stone beyond the border of the world, and to a target beyond the border: the reply is exactly the `NO_PATH` error.
+- To a target with planks at the height of the head, or bedrock at that of the feet: the `NO_PATH` error names the block. As its hint says, the way to beside it is made.
 - In the doorway of that door: the reply is exactly the `NO_PATH` error, which says so.
 - In a portal on a ledge 1 block wide, with 64 cobblestone: the `NO_PATH` error says that the portal is in front of where the floor has to go.
 - Pressing B while the player digs: `ERR PAUSED` with the position. The keyboard input is back, and the stone stays.

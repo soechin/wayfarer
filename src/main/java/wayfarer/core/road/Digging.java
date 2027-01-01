@@ -90,6 +90,19 @@ final class Digging {
 		return start == null ? null : step(start, cleared(start), to);
 	}
 
+	/** See {@link KeptBlock#at}. */
+	KeptBlock kept(Pos target) {
+		Place place = place(target);
+		if (place == null) place = paved(target);
+		for (Pos pos : place.room(place.floor()).reversed()) {
+			Material material = ground.material(pos);
+			if (isOpen(pos) || ground.cell(pos).kind() == Cell.Kind.UNLOADED || material.fluid()) continue;
+			Obstacle why = whyKept(material);
+			if (why != null) return new KeptBlock(pos, why);
+		}
+		return null;
+	}
+
 	/** The blocks to place beside a place, see {@link Paving#sides}. */
 	List<Pos> sides(Pos pos) {
 		Place place = place(pos);
@@ -180,9 +193,14 @@ final class Digging {
 	/** The ticks to break the block and get to the next one, or NaN if a road must not or the player cannot break it. */
 	private double breaking(Pos block) {
 		Material material = ground.material(block);
-		if (material.breakTicks() == Material.UNBREAKABLE) return mustStay(Obstacle.UNBREAKABLE);
-		if (!material.natural()) return mustStay(Obstacle.NOT_NATURAL);
-		return material.breakTicks() + NEXT_BLOCK;
+		Obstacle why = whyKept(material);
+		return why == null ? material.breakTicks() + NEXT_BLOCK : mustStay(why);
+	}
+
+	/** Why a road must not dig that block or the player cannot break it, or null. */
+	private static Obstacle whyKept(Material material) {
+		if (material.breakTicks() == Material.UNBREAKABLE) return Obstacle.UNBREAKABLE;
+		return material.natural() ? null : Obstacle.NOT_NATURAL;
 	}
 
 	/** Remembers why, and answers NaN, which any sum with it is as well. */

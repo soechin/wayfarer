@@ -14,6 +14,8 @@ import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
+import wayfarer.core.road.KeptBlock;
+import wayfarer.core.road.Obstacle;
 import wayfarer.core.road.RoadProgress;
 
 import java.util.Set;
@@ -42,7 +44,21 @@ public final class RoadMaking {
 		if (beyond != null) return Started.answered(beyond);
 		if (Landing.isNeeded(player)) return control.start(player, landing(player, target), cancelled);
 		RoadAim aim = new RoadAim("make_path", true, NaturalDigging::isNatural, _ -> false, new Torches(player), () -> false);
-		return control.start(player, toward(player, BlockSurroundings.pos(target), aim), cancelled);
+		Ready road = toward(player, BlockSurroundings.pos(target), aim);
+		ToolResult kept = road.action() == null ? null : kept(player, target, aim);
+		return kept == null ? control.start(player, road, cancelled) : Started.answered(kept);
+	}
+
+	/** The answer when a block at the target itself keeps every road from it, so that nobody searches for one; null when none does. */
+	private static ToolResult kept(LocalPlayer player, BlockPos target, RoadAim aim) {
+		RoadGround ground = new RoadGround(player, aim, aim.kept(), Set.of());
+		KeptBlock kept = KeptBlock.at(ground, ground.nearestPlace(BlockSurroundings.pos(target)));
+		if (kept == null) return null;
+		BlockPos at = BlockSurroundings.at(kept.pos());
+		boolean unbreakable = kept.why() == Obstacle.UNBREAKABLE;
+		return ToolResult.error(ErrorCode.NO_PATH, "no way ends at " + BlockSurroundings.text(target) + ", because " + BlockSurroundings.name(player.level(), at)
+			+ (unbreakable ? " is in that place, and you cannot break it" : " is in that place, and make_path digs only natural blocks"),
+			"call make_path with a place beside it as the target" + (unbreakable ? "" : "; when you want to stand in its place, call break_block for it from there"));
 	}
 
 	/** Making a road to {@code target}, or why none can begin where the player is. */
