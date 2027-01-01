@@ -65,6 +65,7 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 			goesUpForTheRoofOnce(ctx, server, mcp);
 			finishesOneLampPostFirst(ctx, server, mcp);
 			finishesOnePierFirst(ctx, server, mcp);
+			goesOnWithTheNearestPost(ctx, server, mcp);
 			stepsOntoWhatIsBesideTheDesign(ctx, server, mcp);
 			keepsRoomForTheHead(ctx, server, mcp);
 			ladderToTheUpperFloor(ctx, server, mcp);
@@ -205,6 +206,23 @@ public class BuildOrderGameTest implements FabricClientGameTest {
 		checkFinished(38, mcp.await(ctx, "build", building), "two piers");
 		checkThere(server, "two piers", piers);
 		gameMode(ctx, server, GameType.SURVIVAL);
+	}
+
+	/** The one in the middle takes two helper blocks to stand on, because from the ground nobody sees the top of the stone below it. The one beyond it takes none. */
+	private static void goesOnWithTheNearestPost(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -8, 2);
+		BlockPos middle = new BlockPos(0, FEET + 3, 0);
+		BlockPos far = new BlockPos(8, FEET, 0);
+		server.runCommand("fill 0 251 0 0 253 0 stone");
+		carry(ctx, server, 0, List.of("iron_shovel", "cobblestone 6", "dirt 4"));
+		String posts = "cobblestone at=-8,251..252,0;0,254..255,0;8,251..252,0";
+		var building = mcp.send("build", blocks(posts));
+		while (!building.isDone()) {
+			ctx.waitTick();
+			if (ctx.computeOnClient(mc -> mc.level.isEmptyBlock(middle) && !mc.level.isEmptyBlock(far))) throw new AssertionError("three posts: the player went past the one in the middle");
+		}
+		checkFinished(6, mcp.await(ctx, "build", building), "three posts");
+		checkThere(server, "three posts", "stone at=0,251..253,0", posts);
 	}
 
 	/**

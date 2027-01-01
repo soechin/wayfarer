@@ -379,6 +379,7 @@ On the same floor: what comes first, so that the player still gets at the rest, 
 - A house of 5 by 7 with a floor, walls, a flat roof 6 high, two windows and a door: finished in one call, and the player has gone up from the ground once.
 - Two lamp posts 16 apart, each a fence 3 high with a lamp and a slab on it: finished in one call, and the second one begins only when the first one is finished.
 - Two piers 19 high and 16 apart, by hand in creative mode: finished in one call, and the second one begins only when the top of the first one is there.
+- Three posts in a row, 8 apart, of which only the one in the middle is too high to be reached from the ground: the player puts up a pillar there before they go on to the last one.
 - A row on the edge of a roof that is there already and is not part of the design, 9 high: finished, and the player has gone up from the ground once and walked along the edge, instead of putting up a pillar for each few blocks.
 - A player on the edge of a step of stairs, with a block to place that would be over their head and one farther up the stairs: they place both, the first one from where they can still stand up and walk on.
 - A tower with a ladder to an upper floor, on which there is a torch: finished in one call, with the player outside. When the torch is gone, `goto` gets up there through the closed door, and `build` places another one.

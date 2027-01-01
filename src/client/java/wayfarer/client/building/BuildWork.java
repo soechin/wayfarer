@@ -211,8 +211,10 @@ final class BuildWork implements Action {
 	private final Set<Pos> closing = new HashSet<>();
 	/** Whether the player has done something at the building already. */
 	private boolean arrived;
-	/** The places of the stretch on which the player works, at first the one right beside them, or null when they go on to the next one. */
+	/** The places of the stretch on which the player works, at first the one right beside them, or null when it does not matter any more where something is done. */
 	private Set<Pos> stretch;
+	/** The places of all stretches on which they have worked. What is still missing there waits for something else. */
+	private final Set<Pos> passed = new HashSet<>();
 
 	/**
 	 * @param before   the helper blocks that an earlier call has left at this building, each with its id
@@ -608,14 +610,16 @@ final class BuildWork implements Action {
 
 	/**
 	 * Goes to where the player can do something, stage by stage; answers whether there is anything left to do or to wait for. Whoever has begun a stretch of
-	 * the building finishes it first, but for what is in the way of others.
+	 * the building finishes it first, but for what is in the way of others, and then goes on with the nearest one on which they have not worked yet.
 	 */
 	private boolean goOn(Look look, Tasks tasks) {
 		helpers.tried();
 		if (!look.place.equals(idle.place()) || !tasks.all().equals(idle.tasks())) idle = new Idle(look.place, tasks.all());
 		if (goOn(look, tasks, stretch == null ? EnumSet.allOf(Stage.class) : ON_A_STRETCH)) return true;
 		if (stretch != null) {
+			passed.addAll(stretch);
 			stretch = null;
+			tasks.all().stream().filter(tasks::isLowest).map(Task::pos).filter(pos -> !passed.contains(pos)).min(Comparator.comparingDouble(look.place::distance)).ifPresent(this::begin);
 			idle = new Idle(look.place, tasks.all());
 			seen.acted().clear();
 			return true;

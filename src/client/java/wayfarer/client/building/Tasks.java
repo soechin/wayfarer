@@ -26,7 +26,8 @@ final class Tasks {
 	private final Set<Pos> left;
 	private final List<Task> all = new ArrayList<>();
 	private final Map<Stage, Reachable> reachable = new EnumMap<>(Stage.class);
-	/** Those of the stretch on which the player works, or null as long as nobody has asked. */
+	/** The stretch of which somebody has asked last, or null as long as nobody has. */
+	private Set<Pos> asked;
 	private Reachable within;
 	private final Views views;
 	private final Map<Integer, Views> alsoUp = new HashMap<>();
@@ -130,10 +131,11 @@ final class Tasks {
 		};
 	}
 
-	/** What can be done on a stretch of the building, which is the same as long as these tasks are. */
+	/** What can be done on a stretch of the building. */
 	Reachable on(Set<Pos> stretch) {
 		// The next helper block belongs to it wherever that is. Of what there is too little, the lowest layer of all of the building comes first.
-		if (within == null) within = new Reachable(player, site, all.stream().filter(task -> task.target() != null || stretch.contains(task.pos()) && isLowest(task)).toList());
+		if (!stretch.equals(asked)) within = new Reachable(player, site, all.stream().filter(task -> task.target() != null || stretch.contains(task.pos()) && isLowest(task)).toList());
+		asked = stretch;
 		return within;
 	}
 
