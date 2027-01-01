@@ -37,7 +37,7 @@ OK pos=7,64,15 left=4 left_boat="oak_boat at 6,62,13" why="this bank is too high
 | `pos` | The block in which the player's feet are now |
 | `left` | About how many steps it still is from there to the target, one block to a side each. Left out when they are there |
 | `riding` | The boat in which they still sit. Left out when they have got out |
-| `stopped` | `event` when something has happened [to another player](README.md#when-something-happens-to-another-player), so that the trip ended on the way. The player stays in the boat. Left out otherwise |
+| `stopped` | `event` when something has happened [to another player](README.md#when-something-happens-to-another-player), so that the trip ended on the way. The player stays in the boat, and rows on first to where nobody shoots at them. Left out otherwise |
 | `left_boat`, `why` | The boat that they have left behind, where it is, and [the reason](#which-boat) |
 
 `got` and `drops` are as with [everything that is picked up](README.md#picking-up-what-drops).

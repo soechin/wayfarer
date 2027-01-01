@@ -125,7 +125,7 @@ final class Rowing implements Action {
 		pressed = Keys.NONE;
 	}
 
-	/** The boat stays where it is by then, as at the end of a call. */
+	/** The boat stays where it is by then, as at the end of a call, or where nobody shoots at them any more. */
 	void windUp() {
 		windsUp = true;
 	}
@@ -142,7 +142,7 @@ final class Rowing implements Action {
 			else if (voyage.end() == Voyage.End.PART && ways.isUnderFire()) lookOn(2 * SOON);
 		}
 		if (isOver(now)) return ToolResult.ok("rowed");
-		if (windsUp) return cutShort();
+		if (windsUp && !ways.isUnderFire()) return cutShort();
 		return switch (progress.tick(helmsman.left(now))) {
 			case ROW -> row(now);
 			case LOOK_AGAIN -> lookAgain();

@@ -890,6 +890,8 @@ What is no news any more, and what still is:
 - Alex goes to bed during a `build`, and B pauses the AI before the player is down from the pillar. Alex gets up, and after another press of B a `goto` arrives.
 - With Sam as a third player in the game, Alex goes to bed while the player lies in bed. After the call of `sleep` has been cancelled, the next reply tells of Alex.
 
+A zombie hits Alex while the player rows past a skeleton on the bank that is after them: the boat stops only where the skeleton is more than 16 blocks away.
+
 ### WearNewsGameTest
 
 - An iron helmet, which has 165 uses, is told with 33 and with 16 uses left, and not with one more or just below. After being hurt twice more, there is one line with 14 uses.

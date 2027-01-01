@@ -7,10 +7,13 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.damagesource.CombatTracker;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.phys.Vec3;
 import wayfarer.client.PauseControls;
 import wayfarer.client.world.BlockSurroundings;
+import wayfarer.client.world.Nearby;
 
 import java.util.List;
 import java.util.function.Predicate;
@@ -68,6 +71,7 @@ public class InterruptGameTest implements FabricClientGameTest {
 			comesDownWhenAMobAttacks(ctx, server, mcp, alex);
 			takesAFallForNoBusinessOfTheAi(ctx, server, mcp, alex);
 			hearsWhoStillWaitsInBedAfterGettingUp(ctx, server, mcp, alex);
+			rowsAwayFromASkeletonFirst(ctx, server, mcp, alex);
 		}
 	}
 
@@ -266,6 +270,30 @@ public class InterruptGameTest implements FabricClientGameTest {
 		alex.getsUp(server);
 		sam.leaves(ctx, server);
 		mcp.call(ctx, "get_status");
+	}
+
+	/** The skeleton stands on the bank of a river on which the player rows past it when a zombie hits Alex. */
+	private static void rowsAwayFromASkeletonFirst(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, Friend alex) {
+		alex.goes(server, FRIEND);
+		SailScene.draw(ctx, server, SailScene.river(30));
+		carry(ctx, server, 0, List.of("stick"));
+		MobScene.summon(ctx, server, "zombie", MOB, "NoAI:1b,Silent:1b");
+		SailScene.sit(ctx, server, "oak_boat", 7, 5, "");
+		BlockPos bank = new BlockPos(0, FEET, 10);
+		MobScene.summon(ctx, server, "skeleton", bank, "NoAI:1b,Silent:1b,equipment:{mainhand:{id:bow}}");
+		MobScene.anger(ctx, server, bank);
+		// The fight of the scene before is over by then, so that this is another one.
+		ctx.waitTicks(CombatTracker.RESET_COMBAT_STATUS_TIME);
+		var call = mcp.send("sail", GotoDriver.target(7, 34));
+		while (!call.isDone() && ctx.computeOnClient(mc -> mc.player.getZ() < 8)) ctx.waitTick();
+		alex.isHurt(server, MOB);
+		String reply = mcp.await(ctx, "sail", call);
+		if (!reply.contains(" riding=oak_boat " + FIRST + "call sail again with the same target to go on from there\"") || !reply.contains("\n- player_attacked name=Alex by=zombie ")) {
+			throw new AssertionError("the trip should end on the river, but was <" + reply + ">");
+		}
+		if (ctx.computeOnClient(mc -> mc.player.position().distanceTo(Vec3.atBottomCenterOf(bank))) < Nearby.RADIUS) {
+			throw new AssertionError("the boat should not stop where the skeleton shoots at them, but is at " + text(here(ctx)));
+		}
 	}
 
 	/** Longer than it takes until it is clear who lies in bed. */
