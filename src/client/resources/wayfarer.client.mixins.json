@@ -28,7 +28,10 @@
 		"SlotLossesMixin",
 		"SpeedFactorInvoker",
 		"TrapDoorInvoker",
-		"UseKeyMixin"
+		"UseKeyMixin",
+		"WaypointAngleAccessor",
+		"WaypointBlockAccessor",
+		"WaypointChunkAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 1

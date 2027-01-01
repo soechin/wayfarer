@@ -51,7 +51,7 @@ What `r` does not show:
 - `INVALID_ARGUMENT`
   - `mobs` is missing or not a text, or has no id in it.
   - There are more than 8 kinds.
-  - There is no kind of mob with one of the ids; the reason names all of them. Nothing is searched then, so that a wrong id is not taken for a mob that is not there. For another player, the hint is to ask the user where that player is.
+  - There is no kind of mob with one of the ids; the reason names all of them. Nothing is searched then, so that a wrong id is not taken for a mob that is not there. For another player, the hint names [get_surroundings](get_surroundings.md#players).
 - `NOT_IN_WORLD`: outside a world.
 - `PAUSED`: while paused.
 - `TIMEOUT`: the game is busy.

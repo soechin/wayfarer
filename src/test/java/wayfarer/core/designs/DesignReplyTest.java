@@ -61,7 +61,7 @@ class DesignReplyTest {
 	@Test
 	void noNextStepLeadsToBuildWithTheArgumentsOfTheOther() {
 		List<WantedBlock> stones = List.of(STONE);
-		for (String why : List.of(BuildRules.taken("dirt"), BuildRules.inTheWay("stone"), BuildRules.falls("sand"), BuildRules.outOfReach(0, 9, 0, false), BuildRules.outOfReach(3, 0, 9, false),
+		for (String why : List.of(BuildRules.taken("dirt"), BuildRules.inTheWay(null, "stone"), BuildRules.falls("sand"), BuildRules.outOfReach(0, 9, 0, false), BuildRules.outOfReach(3, 0, 9, false),
 			BuildRules.onlyOtherwise(0, 9, 0), BuildRules.onlyOtherwise(3, 0, 9), BuildRules.behindDoor("1,2,3"), BuildRules.closes(), BuildRules.waits(), BuildRules.notHeld("torch"),
 			BuildRules.notLikeThat(new WantedBlock("stone", Map.of("facing", "up")), stones), BuildRules.notLikeThat(new WantedBlock("stone", Map.of("candles", "3")), stones),
 			BuildRules.wakes("carved_pumpkin"), BuildRules.gone("torch", true), BuildRules.gone("torch", false), BuildRules.touchesNothing(true), BuildRules.touchesNothing(false))) {

@@ -50,6 +50,32 @@ blocks r=16
 - `time set night` 會把時鐘設成 13000，在這裡還算 `dusk`。
 - 不會寫出離下一段還有多久。
 
+## 玩家
+
+有別人在同一場遊戲裡時，才有 `players` 清單。不管在哪裡，每個人都有一行，寫出名字，近的在前：
+
+```
+players
+- Alex pos=15,251,-5 dir=e dist=3 health=20/20
+- Sam pos=8,251,-7 dir=w dist=4 health=14/20 sleeping=true
+- Robin near=12,-297 dir=n dist=292
+- Kim dir=w far=true
+- Chris where=unknown
+```
+
+一行能寫多少，要看伺服器告訴遊戲多少。近的是直接看到的，遠的來自原版的定位條：
+
+| 對方在哪裡 | 那一行有 |
+|---|---|
+| 伺服器會讓玩家互相看到的範圍，最遠到視野距離 | `pos`、`dir`、`dist` 和 `health`；躺在床上時有 `sleeping=true` |
+| 在遊戲有載入的區塊裡，但看不到人 | `pos`、`dir` 和 `dist` |
+| 更遠，最遠 332 格 | `near=x,z` 是對方所在區塊的中央，誤差約 8 格，還有到那裡的 `dir` 和 `dist` |
+| 比那更遠 | `dir` 和 `far=true` |
+| 在別的維度；或離得遠，而且蹲著、隱形、戴著生物頭顱或雕刻過的南瓜；或遊戲規則 `locator_bar` 關著 | `where=unknown` |
+
+- 清單上的人，就是玩家按 Tab 鍵看得到的那些人。
+- 名字裡的空格和符號會變成 `_`，跟[玩家取的名稱](get_status.zh-TW.md#名稱)一樣。
+
 ## 生物
 
 `mobs` 行寫出範圍 `r`（16 格）。範圍內沒有生物時，後面接 `none=true`。
@@ -197,6 +223,14 @@ blocks r=16
 - 只把玩家腳邊的幾格改成櫻花樹林時，`biome` 是 `cherry_grove`。
 - `day`、`dusk`、`night`、`dawn` 都剛好從遊戲開始照表裡那樣做的那個 tick 算起，早一個 tick 都還不是。
 - 下雨和雷雨時，`weather` 是 `rain` 和 `thunder`。在地獄沒有 `time`，也沒有 `weather`，`biome` 是 `nether_wastes`。
+
+### FriendsGameTest
+
+世界裡有第二個玩家，伺服器當他是從別台電腦連進來的：
+
+- 只有自己時，以及對方離開之後，沒有 `players` 清單。
+- 對方在 3 格外時，那一行有位置和血量，受傷時也對。
+- 在 300 格外時寫的是區塊中央，1000 格外時只有方向，在那裡蹲下後是 `where=unknown`。
 
 ### ChestGameTest
 

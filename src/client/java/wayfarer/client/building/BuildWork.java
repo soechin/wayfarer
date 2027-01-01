@@ -14,6 +14,7 @@ import wayfarer.client.road.NaturalDigging;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.ChangedBlocks;
 import wayfarer.client.world.LevelGrid;
+import wayfarer.client.world.OtherPlayers;
 import wayfarer.client.world.PlayerMotion;
 import wayfarer.core.building.BlockLines;
 import wayfarer.core.building.BuildReport;
@@ -531,7 +532,7 @@ final class BuildWork implements Action {
 
 	/** Comes back to it when what is in its place may have gone, but not for ever. */
 	private void leaveForLater(Task task) {
-		if (!progress.postpone(task.pos())) attempts(task).giveUp(task.pos(), BuildRules.inTheWay(name(task)));
+		if (!progress.postpone(task.pos())) attempts(task).giveUp(task.pos(), BuildRules.inTheWay(OtherPlayers.at(player, BlockSurroundings.at(task.pos())), name(task)));
 		if (task.target() != null) crowded.add(task.pos());
 	}
 

@@ -20,6 +20,7 @@ import wayfarer.client.world.BlockChanges;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.ItemsAround;
 import wayfarer.client.world.Names;
+import wayfarer.client.world.OtherPlayers;
 import wayfarer.client.world.Sight;
 import wayfarer.core.breaking.Aftermath;
 import wayfarer.core.breaking.BreakProgress;
@@ -152,11 +153,16 @@ public final class Breaking {
 				case CONFIRMING -> null;
 				case BROKEN -> watch();
 				case BLOCKED -> notBroken(Hand.busyWithIt(player) != null ? Hand.busyWithIt(player)
-					: "something is in front of " + name() + ", such as a mob");
+					: inFront());
 				case TOO_LONG -> tooLong();
 				case PUT_BACK -> notBroken("the server put " + name() + " back; it may not allow breaking blocks here");
 				case UNCONFIRMED -> notBroken("the server did not answer whether " + name() + " is broken");
 			};
+		}
+
+		private String inFront() {
+			String who = OtherPlayers.at(player, pos);
+			return who == null ? "something is in front of " + name() + ", such as a mob" : who + " is in front of " + name();
 		}
 
 		private ToolResult tooLong() {

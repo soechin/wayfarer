@@ -111,6 +111,8 @@ ERR CODE | 原因 | hint=下一步
 | `INVALID_ARGUMENT` | 參數錯誤，或這個工具沒有這個參數；這時工具什麼都不做，原因會列出它有哪些參數 | — |
 | `INTERNAL` | 模組的錯誤，不是 AI 做錯 | 換個方式達成，例如用別的工具 |
 
+有東西讓玩家點不到方塊，或讓方塊放不下去時，原因是 `something is in the way of ...`、`such as a mob`。擋住的是另一個玩家時，會改寫他的名字和站的位置。
+
 ## 事件
 
 上一次成功之後發生的事，會附在下一次成功的回傳內容最後，不管是哪個工具：
@@ -821,6 +823,10 @@ AI 結束連線或重新連上來時也一樣：舊連線還在做的事一律�
 ### GetSurroundingsGameTest
 
 - 時段或天氣改變時，下一次 `get_status` 最後會附上事件，接著的 `get_surroundings` 就沒有。
+
+### FriendsGameTest
+
+- 另一個玩家站著的地方，`place_block` 會寫出他的名字。
 
 ### WearNewsGameTest
 

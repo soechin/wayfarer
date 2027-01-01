@@ -35,6 +35,7 @@ import wayfarer.client.world.Carried;
 import wayfarer.client.world.Containers;
 import wayfarer.client.world.LevelGrid;
 import wayfarer.client.world.Names;
+import wayfarer.client.world.OtherPlayers;
 import wayfarer.client.world.PlayerMotion;
 import wayfarer.client.world.Sight;
 import wayfarer.core.control.ClickProgress;
@@ -244,7 +245,7 @@ public final class Placing {
 				case BLOCKED -> notPlaced(busy() != null ? busy()
 					: brink != null && !seen ? "you did not get to the edge of the block you stand on, where you could see its side"
 					: jumped ? "a jump did not get you out of " + BlockSurroundings.text(pos) + ", or something else is in the way, such as a mob"
-					: "something is in the way of " + name() + ", such as a mob");
+					: OtherPlayers.inTheWay(player, pos, name()));
 				case TAKEN_BACK -> notPlaced("the server took " + name() + " back; it may not allow placing blocks here");
 				case UNCONFIRMED -> {
 					closeSign();

@@ -50,6 +50,32 @@ Vanilla has no such four parts. Each one begins (`DayTime`) when the game change
 - `time set night` sets the clock to 13000, which is still `dusk` here.
 - How long it lasts until the next part is not told.
 
+## Players
+
+The `players` list is there only when others play in the same game. It has one line for each of them, by name, nearest first, wherever they are:
+
+```
+players
+- Alex pos=15,251,-5 dir=e dist=3 health=20/20
+- Sam pos=8,251,-7 dir=w dist=4 health=14/20 sleeping=true
+- Robin near=12,-297 dir=n dist=292
+- Kim dir=w far=true
+- Chris where=unknown
+```
+
+What a line tells depends on what the server tells the client. Near ones it knows by sight, those farther away from vanilla's locator bar:
+
+| Where they are | The line has |
+|---|---|
+| As far as the server shows players to each other, which is the view distance at most | `pos`, `dir`, `dist` and `health`, and `sleeping=true` when they lie in a bed |
+| In a chunk that the client has, but not in sight | `pos`, `dir` and `dist` |
+| Farther away, up to 332 blocks | `near=x,z`, the middle of their chunk, which is right to about 8 blocks, and `dir` and `dist` to it |
+| Farther than that | `dir` and `far=true` |
+| In another dimension, or far away and sneaking, invisible or under a mob head or a carved pumpkin, or where the game rule `locator_bar` is off | `where=unknown` |
+
+- It has those whom the player sees in the list on the tab key.
+- In a name, spaces and signs become `_`, as in [names that players gave](get_status.md#names).
+
 ## Mobs
 
 The `mobs` line gives the radius `r` (16 blocks). It ends with `none=true` when no mob is in range.
@@ -197,6 +223,14 @@ Order of the lines:
 - When only the blocks around the player's feet are made a cherry grove, `biome` is `cherry_grove`.
 - `day`, `dusk`, `night` and `dawn` each begin on the tick when the game starts to do what the table says, and not one tick earlier.
 - In rain and in a thunderstorm `weather` is `rain` and `thunder`. In the nether there is neither `time` nor `weather`, and `biome` is `nether_wastes`.
+
+### FriendsGameTest
+
+With a second player in the world, whom the server takes for one from another computer:
+
+- Alone, and after the other one has left, there is no `players` list.
+- Three blocks away, the line has the place and the health, also when they are hurt.
+- 300 blocks away it has the middle of their chunk, 1000 blocks away only the direction, and while they sneak there `where=unknown`.
 
 ### ChestGameTest
 

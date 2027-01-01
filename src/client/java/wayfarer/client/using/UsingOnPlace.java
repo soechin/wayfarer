@@ -17,6 +17,7 @@ import wayfarer.client.world.BlockChanges;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.Names;
+import wayfarer.client.world.OtherPlayers;
 import wayfarer.core.control.ClickProgress;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
@@ -99,7 +100,7 @@ final class UsingOnPlace implements Dropping {
 			case CLICKING -> aim();
 			case CONFIRMING -> null;
 			case DONE -> next(result);
-			case BLOCKED -> notUsed(Hand.busyWithIt(player) != null ? Hand.busyWithIt(player) : "something is in the way of " + doing() + ", such as a mob");
+			case BLOCKED -> notUsed(Hand.busyWithIt(player) != null ? Hand.busyWithIt(player) : OtherPlayers.inTheWay(player, pos, doing()));
 			case TAKEN_BACK -> use.nothing(doing());
 			case UNCONFIRMED -> notUsed("the server did not answer whether " + doing() + " has worked");
 		};

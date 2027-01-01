@@ -8,7 +8,7 @@ Throws away items that the player carries, to where they do not pick them up aga
 |---|---|
 | `item` | Id of what to throw away: `diorite`, `stone_pickaxe`. `minecraft:` in front may be left out |
 | `count` | How many of it; all that the player carries when left out |
-| `x`, `y`, `z` | A block to throw it toward, such as lava; when left out, the tool picks the direction. All three or none |
+| `x`, `y`, `z` | A block to throw it toward, such as lava, or where another player stands, which is their `pos` under [players](get_surroundings.md#players); when left out, the tool picks the direction. All three or none |
 
 One kind of item for each call.
 

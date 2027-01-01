@@ -187,7 +187,9 @@
 | 治好殭屍村民 | ⬜ | | |
 | 讀告示牌和書、寫書 | ✅ | [read_text](tools/read_text.zh-TW.md)、[write_text](tools/write_text.zh-TW.md) | |
 | 看聊天、在聊天裡說話 | ⬜ | | |
-| 看其他玩家在哪裡、跟著他們走 | ⬜ | | 沒有清單會列出其他玩家。用 [drop](tools/drop.zh-TW.md) 丟東西給人時，AI 會問使用者對方站在哪裡 |
+| 看其他玩家在哪裡 | ✅ | [get_surroundings](tools/get_surroundings.zh-TW.md#玩家) | 很遠時只知道方向 |
+| 拿東西給其他玩家 | ✅ | [drop](tools/drop.zh-TW.md) | |
+| 跟著其他玩家走 | 🟡 | [goto](tools/goto.zh-TW.md) | 只能一次次走到對方剛才站的地方 |
 
 ## 掌握狀況
 

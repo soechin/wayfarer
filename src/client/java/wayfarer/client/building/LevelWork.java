@@ -14,6 +14,7 @@ import wayfarer.client.road.RoadMaking;
 import wayfarer.client.road.Torches;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
+import wayfarer.client.world.OtherPlayers;
 import wayfarer.core.building.BlockLines;
 import wayfarer.core.building.Columns;
 import wayfarer.core.building.DugItems;
@@ -172,7 +173,7 @@ final class LevelWork extends DigWork {
 		BlockPos at = BlockSurroundings.at(pos);
 		if (BlockSurroundings.standing(player).intersects(new AABB(at))) return false;
 		if (terrain.isOccupied(pos)) {
-			if (!progress.postpone(pos)) attempts.giveUp(pos, LevelRules.inTheWay());
+			if (!progress.postpone(pos)) attempts.giveUp(pos, LevelRules.inTheWay(OtherPlayers.at(player, at)));
 			return false;
 		}
 		Optional<String> block = RoadBlocks.at(player, look.blocks, pos);

@@ -51,7 +51,7 @@ not_found mobs=enderman
 - `INVALID_ARGUMENT`
   - 缺 `mobs` 或它不是文字，或裡面沒有任何 id。
   - 超過 8 種。
-  - 有的 id 不是生物；原因會列出所有這樣的 id。這時完全不找，以免 AI 把寫錯的 id 當成附近沒有的生物。要找其他玩家時，提示會叫 AI 問使用者那個玩家在哪裡。
+  - 有的 id 不是生物；原因會列出所有這樣的 id。這時完全不找，以免 AI 把寫錯的 id 當成附近沒有的生物。要找其他玩家時，提示會叫 AI 用 [get_surroundings](get_surroundings.zh-TW.md#玩家)。
 - `NOT_IN_WORLD`：不在世界裡。
 - `PAUSED`：暫停時。
 - `TIMEOUT`：遊戲忙碌時。

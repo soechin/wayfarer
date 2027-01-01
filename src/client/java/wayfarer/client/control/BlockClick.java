@@ -10,6 +10,7 @@ import net.minecraft.world.phys.Vec3;
 import wayfarer.client.world.BlockChanges;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Obstacle;
+import wayfarer.client.world.OtherPlayers;
 import wayfarer.client.world.Sight;
 import wayfarer.core.control.LateScreen;
 import wayfarer.core.result.ErrorCode;
@@ -103,7 +104,7 @@ public final class BlockClick implements Click {
 	@Override
 	public String obstacle() {
 		String busy = opens ? Hand.busyToOpen(player) : Hand.busy(player);
-		return busy != null ? busy : "something is in the way of " + name + " at " + BlockSurroundings.text(pos) + ", such as a mob";
+		return busy != null ? busy : OtherPlayers.inTheWay(player, pos, name + " at " + BlockSurroundings.text(pos));
 	}
 
 	@Override

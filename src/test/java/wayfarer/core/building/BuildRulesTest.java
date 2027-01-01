@@ -88,8 +88,9 @@ class BuildRulesTest {
 		assertHint("leave the side open from which it has to be placed, which is the front of a chest or a furnace and the low side of stairs,"
 			+ " or write another facing= for it, or type=single for a chest that is beside another one; then call build again", "you reach it, but only from where it would get to stand in another way, also on a pillar of 3 blocks",
 			BuildRules.onlyOtherwise(3, 4, 7));
-		assertEquals("something is in the way of stone, such as a mob", BuildRules.inTheWay("stone"));
-		assertNull(BuildRules.hint(BuildRules.inTheWay("stone")));
+		assertEquals("something is in the way of stone, such as a mob", BuildRules.inTheWay(null, "stone"));
+		assertEquals("Alex at 1,64,0 is in the way of stone", BuildRules.inTheWay("Alex at 1,64,0", "stone"));
+		assertNull(BuildRules.hint(BuildRules.inTheWay("Alex at 1,64,0", "stone")));
 	}
 
 	@Test

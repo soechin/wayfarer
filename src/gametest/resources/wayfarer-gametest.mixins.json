@@ -32,6 +32,7 @@
 		"OwnServer",
 		"PacketsInTime",
 		"PacketsInTurn",
+		"PublishedServer",
 		"RefusedMeal",
 		"UncappedFrames"
 	],

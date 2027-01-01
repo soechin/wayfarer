@@ -6,6 +6,7 @@ import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.BlockAttachedEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
@@ -44,8 +45,8 @@ public final class Obstacle {
 		return !player.level().getEntitiesOfClass(BlockAttachedEntity.class, area, thing -> !thing.survives()).isEmpty();
 	}
 
-	/** What it is and where, such as {@code painting at 1,64,0}. */
+	/** What it is and where, such as {@code painting at 1,64,0}, or who. */
 	public static String name(Entity entity) {
-		return MobSight.id(entity.getType()) + " at " + BlockSurroundings.text(entity.blockPosition());
+		return (entity instanceof Player player ? OtherPlayers.name(player) : MobSight.id(entity.getType())) + " at " + BlockSurroundings.text(entity.blockPosition());
 	}
 }

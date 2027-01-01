@@ -6,9 +6,11 @@ import wayfarer.client.world.Carried;
 import wayfarer.client.world.MobSight;
 import wayfarer.client.world.Nearby;
 import wayfarer.client.world.NotableBlocks;
+import wayfarer.client.world.OtherPlayers;
 import wayfarer.client.world.SkyWatch;
 import wayfarer.core.observe.Coords;
 import wayfarer.core.observe.NearbyList;
+import wayfarer.core.observe.SeenPlayer;
 import wayfarer.core.observe.Sky;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
@@ -36,10 +38,10 @@ public final class GetSurroundingsTool {
 		registry.register("get_surroundings",
 			"Tells what is around you now, the time and the weather. Its first line has pos=, your block position (x,y,z), under=, the block you "
 				+ "stand on, and biome=. In the overworld it also has weather= and time=: day; dusk, when it gets dark and you can sleep; night, when "
-				+ "monsters appear in the open; dawn, when no more of them appear, but those that are there do not burn yet. Four lists follow, each "
+				+ "monsters appear in the open; dawn, when no more of them appear, but those that are there do not burn yet. These lists follow, each "
 				+ "with the distance r= up to which it looks, and none=true when it is empty. animals has those that are friendly, such as cows and "
 				+ "sheep, up to " + Nearby.ANIMAL_RADIUS + " blocks away; the others look " + Nearby.RADIUS + " blocks far. " + PetText.LINES + "mobs has all other mobs, "
-				+ "with the profession of a villager in brackets, such as villager[farmer]; other players are in no list. To look for a mob farther "
+				+ "with the profession of a villager in brackets, such as villager[farmer]. To look for a mob farther "
 				+ "away, call find_mobs. drops has the items that lie around, such as what you lost when you died, and n= counts items, not "
 				+ "piles: go to them with goto to pick them up. blocks has only these kinds, also those hidden behind other blocks: logs, crimson and warped stems, ores, ancient debris, water and lava "
 				+ "(sources and what flows from them), fire, obsidian, crafting tables, furnaces, blast furnaces, smokers, enchanting tables, "
@@ -47,7 +49,10 @@ public final class GetSurroundingsTool {
 				+ "boxes, beds, signs, lecterns, portals, end portal frames, melons, pumpkins, and wheat, carrots, potatoes, beetroots, sweet berries "
 				+ "and cocoa that are fully grown. For any other kind, or farther away, call find_blocks; to see every block of a place, call "
 				+ "inspect_area. Each list has one line per kind, nearest first: pos=, dir= (compass direction) and dist= are for the nearest one, "
-				+ "and others= has the positions of the next nearest. When the time or the weather changes later, the next successful reply of any "
+				+ "and others= has the positions of the next nearest. When others play in the same game, the list players comes before mobs, with one line "
+				+ "for each of them by name, however far away: pos= is where they stand, health= is 20/20 when they are unhurt, and sleeping=true when they "
+				+ "lie in a bed. Of one farther away than you see, the line has near=x,z, which is right to about 8 blocks, or dir= and far=true, when they are "
+				+ "more than 332 blocks away in that direction, or where=unknown, for example when they are in another dimension or sneak. When the time or the weather changes later, the next successful reply of any "
 				+ "tool ends with the line time_changed or weather_changed, which says what it is now.",
 			ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ClientThread.call(GetSurroundingsTool::read));
 	}
@@ -69,6 +74,8 @@ public final class GetSurroundingsTool {
 			.put("weather", sky == null ? null : sky.weather()));
 
 		Vec3 at = player.position();
+		List<String> players = SeenPlayer.lines(at.x, at.y, at.z, OtherPlayers.seen(player));
+		if (!players.isEmpty()) sb.append('\n').append(Section.of(Kv.of("players"), players));
 		List<NearbyList.Thing> mobs = new ArrayList<>();
 		List<NearbyList.Thing> animals = new ArrayList<>();
 		for (Mob e : Nearby.of(Mob.class, player)) {

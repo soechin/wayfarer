@@ -111,6 +111,8 @@ ERR CODE | reason | hint=next step
 | `INVALID_ARGUMENT` | Bad argument, or one that the tool does not have; then the tool does nothing, and the reason names those that it has | — |
 | `INTERNAL` | A bug in the mod, not a mistake by the AI | get there in another way, such as with another tool |
 
+When something keeps the player from clicking on a block or from placing one, the reason is `something is in the way of ...`, `such as a mob`. When it is another player, it has their name and where they stand instead.
+
 ## Events
 
 What has happened since the last success is told at the end of the next one, whatever tool it is from:
@@ -821,6 +823,10 @@ For what is too far away or behind something, on a long floor at y=250, mostly w
 ### GetSurroundingsGameTest
 
 - When the time of day or the weather changes, the next `get_status` ends with the event, and the `get_surroundings` after it has none.
+
+### FriendsGameTest
+
+- Where another player stands, `place_block` names them.
 
 ### WearNewsGameTest
 

@@ -76,7 +76,7 @@ public class FindMobsGameTest implements FabricClientGameTest {
 			check(everything, find(ctx, mcp, IDS), "with everything loaded");
 			check(start + "64\nnot_found mobs=cod", find(ctx, mcp, "cod"), "for a kind that the game knows less far");
 			check("ERR INVALID_ARGUMENT | there is no mob slimes, player, oak_boat | hint=write the id of a mob, such as zombie or villager; for another player, "
-				+ "ask the user where that player is", find(ctx, mcp, "slimes,cow,player,oak_boat"), "for what is no mob");
+				+ "call get_surroundings, which lists them under players", find(ctx, mcp, "slimes,cow,player,oak_boat"), "for what is no mob");
 
 			ctx.runOnClient(mc -> mc.options.renderDistance().set(SHORT_VIEW));
 			ctx.waitFor(mc -> mc.options.getEffectiveRenderDistance() == SHORT_VIEW && mobsAt(mc.level, FAR_SLIME).isEmpty());

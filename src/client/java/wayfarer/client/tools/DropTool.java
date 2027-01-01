@@ -26,8 +26,8 @@ public final class DropTool {
 		props.add("z", Args.integerSchema("z of that block"));
 		registry.register("drop",
 			"Throws away any item from your inventory. Use it for any purpose, for example to make room, to burn something in lava or to give "
-				+ "something to another player. For another player, ask the user first for the x, y and z where that player stands, because get_surroundings "
-				+ "does not list players. One call is for one kind of item: all of it, or count of it. It uses what is in your inventory. To throw away what you wear or "
+				+ "something to another player. For another player, give the x, y and z of their pos= under players in the reply of get_surroundings, from a "
+				+ "place near them. One call is for one kind of item: all of it, or count of it. It uses what is in your inventory. To throw away what you wear or "
 				+ "have in your off hand, take it off with equip first. It throws the items where they land farthest from you, or toward x, y and z. "
 				+ "You pick them up again when you walk over them later. Call it wherever you are, also in a tunnel. When the items would land so close that "
 				+ "you pick them up again, for example in a hole that is closed all around, it throws nothing, and the hint of the error names the next step. "

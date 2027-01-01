@@ -18,6 +18,17 @@
 |---|---|
 | `roundsDownLikeBlockPositions` | 無條件捨去到方塊，負數也一樣 |
 
+## SeenPlayerTest
+
+其他玩家的清單怎麼寫。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whoIsInSightHasAPlaceAndTheirHealth` | 有位置、方向、距離和血量，躺在床上的人才有 `sleeping` |
+| `fartherAwayOnlyAsMuchAsTheServerTells` | 只有位置沒有血量、只有區塊中央、只有方向，或 `where=unknown` |
+| `theNearestComesFirstAndWhoseDistanceIsUnknownLast` | 各行的順序，其他都分不出先後時照名字排 |
+| `whoIsInTheWayIsNamed` | 寫出另一個玩家的名字和位置，不然就寫 `something` 和 `such as a mob` |
+
 ## TameAnimalTest
 
 清單怎麼寫馴服的動物。

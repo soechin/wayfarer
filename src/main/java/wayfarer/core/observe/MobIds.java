@@ -24,6 +24,6 @@ public final class MobIds {
 		if (wrongNumber != null) return wrongNumber;
 		String unknown = asked.stream().filter(mob -> !mob.isMob()).map(Asked::id).collect(Collectors.joining(", "));
 		return unknown.isEmpty() ? null
-			: KindIds.refused("there is no mob " + unknown, "write the id of a mob, such as zombie or villager; for another player, ask the user where that player is");
+			: KindIds.refused("there is no mob " + unknown, "write the id of a mob, such as zombie or villager; for another player, call get_surroundings, which lists them under players");
 	}
 }

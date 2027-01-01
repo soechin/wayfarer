@@ -10,6 +10,7 @@ import wayfarer.client.control.Action;
 import wayfarer.client.control.RestInput;
 import wayfarer.client.nav.Landing;
 import wayfarer.client.world.BlockSurroundings;
+import wayfarer.client.world.OtherPlayers;
 import wayfarer.core.building.BlockLines;
 import wayfarer.core.building.BuildReport;
 import wayfarer.core.building.BuildRules;
@@ -253,7 +254,7 @@ final class CommandWork implements Action {
 		if (tries.getOrDefault(place, 0) >= MAX_TRIES || !isFree(place) || site.falls(place) || site.wakes(place) || !site.holdsNow(place)) return false;
 		if (!progress.isDue(place)) return false;
 		if (site.places(place).stream().noneMatch(site::isOccupied)) return true;
-		if (!progress.postpone(place)) kept.put(place, BuildRules.inTheWay(site.wanted(place)));
+		if (!progress.postpone(place)) kept.put(place, BuildRules.inTheWay(OtherPlayers.at(player, BlockSurroundings.at(place)), site.wanted(place)));
 		return false;
 	}
 

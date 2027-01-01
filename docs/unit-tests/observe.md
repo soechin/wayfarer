@@ -18,6 +18,17 @@ How positions are written.
 |---|---|
 | `roundsDownLikeBlockPositions` | Positions round down to the block, also below zero |
 
+## SeenPlayerTest
+
+What the list of the other players tells.
+
+| Test | What it checks |
+|---|---|
+| `whoIsInSightHasAPlaceAndTheirHealth` | The position, direction, distance and health, and `sleeping` only for who lies in a bed |
+| `fartherAwayOnlyAsMuchAsTheServerTells` | A place without health, only the middle of a chunk, only a direction, or `where=unknown` |
+| `theNearestComesFirstAndWhoseDistanceIsUnknownLast` | The order of the lines, by name where nothing else decides |
+| `whoIsInTheWayIsNamed` | The name and place of another player, or `something`, `such as a mob` |
+
 ## TameAnimalTest
 
 What the lists tell of a tame animal.

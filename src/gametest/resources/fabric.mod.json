@@ -17,6 +17,7 @@
 		"fabric-client-gametest": [
 			"wayfarer.gametest.GetStatusGameTest",
 			"wayfarer.gametest.GetSurroundingsGameTest",
+			"wayfarer.gametest.FriendsGameTest",
 			"wayfarer.gametest.FindBlocksGameTest",
 			"wayfarer.gametest.FindMobsGameTest",
 			"wayfarer.gametest.FindPlacesGameTest",

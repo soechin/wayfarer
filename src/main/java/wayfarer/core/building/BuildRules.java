@@ -1,6 +1,7 @@
 package wayfarer.core.building;
 
 import wayfarer.core.nav.Pos;
+import wayfarer.core.observe.SeenPlayer;
 import wayfarer.core.placing.CarriedBlocks;
 import wayfarer.core.placing.WantedBlock;
 import wayfarer.core.result.ErrorCode;
@@ -114,9 +115,13 @@ public final class BuildRules {
 		return there + TAKEN;
 	}
 
-	/** Why nothing is placed where something that may go away has stayed. */
-	public static String inTheWay(String id) {
-		return "something is in the way of " + id + ", such as a mob";
+	/**
+	 * Why nothing is placed where something that may go away has stayed.
+	 *
+	 * @param who as for {@link SeenPlayer#inTheWay}
+	 */
+	public static String inTheWay(String who, String id) {
+		return SeenPlayer.inTheWay(who, id);
 	}
 
 	/** Why a block such as sand is not placed with nothing below it. */

@@ -181,8 +181,9 @@ class LevelRulesTest {
 		assertHint("call goto to a place beside it" + AGAIN, LevelRules.outOfReach(3, 0, 3));
 		assertHint("get 10 more blocks such as dirt or cobblestone to stand on" + AGAIN, LevelRules.outOfReach(2, 12, 2));
 		assertHint("get 1 more block such as dirt or cobblestone to stand on" + AGAIN, LevelRules.outOfReach(0, 1, 0));
-		assertNull(LevelRules.hint(LevelRules.inTheWay()));
-		assertEquals("something is in the way of the block for the floor, such as a mob", LevelRules.inTheWay());
+		assertNull(LevelRules.hint(LevelRules.inTheWay(null)));
+		assertEquals("something is in the way of the block for the floor, such as a mob", LevelRules.inTheWay(null));
+		assertEquals("Alex at 1,64,0 is in the way of the block for the floor", LevelRules.inTheWay("Alex at 1,64,0"));
 	}
 
 	@Test

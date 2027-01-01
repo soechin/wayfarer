@@ -225,9 +225,9 @@ public final class LevelRules {
 		return BuildRules.NO_HOLD;
 	}
 
-	/** Why nothing is placed where something that may go away has stayed. */
-	public static String inTheWay() {
-		return BuildRules.inTheWay("the block for the floor");
+	/** Why nothing is placed where something that may go away has stayed, see {@link BuildRules#inTheWay}. */
+	public static String inTheWay(String who) {
+		return BuildRules.inTheWay(who, "the block for the floor");
 	}
 
 	/** The next step after one of these reasons, or null for the usual one, as after what went wrong with a block. */

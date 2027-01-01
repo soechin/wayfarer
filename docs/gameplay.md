@@ -187,7 +187,9 @@ The stages of a world that begins from nothing, and the first thing in each that
 | Cure a zombie villager | ⬜ | | |
 | Read signs and books, write books | ✅ | [read_text](tools/read_text.md), [write_text](tools/write_text.md) | |
 | Read and write in the chat | ⬜ | | |
-| See where other players are, follow them | ⬜ | | No list has them. For [drop](tools/drop.md) the AI asks the user where they stand |
+| See where other players are | ✅ | [get_surroundings](tools/get_surroundings.md#players) | Very far away only the direction |
+| Give something to another player | ✅ | [drop](tools/drop.md) | |
+| Follow another player | 🟡 | [goto](tools/goto.md) | To where they stood a moment ago, again and again |
 
 ## Knowing what is going on
 

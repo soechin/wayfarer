@@ -27,7 +27,7 @@ class MobIdsTest {
 
 	@Test
 	void whatIsNoMobIsNamed() {
-		assertRefused("there is no mob slimes, player | hint=write the id of a mob, such as zombie or villager; for another player, ask the user where that player is",
+		assertRefused("there is no mob slimes, player | hint=write the id of a mob, such as zombie or villager; for another player, call get_surroundings, which lists them under players",
 			List.of(new Asked("slimes", false), new Asked("cow", true), new Asked("player", false)));
 	}
 
