@@ -527,6 +527,8 @@ What `tear_down` is to take away.
 | Test | What it checks |
 |---|---|
 | `linesForTheSamePlaceAddUp` | Two boxes around a house, one for each kind: either kind may go from there, no other one and nothing outside |
+| `oneBoxAroundAWholeHouseForEachOfItsKindsIsNotTooLarge` | The same box of 4,000 places in 9 lines counts once |
+| `moreDifferentPlacesThanCanBeLookedAtAreRefused` | 32,768 different places can be named, and one more is refused |
 | `aBlockIsNamedByItsItemAsWellAndHoweverItStands` | `torch` also names a `wall_torch`, whichever way it faces, but not the other way around |
 | `openTakesPlacesOutOfTheLinesBefore` | A line that comes after `open` names its places again |
 | `whatIsLeftOpenIsToldApartFromWhatIsOnlyNotNamed` | A half of a door behind `open`, and one that no line names |

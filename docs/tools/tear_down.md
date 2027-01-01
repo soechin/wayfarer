@@ -24,7 +24,7 @@ open at=12,65,-2
 - Of a door or a bed it is enough to name one half. It counts as one block.
 - `open` takes its places out of the lines before it, so that everything there stays. When it takes one half of a door or a bed, both stay, because they only come off together; the reply lists the other half with the reason.
 
-At most 4,000 blocks may be left to take down in one call.
+At most 4,000 blocks may be left to take down in one call, and all boxes together have at most 32,768 places. A box that several lines name counts once, because its places are looked at once. So a house of 20 by 20 by 10 can have a line for each of its kinds, however many it has.
 
 ## Reply
 
@@ -139,7 +139,7 @@ With iron tools, one call takes down about 70 to 150 blocks.
 - `INVALID_ARGUMENT`
   - `blocks` is missing, or a line of it cannot be read; the error names the line.
   - The game knows no block of that name.
-  - More than 4,000 blocks are left to take down.
+  - More than 4,000 blocks are left to take down, or all different boxes together have more than 32,768 places.
   - A place is above or below the world.
   - The nearest block is too far away to walk there at once, more than 64 blocks. The hint says how to get closer.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world meanwhile.

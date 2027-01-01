@@ -18,7 +18,10 @@ import java.util.stream.Stream;
  * space between the words. What else is in its lines does no harm, so that they can be given back as they are.
  */
 public final class AreaReader {
-	/** Vanilla: as many as {@code /fill} changes at once ({@code GameRules.MAX_BLOCK_MODIFICATIONS}). Cost: a larger area takes several calls. */
+	/**
+	 * Vanilla: as many as {@code /fill} changes at once ({@code GameRules.MAX_BLOCK_MODIFICATIONS}). It bounds the work of looking at all of them. Cost: a larger
+	 * area takes several calls.
+	 */
 	public static final int MAX_PLACES = 32_768;
 	/** In the place of a block, for places that the entries before are to leave alone. */
 	private static final String OPEN = "open";
@@ -77,11 +80,14 @@ public final class AreaReader {
 	}
 
 	private final String text;
+	/** See {@link #readKinds}. */
+	private final boolean addUp;
 	/** Where the word begins that is being read, or -1 when it is about all of them. */
 	private int at = -1;
 
-	private AreaReader(String text) {
+	private AreaReader(String text, boolean addUp) {
 		this.text = text;
+		this.addUp = addUp;
 	}
 
 	/** Whether that is written like the id of something, so that nothing in it can look like another part of a line. */
@@ -91,7 +97,19 @@ public final class AreaReader {
 
 	/** Reads all entries, in the order in which they are written. Whether there are such blocks, only the game knows. */
 	public static Reading read(String text) {
-		AreaReader reader = new AreaReader(text);
+		return read(text, false);
+	}
+
+	/**
+	 * Like {@link #read(String)}, for lines that add up: each one names a kind of block that may be there. So the places of a box that several lines name are
+	 * looked at once, and count once.
+	 */
+	public static Reading readKinds(String text) {
+		return read(text, true);
+	}
+
+	private static Reading read(String text, boolean addUp) {
+		AreaReader reader = new AreaReader(text, addUp);
 		try {
 			return new Reading(null, reader.entries(), 0);
 		} catch (Refused why) {
@@ -128,9 +146,10 @@ public final class AreaReader {
 		if (block != null) throw noPlaces(block, blockAt);
 		at = -1;
 		if (entries.isEmpty()) throw new Refused("no block is named", "write one line for each kind of block, such as " + EXAMPLE);
-		double places = entries.stream().flatMap(entry -> entry.boxes().stream()).mapToDouble(Box::size).sum();
+		Stream<Box> boxes = entries.stream().flatMap(entry -> entry.boxes().stream());
+		double places = (addUp ? boxes.distinct() : boxes).mapToDouble(Box::size).sum();
 		if (places <= MAX_PLACES) return entries;
-		throw new Refused("there are " + (long) places + " places in all lines together, and at most " + MAX_PLACES + " are allowed",
+		throw new Refused("there are " + (long) places + " places in all lines together" + (addUp ? ", with each box counted once" : "") + ", and at most " + MAX_PLACES + " are allowed",
 			"make a part of it with each call, such as one storey");
 	}
 

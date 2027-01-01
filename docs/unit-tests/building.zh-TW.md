@@ -527,6 +527,8 @@ AI 寫下的內容裡，哪裡要放什麼。
 | 測試 | 檢查什麼 |
 |---|---|
 | `linesForTheSamePlaceAddUp` | 兩種方塊各用一個方框圍住整棟房子：兩種都可以拆，其他種類和框外的不拆 |
+| `oneBoxAroundAWholeHouseForEachOfItsKindsIsNotTooLarge` | 9 行都寫同一個 4,000 格的範圍，只算一次 |
+| `moreDifferentPlacesThanCanBeLookedAtAreRefused` | 不同的位置最多 32,768 格，多一格就拒絕 |
 | `aBlockIsNamedByItsItemAsWellAndHoweverItStands` | 寫 `torch` 也包含 `wall_torch`，不管朝哪一面；反過來則不包含 |
 | `openTakesPlacesOutOfTheLinesBefore` | 寫在 `open` 後面的那一行，會重新算進它的位置 |
 | `whatIsLeftOpenIsToldApartFromWhatIsOnlyNotNamed` | 用 `open` 寫的那一半門，和沒有任何一行寫到的那一半不同 |

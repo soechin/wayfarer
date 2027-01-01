@@ -7,10 +7,12 @@ import wayfarer.client.building.LeftHelpers;
 import wayfarer.client.building.Tearing;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.world.WorldNotes;
+import wayfarer.core.building.BuildRules;
 import wayfarer.core.building.TearList;
 import wayfarer.core.building.WorkProgress;
 import wayfarer.core.control.WaitLimits;
 import wayfarer.core.nav.Pos;
+import wayfarer.core.observe.AreaReader;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 import wayfarer.mcp.Args;
@@ -40,13 +42,14 @@ public final class TearDownTool {
 		Tearing tearing = new Tearing(control, left);
 		JsonObject props = new JsonObject();
 		props.add("blocks", Args.textSchema("the blocks to take down, one line for each kind, such as cobblestone at=10..12,64..66,-5 and in the next line "
-			+ "oak_planks at=10..18,68,-5..3. A position is x,y,z, each a number or a range from..to, and ; stands between positions. An n= as in the reply "
+			+ "oak_planks at=10..18,68,-5..3. All boxes together have at most " + AreaReader.MAX_PLACES + " places, and one that several lines name counts once. A position is x,y,z, each a number or a range from..to, and ; stands between positions. An n= as in the reply "
 			+ "of inspect_area does no harm. A line that begins with open at= takes its places out of the lines before it, so that everything there stays"));
 		props.add("natural", Args.flagSchema("true to take down also blocks in the list that the world itself makes, such as pillars of oak_log or walls of sandstone"));
 		registry.register("tear_down",
 			"Takes down blocks that somebody has placed: a house or a part of it, a wall in the wrong place, a bridge, or helper blocks. You say which kind "
 				+ "of block is where, in the form in which inspect_area answers, so you can copy the lines of its reply that you want gone. A block goes only "
-				+ "where that kind really stands, whichever way it is turned, so one box around a whole house for each of its kinds is enough. It works from "
+				+ "where that kind really stands, whichever way it is turned, so one box around a whole house for each of its kinds is enough. One call takes a list "
+				+ "of which at most " + BuildRules.MAX_LEFT + " blocks still stand: for more, name a part with each call, such as one storey. It works from "
 				+ "the top down, walks around by itself and picks up what drops. It opens no doors: those in the list go first, so that it gets inside. It "
 				+ "leaves natural blocks, such as stone, dirt, sand and logs, unless you say natural=true, so the ground below a house stays. Cobblestone and "
 				+ "planks count as placed by somebody and go without it, and so do the helper_blocks of build, over which it brings you down. It "

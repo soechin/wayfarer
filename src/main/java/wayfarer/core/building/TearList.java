@@ -48,7 +48,7 @@ public final class TearList {
 
 	/** Reads what the AI has written, see {@link AreaReader}. How a block stands does not matter. */
 	public static Reading read(String text) {
-		AreaReader.Reading read = AreaReader.read(text);
+		AreaReader.Reading read = AreaReader.readKinds(text);
 		if (read.refusal() != null) return new Reading(read.refusal(), null);
 		TearList list = new TearList(read.entries());
 		if (!list.kinds.isEmpty()) return new Reading(null, list);

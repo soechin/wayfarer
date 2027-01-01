@@ -10,6 +10,7 @@ import wayfarer.core.building.BuildRules;
 import wayfarer.core.building.Remembered;
 import wayfarer.core.building.Unfinished;
 import wayfarer.core.nav.Pos;
+import wayfarer.core.observe.AreaReader;
 import wayfarer.core.building.WorkProgress;
 import wayfarer.core.control.WaitLimits;
 import wayfarer.core.result.ErrorCode;
@@ -50,7 +51,8 @@ public final class BuildTool {
 			+ "cobblestone at=10..18,64..69,-5..3. A position is x,y,z, each a number or a range from..to, and ; stands between positions. Where two "
 			+ "lines name the same place, the later one counts. So a house is one box and then what is different in it: "
 			+ "open at=11..17,65..68,-4..2;14,65..66,3 leaves its inside and a doorway as they are, glass at=14,66,-5 puts a window into the wall, "
-			+ "torch at=12,65,-3 a torch into the room. To choose which way a block stands, add that as in commands, such as oak_stairs[facing=east] or "
+			+ "torch at=12,65,-3 a torch into the room. All boxes of all lines together have at most " + AreaReader.MAX_PLACES + " places, those of open "
+			+ "included. To choose which way a block stands, add that as in commands, such as oak_stairs[facing=east] or "
 			+ "oak_door[facing=north]. Blocks such as stairs, doors, beds, chests, furnaces, gates and trapdoors need facing=: for stairs it is the way up, "
 			+ "for a door the way you look when you walk in from outside, for a bed the way from its foot to its head, for a chest or a furnace the side on "
 			+ "which its front is. Two chests of the same kind side by side that face the same way become one large chest, also with one that is there already; "
@@ -65,7 +67,8 @@ public final class BuildTool {
 				+ "closed doors on its way as goto does and closes them again, finds the order, and stands on helper blocks where it has to, which it takes away again: for these, carry " + BuildRules.HELPERS + " "
 				+ "besides what the design takes. In creative mode (mode=creative in get_status) you carry nothing for it: it takes "
 				+ "every block that it needs by itself, also the helper blocks. When you may use commands as well, as an operator, it builds with commands instead of "
-				+ "by hand: thousands of blocks in a few seconds, anywhere in this dimension, also in the air, and you end where you were. It walks up stairs, but climbs no ladders: name what belongs into a room to "
+				+ "by hand: thousands of blocks in a few seconds, anywhere in this dimension, also in the air, and you end where you were. By hand, it takes a design of which at most "
+				+ BuildRules.MAX_LEFT + " blocks are still to be placed: build more in parts, such as one storey after the other. It walks up stairs, but climbs no ladders: name what belongs into a room to "
 				+ "which only a ladder leads in the same design as the room, so that it gets there before the room is closed, or call goto to climb up there and then build. It only places blocks, also into "
 				+ "water, and digs nothing but wild plants and the leaves of trees, where a block goes: to make the ground flat, or a room inside a hill, "
 				+ "call level_ground. To only get across a gap or up a cliff where goto finds no way, call make_path. For one or two blocks, call "
