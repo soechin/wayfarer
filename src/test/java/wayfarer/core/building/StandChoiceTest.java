@@ -91,6 +91,42 @@ class StandChoiceTest {
 		assertEquals(Set.of(HERE, NEAR), asked);
 	}
 
+	private static StandChoice pillar(Map<Pos, Double> places, int highest, ToIntBiFunction<Pos, Integer> count, double sooner) {
+		StandChoice.Search search = new StandChoice.Pillars(places, highest, 30, count, (_, _) -> true, sooner);
+		assertTrue(search.goOn(() -> true));
+		return search.best();
+	}
+
+	@Test
+	void aPillarGoesWhereItGetsAtTheMostForItsTime() {
+		// 5 ticks to walk, 10 to begin and 30 for the helper block, and 10 to walk for three times as many. Beside each other, the way hardly counts.
+		assertEquals(new StandChoice(FAR, 1), pillar(places(5, 10), 1, (place, _) -> place.equals(FAR) ? 3 : place.equals(NEAR) ? 1 : 0, Double.POSITIVE_INFINITY));
+		assertEquals(new StandChoice(NEAR, 1), pillar(places(5, 500), 1, (place, _) -> place.equals(FAR) ? 3 : place.equals(NEAR) ? 1 : 0, Double.POSITIVE_INFINITY));
+	}
+
+	@Test
+	void aHigherOneHasToBeWorthIt() {
+		// 45 ticks for 5 blocks, and 75 for 6 of them or 10.
+		assertEquals(new StandChoice(NEAR, 1), pillar(places(5, 1_000), 2, (place, higher) -> place.equals(NEAR) ? 4 + higher : 0, Double.POSITIVE_INFINITY));
+		assertEquals(new StandChoice(NEAR, 2), pillar(places(5, 1_000), 2, (place, higher) -> place.equals(NEAR) ? 5 * higher : 0, Double.POSITIVE_INFINITY));
+	}
+
+	@Test
+	void whoIsAtWorkSoonerOnFootNeedsNone() {
+		ToIntBiFunction<Pos, Integer> many = (place, _) -> place.equals(NEAR) ? 1_000 : 0;
+		assertEquals(new StandChoice(NEAR, 1), pillar(places(5, 1_000), 2, many, 46));
+		assertNull(pillar(places(5, 1_000), 2, many, 45));
+		// Of two helper blocks there is one that takes no longer.
+		assertEquals(new StandChoice(NEAR, 1), pillar(places(5, 1_000), 2, (place, higher) -> place.equals(NEAR) ? 1_000 * higher : 0, 75));
+	}
+
+	@Test
+	void theSearchTellsHowSoonThePlayerIsAtWork() {
+		StandChoice.Search search = new StandChoice.Search(places(5, 40), 2, 30, (place, higher) -> place.equals(FAR) && higher == 2 ? 7 : 0, (_, _) -> true);
+		assertTrue(search.goOn(() -> true));
+		assertEquals(40 + StandChoice.BEGIN + 2 * 30, search.ticks());
+	}
+
 	@Test
 	void withoutTimeItLooksAtOnePlaceEachTime() {
 		StandChoice.Search search = new StandChoice.Search(places(5, 40), 0, 0, (place, _) -> place.equals(HERE) ? 0 : 6, (_, _) -> true);

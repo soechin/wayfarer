@@ -107,6 +107,8 @@ abstract class DigWork implements Action {
 	private int hanging;
 	/** Whether the player picks up all that lies there now, because some of it would vanish soon. */
 	private boolean saving;
+	/** Whether they do so before they go on with something else, also with what is still falling. */
+	private boolean gathersFirst;
 	/** The numbers of the items to which there was no way when they were to be saved. They are tried once more at the end. */
 	private final Set<Integer> farOff = new HashSet<>();
 	/** Whether something was done since that was looked at. */
@@ -116,16 +118,17 @@ abstract class DigWork implements Action {
 	int left;
 
 	/**
-	 * @param error    what it is when something ends the work at once
-	 * @param lying    the numbers of the items that an earlier call has left there, see {@link Gathering#leaveOthers}; at the end it is those that this one leaves
-	 * @param standing the same for helper blocks
+	 * @param error      what it is when something ends the work at once
+	 * @param lying      the numbers of the items that an earlier call has left there, see {@link Gathering#leaveOthers}; at the end it is those that this one leaves
+	 * @param standing   the same for helper blocks
+	 * @param clearsDown as for {@link Stands}
 	 */
-	DigWork(LocalPlayer player, Plot plot, ErrorCode error, Set<Integer> lying, LeftHelpers standing) {
+	DigWork(LocalPlayer player, Plot plot, ErrorCode error, Set<Integer> lying, LeftHelpers standing, boolean clearsDown) {
 		this.player = player;
 		this.plot = plot;
 		this.error = error;
 		helpers = new Helpers(player, plot);
-		stands = new Stands(player, helpers, false, false);
+		stands = new Stands(player, helpers, false, false, clearsDown);
 		moving = new Moving(player, doing, helpers, stands, progress);
 		Box box = plot.box();
 		// The player also breaks the helper blocks on which they stand beside the work. Measured with 96 walls 11 high: that is far enough for what drops from
@@ -510,8 +513,17 @@ abstract class DigWork implements Action {
 		return AABB.encapsulatingFullBlocks(new BlockPos(box.x1(), box.y1(), box.z1()), new BlockPos(box.x2(), box.y2(), box.z2())).inflate(1);
 	}
 
-	/** Goes for what lies there when some of it would vanish soon; answers whether there is anything like that. */
+	/** Lets the player pick up all that lies there before they go on. */
+	final void pickUp() {
+		gathersFirst = true;
+	}
+
+	/** Goes for what lies there when some of it would vanish soon, or when they are to pick it up before they go on; answers whether there is anything like that. */
 	private boolean save(Look look) {
+		if (gathersFirst) {
+			if (gather(look)) return true;
+			gathersFirst = false;
+		}
 		List<ItemEntity> items = gathering.lyingThere().filter(item -> !farOff.contains(item.getId())).toList();
 		saving |= items.stream().anyMatch(item -> DugItems.vanishesSoon(item.getAge()));
 		if (!saving) return false;

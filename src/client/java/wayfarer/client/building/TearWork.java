@@ -14,6 +14,7 @@ import wayfarer.core.building.Columns;
 import wayfarer.core.building.DugItems;
 import wayfarer.core.building.LevelRules;
 import wayfarer.core.building.Stop;
+import wayfarer.core.building.Stretch;
 import wayfarer.core.building.TearReport;
 import wayfarer.core.building.TearRules;
 import wayfarer.core.hud.HudText;
@@ -24,6 +25,7 @@ import wayfarer.core.result.ToolResult;
 import wayfarer.core.road.NaturalBlocks;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -42,6 +44,8 @@ final class TearWork extends DigWork {
 	private final Consumer<Set<Pos>> tell;
 	/** What there was to do at the last look. */
 	private TearSite.Todo todo;
+	/** The places of the part on which the player works before they go on to the next one. */
+	private Set<Pos> stretch = Set.of();
 	/** Whether ways over which the player gets to other blocks that are to go may go now, because nothing else can be done. The last one that leads away stays. */
 	private boolean cutsWays;
 	/** The helper blocks of a building over which the player comes down. They go last, under their feet: from beside them, the player would be left up there. */
@@ -55,7 +59,7 @@ final class TearWork extends DigWork {
 	 * @param tell     is told all places from which blocks were taken, again and again
 	 */
 	TearWork(LocalPlayer player, TearSite site, Set<Integer> lying, LeftHelpers standing, Consumer<Set<Pos>> tell) {
-		super(player, site, ErrorCode.NOT_TORN_DOWN, lying, standing);
+		super(player, site, ErrorCode.NOT_TORN_DOWN, lying, standing, true);
 		this.site = site;
 		this.tell = tell;
 		Set<Pos> named = site.helpers();
@@ -92,12 +96,24 @@ final class TearWork extends DigWork {
 		return todo.go().size() + onWayDown().size();
 	}
 
-	/** What hangs comes first, also so that doors are gone before the player needs to get in. The rest is done as for {@link LevelWork}, the highest layers first. */
+	/**
+	 * One part after the other, and in each what hangs first, also so that doors are gone before the player needs to get in. The rest is done as for
+	 * {@link LevelWork}, the highest layers first. But whoever stands on a pillar does all that they get at on their way down, or they would need another one
+	 * there for the rest.
+	 */
 	@Override
 	List<Task> tasks() {
 		List<Task> open = open(todo.go().stream().map(Task::digging)).toList();
-		List<Task> hanging = open.stream().filter(task -> site.hangs(task.pos())).toList();
-		return hanging.isEmpty() ? highest(open) : hanging;
+		if (open.stream().noneMatch(task -> stretch.contains(task.pos()))) {
+			// Otherwise they would have to come back for it.
+			if (!stretch.isEmpty()) pickUp();
+			Pos place = BlockSurroundings.pos(player.blockPosition());
+			stretch = open.stream().map(Task::pos).min(Comparator.comparingDouble(place::distance)).map(nearest -> Stretch.around(nearest, todo.go()::contains)).orElse(Set.of());
+		}
+		List<Task> here = open.stream().filter(task -> stretch.contains(task.pos())).toList();
+		if (!helpers.pillar().isEmpty()) return here;
+		List<Task> hanging = here.stream().filter(task -> site.hangs(task.pos())).toList();
+		return hanging.isEmpty() ? highest(here) : hanging;
 	}
 
 	@Override
@@ -153,7 +169,9 @@ final class TearWork extends DigWork {
 
 	@Override
 	boolean goOn(Look look, List<Task> tasks, Reachable reachable) {
-		if (go(look, reachable, 0) || moving.clear(look, _ -> false) || go(look, reachable, helpers.growth())) return true;
+		// The way up to a high wall can take longer than a pillar in front of it, however high that one is.
+		helpers.goHigher(look.region().ticks().keySet());
+		if (go(look, reachable, helpers.growth()) || moving.clear(look, _ -> false)) return true;
 		// What is below can be in reach although the highest layers are not, and what goes there can open a way to these.
 		if (leave(tasks) || waitsFor(todo.go().stream()) || tryAgain()) return true;
 		if (!cutsWays && !columns.isEmpty()) {

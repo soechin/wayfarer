@@ -228,7 +228,7 @@ final class BuildWork implements Action {
 		rooms = new Rooms(site);
 		helpers = new Helpers(player, site);
 		helpers.takeOver(before);
-		stands = new Stands(player, helpers, true, true);
+		stands = new Stands(player, helpers, true, true, false);
 		changes = new ChangedBlocks((ClientLevel) player.level(), Look.around(player, site));
 		known = new KnownBlocks((ClientLevel) player.level(), Look.around(player, site));
 		moving = new Moving(player, doing, helpers, stands, progress);

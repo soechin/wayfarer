@@ -68,7 +68,7 @@ final class LevelWork extends DigWork {
 	 * @param standing the same
 	 */
 	LevelWork(LocalPlayer player, Terrain terrain, Set<Integer> lying, LeftHelpers standing) {
-		super(player, terrain, ErrorCode.NOT_LEVELED, lying, standing);
+		super(player, terrain, ErrorCode.NOT_LEVELED, lying, standing, false);
 		this.terrain = terrain;
 		helpers.takeOver(before);
 		// Higher up, one would stand on a block that is dug next.

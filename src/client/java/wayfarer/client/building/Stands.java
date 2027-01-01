@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
+import java.util.function.DoubleFunction;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -56,6 +57,7 @@ final class Stands {
 	private final Helpers helpers;
 	private final boolean asksFirst;
 	private final boolean ontoBuilding;
+	private final boolean clearsDown;
 	/** Where there was nothing to do in a stage, although it can seem so from elsewhere, until something is done. */
 	private final Set<Bare> bare = new HashSet<>();
 	private boolean upInVain;
@@ -72,9 +74,11 @@ final class Stands {
 	/**
 	 * @param asksFirst    whether to ask what may be done before looking whether it is in sight, because there that is what takes less time
 	 * @param ontoBuilding whether the player may step from a pillar onto what is there of a building
+	 * @param clearsDown   whether they take away all that they get at on the way down from a pillar, so that one is worth it for more than the highest blocks
 	 */
-	Stands(LocalPlayer player, Helpers helpers, boolean asksFirst, boolean ontoBuilding) {
+	Stands(LocalPlayer player, Helpers helpers, boolean asksFirst, boolean ontoBuilding, boolean clearsDown) {
 		this.ontoBuilding = ontoBuilding;
+		this.clearsDown = clearsDown;
 		this.player = player;
 		this.helpers = helpers;
 		this.asksFirst = asksFirst;
@@ -208,7 +212,9 @@ final class Stands {
 		Vicinity near = near(tasks);
 		WaysUp up = ontoBuilding ? new WaysUp(look, near, helpers, this, farther && helpers.hold(look.place)) : null;
 		Map<Pos, Double> places = up == null ? look.region().ticks() : up.ticks();
-		List<Supplier<? extends StandSearch.Way>> ways = new ArrayList<>(choices(look, tasks, stage, may, places, highest, up));
+		List<Supplier<? extends StandSearch.Way>> ways = new ArrayList<>();
+		if (clearsDown) ways.add(() -> new Sooner(choice(look, tasks, stage, may, places, 0, null).get(), sooner -> pillars(look, tasks, stage, may, places, highest, sooner)));
+		else ways.addAll(choices(look, tasks, stage, may, places, highest, up));
 		if (helpers.hold(look.place)) return new StandSearch(ways);
 		Predicate<Pos> elsewhere = end -> near.has(end) && !look.region().has(end) && !look.isTop(end);
 		ways.add(overEdge(look, tasks, may, look.region().ticks()));
@@ -279,6 +285,13 @@ final class Stands {
 		};
 	}
 
+	/** The best of these places for a pillar from which the player digs. */
+	private Choice pillars(Look look, Reachable tasks, Stage stage, May may, Map<Pos, Double> places, int highest, double sooner) {
+		Vicinity near = near(tasks);
+		return new Choice(look, helpers, _ -> null, new StandChoice.Pillars(places, highest, helpers.each(look.place),
+			(place, higher) -> near.has(place) ? count(look.grid, tasks, stage, place, higher) : 0, (place, higher) -> isUseful(look.grid, tasks, may, place, higher), sooner));
+	}
+
 	/** The soonest way up to that place for something that can be done there. */
 	private WaysUp.WayUp wayUp(Grid grid, Reachable tasks, May may, Pos place, WaysUp up) {
 		return tasks.from(grid, place, 0, task -> !inVain.has(place, task.pos()) && may.place(task, place, 0)).map(task -> up.to(place, task.pos()))
@@ -319,6 +332,33 @@ final class Stands {
 		@Override
 		public Stand found() {
 			return (other.search().least() + LEAN < one.search().least() ? other : one).found();
+		}
+	}
+
+	/** The place from which something can be done without a pillar, or the one for a pillar when the player is at work sooner on that. */
+	private static final class Sooner implements StandSearch.Way {
+		private final Choice onFoot;
+		private final DoubleFunction<Choice> pillars;
+		private Choice up;
+
+		/** @param pillars the best place for a pillar on which the player is at work in less than so many ticks */
+		Sooner(Choice onFoot, DoubleFunction<Choice> pillars) {
+			this.onFoot = onFoot;
+			this.pillars = pillars;
+		}
+
+		@Override
+		public boolean goOn(BooleanSupplier hasTime) {
+			if (up == null) {
+				if (!onFoot.goOn(hasTime)) return false;
+				up = pillars.apply(onFoot.search().best() == null ? Double.POSITIVE_INFINITY : onFoot.search().ticks());
+			}
+			return up.goOn(hasTime);
+		}
+
+		@Override
+		public Stand found() {
+			return (up.search().best() == null ? onFoot : up).found();
 		}
 	}
 

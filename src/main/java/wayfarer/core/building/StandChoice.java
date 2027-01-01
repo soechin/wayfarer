@@ -23,14 +23,15 @@ public record StandChoice(Pos place, int higher) {
 	static final int BEGIN = 10;
 
 	/** Looks for the best place, in parts, so that it does not hold up the game when there are many to look at. */
-	public static final class Search {
+	public static class Search {
 		private final Iterator<Map.Entry<Pos, Double>> places;
 		private final int highest;
-		private final double each;
+		final double each;
 		private final ToIntBiFunction<Pos, Integer> count;
 		private final BiPredicate<Pos, Integer> proves;
 		private StandChoice best;
 		private double least = Double.POSITIVE_INFINITY;
+		private double ticks;
 
 		/**
 		 * @param places  how many ticks the way to each takes, the nearest first
@@ -70,18 +71,74 @@ public record StandChoice(Pos place, int higher) {
 			return least;
 		}
 
+		/** How many ticks it takes until the player is at work in the best place. */
+		public double ticks() {
+			return ticks;
+		}
+
+		/** Whether a place to which the way takes so many ticks can be better than the best one so far. */
+		boolean canBeBetter(double way) {
+			return way < least;
+		}
+
+		/** On how many helper blocks the player stands at least. */
+		int lowest() {
+			return 0;
+		}
+
+		/** What is the less the better the place is. */
+		double cost(double way, int higher, int blocks) {
+			return way + (BEGIN + higher * each) / blocks;
+		}
+
 		/** Looks at one place; answers whether one that is farther away can still be better. */
 		private boolean look(Map.Entry<Pos, Double> way) {
-			if (way.getValue() >= least) return false;
+			if (!canBeBetter(way.getValue())) return false;
 			Pos place = way.getKey();
-			for (int higher = 0; higher <= highest; higher++) {
+			for (int higher = lowest(); higher <= highest; higher++) {
 				int blocks = count.applyAsInt(place, higher);
-				double ticks = way.getValue() + (BEGIN + higher * each) / blocks;
-				if (blocks == 0 || ticks >= least || !proves.test(place, higher)) continue;
+				if (blocks == 0) continue;
+				double cost = cost(way.getValue(), higher, blocks);
+				if (cost >= least || !proves.test(place, higher)) continue;
 				best = new StandChoice(place, higher);
-				least = ticks;
+				least = cost;
+				ticks = way.getValue() + BEGIN + higher * each;
 			}
 			return true;
+		}
+	}
+
+	/**
+	 * Looks for the best place for a pillar from which blocks are taken away. Each one takes longer than the way to the next place for one. So what counts is how
+	 * many blocks they get at for the time that all of it takes, or they would put one up for each column of a wall.
+	 */
+	public static final class Pillars extends Search {
+		private final double sooner;
+
+		/**
+		 * The others are those of {@link Search}.
+		 *
+		 * @param sooner in how many ticks the player can be at work without a pillar: one that takes longer is none
+		 */
+		public Pillars(Map<Pos, Double> places, int highest, double each, ToIntBiFunction<Pos, Integer> count, BiPredicate<Pos, Integer> proves, double sooner) {
+			super(places, highest, each, count, proves);
+			this.sooner = sooner;
+		}
+
+		@Override
+		boolean canBeBetter(double way) {
+			return way + BEGIN + each < sooner;
+		}
+
+		@Override
+		int lowest() {
+			return 1;
+		}
+
+		@Override
+		double cost(double way, int higher, int blocks) {
+			double ticks = way + BEGIN + higher * each;
+			return ticks < sooner ? ticks / blocks : Double.POSITIVE_INFINITY;
 		}
 	}
 }

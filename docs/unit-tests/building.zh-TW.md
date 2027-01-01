@@ -283,6 +283,10 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `theSearchTellsHowGoodTheBestOneIs` | 最好的地方要多少 tick，走過去的時間全算；還沒有找到時是無限大 |
 | `thereIsNoneWhereNothingCanBePlaced` | 完全沒有可去的地方 |
 | `theSearchEndsWhereNothingCanBeBetter` | 遠到不可能更好的地方就不看了 |
+| `aPillarGoesWhereItGetsAtTheMostForItsTime` | 拆方塊時，柱子立在能拆到更多的地方，除非那裡很遠 |
+| `aHigherOneHasToBeWorthIt` | 多拆到的方塊夠多，柱子才疊得更高 |
+| `whoIsAtWorkSoonerOnFootNeedsNone` | 走到不用柱子的地方一樣快時就不立柱子，不管從柱子上能拆到多少 |
+| `theSearchTellsHowSoonThePlayerIsAtWork` | 走過去、開始動手和疊墊腳方塊總共要多少時間 |
 | `withoutTimeItLooksAtOnePlaceEachTime` | 可以分段找，找到的地方一樣 |
 
 ## StretchTest

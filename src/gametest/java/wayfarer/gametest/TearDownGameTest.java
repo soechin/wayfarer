@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
@@ -62,6 +63,8 @@ public class TearDownGameTest implements FabricClientGameTest {
 			comesDownWithThePoleUnderTheirFeet(ctx, server, mcp);
 			takesDownATowerOnlyFromWhereItsTopIsInReach(ctx, server, mcp);
 			takesDownAWallFromAHighPillar(ctx, server, mcp);
+			takesDownOneTowerAfterTheOther(ctx, server, mcp);
+			standsOnAPillarInsteadOfGoingAllTheWayRound(ctx, server, mcp);
 			takesTheHelperBlocksAwayAgain(ctx, server, mcp);
 			comesDownFromASlab(ctx, server, mcp);
 			leavesAWayOutOfATrench(ctx, server, mcp);
@@ -185,6 +188,38 @@ public class TearDownGameTest implements FabricClientGameTest {
 		if (!reply.matches("(?s)OK broke=99 pos=-?\\d+,251,.*")) throw new AssertionError("a high wall: the player should be back on the ground: " + reply);
 		checkThere(server, "after a high wall");
 		expectCarried(ctx, server, "dirt 104, iron_shovel 1", "after a high wall");
+	}
+
+	/** Whoever went by the highest blocks of both would go to and fro between them, and stand on a pillar for each time. */
+	private static void takesDownOneTowerAfterTheOther(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -8, 2);
+		for (int x : new int[] {-8, 8}) fill(ctx, server, new BlockPos(x, FEET, 0), new BlockPos(x, FEET + 9, 0), "cobblestone");
+		carry(ctx, server, 0, List.of("iron_pickaxe", "iron_shovel", "dirt 8"));
+		var tearing = mcp.send("tear_down", blocks("cobblestone at=-8,251..260,0;8,251..260,0"));
+		BlockPos first = new BlockPos(-8, FEET, 0);
+		ctx.waitFor(mc -> mc.level.isEmptyBlock(new BlockPos(8, FEET + 9, 0)), 1200);
+		if (!ctx.computeOnClient(mc -> mc.level.isEmptyBlock(first))) throw new AssertionError("two towers: the second one has begun before the first one was gone");
+		if (!ctx.computeOnClient(mc -> mc.level.getEntitiesOfClass(ItemEntity.class, new AABB(first).inflate(6)).isEmpty())) {
+			throw new AssertionError("two towers: the player has left blocks of the first one lying there");
+		}
+		checkStart("OK broke=20 pos=", mcp.await(ctx, "tear_down", tearing), "two towers");
+		checkThere(server, "after two towers");
+	}
+
+	/** Stairs behind the wall lead up to it. To walk over them takes several times as long as the few helper blocks in front of it. */
+	private static void standsOnAPillarInsteadOfGoingAllTheWayRound(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, 3);
+		fill(ctx, server, new BlockPos(-1, FEET, 0), new BlockPos(1, FEET + 7, 0), "cobblestone");
+		for (int step = 0; step < 8; step++) placeAsGenerated(ctx, server, new BlockPos(11 - step, FEET + step, -10), "stone");
+		fill(ctx, server, new BlockPos(0, FEET + 7, -10), new BlockPos(3, FEET + 7, -10), "stone");
+		fill(ctx, server, new BlockPos(0, FEET + 7, -9), new BlockPos(0, FEET + 7, -1), "stone");
+		carry(ctx, server, 0, List.of("iron_pickaxe", "iron_shovel", "dirt 8"));
+		var tearing = mcp.send("tear_down", blocks("cobblestone at=-1..1,251..258,0"));
+		while (!tearing.isDone()) {
+			ctx.waitTick();
+			if (ctx.computeOnClient(mc -> mc.player.getZ() < -5)) throw new AssertionError("a wall with stairs behind it: the player went round to the stairs");
+		}
+		checkStart("OK broke=24 pos=", mcp.await(ctx, "tear_down", tearing), "a wall with stairs behind it");
 	}
 
 	/** The next call takes over the pillar on which the player stands. */

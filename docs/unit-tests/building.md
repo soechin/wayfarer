@@ -283,6 +283,10 @@ Where to go next.
 | `theSearchTellsHowGoodTheBestOneIs` | How many ticks the best place takes, with the way there in full, and infinitely many as long as there is none |
 | `thereIsNoneWhereNothingCanBePlaced` | No place at all |
 | `theSearchEndsWhereNothingCanBeBetter` | Places too far away to be better are not looked at |
+| `aPillarGoesWhereItGetsAtTheMostForItsTime` | Whoever takes blocks away puts a pillar up where they get at more, unless that is far away |
+| `aHigherOneHasToBeWorthIt` | A pillar is higher only for enough blocks more |
+| `whoIsAtWorkSoonerOnFootNeedsNone` | No pillar that takes as long as the way to where the player needs none, however many blocks they get at from it |
+| `theSearchTellsHowSoonThePlayerIsAtWork` | How many ticks the way, the beginning and the helper blocks take together |
 | `withoutTimeItLooksAtOnePlaceEachTime` | The search can be made in parts, and finds the same |
 
 ## StretchTest
