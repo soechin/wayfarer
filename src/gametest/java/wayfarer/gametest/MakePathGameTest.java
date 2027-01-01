@@ -14,7 +14,9 @@ import wayfarer.client.PauseControls;
 import wayfarer.client.road.Torches;
 import wayfarer.core.road.RoadProgress;
 
+import java.net.http.HttpResponse;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -48,7 +50,7 @@ import static wayfarer.gametest.RockScene.tunnel;
 
 /**
  * {@code make_path} in a rock high in the air: it digs a way out of a pit that can be walked in both directions, goes around lava
- * and blocks that do not break or that hold up a torch, digs plants that are in front, walks on out of a fire, places a bridge 3 blocks wide over a gap and
+ * and blocks that do not break or that hold up a torch, digs plants that are in front, walks on out of a fire, puts out those in the way, places a bridge 3 blocks wide over a gap and
  * over a lake and a wide sea of lava, says when there are no blocks for one, lights a dark tunnel and gets back into it at a torch, answers after a part of a long way, leaves alone what a player has built,
  * and stops when paused.
  * Which way it takes is not checked, only what holds for every good one.
@@ -89,6 +91,7 @@ public class MakePathGameTest implements FabricClientGameTest {
 			digsThePlantInFrontFirst(ctx, server, mcp);
 			setsOutFromAPortal(ctx, server, mcp);
 			walksOnOutOfAFire(ctx, server, mcp);
+			putsOutFires(ctx, server, mcp);
 			bridgesAGap(ctx, server, mcp);
 			bridgesAGapWithStoneOfOtherDimensions(ctx, server, mcp);
 			tellsToGetBlocksForAGap(ctx, server, mcp);
@@ -212,6 +215,42 @@ public class MakePathGameTest implements FabricClientGameTest {
 		check("OK pos=" + text(end) + WAS_OPEN, mcp.await(ctx, "make_path", making), "with a fire on the way");
 		server.runCommand("effect clear @a");
 		ctx.waitFor(mc -> mc.player.getActiveEffects().isEmpty());
+	}
+
+	/** One on open ground, three between walls that the player could climb with the blocks they carry, and one that comes when they are on the way. */
+	private static void putsOutFires(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		BlockPos end = new BlockPos(0, FEET, 10);
+		rock(server);
+		light(server, 5, 5);
+		putsOut(ctx, server, mcp.send("make_path", setOutTo(ctx, server, end)), mcp, end, 1, "on open ground");
+		rock(server);
+		for (int x : new int[] {-1, 1}) fill(server, new BlockPos(x, FEET, -2), new BlockPos(x, FEET + 1, SOUTH), "obsidian");
+		light(server, 5, 7);
+		putsOut(ctx, server, mcp.send("make_path", setOutTo(ctx, server, end)), mcp, end, 3, "between walls");
+		rock(server);
+		var making = mcp.send("make_path", setOutTo(ctx, server, end));
+		ctx.waitFor(mc -> mc.player.getZ() > 2);
+		light(server, 7, 7);
+		putsOut(ctx, server, making, mcp, end, 1, "that comes later");
+	}
+
+	/** Fires in a row to the south, on ground on which they do not go out. */
+	private static void light(TestServerContext server, int from, int to) {
+		fill(server, new BlockPos(0, Y, from), new BlockPos(0, Y, to), "netherrack");
+		fill(server, new BlockPos(0, FEET, from), new BlockPos(0, FEET, to), "fire");
+	}
+
+	private static JsonObject setOutTo(ClientGameTestContext ctx, TestServerContext server, BlockPos end) {
+		teleport(ctx, server, 0, FEET, 0);
+		carry(ctx, server, 0, List.of("iron_pickaxe", "cobblestone 32"));
+		return target(end);
+	}
+
+	private static void putsOut(ClientGameTestContext ctx, TestServerContext server, CompletableFuture<HttpResponse<String>> making, McpTestClient mcp, BlockPos end, int fires, String when) {
+		check("OK pos=" + text(end) + " dug=" + fires, mcp.await(ctx, "make_path", making), "through fire " + when);
+		checkCount(server, Blocks.FIRE, 0, "fires " + when);
+		// Who touches one burns for 8 seconds, which is longer than the way.
+		if (ctx.computeOnClient(mc -> mc.player.isOnFire())) throw new AssertionError("through fire " + when + ": the player should not touch it");
 	}
 
 	/** Then {@code goto}, which never places a block, takes the player back over the bridge and there again. */

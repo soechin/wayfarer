@@ -251,7 +251,7 @@ One hit puts out a fire or a soul fire, whatever is in the hand (vanilla). So on
 - **In adventure mode** every fire stays, and the route keeps away from it.
 - **A campfire** is a block that a hit would take away, so the route leads around it.
 
-The tools that [get within reach](README.md#getting-within-reach) of something put out fires as well, and so does a [fight](README.md#fighting-back) on the way to a monster. To an animal they only go where no fire is in the way. All others lead around fires, but for [make_path](make_path.md) and [mine](mine.md), which put out those where they dig.
+The tools that [get within reach](README.md#getting-within-reach) of something put out fires as well, and so does a [fight](README.md#fighting-back) on the way to a monster. To an animal they only go where no fire is in the way. [make_path](make_path.md) puts out those in its way, too, and so does [mine](mine.md) on a way that it digs. All others lead around fires.
 
 ### Out of water
 

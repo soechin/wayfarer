@@ -116,6 +116,14 @@ public interface Grid {
 		});
 	}
 
+	/** The same world for a route on which the player puts out the fires that are in the way before they get there. */
+	default Grid puttingOut() {
+		return with((x, y, z) -> {
+			Cell cell = cell(x, y, z);
+			return cell.kind() == Cell.Kind.FIRE ? Cell.TO_PUT_OUT : cell;
+		});
+	}
+
 	/**
 	 * The same world for whoever goes only where they can walk back from, so never further down at once than a jump gets them up again. Whoever is in
 	 * water gets out of it wherever they can.

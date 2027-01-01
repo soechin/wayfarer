@@ -113,6 +113,11 @@ public final class LevelGrid implements Grid {
 		return new LevelGrid(player, player.mayBuild() ? Cell::puttingOut : Cell::sneaking, true);
 	}
 
+	/** The same for one who digs, and so puts out the fires that are in the way. */
+	public static LevelGrid digging(LocalPlayer player) {
+		return new LevelGrid(player, Cell::puttingOut, false);
+	}
+
 	/** The same blocks for a player who is in lava. */
 	public static LevelGrid inLava(LocalPlayer player) {
 		return new LevelGrid(player, Cell::inLava, false);

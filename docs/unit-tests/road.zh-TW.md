@@ -205,6 +205,7 @@
 | `turnsOnlyOnceOnTheWayToACorner` | 目標在南邊 5 格、東邊 5 格時，只轉一次彎 |
 | `goesOnInTheDirectionItCameFrom` | 兩條路一樣好時，選沿著上一步方向的那條 |
 | `keepsAwayFromWhatHurts` | 會繞開熔岩旁邊 |
+| `putsOutTheFiresInTheWayInsteadOfLeadingAroundThem` | 空地上的一團火，以及兩道牆之間連續的三團，都會直接打熄，不繞路，也不爬牆 |
 | `staysNearTheSlopeFromWhereThePlayerSetOut` | 從很高的地方出發的玩家會走上高台；從這裡出發的留在平地 |
 | `doesNotCutThroughItselfOnTheWayUp` | 在岩石裡直直往上時，上下重疊的地方至少差 4 格 |
 | `doesNotPlaceItsFloorIntoTheRoomOfAPlaceBefore` | 2×2 的直井上不去，因為繞一圈之後放的方塊會擋住起點；2×3 就可以 |

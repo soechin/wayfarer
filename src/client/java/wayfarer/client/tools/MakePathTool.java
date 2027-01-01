@@ -24,7 +24,7 @@ public final class MakePathTool {
 		props.add("z", Args.integerSchema("block z where your feet are to be, such as -5; south is +z, north is -z"));
 		registry.register("make_path",
 			"Makes a way to a block position that goto finds no way to, at any distance, on the surface, underground or in the Nether: digs through "
-				+ "rock, earth and trees, places blocks over gaps, lakes and seas of lava, and walks along it. To get somewhere, call goto first. When it "
+				+ "rock, earth and trees, puts out fire, places blocks over gaps, lakes and seas of lava, and walks along it. To get somewhere, call goto first. When it "
 				+ "finds no way, such as out of a pit, down to ores, through a hill or across a ravine, call make_path with the same target. It leads "
 				+ "around water and lava that flows. It leads around doors, too, and digs through the wall of a room instead when that is natural, such as "
 				+ "stone, so the room is open afterwards. To leave a room, go out through its door with goto first, then make the path from there. To get "

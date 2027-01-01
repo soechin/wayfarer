@@ -128,6 +128,13 @@ class GridTest {
 	}
 
 	@Test
+	void onARouteWithoutTheFiresInTheWayThereIsRoomWhereTheyAre() {
+		Grid route = TestGrid.flat(-2, 2, 0).set(0, 1, 0, Cell.FIRE).set(1, 1, 0, Cell.HARMFUL).puttingOut();
+		assertTrue(route.standable(new Pos(0, 1, 0)));
+		assertFalse(route.standable(new Pos(1, 1, 0)), "what else hurts stays");
+	}
+
+	@Test
 	void aPlayerInACobwebStandsThereButOthersDoNot() {
 		for (int x = 0; x <= 1; x++) grid.set(x, 0, 0, Cell.SOLID).set(x, 1, 0, Cell.COBWEB).set(x, 2, 0, Cell.COBWEB).set(x, 3, 0, Cell.COBWEB);
 		Grid leaving = grid.leaving(ABOVE);

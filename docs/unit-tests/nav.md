@@ -40,6 +40,7 @@ Where the feet are, and what room the body needs there.
 | `aPlayerInAPortalStandsThereButOthersDoNot` | Whoever is in a nether portal can stand there and so walk out; the rest of the portal stays avoided |
 | `aPlayerInAFireStandsThereButOthersDoNot` | So can whoever is in a fire; the fire beside it stays avoided |
 | `soDoesWhoPutsOutTheFiresInTheWay` | The same holds for who puts out fires on the way |
+| `onARouteWithoutTheFiresInTheWayThereIsRoomWhereTheyAre` | On a route on which the fires are put out there is room in their places, but not in those of anything else that hurts |
 | `aPlayerInACobwebStandsThereButOthersDoNot` | So can whoever is in a cobweb; the one beside it and the one above the head stay avoided |
 | `whatHurtsBelowTheFeetOrAboveTheHeadStaysAvoided` | Below the feet, such as in a pit of lava, and above the head it stays avoided too |
 | `aPlayerOnAFullBlockThatHurtsStandsThereButOthersDoNot` | Whoever is on a magma block can stand there and so walk off; the one beside it stays avoided |

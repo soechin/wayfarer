@@ -98,6 +98,7 @@ The player sees which blocks it is going to dig and to place, see [On the screen
 - Where there is no floor, it places one for a step on the same height or up. For a step down there must be a floor already, or rock to dig into.
 - Slabs, soul sand, dirt paths and other partial blocks are walked on and stay.
 - Over magma blocks the player sneaks, as with [goto](goto.md#magma-blocks).
+- A fire or a soul fire in the way is put out, and counts as one block in `dug`.
 - It leads around doors, open or not, and does not begin in a doorway. To go through one, use [goto](goto.md#doors).
 - Where the walls of a room are natural, such as in a room dug out of rock, it digs through one of them and leaves the door alone, so the room is open afterwards. In one game this opened the closed room around a portal to the Nether. The description says so, and to go out through the door with `goto` first. A room that lies on the straight way can still be dug through from outside.
 
@@ -125,7 +126,7 @@ It takes what costs the fewest game ticks, in the time that walking takes and di
 
 | What | Counts for |
 |---|---|
-| Walking beside something that hurts or a drop that kills, or beside one that only hurts | 10 times or 2 times as much, as for [goto](goto.md#keeping-away-from-danger), except above the blocks that the road places beside itself |
+| Walking beside something that hurts or a drop that kills, or beside one that only hurts | 10 times or 2 times as much, as for [goto](goto.md#keeping-away-from-danger), except above the blocks that the road places beside itself. A [fire](goto.md#fires) counts 2 times, so that the road leads through it and not around it |
 | A turn | 20 ticks more, so that the road is easy to walk |
 | Digging away a floor that somebody can stand on, or placing one in the room above it | 100 ticks more, so that a road hardly ever cuts through an earlier one |
 | Being more than 4 blocks above or below the straight slope from where the call began to the target, unless that is steeper than 1 block in 2 | 2 ticks more a step for each block beyond the 4 |
@@ -306,6 +307,7 @@ Arriving:
 - Through a wall that is covered with vines.
 - Out of a nether portal, with rock right in front of it.
 - On from a fire that comes to where the player is on the way, in the same call. Nothing is dug or placed, so the reply ends with the [hint](#a-way-that-was-open) to call `goto`.
+- Through a fire on open ground, through three in a row between walls that the player could climb, and through one that comes onto the way while they walk. `dug` is the number of fires, none is left, and the player does not burn.
 - On a flat way that is longer than 56 blocks it answers on the way, with `left`.
 - 17 blocks straight through dark rock, with 5 torches: it puts up exactly 2, says so, and no place on the way is without light.
 - From a hole in the rock beside that tunnel to the torch that `find_blocks` names as the nearest. The torch is still there, and `goto` goes on along the tunnel.

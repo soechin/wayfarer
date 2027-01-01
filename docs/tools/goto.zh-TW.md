@@ -251,7 +251,7 @@ OK pos=14,64,-5 left=1 hint="15,64,-5 is right beside something that hurts, such
 - **在冒險模式裡**，火都會留著，路線會離它們遠一點。
 - **營火**是方塊，打下去就沒了，所以路線會繞過它。
 
-會[走近一點](README.zh-TW.md#走到搆得到的地方)的工具也會打熄火，[戰鬥](README.zh-TW.md#自己還手)時走向怪物也會。走向動物時，只走沒有火擋著的路。其他的都會繞過火，但 [make_path](make_path.zh-TW.md) 和 [mine](mine.zh-TW.md) 會打熄要挖的地方的火。
+會[走近一點](README.zh-TW.md#走到搆得到的地方)的工具也會打熄火，[戰鬥](README.zh-TW.md#自己還手)時走向怪物也會。走向動物時，只走沒有火擋著的路。[make_path](make_path.zh-TW.md) 也會打熄擋路的火，[mine](mine.zh-TW.md) 則在自己挖的路上會。其他的都會繞過火。
 
 ### 離開水裡
 

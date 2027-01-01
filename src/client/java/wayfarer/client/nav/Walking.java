@@ -212,6 +212,11 @@ public final class Walking {
 		return around(player, LevelGrid.sneaking(player));
 	}
 
+	/** The same for one who digs, and so puts out the fires that are in the way. */
+	public static Grid digging(LocalPlayer player) {
+		return around(player, LevelGrid.digging(player));
+	}
+
 	/** The same for one who climbs what there is to climb as well, such as ladders. */
 	public static Grid climbing(LocalPlayer player) {
 		return around(player, LevelGrid.climbing(player));

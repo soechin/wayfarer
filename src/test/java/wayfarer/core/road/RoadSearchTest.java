@@ -79,6 +79,16 @@ class RoadSearchTest {
 	}
 
 	@Test
+	void putsOutTheFiresInTheWayInsteadOfLeadingAroundThem() {
+		Pos target = new Pos(8, 1, 0);
+		TestGround one = TestGround.flat(9).set(new Pos(4, 1, 0), TestGround.FIRE);
+		assertEquals(List.of(new Pos(4, 1, 0)), dug(search(one, target)), "on open ground");
+		TestGround lane = TestGround.flat(9).carrying(64).fill(new Pos(3, 1, 0), new Pos(5, 1, 0), TestGround.FIRE);
+		for (int z : List.of(-1, 1)) lane.fill(new Pos(-9, 1, z), new Pos(9, 2, z), TestGround.BEDROCK);
+		assertEquals(List.of(new Pos(3, 1, 0), new Pos(4, 1, 0), new Pos(5, 1, 0)), dug(search(lane, target)), "three in a row between walls that it could climb");
+	}
+
+	@Test
 	void staysNearTheSlopeFromWhereThePlayerSetOut() {
 		Pos target = new Pos(100, 1, 2);
 		TestGround ground = TestGround.flat(40);
@@ -326,6 +336,10 @@ class RoadSearchTest {
 
 	private static Result search(TestGround ground, Pos start, Pos target) {
 		return new RoadSearch(ground, Trip.begin(start, target), null, start, NARROW).advance(ALL);
+	}
+
+	private static List<Pos> dug(Result result) {
+		return result.steps().stream().flatMap(step -> step.dig().stream()).toList();
 	}
 
 	private static List<Pos> places(Result result) {

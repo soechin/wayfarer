@@ -36,7 +36,7 @@ The stages of a world that begins from nothing, and the first thing in each that
 | What a player does | | With | Note |
 |---|---|---|---|
 | Walk, sprint, jump, climb walls of up to 3 blocks | ✅ | [goto](tools/goto.md) | |
-| Put out fire that is in the way | ✅ | [goto](tools/goto.md#fires), [break_block](tools/break_block.md) | |
+| Put out fire that is in the way | ✅ | [goto](tools/goto.md#fires), [make_path](tools/make_path.md), [break_block](tools/break_block.md) | |
 | Go through doors, gates and trapdoors | ✅ | [goto](tools/goto.md), [switch_block](tools/switch_block.md) | |
 | Get through rock, up cliffs, over gaps and lava | ✅ | [make_path](tools/make_path.md) | |
 | Cross a river or a sea | ✅ | [sail](tools/sail.md), [make_path](tools/make_path.md) | `make_path` builds a bridge. The player swims only to get ashore or after their boat |

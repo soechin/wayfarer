@@ -2,6 +2,7 @@ package wayfarer.core.road;
 
 import wayfarer.core.nav.Danger;
 import wayfarer.core.nav.Goal;
+import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
 
 import java.util.ArrayList;
@@ -81,6 +82,8 @@ public final class RoadSearch {
 	}
 
 	private final Ground ground;
+	/** What counts for the {@link Danger}: a fire on the road is dug like any other block, so that it is no reason to lead around it. */
+	private final Grid puttingOut;
 	private final Trip trip;
 	private final Slope slope;
 	private final Pos before;
@@ -106,6 +109,7 @@ public final class RoadSearch {
 	 */
 	RoadSearch(Ground ground, Trip trip, Pos before, Pos start, int radius) {
 		this.ground = ground;
+		puttingOut = ground.puttingOut();
 		this.trip = trip;
 		this.before = before;
 		this.start = start;
@@ -147,7 +151,7 @@ public final class RoadSearch {
 	private void goOnFrom(Node node) {
 		boolean paved = node.step() != null && node.step().paves();
 		if (paved && isHigherThanNeeded(node.pos())) return;
-		double danger = Danger.factor(ground, node.pos(), node.guards());
+		double danger = Danger.factor(puttingOut, node.pos(), node.guards());
 		Pos last = node.before() == null ? before : node.before().last().pos();
 		Trail<Node> way = node.way();
 		for (Step step : digging.steps(node.pos(), paved, corridor::contains)) {

@@ -40,6 +40,7 @@
 | `aPlayerInAPortalStandsThereButOthersDoNot` | 已經在地獄傳送門裡的玩家算是站在那裡，所以走得出來；傳送門的其他部分還是要避開 |
 | `aPlayerInAFireStandsThereButOthersDoNot` | 已經在火裡的玩家也一樣；旁邊的火還是要避開 |
 | `soDoesWhoPutsOutTheFiresInTheWay` | 會在路上打火的人也一樣 |
+| `onARouteWithoutTheFiresInTheWayThereIsRoomWhereTheyAre` | 在會打熄火的路線上，起火的格子容得下身體，其他會傷人的格子則不行 |
 | `aPlayerInACobwebStandsThereButOthersDoNot` | 在蜘蛛網裡的玩家也一樣；旁邊和頭頂上方的蜘蛛網還是要避開 |
 | `whatHurtsBelowTheFeetOrAboveTheHeadStaysAvoided` | 比腳低（例如坑裡的熔岩）和比頭高的，還是要避開 |
 | `aPlayerOnAFullBlockThatHurtsStandsThereButOthersDoNot` | 已經站在岩漿塊上的玩家算是站在那裡，所以走得下來；旁邊的岩漿塊還是要避開 |

@@ -205,6 +205,7 @@ Which road is chosen, and why there is none.
 | `turnsOnlyOnceOnTheWayToACorner` | To a target 5 blocks to the south and 5 to the east there is one turn |
 | `goesOnInTheDirectionItCameFrom` | Of two equal roads, the one that goes on in the direction of the last step is chosen |
 | `keepsAwayFromWhatHurts` | It walks around the places beside lava |
+| `putsOutTheFiresInTheWayInsteadOfLeadingAroundThem` | It digs away a fire on open ground, and three in a row between walls, instead of leading around them or over the walls |
 | `staysNearTheSlopeFromWhereThePlayerSetOut` | A player who set out from high above goes on over a plateau; one who sets out here stays on the ground |
 | `doesNotCutThroughItselfOnTheWayUp` | Straight up through rock, places above each other are at least 4 blocks apart |
 | `doesNotPlaceItsFloorIntoTheRoomOfAPlaceBefore` | In a shaft of 2 by 2 blocks there is no way up, because after one turn the blocks would be in the way of the start; with 2 by 3 there is |

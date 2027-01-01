@@ -52,7 +52,7 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 		HARMFUL,
 		/** The same, but a hit puts it out: {@link #FIRES}. Only whoever does that on the way is told of it: for everybody else it is {@link #HARMFUL}. */
 		FIRE,
-		/** Such a fire for a route on which the player puts it out before they get there: room for the body. Only {@code Doors} tells of it. */
+		/** Such a fire for a route on which the player puts it out before they get there: room for the body. Only {@code Doors} and {@link Grid#puttingOut} tell of it. */
 		TO_PUT_OUT,
 		/** Avoided like a portal: a cobweb, in which the player gets on at a quarter of the speed (vanilla {@code WebBlock.entityInside}), and cannot jump. */
 		COBWEB,
