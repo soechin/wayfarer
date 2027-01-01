@@ -19,14 +19,15 @@ import java.util.function.Predicate;
  * @param torches what to light it with. More than one road can be made in one call
  * @param enough  whether the player has got far enough already, so that the road ends there and not at its target. Asked between two of the
  *                small things that make a road
+ * @param near    whether a place will do as well when no road leads to the target itself
  * @param dug     is told each block that is gone
  * @param with    with what the AI wants such a block to be broken
  */
 public record RoadAim(String tool, boolean places, Predicate<BlockState> natural, Predicate<Pos> kept, Torches torches, BooleanSupplier enough,
-		Consumer<BlockState> dug, Function<BlockState, ToolWish> with) {
-	/** One for which it does not matter what is dug, and with what. */
+		Predicate<Pos> near, Consumer<BlockState> dug, Function<BlockState, ToolWish> with) {
+	/** One that only the target itself will do for, and for which it does not matter what is dug, and with what. */
 	public RoadAim(String tool, boolean places, Predicate<BlockState> natural, Predicate<Pos> kept, Torches torches, BooleanSupplier enough) {
-		this(tool, places, natural, kept, torches, enough, _ -> {
+		this(tool, places, natural, kept, torches, enough, _ -> false, _ -> {
 		}, _ -> ToolWish.ANY);
 	}
 }

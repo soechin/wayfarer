@@ -246,6 +246,7 @@ Which road is chosen, and why there is none.
 | `givesUpAfterTheSearchLimit` | A search that reaches its limit says so instead of claiming there is no way |
 | `canBeDoneInPortions` | After one place there is no result yet, and in the end the road is the same as in one go |
 | `whatItDugCanBeWalkedThereAndBack` | Through rock with a cave, lava and planks, the path finder of `goto` finds the way in both directions once the road is dug |
+| `namesThePlaceNearTheTargetThatWillDoWhenNoRoadLeadsToTheTargetItself` | With lava above the block over ore or beside that block, planks above the ore, or no floor below it, it names the place beside the ore, if such a place will do; with a road to the ore itself it names none |
 
 ## WideningSearchTest
 
@@ -323,6 +324,7 @@ When a call ends before the target, and whether the way there was open.
 | `aWayWasOpenWhenThePlayerHasWalkedAllOfItWithoutBuilding` | Only at the target, with nothing dug or placed, and not when the player set out there |
 | `isStuckWhenSeveralThingsWentWrong` | 3 failures are too many, 2 are not |
 | `onlyGettingNearerThanEverMakesUpForWhatWentWrong` | Coming back to where the player was before does not reset the failures, one step farther does |
+| `theRoadCanEndNearTheTarget` | It goes on to another place near the target, and from then on only that one will do |
 | `isOverWhenSomethingHasHappened` | The road ends where the player is when the work is to wind up |
 
 ## AttemptsTest
@@ -333,6 +335,7 @@ From which places a block was tried in vain.
 |---|---|
 | `aBlockIsTriedOnceFromEachPlace` | After a failure, the block is tried from other places only, and other blocks from the same place |
 | `afterSomePlacesItIsLeft` | After three places it is left, with the last reason |
+| `aBlockWithoutAWayToItIsStillTriedFromAPlaceOnTheWayToAnother` | No way is looked for to such a block any more, but it may be tried from where the player is |
 | `aBlockCanBeLeftAtOnce` | A block can be left at once with a reason |
 | `whatWentWrongStaysTheReasonWhenThereIsNowhereLeft` | A cow in the way stays the reason when no way leads to the block after that; without an earlier reason, it is that no way leads there |
 

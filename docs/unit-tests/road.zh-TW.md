@@ -246,6 +246,7 @@
 | `givesUpAfterTheSearchLimit` | 搜尋到上限時，原因是到了上限，不會寫成沒有路 |
 | `canBeDoneInPortions` | 只看一個地方時還沒有結果；分次做完的路跟一次做完的一樣 |
 | `whatItDugCanBeWalkedThereAndBack` | 岩石裡有洞穴、熔岩和木材；路挖好之後，`goto` 的找路來回都走得通 |
+| `namesThePlaceNearTheTargetThatWillDoWhenNoRoadLeadsToTheTargetItself` | 礦石上方第二格或上方那格旁邊有熔岩、上面壓著木材，或底下沒有地板時，如果到附近就好，會寫出礦石旁邊的位置；有路到礦石那一格時就不寫 |
 
 ## WideningSearchTest
 
@@ -323,6 +324,7 @@
 | `aWayWasOpenWhenThePlayerHasWalkedAllOfItWithoutBuilding` | 只有到達目標、什麼都沒挖沒放，而且不是一開始就在目標上，才算本來就能走 |
 | `isStuckWhenSeveralThingsWentWrong` | 出 3 次差錯就停，2 次還不停 |
 | `onlyGettingNearerThanEverMakesUpForWhatWentWrong` | 回到之前到過的地方，差錯次數不會歸零；再往前一步才會 |
+| `theRoadCanEndNearTheTarget` | 改成開到目標附近的另一個地方，之後就只認那個地方 |
 | `isOverWhenSomethingHasHappened` | 該收尾時，路就開到玩家所在的地方為止 |
 
 ## AttemptsTest
@@ -333,6 +335,7 @@
 |---|---|
 | `aBlockIsTriedOnceFromEachPlace` | 失敗後，同一塊只從別的地方再試；同一個地方還是可以試別塊 |
 | `afterSomePlacesItIsLeft` | 換過三個地方就留下它，原因是最後一次的 |
+| `aBlockWithoutAWayToItIsStillTriedFromAPlaceOnTheWayToAnother` | 不再找路去那一塊，但玩家所在的地方搆得到時還是可以挖 |
 | `aBlockCanBeLeftAtOnce` | 也可以直接留下一塊，並寫出原因 |
 | `whatWentWrongStaysTheReasonWhenThereIsNowhereLeft` | 先前是牛擋著，後來又沒有路可以走到時，原因還是牛擋著；先前沒有原因時，才寫走不到 |
 

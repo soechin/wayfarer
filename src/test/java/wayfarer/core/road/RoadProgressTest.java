@@ -12,7 +12,7 @@ class RoadProgressTest {
 
 	private static final Pos TARGET = ORIGIN.offset(300, 0, 0);
 
-	private final RoadProgress progress = new RoadProgress(ORIGIN, TARGET);
+	private final RoadProgress progress = new RoadProgress(ORIGIN, TARGET, _ -> false);
 
 	@Test
 	void beginsNothingNewOnceItsTimeIsUp() {
@@ -40,7 +40,7 @@ class RoadProgressTest {
 		assertTrue(progress.wasOpen(TARGET, false));
 		assertFalse(progress.wasOpen(TARGET, true), "something was dug or placed");
 		assertFalse(progress.wasOpen(TARGET.offset(-1, 0, 0), false), "only a part of the way");
-		assertFalse(new RoadProgress(ORIGIN, ORIGIN).wasOpen(ORIGIN, false), "the player was there already");
+		assertFalse(new RoadProgress(ORIGIN, ORIGIN, _ -> false).wasOpen(ORIGIN, false), "the player was there already");
 	}
 
 	@Test
@@ -61,6 +61,16 @@ class RoadProgressTest {
 		progress.at(ORIGIN.offset(6, 0, 0));
 		assertFalse(progress.isStuck());
 		assertEquals(294, progress.trip().closest());
+	}
+
+	@Test
+	void theRoadCanEndNearTheTarget() {
+		Pos near = TARGET.offset(-2, 0, 0);
+		progress.endAt(near, ORIGIN.offset(290, 0, 0));
+		assertEquals(near, progress.trip().target());
+		assertEquals(8, progress.trip().closest());
+		assertEquals(ORIGIN, progress.trip().origin(), "the way back is as long as before");
+		assertFalse(progress.trip().near().test(near), "another place would only be farther from the target");
 	}
 
 	@Test

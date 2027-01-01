@@ -19,6 +19,8 @@ public final class Attempts {
 	private final Map<Pos, Set<Pos>> tried = new HashMap<>();
 	private final Map<Pos, String> reasons = new HashMap<>();
 	private final Set<Pos> givenUp = new HashSet<>();
+	/** Those that no way was found to. */
+	private final Set<Pos> farOff = new HashSet<>();
 
 	/** Takes note that it did not work from {@code place}. */
 	public void failed(Pos block, Pos place, String why) {
@@ -34,6 +36,12 @@ public final class Attempts {
 		reasons.put(block, why);
 	}
 
+	/** Takes note that there is no way to the block. It stays open, because the player can come by on the way to another one. */
+	public void noWay(Pos block, String why) {
+		farOff.add(block);
+		reasons.put(block, why);
+	}
+
 	/** Leaves the block, because there is nowhere left to try it from. When something went wrong with it before, that stays the reason, because it says more. */
 	public void nowhereLeft(Pos block, String why) {
 		givenUp.add(block);
@@ -43,6 +51,11 @@ public final class Attempts {
 	/** Whether the block may still be tried from somewhere. */
 	public boolean isOpen(Pos block) {
 		return !givenUp.contains(block);
+	}
+
+	/** Whether to look for a way to the block. */
+	public boolean mayApproach(Pos block) {
+		return isOpen(block) && !farOff.contains(block);
 	}
 
 	/** Whether the block may be tried from {@code place}. */

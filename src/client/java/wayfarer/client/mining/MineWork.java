@@ -50,6 +50,7 @@ import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -160,7 +161,7 @@ final class MineWork extends MiningSteps {
 	@Override
 	protected boolean goOn(Grid grid, Pos place) {
 		if (!pillar.holds(place)) pillar.leave();
-		List<Pos> open = open();
+		List<Pos> open = open(grid, place);
 		if (stop == null && !open.isEmpty()) stop = stop(open.getFirst());
 		return light(place)
 			|| stop == null && dig(grid, place, open)
@@ -170,9 +171,12 @@ final class MineWork extends MiningSteps {
 			|| stop == null && !open.isEmpty() && approach(grid, place, open);
 	}
 
-	/** What is to be dug yet, in the order in which the player does it, or nothing when there is enough. */
-	private List<Pos> open() {
-		List<Pos> open = left().stream().filter(attempts::isOpen).toList();
+	/**
+	 * What is to be dug yet, in the order in which the player does it, or nothing when there is enough. A block that no way was found to is only among it when the
+	 * player gets at it from where they are.
+	 */
+	private List<Pos> open(Grid grid, Pos place) {
+		List<Pos> open = left().stream().filter(pos -> attempts.mayApproach(pos) || target(grid, place, List.of(pos)) != null).toList();
 		if (open.isEmpty()) return open;
 		BlockPos any = BlockSurroundings.at(open.getFirst());
 		BlockState state = player.level().getBlockState(any);
@@ -227,12 +231,7 @@ final class MineWork extends MiningSteps {
 		Target target = target(grid, place, open);
 		if (target == null) return false;
 		Pos block = target.block();
-		String never = never(block);
-		if (never != null) {
-			attempts.giveUp(block, never);
-			outlooks.put(block, MineReport.Outlook.SAME);
-			return true;
-		}
+		if (hasToStay(block)) return true;
 		BlockPos dig = target.dig();
 		boolean itself = dig.equals(BlockSurroundings.at(block));
 		BlockState state = player.level().getBlockState(dig);
@@ -287,11 +286,15 @@ final class MineWork extends MiningSteps {
 		return inTheWay.isNatural(player.level().getBlockState(inFront)) && !trail.contains(pos) && attempts.isOpen(pos);
 	}
 
-	/** Why the block has to stay wherever the player stands, or null. */
-	private String never(Pos block) {
+	/** Gives the block up if it has to stay wherever the player stands; answers whether it has to. */
+	private boolean hasToStay(Pos block) {
 		BlockPos pos = BlockSurroundings.at(block);
 		BreakRules.Block surroundings = BlockSurroundings.of(player, pos, true);
-		return surroundings.fluid() != null ? BreakRules.refusal(surroundings) : MineRules.lost(lode, BlockSurroundings.lavaBelow(player.level(), pos));
+		String why = surroundings.fluid() != null ? BreakRules.refusal(surroundings) : MineRules.lost(lode, BlockSurroundings.lavaBelow(player.level(), pos));
+		if (why == null) return false;
+		attempts.giveUp(block, why);
+		outlooks.put(block, MineReport.Outlook.SAME);
+		return true;
 	}
 
 	/** Goes one block up on the pillar when that brings another log into reach, otherwise down. */
@@ -362,7 +365,7 @@ final class MineWork extends MiningSteps {
 		}
 		gathering.goesFor(item);
 		// The item can lie on the edge of a block with its middle beside it, where there may be no floor.
-		begin(road(under.up(1), () -> ItemFlight.comesTo(player, item)), result -> {
+		begin(road(under.up(1), () -> ItemFlight.comesTo(player, item), p -> access.picksUpOnceDug(p, item)), result -> {
 			if (!result.ok()) gathering.giveUp(item);
 		});
 		return true;
@@ -439,6 +442,7 @@ final class MineWork extends MiningSteps {
 		}
 		missed(place);
 		Pos nearest = open.getFirst();
+		if (hasToStay(nearest)) return true;
 		if (walkTo(grid, place, nearest, p -> within(grid, p, open, Access.BESIDE, 0))
 			|| walkTo(grid, place, nearest, p -> within(grid, p, open, player.blockInteractionRange(), 0))) return true;
 		if (lode.tree()) {
@@ -461,10 +465,13 @@ final class MineWork extends MiningSteps {
 			walk(grid, place, wayTo(grid, place, in).steps());
 			return true;
 		}
-		begin(road(nearest, () -> isAtOne() || !progress.hasTimeFor(0)), result -> {
-			if (result.ok()) return;
+		begin(road(nearest, () -> isAtOne() || !progress.hasTimeFor(0), p -> !p.equals(place) && isNear(p, nearest)), result -> {
+			if (result.ok()) {
+				wanted = nearest;
+				return;
+			}
 			List<Pos> given = ++failedRoads == MAX_ROADS ? open : List.of(nearest);
-			given.forEach(block -> attempts.giveUp(block, result.reason()));
+			given.forEach(block -> attempts.noWay(block, result.reason()));
 			// From a doorway no way begins at all, and that changes as soon as the player is out of it.
 			Grid now = around(player);
 			if (result.code() == ErrorCode.NO_PATH && now.standable(Walking.place(player, now))) {
@@ -493,15 +500,24 @@ final class MineWork extends MiningSteps {
 		return null;
 	}
 
+	/**
+	 * Whether the hand gets at the block from that place, when no road leads to where the block itself is, such as with lava above it or no floor below. Design choice:
+	 * what is in between does not count, because some of it is gone once the player is there. Cost: where something has to stay in front of the block, a road is made in vain,
+	 * for at most as many places as {@link Attempts} tries.
+	 */
+	private boolean isNear(Pos place, Pos block) {
+		return !place.down(1).equals(block) && attempts.mayTry(block, place) && access.reaches(access.eyesOnceDug(place), block);
+	}
+
 	/** Whether the player gets at one of the blocks from where they are. */
 	private boolean isAtOne() {
 		Grid grid = around(player);
 		return target(grid, Walking.place(player, grid), left().stream().filter(attempts::isOpen).toList()) != null;
 	}
 
-	private Ready road(Pos target, BooleanSupplier enough) {
+	private Ready road(Pos target, BooleanSupplier enough, Predicate<Pos> near) {
 		Set<Pos> kept = Stream.concat(trail.stream(), vein.stream().filter(pos -> !attempts.isOpen(pos))).collect(Collectors.toSet());
-		return RoadMaking.toward(player, target, new RoadAim("mine", false, inTheWay::isNatural, kept::contains, torches, enough, _ -> {
+		return RoadMaking.toward(player, target, new RoadAim("mine", false, inTheWay::isNatural, kept::contains, torches, enough, near, _ -> {
 		}, inTheWay::with));
 	}
 
@@ -524,6 +540,6 @@ final class MineWork extends MiningSteps {
 	}
 
 	private MineReport.Outlook outlook(Pos block) {
-		return attempts.isOpen(block) ? MineReport.Outlook.OPEN : outlooks.getOrDefault(block, MineReport.Outlook.UNSURE);
+		return attempts.mayApproach(block) ? MineReport.Outlook.OPEN : outlooks.getOrDefault(block, MineReport.Outlook.UNSURE);
 	}
 }

@@ -63,6 +63,11 @@ public final class Access {
 		return player.position().add(0, eyeHeight(grid, place, 0), 0);
 	}
 
+	/** The same for a place that may still have to be dug, with a whole block below it. */
+	public Vec3 eyesOnceDug(Pos place) {
+		return new Vec3(place.x() + 0.5, place.y() + player.getEyeHeight(Pose.STANDING), place.z() + 0.5);
+	}
+
 	private double eyeHeight(Grid grid, Pos place, int higher) {
 		return player.getEyeHeight(higher == 0 && grid.burns(place) ? Pose.CROUCHING : Pose.STANDING);
 	}
@@ -103,14 +108,19 @@ public final class Access {
 	/** The way from {@code place} to the nearest one where the item comes to the player, at the latest once they have gone {@link #closer}. */
 	public PathFinder.Result way(Grid grid, Pos place, ItemEntity item) {
 		Pos at = BlockSurroundings.pos(item.blockPosition());
-		return PathFinder.search(grid, place, new Around(at, BESIDE, p -> picksUp(grid, p, item.getBoundingBox())), FEW_PLACES);
+		return PathFinder.search(grid, place, new Around(at, BESIDE, p -> picksUp(p, grid.floor(p), item)), FEW_PLACES);
 	}
 
-	private boolean picksUp(Grid grid, Pos place, AABB item) {
-		Vec3 middle = item.getCenter();
-		Vec3 closest = new Vec3(Closer.closest(place.x(), middle.x), grid.floor(place), Closer.closest(place.z(), middle.z));
+	/** Whether the item comes to a player in that place, which may still have to be dug and has a whole block below it. */
+	public boolean picksUpOnceDug(Pos place, ItemEntity item) {
+		return picksUp(place, place.y(), item);
+	}
+
+	private boolean picksUp(Pos place, double floor, ItemEntity item) {
+		Vec3 middle = item.getBoundingBox().getCenter();
+		Vec3 closest = new Vec3(Closer.closest(place.x(), middle.x), floor, Closer.closest(place.z(), middle.z));
 		AABB body = player.getDimensions(Pose.STANDING).makeBoundingBox(closest);
-		return ItemFlight.pickup(body.inflate(-Closer.SHORT, 0, -Closer.SHORT)).intersects(item);
+		return ItemFlight.pickup(body.inflate(-Closer.SHORT, 0, -Closer.SHORT)).intersects(item.getBoundingBox());
 	}
 
 	/** What to do at the end of that way when the item has not come yet: a step closer to it. Null for a player who still has to walk there. */

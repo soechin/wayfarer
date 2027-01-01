@@ -4,6 +4,8 @@ import wayfarer.core.control.WaitLimits;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
 
+import java.util.function.Predicate;
+
 /** How far one call to make a road has come, and when it has to end although the target is not reached. */
 public final class RoadProgress {
 	/**
@@ -29,8 +31,9 @@ public final class RoadProgress {
 	private Trip trip;
 	private int failures;
 
-	public RoadProgress(Pos origin, Pos target) {
-		trip = Trip.begin(origin, target);
+	/** @param near see {@link Trip} */
+	public RoadProgress(Pos origin, Pos target, Predicate<Pos> near) {
+		trip = Trip.begin(origin, target, near);
 	}
 
 	public Trip trip() {
@@ -57,6 +60,11 @@ public final class RoadProgress {
 		Trip now = trip.at(place);
 		if (now.closest() < trip.closest()) failures = 0;
 		trip = now;
+	}
+
+	/** Takes note that the road ends at this place, because none leads to the target itself. The player has got to {@code place}. */
+	public void endAt(Pos there, Pos place) {
+		trip = trip.only(there, place);
 	}
 
 	/** Takes note of a walk, a dig or a placement that went wrong. */

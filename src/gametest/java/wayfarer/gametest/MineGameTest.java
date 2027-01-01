@@ -51,7 +51,7 @@ import static wayfarer.gametest.RockScene.tunnel;
 
 /**
  * {@code mine} on a rock high in the air: it takes a vein that goes on behind stone, one deep below the player, one at the end of a dark tunnel, which gets torches, one near a tunnel, from which it digs, and a tree higher than the player reaches, all of it with the right tool and dirt to stand on, never on its logs, also a log that drops onto its crown, and no log more than asked for without a tool; steps closer to what lies in a slot;
- * walks down no further than a jump goes up; does not begin in a doorway, nor go on in one; gets out of water that something has pushed the player into; digs nothing with a pickaxe that is not good enough; leaves ore beside or above lava; goes on in a second call when the time is up, also on the way there; stops when the
+ * walks down no further than a jump goes up; does not begin in a doorway, nor go on in one; gets out of water that something has pushed the player into; digs nothing with a pickaxe that is not good enough; leaves ore beside or above lava, and takes ore that it only gets beside; goes on in a second call when the time is up, also on the way there; stops when the
  * inventory is full or the tool is gone; leaves alone what players have built; and stops when paused.
  */
 public class MineGameTest implements FabricClientGameTest {
@@ -113,6 +113,7 @@ public class MineGameTest implements FabricClientGameTest {
 			keepsOreForABetterPickaxe(ctx, server, mcp);
 			leavesOreBesideLava(ctx, server, mcp);
 			leavesOreAboveLava(ctx, server, mcp);
+			minesOreWithLavaAboveItsPlace(ctx, server, mcp);
 			goesOnInASecondCall(ctx, server, mcp);
 			goesOnWhenTheTimeIsUpOnTheWay(ctx, server, mcp);
 			forgetsATreeThatIsGone(ctx, server, mcp);
@@ -458,6 +459,20 @@ public class MineGameTest implements FabricClientGameTest {
 		ctx.waitTicks(SETTLE_TICKS);
 		expectOnServer(server, kept, "iron_ore", "beside lava");
 		checkCount(server, Blocks.LAVA, 1, "lava should not flow");
+	}
+
+	/** The lava is two blocks above the ore, so nobody may dig their way into the place of the ore itself. */
+	private static void minesOreWithLavaAboveItsPlace(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		rock(server);
+		fill(server, new BlockPos(-SIDE, FEET, WALL), new BlockPos(SIDE, Y + ABOVE, SOUTH), "stone");
+		BlockPos ore = ORE.south(6);
+		placeAsGenerated(ctx, server, ore, "iron_ore");
+		placeAsGenerated(ctx, server, ore.above(2), "lava");
+		teleport(ctx, server, 0, FEET, 0);
+		carry(ctx, server, 0, List.of("iron_pickaxe"));
+		checkAll(mine(ctx, mcp, ore), "iron_ore", 1, "raw_iron", "with lava above its place");
+		ctx.waitTicks(SETTLE_TICKS);
+		checkCount(server, Blocks.LAVA, 1, "the lava should not flow");
 	}
 
 	private static void leavesOreAboveLava(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

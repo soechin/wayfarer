@@ -116,6 +116,10 @@ Like [make_path](make_path.md), it does one small thing at a time and then looks
 2. It waits for what dropped, and goes to where it lies. An item that lies on leaves or the like up in the tree falls when it digs these.
 3. It walks to the nearest place from which it gets at one of the other blocks, right beside it if possible, so that the drops come to the player.
 4. When it cannot walk there, it digs a way to ore, 1 wide and 2 high, like `make_path`, but without placing blocks. It begins where the player gets to the ore the soonest: a cave or a tunnel that is there already, when a walk to it saves digging, or else the place above the ore. To a tree it digs no way.
+   - The way leads toward the place of the ore itself and ends as soon as the player sees and reaches it.
+   - When the place of the ore cannot be got into, such as with lava two blocks above it, with planks on top of it or with no floor below it, a way to a place from which the ore is in reach will do. What a way must not dig stays as it is.
+   - It does the same to get at what has dropped.
+   - Ore to which it finds no way at all is still mined when the player gets at it from where they are for another block.
 
 On the way to ore it puts up torches where it is dark, as long as the player carries any, in the same places as [make_path](make_path.md#light), also while the player walks through a cave or an old tunnel. It puts none on ore of the kind that it mines, and none at trees.
 
@@ -188,6 +192,7 @@ A mob that attacks the player, lava that they get into, and the player who pause
 - A drop can roll away or fall deep. After 3 tries it is left, and listed under `drops`. The same goes for one to which there is still no way when the last block is mined.
 - When the time is over on top of the pillar, or something ends the call there, its blocks stay. The player can walk down from it. That is most likely with cobblestone but no pickaxe, because each block takes 10 seconds then, and drops nothing.
 - A vein to which two ways in a row could not be dug is left.
+- When only a place near the ore can be got to, whether the ore can be seen from there shows only once the player is there. Where something like planks hides it, the way was dug for nothing. After three such places the ore is left.
 - Adult piglins within 16 blocks attack the player who breaks gold ore, also in the Nether, see [break_block](break_block.md#limits).
 - It does not watch out for mobs.
 - It does not go anywhere only to light it: where the player does not walk, it stays dark.
@@ -242,6 +247,7 @@ On a rock at y=250. Where nothing else is said, `count` is 1, so that all the ot
 - Iron ore with a wooden pickaxe: the exact error, and the ore stays.
 - Three blocks of ore, one with lava behind it: two are mined, the third is left with the reason, and the lava does not flow.
 - Ore above lava stays.
+- Ore deep in rock with lava two blocks above it: it is mined from the side, the player has what it dropped, and the lava does not flow.
 - 16 logs by hand: the first call ends with `stopped=time_up` and the right numbers, and the second one, for a block under `left`, takes the rest.
 - Coal ore deep in the rock, for a player who digs slowly: the first call ends on the way with the exact error, and the second one, for the same block, mines it.
 - Logs without leaves in the very places of a tree that it has just felled are refused, and stay.

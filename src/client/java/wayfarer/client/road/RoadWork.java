@@ -271,13 +271,14 @@ final class RoadWork implements Action {
 		return true;
 	}
 
-	/** Goes on with the search; answers the reply when there is no way. */
+	/** Goes on with the search; answers the reply when there is no way. When a place near the target has to do, the next search is for the road there. */
 	private ToolResult search(Pos place) {
 		RoadSearch.Result result = search.advance(PLACES);
 		if (result == null) return null;
 		search = null;
+		if (result.near() != null) progress.endAt(result.near(), place);
 		plan = new RoadPlan(result.steps(), progress.trip());
-		return result.found() ? null : noWay(place, result);
+		return result.found() || result.near() != null ? null : noWay(place, result);
 	}
 
 	/** Begins to dig the block, or first a plant in front of it, which a road leads through but nobody can reach through. */

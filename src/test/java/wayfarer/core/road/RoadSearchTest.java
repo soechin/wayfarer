@@ -10,6 +10,7 @@ import wayfarer.core.road.RoadSearch.Result;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -322,6 +323,28 @@ class RoadSearchTest {
 		result.steps().forEach(ground::dig);
 		assertTrue(PathFinder.find(ground, start, Goal.at(target)).found(), "there");
 		assertTrue(PathFinder.find(ground, target, Goal.at(start)).found(), "back");
+	}
+
+	@Test
+	void namesThePlaceNearTheTargetThatWillDoWhenNoRoadLeadsToTheTargetItself() {
+		Pos ore = new Pos(5, 1, 0);
+		List<TestGround> blocked = List.of(
+			TestGround.rock(9, START).set(5, 3, 0, TestGround.LAVA),
+			TestGround.rock(9, START).set(5, 2, 1, TestGround.LAVA),
+			TestGround.rock(9, START).fill(new Pos(5, 2, 0), new Pos(5, 3, 0), TestGround.PLANKS),
+			TestGround.rock(9, START).fill(new Pos(5, -6, 0), new Pos(5, 0, 0), TestGround.AIR));
+		for (TestGround ground : blocked) {
+			Result result = near(ground, ore, place -> place.straight(ore) <= 2);
+			assertEquals(new Pos(4, 1, 0), result.near(), "beside it");
+			assertTrue(search(ground, result.near()).found(), "a road leads there");
+			assertNull(near(ground, ore, _ -> false).near(), "only the target itself will do");
+		}
+		assertEquals(new Pos(3, 1, 0), near(blocked.getFirst(), ore, place -> place.x() <= 3).near(), "the nearest of those that will do");
+		assertNull(near(TestGround.rock(9, START), ore, _ -> true).near(), "a road leads to the target itself");
+	}
+
+	private static Result near(TestGround ground, Pos target, Predicate<Pos> near) {
+		return new RoadSearch(ground, Trip.begin(START, target, near), null, START, NARROW).advance(ALL);
 	}
 
 	/** A shore with its top at {@code height}, made of that block, and lava from three blocks away as far as one can see. */

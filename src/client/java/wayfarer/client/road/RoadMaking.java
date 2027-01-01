@@ -50,7 +50,7 @@ public final class RoadMaking {
 		RoadGround ground = new RoadGround(player, aim, aim.kept(), Set.of());
 		Pos start = Walking.place(player, ground);
 		if (!ground.standable(start) && !ground.swims(start)) return Ready.answered(Walking.noStart(player, aim.tool(), ""));
-		return Ready.to(new RoadWork(player, new RoadProgress(start, ground.nearestPlace(target)), aim));
+		return Ready.to(new RoadWork(player, new RoadProgress(start, ground.nearestPlace(target), aim.near()), aim));
 	}
 
 	private static Ready landing(LocalPlayer player, BlockPos target) {

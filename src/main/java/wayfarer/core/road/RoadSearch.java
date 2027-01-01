@@ -55,9 +55,10 @@ public final class RoadSearch {
 	 *
 	 * @param nearest   without a road, the place nearest to the target in a straight line among those that were tried; null if there
 	 *                  is a road or nothing was tried
+	 * @param near      the same of those that will do as well, see {@link Trip}; null if there is a road or no such place was tried
 	 * @param obstacles without a road, why there was no digging or placing in some places
 	 */
-	public record Result(List<Step> steps, Failure failure, Pos nearest, Set<Obstacle> obstacles) {
+	public record Result(List<Step> steps, Failure failure, Pos nearest, Pos near, Set<Obstacle> obstacles) {
 		public boolean found() {
 			return failure == null;
 		}
@@ -101,6 +102,7 @@ public final class RoadSearch {
 	private long order;
 	private int visited;
 	private Pos nearest;
+	private Pos near;
 
 	/**
 	 * @param before the place that the player came from, or null; to go on in the same direction is no turn
@@ -125,7 +127,7 @@ public final class RoadSearch {
 
 	/** Looks at so many places more, and answers the result, or null if it is not done yet. */
 	Result advance(int places) {
-		if (!ground.standable(start)) return new Result(List.of(), Failure.START_NOT_STANDABLE, null, Set.of());
+		if (!ground.standable(start)) return new Result(List.of(), Failure.START_NOT_STANDABLE, null, null, Set.of());
 		for (int i = 0; i < places; i++) {
 			Node node = next();
 			if (node == null) return failed(Failure.NO_WAY);
@@ -136,6 +138,7 @@ public final class RoadSearch {
 			}
 			if (++visited > MAX_VISITED) return failed(Failure.SEARCH_LIMIT);
 			if (distance(node.pos()) < distance(nearest)) nearest = node.pos();
+			if ((near == null || distance(node.pos()) < distance(near)) && trip.near().test(node.pos())) near = node.pos();
 			if (node.before() == null || !isInRoomOfTarget(node.pos())) goOnFrom(node);
 		}
 		return null;
@@ -275,13 +278,13 @@ public final class RoadSearch {
 		if (stranded != null) return found(stranded);
 		Set<Obstacle> obstacles = digging.obstacles();
 		if (blocksRunOut) obstacles.add(Obstacle.NO_BLOCKS);
-		return new Result(List.of(), why, nearest, obstacles);
+		return new Result(List.of(), why, nearest, near, obstacles);
 	}
 
 	private static Result found(Node end) {
 		List<Step> steps = new ArrayList<>();
 		for (Node n = end; n.before() != null; n = n.before().last()) steps.add(n.step());
 		Collections.reverse(steps);
-		return new Result(steps, null, null, Set.of());
+		return new Result(steps, null, null, null, Set.of());
 	}
 }

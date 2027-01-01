@@ -44,6 +44,17 @@ class AttemptsTest {
 	}
 
 	@Test
+	void aBlockWithoutAWayToItIsStillTriedFromAPlaceOnTheWayToAnother() {
+		assertTrue(attempts.mayApproach(BLOCK));
+		attempts.noWay(BLOCK, "no way leads to it");
+		assertFalse(attempts.mayApproach(BLOCK));
+		assertTrue(attempts.mayTry(BLOCK, PLACE));
+		assertEquals("no way leads to it", attempts.why(BLOCK));
+		attempts.giveUp(BLOCK.up(1), "there is lava beside it");
+		assertFalse(attempts.mayApproach(BLOCK.up(1)));
+	}
+
+	@Test
 	void whatWentWrongStaysTheReasonWhenThereIsNowhereLeft() {
 		attempts.failed(BLOCK, PLACE, "a cow is in the way");
 		attempts.nowhereLeft(BLOCK, "no way leads to it");
