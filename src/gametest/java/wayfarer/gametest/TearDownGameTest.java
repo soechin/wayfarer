@@ -431,7 +431,7 @@ public class TearDownGameTest implements FabricClientGameTest {
 		checkThere(server, "after a well", "cobblestone at=0,251,-1;-1,251,0;1,251,0;0,251,1", "water at=0,251,0");
 	}
 
-	/** Three blocks of it on the floor, and a roof over nothing but air. Only the roof leaves no water. */
+	/** Three blocks of it on the floor, and a roof over nothing but air. Only the roof leaves no water. In creative mode no ice does. */
 	private static void leavesIceThatWouldBecomeWater(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, 0, -4);
 		fill(ctx, server, new BlockPos(-1, FEET, 0), new BlockPos(1, FEET, 0), "ice");
@@ -442,6 +442,10 @@ public class TearDownGameTest implements FabricClientGameTest {
 		checkEnd(" hint=\"take it up with break_block and enchantment=silk_touch, which leaves no water, or leave it there\"\nleft\n"
 			+ "- ice n=3 at=-1..1,251,0 why=\"water would be left in its place, which would flow out\"", reply, "ice");
 		checkThere(server, "after ice", "ice at=-1..1,251,0");
+		gameMode(ctx, server, GameType.CREATIVE);
+		checkStart("OK broke=3 pos=", mcp.call(ctx, "tear_down", blocks("ice at=-1..1,251,0")), "ice in creative mode");
+		checkThere(server, "after ice in creative mode");
+		gameMode(ctx, server, GameType.SURVIVAL);
 	}
 
 	private static void leavesWhatCarriesSomethingElse(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

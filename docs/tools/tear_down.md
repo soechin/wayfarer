@@ -67,7 +67,7 @@ Each of these is listed under `left`, and the others are taken down all the same
 | What can have something in it: everything that holds items, such as chests, furnaces, hoppers, shelves, lecterns and campfires, and the ender chest. A crafting table holds nothing and goes | Take out what is in it and break it with `break_block`, before the call or after it |
 | What the world itself makes, [as `make_path` sees it](make_path.md#what-it-digs), such as stone, dirt, sand and logs. So the ground below a house stays. Cobblestone and planks are not natural, and neither are the helper blocks that [build](build.md#helper-blocks) has left at the building that is remembered, whatever they are made of | Set `natural=true`, with lines for only what is to go |
 | Water and lava, every block beside them, because they would flow out, and blocks with water in them | Place a block into it with `place_block` |
-| Ice on top of another block, because it becomes water when it breaks. Ice over nothing but air goes | Take it up with `break_block` and `enchantment=silk_touch` |
+| Ice on top of another block, because it becomes water when it breaks. Ice over nothing but air goes, and so does all of it in creative mode | Take it up with `break_block` and `enchantment=silk_touch` |
 | What carries or holds something that is not named and not natural, such as a torch on a wall. Both stay | Name it as well, if nobody needs it |
 | What would drop nothing, because the player carries no tool that is good enough, or only one that is about to break and worth a repair | Craft the tool that the reason names, or repair the one |
 | The light in the frame of a nether portal, when only that is named | Name the `obsidian` of the frame: the light goes with it |
@@ -182,7 +182,7 @@ On a stone floor at y=250. After each scene the whole place is compared: what wa
 - Planks that appear on two blocks, at the far end of a niche, while the player takes others down: they have both at the end.
 - A wall of logs with planks on it: the planks go, and the logs stay with the reason. With `natural=true` the logs go, too.
 - A basin with water in it: the 4 blocks that hold the water stay, the others go, and nothing flows out.
-- Ice on the floor and a roof of ice over nothing but air: the roof goes, and the ice on the floor stays with the reason.
+- Ice on the floor and a roof of ice over nothing but air: the roof goes, and the ice on the floor stays with the reason. In creative mode it goes, too.
 - A wall with a torch and a flower that are not named: the block that carries the torch stays with the torch, and the flower goes.
 - A wall with a door, with `open` for its lower half and then for its upper one: the wall goes, and the whole door stays with the reason. Without `open`, naming one half takes all of it.
 - A ceiling with sand on it, with the player below: the ceiling goes, the sand lies on the floor, and the player is not hurt.

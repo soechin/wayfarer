@@ -423,9 +423,9 @@ public final class BlockSurroundings {
 		return Collapse.falls(state);
 	}
 
-	/** Id of the water that breaking the block leaves there, as ice does, or null. */
-	public static String fluidLeft(Level level, BlockPos broken) {
-		return name(left(level, broken).getFluidState());
+	/** Id of the water that breaking the block leaves there, as ice does, or null. Vanilla: none in creative mode ({@code ServerPlayerGameMode.destroyBlock}). */
+	public static String fluidLeft(Player player, BlockPos broken) {
+		return player.hasInfiniteMaterials() ? null : name(left(player.level(), broken).getFluidState());
 	}
 
 	/**

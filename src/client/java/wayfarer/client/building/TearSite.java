@@ -128,7 +128,7 @@ final class TearSite extends Plot {
 		Pos other = otherHalf(place);
 		boolean staysWhole = other != null && list.leavesOpen(other) && state(other).is(there.getBlock());
 		String why = staysWhole ? BlockSurroundings.name(player.level(), BlockSurroundings.at(other)) + NaturalBlocks.GOES_WITH_IT
-			: TearRules.stays(kind.known(), beside(at), BlockSurroundings.fluidLeft(player.level(), at), natural || isPlaced(place));
+			: TearRules.stays(kind.known(), beside(at), BlockSurroundings.fluidLeft(player, at), natural || isPlaced(place));
 		if (why == null) going.add(place);
 		else staying.put(place, new BlockLines.Block(place, id, why));
 	}
