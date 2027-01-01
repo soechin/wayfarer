@@ -107,6 +107,7 @@ OK pos=7,64,15 left=4 left_boat="oak_boat at 6,62,13" why="this bank is too high
 
 ## 錯誤
 
+- `INVALID_ARGUMENT`：沒有給 `x` 或 `z`，或不是整數。
 - `NOT_IN_WORLD`：玩家不在世界裡，或中途離開世界。
 - `NO_ITEM`：沒有帶船。`sail` 放到水上的那一艘還浮在某處時，原因會寫出它在哪裡，以及為什麼用不了，例如走不到，或有別人坐在上面。
 - `NO_PATH`
@@ -125,9 +126,11 @@ OK pos=7,64,15 left=4 left_boat="oak_boat at 6,62,13" why="this bank is too high
   - AI 取消了呼叫。AI 收不到這個結果。
 - `PAUSED`：玩家暫停了 AI。原因會寫出玩家在哪裡，以及還坐在船上、船留在水上的哪裡，或船變成的物品在哪裡、還沒撿起來。下一次呼叫會從那裡繼續。船[不能帶走](#哪一艘船)時，會寫出原因。船已經變成物品時，下一次呼叫不會再去撿：在陸地上可以用 `goto` 走過去撿；在水裡就撿不到了，除非它自己漂到玩家身邊。
 - `ATTACKED`：被生物[攻擊](README.zh-TW.md#自己還手)，但不是在划船時。
+- `INTERRUPTED`：[其他玩家有狀況](README.zh-TW.md#其他玩家有狀況時)，而 AI 當時還不知道。
 - `IN_LAVA`：玩家[碰到熔岩](README.zh-TW.md#離開熔岩)。
 - `DEAD`：玩家已經死亡，或途中死亡。
 - `BUSY`：已經有另一個動作在執行。
+- `TIMEOUT`：沒有在最長時間內結束，例如單人遊戲一直暫停著。動作會被取消。
 
 ## 限制
 

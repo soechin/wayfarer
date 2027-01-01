@@ -210,7 +210,7 @@ got
   - 附近挖不到那種地面或岩石；提示會寫出要去哪裡。
   - 物品欄放不下。
   - 玩家重生或換了維度，或 AI 取消了呼叫。
-- `PAUSED`、`ATTACKED`、`IN_LAVA`、`DEAD`、`BUSY`、`TIMEOUT`：跟[每個工具](README.zh-TW.md#回傳內容)一樣。
+- `PAUSED`、`ATTACKED`、`INTERRUPTED`、`IN_LAVA`、`DEAD`、`BUSY`、`TIMEOUT`：跟[每個工具](README.zh-TW.md#回傳內容)一樣。
 
 ## 測試
 

@@ -291,6 +291,7 @@ OK killed=end_crystal pos=33,95,24 left=9 health=19 you=33,61,19
 - `DEAD`：玩家已經死了，或途中死亡。
 - `BUSY`：另一個動作還在進行。
 - `ATTACKED`：呼叫之前被生物[攻擊](README.zh-TW.md#自己還手)，而 AI 還沒得知。已經開始的戰鬥會繼續打。
+- `INTERRUPTED`：[其他玩家有狀況](README.zh-TW.md#其他玩家有狀況時)，而 AI 當時還不知道。
 - `IN_LAVA`：玩家[碰到熔岩](README.zh-TW.md#離開熔岩)。
 - `PAUSED`：玩家在呼叫前或途中暫停 AI。
 - `TIMEOUT`：超過應有的時間還沒結束，例如單人遊戲一直暫停著。這時會取消動作。

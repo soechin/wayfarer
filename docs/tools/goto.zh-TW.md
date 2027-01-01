@@ -553,6 +553,7 @@ goto 要等走路結束，才把結果回傳給 AI。下面任何一種情況發
   - 玩家已經死亡。
   - 走到一半死亡。原因會寫出在哪裡。
 - `ATTACKED`：被生物[攻擊](README.zh-TW.md#自己還手)。
+- `INTERRUPTED`：[其他玩家有狀況](README.zh-TW.md#其他玩家有狀況時)，而 AI 當時還不知道。
 - `IN_LAVA`：玩家[碰到熔岩](README.zh-TW.md#離開熔岩)。
 - `BUSY`：已經有另一個動作在執行。
 - `PAUSED`

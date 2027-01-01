@@ -142,7 +142,7 @@ left
   - 一塊都沒挖也沒填，原因會寫出為什麼。
   - 玩家重生或換了維度，或 AI 取消了呼叫。
 - `BUSY`：另一個 `level_ground`、`build` 或 `tear_down` 呼叫正在做，或有別的動作在做。
-- `PAUSED`、`ATTACKED`、`IN_LAVA`、`DEAD`、`TIMEOUT`：跟[每個工具](README.zh-TW.md#回傳內容)一樣。
+- `PAUSED`、`ATTACKED`、`INTERRUPTED`、`IN_LAVA`、`DEAD`、`TIMEOUT`：跟[每個工具](README.zh-TW.md#回傳內容)一樣。
 
 ## 測試
 

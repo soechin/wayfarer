@@ -107,6 +107,7 @@ Between two calls the player sits in the boat, which lies still.
 
 ## Errors
 
+- `INVALID_ARGUMENT`: `x` or `z` is missing or not a whole number.
 - `NOT_IN_WORLD`: the player is not in a world, or left it on the way.
 - `NO_ITEM`: they carry no boat. When the one that `sail` has put onto the water still floats somewhere, the reason says where, and why it is of no use, such as that they do not get to it or that somebody else sits in it.
 - `NO_PATH`
@@ -125,9 +126,11 @@ Between two calls the player sits in the boat, which lies still.
   - The AI cancelled the call. It does not see this reply.
 - `PAUSED`: the player paused the AI. The reason says where they are, and whether they sit in the boat, it lies on the water, or it is an item that they have not picked up yet. The next call goes on from there. When the boat [has to stay](#which-boat), the reason says why. The next call does not know a boat that is an item by then. The player picks it up with `goto` when it is on land. In the water it is lost, unless it floats to them.
 - `ATTACKED`: a mob [attacked](README.md#fighting-back), but not while they rowed.
+- `INTERRUPTED`: something [happened to another player](README.md#when-something-happens-to-another-player) that the AI did not know of yet.
 - `IN_LAVA`: the player [got into lava](README.md#out-of-lava).
 - `DEAD`: the player is dead, or died meanwhile.
 - `BUSY`: another action is already running.
+- `TIMEOUT`: it did not end in the time it can take, for example because a singleplayer game stayed paused. It is cancelled.
 
 ## Limits
 

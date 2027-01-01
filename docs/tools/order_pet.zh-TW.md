@@ -77,6 +77,7 @@ OK pet=wolf pos=12,64,5 state=sit changed=false
 - `DEAD`：玩家已經死亡，或中途死亡。
 - `BUSY`：另一個動作正在進行。
 - `ATTACKED`：被生物[攻擊](README.zh-TW.md#自己還手)。
+- `INTERRUPTED`：[其他玩家有狀況](README.zh-TW.md#其他玩家有狀況時)，而 AI 當時還不知道。
 - `IN_LAVA`：玩家[碰到熔岩](README.zh-TW.md#離開熔岩)。
 - `PAUSED`：玩家暫停了 AI，不論是之前還是中途。已經點了、伺服器還沒確認時，原因會說出來：寵物還是可能照做。
 - `TIMEOUT`：超過應有的時間還沒結束，例如單人遊戲一直停在暫停畫面。動作會取消。

@@ -150,7 +150,7 @@ A field of 9 by 9 takes about a minute. In a larger one, a call gets through abo
   - Nothing could be harvested, tilled or planted, and nothing was picked up; the reason says why.
   - The player respawned or changed dimension, or the AI cancelled the call.
 - `BUSY`: another action is running.
-- `PAUSED`, `ATTACKED`, `IN_LAVA`, `DEAD`, `TIMEOUT`: as for [every tool](README.md#replies).
+- `PAUSED`, `ATTACKED`, `INTERRUPTED`, `IN_LAVA`, `DEAD`, `TIMEOUT`: as for [every tool](README.md#replies).
 
 ## Tests
 

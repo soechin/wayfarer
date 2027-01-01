@@ -553,6 +553,7 @@ The player sees a line along the way and a mark at the target, see [On the scree
   - The player is dead.
   - The player died during the walk. The reason then says where.
 - `ATTACKED`: a mob [attacked](README.md#fighting-back).
+- `INTERRUPTED`: something [happened to another player](README.md#when-something-happens-to-another-player) that the AI did not know of yet.
 - `IN_LAVA`: the player got [into lava](README.md#out-of-lava).
 - `BUSY`: another action is already running.
 - `PAUSED`

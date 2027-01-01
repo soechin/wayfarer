@@ -77,6 +77,7 @@ OK pet=wolf pos=12,64,5 state=sit changed=false
 - `DEAD`: the player is dead, or died meanwhile.
 - `BUSY`: another action is already running.
 - `ATTACKED`: a mob [attacked](README.md#fighting-back).
+- `INTERRUPTED`: something [happened to another player](README.md#when-something-happens-to-another-player) that the AI did not know of yet.
 - `IN_LAVA`: the player [got into lava](README.md#out-of-lava).
 - `PAUSED`: the player paused the AI, before or meanwhile. When there was a click that the server had not confirmed yet, the reason says so: the pet can still do as it was told.
 - `TIMEOUT`: it did not end in the time it can take, for example because a singleplayer game stayed paused. It is cancelled.

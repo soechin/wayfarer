@@ -83,6 +83,7 @@ OK dim=minecraft:the_nether pos=12,64,-5
   - 沒有在最長時間內結束。動作會被取消。
 - `DEAD`：玩家已經死亡，或途中死亡，在死後立刻重生的世界裡也一樣。
 - `ATTACKED`：被生物[攻擊](README.zh-TW.md#自己還手)。
+- `INTERRUPTED`：[其他玩家有狀況](README.zh-TW.md#其他玩家有狀況時)，而 AI 當時還不知道。
 - `IN_LAVA`：玩家[碰到熔岩](README.zh-TW.md#離開熔岩)。
 - `BUSY`：已經有另一個動作在執行。
 - `PAUSED`：玩家暫停了 AI。如果已經站在傳送門裡，遊戲還是會把玩家送走。

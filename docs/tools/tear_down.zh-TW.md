@@ -152,7 +152,7 @@ drops
   - 一塊都沒拆，原因會寫出為什麼。只剩儲物箱或天然方塊時也是這個錯誤。
   - 玩家重生或換了維度，或 AI 取消了呼叫。
 - `BUSY`：另一個 `tear_down`、`build` 或 `level_ground` 呼叫正在做，或有別的動作在做。
-- `PAUSED`、`ATTACKED`、`IN_LAVA`、`DEAD`、`TIMEOUT`：跟[每個工具](README.zh-TW.md#回傳內容)一樣。
+- `PAUSED`、`ATTACKED`、`INTERRUPTED`、`IN_LAVA`、`DEAD`、`TIMEOUT`：跟[每個工具](README.zh-TW.md#回傳內容)一樣。
 
 ## 測試
 

@@ -210,7 +210,7 @@ A mob that attacks the player, lava that they get into, and the player who pause
   - No ground or rock of that kind can be dug near here; the hint is where to go.
   - There is no room in the inventory.
   - The player respawned or changed dimension, or the AI cancelled the call.
-- `PAUSED`, `ATTACKED`, `IN_LAVA`, `DEAD`, `BUSY`, `TIMEOUT`: as for [every tool](README.md#replies).
+- `PAUSED`, `ATTACKED`, `INTERRUPTED`, `IN_LAVA`, `DEAD`, `BUSY`, `TIMEOUT`: as for [every tool](README.md#replies).
 
 ## Tests
 

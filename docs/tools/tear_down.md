@@ -152,7 +152,7 @@ With iron tools, one call takes down about 70 to 150 blocks.
   - Nothing could be taken down; the reason says why. This also comes when only chests or natural blocks are left.
   - The player respawned or changed dimension, or the AI cancelled the call.
 - `BUSY`: another call of `tear_down`, `build` or `level_ground` is at work, or another action.
-- `PAUSED`, `ATTACKED`, `IN_LAVA`, `DEAD`, `TIMEOUT`: as for [every tool](README.md#replies).
+- `PAUSED`, `ATTACKED`, `INTERRUPTED`, `IN_LAVA`, `DEAD`, `TIMEOUT`: as for [every tool](README.md#replies).
 
 ## Tests
 

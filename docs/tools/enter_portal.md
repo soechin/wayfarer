@@ -83,6 +83,7 @@ So a `goto` can follow at once.
   - It did not end within the longest time it can take. It is cancelled.
 - `DEAD`: the player is dead, or died meanwhile, also in a world that brings them back at once.
 - `ATTACKED`: a mob [attacked](README.md#fighting-back).
+- `INTERRUPTED`: something [happened to another player](README.md#when-something-happens-to-another-player) that the AI did not know of yet.
 - `IN_LAVA`: the player got [into lava](README.md#out-of-lava).
 - `BUSY`: another action is running.
 - `PAUSED`: the player paused the AI. In a portal, the game still takes them away.

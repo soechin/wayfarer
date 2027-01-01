@@ -279,7 +279,7 @@ A house of 288 blocks takes about 90 seconds in one call, and one of 1,102 block
 - `NOT_BUILT`
   - Not a single block could be placed; the reason says why.
   - The player respawned or changed dimension, or the AI cancelled the call.
-- `PAUSED`, `ATTACKED`, `IN_LAVA`, `DEAD`, `BUSY`, `TIMEOUT`: as for [every tool](README.md#replies).
+- `PAUSED`, `ATTACKED`, `INTERRUPTED`, `IN_LAVA`, `DEAD`, `BUSY`, `TIMEOUT`: as for [every tool](README.md#replies).
 
 ## Tests
 

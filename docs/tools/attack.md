@@ -291,6 +291,7 @@ During a fight the player works that out again every second, with the health tha
 - `DEAD`: the player is dead, or died meanwhile.
 - `BUSY`: another action is already running.
 - `ATTACKED`: a mob [attacked](README.md#fighting-back) before the call, and the AI has not been told of that yet. A fight that has begun goes on.
+- `INTERRUPTED`: something [happened to another player](README.md#when-something-happens-to-another-player) that the AI did not know of yet.
 - `IN_LAVA`: the player [got into lava](README.md#out-of-lava).
 - `PAUSED`: the player paused the AI, before or meanwhile.
 - `TIMEOUT`: it did not end in the time it can take, for example because a singleplayer game stayed paused. It is cancelled.

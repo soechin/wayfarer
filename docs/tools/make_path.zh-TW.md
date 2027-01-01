@@ -279,6 +279,7 @@ ERR NO_PATH | no way to 12,64,-5 by walking, digging and placing; the nearest pl
 - `DEAD`：玩家已經死亡，或做到一半死亡。原因會寫出在哪裡。
 - `BUSY`：已經有另一個動作在執行。
 - `ATTACKED`：被生物[攻擊](README.zh-TW.md#自己還手)。
+- `INTERRUPTED`：[其他玩家有狀況](README.zh-TW.md#其他玩家有狀況時)，而 AI 當時還不知道。
 - `IN_LAVA`：玩家[碰到熔岩](README.zh-TW.md#離開熔岩)。
 - `PAUSED`：玩家在開始之前或做到一半時暫停了 AI。做到一半時，原因會寫出玩家在哪裡。
 - `TIMEOUT`：沒有在最長時間內結束，例如單人遊戲一直暫停著。動作會被取消。
