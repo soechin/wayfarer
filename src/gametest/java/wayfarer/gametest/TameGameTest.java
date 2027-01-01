@@ -234,7 +234,7 @@ public class TameGameTest implements FabricClientGameTest {
 			before = now;
 			now = ctx.computeOnClient(mc -> mc.player.position());
 		}
-		double away = ctx.computeOnClient(mc -> mc.player.distanceTo(animal(mc)));
+		float away = ctx.computeOnClient(mc -> mc.player.distanceTo(animal(mc)));
 		boolean shows = ctx.computeOnClient(mc -> BlockScene.isItem(mc.player.getMainHandItem(), "cod"));
 		if (luring.isDone() || away <= SCARED || away >= NOTICES || !shows) {
 			throw new AssertionError("use " + when + ": the player should stand between " + SCARED + " and " + NOTICES + " blocks away with cod in hand, but they are "

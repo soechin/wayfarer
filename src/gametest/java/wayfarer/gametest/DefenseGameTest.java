@@ -669,7 +669,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 		summon(ctx, server, "drowned", middle.west(2), STURDY + ",NoGravity:1b,IsBaby:0b");
 		hurt(ctx, server, "drowned");
 		ctx.waitFor(mc -> !mc.player.isInWater() && mc.player.onGround(), 100);
-		double left = server.computeOnServer(s -> s.overworld().getEntitiesOfClass(Drowned.class, new AABB(middle).inflate(8)).getFirst().getHealth());
+		float left = server.computeOnServer(s -> s.overworld().getEntitiesOfClass(Drowned.class, new AABB(middle).inflate(8)).getFirst().getHealth());
 		if (left >= 1000) throw new AssertionError("the player should hit the drowned on the way");
 		removeMobs(ctx, server);
 		awaitKeyboard(ctx);
