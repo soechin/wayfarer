@@ -159,6 +159,21 @@ HUD 的文字。
 | `pausedNamesTheKeyToResume` | 暫停時顯示恢復要按的鍵 |
 | `aFightNamesTheMobsAndTheKeyToStop` | 玩家自己還手時，顯示是哪些生物和停止要按的鍵 |
 | `pausedComesBeforeAFight` | 戰鬥還沒結束就暫停時，顯示 AI 已暫停 |
+| `whatThePlayerHasPickedUpIsBelowTheLine` | 玩家撿到的東西寫在第二行，戰鬥時也是 |
+| `whatAPlayerHasPickedUpWhoPlaysAloneIsNotShown` | 第一次呼叫之前和暫停時沒有第二行，在那之前撿到的之後也不會顯示 |
+| `whatComesInAFightStaysUntilAfterIt` | 玩家自己還手和替 AI 戰鬥的時間，都不算在它的 3 秒裡 |
+
+## LootTest
+
+玩家最近撿到的東西。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `itIsShownForThreeSeconds` | 顯示 3 秒，之後消失；後來撿到的重新開始算 |
+| `theSameItemIsCountedTogetherAndShownAnew` | 同一種物品加在原來的位置，每次撿到都重新算 3 秒 |
+| `inAFightTheTimeDoesNotCount` | 戰鬥時不計時 |
+| `ofManyKindsTheLastOnesAreNamed` | 3 種全部列出；4 種時列最後 3 種，並寫出總數 |
+| `forgetsAtOnce` | 要它忘記之後什麼都不剩 |
 
 ## NoticeTest
 

@@ -3,10 +3,11 @@ package wayfarer.core.control;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
 
-/** The one line of HUD text: what the player does for the AI or by themselves, and whether the AI can play. */
+/** The line of HUD text: what the player does for the AI or by themselves, and whether the AI can play. What they have picked up is below it. */
 public final class HudLine {
 	private HudLine() {
 	}
@@ -20,10 +21,24 @@ public final class HudLine {
 		return control.plays() && !reacting;
 	}
 
-	/** A game tick has passed. Without room for a notice, a warning waits until there is some, and a failure is over: after a fight it is no news any more. */
-	public static void tick(Control control, boolean reacting) {
+	/**
+	 * A game tick has passed. Without room for a notice, a warning waits until there is some, and a failure is over: after a fight it is no news any more.
+	 *
+	 * @param fighting whether the player is fighting, by themselves or for the AI
+	 */
+	public static void tick(Control control, boolean reacting, boolean fighting) {
 		if (showsNotice(control, reacting)) control.notice().tick();
 		else control.notice().goesOn();
+		if (control.plays()) control.loot().tick(reacting || fighting);
+		else control.loot().forget();
+	}
+
+	/**
+	 * The {@link #text}, and below it what the player has picked up, if anything. Without the former there is neither. The parameters are the same.
+	 */
+	public static List<Phrase> lines(boolean running, Control control, boolean reacting, Phrase doing, String pauseKey) {
+		Phrase text = text(running, control, reacting, doing, pauseKey);
+		return text == null ? List.of() : Stream.of(text, control.plays() ? control.loot().text() : null).filter(Objects::nonNull).toList();
 	}
 
 	/**
@@ -34,7 +49,7 @@ public final class HudLine {
 	 * @param doing    what the player is doing, or null while the AI thinks about its next call
 	 * @param pauseKey the name of the key bound to pause, as the player sees it; shown only when it does something else than usual
 	 */
-	public static Phrase text(boolean running, Control control, boolean reacting, Phrase doing, String pauseKey) {
+	static Phrase text(boolean running, Control control, boolean reacting, Phrase doing, String pauseKey) {
 		if (!running) return HudText.OFF.of();
 		if (control.paused()) return HudText.PAUSED.of(pauseKey);
 		if (reacting) return HudText.REACTING.of(doing, pauseKey);

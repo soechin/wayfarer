@@ -549,6 +549,13 @@ The HUD line in the top-left corner, in the [language of the game](#language):
 
 Of each only the last one is shown, and a warning comes before a failure. There is none for a call that the AI cancelled itself, nor for a pause, a fight, lava or dragon's breath, which have lines of their own.
 
+The line below it says what they have picked up, such as `Picked up: Rotten Flesh ×3, Iron Ingot ×1`:
+
+- It is gone 3 seconds after the last of it. What comes in a fight stays until 3 seconds after the fight, so a look at it then tells what the mobs have dropped.
+- Of more than 3 kinds it names the last 3 and says how many there are in all.
+- It is not there when the first line is not, nor while the AI is paused. Experience does not count.
+- When the inventory has room for only a part of a stack, it counts the whole stack, as vanilla tells it.
+
 In the world there are marks that only this player sees:
 
 | Mark | When |
@@ -654,7 +661,12 @@ Every call needs an id of its own, as MCP demands. One with the id of a call tha
 - Pressing B pauses and pressing it again resumes, checked through `get_status` and `get_surroundings`.
 - Holding B pauses once, and does not resume.
 - Pressing B in a loading screen pauses, and so does pressing it just before that screen opens.
-- What the HUD draws is not checked by a game test; its text is, by unit tests.
+- What the HUD shows is checked by [HudGameTest](#hudgametest), and its texts by unit tests.
+
+### HudGameTest
+
+- After the player has broken a stone, the second line tells of the cobblestone that they have picked up, and is gone some seconds later.
+- What they pick up in a fight is there for as long as the fight goes on, and for a moment after it. Experience that comes with it is not told of.
 
 ### LanguageGameTest
 

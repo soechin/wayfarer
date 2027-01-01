@@ -5,6 +5,8 @@ import wayfarer.core.hud.LanguageFile;
 import wayfarer.core.hud.Phrase;
 import wayfarer.core.result.ErrorCode;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
@@ -94,13 +96,13 @@ class HudLineTest {
 	void aWarningFromRightBeforeAFightIsSeenAfterIt() {
 		call("goto");
 		control.notice().warn(new Phrase("about to break"));
-		for (int i = 0; i <= Notice.WARNING; i++) HudLine.tick(control, true);
+		for (int i = 0; i <= Notice.WARNING; i++) HudLine.tick(control, true, false);
 		control.togglePause();
-		for (int i = 0; i <= Notice.WARNING; i++) HudLine.tick(control, false);
+		for (int i = 0; i <= Notice.WARNING; i++) HudLine.tick(control, false, false);
 		control.togglePause();
 		for (int i = 0; i < Notice.WARNING; i++) {
 			expectWarning(true, false, "tick " + i + " after the fight and the pause");
-			HudLine.tick(control, false);
+			HudLine.tick(control, false, false);
 		}
 		assertEquals("AI: walk there", text(true, false, null, "B"));
 	}
@@ -109,13 +111,52 @@ class HudLineTest {
 	void aFailureFromRightBeforeAFightOrAPauseIsNotSeenAfterIt() {
 		call("goto");
 		control.notice().failed("goto", ErrorCode.NO_PATH);
-		HudLine.tick(control, true);
+		HudLine.tick(control, true, false);
 		assertEquals("AI: walk there", text(true, false, null, "B"), "after a fight");
 		control.notice().failed("goto", ErrorCode.NO_PATH);
 		control.togglePause();
-		HudLine.tick(control, false);
+		HudLine.tick(control, false, false);
 		control.togglePause();
 		assertEquals("AI: walk there", text(true, false, null, "B"), "after a pause");
+	}
+
+	private List<String> lines(boolean running, boolean fighting) {
+		return HudLine.lines(running, control, fighting, fighting ? new Phrase("fighting off zombie") : null, "B").stream().map(LanguageFile.ENGLISH::text).toList();
+	}
+
+	@Test
+	void whatThePlayerHasPickedUpIsBelowTheLine() {
+		call("goto");
+		assertEquals(List.of("AI: walk there"), lines(true, false), "nothing yet");
+		control.loot().add(new Phrase("stone"), 2);
+		assertEquals(List.of("AI: walk there", "Picked up: stone ×2"), lines(true, false));
+		assertEquals(List.of("AI: fighting off zombie (B to stop)", "Picked up: stone ×2"), lines(true, true));
+	}
+
+	@Test
+	void whatAPlayerHasPickedUpWhoPlaysAloneIsNotShown() {
+		control.playing().listens(true);
+		control.loot().add(new Phrase("stone"), 2);
+		assertEquals(List.of(), lines(true, false), "before the first call");
+		call("goto");
+		control.togglePause();
+		assertEquals(List.of("AI: paused (B to resume)"), lines(true, false));
+		HudLine.tick(control, false, false);
+		control.togglePause();
+		assertEquals(List.of("AI: walk there"), lines(true, false), "what came before the end of a pause");
+	}
+
+	@Test
+	void whatComesInAFightStaysUntilAfterIt() {
+		call("goto");
+		control.loot().add(new Phrase("stone"), 2);
+		for (int i = 0; i <= Loot.SHOWN; i++) HudLine.tick(control, true, false);
+		for (int i = 0; i <= Loot.SHOWN; i++) HudLine.tick(control, false, true);
+		for (int i = 0; i < Loot.SHOWN; i++) {
+			assertEquals(List.of("AI: walk there", "Picked up: stone ×2"), lines(true, false), "tick " + i + " after the fights");
+			HudLine.tick(control, false, false);
+		}
+		assertEquals(List.of("AI: walk there"), lines(true, false));
 	}
 
 	private void expectWarning(boolean shown, boolean fighting, String when) {

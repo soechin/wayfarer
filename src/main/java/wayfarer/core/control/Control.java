@@ -18,6 +18,7 @@ public final class Control {
 	private volatile String lastTool;
 	private final Playing playing = new Playing();
 	private final Notice notice = new Notice();
+	private final Loot loot = new Loot();
 
 	public boolean paused() {
 		return paused;
@@ -45,6 +46,11 @@ public final class Control {
 	/** What the HUD line shows for a moment. */
 	public Notice notice() {
 		return notice;
+	}
+
+	/** What the line below it shows. Client thread only. */
+	public Loot loot() {
+		return loot;
 	}
 
 	/** Null if the tool may run now, otherwise the error to return instead. */

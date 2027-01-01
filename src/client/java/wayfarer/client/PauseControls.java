@@ -52,6 +52,8 @@ public final class PauseControls {
 	 */
 	private static final int HUD_X = 2;
 	private static final int HUD_Y = 2;
+	/** Design choice: so many pixels between two lines. Cost: they take that much more of the view. */
+	private static final int HUD_GAP = 1;
 	/** Opaque white, ARGB. */
 	private static final int HUD_COLOR = 0xFFFFFFFF;
 
@@ -63,15 +65,16 @@ public final class PauseControls {
 	 *
 	 * @param running  says whether the MCP server started
 	 * @param reacting says whether the player is doing something by themselves, such as fighting off mobs
+	 * @param fighting says whether they are fighting, by themselves or for the AI
 	 * @param doing    says what the player is doing, or null
 	 */
-	public static void register(Control control, BooleanSupplier running, BooleanSupplier reacting, Supplier<Phrase> doing,
-		KeyMapping.Category category) {
+	public static void register(Control control, BooleanSupplier running, BooleanSupplier reacting, BooleanSupplier fighting,
+		Supplier<Phrase> doing, KeyMapping.Category category) {
 		KeyMapping key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.wayfarer.pause", DEFAULT_KEY, category));
 		PauseKey pause = new PauseKey(key, control);
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			pause.tick();
-			if (!mc.isPaused()) HudLine.tick(control, reacting.getAsBoolean());
+			if (!mc.isPaused()) HudLine.tick(control, reacting.getAsBoolean(), fighting.getAsBoolean());
 		});
 		ScreenEvents.AFTER_INIT.register((_, screen, _, _) -> {
 			if (screen instanceof CraftingScreen || screen instanceof AbstractFurnaceScreen<?> || screen instanceof ContainerScreen
@@ -82,8 +85,11 @@ public final class PauseControls {
 				|| screen instanceof LevelLoadingScreen) pause.listenIn(screen);
 		});
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(Wayfarer.MOD_ID, "status"), g -> {
-			Phrase text = HudLine.text(running.getAsBoolean(), control, reacting.getAsBoolean(), doing.get(), key.getTranslatedKeyMessage().getString());
-			if (text != null) g.text(Minecraft.getInstance().font, Names.translated(text), HUD_X, HUD_Y, HUD_COLOR);
+			int y = HUD_Y;
+			for (Phrase line : HudLine.lines(running.getAsBoolean(), control, reacting.getAsBoolean(), doing.get(), key.getTranslatedKeyMessage().getString())) {
+				g.text(Minecraft.getInstance().font, Names.translated(line), HUD_X, y, HUD_COLOR);
+				y += Minecraft.getInstance().font.lineHeight + HUD_GAP;
+			}
 		});
 	}
 

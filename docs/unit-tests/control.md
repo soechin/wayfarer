@@ -159,6 +159,21 @@ The HUD text.
 | `pausedNamesTheKeyToResume` | While paused, the key that resumes |
 | `aFightNamesTheMobsAndTheKeyToStop` | While the player fights back by themselves, the mobs and the key that stops it |
 | `pausedComesBeforeAFight` | It says that the AI is paused also when a fight has not ended yet |
+| `whatThePlayerHasPickedUpIsBelowTheLine` | What the player has picked up is a second line, also in a fight |
+| `whatAPlayerHasPickedUpWhoPlaysAloneIsNotShown` | There is no second line before the first call nor in a pause, and what came before then is not shown later |
+| `whatComesInAFightStaysUntilAfterIt` | A fight of the player's own and one for the AI do not use up its 3 seconds |
+
+## LootTest
+
+What the player has picked up lately.
+
+| Test | What it checks |
+|---|---|
+| `itIsShownForThreeSeconds` | It is there for 3 seconds and gone after them, and what comes later begins anew |
+| `theSameItemIsCountedTogetherAndShownAnew` | The same item is counted together in its place, and each one that comes begins the 3 seconds again |
+| `inAFightTheTimeDoesNotCount` | In a fight the time stands still |
+| `ofManyKindsTheLastOnesAreNamed` | 3 kinds are all named; of 4, the last 3 and how many there are |
+| `forgetsAtOnce` | Nothing is left after it was told to forget |
 
 ## NoticeTest
 

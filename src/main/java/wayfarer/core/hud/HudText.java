@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The texts of the HUD line. Each language file has all of them, and in the same file a phrase for each tool and for each error that the line
+ * The texts of the HUD line, and of the one below it. Each language file has all of them, and in the same file a phrase for each tool and for each error that the line
  * shows, see {@link wayfarer.core.control.Notice}.
  */
 public enum HudText {
@@ -26,6 +26,12 @@ public enum HudText {
 	WEARS_OUT,
 	/** With two things. */
 	AND,
+	/** With the item and how many. */
+	COUNTED,
+	/** With the items. */
+	PICKED_UP,
+	/** With the last of the items, and how many kinds there are in all. */
+	PICKED_UP_KINDS,
 
 	/** With the mob. */
 	ATTACKING,

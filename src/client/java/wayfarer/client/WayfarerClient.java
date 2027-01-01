@@ -68,6 +68,7 @@ import wayfarer.client.tools.WriteTextTool;
 import wayfarer.client.world.BrewWatch;
 import wayfarer.client.world.FreezeWatch;
 import wayfarer.client.world.FurnaceWatch;
+import wayfarer.client.world.LootWatch;
 import wayfarer.client.world.RoomWatch;
 import wayfarer.client.world.SkyWatch;
 import wayfarer.client.world.WearWatch;
@@ -121,7 +122,8 @@ public class WayfarerClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		KeyMapping.Category keys = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(Wayfarer.MOD_ID, "main"));
 		ReflexNews reflexes = new ReflexNews();
-		PauseControls.register(control, () -> running, reflexes::goesOn, this::doing, keys);
+		PauseControls.register(control, () -> running, reflexes::goesOn, this::fights, this::doing, keys);
+		LootWatch.register(control.loot());
 		MouseKey.register(keys);
 		LostFocus.register(control);
 		Optional<Path> configured = RuntimeFile.home();
@@ -226,6 +228,12 @@ public class WayfarerClient implements ClientModInitializer {
 			server.close();
 			RuntimeFile.delete(home, token);
 		});
+	}
+
+	/** Whether the player is fighting a mob now. */
+	private boolean fights() {
+		Watchable watched = player == null ? null : player.watched();
+		return watched != null && watched.foe() != null;
 	}
 
 	/** For the HUD line: what the player is doing and how far they have come, or null. */
