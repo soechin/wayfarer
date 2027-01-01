@@ -101,12 +101,38 @@ public final class Sweep {
 	 * @param way where they go straight to, one after the other; whoever stays goes nowhere
 	 */
 	public int touches(Spot from, List<Spot> way, boolean sprints) {
-		double speed = (sprints ? Stride.SPRINT : 1) / Body.walkTicks();
 		for (int t = 1; late + t < ticks.size(); t++) {
-			Spot at = along(from, way, Math.max(0, t - BEGINS) * speed);
-			if (ticks.get(late + t).stream().anyMatch(reach -> reach.touches(at))) return t;
+			if (hits(t, along(from, way, gets(t, sprints))) > 0) return t;
 		}
 		return NEVER;
+	}
+
+	/**
+	 * How often it hits a player who goes that way, and stops {@link #SHIELD} ticks before it touches them to raise their shield. Vanilla: each part of it that hurts
+	 * does so by itself and in every tick ({@code EnderDragon.aiStep}), and each time wears off the shield ({@code LivingEntity.hurtServer}).
+	 */
+	public int hits(Spot from, List<Spot> way, boolean sprints) {
+		int touched = touches(from, way, sprints);
+		if (touched == NEVER) return 0;
+		int stops = Math.max(0, touched - SHIELD);
+		Spot there = along(from, way, gets(stops, sprints));
+		int hits = 0;
+		for (int t = stops + 1; late + t < ticks.size(); t++) hits += hits(t, there);
+		return hits;
+	}
+
+	/** How many parts of it touch whoever is there in that tick. */
+	private int hits(int t, Spot feet) {
+		int hits = 0;
+		for (Reach reach : ticks.get(late + t)) {
+			if (reach.touches(feet)) hits++;
+		}
+		return hits;
+	}
+
+	/** How many blocks they get in so many ticks. */
+	private static double gets(int ticks, boolean sprints) {
+		return Math.max(0, ticks - BEGINS) * (sprints ? Stride.SPRINT : 1) / Body.walkTicks();
 	}
 
 	/**

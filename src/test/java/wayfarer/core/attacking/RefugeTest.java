@@ -116,6 +116,19 @@ class RefugeTest {
 		assertEquals(1, around.factor(MOB));
 	}
 
+	/** On a floor of 7 blocks, of which the one in the middle is where they are. */
+	@Test
+	void safestIsWhereTheLeastHappens() {
+		Grid beam = (x, y, z) -> y < 64 && z == 0 && Math.abs(x) <= 3 ? Cell.SOLID : Cell.OPEN;
+		Refuge.Safest none = new Refuge.Safest(p -> p.x() <= -2 ? 1 : p.x() == 3 ? Double.POSITIVE_INFINITY : 2);
+		assertFalse(PathFinder.search(beam, MOB, none, 2000).found());
+		assertEquals(new Pos(-2, 64, 0), none.best(), "the nearer one of the two with the least");
+		assertEquals(1, none.least());
+		Refuge.Safest one = new Refuge.Safest(p -> p.x() < 2 ? 1 : 0);
+		assertEquals(new Pos(2, 64, 0), PathFinder.search(beam, MOB, one, 2000).steps().getLast(), "the next one where nothing happens");
+		assertEquals(0, one.distance(OTHER), "nobody knows where it is");
+	}
+
 	@Test
 	void anyOfSeveralPlacesWillDo() {
 		Target oneOf = Refuge.oneOf(Set.of(MOB, OTHER));

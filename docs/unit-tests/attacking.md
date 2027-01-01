@@ -245,6 +245,7 @@ Where the player goes in a fight.
 | `hiddenIsWhereNobodySeesThem` | Hidden is where no archer sees the player |
 | `aroundAPlaceThePlayerIsNeitherTooNearNorTooFar` | Around a place is between two distances from it, at any height, and the way there is never estimated too long |
 | `aroundAPlaceNothingHurtsWhereThePlayerStands` | They stand there only where it fits and nothing hurts them, and rather do not walk where something does |
+| `safestIsWhereTheLeastHappens` | The next place where nothing happens to them, or else the nearest of those where the least does, and never one where they may not stop |
 | `anyOfSeveralPlacesWillDo` | Of several places, the nearest counts, and the way there is never estimated too long |
 
 ## BlowTest
@@ -532,6 +533,8 @@ Whether a dragon touches the player where they are or go.
 | `aChargeThatNeverGetsThereEndsToo` | A charge at something very far away is reckoned with only for a while |
 | `oneThatFliesOnTouchesWhatIsInItsWay` | One that flies straight on touches what is in its way in the time that is looked at, and not who is beside, above or below it |
 | `whereItIsOrWillBeItIsNotAway` | It is not away from where it is now or will be, also when it should be past by then |
+| `hitsTheLessTheFartherFromItsMiddle` | Each part of it that touches the player counts in each tick, and nothing counts for who is beside it by then |
+| `whoeverRaisesTheShieldStopsOnTheWay` | Who wants to cross its way too late counts as hit where they stop to raise the shield, and who goes back a little does not |
 | `goesAlongTheWayAtTheirSpeed` | On a way with corners, what counts is where the player is by then, walking or sprinting |
 
 ## DragonProgressTest

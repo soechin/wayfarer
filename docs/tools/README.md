@@ -362,10 +362,19 @@ The wings of the ender dragon throw whoever they touch, and its head takes 10 he
 
 1. They see where it is going to fly. When it charges, in vanilla that is to where the player nearest to it was when it began, so there are up to 4 seconds. Otherwise they reckon with half a second straight ahead.
 2. When it would touch them, they run to the nearest place where it does not, and stay where they are when that is one. They do not go beside something that hurts, or where a [slip kills](goto.md#where-a-slip-kills).
-3. When they do not get to such a place in time, as on a pillar, or when it charges from near, they stop, look at it and raise the [shield in their off hand](equip.md) 0.4 seconds before it touches them. Without a shield there, they go on.
-4. They wait until it is away, go back to where they were and go on. In a fight they do not go back, because the fight goes where it has to. When something else attacks them while they wait, they [fight that](#fighting-back).
+3. When they do not get to such a place in time, as when it charges from near, they run to where it hits them less often than on the way on which they are, if there is such a place. Each part of it that touches them wears off the shield in every tick, so beside the line on which it flies, where only a wing gets to them, that is less than in the middle, where its head, its neck and both wings do.
+4. 0.4 seconds before it touches them, they stop, look at it and raise the [shield in their off hand](equip.md). Without a shield there, they go on.
+5. They wait until it is away, go back to where they were and go on. In a fight they do not go back, because the fight goes where it has to. When something else attacks them while they wait, they [fight that](#fighting-back).
 
 Measured with a dragon that charged 48 times from 23 blocks away and more: 35 times it did not touch them, and a charge took 45 from the shield on average. Once they lost health.
+
+On hard each hit wears off more. Measured with 240 charges from the middle of the end at a player 20 to 48 blocks away, where there is often no time to get out of its way:
+
+| | They only raised the shield then | They go to where it hits them less often |
+|---|---|---|
+| Worn off the shield by a charge, on average | 149 | 102 |
+| Charges that took 200 or more | 74 | 34 |
+| Charges that did not touch them | 34 | 46 |
 
 They go on in its breath, which no shield stops and which they [get out of](#dragons-breath), in the air and in lava. The time that they need for it does not count for the action that waits, but the reply still comes within the longest time that a call may take.
 

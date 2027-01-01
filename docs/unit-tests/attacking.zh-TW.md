@@ -245,6 +245,7 @@
 | `hiddenIsWhereNobodySeesThem` | 躲起來是弓手都看不到的地方 |
 | `aroundAPlaceThePlayerIsNeitherTooNearNorTooFar` | 在某處周圍是離它不太近也不太遠，高度不限，也不會把過去的路估得太長 |
 | `aroundAPlaceNothingHurtsWhereThePlayerStands` | 只停在適合、又不會受傷的地方，路上也盡量不經過會受傷的地方 |
+| `safestIsWhereTheLeastHappens` | 去最近的一個不會出事的位置；都沒有時，去受害最少的位置裡最近的那個，而且絕不選不能停留的位置 |
 | `anyOfSeveralPlacesWillDo` | 有好幾個地方可去時，以最近的為準，也不會把過去的路估得太長 |
 
 ## BlowTest
@@ -532,6 +533,8 @@
 | `aChargeThatNeverGetsThereEndsToo` | 目標非常遠時，只往後算一段時間 |
 | `oneThatFliesOnTouchesWhatIsInItsWay` | 照直線飛的龍，會碰到所看時間內路上的人，不會碰到在旁邊、上面或下面的人 |
 | `whereItIsOrWillBeItIsNotAway` | 牠現在的位置和接下來會到的地方都不算離開，就算照預測那時已經飛過了 |
+| `hitsTheLessTheFartherFromItsMiddle` | 每個碰到玩家的部位每一刻都算一次；那時已經在旁邊的人一次都不算 |
+| `whoeverRaisesTheShieldStopsOnTheWay` | 太晚才想穿過牠的路線時，要算在停下來舉盾的位置被打到；往回退一點的人就不算 |
 | `goesAlongTheWayAtTheirSpeed` | 路有轉彎時，看的是玩家走路或衝刺到那時在哪裡 |
 
 ## DragonProgressTest

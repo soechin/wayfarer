@@ -99,6 +99,48 @@ public final class Refuge {
 		}
 	}
 
+	/** The next place at which nothing happens to them. It keeps in mind at which of those that were tried the least does, for when there is none. */
+	public static final class Safest implements Target {
+		private final ToDoubleFunction<Pos> harm;
+		private Pos best;
+		private double least = Double.POSITIVE_INFINITY;
+
+		/** @param harm how much happens to them there, or infinity where they may not stop */
+		public Safest(ToDoubleFunction<Pos> harm) {
+			this.harm = harm;
+		}
+
+		/** The next one to walk to of those at which the least happens, or null when they may stop at none. */
+		public Pos best() {
+			return best;
+		}
+
+		/** How much that is. */
+		public double least() {
+			return least;
+		}
+
+		@Override
+		public boolean reachedAt(Pos p) {
+			double here = harm.applyAsDouble(p);
+			if (here < least) {
+				least = here;
+				best = p;
+			}
+			return here == 0;
+		}
+
+		@Override
+		public double distance(Pos p) {
+			return 0;
+		}
+
+		@Override
+		public double estimate(Pos p) {
+			return 0;
+		}
+	}
+
 	private record Around(Pos middle, double least, double most, Predicate<Pos> fits, Predicate<Pos> hurts) implements Target {
 		@Override
 		public boolean reachedAt(Pos p) {

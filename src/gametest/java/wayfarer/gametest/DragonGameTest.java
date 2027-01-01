@@ -74,6 +74,7 @@ public class DragonGameTest implements FabricClientGameTest {
 			shootsAtTheOneThatFlies(ctx, server, mcp);
 			getsOutOfTheWayOfOneThatCharges(ctx, server, mcp);
 			getsOutOfTheWayDuringAnAction(ctx, server, mcp);
+			getsAsideAsFarAsThereIsRoom(ctx, server, mcp);
 			stopsBehindTheShieldWithoutRoom(ctx, server, mcp);
 			goesAwayWithTooLittleHealth(ctx, server, mcp);
 			doesNotStopBesideOneThatFlies(ctx, server, mcp);
@@ -172,6 +173,25 @@ public class DragonGameTest implements FabricClientGameTest {
 		check("OK pos=" + (START.getX() - 20) + "," + FEET + "," + START.getZ(), mcp.await(ctx, "goto", walk), "that has charged during a walk");
 		checkUntouched(server, "that has charged during a walk");
 		server.runCommand("item replace entity @a weapon.offhand with air");
+	}
+
+	/** On a beam that ends where one of its wings still touches them. Its head, its neck and the other wing do not get there. */
+	private static void getsAsideAsFarAsThereIsRoom(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		begin(ctx, server, mcp, List.of());
+		server.runCommand("item replace entity @a weapon.offhand with shield");
+		BlockPos top = START.above(10);
+		String beam = "fill -1 " + (top.getY() - 1) + " " + (top.getZ() - 7) + " 1 " + (top.getY() - 1) + " " + top.getZ() + " ";
+		server.runCommand(beam + "stone");
+		ctx.waitFor(mc -> !mc.level.isEmptyBlock(top.below()));
+		GotoDriver.teleport(ctx, server, top.getX(), top.getY(), top.getZ());
+		charges(ctx, server, top);
+		float health = server.computeOnServer(s -> player(s).getHealth());
+		int wear = server.computeOnServer(s -> player(s).getOffhandItem().getDamageValue());
+		// Measured: one wing takes 54 from the shield there, and where they were all of its parts together take 212.
+		if (health != 20 || wear > 100) throw new AssertionError("they should go to where only a wing touches them: health=" + health + ", wear of the shield " + wear);
+		ctx.waitFor(mc -> !mc.player.isUsingItem());
+		server.runCommand("item replace entity @a weapon.offhand with air");
+		server.runCommand(beam + "air");
 	}
 
 	/** On a single block high above the floor there is nowhere to go. */

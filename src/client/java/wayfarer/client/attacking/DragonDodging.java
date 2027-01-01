@@ -30,12 +30,14 @@ import wayfarer.core.result.ToolResult;
 
 import java.util.Comparator;
 import java.util.List;
-import java.util.function.Predicate;
+import java.util.function.ToDoubleFunction;
 
 /**
  * Lets the player get out of the way of the ender dragon, whatever they are doing, and come back when it has flown past. They raise their shield only where they do
  * not get away in time, because it wears off fast. Measured with a dragon that charged from 18 blocks away and more: a charge took 211 of the 336 that a shield lasts
- * on average (24 charges) when they always raised it, and 45 like this (48 charges, of which 35 did not touch them). Client thread only.
+ * on average (24 charges) when they always raised it, and 45 like this (48 charges, of which 35 did not touch them). Where they do not get away, they go to where it
+ * hits them less often. Measured on hard with 240 charges from the middle of the end at a player 20 to 48 blocks away: a charge took 102 on average instead of 149, and
+ * 200 or more 34 times instead of 74. Client thread only.
  */
 public final class DragonDodging implements Aside {
 	/** Design choice: enough for all places within 20 blocks, and to get out of 7 charges took 7 to 20. Cost: they do not find one behind a longer way around. */
@@ -118,7 +120,7 @@ public final class DragonDodging implements Aside {
 			Passing first = passing.stream().min(Comparator.comparingInt(one -> touches(one, way, fast))).orElse(null);
 			int touched = first == null ? Sweep.NEVER : touches(first, way, fast);
 			guards &= !isAway(passing, List.of(here()));
-			boolean getsAway = !guards && touched != Sweep.NEVER && getsAway(passing);
+			boolean getsAway = !guards && touched != Sweep.NEVER && getsAway(passing, way, fast);
 			guards |= !getsAway && touched <= Sweep.SHIELD;
 			if (guards && Shield.isReady(player)) {
 				walk = null;
@@ -143,6 +145,10 @@ public final class DragonDodging implements Aside {
 			return dragon.sweep().touches(here(), way, sprints);
 		}
 
+		private int hits(List<Passing> passing, List<Spot> way, boolean sprints) {
+			return passing.stream().mapToInt(one -> one.sweep().hits(here(), way, sprints)).sum();
+		}
+
 		private boolean runs() {
 			return player.getFoodData().hasEnoughFood();
 		}
@@ -153,21 +159,30 @@ public final class DragonDodging implements Aside {
 			return way == null ? List.of() : way.ahead().stream().skip(1).toList();
 		}
 
-		/** Begins to go to the nearest place where it does not get to them, which can be the one where they are; answers whether there is one. */
-		private boolean getsAway(List<Passing> passing) {
+		/**
+		 * Begins to go to the nearest place where it does not get to them, which can be the one where they are; answers whether there is one. Without one, they go where
+		 * it hits them less often than on the way on which they are, so that the shield wears off less.
+		 */
+		private boolean getsAway(List<Passing> passing, List<Spot> otherwise, boolean fast) {
 			if (untilLook > 0) return false;
 			Grid now = Walking.around(player);
 			Pos place = Walking.place(player, now);
-			Predicate<Pos> fits = p -> passing.stream().allMatch(one -> touches(one, List.of(Spot.of(now, p)), runs()) == Sweep.NEVER)
-				&& (p.equals(place) || PartWay.mayStop(now, p) && !Danger.isDeadly(now, p));
-			PathFinder.Result way = player.isPassenger() ? null
-				: PathFinder.search(now, place, Refuge.around(place, 0, Double.POSITIVE_INFINITY, fits, _ -> false), MOST_PLACES);
-			if (way == null || !way.found()) {
-				untilLook = BETWEEN_LOOKS;
-				return false;
+			ToDoubleFunction<Pos> harm = p -> p.equals(place) || PartWay.mayStop(now, p) && !Danger.isDeadly(now, p) ? hits(passing, List.of(Spot.of(now, p)), runs())
+				: Double.POSITIVE_INFINITY;
+			Refuge.Safest safest = new Refuge.Safest(harm);
+			if (!player.isPassenger()) {
+				PathFinder.Result way = PathFinder.search(now, place, safest, MOST_PLACES);
+				if (way.found()) {
+					goes(now, place, way.steps(), false);
+					return true;
+				}
 			}
-			goes(now, place, way.steps(), false);
-			return true;
+			untilLook = BETWEEN_LOOKS;
+			if (safest.least() < hits(passing, otherwise, fast)) {
+				PathFinder.Result way = PathFinder.search(now, place, Goal.at(safest.best()), MOST_PLACES);
+				if (way.found()) goes(now, place, way.steps(), false);
+			}
+			return false;
 		}
 
 		private void goes(Grid now, Pos place, List<Pos> steps, boolean back) {
