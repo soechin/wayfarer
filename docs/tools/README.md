@@ -544,7 +544,7 @@ events
 - **Put in order** is what the player leaves behind: they finish the block in hand, come down from their pillar and take it away, dig what would be left in the air, close the door behind them, bring the line in and pick up what lies there.
 - **Everything else goes on to its end**, such as a fight, sleeping or eating, and its reply brings the event. So does [pen_animal](pen_animal.md), because the animal would be left on the lead.
 - **Calls that the AI has sent before it knew** are answered with `ERR INTERRUPTED`, as after [an attack](#fighting-back). So is long work that is called before the AI has been told. The reason has the event, and the same call again begins.
-- **What is over by then is not told**, such as when all have got up, unless work has ended for it.
+- **What is over by then is not told**, such as when all have got up, unless work has ended for it. Work that something else ends before it has wound up, such as an attack on the player or a pause, does not count.
 - What happens to the player themselves [comes first](#fighting-back) and ends everything at once, as ever.
 
 A fall, fire or a blow of another player does not count as an attack. Who sleeps is known only from what the server says, which it does not where nobody can sleep through the night.
@@ -883,6 +883,10 @@ A zombie hits Alex while the player builds a column from a pillar:
 - At the next hit in the same fight, the column is built to its end.
 
 When Alex falls, a `goto` arrives.
+
+What is no news any more, and what still is:
+
+- Alex goes to bed during a `build`, and B pauses the AI before the player is down from the pillar. Alex gets up, and after another press of B a `goto` arrives.
 
 ### WearNewsGameTest
 

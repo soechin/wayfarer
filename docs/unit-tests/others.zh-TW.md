@@ -12,6 +12,7 @@ AI 會聽到其他玩家的什麼事，以及這對它的工作有什麼影響�
 | `longWorkDoesNotBeginBeforeTheAiKnows` | AI 還不知道時，長工作不會開始；原因裡有那個事件，同樣的呼叫再送一次就會開始 |
 | `anErrorOfWorkThatHasWoundUpSaysWhy` | 錯誤不附事件，所以寫在原因裡 |
 | `whatIsOverIsToldOnlyWhenWorkHasEndedForIt` | 已經過去的不說，除非有工作因此結束 |
+| `workThatEndsForSomethingElseNeedsNoExplanation` | 工作先因為別的事結束時，已經過去的不再說，還在繼續的照樣說 |
 | `howItGoesOnIsToldOnlyAsLongAsTheAiDoesNotKnow` | AI 知道之前，事件寫的是最新的情形；之後不再說 |
 | `deathsAreOnlyTold` | 有人死亡只是通知，不拒絕呼叫，也不讓工作結束 |
 | `whoComesAndGoesIsOnlyToldUnlessItChangesBack` | 有人進出遊戲也是；到那時已經變回原樣的不說 |

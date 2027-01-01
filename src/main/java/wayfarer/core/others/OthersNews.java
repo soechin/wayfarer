@@ -7,6 +7,7 @@ import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,10 +23,10 @@ public final class OthersNews implements News {
 	private static final String LEFT = "player_left";
 
 	private final JustTold<String> told;
-	/** What the AI does not know of yet, by what it is about. */
+	/** What goes on and the AI does not know of yet, by what it is about. */
 	private final Map<String, Matter> matters = new LinkedHashMap<>();
-	/** Whether work has ended for these, so that the AI has to hear why, even when they are over. */
-	private boolean endedWork;
+	/** Those for which work ends, so that the AI has to hear why, even when they are over by then. */
+	private final Map<String, Matter> endedWork = new LinkedHashMap<>();
 	/** Who has come or gone since the AI heard of that, each with the event. */
 	private final Map<String, String> moves = new LinkedHashMap<>();
 	private final List<String> lines = new ArrayList<>();
@@ -56,11 +57,12 @@ public final class OthersNews implements News {
 	/** The same for one that is only told when the AI does not know of the one before yet. */
 	public synchronized void goesOn(String about, Matter matter) {
 		matters.replace(about, matter);
+		endedWork.replace(about, matter);
 	}
 
-	/** It is over, so that the AI need not hear of it any more. */
+	/** It is over, so that the AI need not hear of it any more, unless work ends for it. */
 	public synchronized void isOver(String about) {
-		if (!endedWork) matters.remove(about);
+		matters.remove(about);
 	}
 
 	/** Somebody has died. */
@@ -79,12 +81,17 @@ public final class OthersNews implements News {
 
 	/** Whether there is something that the AI decides about and does not know of yet. */
 	public synchronized boolean isUntold() {
-		return !matters.isEmpty();
+		return !matters.isEmpty() || !endedWork.isEmpty();
 	}
 
 	/** Takes note that work winds up for that. */
 	public synchronized void endsWork() {
-		endedWork = true;
+		endedWork.putAll(matters);
+	}
+
+	/** That work has ended for something else before that, so nothing needs to be explained any more. */
+	public synchronized void endsOtherwise() {
+		endedWork.clear();
 	}
 
 	/** Why the AI may not start an action now, or null: the call was sent before it knew. */
@@ -105,26 +112,32 @@ public final class OthersNews implements News {
 
 	/** The reply of work that has wound up. An error has no events, so it says itself what has happened. */
 	public synchronized ToolResult explain(ToolResult reply) {
-		return reply.ok() || matters.isEmpty() ? reply : reply.adding("; " + tell());
+		return reply.ok() || !isUntold() ? reply : reply.adding("; " + tell());
 	}
 
 	/** What has happened, which the AI knows from now on. */
 	private String tell() {
 		String events = all(Matter::event);
 		matters.clear();
-		endedWork = false;
+		endedWork.clear();
 		told.now(events);
 		return events;
 	}
 
 	private String all(Function<Matter, String> what) {
-		return matters.values().stream().map(what).distinct().collect(Collectors.joining("; "));
+		return untold().stream().map(what).distinct().collect(Collectors.joining("; "));
+	}
+
+	private Collection<Matter> untold() {
+		Map<String, Matter> all = new LinkedHashMap<>(endedWork);
+		all.putAll(matters);
+		return all.values();
 	}
 
 	/** The player has left the world. */
 	public synchronized void forget() {
 		matters.clear();
-		endedWork = false;
+		endedWork.clear();
 		moves.clear();
 		lines.clear();
 		told.forget();
@@ -132,12 +145,12 @@ public final class OthersNews implements News {
 
 	@Override
 	public synchronized List<String> take() {
-		List<String> news = new ArrayList<>(matters.values().stream().map(Matter::line).toList());
+		List<String> news = new ArrayList<>(untold().stream().map(Matter::line).toList());
 		news.addAll(lines);
 		moves.forEach((name, event) -> news.add(Kv.of(event).put("name", name).toString()));
 		lines.clear();
 		moves.clear();
-		if (!matters.isEmpty()) tell();
+		if (isUntold()) tell();
 		return news;
 	}
 }

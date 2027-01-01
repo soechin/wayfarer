@@ -296,7 +296,7 @@ public final class PlayerControl {
 				result = active.action().tick();
 			} catch (RuntimeException e) {
 				// A bug in the action: thrown on from here it would crash the player's game, so only the call fails.
-				end().completeExceptionally(e);
+				endBefore().completeExceptionally(e);
 				return;
 			}
 			if (result != null) {
@@ -354,10 +354,16 @@ public final class PlayerControl {
 			result = active.action().interrupted(why);
 		} catch (RuntimeException e) {
 			// As in a tick of it.
-			end().completeExceptionally(e);
+			endBefore().completeExceptionally(e);
 			return;
 		}
-		end().complete(result);
+		endBefore().complete(result);
+	}
+
+	/** The same for an action that ends before it is through with its work, also with winding up. */
+	private CompletableFuture<ToolResult> endBefore() {
+		if (windsUp) others.endsOtherwise();
+		return end();
 	}
 
 	/** Gives the player's movement back to the keyboard and answers where the caller waits for the reply. */

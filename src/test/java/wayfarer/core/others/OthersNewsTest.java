@@ -90,6 +90,20 @@ class OthersNewsTest {
 	}
 
 	@Test
+	void workThatEndsForSomethingElseNeedsNoExplanation() {
+		news.happens("bed", BED);
+		news.happens("Alex", HIT);
+		news.endsWork();
+		news.isOver("bed");
+		assertTrue(news.isUntold());
+		news.endsOtherwise();
+		assertTrue(news.isUntold(), "the fight still goes on");
+		news.isOver("Alex");
+		assertFalse(news.isUntold());
+		assertEquals(List.of(), news.take());
+	}
+
+	@Test
 	void howItGoesOnIsToldOnlyAsLongAsTheAiDoesNotKnow() {
 		news.goesOn("Alex", HIT);
 		assertFalse(news.isUntold());

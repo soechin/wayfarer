@@ -12,6 +12,7 @@ What the AI hears about the other players, and what that means for its work.
 | `longWorkDoesNotBeginBeforeTheAiKnows` | Long work does not begin before the AI knows; the reason has the event, and the same call again begins |
 | `anErrorOfWorkThatHasWoundUpSaysWhy` | An error has no events, so it names the event in its reason |
 | `whatIsOverIsToldOnlyWhenWorkHasEndedForIt` | What is over is not told any more, unless work has ended for it |
+| `workThatEndsForSomethingElseNeedsNoExplanation` | When something else ends the work first, what is over is not told any more, and what goes on still is |
 | `howItGoesOnIsToldOnlyAsLongAsTheAiDoesNotKnow` | Until the AI knows, the event has what is so now; afterwards nothing more comes |
 | `deathsAreOnlyTold` | That somebody has died refuses no call and ends no work |
 | `whoComesAndGoesIsOnlyToldUnlessItChangesBack` | The same for who comes and goes; who is back by then is not told |

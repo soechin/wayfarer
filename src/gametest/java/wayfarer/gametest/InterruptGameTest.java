@@ -9,6 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.DoorBlock;
+import wayfarer.client.PauseControls;
 import wayfarer.client.world.BlockSurroundings;
 
 import java.util.List;
@@ -31,6 +32,7 @@ public class InterruptGameTest implements FabricClientGameTest {
 	private static final BlockPos MOB = FRIEND.north(2);
 	private static final String IN_BED = "\nevents\n- player_to_bed name=Alex sleeping=1 needed=2 hint=\"the night passes as soon as needed= players sleep; to be one of them, call sleep\"";
 	private static final String FIRST = "stopped=event hint=\"decide first what to do about what has happened; to go on, ";
+	private static final String COLUMN = "oak_planks at=0,251..259,0";
 	/** Vanilla: midnight of the first day, and how long a day is. */
 	private static final int MIDNIGHT = 18_000;
 	private static final int DAY = 24_000;
@@ -62,7 +64,7 @@ public class InterruptGameTest implements FabricClientGameTest {
 			endsAPath(ctx, server, mcp, alex);
 			endsMining(ctx, server, mcp, alex);
 			digsWhatItHasLeftInTheAir(ctx, server, mcp, alex);
-			alex.getsUp(server);
+			forgetsWhatIsOverAfterAPause(ctx, server, mcp, alex);
 			comesDownWhenAMobAttacks(ctx, server, mcp, alex);
 			takesAFallForNoBusinessOfTheAi(ctx, server, mcp, alex);
 		}
@@ -186,12 +188,30 @@ public class InterruptGameTest implements FabricClientGameTest {
 		if (!wrong.isEmpty()) throw new AssertionError("helper blocks, or a part of the wall up in the air: " + wrong);
 	}
 
+	/** The pause ends the work while the player still comes down from the pillar. */
+	private void forgetsWhatIsOverAfterAPause(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, Friend alex) {
+		begin(ctx, server, alex, 0, -3);
+		carry(ctx, server, 0, List.of("oak_planks 9", "dirt 12"));
+		var call = mcp.send("build", BuildScene.blocks(COLUMN));
+		while (!call.isDone() && ctx.computeOnClient(mc -> mc.player.getY() < FEET + 3)) ctx.waitTick();
+		goesToBed(server, alex);
+		waitUntilKnown(ctx);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		String reply = mcp.await(ctx, "build", call);
+		if (!reply.startsWith("ERR PAUSED | the user paused you while building")) throw new AssertionError("the pause should end the work, but was <" + reply + ">");
+		alex.getsUp(server);
+		waitUntilKnown(ctx);
+		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
+		begin(ctx, server, alex, 0, -3);
+		check("OK pos=10," + FEET + ",0", mcp.call(ctx, "goto", target(10, FEET, 0)), "a walk after Alex has got up");
+	}
+
 	/** The player stands high up on a pillar to build a column. The blow pushes Alex a little, and some of their health can be back by the time of the reply. The next call has the same, and the one after the next hit in this fight goes on to the end. */
 	private static void comesDownWhenAMobAttacks(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, Friend alex) {
 		begin(ctx, server, alex, 0, -3);
 		carry(ctx, server, 0, List.of("oak_planks 9", "dirt 12"));
 		MobScene.summon(ctx, server, "zombie", MOB, "NoAI:1b,Silent:1b");
-		JsonObject column = BuildScene.blocks("oak_planks at=0,251..259,0");
+		JsonObject column = BuildScene.blocks(COLUMN);
 		var call = mcp.send("build", column);
 		while (!call.isDone() && ctx.computeOnClient(mc -> mc.player.getY() < FEET + 3)) ctx.waitTick();
 		alex.isHurt(server, MOB);
