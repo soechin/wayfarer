@@ -134,6 +134,7 @@ public class GotoGameTest implements FabricClientGameTest {
 			getsDownFromAnEdge(ctx, server, mcp, "chest", 1.2, 0.875);
 			getsDownFromAnEdge(ctx, server, mcp, "chest", 0.9, 0.875);
 			getsDownFromAnEdge(ctx, server, mcp, "cobblestone_wall", 1.02, 1.5);
+			getsDownFromAShulker(ctx, server, mcp);
 
 			teleport(ctx, server, ROW_START, FEET, FREE_ROW);
 			var walk = mcp.send("goto", target(ROW_END, FEET, FREE_ROW));
@@ -327,6 +328,19 @@ public class GotoGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.player.onGround() && mc.player.getY() == FEET + top);
 		check("OK pos=" + ROW_END + "," + FEET + "," + FREE_ROW, mcp.call(ctx, "goto", target(ROW_END, FEET, FREE_ROW)), "from the edge of " + block + " at " + east);
 		BlockScene.placeAsGenerated(ctx, server, at, "air");
+	}
+
+	/** It holds up whoever is above it as a block does, but is none. */
+	private static void getsDownFromAShulker(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		BlockPos at = new BlockPos(ROW_START, FEET, Z);
+		server.runCommand("gamerule spawn_mobs false");
+		server.runCommand("difficulty normal");
+		MobScene.summon(ctx, server, "shulker", at, "NoAI:1b,Silent:1b");
+		server.runCommand("tp @a " + (at.getX() + 0.5) + " " + (FEET + 2) + " " + (Z + 0.5));
+		ctx.waitFor(mc -> mc.player.onGround() && mc.player.getY() == FEET + 1);
+		check("OK pos=" + ROW_END + "," + FEET + "," + FREE_ROW, mcp.call(ctx, "goto", target(ROW_END, FEET, FREE_ROW)), "from a shulker");
+		server.runCommand("difficulty peaceful");
+		server.runCommand("kill @e[type=shulker]");
 	}
 
 	/** On the ground, where there is more to search than goto does, to the top of a pillar that cannot be climbed. */

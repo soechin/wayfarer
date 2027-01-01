@@ -513,6 +513,7 @@ Where a player goes first who stands on something that is no floor, such as a fe
 |---|---|
 | `goesToTheNearestPlaceBesideThem` | To the nearest place right beside them |
 | `comesDownRightThereFromTheEdgeOfSomething` | When only the edge of a chest, a full block or a fence holds them above a floor, down to that floor |
+| `doesNotComeDownIntoWhatHoldsThemUp` | Not into what is no block, such as the shulker that holds them up: then to a place beside it |
 | `ratherGoesWhereItIsHigher` | Rather to a higher one, up to a step above the feet |
 | `keepsAwayFromDanger` | Rather to one that is not beside what hurts, and never to one that hurts itself |
 | `doesNotGoWhereThereIsNoRoomOrItIsTooDeep` | Not into a wall and not more than 3 blocks down |

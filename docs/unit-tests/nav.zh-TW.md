@@ -513,6 +513,7 @@
 |---|---|
 | `goesToTheNearestPlaceBesideThem` | 走到旁邊最近的一格 |
 | `comesDownRightThereFromTheEdgeOfSomething` | 只有儲物箱、完整方塊或柵欄的邊緣把玩家撐在地板上方時，直接下到那塊地板 |
+| `doesNotComeDownIntoWhatHoldsThemUp` | 不會往不是方塊的東西裡面下，例如撐著玩家的界伏蚌：改去旁邊的位置 |
 | `ratherGoesWhereItIsHigher` | 有比較高的就選高的，最多比腳高一個階梯 |
 | `keepsAwayFromDanger` | 優先選旁邊沒有危險的，本身會傷人的絕不選 |
 | `doesNotGoWhereThereIsNoRoomOrItIsTooDeep` | 不往牆裡走，也不往下超過 3 格 |

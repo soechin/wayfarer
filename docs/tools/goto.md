@@ -269,7 +269,7 @@ It ends with `NO_PATH` when there is no such shore. The hint then says how to ma
 
 ### From something that is no floor
 
-A player on something that is [no floor](#blocks), such as a fence, a chest or a stalagmite, or under a ceiling that is too low, first steps down to a place right beside it, and the route begins there. So does one whom only the edge of such a thing holds up, more than a step (0.6 blocks) above the floor below the middle of their body: they can come down to that floor as well. They choose the place farthest from danger, then the highest, then the nearest. The drop is at most 3 blocks, which does not hurt. The same holds for the other tools that walk, for a [fight](README.md#fighting-back), and when they have to [dodge](README.md#dodging).
+A player on something that is [no floor](#blocks), such as a fence, a chest or a stalagmite, or under a ceiling that is too low, first steps down to a place right beside it, and the route begins there. So does one whom only the edge of such a thing holds up, more than a step (0.6 blocks) above the floor below the middle of their body: they can come down to that floor as well. A place that a creature fills counts for neither, such as the shulker that they stand on. They choose the place farthest from danger, then the highest, then the nearest. The drop is at most 3 blocks, which does not hurt. The same holds for the other tools that walk, for a [fight](README.md#fighting-back), and when they have to [dodge](README.md#dodging).
 
 Where there is no such place, as between walls or above a deep drop, the reply is the `NO_PATH` error with what to do.
 
@@ -587,6 +587,7 @@ Targets that cannot be walked to:
 - From a fence: the player steps down from it and arrives. Between walls, the error says that they are not standing on a floor, and names the fence.
 - From a chest between walls: the same error. With dirt placed right above the chest, as the hint says for it, `goto` arrives, and the chest is still there.
 - From the edge of a chest and of a wall, with the middle of the body over the floor beside it, and from a chest close to its side: the player comes down and arrives.
+- From a shulker: the player gets down beside it and arrives.
 - The top of the wall: the error names the nearest place and says that the player cannot walk out of the area. It no longer says the latter once a row of blocks leads into an area that is not loaded.
 - The wall without `y`: the error says that there is no route at any height.
 - The top of a pillar on open ground: the exact error, which says that the search limit was reached and names the nearest place. From beside the pillar, which is that place, the hint is `make_path` at once.

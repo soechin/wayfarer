@@ -2,6 +2,7 @@ package wayfarer.core.nav;
 
 import java.util.Comparator;
 import java.util.Objects;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 /**
@@ -15,10 +16,12 @@ public final class StepDown {
 	/**
 	 * The best place right below or beside them that they get to without a jump and without being hurt, or null: rather away from danger, then rather high, then
 	 * near. The one below is for whoever stands on the edge of something, with the middle of the body over a floor.
+	 *
+	 * @param taken whether something that is no block is where the body would be, such as the shulker that holds them up
 	 */
-	public static Pos from(Grid grid, Motion m) {
+	public static Pos from(Grid grid, Motion m, Predicate<Pos> taken) {
 		return Stream.concat(Stream.of(m.feet()), m.feet().beside().stream()).map(side -> highest(grid, side.up(1), m.y())).filter(Objects::nonNull)
-			.min(Comparator.<Pos>comparingDouble(pos -> Danger.factor(grid, pos)).thenComparingDouble(pos -> -grid.floor(pos)).thenComparingDouble(m::distance)).orElse(null);
+			.filter(taken.negate()).min(Comparator.<Pos>comparingDouble(pos -> Danger.factor(grid, pos)).thenComparingDouble(pos -> -grid.floor(pos)).thenComparingDouble(m::distance)).orElse(null);
 	}
 
 	/** Whether they stand there. */

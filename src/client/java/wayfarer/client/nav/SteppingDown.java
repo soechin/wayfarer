@@ -27,7 +27,13 @@ public final class SteppingDown {
 	 */
 	static boolean isNeeded(LocalPlayer player, Grid grid) {
 		if (!player.onGround() || player.isInWater()) return false;
-		return !grid.holds(Walking.place(player, grid), player.getY()) && StepDown.from(grid, PlayerMotion.of(player)) != null;
+		return !grid.holds(Walking.place(player, grid), player.getY()) && from(player, grid) != null;
+	}
+
+	/** Vanilla: a few creatures hold up whoever is above them, and nobody gets into them, such as a shulker ({@code Entity.canBeCollidedWith}). The grid knows only blocks. */
+	private static Pos from(LocalPlayer player, Grid grid) {
+		return StepDown.from(grid, PlayerMotion.of(player), pos -> !player.level().noEntityCollision(player,
+			player.getDimensions(player.getPose()).makeBoundingBox(pos.x() + 0.5, grid.floor(pos), pos.z() + 0.5)));
 	}
 
 	/** Presses the keys to get down. */
@@ -44,7 +50,7 @@ public final class SteppingDown {
 	boolean goesOn(LocalPlayer player, Grid grid) {
 		if (ticks >= MAX_TICKS || to == null && !isNeeded(player, grid)) return false;
 		Motion motion = PlayerMotion.of(player);
-		if (to == null) to = StepDown.from(grid, motion);
+		if (to == null) to = from(player, grid);
 		if (StepDown.isDown(grid, motion, to)) {
 			to = null;
 			ticks = 0;
