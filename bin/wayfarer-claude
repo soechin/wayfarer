@@ -89,10 +89,12 @@ print(json.dumps({"mcpServers": {"wayfarer": {
 # Second line of defence: if --tools ever changes meaning, the other built-in tools are still denied.
 # viewMode=default keeps each tool result on one line even when .claude.json has "verbose": true,
 # which --setting-sources "" does not ignore.
+# includeGitInstructions=false: the folder lies in this project, and Claude Code would tell the AI its newest commits.
 python3 -I -c 'import json
 print(json.dumps({
   "viewMode": "default",
   "autoMemoryEnabled": False,
+  "includeGitInstructions": False,
   "permissions": {
     "allow": ["mcp__wayfarer", "TaskStop"],
     "deny": ["Bash", "Read", "Write", "Edit", "NotebookEdit", "Glob", "Grep",
