@@ -114,7 +114,9 @@ class FootworkTest {
 		Around around = new Around(List.of(below), List.of(), List.of(), new Goal(0.5, 3.5, 0.75), false, Fights.me(Footwork.UNGUARDED), Patience.ANY_TIME);
 		Choice choice = choose(ledge, around);
 		assertTrue(leads(choice.step()).z() > 0, "but was " + choice);
-		assertTrue(choice.could());
+		assertFalse(choice.could(), "they still have to go to the edge, which holds them up until all of them is over the drop");
+		Motion atTheEdge = new Motion(0.5, 1, 1.25, 0, 0, 0, true, false, push(), keep());
+		assertTrue(Footwork.best(ledge, FEET, atTheEdge, 0, true, around).could());
 	}
 
 	/**

@@ -181,6 +181,7 @@ What is around a player who walks freely, not from block to block.
 | `isDangerWhenItHurtsOrIsTooDeep` | Lava and a deep drop are danger |
 | `isADropWhereTheFallHurtsAndTheFloorDoesNot` | When falls count by how deep they are, a drop that hurts is told apart from danger, which is lava or water down there, or a fall that costs all of 20 health and more |
 | `theEdgeHoldsThemUpUntilAllOfTheBodyIsOverTheDrop` | Whoever goes down such a drop falls only when all of the body is over it |
+| `theEdgeHoldsThemUpAboveAStepDownToo` | The same holds for a step down of 1 to 3 blocks |
 | `isDangerWhereThereIsNoWayBackUp` | For whoever has to get back, a drop that a jump does not get them up again is danger |
 | `isDangerWhereSomethingElseHurts` | Where something hurts that is no block is danger, except for a player who is in it already |
 | `isDangerWhereDragonsBreathIsUnlessTheyAreInItAlready` | Dragon's breath is danger, except for a player who is in it already |

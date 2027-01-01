@@ -105,6 +105,15 @@ class GroundTest {
 	}
 
 	@Test
+	void theEdgeHoldsThemUpAboveAStepDownToo() {
+		for (int blocks = 1; blocks <= 3; blocks++) {
+			Ground ground = new Ground(drop(blocks, Cell.SOLID));
+			assertEquals(FEET, ground.onward(FEET, 1.2, 0.5), blocks + " blocks");
+			assertEquals(new Pos(1, 1 - blocks, 0), ground.onward(FEET, 1.4, 0.5), blocks + " blocks");
+		}
+	}
+
+	@Test
 	void findsThePlaceBelowOneInTheAir() {
 		Ground ground = new Ground(flat());
 		assertEquals(FEET, ground.below(FEET));

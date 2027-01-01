@@ -314,11 +314,11 @@ public final class Ground {
 	/**
 	 * The same from the place where they are, and there when it does not get there.
 	 *
-	 * @param y how high they are. Above a drop, the edge of what is higher still holds the body up, until all of it is over the drop.
+	 * @param y how high they are. The edge of what is higher still holds the body up, until all of it is past that, however shallow the step down is.
 	 */
 	Pos onward(Pos feet, double x, double z, double y) {
 		Column to = column(feet, (int) Math.floor(x), (int) Math.floor(z));
-		return to.feet() == null || to.side() == Side.DROP && floor(feet, x, z, y) > to.floor() + EPSILON ? feet : to.feet();
+		return to.feet() == null || floor(feet, x, z, y) > to.floor() + EPSILON ? feet : to.feet();
 	}
 
 	/** The health that it costs to fall that many blocks onto a floor. */

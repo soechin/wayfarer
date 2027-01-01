@@ -181,6 +181,7 @@
 | `isDangerWhenItHurtsOrIsTooDeep` | 熔岩和太深的落差是危險 |
 | `isADropWhereTheFallHurtsAndTheFloorDoesNot` | 摔傷照深度算時，會受傷的落差和危險分開：下面是熔岩或水，或深到 20 滴血都不夠摔的，才算危險 |
 | `theEdgeHoldsThemUpUntilAllOfTheBodyIsOverTheDrop` | 往下跳時，整個身體都離開邊緣才會掉下去 |
+| `theEdgeHoldsThemUpAboveAStepDownToo` | 只往下 1 到 3 格時也一樣 |
 | `isDangerWhereThereIsNoWayBackUp` | 還要回來的人，跳不回來的落差算危險 |
 | `isDangerWhereSomethingElseHurts` | 會傷人的不是方塊時，那裡也是危險；已經在裡面的玩家除外，這樣才走得出來 |
 | `isDangerWhereDragonsBreathIsUnlessTheyAreInItAlready` | 有龍之吐息的地方是危險；已經在裡面的玩家除外 |
