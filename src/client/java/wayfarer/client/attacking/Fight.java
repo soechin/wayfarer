@@ -60,7 +60,7 @@ final class Fight implements Dropping {
 		course = new Course(player, null, !anyway);
 		combat = new Combat(player, kind, List.of(), course);
 		boolean friendly = kind.getCategory().isFriendly();
-		hunt = new Chase(player, friendly ? null : course.hurdles(), friendly ? TO_OTHERS : TO_OTHER_MONSTERS, ErrorCode.NOT_KILLED, "attack");
+		hunt = new Chase(player, friendly ? null : course.hurdles(), true, friendly ? TO_OTHERS : TO_OTHER_MONSTERS, ErrorCode.NOT_KILLED, "attack");
 	}
 
 	/** The fight and what comes after it, see {@link ClosingDoors}. */

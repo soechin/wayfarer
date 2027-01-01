@@ -494,7 +494,7 @@ The player sees a line along the way and a mark at the target, see [On the scree
 - It does not sneak to land softly on slime: nobody walks down stairs like that.
 - It walks over pressure plates and through tripwire, also those of a trap: players build with them, for example automatic doors.
 - It opens doors whatever is behind them, such as mobs.
-- Only `goto` sprints. The other tools that walk, such as [make_path](make_path.md) and [enter_portal](enter_portal.md), do not.
+- Only `goto` and [attack](attack.md#hunting) sprint. The other tools that walk, such as [make_path](make_path.md) and [enter_portal](enter_portal.md), do not.
 
 ### Known problems
 

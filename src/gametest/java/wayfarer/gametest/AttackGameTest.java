@@ -10,6 +10,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.monster.skeleton.WitherSkeleton;
+import net.minecraft.world.food.FoodConstants;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
 import wayfarer.core.attacking.HuntProgress;
@@ -69,6 +70,7 @@ public class AttackGameTest implements FabricClientGameTest {
 			goesAfterAnAnimal(ctx, server, mcp);
 			staysAfterAnAnimalThatGoesFartherAway(ctx, server, mcp);
 			goesOnWhileItIsInTheAir(ctx, server, mcp);
+			sprintsAfterAnAnimal(ctx, server, mcp);
 			hitsAnAnimalOnALedge(ctx, server, mcp);
 			goesAfterAnAnimalThatHurtsOnlyItsPrey(ctx, server, mcp);
 			goesOnWithAnAnimalBesideAMobThatCannotCome(ctx, server, mcp);
@@ -199,6 +201,29 @@ public class AttackGameTest implements FabricClientGameTest {
 		server.runCommand("tp @e[type=cow,limit=1] 0.5 " + FEET + " " + (cow.getZ() + 0.5));
 		checkWon("OK killed=cow pos=" + text(cow) + " with=stone_sword health=20", mcp.await(ctx, "attack", hunt), "on a cow that was in the air");
 		reset(ctx, server);
+	}
+
+	/** With as much food as for a {@code goto}. With one point less, they walk. */
+	private static void sprintsAfterAnAnimal(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		BlockPos cow = new BlockPos(0, FEET, -24);
+		for (int food : new int[] {FoodConstants.HEAL_LEVEL, FoodConstants.HEAL_LEVEL + 1}) {
+			carry(ctx, server, 0, List.of("stone_sword"));
+			GotoDriver.feed(ctx, server, food);
+			summon(ctx, server, "cow", cow, "NoAI:1b");
+			JsonObject args = new JsonObject();
+			args.addProperty("entity", "cow");
+			var hunt = mcp.send("attack", args);
+			boolean sprinted = false;
+			while (!hunt.isDone()) {
+				ctx.waitTick();
+				// Only on the way: in a fight, other rules say when to sprint.
+				sprinted |= ctx.computeOnClient(mc -> mc.player.isSprinting() && mc.player.getZ() > -16);
+			}
+			checkWon("OK killed=cow pos=" + text(cow) + " with=stone_sword health=20", mcp.await(ctx, "attack", hunt), "on a cow with " + food + " food points");
+			if (sprinted != food > FoodConstants.HEAL_LEVEL) throw new AssertionError("with " + food + " food points, the player went to the cow " + (sprinted ? "at a sprint" : "at a walk"));
+			reset(ctx, server);
+		}
+		GotoDriver.feed(ctx, server, FoodConstants.MAX_FOOD);
 	}
 
 	/**

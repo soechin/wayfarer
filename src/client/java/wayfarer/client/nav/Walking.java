@@ -115,6 +115,11 @@ public final class Walking {
 	 * @param otherwise as for {@link #noPath}
 	 */
 	public static Ready to(LocalPlayer player, Grid grid, Goal goal, String otherwise) {
+		return to(player, grid, goal, otherwise, false);
+	}
+
+	/** @param sprints whether they sprint as in {@link #sprinting} */
+	public static Ready to(LocalPlayer player, Grid grid, Goal goal, String otherwise, boolean sprints) {
 		Pos start = place(player, grid);
 		ToolResult unable = unable(player, start, goal);
 		if (unable != null) return Ready.answered(unable);
@@ -124,14 +129,18 @@ public final class Walking {
 				Fumes.GOES_AWAY + "call it again, or pick another target"));
 		}
 		if (!route.found()) return Ready.answered(noPath(player, start, goal, route, other -> PathFinder.find(grid, start, other), otherwise));
-		return Ready.to(along(player, grid, goal, start, route.steps(), false));
+		return Ready.to(sprints ? sprinting(player, grid, goal, start, route.steps()) : along(player, grid, goal, start, route.steps(), false));
 	}
 
-	/** For a goal to which there is no way: a walk to the nearest place to it, in a straight line, or null for a player who gets no nearer or cannot walk. */
-	public static Action closer(LocalPlayer player, Grid grid, Goal goal) {
+	/**
+	 * For a goal to which there is no way: a walk to the nearest place to it, in a straight line, or null for a player who gets no nearer or cannot walk.
+	 *
+	 * @param sprints whether they sprint as in {@link #sprinting}
+	 */
+	public static Action closer(LocalPlayer player, Grid grid, Goal goal, boolean sprints) {
 		Pos start = place(player, grid);
 		Pos nearest = PathFinder.search(grid, start, goal, PathFinder.MAX_VISITED).nearest();
-		return nearest == null || nearest.equals(start) ? null : to(player, grid, Goal.at(nearest), null).action();
+		return nearest == null || nearest.equals(start) ? null : to(player, grid, Goal.at(nearest), null, sprints).action();
 	}
 
 	/** Why the player cannot walk at all now, or not that far from {@code start}, their {@link #place}, or null. */

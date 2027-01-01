@@ -99,4 +99,10 @@ final class GotoDriver {
 	static void checkKeyboard(ClientGameTestContext ctx, String when) {
 		if (!ctx.computeOnClient(mc -> mc.player.input instanceof KeyboardInput)) throw new AssertionError(when + ": the keyboard should be back");
 	}
+
+	/** Gives the player that many food points. */
+	static void feed(ClientGameTestContext ctx, TestServerContext server, int food) {
+		server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().getFoodData().setFoodLevel(food));
+		ctx.waitFor(mc -> mc.player.getFoodData().getFoodLevel() == food);
+	}
 }

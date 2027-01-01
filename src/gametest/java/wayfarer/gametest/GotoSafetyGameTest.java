@@ -24,6 +24,7 @@ import static wayfarer.gametest.GotoDriver.check;
 import static wayfarer.gametest.GotoDriver.checkInside;
 import static wayfarer.gametest.GotoDriver.checkKeyboard;
 import static wayfarer.gametest.GotoDriver.checkStart;
+import static wayfarer.gametest.GotoDriver.feed;
 import static wayfarer.gametest.GotoDriver.target;
 import static wayfarer.gametest.GotoDriver.teleport;
 
@@ -409,11 +410,6 @@ public class GotoSafetyGameTest implements FabricClientGameTest {
 		checkInside(ctx, LENGTH, FEET, OPEN_ROW, when);
 		if (sprinted != sprints) throw new AssertionError("goto " + when + " should " + (sprints ? "sprint" : "walk"));
 		return ticks;
-	}
-
-	private static void feed(ClientGameTestContext ctx, TestServerContext server, int food) {
-		server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().getFoodData().setFoodLevel(food));
-		ctx.waitFor(mc -> mc.player.getFoodData().getFoodLevel() == food);
 	}
 
 	private static void endsWhenDisturbed(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

@@ -27,6 +27,7 @@ public final class Chase {
 	private final LocalPlayer player;
 	/** How they get through doors and up walls, or null for one who keeps to open ways, because whoever is behind a door belongs there. */
 	private final Hurdles hurdles;
+	private final boolean sprints;
 	private final String otherwise;
 	private final ErrorCode unfinished;
 	private final String tool;
@@ -44,13 +45,15 @@ public final class Chase {
 
 	/**
 	 * @param hurdles    how the player gets through doors and up walls, or null for one who keeps to open ways
+	 * @param sprints    whether they sprint on the same conditions as with {@code goto}
 	 * @param otherwise  the hint when there is no way to any of them
 	 * @param unfinished the error when one gets away
 	 * @param tool       the name of the tool that the AI calls again then
 	 */
-	public Chase(LocalPlayer player, Hurdles hurdles, String otherwise, ErrorCode unfinished, String tool) {
+	public Chase(LocalPlayer player, Hurdles hurdles, boolean sprints, String otherwise, ErrorCode unfinished, String tool) {
 		this.player = player;
 		this.hurdles = hurdles;
+		this.sprints = sprints;
 		this.otherwise = otherwise;
 		this.unfinished = unfinished;
 		this.tool = tool;
@@ -107,10 +110,10 @@ public final class Chase {
 	private void look(Mob prey) {
 		Grid grid = Walking.around(player);
 		Pos at = BlockSurroundings.pos(prey.blockPosition());
-		Ready ready = hurdles == null ? Walking.to(player, grid, Goal.at(at), otherwise) : toHurdle(grid, Goal.at(at));
+		Ready ready = hurdles == null ? Walking.to(player, grid, Goal.at(at), otherwise, sprints) : toHurdle(grid, Goal.at(at));
 		Action way = ready.action();
 		// From there they may reach it, as from the edge above a ledge, and it may come out of where it is.
-		if (way == null && !Pen.shutsIn(grid, at, Walking.place(player, grid))) way = Walking.closer(player, grid, Goal.at(at));
+		if (way == null && !Pen.shutsIn(grid, at, Walking.place(player, grid))) way = Walking.closer(player, grid, Goal.at(at), sprints);
 		// Without a new way they go on to where it was, because it may only be in the middle of a jump.
 		if (way != null) {
 			walk = way;
@@ -132,7 +135,8 @@ public final class Chase {
 		if (!way.found()) return Ready.answered(hurdles.none(goal, way, otherwise));
 		places = way.places();
 		next = way.leg().next();
-		return Ready.to(Walking.along(player, grid, goal, place, way.leg().steps(), next != null));
+		List<Pos> steps = way.leg().steps();
+		return Ready.to(sprints ? Walking.sprinting(player, grid, goal, place, steps) : Walking.along(player, grid, goal, place, steps, false));
 	}
 
 	private ToolResult gotAway(Mob prey) {

@@ -112,6 +112,7 @@ The player goes after one of the kind that was asked for when it does not come b
 How they go after it:
 
 - On [the ways of `goto`](#the-way-to-a-mob), with the same rules for danger. To an animal, also one that hits back such as a wolf, they go only where the way is open: one behind a closed door or up on a wall may belong to somebody. They look for a new way at most once a second, when it has moved.
+- They [sprint](goto.md#sprinting) on the same conditions as with `goto`. Measured in 64 hunts with a stone sword, which began 20 blocks away from the animal, half of them with too little food to sprint: from the call to the end it took 89 instead of 119 ticks for a cow, 90 instead of 120 for a sheep, and 107 instead of 126 for a pig. An armadillo rolls up when somebody sprints near it, and took one hit more but as long as before.
 - When it is in a place without a way for a moment, as in the middle of a jump, they go on to where it was.
 - They hit an animal with the full charge, which takes the fewest hits.
 - One that was hit comes first, then grown ones, then young ones, which drop nothing. Of these, the nearest.
@@ -340,6 +341,7 @@ Killed, with the reply as expected:
 - A cow that is free, although one in a fence is nearer.
 - A cow that is 32 blocks away, and goes 3 blocks farther once the player is on the way.
 - A cow 24 blocks away that is in the air for a while, as in a jump. The player walks on meanwhile.
+- A cow 24 blocks away: with 19 food points the player sprints to it, and with 18 they walk.
 - A cow on a ledge below the floor, to which there is no way, but which could walk to the player.
 - A frog that is 5 blocks away.
 - A calm enderman that is 5 blocks away, and one that begins 24 blocks away and is moved to and fro as fast as one that strolls.

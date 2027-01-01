@@ -494,7 +494,7 @@ goto 要等走路結束，才把結果回傳給 AI。下面任何一種情況發
 - 不會為了在史萊姆方塊上輕輕落地而潛行：一般人下階梯不會這樣做。
 - 會踩過壓力板、穿過絆線，陷阱的也一樣：玩家蓋東西會用到它們，例如自動門。
 - 開門時不管門後面有什麼，例如生物。
-- 只有 `goto` 會衝刺。其他會走路的工具不會，例如 [make_path](make_path.zh-TW.md) 和 [enter_portal](enter_portal.zh-TW.md)。
+- 只有 `goto` 和 [attack](attack.zh-TW.md#打獵) 會衝刺。其他會走路的工具不會，例如 [make_path](make_path.zh-TW.md) 和 [enter_portal](enter_portal.zh-TW.md)。
 
 ### 已知問題
 

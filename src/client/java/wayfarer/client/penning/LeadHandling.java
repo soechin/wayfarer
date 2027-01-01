@@ -47,7 +47,8 @@ final class LeadHandling implements Dropping {
 		this.player = player;
 		this.animal = animal;
 		this.on = on;
-		chase = new Chase(player, null, BESIDE_IT, ErrorCode.NOT_PENNED, "pen_animal");
+		// Not at a sprint: that makes an armadillo roll up (vanilla Armadillo.isScaredBy).
+		chase = new Chase(player, null, false, BESIDE_IT, ErrorCode.NOT_PENNED, "pen_animal");
 	}
 
 	@Override
