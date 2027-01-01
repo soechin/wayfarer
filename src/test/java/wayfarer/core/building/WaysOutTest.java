@@ -254,6 +254,32 @@ class WaysOutTest {
 		assertEquals(List.of(), WaysOut.cutOff(after, west, _ -> false, region(after, new Pos(-2, 1, 0))), "where the player did not get before");
 	}
 
+	/** A bridge 5 blocks above the ground with stairs down at both ends, and so many blocks to each side of its middle. */
+	private static TestGrid bridgeWithStairs(int half) {
+		TestGrid grid = TestGrid.flat(-half - 2, half + 2, 0);
+		for (int x = -half; x <= half; x++) grid.set(x, 5, 0, Cell.SOLID);
+		for (int step = 0; step < 5; step++) grid.column(-half - 1, 1, step, 5 - step).column(half + 1, 1, step, 5 - step);
+		return grid;
+	}
+
+	private static boolean cutsOff(Grid grid, Pos from, int x) {
+		Pos block = new Pos(x, 5, 0);
+		Grid after = Stretch.around(grid.with(Map.of(block, Cell.OPEN)), block).andBack();
+		return WaysOut.cutsOff(Stretch.around(grid, block).andBack(), after, from, block,
+			place -> place.y() == 6 && place.z() == 0 && place.x() != x && grid.standable(new Pos(place.x(), 1, 0)));
+	}
+
+	@Test
+	void aLongWayRoundIsNoneToTheRestOfABridge() {
+		int half = Stretch.FAR + 4;
+		Pos middle = new Pos(0, 6, 0);
+		assertTrue(cutsOff(bridgeWithStairs(half), middle, 1), "down at one end and up at the other");
+		assertTrue(region(bridgeWithStairs(half).set(1, 5, 0, Cell.OPEN), middle).has(new Pos(2, 6, 0)), "although they do get there");
+		assertFalse(cutsOff(bridgeWithStairs(half), new Pos(half - 1, 6, 0), half), "behind its last block there is nothing more of it");
+		assertFalse(cutsOff(bridgeWithStairs(5), middle, 1), "the way round is short");
+		assertFalse(cutsOff(bridgeWithStairs(half), new Pos(0, 1, 2), 1), "from the ground they did not get up there on a short way before");
+	}
+
 	@Test
 	void ofABlockInTwoPlacesBothAreInTheWay() {
 		TestGrid wide = wallWithAGap().set(1, 1, 0, Cell.OPEN).set(1, 2, 0, Cell.OPEN);

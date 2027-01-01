@@ -1,6 +1,8 @@
 package wayfarer.core.building;
 
 import org.junit.jupiter.api.Test;
+import wayfarer.core.nav.Cell;
+import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
 
 import java.util.List;
@@ -66,6 +68,14 @@ class StretchTest {
 	void aHighPierIsOneStretchFromTheGroundToItsTop() {
 		Set<Pos> pier = IntStream.range(-5, 90).mapToObj(FIRST::up).collect(Collectors.toSet());
 		assertEquals(pier, Stretch.around(FIRST, pier::contains));
+	}
+
+	@Test
+	void theWorldAroundABlockEndsWhereItsStretchWould() {
+		Grid around = Stretch.around((_, _, _) -> Cell.SOLID, FIRST);
+		assertEquals(Cell.SOLID, around.cell(FIRST.offset(Stretch.FAR, 90, -Stretch.FAR)));
+		assertEquals(Cell.AVOID, around.cell(FIRST.offset(Stretch.FAR + 1, 0, 0)));
+		assertEquals(Cell.AVOID, around.cell(FIRST.offset(0, 0, -Stretch.FAR - 1)));
 	}
 
 	@Test

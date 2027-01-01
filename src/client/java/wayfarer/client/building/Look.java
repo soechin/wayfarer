@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.DoorBlock;
 import wayfarer.client.nav.Walking;
 import wayfarer.core.building.Scene;
+import wayfarer.core.building.Stretch;
 import wayfarer.core.building.WaysOut;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Goal;
@@ -501,13 +502,16 @@ final class Look {
 	}
 
 	/**
-	 * Whether a player at {@code from} gets no more to where others of these blocks are under their feet once that one is gone, although they do now.
+	 * Whether a player at {@code from} gets no more to where others of these blocks are under their feet once that one is gone, although they do now, or only by a
+	 * long way round.
 	 *
 	 * @param isLeft whether a block is one of them
 	 */
 	boolean cutsOff(Pos from, Pos block, Predicate<Pos> isLeft) {
-		Grid after = ground.with(plot.cells(block)).andBack();
+		Grid then = ground.with(plot.cells(block));
+		Grid after = then.andBack();
 		Predicate<Pos> isOn = place -> isLeft.test(place.down(1)) || isLeft.test(place);
+		if (WaysOut.cutsOff(Stretch.around(ground, block).andBack(), Stretch.around(then, block).andBack(), from, block, isOn)) return true;
 		return WaysOut.cutOff(after, block, region()::has, after(from, block)).stream()
 			.anyMatch(place -> after(place, block).ticks().keySet().stream().anyMatch(isOn));
 	}

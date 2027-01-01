@@ -303,6 +303,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `aWallThatIsLongerThanOnePartHasSeveral` | 48 塊長的牆分成三處，一塊都不漏 |
 | `farIsWhereItWouldNotGoOnWhateverTheHeight` | 往旁邊超過 16 格才算遠，高度差不算 |
 | `aHighPierIsOneStretchFromTheGroundToItsTop` | 橋墩不管多高，整座都算在內 |
+| `theWorldAroundABlockEndsWhereItsStretchWould` | 找近路時，離那一塊超過 16 格的地方不算在內 |
 | `itBeginsWithTheFirstBlockWhateverThatIs` | 第一塊一定算在內，就算旁邊什麼都沒有 |
 
 ## VicinityTest
@@ -385,6 +386,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `whoeverDoesNotStandIsNot` | 在游泳或在空中的玩家哪裡都走不到，但不算關在裡面 |
 | `whoeverGetsFartherThanTheSearchIsNot` | 走得到的地方比會看的還多，就算有出路 |
 | `whoTakesABridgeAwayCutsOffWhatIsBehindIt` | 拆掉一塊之後，旁邊哪些地方再也走不到；分別從橋上和從岸上看 |
+| `aLongWayRoundIsNoneToTheRestOfABridge` | 在長橋中間拆掉一塊，就算能從一頭的樓梯下去、再從另一頭上來，也算切斷了剩下的部分；最後一塊不算，短的橋不算，本來就沒有近路上得去的人也不算 |
 
 ## WorkProgressTest
 

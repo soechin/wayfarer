@@ -79,6 +79,19 @@ public final class WaysOut {
 	}
 
 	/**
+	 * Whether a player at {@code from} gets no more to where some of the rest of the work is under their feet once a block is gone, although they do now.
+	 *
+	 * @param after  the world by then. Where it ends tells which way round still counts, see {@link Stretch#around(Grid, Pos)}
+	 * @param isRest whether a player with the feet there has some of it under them
+	 */
+	public static boolean cutsOff(Grid now, Grid after, Pos from, Pos block, Predicate<Pos> isRest) {
+		Ways before = new Ways(now, from);
+		Ways then = new Ways(after, from);
+		return Areas.near(List.of(block)).stream().filter(after::standable).filter(place -> before.leadTo(place) && !then.leadTo(place))
+			.anyMatch(place -> Region.around(after, place, Integer.MAX_VALUE).ticks().keySet().stream().anyMatch(isRest));
+	}
+
+	/**
 	 * Whether a player is closed in who gets only to the places in {@code now}. That is so when they get no farther than the building, and also when they
 	 * are in the smaller part of what they could walk around in before, such as in a tunnel after its mouth was closed. One who gets to none, because they
 	 * swim or are in the air, is not.

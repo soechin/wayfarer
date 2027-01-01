@@ -1,5 +1,6 @@
 package wayfarer.core.building;
 
+import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
 
 import java.util.ArrayDeque;
@@ -60,6 +61,14 @@ public final class Stretch {
 			parts.add(part);
 		}
 		return parts;
+	}
+
+	/**
+	 * The world as far as the stretch around that block goes at most. Whoever has to leave it to get from one side of the block to the other goes a long way round,
+	 * such as down from one end of a bridge and up again at the other.
+	 */
+	public static Grid around(Grid world, Pos block) {
+		return world.within(block.offset(-FAR, 0, -FAR), block.offset(FAR, 0, FAR));
 	}
 
 	/** Whether a place is so far from another one that the same stretch would not go on there. */

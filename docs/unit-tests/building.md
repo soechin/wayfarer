@@ -303,6 +303,7 @@ Which part of a building is finished before the next one.
 | `aWallThatIsLongerThanOnePartHasSeveral` | A wall of 48 blocks falls into three parts, and none of it is left out |
 | `farIsWhereItWouldNotGoOnWhateverTheHeight` | What is more than 16 blocks to a side is far, which the height does not matter for |
 | `aHighPierIsOneStretchFromTheGroundToItsTop` | A pier belongs to it as a whole, however high it is |
+| `theWorldAroundABlockEndsWhereItsStretchWould` | What is more than 16 blocks to a side of it does not belong to the world in which a short way round is looked for |
 | `itBeginsWithTheFirstBlockWhateverThatIs` | The first block belongs to it, also when nothing else does |
 
 ## VicinityTest
@@ -385,6 +386,7 @@ Which ways a building leaves open.
 | `whoeverDoesNotStandIsNot` | Whoever swims or is in the air gets to no place, and is not closed in |
 | `whoeverGetsFartherThanTheSearchIsNot` | Whoever gets to more places than are looked at has a way out |
 | `whoTakesABridgeAwayCutsOffWhatIsBehindIt` | Which places at a block the player gets to no more once it is gone, from the bridge and from the land |
+| `aLongWayRoundIsNoneToTheRestOfABridge` | In the middle of a long bridge, a block cuts off the rest although stairs lead down at one end and up at the other; the last block does not, nor does one of a short bridge, nor one for whoever did not get up there on a short way before |
 
 ## WorkProgressTest
 
