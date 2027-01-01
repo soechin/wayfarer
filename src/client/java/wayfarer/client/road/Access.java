@@ -19,6 +19,7 @@ import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.road.Around;
 
+import java.util.List;
 import java.util.function.Predicate;
 
 /** What the player gets at from where they stand, or would stand, and the way to such a place. Client thread only. */
@@ -107,8 +108,31 @@ public final class Access {
 
 	/** The way from {@code place} to the nearest one where the item comes to the player, at the latest once they have gone {@link #closer}. */
 	public PathFinder.Result way(Grid grid, Pos place, ItemEntity item) {
-		Pos at = BlockSurroundings.pos(item.blockPosition());
-		return PathFinder.search(grid, place, new Around(at, BESIDE, p -> picksUp(p, grid.floor(p), item)), FEW_PLACES);
+		return way(grid, place, List.of(item));
+	}
+
+	/** The same where one of these items does. */
+	private PathFinder.Result way(Grid grid, Pos place, List<ItemEntity> items) {
+		List<Pos> middles = items.stream().map(item -> BlockSurroundings.pos(item.blockPosition())).distinct().toList();
+		return PathFinder.search(grid, place, new Around(middles, BESIDE, p -> items.stream().anyMatch(item -> picksUp(p, grid.floor(p), item))), FEW_PLACES);
+	}
+
+	/**
+	 * The item to go for next, or null: the one that the player gets to soonest on foot. As the crow flies, another one can be nearer that lies behind a wall,
+	 * and with items on both sides of it they would go around its end for each of them.
+	 */
+	public ItemEntity next(Grid grid, Pos place, Gathering gathering) {
+		List<ItemEntity> items = gathering.lyingThere().toList();
+		ItemEntity soonest = soonest(grid, place, items);
+		return soonest == null && !items.isEmpty() ? items.getFirst() : soonest;
+	}
+
+	/** The one of these items that the player gets to soonest on foot, or null when none is near enough to find that out. */
+	public ItemEntity soonest(Grid grid, Pos place, List<ItemEntity> items) {
+		if (items.size() <= 1) return items.isEmpty() ? null : items.getFirst();
+		PathFinder.Result way = way(grid, place, items);
+		Pos end = way.steps().isEmpty() ? place : way.steps().getLast();
+		return way.found() ? items.stream().filter(item -> picksUp(end, grid.floor(end), item)).findFirst().orElse(null) : null;
 	}
 
 	/** Whether the item comes to a player in that place, which may still have to be dug and has a whole block below it. */

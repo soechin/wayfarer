@@ -242,7 +242,7 @@ drops
 How it goes:
 
 1. It waits until everything lies still on the ground, usually 10 to 20 ticks (measured), and at most 2 seconds. What falls into water sinks first and then comes up again, which takes 69 ticks from one block deep (calculated); it waits at most 5 seconds for that.
-2. The player goes for the nearest item, then for the next. What comes to them where they stand needs no step. When an item lies in a gap that is too low for them, they sneak as close to it as they get without leaving the block where they stand.
+2. The player goes for the nearest item, by the way there, then for the next. So with items on both sides of a wall, they pick up those on one side first. What comes to them where they stand needs no step. When an item lies in a gap that is too low for them, they sneak as close to it as they get without leaving the block where they stand.
 3. They go back to where they stood when the block was gone. After a fight they stay where they picked up the last one, because the fight has taken them elsewhere anyway.
 
 After 30 seconds it ends wherever they are. `you` in the first line is the block in which their feet are, when that is not where they were before the call.

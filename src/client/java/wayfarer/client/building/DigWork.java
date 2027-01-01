@@ -490,7 +490,7 @@ abstract class DigWork implements Action {
 	/** Waits for what has dropped, also of the helper blocks, or still comes off, or goes to where it lies; answers whether there is anything to do for it. */
 	final boolean gather(Look look) {
 		if (helpers.areComing() || gathering.waits() || comesOff()) return true;
-		ItemEntity item = gathering.next();
+		ItemEntity item = access.next(look.grid, look.place, gathering);
 		if (item == null) return false;
 		if (!goFor(look, item)) gathering.findsNoWay(item);
 		return true;
@@ -527,6 +527,8 @@ abstract class DigWork implements Action {
 		List<ItemEntity> items = gathering.lyingThere().filter(item -> !farOff.contains(item.getId())).toList();
 		saving |= items.stream().anyMatch(item -> DugItems.vanishesSoon(item.getAge()));
 		if (!saving) return false;
+		ItemEntity soonest = access.soonest(look.grid, look.place, items);
+		if (soonest != null && goFor(look, soonest)) return true;
 		for (ItemEntity item : items) {
 			if (goFor(look, item)) return true;
 			farOff.add(item.getId());
