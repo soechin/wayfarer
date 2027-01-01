@@ -195,7 +195,7 @@ When there is no such place, the player does not set out, and the error is `CANN
 | Reason | When |
 |---|---|
 | `no way was found to a safe place from which you reach it` | It is too far away, and the ways that are there do not lead near it. The hint is to go there with `goto`, which names `make_path` when it finds no way |
-| `no way was found to a safe place from which it works` | It is near, but the tool works from no place to which the player can walk. The hint is what else helps, such as to break what is in front |
+| `no way was found to a safe place from which it works` | It is near, but the tool works from no place to which the player can walk. The hint is what else helps: to break what is in front with [break_block](break_block.md) when that breaks it, otherwise, as for bedrock or a nether portal, to go with `goto` to a place from which the player sees the target |
 | `the way there is at least 40 blocks long, and one call walks at most 32 to get closer` | It is too far for one call. The hint is to call `goto` |
 | `it works from 4,64,6, but the way there is 40 blocks long, and one call walks at most 32 for this` | It is near, but the way around what is in front is long. The hint is to call `goto` to that place |
 | `from the nearest place that you can walk to, stone at 1,65,3 is in front of 1,64,4` | The player gets near it, but reaches it from nowhere there |
@@ -848,7 +848,7 @@ For what is too far away or behind something, on a long floor at y=250, mostly w
 
 - The player walks to the first place from which they reach the chest, and no farther. The reply has `you`.
 - When they reach it already, they do not move, and there is no `you`.
-- They walk around a wall in front of a chest, and the wall is still there. When it goes from side to side, they do not move, and the error names it. When the way around it is longer than 32 blocks, the error names a place, and from there the same call works without a step.
+- They walk around a wall in front of a chest, and the wall is still there. When it goes from side to side, they do not move, and the error names it. The hint is to break it, or, when it is of bedrock, to go to a place from which they see the chest. When the way around it is longer than 32 blocks, the error names a place, and from there the same call works without a step.
 - They go through a door and close it.
 - With lava in front of the chest, behind a wall two blocks high and behind a gap, no way is found. The player does not move, and has all of their blocks afterwards.
 - For a chest in a box of glass the error names the glass.

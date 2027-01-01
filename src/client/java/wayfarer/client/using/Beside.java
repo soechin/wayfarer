@@ -9,6 +9,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Sight;
+import wayfarer.client.world.Tools;
 import wayfarer.core.placing.PlaceRules;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
@@ -50,6 +51,6 @@ final class Beside {
 	static ToolResult refusal(LocalPlayer player, BlockPos pos, PlaceRules.Place place) {
 		String rule = PlaceRules.refusal(place);
 		return rule == null ? null : ToolResult.error(ErrorCode.NOT_ALLOWED, rule, place.there() == null ? "pick another place"
-			: "name the empty place beside it instead" + (BlockSurroundings.mayBreak(player, pos) ? ", or break it first" : ""));
+			: "name the empty place beside it instead" + (Tools.mayBreak(player, pos) ? ", or break it first" : ""));
 	}
 }

@@ -21,6 +21,7 @@ import wayfarer.client.control.UseKey;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.Sight;
+import wayfarer.client.world.Tools;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.using.TargetRules;
@@ -68,7 +69,7 @@ record Transforming(Item item) implements Use {
 		boolean covered = isTurned(player.level().getBlockState(pos)) && !player.level().getBlockState(above).isAir();
 		return TargetRules.transform(Carried.id(item), BlockSurroundings.name(player.level(), pos),
 			covered ? BlockSurroundings.name(player.level(), above) : null,
-			!BlockSurroundings.nothing(player.level(), above) && BlockSurroundings.mayBreak(player, above));
+			!BlockSurroundings.nothing(player.level(), above) && Tools.mayBreak(player, above));
 	}
 
 	/** Whether it is ground that the item turns when there is only air above. Vanilla: {@code hoe.json} and {@code shovel.json}. */

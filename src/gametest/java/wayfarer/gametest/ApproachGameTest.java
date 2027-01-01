@@ -113,6 +113,10 @@ public class ApproachGameTest implements FabricClientGameTest {
 		check("ERR CANNOT_REACH | stone at " + text(FLOOR.north().above()) + " is in front of " + text(FLOOR) + NOWHERE + BREAK_IT,
 			mcp.call(ctx, "chest", target(FLOOR)), "with a wall from side to side");
 		checkStillThere(ctx, "with a wall from side to side");
+		// Nobody breaks that.
+		for (int up = 0; up <= 2; up++) place(ctx, server, FLOOR.north().above(up), "bedrock");
+		check("ERR CANNOT_REACH | bedrock at " + text(FLOOR.north().above()) + " is in front of " + text(FLOOR) + NOWHERE
+			+ " | hint=call goto to a place from which you see the block, then call it again", mcp.call(ctx, "chest", target(FLOOR)), "with bedrock in front");
 		reset(ctx, server);
 	}
 

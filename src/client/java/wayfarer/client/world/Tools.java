@@ -1,4 +1,4 @@
-package wayfarer.client.breaking;
+package wayfarer.client.world;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -11,8 +11,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.state.BlockState;
-import wayfarer.client.world.BlockSurroundings;
-import wayfarer.client.world.Carried;
 import wayfarer.core.breaking.BreakProgress;
 import wayfarer.core.breaking.ToolChoice;
 import wayfarer.core.breaking.ToolRules;
@@ -41,7 +39,7 @@ public final class Tools {
 	 * @param slot     its number in {@link Inventory}
 	 * @param progress the part of the block it breaks in one tick
 	 */
-	record Tool(int slot, float progress) {
+	public record Tool(int slot, float progress) {
 	}
 
 	private Tools() {
@@ -58,6 +56,14 @@ public final class Tools {
 		if (tool == null) return OptionalInt.empty();
 		int ticks = BreakProgress.ticks(tool.progress());
 		return BreakProgress.tooSlow(ticks) ? OptionalInt.empty() : OptionalInt.of(ticks);
+	}
+
+	/**
+	 * Whether {@code break_block} breaks the block: the rules let it, and the player can with what they carry. Nobody can break bedrock or a nether portal, for
+	 * example. An answer that tells the AI to break it has to ask this first.
+	 */
+	public static boolean mayBreak(LocalPlayer player, BlockPos pos) {
+		return BlockSurroundings.mayBreak(player, pos, false) && ticks(player, player.level().getBlockState(pos), pos).isPresent();
 	}
 
 	/** What comes of breaking the block with the best tool. */
@@ -99,7 +105,7 @@ public final class Tools {
 	}
 
 	/** Why such a tool will not do for the block, or null. */
-	static ToolResult refusal(LocalPlayer player, BlockState state, BlockPos pos, ToolWish wish) {
+	public static ToolResult refusal(LocalPlayer player, BlockState state, BlockPos pos, ToolWish wish) {
 		ToolResult refused = refusal(player, wish);
 		if (refused != null || wish.isAny()) return refused;
 		if (best(player, state, pos, wish) == null) return ToolRules.breaksNothing(wish, BlockSurroundings.id(state));
@@ -140,12 +146,12 @@ public final class Tools {
 	}
 
 	/** What the AI is told once the block is broken with the best tool and drops nothing for want of a better one, or null. */
-	static String lost(LocalPlayer player, BlockState state, BlockPos pos, ToolWish wish) {
+	public static String lost(LocalPlayer player, BlockState state, BlockPos pos, ToolWish wish) {
 		return outcome(player, state, pos, wish) == ToolChoice.Outcome.NO_DROP ? ToolRules.lost(BlockSurroundings.id(state), needed(state)) : null;
 	}
 
 	/** The best tool for the block, or null if nothing breaks it. */
-	static Tool best(LocalPlayer player, BlockState state, BlockPos pos, ToolWish wish) {
+	public static Tool best(LocalPlayer player, BlockState state, BlockPos pos, ToolWish wish) {
 		List<ToolChoice.Slot> slots = slots(player, state, pos, wish);
 		int best = ToolChoice.best(slots, player.getInventory().getSelectedSlot());
 		return best < 0 ? null : new Tool(best, slots.get(best).progress());

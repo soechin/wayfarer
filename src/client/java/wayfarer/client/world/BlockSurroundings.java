@@ -101,12 +101,11 @@ public final class BlockSurroundings {
 		return placed.canSurvive(new LevelWith(level, there), pos);
 	}
 
-	/** Whether {@link BreakRules} let {@code break_block} break the block. An answer that tells the AI to break it has to ask this first. */
-	public static boolean mayBreak(LocalPlayer player, BlockPos pos) {
-		return mayBreak(player, pos, false);
-	}
-
-	/** @param careful as for {@link #of} */
+	/**
+	 * Whether {@link BreakRules} let the player break the block, if they can. Whether they can as well says {@link Tools}.
+	 *
+	 * @param careful as for {@link #of}
+	 */
 	public static boolean mayBreak(LocalPlayer player, BlockPos pos, boolean careful) {
 		return !outside(player.level(), pos) && BreakRules.refusal(of(player, pos, careful)) == null;
 	}

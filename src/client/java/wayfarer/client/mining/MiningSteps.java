@@ -2,11 +2,11 @@ package wayfarer.client.mining;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.ItemStack;
-import wayfarer.client.breaking.Tools;
 import wayfarer.client.nav.Walking;
 import wayfarer.client.road.OffLeaves;
 import wayfarer.client.road.SmallSteps;
 import wayfarer.client.world.BlockSurroundings;
+import wayfarer.client.world.Tools;
 import wayfarer.core.mining.MineProgress;
 import wayfarer.core.mining.Stop;
 import wayfarer.core.nav.Grid;

@@ -195,7 +195,7 @@ OK chest_free=26 free=30 you=12,64,-9
 | 原因 | 什麼時候 |
 |---|---|
 | `no way was found to a safe place from which you reach it` | 太遠，而且現有的路到不了附近。提示是用 `goto` 走過去；`goto` 找不到路時，自己會提示用 `make_path` |
-| `no way was found to a safe place from which it works` | 就在附近，但走得到的位置都一樣不行。提示會寫別的辦法，例如破壞擋在前面的方塊 |
+| `no way was found to a safe place from which it works` | 就在附近，但走得到的位置都一樣不行。提示會寫別的辦法：[break_block](break_block.zh-TW.md) 破壞得了擋在前面的方塊時，就先破壞它；破壞不了時，例如基岩或地獄傳送門，就用 `goto` 走到看得到目標的位置 |
 | `the way there is at least 40 blocks long, and one call walks at most 32 to get closer` | 一次呼叫走不到那麼遠。提示要用 `goto` |
 | `it works from 4,64,6, but the way there is 40 blocks long, and one call walks at most 32 for this` | 就在附近，但要繞很遠的路。提示要用 `goto` 走到那個位置 |
 | `from the nearest place that you can walk to, stone at 1,65,3 is in front of 1,64,4` | 走得到附近，但在那裡的任何位置都搆不到 |
@@ -848,7 +848,7 @@ AI 突然消失時也一樣，例如終端機被關掉：[Claude Code 一直開�
 
 - 玩家走到第一個搆得到儲物箱的位置就停，不會走更遠。回傳有 `you`。
 - 本來就搆得到時不會移動，也沒有 `you`。
-- 儲物箱前面有牆時會繞過去，牆還在原處。牆從這一邊延伸到另一邊時不會移動，錯誤會寫出是牆擋住。要繞的路超過 32 格時，錯誤會寫出一個位置；站到那裡，同樣的呼叫一步都不用走就會成功。
+- 儲物箱前面有牆時會繞過去，牆還在原處。牆從這一邊延伸到另一邊時不會移動，錯誤會寫出是牆擋住。提示是破壞它；牆是基岩時，提示是走到看得到儲物箱的位置。要繞的路超過 32 格時，錯誤會寫出一個位置；站到那裡，同樣的呼叫一步都不用走就會成功。
 - 會開門通過，再把門關上。
 - 儲物箱前面有熔岩、在兩格高的牆後面，以及在缺口對面時，都找不到路。玩家不會移動，方塊也一個都沒少。
 - 儲物箱罩在玻璃裡時，錯誤會寫出是玻璃擋住。

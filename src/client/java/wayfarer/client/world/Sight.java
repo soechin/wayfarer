@@ -252,7 +252,7 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 	/** What to do about the block in front. */
 	private String wayPast(LocalPlayer player) {
 		if (BlockSurroundings.isSource(player.level().getBlockState(blocker))) return "take that one instead";
-		return BlockSurroundings.mayBreak(player, blocker) ? "break that first with break_block, then call it again" : NextStep.from("a place from which you see the block");
+		return Tools.mayBreak(player, blocker) ? "break that first with break_block, then call it again" : NextStep.from("a place from which you see the block");
 	}
 
 	/**

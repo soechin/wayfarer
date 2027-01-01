@@ -11,6 +11,7 @@ import wayfarer.client.control.WalkInput;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.LevelGrid;
 import wayfarer.client.world.PlayerMotion;
+import wayfarer.client.world.Tools;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
 import wayfarer.core.nav.Follower;
@@ -170,7 +171,7 @@ public final class Walking {
 	public static ToolResult notStanding(LocalPlayer player, String more) {
 		BlockPos web = BlockSurroundings.cobweb(player);
 		if (web != null) return ToolResult.error(ErrorCode.NO_PATH, "you hang in a cobweb at " + BlockSurroundings.text(web) + more,
-			BlockSurroundings.mayBreak(player, web) ? "call break_block there, then call it again" : COME_DOWN);
+			Tools.mayBreak(player, web) ? "call break_block there, then call it again" : COME_DOWN);
 		if (player.onClimbable() && !player.onGround()) {
 			return ToolResult.error(ErrorCode.NO_PATH, "you hang on " + BlockSurroundings.name(player.level(), player.blockPosition())
 				+ ", and no way was found from there to a place to stand" + more, GET_OFF);

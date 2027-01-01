@@ -22,6 +22,7 @@ import wayfarer.client.world.ItemsAround;
 import wayfarer.client.world.Names;
 import wayfarer.client.world.OtherPlayers;
 import wayfarer.client.world.Sight;
+import wayfarer.client.world.Tools;
 import wayfarer.core.breaking.Aftermath;
 import wayfarer.core.breaking.BreakProgress;
 import wayfarer.core.breaking.BreakRules;
