@@ -56,6 +56,8 @@ HTTP 和 JSON-RPC 的部分，用真的本機連線測試。
 | `otherMethodsAreNotAllowed` | PUT 回傳 405，並附上可用的方法 |
 | `theAiIsThereForAsLongAsItListens` | GET 會打開一條只有註解、沒有訊息的串流；用戶端關掉之前，AI 都算在玩 |
 | `aNewSessionEndsTheStreamOfTheOldOne` | 重新 `initialize` 之後，舊 session 的串流會結束 |
+| `whenTheClientHasGoneItsCallsStop` | 用戶端關掉串流後不久，它的呼叫就會取消 |
+| `aClientThatListensAnewKeepsItsCalls` | 用戶端在 3 秒內又打開一條串流時，呼叫會繼續 |
 | `listeningNeedsTheCurrentSession` | GET 沒有 session 時回傳 400，用舊的回傳 404 |
 | `notificationsAndClientResponsesAreAccepted` | 不需要回應的訊息回傳 202 |
 | `repliesAreJsonRpcWithTheIdOfTheRequest` | `ping` 的空結果和不認識的方法得到的錯誤 -32601，都帶有 JSON-RPC 版本、請求的 id 和 JSON 的 Content-Type |

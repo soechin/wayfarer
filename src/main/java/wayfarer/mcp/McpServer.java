@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -75,6 +76,12 @@ public final class McpServer implements AutoCloseable {
 	 * with Claude Code 2.1.358: that is at most two of them later. Cost: until then the AI counts as playing.
 	 */
 	private static final long SIGN_EVERY = 2000;
+	/**
+	 * Derived, in milliseconds: how long a client whose stream has ended has to open another one before it counts as gone. That of the MCP SDK for TypeScript tries it
+	 * after 1 second, and once more 1.5 seconds later ({@code DEFAULT_STREAMABLE_HTTP_RECONNECTION_OPTIONS} in its {@code streamableHttp.ts}); half a second more is for
+	 * the way. Cost: when the AI has gone, the player goes on for so much longer with what it has told them.
+	 */
+	static final long COMES_BACK = 3000;
 	/** SSE: a line that begins with a colon is a comment, which the client leaves out. */
 	private static final byte[] NOTHING = ":\n\n".getBytes(StandardCharsets.UTF_8);
 	private static final Gson GSON = new Gson();
@@ -91,6 +98,8 @@ public final class McpServer implements AutoCloseable {
 	private ExecutorService executor;
 	/** The id of the current session, or null. Replaced in one step, so that a request for an old session cannot end a new one. */
 	private final AtomicReference<String> session = new AtomicReference<>();
+	/** The session of each stream on which a client listens now. */
+	private final List<String> listening = new CopyOnWriteArrayList<>();
 
 	public McpServer(ToolRegistry registry, String token, String serverVersion) {
 		if (token == null || token.length() < MIN_TOKEN_LENGTH) throw new IllegalArgumentException("token too short");
@@ -209,7 +218,7 @@ public final class McpServer implements AutoCloseable {
 	/**
 	 * Holds the stream open on which a client listens for messages of the server, until the client has gone or its session is over. There are no messages. But
 	 * Claude Code listens from when it connects until it ends, and nothing else tells how long it is there: it does not end its session (both measured with
-	 * version 2.1.358).
+	 * version 2.1.358). So when it has gone, nobody waits for its calls any more. One that never listens keeps them, because nobody knows when it goes.
 	 */
 	private void handleListen(HttpExchange ex) throws IOException {
 		String sid = ex.getRequestHeaders().getFirst("Mcp-Session-Id");
@@ -217,7 +226,9 @@ public final class McpServer implements AutoCloseable {
 		ex.getResponseHeaders().set("Content-Type", "text/event-stream");
 		ex.getResponseHeaders().set("Cache-Control", "no-cache");
 		ex.sendResponseHeaders(200, 0);
+		listening.add(sid);
 		registry.listens(true);
+		boolean gone = false;
 		try (OutputStream os = ex.getResponseBody()) {
 			while (sid.equals(session.get())) {
 				os.write(NOTHING);
@@ -226,11 +237,25 @@ public final class McpServer implements AutoCloseable {
 			}
 		} catch (IOException e) {
 			LOG.debug("The client has stopped to listen", e);
+			gone = true;
 		} catch (InterruptedException e) {
 			Thread.currentThread().interrupt(); // close
 		} finally {
+			listening.remove(sid);
 			registry.listens(false);
 		}
+		if (gone) cancelUnlessItComesBack(sid);
+	}
+
+	/** Cancels the calls of a client that has stopped to listen, unless it listens on another stream, or does so again soon. */
+	private void cancelUnlessItComesBack(String sid) {
+		try {
+			Thread.sleep(COMES_BACK);
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt(); // close
+			return;
+		}
+		if (!listening.contains(sid)) cancelCalls(sid);
 	}
 
 	/** Whether this is the current session; answers the request otherwise. */
@@ -354,7 +379,7 @@ public final class McpServer implements AutoCloseable {
 		if (current != null && current.equals(id) && session.compareAndSet(current, null)) cancelCalls(current);
 	}
 
-	/** Cancels the calls of a session that is over, because nobody waits for them any more. Those of the next one go on. */
+	/** Cancels the calls of a session that is over or whose client has gone, because nobody waits for them any more. Those of the next one go on. */
 	private void cancelCalls(String over) {
 		running.forEach((call, cancelled) -> {
 			if (call.session().equals(over)) cancelled.complete(null);

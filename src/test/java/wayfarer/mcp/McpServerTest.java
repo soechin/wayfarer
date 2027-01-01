@@ -126,7 +126,7 @@ class McpServerTest {
 		registry.register("wait", "Waits until cancelled", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), (_, cancelled) -> {
 			signal.set(cancelled.toCompletableFuture());
 			blocked.countDown();
-			signal.get().get(10, TimeUnit.SECONDS);
+			signal.get().get(20, TimeUnit.SECONDS);
 			return ToolResult.ok("stopped");
 		});
 		CompletableFuture<JsonObject> call = callInBackground(sid, "wait");
@@ -252,6 +252,33 @@ class McpServerTest {
 	}
 
 	@Test
+	void whenTheClientHasGoneItsCallsStop() throws Exception {
+		String sid = initialize();
+		CompletableFuture<JsonObject> call;
+		try (InputStream _ = listen(sid).body()) {
+			call = callUntilCancelled(sid, new AtomicReference<>());
+		}
+		assertEquals("stopped", text(call.get(15, TimeUnit.SECONDS).getAsJsonObject("result")));
+	}
+
+	@Test
+	void aClientThatListensAnewKeepsItsCalls() throws Exception {
+		String sid = initialize();
+		AtomicReference<CompletableFuture<Void>> signal = new AtomicReference<>();
+		CompletableFuture<JsonObject> call;
+		try (InputStream _ = listen(sid).body()) {
+			call = callUntilCancelled(sid, signal);
+		}
+		waitUntilNobodyListens();
+		try (InputStream _ = listen(sid).body()) {
+			Thread.sleep(McpServer.COMES_BACK + 500);
+			assertFalse(signal.get().isDone());
+		}
+		cancel(sid, "3");
+		call.get(5, TimeUnit.SECONDS);
+	}
+
+	@Test
 	void listeningNeedsTheCurrentSession() throws Exception {
 		assertEquals(400, listen(null).statusCode());
 		String old = initialize();
@@ -264,6 +291,12 @@ class McpServerTest {
 		var get = HttpRequest.newBuilder(uri).GET().header("Accept", "text/event-stream").header("Authorization", auth);
 		if (sid != null) get.header("Mcp-Session-Id", sid);
 		return http.send(get.build(), HttpResponse.BodyHandlers.ofInputStream());
+	}
+
+	/** The same after a call, for a while after which an AI counts as there without a stream as well. */
+	private void waitUntilNobodyListens() throws InterruptedException {
+		for (int tick = 0; tick < 1000; tick++) control.playing().tick(false);
+		waitUntilNobodyPlays();
 	}
 
 	/** The server sees it with one of the next comments that it sends, every 2 seconds. */

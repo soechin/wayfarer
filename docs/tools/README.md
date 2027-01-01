@@ -701,7 +701,7 @@ When the AI cancels a call (MCP `notifications/cancelled`), as Claude Code does 
 
 The same happens when the AI ends its session or connects again: whatever it was still doing in the old session is over.
 
-An AI that just disappears is noticed when it connects again. Until then the running action goes on to its end: a `goto`, for example, walks on to its target.
+It also happens when the AI just disappears, for example because its terminal was closed: once the [connection that Claude Code keeps open](#when-the-ai-is-there) has broken off and no new one has come for 3 seconds, which takes up to 7 seconds in all. When another client without such a connection disappears, its running action goes on to its end: a `goto`, for example, walks on to its target.
 
 Every call needs an id of its own, as MCP demands. One with the id of a call that is still running is refused, because the running one could not be cancelled any more.
 

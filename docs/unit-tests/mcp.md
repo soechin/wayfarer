@@ -56,6 +56,8 @@ The HTTP and JSON-RPC side, over real local connections.
 | `otherMethodsAreNotAllowed` | PUT gets 405 and the methods that are allowed |
 | `theAiIsThereForAsLongAsItListens` | GET opens a stream with comments and no messages; the AI counts as playing until the client closes it |
 | `aNewSessionEndsTheStreamOfTheOldOne` | After a new `initialize`, the stream of the old session ends |
+| `whenTheClientHasGoneItsCallsStop` | A call is cancelled soon after the client has closed its stream |
+| `aClientThatListensAnewKeepsItsCalls` | It goes on when the client opens another stream within 3 seconds |
 | `listeningNeedsTheCurrentSession` | GET gets 400 without a session and 404 with an old one |
 | `notificationsAndClientResponsesAreAccepted` | Messages that need no answer get 202 |
 | `repliesAreJsonRpcWithTheIdOfTheRequest` | The empty result of `ping` and the error -32601 for an unknown method both carry the JSON-RPC version, the id of the request and the JSON content type |
