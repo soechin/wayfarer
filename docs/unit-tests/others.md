@@ -15,6 +15,8 @@ What the AI hears about the other players, and what that means for its work.
 | `workThatEndsForSomethingElseNeedsNoExplanation` | When something else ends the work first, what is over is not told any more, and what goes on still is |
 | `howItGoesOnIsToldOnlyAsLongAsTheAiDoesNotKnow` | Until the AI knows, the event has what is so now; afterwards nothing more comes |
 | `deathsAreOnlyTold` | That somebody has died refuses no call and ends no work |
+| `onlyTheLastDeathOfEachIsTold` | Of each player only the last death is told |
+| `anAiThatConnectsHearsOnlyOfWhatStillGoesOn` | Who has died, come or left before an AI connects is not told to it, and neither is what is over; what goes on is |
 | `whoComesAndGoesIsOnlyToldUnlessItChangesBack` | The same for who comes and goes; who is back by then is not told |
 | `inAnotherWorldNothingOfItCounts` | After leaving the world nothing of it is left |
 

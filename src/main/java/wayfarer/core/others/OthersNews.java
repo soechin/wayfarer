@@ -17,6 +17,9 @@ import java.util.stream.Collectors;
 /**
  * What happens to the other players. Long work winds up for a {@link Matter}, so that the AI soon hears of it and decides; until it has thought about it, the calls
  * that it had sent before do nothing. Anything else is only told. The client thread says what happens, and the MCP threads take the news when they answer.
+ *
+ * <p>Design choice: only the last death of each player is kept, as of the player themselves ({@code DeathNews}), because they can die many times before the AI calls
+ * again. Cost: the AI does not hear of the ones before.
  */
 public final class OthersNews implements News {
 	private static final String JOINED = "player_joined";
@@ -29,7 +32,8 @@ public final class OthersNews implements News {
 	private final Map<String, Matter> endedWork = new LinkedHashMap<>();
 	/** Who has come or gone since the AI heard of that, each with the event. */
 	private final Map<String, String> moves = new LinkedHashMap<>();
-	private final List<String> lines = new ArrayList<>();
+	/** Who has died since then, each with the event. */
+	private final Map<String, String> deaths = new LinkedHashMap<>();
 
 	public OthersNews() {
 		this(new JustTold<>());
@@ -67,7 +71,8 @@ public final class OthersNews implements News {
 
 	/** Somebody has died. */
 	public synchronized void died(String name, String of, String killer) {
-		lines.add(Kv.of("player_died").put("name", name).put("of", of).put("killer", killer).toString());
+		deaths.remove(name); // so that this one comes last
+		deaths.put(name, Kv.of("player_died").put("name", name).put("of", of).put("killer", killer).toString());
 	}
 
 	/** Somebody has come into the game. Who has left and come back by the time the AI hears of it is not told, and the other way round. */
@@ -92,6 +97,14 @@ public final class OthersNews implements News {
 	/** That work has ended for something else before that, so nothing needs to be explained any more. */
 	public synchronized void endsOtherwise() {
 		endedWork.clear();
+	}
+
+	/** {@inheritDoc} Who has come, gone or died before that is no news for it, and it knows of no work that has ended. What goes on still matters. */
+	@Override
+	public synchronized void connected() {
+		moves.clear();
+		deaths.clear();
+		endsOtherwise();
 	}
 
 	/** Why the AI may not start an action now, or null: the call was sent before it knew. */
@@ -139,16 +152,16 @@ public final class OthersNews implements News {
 		matters.clear();
 		endedWork.clear();
 		moves.clear();
-		lines.clear();
+		deaths.clear();
 		told.forget();
 	}
 
 	@Override
 	public synchronized List<String> take() {
 		List<String> news = new ArrayList<>(untold().stream().map(Matter::line).toList());
-		news.addAll(lines);
+		news.addAll(deaths.values());
 		moves.forEach((name, event) -> news.add(Kv.of(event).put("name", name).toString()));
-		lines.clear();
+		deaths.clear();
 		moves.clear();
 		if (isUntold()) tell();
 		return news;

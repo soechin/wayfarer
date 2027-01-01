@@ -140,7 +140,7 @@ events
 | `in_lava` | the player was [in lava](#out-of-lava) |
 | `died` | [what killed the player, and where](respawn.md#coming-back-without-this-tool), unless `respawn` has told it |
 | `player_to_bed`, `player_attacked` | another player has gone to bed, or a mob attacks them near the player. [Long work winds up for that](#when-something-happens-to-another-player) |
-| `player_died` | `name` of another player, `of` and `killer` as in [respawn](respawn.md#what-killed-the-player) |
+| `player_died` | `name` of another player, `of` and `killer` as in [respawn](respawn.md#what-killed-the-player). Only the last death of each, as with `died` |
 | `player_joined`, `player_left` | `name` of another player who has come into the game, or left it. Who has left and come back by then is not told, and the other way round |
 | `wearing_out` | `item`, how many `uses` it has left, and the `slot` where it is, such as `head`, `main_hand` or, for a shield, `off_hand`, named as in [get_status](get_status.md#equipment), with a `hint` |
 | `inventory_full` | Only a `hint`. The last empty slot of the inventory is gone |
@@ -148,6 +148,7 @@ events
 
 - Each event is told once. Only `wearing_out` comes again, the more it wears out, and `attacked` and `in_lava` as long as that goes on.
 - An error stays one line. The events wait for the next success.
+- `player_died`, `player_joined` and `player_left` tell only of what has happened since the AI connected. [get_surroundings](get_surroundings.md#players) says who is there.
 
 Time of day and weather, which are those of the overworld:
 

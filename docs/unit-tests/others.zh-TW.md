@@ -15,6 +15,8 @@ AI 會聽到其他玩家的什麼事，以及這對它的工作有什麼影響�
 | `workThatEndsForSomethingElseNeedsNoExplanation` | 工作先因為別的事結束時，已經過去的不再說，還在繼續的照樣說 |
 | `howItGoesOnIsToldOnlyAsLongAsTheAiDoesNotKnow` | AI 知道之前，事件寫的是最新的情形；之後不再說 |
 | `deathsAreOnlyTold` | 有人死亡只是通知，不拒絕呼叫，也不讓工作結束 |
+| `onlyTheLastDeathOfEachIsTold` | 每個玩家只說最後一次死亡 |
+| `anAiThatConnectsHearsOnlyOfWhatStillGoesOn` | AI 連上之前誰死了、來了或走了，都不告訴它，已經過去的也不說；還在繼續的會說 |
 | `whoComesAndGoesIsOnlyToldUnlessItChangesBack` | 有人進出遊戲也是；到那時已經變回原樣的不說 |
 | `inAnotherWorldNothingOfItCounts` | 離開世界後全部忘掉 |
 

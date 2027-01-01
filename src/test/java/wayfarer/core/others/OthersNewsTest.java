@@ -123,6 +123,27 @@ class OthersNewsTest {
 	}
 
 	@Test
+	void onlyTheLastDeathOfEachIsTold() {
+		news.died("Alex", "lava", null);
+		news.died("Sam", "mob", "zombie");
+		for (int i = 0; i < 100; i++) news.died("Alex", "fall", null);
+		assertEquals(List.of("player_died name=Sam of=mob killer=zombie", "player_died name=Alex of=fall"), news.take());
+	}
+
+	@Test
+	void anAiThatConnectsHearsOnlyOfWhatStillGoesOn() {
+		news.died("Alex", "lava", null);
+		news.joined("Sam");
+		news.left("Kim");
+		news.happens("bed", BED);
+		news.happens("Alex", HIT);
+		news.endsWork();
+		news.isOver("Alex");
+		news.connected();
+		assertEquals(List.of("player_to_bed sleeping=1 needed=2 hint=\"call sleep\""), news.take());
+	}
+
+	@Test
 	void whoComesAndGoesIsOnlyToldUnlessItChangesBack() {
 		news.joined("Alex");
 		news.left("Sam");

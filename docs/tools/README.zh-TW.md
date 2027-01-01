@@ -140,7 +140,7 @@ events
 | `in_lava` | 玩家[碰到熔岩](#離開熔岩) |
 | `died` | [玩家的死因和死亡地點](respawn.zh-TW.md#沒有用這個工具就重生)；`respawn` 說過的就不再說 |
 | `player_to_bed`、`player_attacked` | 另一個玩家上床了，或在附近被生物攻擊。[長工作會因此收尾](#其他玩家有狀況時) |
-| `player_died` | 另一個玩家的 `name`；`of` 和 `killer` 跟 [respawn](respawn.zh-TW.md#死因) 相同 |
+| `player_died` | 另一個玩家的 `name`；`of` 和 `killer` 跟 [respawn](respawn.zh-TW.md#死因) 相同。每個人只說最後一次死亡，和 `died` 一樣 |
 | `player_joined`、`player_left` | 進入或離開遊戲的玩家的 `name`。到那時已經離開又回來的不說，反過來也一樣 |
 | `wearing_out` | `item`、剩餘次數 `uses`，以及所在的部位 `slot`，例如 `head`、`main_hand`，盾牌則是 `off_hand`，名稱跟 [get_status](get_status.zh-TW.md#裝備) 相同，並附上 `hint` |
 | `inventory_full` | 只有 `hint`。物品欄的最後一個空格沒了 |
@@ -148,6 +148,7 @@ events
 
 - 每個事件只說一次。只有 `wearing_out` 會隨著磨損再說，`attacked` 和 `in_lava` 在結束之前每次都說。
 - 錯誤維持一行，事件留到下一次成功。
+- `player_died`、`player_joined` 和 `player_left` 只說 AI 連上之後發生的。現在有誰在，由 [get_surroundings](get_surroundings.zh-TW.md#玩家) 說。
 
 時段和天氣，說的都是主世界：
 
