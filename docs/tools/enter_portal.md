@@ -81,7 +81,7 @@ So a `goto` can follow at once.
   - The portal did not take the player away. The server may not allow it.
   - The player is on the other side, but the world around them has not loaded.
   - It did not end within the longest time it can take. It is cancelled.
-- `DEAD`: the player is dead, or died meanwhile.
+- `DEAD`: the player is dead, or died meanwhile, also in a world that brings them back at once.
 - `ATTACKED`: a mob [attacked](README.md#fighting-back).
 - `IN_LAVA`: the player got [into lava](README.md#out-of-lava).
 - `BUSY`: another action is running.
@@ -106,6 +106,7 @@ Not through:
 - `NOT_ALLOWED`: in the portal that the player has just come through.
 - `TIMEOUT`: where the game rule `allow_entering_nether_using_portals` is off.
 - `STUCK`: when the portal goes out while the player is in it, and with Slowness VI on a way of 41 blocks.
+- `DEAD`: when the player dies on the way and is back at once, before the server has told that they have no health left.
 
 ### Not checked in the game
 

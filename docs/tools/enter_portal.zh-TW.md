@@ -81,7 +81,7 @@ OK dim=minecraft:the_nether pos=12,64,-5
   - 傳送門沒有把玩家送走。可能是伺服器不允許。
   - 玩家已經到了另一邊，但周圍的世界沒有載入。
   - 沒有在最長時間內結束。動作會被取消。
-- `DEAD`：玩家已經死亡，或途中死亡。
+- `DEAD`：玩家已經死亡，或途中死亡，在死後立刻重生的世界裡也一樣。
 - `ATTACKED`：被生物[攻擊](README.zh-TW.md#自己還手)。
 - `IN_LAVA`：玩家[碰到熔岩](README.zh-TW.md#離開熔岩)。
 - `BUSY`：已經有另一個動作在執行。
@@ -106,6 +106,7 @@ OK dim=minecraft:the_nether pos=12,64,-5
 - `NOT_ALLOWED`：還站在剛穿過的傳送門裡。
 - `TIMEOUT`：遊戲規則 `allow_entering_nether_using_portals` 關閉時。
 - `STUCK`：玩家站在裡面時，傳送門熄滅；還有緩速 VI 時，要走 41 格過去。
+- `DEAD`：玩家在路上死亡後立刻重生，伺服器還來不及說血量是 0。
 
 ### 沒有在遊戲裡檢查
 

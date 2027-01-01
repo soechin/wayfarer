@@ -17,6 +17,7 @@ import wayfarer.client.control.RestInput;
 import wayfarer.client.nav.Landing;
 import wayfarer.client.nav.Walking;
 import wayfarer.client.world.BlockSurroundings;
+import wayfarer.client.world.CauseOfDeath;
 import wayfarer.client.world.LevelGrid;
 import wayfarer.core.control.WaitLimits;
 import wayfarer.core.hud.HudText;
@@ -144,10 +145,10 @@ public final class Entering {
 			return PortalProgress.maxTicks(walk.maxTicks());
 		}
 
-		/** On the other side it is over in a moment, and then it has worked. */
+		/** On the other side it is over in a moment, and then it has worked. Whoever has died is back without going through. */
 		@Override
 		public boolean outlasts(Interruption why) {
-			return why == Interruption.RESPAWNED || why == Interruption.ATTACKED && Minecraft.getInstance().player != player;
+			return why == Interruption.RESPAWNED && !CauseOfDeath.hasDied(player) || why == Interruption.ATTACKED && Minecraft.getInstance().player != player;
 		}
 
 		@Override
@@ -190,7 +191,7 @@ public final class Entering {
 
 		@Override
 		public ToolResult interrupted(Interruption why) {
-			return why.reply(doing(), ErrorCode.STUCK);
+			return (why == Interruption.RESPAWNED ? Interruption.DIED : why).reply(doing(), ErrorCode.STUCK);
 		}
 
 		private static String here(LocalPlayer player) {

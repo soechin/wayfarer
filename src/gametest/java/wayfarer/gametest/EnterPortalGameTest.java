@@ -50,6 +50,7 @@ public class EnterPortalGameTest implements FabricClientGameTest {
 			staysWhenThePortalGoesOut(ctx, server, mcp);
 			light(ctx, server);
 			stopsOnAWayThatTakesTooLong(ctx, server, mcp);
+			tellsOfADeathOnTheWay(ctx, server, mcp);
 			goesToTheNetherAndBack(ctx, server, mcp);
 			clear(ctx, server);
 			goesToTheEndAndBack(ctx, server, mcp);
@@ -93,6 +94,26 @@ public class EnterPortalGameTest implements FabricClientGameTest {
 		GotoDriver.checkKeyboard(ctx, "after a way that takes too long");
 		server.runCommand("effect clear @a");
 		ctx.waitFor(mc -> mc.player.getActiveEffects().isEmpty());
+		GotoDriver.teleport(ctx, server, 0, FEET, 0);
+	}
+
+	/**
+	 * In a world that brings the player back at once. The client hears of the death before the next tick of the server, as it can over a fast connection, and asks
+	 * at once to come back. The server answers that first, so that it never tells that the player has no health left, and there is only a new player.
+	 */
+	private static void tellsOfADeathOnTheWay(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		server.runCommand("spawnpoint @a " + SPAWN.getX() + " " + SPAWN.getY() + " " + SPAWN.getZ());
+		server.runCommand("gamerule immediate_respawn true");
+		ctx.waitFor(mc -> !mc.player.shouldShowDeathScreen());
+		var call = mcp.send("enter_portal", target(FLOOR));
+		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
+		server.runCommand("kill @a");
+		Delivery.toClient();
+		check("ERR DEAD | you died while going into the portal at " + text(FLOOR) + " | hint=call respawn", mcp.await(ctx, "enter_portal", call).lines().findFirst().orElseThrow(),
+			"when the player dies on the way");
+		// The next reply, whichever it is, tells of the death as well.
+		mcp.call(ctx, "get_status");
+		server.runCommand("gamerule immediate_respawn false");
 		GotoDriver.teleport(ctx, server, 0, FEET, 0);
 	}
 
