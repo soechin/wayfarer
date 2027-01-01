@@ -134,6 +134,7 @@ From the ground the player reaches the first 7 logs of a trunk. For more, they p
 - They use what `make_path` places ([the same list](make_path.md#what-it-places)), such as dirt or cobblestone: of what they carry, that which they can take away the soonest. They pick it up again.
 - They never stand on the logs of the tree. Without enough other blocks they take the logs that they reach, and the rest is listed under `left`, where `why` says that they carry too few blocks to stand on. With 3 blocks such as dirt in the inventory, the next call for one of these logs takes them, also when the leaves are gone by then, unless there was another vein or tree in between. The player does not get the dirt by themselves.
 - It places none where vines or other plants grow that one can climb, because a player hangs in them instead of jumping.
+- Before they take the pillar away, they wait until what has dropped above them has come to rest, and get down from the leaves what they reach from up there. They place no more blocks for a drop: one that they do not reach stays, and is listed under `drops`.
 - The pillar is not higher, because a fall of 3 blocks does not hurt. So of a tree with more than 10 logs above each other, such as a large jungle tree or spruce, the rest is left.
 
 ## What it leaves alone
@@ -222,7 +223,8 @@ On a rock at y=250. Where nothing else is said, `count` is 1, so that all the ot
 - Coal ore at the end of a dark tunnel 18 blocks long, with 5 torches: it puts up exactly 2, one of them in the middle of the walk, says so, and no place in the tunnel is without light.
 - Coal ore 10 blocks deep, near the end of old stairs that begin on the other side of the rock: the way to it begins there, so that less stone is dug than on a way from above.
 - A tree of 9 logs in a crown, with an axe and 3 blocks of dirt: all logs are gone, the player has them and all of the dirt, has stood on dirt and never on a log, and is on the ground. It takes at most 30 seconds, so that nobody places blocks and digs them again for nothing.
-- The same tree with nothing but an axe: 7 logs are gone, the upper two are left with the exact reason, and no log was placed at any time. With dirt, the next call takes these two.
+- A tree of 9 logs, the last of which drops onto the leaves beside the trunk, where the player gets at it only from the top of the pillar: they have all 9 logs and all of the dirt.
+- The first tree with nothing but an axe: 7 logs are gone, the upper two are left with the exact reason, and no log was placed at any time. With dirt, the next call takes these two.
 - 2 of 4 logs by hand: exactly the lower two are gone, the others are listed under `left`, and `slow` names the axe.
 - One log of a tree with an axe that lasts for one: the other three are left, and `slow` names the axe.
 - A log, and another one that lies in a gap one block high, against the wall at the back: the player has both.

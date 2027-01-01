@@ -133,17 +133,26 @@ public final class Gathering {
 
 	/** Whether to stand still for now, because something still falls, or comes to the player in a moment. */
 	public boolean waits() {
+		return waits(_ -> true);
+	}
+
+	/** The same only for what is higher up than the eyes of the player, before they go down from where they may get at it. */
+	public boolean waitsForWhatIsAbove() {
+		return waits(item -> item.getY() > player.getEyeY());
+	}
+
+	private boolean waits(Predicate<ItemEntity> what) {
 		if (expecting > 0) {
 			expecting--;
 			return true;
 		}
 		wanted().filter(item -> ItemFlight.of(item).floats(player.level())).forEach(this::settles);
-		boolean coming = wanted().anyMatch(item -> !lies(item)) || coming().findAny().isPresent();
+		boolean coming = wanted().filter(what).anyMatch(item -> !lies(item)) || coming().anyMatch(what);
 		waited = coming ? waited + 1 : 0;
 		if (waited <= (wanted().anyMatch(ItemEntity::isInWater) ? COMES_UP : Drops.MAX_TICKS)) return coming;
 		// What has not come by now does not, and what still moves does not come to rest.
-		coming().toList().forEach(this::giveUp);
-		wanted().forEach(this::settles);
+		coming().filter(what).toList().forEach(this::giveUp);
+		wanted().filter(what).forEach(this::settles);
 		return false;
 	}
 

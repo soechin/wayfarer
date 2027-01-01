@@ -50,7 +50,7 @@ import static wayfarer.gametest.RockScene.rock;
 import static wayfarer.gametest.RockScene.tunnel;
 
 /**
- * {@code mine} on a rock high in the air: it takes a vein that goes on behind stone, one deep below the player, one at the end of a dark tunnel, which gets torches, one near a tunnel, from which it digs, and a tree higher than the player reaches, all of it with the right tool and dirt to stand on, never on its logs, and no log more than asked for without a tool; steps closer to what lies in a slot;
+ * {@code mine} on a rock high in the air: it takes a vein that goes on behind stone, one deep below the player, one at the end of a dark tunnel, which gets torches, one near a tunnel, from which it digs, and a tree higher than the player reaches, all of it with the right tool and dirt to stand on, never on its logs, also a log that drops onto its crown, and no log more than asked for without a tool; steps closer to what lies in a slot;
  * walks down no further than a jump goes up; does not begin in a doorway, nor go on in one; gets out of water that something has pushed the player into; digs nothing with a pickaxe that is not good enough; leaves ore beside or above lava; goes on in a second call when the time is up, also on the way there; stops when the
  * inventory is full or the tool is gone; leaves alone what players have built; and stops when paused.
  */
@@ -63,9 +63,9 @@ public class MineGameTest implements FabricClientGameTest {
 	private static final String GROWN = "oak_leaves[persistent=false,distance=1]";
 	private static final Pattern LEFT = Pattern.compile("\nleft\n- \\w+(?: n=\\d+)? pos=(-?\\d+),(-?\\d+),(-?\\d+)");
 	/**
-	 * Measured: the high tree takes 324 to 339 ticks. It took 934 when the player placed blocks (logs at that time) and dug them again, on and on, and had all
+	 * Measured: the high tree takes 343 to 426 ticks. It took 934 when the player placed blocks (logs at that time) and dug them again, on and on, and had all
 	 * logs in the end, too.
-	 * Design choice: about twice as long as it takes. Cost: a player who is a little slow is not noticed.
+	 * Design choice: about 1.4 times the longest of these. Cost: a player who is a little slow is not noticed.
 	 */
 	private static final int HIGH_TREE_TICKS = 600;
 	/**
@@ -100,6 +100,7 @@ public class MineGameTest implements FabricClientGameTest {
 			beginsTheWayInATunnelNearTheOre(ctx, server, mcp);
 			fellsATreeHigherThanThePlayerReaches(ctx, server, mcp);
 			leavesTheTopOfATreeWithoutBlocksToStandOn(ctx, server, mcp);
+			getsALogDownFromTheTopOfTheCrown(ctx, server, mcp);
 			takesNoLogMoreThanAskedForByHand(ctx, server, mcp);
 			tellsWhyATreeIsLeftWhenTheAxeIsGone(ctx, server, mcp);
 			stepsCloserToWhatLiesInASlot(ctx, server, mcp);
@@ -260,6 +261,31 @@ public class MineGameTest implements FabricClientGameTest {
 		checkPlacedNoLog(server, logs, "a high tree");
 		int y = ctx.computeOnClient(mc -> mc.player.getBlockY());
 		if (y != FEET) throw new AssertionError("after felling a tree the player should be on the ground, but is at y=" + y);
+	}
+
+	/**
+	 * The last log drops onto leaves with nothing above them, and is still in the air when nothing is left to dig. The player gets at these leaves only from
+	 * where they have taken that log: they are two blocks aside, so that one block lower they are out of reach.
+	 */
+	private static void getsALogDownFromTheTopOfTheCrown(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		rock(server);
+		int height = 9;
+		BlockPos top = TRUNK.above(height - 1);
+		tree(ctx, server, height, 1);
+		fill(server, top.offset(-2, 0, -2), top.offset(2, 1, 2), "air");
+		placeAsGenerated(ctx, server, top, "oak_log");
+		teleport(ctx, server, 0, FEET, -2);
+		carry(ctx, server, 0, List.of("iron_axe", "dirt 3"));
+		var mining = mcp.send("mine", args(TRUNK, 1));
+		ctx.waitFor(mc -> mc.level.getBlockState(top).isAir() && !mc.level.getEntitiesOfClass(ItemEntity.class, new AABB(top)).isEmpty(), HIGH_TREE_TICKS);
+		int x = ctx.computeOnClient(mc -> mc.player.getBlockX());
+		BlockPos leaves = new BlockPos(x > 0 ? x - 2 : x + 2, top.getY() - 1, top.getZ());
+		server.runCommand("execute positioned " + text(top).replace(',', ' ') + " as @e[type=item,distance=..2,limit=1,sort=nearest] run data merge entity @s {Motion:[0d,0d,0d],Pos:["
+			+ (leaves.getX() + 0.5) + "d," + (leaves.getY() + 1.3) + "d," + (leaves.getZ() + 0.5) + "d]}");
+		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(ItemEntity.class, new AABB(leaves.above())).stream().anyMatch(ItemEntity::onGround));
+		checkAll(mcp.await(ctx, "mine", mining), "oak_log", height, "oak_log", "a tree with a log on top of its crown");
+		checkHas(server, "oak_log", height, "a log on top of the crown");
+		checkHas(server, "dirt", 3, "a log on top of the crown");
 	}
 
 	/** With nothing to stand on but the logs, which stay in the inventory. The next call gets the upper ones, once the player carries dirt. */

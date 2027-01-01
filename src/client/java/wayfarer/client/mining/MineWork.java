@@ -301,13 +301,15 @@ final class MineWork extends MiningSteps {
 			raise(place);
 			return true;
 		}
-		// Now is the time for what lies so high in the tree that nobody gets at it from the ground.
+		// Now is the time for what lies so high in the tree that nobody gets at it from the ground. So the player first sees where it comes to rest.
+		if (stop == null && gathering.waitsForWhatIsAbove()) return true;
 		if (stop == null && gathering.lyingThere().anyMatch(item -> shakeFromHere(place, item))) return true;
 		done.add(place.down(1));
 		begin(pillar.lower(), result -> {
 			if (result.ok()) {
 				pillar.lowered();
-				gathering.expect();
+				// What drops from the pillar itself lies below, so nothing is waited for before the last block of it is gone.
+				if (pillar.blocks().isEmpty()) gathering.expect();
 			} else {
 				progress.failed();
 				pillar.leave();
