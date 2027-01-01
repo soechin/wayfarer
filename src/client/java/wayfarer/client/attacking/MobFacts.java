@@ -388,10 +388,10 @@ final class MobFacts {
 			&& beside.distanceToSqr(player) < SWEEP_REACH * SWEEP_REACH && !mayBeHit(player, beside, mob)).isEmpty();
 	}
 
-	/** Whether it is no harm when a sword that is meant for that mob hits this one as well. What carries it into the fight is a part of it, such as a horse or a chicken. */
+	/** Whether it is no harm when a sword that is meant for that mob hits this one as well. What carries one of them into the fight is a part of it, such as a horse or a chicken. */
 	private static boolean mayBeHit(LocalPlayer player, Entity beside, Mob meant) {
 		return mayBeShot(player, beside, meant.getType()) || beside instanceof Mob mob && spared(mob) == null
-			&& (mob.hasIndirectPassenger(meant) || mob instanceof Enemy && !livesInPeace(player, mob));
+			&& (mob instanceof Enemy && !livesInPeace(player, mob) || mob.getPassengers().stream().anyMatch(rider -> rider == meant || mayBeHit(player, rider, meant)));
 	}
 
 	/**

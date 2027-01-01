@@ -457,13 +457,18 @@ public class AttackGameTest implements FabricClientGameTest {
 		reset(ctx, server);
 	}
 
-	/** Although the sword hits the horse as well, which is no monster. One with a name is spared. */
+	/** Although the sword hits the horse as well, which is no monster, also when that carries another one. A horse with a name is spared. */
 	private static void hitsARiderWithASword(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("stone_sword"));
 		String rider = "NoAI:1b,Passengers:[{id:zombie,NoAI:1b,IsBaby:0b}]";
 		summon(ctx, server, "zombie_horse", FLOOR, rider);
 		String won = attack(ctx, mcp, "zombie", false);
 		if (!won.startsWith("OK killed=zombie ") || !won.contains(" with=stone_sword health=20")) throw new AssertionError("attack on a zombie on a horse: " + won);
+		reset(ctx, server);
+		summon(ctx, server, "husk", FLOOR, "NoAI:1b");
+		summon(ctx, server, "zombie_horse", BESIDE, rider);
+		String beside = attack(ctx, mcp, "husk", false);
+		if (!beside.startsWith("OK killed=husk ") || !beside.contains(" with=stone_sword ")) throw new AssertionError("attack on a husk beside a zombie on a horse: " + beside);
 		reset(ctx, server);
 		summon(ctx, server, "zombie_horse", FLOOR, rider + ",CustomName:Star");
 		String spared = attack(ctx, mcp, "zombie", false);
