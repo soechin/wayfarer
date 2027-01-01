@@ -385,11 +385,13 @@ final class MobFacts {
 		swept = new AABB(swept.minX + SWEEP.minX, swept.minY + SWEEP.minY, swept.minZ + SWEEP.minZ, swept.maxX + SWEEP.maxX, swept.maxY + SWEEP.maxY,
 			swept.maxZ + SWEEP.maxZ);
 		return !player.level().getEntitiesOfClass(LivingEntity.class, swept, beside -> beside != player && beside != mob && beside.isAlive()
-			&& beside.distanceToSqr(player) < SWEEP_REACH * SWEEP_REACH && !mayBeHit(player, beside, mob.getType())).isEmpty();
+			&& beside.distanceToSqr(player) < SWEEP_REACH * SWEEP_REACH && !mayBeHit(player, beside, mob)).isEmpty();
 	}
 
-	private static boolean mayBeHit(LocalPlayer player, Entity beside, EntityType<?> kind) {
-		return mayBeShot(player, beside, kind) || beside instanceof Mob mob && spared(mob) == null && mob instanceof Enemy && !livesInPeace(player, mob);
+	/** Whether it is no harm when a sword that is meant for that mob hits this one as well. What carries it into the fight is a part of it, such as a horse or a chicken. */
+	private static boolean mayBeHit(LocalPlayer player, Entity beside, Mob meant) {
+		return mayBeShot(player, beside, meant.getType()) || beside instanceof Mob mob && spared(mob) == null
+			&& (mob.hasIndirectPassenger(meant) || mob instanceof Enemy && !livesInPeace(player, mob));
 	}
 
 	/**

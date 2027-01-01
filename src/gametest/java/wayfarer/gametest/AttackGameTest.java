@@ -85,6 +85,7 @@ public class AttackGameTest implements FabricClientGameTest {
 			goesAroundGlass(ctx, server, mcp);
 			asksBeforeAFightThatWouldKill(ctx, server, mcp);
 			asksBeforeAFightWithARider(ctx, server, mcp);
+			hitsARiderWithASword(ctx, server, mcp);
 			reachesNoMob(ctx, server, mcp);
 		}
 	}
@@ -289,10 +290,15 @@ public class AttackGameTest implements FabricClientGameTest {
 		summon(ctx, server, "husk", FLOOR, "NoAI:1b");
 		summonVillager(ctx, server, BESIDE);
 		checkWon("OK killed=husk pos=" + FLOOR_TEXT + " with=cobblestone health=20", attack(ctx, mcp, "husk", false), "beside a villager");
-		boolean unhurt = server.computeOnServer(s -> s.overworld().getEntitiesOfClass(LivingEntity.class, new AABB(BESIDE)).stream()
-			.anyMatch(villager -> villager.getHealth() == villager.getMaxHealth()));
-		if (!unhurt) throw new AssertionError("the villager should be unhurt");
+		expectUnhurt(server, BESIDE, "villager");
 		reset(ctx, server);
+	}
+
+	/** That what is left alive there has lost no health. */
+	private static void expectUnhurt(TestServerContext server, BlockPos pos, String what) {
+		boolean unhurt = server.computeOnServer(s -> s.overworld().getEntitiesOfClass(LivingEntity.class, new AABB(pos)).stream()
+			.anyMatch(one -> one.getHealth() == one.getMaxHealth()));
+		if (!unhurt) throw new AssertionError("the " + what + " should be unhurt");
 	}
 
 	private static void doesNotHitWhatIsSpared(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
@@ -448,6 +454,21 @@ public class AttackGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(Zombie.class, new AABB(BEHIND).inflate(2)).stream().anyMatch(one -> one.isPassenger() && !one.getMainHandItem().isEmpty()));
 		check("ERR NOT_ALLOWED | fighting the zombie with stone_sword could cost you " + cost + " health, and you have 20 | hint=go away from it with goto; to fight"
 			+ " although it may kill you, call attack again with anyway=true", attack(ctx, mcp, "zombie", false), "on a zombie with an " + weapon + " on a horse");
+		reset(ctx, server);
+	}
+
+	/** Although the sword hits the horse as well, which is no monster. One with a name is spared. */
+	private static void hitsARiderWithASword(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("stone_sword"));
+		String rider = "NoAI:1b,Passengers:[{id:zombie,NoAI:1b,IsBaby:0b}]";
+		summon(ctx, server, "zombie_horse", FLOOR, rider);
+		String won = attack(ctx, mcp, "zombie", false);
+		if (!won.startsWith("OK killed=zombie ") || !won.contains(" with=stone_sword health=20")) throw new AssertionError("attack on a zombie on a horse: " + won);
+		reset(ctx, server);
+		summon(ctx, server, "zombie_horse", FLOOR, rider + ",CustomName:Star");
+		String spared = attack(ctx, mcp, "zombie", false);
+		if (!spared.startsWith("OK killed=zombie ")) throw new AssertionError("attack on a zombie on a horse with a name: " + spared);
+		expectUnhurt(server, FLOOR, "horse with a name");
 		reset(ctx, server);
 	}
 

@@ -206,7 +206,7 @@ The dragon breaks the blocks that it touches, but not end stone, obsidian or iro
 It takes what kills the mob the soonest, from the whole inventory, as [break_block](break_block.md) does with tools. While a [screen with items](README.md#while-a-screen-is-open) is open, it takes only what is in the hotbar.
 
 - What is precious or enchanted and has 10 uses or fewer left comes last.
-- A sword also hits what stands beside the mob. It is not used when that is something that must not be hit, or a calm neutral mob.
+- A sword also hits what stands beside the mob. It is not used when that is something that must not be hit, or a calm neutral mob. What carries the mob may be hit, such as a horse, unless it has a name or is tame.
 - Spears are not used, because they do not hit what is clicked on.
 
 ## What it does not hit
@@ -319,6 +319,7 @@ Killed, with the reply as expected:
 - A cow in reach, although a husk in a cage nearby has hurt the player during the fight, or was after them already before it.
 - A cow behind a wall with an open door in it.
 - A husk beside a villager, without the sword; the villager is unhurt.
+- A zombie on a horse, with the sword; a horse with a name is unhurt.
 - A warden with 1 health left, with `anyway=true`, or without it when the player has 28 health more in golden hearts.
 - A hoglin without it, behind a shield. Its blow costs no health but uses of the shield, which is down again afterwards.
 
