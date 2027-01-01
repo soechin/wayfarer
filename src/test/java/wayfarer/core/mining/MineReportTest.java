@@ -121,6 +121,15 @@ class MineReportTest {
 	}
 
 	@Test
+	void withoutAWayTheNextStepIsAToolThatFindsMoreWays() {
+		List<Left> left = List.of(new Left(new Pos(0, 9, 0), "no way was found", Outlook.NO_WAY));
+		assertEquals("ERR NOT_MINED | could not mine any oak_log: no way was found; you are at 1,2,3 | hint=call goto to a place beside it, then call mine again with the same x, y, z"
+			+ " and count; when that fails too, pick another block", new MineReport(Lode.of("oak_log"), 1, left).told(1, null, SCENE).text());
+		assertEquals("ERR NOT_MINED | could not mine any iron_ore: no way was found; you are at 1,2,3 | hint=call goto to a place beside it, and make_path when goto finds no way, then"
+			+ " call mine again with the same x, y, z and count; when that fails too, pick another block", new MineReport(IRON, 1, left).told(1, null, SCENE).text());
+	}
+
+	@Test
 	void whenOnlyBlocksToStandOnAreMissingTheNextStepIsToGetThem() {
 		List<Left> left = List.of(new Left(new Pos(0, 9, 0), "it is too high", Outlook.HIGHER));
 		assertEquals("ERR NOT_MINED | could not mine any iron_ore: it is too high; you are at 1,2,3 | hint=get 3 blocks such as dirt, then call mine again with the"

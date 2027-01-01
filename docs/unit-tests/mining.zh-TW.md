@@ -36,7 +36,7 @@
 | `thereMustBeRoomForWhatDrops` | 物品欄放不下時拒絕 |
 | `nobodyMinesInWater` | 在水裡時拒絕 |
 | `whatWouldFallIntoLavaStays` | 熔岩上方的礦石要留著，其他的不用 |
-| `aLogOutOfReachStaysAndTheReasonTellsWhetherBlocksWouldHelp` | 原木太高時，原因會寫出多帶墊腳的方塊有沒有用，並舉泥土為例；泥土確實是會用來墊腳的方塊 |
+| `aLogOutOfReachStaysAndTheReasonTellsWhetherBlocksWouldHelpOrTheWayIsMissing` | 原木太高時，原因會寫出多帶墊腳的方塊有沒有用，並舉泥土為例；泥土確實是會用來墊腳的方塊。連附近都到不了時，會寫出 `mine` 不走哪些路 |
 
 ## AmountTest
 
@@ -125,6 +125,7 @@
 | `withoutASingleBlockItIsAnErrorWithWhatKeptIt` | 一塊都沒挖到時，錯誤寫出第一個有原因的方塊為什麼留下；都沒有原因時，寫出為什麼結束 |
 | `whenOnlyTheTimeIsOverItTellsHowFarItIsAndToGoOn` | 還沒挖到第一塊時間就到時，說還能試的最近一塊有多遠，並請 AI 用同樣的位置再呼叫 |
 | `whatWouldEndInTheSameWayAgainIsNotTriedAgain` | 原因不會改變時（例如岩漿），下一步直接換一塊 |
+| `withoutAWayTheNextStepIsAToolThatFindsMoreWays` | 沒有路時，提示是先用 `goto` 走到方塊旁邊再呼叫一次；礦石的話，在 `goto` 之後還會寫 `make_path` |
 | `whenOnlyBlocksToStandOnAreMissingTheNextStepIsToGetThem` | 只缺墊腳的方塊時，提示是先拿到 3 塊，再用同一塊原木呼叫一次 |
 | `anErrorTellsHowManyAreMined` | 暫停的錯誤會寫出挖了幾塊 |
 

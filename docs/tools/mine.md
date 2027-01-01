@@ -216,7 +216,8 @@ A mob that attacks the player, lava that they get into, and the player who pause
   - Not a single block could be mined; the reason says why.
     - When only blocks to stand on were missing, the hint is to get 3 and to call it again.
     - When only the time was over on the way there, it says how far the nearest one is, and the hint is to call it again for the same block: it goes on from where the player is.
-    - When another call would end in the same way, as with lava beside the block or no way to it, the hint is to pick another block.
+    - When it has found no way to the block, the hint is to go to a place beside it with [goto](goto.md), for ore with [make_path](make_path.md) when `goto` finds none, and to call it again there. `goto` opens doors and looks for longer ways, and `make_path` can place blocks. So the player gets out of a closed house to a tree.
+    - When another call would end in the same way, as with lava beside the block or a log too high above the ground, the hint is to pick another block.
   - No ground or rock of that kind can be dug near here; the hint is where to go.
   - There is no room in the inventory.
   - The player respawned or changed dimension, or the AI cancelled the call.
@@ -241,7 +242,9 @@ On a rock at y=250. Where nothing else is said, `count` is 1, so that all the ot
 - 2 of 4 logs by hand: exactly the lower two are gone, the others are listed under `left`, and `slow` names the axe.
 - One log of a tree with an axe that lasts for one: the other three are left, and `slow` names the axe.
 - A log, and another one that lies in a gap one block high, against the wall at the back: the player has both.
-- A log on soul sand 1.125 blocks below the stone that the player stands on: it is felled. One on stone 1.875 blocks below soul sand: the exact error, which does not ask for blocks to stand on, because they do not help there, and the log stays.
+- A log on soul sand 1.125 blocks below the stone that the player stands on: it is felled. One on stone 1.875 blocks below soul sand: the exact error, which does not ask for blocks to stand on, because they do not help there, but to go there with `goto`, and the log stays.
+- From inside a closed house of planks, for a tree and for ore outside: the exact hint to go to a place beside them first. With `goto` the player gets to the tree, and the next call fells it.
+- A log 10 blocks above the ground, with an axe and 3 blocks of dirt: the exact error, and the hint to pick another block.
 - From an open doorway: the exact error, and the ore stays. The same when the player gets into the doorway on the way to the ore.
 - When the player is moved into a pool in the middle of a tree of 4 logs, they swim ashore, and all logs are gone at the end. With an edge one block higher than the water: the `NO_PATH` error with the number of logs so far.
 - Iron ore with a wooden pickaxe: the exact error, and the ore stays.

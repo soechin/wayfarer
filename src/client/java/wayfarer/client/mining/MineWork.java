@@ -453,9 +453,11 @@ final class MineWork extends MiningSteps {
 			} else {
 				boolean blocks = pillar.growth() < HelperBlocks.MAX_PILLAR
 					&& access.way(grid, place, nearest, p -> height(grid, p, open, HelperBlocks.MAX_PILLAR) > 0).found();
+				// Whoever gets to below it lacks the height, and everybody else the way.
+				boolean cutOff = !blocks && (route.nearest() == null || route.nearest().distance(nearest) > Access.BESIDE);
 				open.forEach(block -> {
-					attempts.giveUp(block, MineRules.tooHigh(blocks));
-					outlooks.put(block, blocks ? MineReport.Outlook.HIGHER : MineReport.Outlook.SAME);
+					attempts.giveUp(block, cutOff ? MineRules.cutOff() : MineRules.tooHigh(blocks));
+					outlooks.put(block, blocks ? MineReport.Outlook.HIGHER : cutOff ? MineReport.Outlook.NO_WAY : MineReport.Outlook.SAME);
 				});
 			}
 			return true;
@@ -475,7 +477,7 @@ final class MineWork extends MiningSteps {
 			// From a doorway no way begins at all, and that changes as soon as the player is out of it.
 			Grid now = around(player);
 			if (result.code() == ErrorCode.NO_PATH && now.standable(Walking.place(player, now))) {
-				given.forEach(block -> outlooks.put(block, MineReport.Outlook.SAME));
+				given.forEach(block -> outlooks.put(block, MineReport.Outlook.NO_WAY));
 			}
 		});
 		return true;

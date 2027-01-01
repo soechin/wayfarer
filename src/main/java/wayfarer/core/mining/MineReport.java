@@ -27,6 +27,10 @@ public record MineReport(Lode lode, int all, List<Left> left) {
 	private static final String PICK_ANOTHER = "pick another block; from here, another call for this one ends in the same way";
 
 	private static final String SAME_BLOCK = "call mine again with the same x, y, z and count";
+	/** {@code goto} opens doors and finds longer ways, and a way to ore can take blocks to place as well. */
+	private static final String GO_BESIDE = "call goto to a place beside it, ";
+	private static final String MAKE_PATH = "and make_path when goto finds no way, ";
+	private static final String THEN_AGAIN = "then " + SAME_BLOCK + "; when that fails too, pick another block";
 	private static final String GET_BLOCKS = "get " + MineRules.PILLAR + ", then " + SAME_BLOCK;
 	/** The block that the AI has named can be gone by then. */
 	private static final String THE_REST = "call mine again with the x, y and z of one of the blocks under left";
@@ -42,8 +46,10 @@ public record MineReport(Lode lode, int all, List<Left> left) {
 		OPEN,
 		/** It was given up after some tries, and another one may do it. */
 		UNSURE,
-		/** The same would keep it there, such as lava beside it, or that no way leads to it. */
+		/** The same would keep it there, such as lava beside it. */
 		SAME,
+		/** The call has found no way to it, which another tool may find. */
+		NO_WAY,
 		/** It is a log for which the player carries too few blocks to stand on. */
 		HIGHER
 	}
@@ -100,6 +106,7 @@ public record MineReport(Lode lode, int all, List<Left> left) {
 		String why = kept != null ? kept.why() : stop == null ? "it was not reached" : stop.reason();
 		return ToolResult.error(ErrorCode.NOT_MINED, none + why + here, kept == null ? stop == null ? null : stop.next(SAME_BLOCK) : switch (kept.outlook()) {
 			case SAME -> PICK_ANOTHER;
+			case NO_WAY -> GO_BESIDE + (lode.tree() ? "" : MAKE_PATH) + THEN_AGAIN;
 			case HIGHER -> GET_BLOCKS;
 			case OPEN, UNSURE -> null;
 		});

@@ -61,10 +61,11 @@ class MineRulesTest {
 	}
 
 	@Test
-	void aLogOutOfReachStaysAndTheReasonTellsWhetherBlocksWouldHelp() {
+	void aLogOutOfReachStaysAndTheReasonTellsWhetherBlocksWouldHelpOrTheWayIsMissing() {
 		assertEquals("no place to walk to was found from which you see and reach it, also not on a pillar of 3 blocks", MineRules.tooHigh(false));
 		assertEquals("no place to walk to was found from which you see and reach it, and you carry too few blocks to stand on; with 3 blocks such as dirt in the"
 			+ " inventory, mine gets higher", MineRules.tooHigh(true));
+		assertEquals("no place to walk to was found from which you see and reach it; mine opens no doors, and goes down only where you can jump up again", MineRules.cutOff());
 		assertTrue(FloorBlocks.ALL.contains("dirt"), "what the reason names has to be one that the player stands on");
 	}
 }

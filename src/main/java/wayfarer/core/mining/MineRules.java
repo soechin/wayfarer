@@ -12,6 +12,8 @@ public final class MineRules {
 	/** What the AI is told to get for a pillar. Dirt of all {@link wayfarer.core.road.FloorBlocks}, because it is near every tree and gone the soonest without a tool. */
 	static final String PILLAR = HelperBlocks.MAX_PILLAR + " blocks such as dirt";
 
+	private static final String NOWHERE = "no place to walk to was found from which you see and reach it";
+
 	private MineRules() {
 	}
 
@@ -77,8 +79,13 @@ public final class MineRules {
 	 * @param blocks whether the player would get at one with more blocks for a pillar than they carry
 	 */
 	public static String tooHigh(boolean blocks) {
-		return "no place to walk to was found from which you see and reach it, " + (blocks ? "and you carry too few blocks to stand on; with " + PILLAR
+		return NOWHERE + ", " + (blocks ? "and you carry too few blocks to stand on; with " + PILLAR
 			+ " in the inventory, mine gets higher" : "also not on a pillar of " + HelperBlocks.MAX_PILLAR + " blocks");
+	}
+
+	/** The same when the player does not even get to below it, as from a closed house, so that the way is what is missing. */
+	public static String cutOff() {
+		return NOWHERE + "; mine opens no doors, and goes down only where you can jump up again";
 	}
 
 	/** The answer when the inventory has no room for what a single one drops. */

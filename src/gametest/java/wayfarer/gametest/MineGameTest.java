@@ -76,6 +76,10 @@ public class MineGameTest implements FabricClientGameTest {
 	private static final String NO_TREE = "ERR NOT_ALLOWED | no leaves grow on this oak_log, so it may be a part of a building | hint=to get wood, call mine at a log with"
 		+ " leaves around it; to take this one all the same, call break_block";
 	private static final String PICK_ANOTHER = " | hint=pick another block; from here, another call for this one ends in the same way";
+	private static final String NO_WAY = "; mine opens no doors, and goes down only where you can jump up again; you are at ";
+	private static final String BESIDE_TREE = " | hint=call goto to a place beside it, then call mine again with the same x, y, z and count; when that fails too, pick another block";
+	private static final String BESIDE_ORE = " | hint=call goto to a place beside it, and make_path when goto finds no way, then call mine again with the same x, y, z and count; when"
+		+ " that fails too, pick another block";
 	private static final String WITHOUT_AN_AXE = " slow=\"without wooden_axe or better, each block takes longer, and mine stops as soon as it has count blocks\"";
 	/** Longer than ore takes with a stone pickaxe (23 ticks). */
 	private static final int SETTLE_TICKS = 40;
@@ -106,6 +110,8 @@ public class MineGameTest implements FabricClientGameTest {
 			stepsCloserToWhatLiesInASlot(ctx, server, mcp);
 			walksDownAsFarAsAJumpGoesUp(ctx, server, mcp);
 			walksDownNoFurtherThanAJumpGoesUp(ctx, server, mcp);
+			tellsTheWayOutOfAClosedHouse(ctx, server, mcp);
+			tellsThatALogIsTooHigh(ctx, server, mcp);
 			doesNotBeginInADoorway(ctx, server, mcp);
 			doesNotGoOnInADoorway(ctx, server, mcp);
 			goesOnAfterAPushIntoWater(ctx, server, mcp);
@@ -374,8 +380,44 @@ public class MineGameTest implements FabricClientGameTest {
 	/** From soul sand onto stone it is 1.875 blocks down, although the feet are only one block lower then. */
 	private static void walksDownNoFurtherThanAJumpGoesUp(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		BlockPos log = logBelowALedge(ctx, server, "soul_sand", 0.875, 2, "stone");
-		check("ERR NOT_MINED | could not mine any oak_log: no place to walk to was found from which you see and reach it, also not on a pillar of 3 blocks; you are at " + text(new BlockPos(0, Y, 0)) + PICK_ANOTHER, mine(ctx, mcp, log), "a log 1.875 blocks below");
+		check("ERR NOT_MINED | could not mine any oak_log: no place to walk to was found from which you see and reach it" + NO_WAY + text(new BlockPos(0, Y, 0))
+			+ BESIDE_TREE, mine(ctx, mcp, log), "a log 1.875 blocks below");
 		expectOnServer(server, log, "oak_log", "1.875 blocks below");
+	}
+
+	/** It is of planks all around, with a closed door toward the tree, and there is ore outside as well. As the hint says, {@code goto} leads out to the tree. */
+	private static void tellsTheWayOutOfAClosedHouse(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		rock(server);
+		tree(ctx, server, 4, 1);
+		BlockPos ore = new BlockPos(6, Y, 6);
+		placeAsGenerated(ctx, server, ore, "iron_ore");
+		BlockPos inside = new BlockPos(0, FEET, -2);
+		fill(server, inside.offset(-3, -1, -3), inside.offset(3, 3, 3), "oak_planks");
+		fill(server, inside.offset(-2, 0, -2), inside.offset(2, 2, 2), "air");
+		placeDoor(ctx, server, inside.south(3), "oak_door", "facing=south");
+		teleport(ctx, server, inside.getX(), inside.getY(), inside.getZ());
+		carry(ctx, server, 0, List.of("iron_axe", "iron_pickaxe"));
+		check("ERR NOT_MINED | could not mine any oak_log: no place to walk to was found from which you see and reach it" + NO_WAY + text(inside) + BESIDE_TREE,
+			mine(ctx, mcp, TRUNK), "a tree outside of a closed house");
+		String answer = mine(ctx, mcp, ore);
+		if (!answer.startsWith("ERR NOT_MINED | could not mine any iron_ore: no way to ") || !answer.endsWith(BESIDE_ORE)) throw new AssertionError("mine ore outside of a closed house: " + answer);
+		BlockPos beside = TRUNK.north();
+		GotoDriver.check("OK pos=" + text(beside), mcp.call(ctx, "goto", target(beside)), "out of the house");
+		checkAll(mine(ctx, mcp, TRUNK), "oak_log", 4, "oak_log", "from beside the tree");
+	}
+
+	/** The player gets to right below it, where {@code goto} leads as well. */
+	private static void tellsThatALogIsTooHigh(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		rock(server);
+		// One higher than the player reaches from a pillar, and out of what the other scenes clear.
+		BlockPos log = TRUNK.above(10);
+		placeAsGenerated(ctx, server, log, "oak_log");
+		placeAsGenerated(ctx, server, log.above(), GROWN);
+		teleport(ctx, server, 0, FEET, 0);
+		carry(ctx, server, 0, List.of("iron_axe", "dirt 3"));
+		check("ERR NOT_MINED | could not mine any oak_log: no place to walk to was found from which you see and reach it, also not on a pillar of 3 blocks; you are at " + text(new BlockPos(0, FEET, 0))
+			+ PICK_ANOTHER, mine(ctx, mcp, log), "a log high up");
+		fill(server, log, log.above(), "air");
 	}
 
 	/** The doorway stands open, so that {@code goto} would lead out of it. */

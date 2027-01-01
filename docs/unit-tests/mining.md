@@ -36,7 +36,7 @@ What is refused before the first block or left where it is, and what the errors 
 | `thereMustBeRoomForWhatDrops` | Without room in the inventory it is refused |
 | `nobodyMinesInWater` | In water it is refused |
 | `whatWouldFallIntoLavaStays` | Ore above lava has to stay, and other ore does not |
-| `aLogOutOfReachStaysAndTheReasonTellsWhetherBlocksWouldHelp` | For a log that is too high, the reason says whether more blocks to stand on would help, and names dirt, which is one of those that the player uses |
+| `aLogOutOfReachStaysAndTheReasonTellsWhetherBlocksWouldHelpOrTheWayIsMissing` | For a log that is too high, the reason says whether more blocks to stand on would help, and names dirt, which is one of those that the player uses; for one that the player does not get near, it says which ways `mine` does not take |
 
 ## AmountTest
 
@@ -125,6 +125,7 @@ What the reply says.
 | `withoutASingleBlockItIsAnErrorWithWhatKeptIt` | When nothing is mined, the error names what kept the first block with a reason there, or else why the call ended |
 | `whenOnlyTheTimeIsOverItTellsHowFarItIsAndToGoOn` | When the time was over before the first block, the error says how far the nearest one is that may still be tried, and to call again for the same block |
 | `whatWouldEndInTheSameWayAgainIsNotTriedAgain` | After a reason that stays the same, such as lava, the next step is another block at once |
+| `withoutAWayTheNextStepIsAToolThatFindsMoreWays` | Without a way, the hint is to call `goto` to a place beside the block and then to call again; for ore it names `make_path` after `goto` |
 | `whenOnlyBlocksToStandOnAreMissingTheNextStepIsToGetThem` | When only blocks to stand on are missing, the hint is to get 3 and to call again for the same log |
 | `anErrorTellsHowManyAreMined` | The error of a pause says how many blocks are mined |
 
