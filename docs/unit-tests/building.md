@@ -311,6 +311,7 @@ Which ways a building leaves open.
 | `theWayAroundCanBeAsLongAsALargeBuildingIsWide` | A gap at the far end of a wall is a way around, however far away it is |
 | `aBlockPartsNothingThatWasNotOneBefore` | Where the player got to one side only, or to none |
 | `whereThePlayerGetsToLessThanTwoOfThemNothingIsLookedFor` | Where the player gets to one place beside the block or to none, only the blocks right around it are looked at, so that it takes as long in a large room as in a small one |
+| `toPartASmallRoomTakesNoLongerBesideALargeField` | The last gap of a small room takes exactly as many looks at blocks in a field that is about 4 times as wide |
 | `ofABlockInTwoPlacesBothAreInTheWay` | A door or a bed closes a way with either half |
 | `aStepThatIsDugPartsWhatIsAboveItFromWhatIsBelow` | The last step up to a rock parts it from the ground when it is dug; with another step, in a hollow, or without a rock it does not |
 | `aBlockOverTheHeadOfWhoeverJumpsFromASlabPartsAboveFromBelow` | Up over two slabs the head gets three blocks above the lower one: a block there parts the rock from the ground, and cuts the ground off for one on the rock; one block higher it does not |

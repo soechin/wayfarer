@@ -528,6 +528,7 @@
 | 測試 | 檢查什麼 |
 |---|---|
 | `theyLeadToWhatOneCanWalkToAndBack` | 平地上走得過去也走得回來，但上不了牆 |
+| `oneSideOfAWallIsCutFromTheOtherWithoutAGapInIt` | 牆上沒有缺口時兩邊不通，不管哪一邊比較小；遠端有缺口就通 |
 | `outOfAFieldTheyDoNotLeadBack` | 從田裡上得到旁邊的方塊，但沒有人會從那裡往下跳回田裡 |
 | `whereTheyLeadFromADoorwayDependsOnTheSideFromWhichOneComesIn` | 一個不能由西往東穿過的門口：只能往西走，而且走不回來；門口旁邊有地方可以折回時，往東也走得到 |
 | `nobodyGetsBackIntoADoorwayAsIfTheySetOutThere` | 從門口出發可以走到兩側，但從兩側走回來都不算回到起點 |

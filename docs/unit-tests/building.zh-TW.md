@@ -311,6 +311,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `theWayAroundCanBeAsLongAsALargeBuildingIsWide` | 牆的遠端有缺口就算繞得過去，不管離多遠 |
 | `aBlockPartsNothingThatWasNotOneBefore` | 玩家本來就只到得了其中一邊，或兩邊都到不了 |
 | `whereThePlayerGetsToLessThanTwoOfThemNothingIsLookedFor` | 方塊旁邊玩家到得了的位置只有一格或一格都沒有時，只會看緊鄰的方塊，所以房間再大，要看的也一樣多 |
+| `toPartASmallRoomTakesNoLongerBesideALargeField` | 補上小房間最後的缺口時，旁邊的空地寬約 4 倍，要看的方塊數也完全一樣 |
 | `ofABlockInTwoPlacesBothAreInTheWay` | 門和床的任何一半都會擋住通路 |
 | `aStepThatIsDugPartsWhatIsAboveItFromWhatIsBelow` | 挖掉通往岩石的最後一階，上下就會隔開；還有另一階、只是挖出一格凹洞，或根本沒有岩石時不會 |
 | `aBlockOverTheHeadOfWhoeverJumpsFromASlabPartsAboveFromBelow` | 踩兩塊半磚往上跳時，頭會到比較低那塊上方三格：方塊放在那裡，岩石和地面就隔開了，在岩石上的人也下不到地面；再高一格就不會 |

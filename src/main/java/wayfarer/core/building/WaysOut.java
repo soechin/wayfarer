@@ -35,12 +35,14 @@ public final class WaysOut {
 		Set<Pos> left = near.stream().filter(after::standable).collect(Collectors.toSet());
 		List<Pos> places = left.stream().filter(reached).toList();
 		if (places.size() < 2) return false;
+		Predicate<Pos> isGone = place -> !left.contains(place);
 		// Whoever still gets to where a step led, or several over what is gone, gets everywhere. So what is far away is looked at only when that is lost.
 		List<Ways> known = new ArrayList<>();
 		for (Pos from : left) {
 			Ways ways = from(after, from, known);
-			for (Pos to : Ways.next(now, from, near, place -> !left.contains(place))) {
-				if (!ways.leadTo(to)) return reached.test(from) && reached.test(to) || areParted(now, after, places);
+			for (Pos to : Ways.next(now, from, near, isGone)) {
+				boolean leadsBack = Ways.next(now, to, near, isGone).contains(from);
+				if (leadsBack ? ways.isCutFrom(to, from) : !ways.leadTo(to)) return reached.test(from) && reached.test(to) || areParted(now, after, places);
 			}
 		}
 		return false;

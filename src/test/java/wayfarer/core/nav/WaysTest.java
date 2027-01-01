@@ -2,6 +2,7 @@ package wayfarer.core.nav;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -34,6 +35,19 @@ class WaysTest {
 		assertTrue(out.leadTo(ground));
 		assertFalse(out.leadBackFrom(ground), "the way there begins with a step up");
 		assertFalse(new Ways(grid.andBack(), ground).leadTo(field));
+	}
+
+	@Test
+	void oneSideOfAWallIsCutFromTheOtherWithoutAGapInIt() {
+		TestGrid grid = TestGrid.flat(-3, 3, 0);
+		for (int x = -3; x <= 3; x++) grid.column(x, 1, 1, 3);
+		Pos behind = new Pos(0, 1, 2);
+		assertTrue(new Ways(grid.andBack(), START).isCutFrom(behind, START), "the smaller side is behind it");
+		assertTrue(new Ways(grid.andBack(), behind).isCutFrom(START, behind), "the smaller side is before it");
+		Grid gap = grid.with(Map.of(new Pos(3, 1, 1), Cell.OPEN, new Pos(3, 2, 1), Cell.OPEN)).andBack();
+		assertFalse(new Ways(gap, START).isCutFrom(behind, START));
+		assertFalse(new Ways(gap, behind).isCutFrom(START, behind));
+		assertFalse(new Ways(gap, START).isCutFrom(START, START));
 	}
 
 	/** A corridor from the west to the east with a doorway at the start, and nobody who comes in from the west goes on to the east. */

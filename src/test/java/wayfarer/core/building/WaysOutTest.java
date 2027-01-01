@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import wayfarer.core.going.Door;
 import wayfarer.core.going.RouteSearch;
 import wayfarer.core.nav.Cell;
+import wayfarer.core.nav.CountedGrid;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
@@ -11,6 +12,7 @@ import wayfarer.core.nav.Region;
 import wayfarer.core.nav.TestGrid;
 import wayfarer.core.observe.Box;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -196,6 +198,20 @@ class WaysOutTest {
 		Map<Pos, Cell> block = Map.of(GAP, Cell.SOLID);
 		assertFalse(WaysOut.parts(near, block, _ -> false));
 		assertFalse(WaysOut.parts(near, block, GAP.offset(0, 0, 1)::equals));
+	}
+
+	/** The room is a single place, and the field around it goes so far to each side. */
+	@Test
+	void toPartASmallRoomTakesNoLongerBesideALargeField() {
+		Set<Integer> looks = new HashSet<>();
+		for (int side : List.of(10, 40)) {
+			TestGrid grid = TestGrid.flat(-side, side, 0);
+			for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) if (x != 0 || z > 0) grid.column(x, 1, z, 3);
+			CountedGrid counted = new CountedGrid(grid);
+			assertTrue(WaysOut.parts(counted, Map.of(new Pos(0, 1, -1), Cell.SOLID, new Pos(0, 2, -1), Cell.SOLID), _ -> true));
+			looks.add(counted.looks());
+		}
+		assertEquals(1, looks.size(), looks.toString());
 	}
 
 	/** In random worlds, from and to all of the places that the player gets to. */

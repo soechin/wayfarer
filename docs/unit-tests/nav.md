@@ -528,6 +528,7 @@ Where a player gets to from one place, and from where they get back.
 | Test | What it checks |
 |---|---|
 | `theyLeadToWhatOneCanWalkToAndBack` | On flat ground there and back, but not onto a wall |
+| `oneSideOfAWallIsCutFromTheOtherWithoutAGapInIt` | From both sides, whichever is the smaller one; with a gap at the far end it is not |
 | `outOfAFieldTheyDoNotLeadBack` | Up from a field onto the block beside it, and from there nobody jumps down onto it |
 | `whereTheyLeadFromADoorwayDependsOnTheSideFromWhichOneComesIn` | Through a doorway that is no way from the west to the east they lead only to the west, and do not lead back; with room to turn round beside it they lead to the east as well |
 | `nobodyGetsBackIntoADoorwayAsIfTheySetOutThere` | From a start in a doorway they lead to both sides, and from there none leads back to it |

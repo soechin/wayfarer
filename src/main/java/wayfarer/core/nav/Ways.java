@@ -70,13 +70,30 @@ public final class Ways {
 		return next.computeIfAbsent(at, entry -> next(grid, entry));
 	}
 
-	/** Whether the player gets there, or not within {@link PathFinder#MAX_VISITED} places, where a doorway counts for each side from which they come in. */
+	/** Looks at one more place, but at no more than {@link PathFinder#MAX_VISITED}, where a doorway counts for each side from which they come in; answers whether there was one. */
+	private boolean goOn() {
+		if (open.isEmpty() || visited++ >= PathFinder.MAX_VISITED) return false;
+		Entry at = open.remove();
+		for (Entry to : next(at)) find(to, at);
+		return true;
+	}
+
+	/** Whether the player gets there. */
 	public boolean leadTo(Pos place) {
-		while (!found.containsKey(place) && !open.isEmpty() && visited++ < PathFinder.MAX_VISITED) {
-			Entry at = open.remove();
-			for (Entry to : next(at)) find(to, at);
+		while (!found.containsKey(place)) if (!goOn()) return false;
+		return true;
+	}
+
+	/**
+	 * Whether the player gets no more from here to {@code to}, or from there no more back to {@code from}, to which they get from here and back. It looks from
+	 * both places in turn, so that it takes only as long as the smaller side is large.
+	 */
+	public boolean isCutFrom(Pos to, Pos from) {
+		Ways back = new Ways(grid, to);
+		while (!found.containsKey(to)) {
+			if (!goOn() || !back.found.containsKey(from) && !back.goOn()) return !found.containsKey(to);
 		}
-		return found.containsKey(place);
+		return false;
 	}
 
 	/**
