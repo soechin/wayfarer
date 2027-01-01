@@ -283,7 +283,7 @@ drops
    - 呼叫本身不會說它和哪些是一起送出的，所以距離上一個回覆超過 0.8 秒就算 AI 想過了。Claude Code 在 1071 次回覆中，最快也要 0.88 秒。一起送出的呼叫裡，大約 20 個有 1 個因為還在寫而晚於 0.8 秒，這種仍然可能執行。
    - 過了 10 秒，不管怎樣都可以開始動作。
 3. 不算動作的工具照常可以用，戰鬥中也一樣：[get_status](get_status.zh-TW.md)、[get_surroundings](get_surroundings.zh-TW.md)、[find_blocks](find_blocks.zh-TW.md)、[find_mobs](find_mobs.zh-TW.md)、[find_places](find_places.zh-TW.md)、[inspect_area](inspect_area.zh-TW.md)、[find_dark_places](find_dark_places.zh-TW.md)、[write_design](write_design.zh-TW.md)、[read_design](read_design.zh-TW.md)、[read_notes](read_notes.zh-TW.md)、[write_note](write_note.zh-TW.md)，以及用 [read_text](read_text.zh-TW.md) 讀告示牌或身上的書，但不包括講台上的書。玩家死亡之後，[respawn](respawn.zh-TW.md) 也可以用。
-4. `get_status` 會[等戰鬥結束才回傳](get_status.zh-TW.md#戰鬥中或在熔岩裡)，因為這時 AI 做不了別的事。其他的馬上回傳。
+4. `get_status` 會[等戰鬥結束才回傳](get_status.zh-TW.md#戰鬥中在熔岩裡或暫停時)，因為這時 AI 做不了別的事。其他的馬上回傳。
 5. 其中任何一個下一次成功時，都會說明戰鬥的結果：
 
 ```
@@ -642,7 +642,7 @@ events
 
 暫停時：
 
-- 除了 `get_status` 以外的工具都回傳 `ERR PAUSED`，什麼都不做。
+- 除了 `get_status` 以外的工具都回傳 `ERR PAUSED`，什麼都不做。`get_status` 會[等](get_status.zh-TW.md#戰鬥中在熔岩裡或暫停時)到 AI 可以繼續。
 - 正在執行的動作（例如 `goto`）會在原地停下，戰鬥也一樣。在梯子上時，玩家會[抓住](#在梯子上)。
 - 左上角的 HUD 顯示 `AI：已暫停（按 B 恢復）`。
 
@@ -699,7 +699,7 @@ AI 取消呼叫時（MCP 的 `notifications/cancelled`）；例如呼叫還在�
 
 - 正在執行的動作（例如 `goto`）會在原地停下，下一個 tick 不會再做任何事。
 - 還在等遊戲、沒開始的就不會開始。
-- `get_status` 正在等戰鬥結束，或等玩家離開熔岩時，就不再等。其他工具會馬上回傳結果，沒有東西需要停下。
+- `get_status` 正在等戰鬥或暫停結束，或等玩家離開熔岩時，就不再等。其他工具會馬上回傳結果，沒有東西需要停下。
 - AI 看不到這次的回傳，所以[事件](#事件)會留到下一次成功。
 
 AI 結束連線或重新連上來時也一樣：舊連線還在做的事一律中止。

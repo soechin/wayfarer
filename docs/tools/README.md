@@ -283,7 +283,7 @@ A mob kills the player within seconds, and the AI needs that long to answer. So 
    - No call says which others it was sent with. So the AI has thought when 0.8 seconds have passed since the last answer. Claude Code took at least 0.88 seconds in 1071 answers. About 1 in 20 of the calls sent together came later than that, because they were still being written, and those can start an action.
    - After 10 seconds an action can start in any case.
 3. What is not an action still works, during the fight as well: [get_status](get_status.md), [get_surroundings](get_surroundings.md), [find_blocks](find_blocks.md), [find_mobs](find_mobs.md), [find_places](find_places.md), [inspect_area](inspect_area.md), [find_dark_places](find_dark_places.md), [write_design](write_design.md), [read_design](read_design.md), [read_notes](read_notes.md), [write_note](write_note.md), and [read_text](read_text.md) at a sign or in a book that the player carries, but not at a lectern. So does [respawn](respawn.md) when the player has died.
-4. `get_status` [waits until the fight is over](get_status.md#during-a-fight-or-in-lava), because the AI can do nothing else meanwhile. The others answer at once.
+4. `get_status` [waits until the fight is over](get_status.md#during-a-fight-in-lava-or-in-a-pause), because the AI can do nothing else meanwhile. The others answer at once.
 5. The next success tells how the fight went, whichever of these it is:
 
 ```
@@ -642,7 +642,7 @@ The player presses **B** to pause or resume the AI. Holding it counts as one pre
 
 While paused:
 
-- Every tool except `get_status` answers `ERR PAUSED` and does nothing.
+- Every tool except `get_status` answers `ERR PAUSED` and does nothing. `get_status` [waits](get_status.md#during-a-fight-in-lava-or-in-a-pause) until the AI may go on.
 - A running action, such as a `goto`, stops where it is, and so does a fight. On a ladder the player [holds on](#on-a-ladder).
 - The HUD line in the top-left corner shows `AI: paused (B to resume)`.
 
@@ -699,7 +699,7 @@ When the AI cancels a call (MCP `notifications/cancelled`), as Claude Code does 
 
 - A running action, such as a `goto`, stops where it is, before it does anything in the next tick.
 - One that is still waiting for the game does not start at all.
-- A `get_status` that waits for the end of a fight, or until the player is out of lava, stops waiting. The other tools answer at once, so there is nothing to stop.
+- A `get_status` that waits for the end of a fight or a pause, or until the player is out of lava, stops waiting. The other tools answer at once, so there is nothing to stop.
 - The AI does not see the reply any more, so the [events](#events) wait for the next success.
 
 The same happens when the AI ends its session or connects again: whatever it was still doing in the old session is over.

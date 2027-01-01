@@ -24,7 +24,6 @@
 		"JoinedServer",
 		"LateBlocks",
 		"LateHits",
-		"LookWaits",
 		"NoSound",
 		"NoWaitForScreen",
 		"OneTickPerFrame",

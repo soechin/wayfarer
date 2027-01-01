@@ -67,13 +67,15 @@ equipment
 items free=36
 ```
 
-## 戰鬥中或在熔岩裡
+## 戰鬥中、在熔岩裡或暫停時
 
 玩家[自己還手](README.zh-TW.md#自己還手)時，AI 除了看，什麼也做不了。所以 `get_status` 會等到戰鬥結束、玩家也[撿完掉落物](README.zh-TW.md#撿起掉落物)，再說結果，AI 不必一直重複呼叫：實際遊玩時，這樣的呼叫占了全部的三分之一以上。
 
 - 最多等 20 秒。到時還沒打完，就回傳 `fighting=true`，AI 再呼叫一次。
-- 玩家暫停 AI 或離開世界時，戰鬥就結束了，所以會馬上回傳。
+- 玩家離開世界時，戰鬥就結束了，所以會馬上回傳。
 - 玩家[離開熔岩](README.zh-TW.md#離開熔岩)或[龍之吐息](README.zh-TW.md#龍之吐息)時也一樣會等，只是回傳的是 `escaping=true`。
+- 使用者暫停 AI 時也一樣會等，一恢復就回傳。到時還沒恢復，就回傳 `paused=true`，AI 再呼叫一次。戰鬥中暫停時，戰鬥就結束了，經過會寫在同一次回傳裡。
+- 所以使用者在暫停時問 AI 事情，例如身上有什麼，可能要等這 20 秒才有回答。
 - [get_surroundings](get_surroundings.zh-TW.md) 不會等，AI 想知道現在的狀況時可以用。
 
 ## 第一行
@@ -184,5 +186,6 @@ unfinished_build at=0..19,64..74,0..14 dim=minecraft:overworld missing=oak_plank
 
 ### PauseGameTest
 
-- 暫停時，回傳內容以 `OK paused=true in_world=true` 開頭。
+- 暫停時，回傳內容以 `OK paused=true in_world=true` 開頭。測試讓它不等就回傳。
+- 暫停時送出的呼叫會等，再按一次 B 就馬上回傳，以 `OK in_world=true` 開頭。
 - 暫停前和恢復後以 `OK in_world=true` 開頭。

@@ -52,7 +52,7 @@ public class LostFocusGameTest implements FabricClientGameTest {
 
 			ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 			ctx.waitFor(LostFocusGameTest::menuIsOpen);
-			mcp.call(ctx, "get_status");
+			mcp.statusInPause(ctx);
 			ctx.waitTicks(A_WHILE);
 			if (!ctx.computeOnClient(LostFocusGameTest::menuIsOpen)) throw new AssertionError("the menu should stay while the AI is paused");
 			look(ctx, true);

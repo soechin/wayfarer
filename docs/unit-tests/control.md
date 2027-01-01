@@ -111,6 +111,8 @@ Which tools may run, which one ran last, and whether the AI plays.
 | `everyToolRunsUntilPaused` | Every tool may run before the player pauses |
 | `pausedAllowsOnlyStatus` | While paused only `get_status` runs; others get the `PAUSED` error |
 | `resumingAllowsEverythingAgain` | After resuming, every tool may run again |
+| `theTurnOfTheAiComesWhenItIsNoLongerPaused` | Whoever waits for the end of a fight that a pause has ended waits for the end of the pause, too |
+| `aPauseIsWaitedForNoLongerThanTheLongestTime` | It lasts no longer than the longest time, also when the pause goes on |
 | `theAiPlaysAfterACallUnlessItIsPaused` | After a call it plays, but not while the player has paused it |
 | `remembersTheLastToolThatRan` | The last tool is the latest one that ran, also while paused |
 | `refusedCallsAreNotTheLastTool` | A refused call does not become the last tool |

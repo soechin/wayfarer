@@ -40,6 +40,8 @@ public final class McpTestClient {
 	private static volatile Call sent;
 	/** The longest that a call waits for something in the game before it gives up. */
 	private static volatile long patience = Long.MAX_VALUE;
+	/** Whether a call gives up at once what it waits for next. */
+	private static volatile boolean givesUpAtOnce;
 	/** The call that a thread of the server runs. */
 	private static final ThreadLocal<Call> RUNS = new ThreadLocal<>();
 
@@ -102,9 +104,17 @@ public final class McpTestClient {
 		patience = ms == null ? Long.MAX_VALUE : ms;
 	}
 
+	/** What {@code get_status} answers when the player does not let the AI go on for as long as it waits for that. Here no time passes meanwhile. */
+	String statusInPause(ClientGameTestContext ctx) {
+		givesUpAtOnce = true;
+		return call(ctx, "get_status");
+	}
+
 	/** To be asked in place of how long a call waits for something in the game. */
 	public static long shortened(long ms) {
-		return Math.min(ms, patience);
+		if (!givesUpAtOnce) return Math.min(ms, patience);
+		givesUpAtOnce = false;
+		return 0;
 	}
 
 	/**

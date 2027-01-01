@@ -550,7 +550,7 @@ public class CraftGameTest implements FabricClientGameTest {
 	}
 
 	private static void expectPaused(ClientGameTestContext ctx, McpTestClient mcp, String when) {
-		if (!mcp.call(ctx, "get_status").startsWith("OK paused=true")) throw new AssertionError("the AI should be paused " + when);
+		if (!mcp.statusInPause(ctx).startsWith("OK paused=true")) throw new AssertionError("the AI should be paused " + when);
 	}
 
 	private static EditBox searchField(CraftingScreen screen) {

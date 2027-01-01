@@ -111,6 +111,8 @@
 | `everyToolRunsUntilPaused` | 玩家暫停之前，所有工具都能用 |
 | `pausedAllowsOnlyStatus` | 暫停時只有 `get_status` 能用，其他回傳 `PAUSED` 錯誤 |
 | `resumingAllowsEverythingAgain` | 恢復後所有工具又能用 |
+| `theTurnOfTheAiComesWhenItIsNoLongerPaused` | 等戰鬥結束時，戰鬥因為暫停而結束，就繼續等到暫停結束 |
+| `aPauseIsWaitedForNoLongerThanTheLongestTime` | 最多等到最長時間，就算還在暫停 |
 | `theAiPlaysAfterACallUnlessItIsPaused` | 呼叫之後就算在玩，但玩家暫停它時不算 |
 | `remembersTheLastToolThatRan` | 「最近的工具」是最後執行的那個，暫停時執行的也算 |
 | `refusedCallsAreNotTheLastTool` | 被拒絕的呼叫不算 |

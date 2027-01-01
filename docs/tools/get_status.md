@@ -67,13 +67,15 @@ equipment
 items free=36
 ```
 
-## During a fight or in lava
+## During a fight, in lava or in a pause
 
 While the player [fights back by themselves](README.md#fighting-back), the AI can do nothing but look. So `get_status` waits until the fight is over and the player has [picked up what dropped](README.md#picking-up-what-drops), and tells how it went, instead of being called again and again: in real play that was more than a third of all calls.
 
 - It waits for at most 20 seconds. Then it answers with `fighting=true`, and the AI calls it again.
-- It answers at once when the player pauses the AI or leaves the world, because that ends the fight.
+- It answers at once when the player leaves the world, because that ends the fight.
 - It waits in the same way while the player gets [out of lava](README.md#out-of-lava) or [dragon's breath](README.md#dragons-breath), with `escaping=true` instead.
+- It waits in the same way while the user has paused the AI, and answers as soon as they let it go on. When they have not by then, it answers with `paused=true`, and the AI calls it again. To pause it during a fight ends the fight, and how that went is told with the same reply.
+- When the user asks the AI something during a pause, for example what it carries, it can take those 20 seconds to answer.
 - [get_surroundings](get_surroundings.md) does not wait, for an AI that wants to know what is going on.
 
 ## First line
@@ -184,5 +186,6 @@ A name is a text that some player wrote, not a word of the game. So that it cann
 
 ### PauseGameTest
 
-- While paused the reply starts with `OK paused=true in_world=true`.
+- While paused the reply starts with `OK paused=true in_world=true`. The test lets it give up at once.
+- One that is asked for during a pause waits, and starts with `OK in_world=true` as soon as B is pressed again.
 - Before pausing and after resuming it starts with `OK in_world=true`.

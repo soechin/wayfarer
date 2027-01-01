@@ -154,7 +154,7 @@ public class DefenseGameTest implements FabricClientGameTest {
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		ctx.waitTicks(2);
 		GotoDriver.checkKeyboard(ctx, "after pausing during a fight");
-		checkEnd("attacked by=husk stopped=paused with=none health=19", mcp.call(ctx, "get_status"), "after pausing during a fight");
+		checkEnd("attacked by=husk stopped=paused with=none health=19", mcp.statusInPause(ctx), "after pausing during a fight");
 		// Without the husk, which has only just hurt the player, so that they would fight on.
 		reset(ctx, server);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);

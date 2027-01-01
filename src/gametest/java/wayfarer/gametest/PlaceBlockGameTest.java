@@ -219,7 +219,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 			ctx.waitTick();
 			ctx.getInput().releaseKey(PauseControls.DEFAULT_KEY);
 			ctx.waitTicks(WAIT_TICKS);
-			String status = mcp.call(ctx, "get_status");
+			String status = mcp.statusInPause(ctx);
 			if (!status.contains("paused=true")) throw new AssertionError(when + " should pause the AI: " + status);
 			if (!placing.isDone()) throw new AssertionError(when + ": place_block should be over");
 			checkNoScreen(ctx, true, when);

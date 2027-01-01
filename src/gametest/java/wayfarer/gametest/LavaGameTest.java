@@ -174,7 +174,7 @@ public class LavaGameTest implements FabricClientGameTest {
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		ctx.waitTick();
 		checkKeyboard(ctx, "after pausing beside the water");
-		String told = mcp.call(ctx, "get_status");
+		String told = mcp.statusInPause(ctx);
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 		if (!told.matches("(?s).*\\n- in_lava stopped=paused pos=" + text(AWAY) + " health=\\S+ (burning=true )?poured=" + text(AWAY)
 			+ " hint=\"your water still lies at poured=: take it back by calling use with bucket there\"")) {

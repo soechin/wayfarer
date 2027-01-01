@@ -6,10 +6,6 @@ import wayfarer.core.result.ToolResult;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CompletionStage;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 import java.util.function.LongSupplier;
 
 /**
@@ -25,7 +21,7 @@ public final class ReflexNews implements News {
 	/** The last one that is over and that the AI does not know of yet, or null. */
 	private Reaction past;
 	private final List<String> lines = new ArrayList<>();
-	/** Completes when the player does nothing by themselves any more. */
+	/** See {@link #end()}. */
 	private CompletableFuture<Void> end = CompletableFuture.completedFuture(null);
 
 	public ReflexNews() {
@@ -54,22 +50,9 @@ public final class ReflexNews implements News {
 		now = reaction;
 	}
 
-	/**
-	 * Waits until the player does nothing by themselves any more. Not on the client thread, which has to go on with it.
-	 *
-	 * @param most      the milliseconds after which it does not wait any longer
-	 * @param cancelled ends the wait as well when it completes
-	 */
-	public void awaitEnd(long most, CompletionStage<Void> cancelled) throws InterruptedException, ExecutionException {
-		CompletableFuture<Void> over;
-		synchronized (this) {
-			over = end;
-		}
-		try {
-			CompletableFuture.anyOf(over, cancelled.toCompletableFuture()).get(most, TimeUnit.MILLISECONDS);
-		} catch (TimeoutException _) {
-			// It goes on, which take() tells.
-		}
+	/** Completes when the player does nothing by themselves any more, and is complete when they do nothing now. */
+	synchronized CompletableFuture<Void> end() {
+		return end;
 	}
 
 	/** What went on is over; {@code line} tells how it went. */

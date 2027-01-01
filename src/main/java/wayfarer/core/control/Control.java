@@ -5,6 +5,9 @@ import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
+import java.util.concurrent.TimeoutException;
 
 /**
  * Whether the player has paused the AI, and which tool it called last. The pause key and the HUD use it on the
@@ -15,7 +18,8 @@ public final class Control {
 	/** Design choice: the AI can still learn that it is paused and when it is resumed; nothing else runs. */
 	public static final Set<String> ALLOWED_WHILE_PAUSED = Set.of("get_status");
 
-	private volatile boolean paused;
+	/** Completes when the player lets the AI go on; until they pause it, it is complete. */
+	private volatile CompletableFuture<Void> resumed = CompletableFuture.completedFuture(null);
 	private volatile String lastTool;
 	private final Playing playing = new Playing();
 	private final Notice notice = new Notice();
@@ -23,11 +27,29 @@ public final class Control {
 	private final LastMove lastMove = new LastMove();
 
 	public boolean paused() {
-		return paused;
+		return !resumed.isDone();
 	}
 
 	public void togglePause() {
-		paused = !paused;
+		if (paused()) resumed.complete(null);
+		else resumed = new CompletableFuture<>();
+	}
+
+	/**
+	 * Waits until it is the turn of the AI: the player does nothing by themselves any more, and nobody has paused it. Not on the client thread, which has to go on
+	 * with it.
+	 *
+	 * @param most      the milliseconds after which it does not wait any longer
+	 * @param cancelled ends the wait as well when it completes
+	 */
+	public void awaitTurn(ReflexNews reflexes, long most, CompletionStage<Void> cancelled) throws Exception {
+		// Pausing it ends a fight, so what counts is whether it is paused after that.
+		CompletableFuture<Void> turn = reflexes.end().thenCompose(_ -> resumed);
+		try {
+			Handoff.await(CompletableFuture.anyOf(turn, cancelled.toCompletableFuture()), most);
+		} catch (TimeoutException _) {
+			// It goes on, which the reply tells.
+		}
 	}
 
 	/** The last tool that was allowed to run, or null before the first call. */
@@ -42,7 +64,7 @@ public final class Control {
 
 	/** Whether the AI is there and the player lets it play. */
 	public boolean plays() {
-		return !paused && playing.goesOn();
+		return !paused() && playing.goesOn();
 	}
 
 	/** What the HUD line shows for a moment. */
@@ -68,7 +90,7 @@ public final class Control {
 
 	/** Null if the tool may run now, otherwise the error to return instead. */
 	public ToolResult admit(String tool) {
-		if (paused && !ALLOWED_WHILE_PAUSED.contains(tool)) {
+		if (paused() && !ALLOWED_WHILE_PAUSED.contains(tool)) {
 			return ToolResult.error(ErrorCode.PAUSED, "the user paused you");
 		}
 		lastTool = tool;

@@ -5,7 +5,6 @@ import wayfarer.core.result.ErrorCode;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
@@ -208,9 +207,9 @@ class ReflexNewsTest {
 	private CompletableFuture<Boolean> waits(long most, CompletableFuture<Void> cancelled) {
 		return CompletableFuture.supplyAsync(() -> {
 			try {
-				news.awaitEnd(most, cancelled);
+				new Control().awaitTurn(news, most, cancelled);
 				return true;
-			} catch (InterruptedException | ExecutionException e) {
+			} catch (Exception e) {
 				throw new AssertionError(e);
 			}
 		});
