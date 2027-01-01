@@ -368,16 +368,19 @@ The wings of the ender dragon throw whoever they touch, and its head takes 10 he
    - They stand right beside a drop that [kills](goto.md#where-a-slip-kills), lava or the like, where its wings could throw them.
 5. They wait until it is away, go back to where they were and go on. In a fight they do not go back, because the fight goes where it has to. When something else attacks them while they wait, they [fight that](#fighting-back).
 
-Measured on hard in iron armor, with 192 charges from the middle of the end at a player 20 to 48 blocks away, where there is often no time to get out of its way:
+Measured on hard in iron armor, with 230 charges from the middle of the end at a player 20 to 48 blocks away, where there is often no time to get out of its way, each until the player stood on the ground again. With a `water_bucket` they [catch themselves](#falls) when its wings throw them high:
 
 | | They raised the shield for each one that touched them | They raise it only when they would die |
 |---|---|---|
-| Worn off the shield by a charge, on average | 101 | 1 |
-| Health that a charge took, on average | 0.1 | 6 |
-| Health that a charge took, at most | 8.2 | 15.6 |
-| Charges that did nothing at all | 32 | 50 |
+| Worn off the shield by a charge, on average | 99 | 1 |
+| Charges that did nothing at all | 38 | 57 |
+| Health that a charge took, on average | 0.3 | 6 |
+| Health that a charge took, at most | 12.3 | 14.6 |
+| Died | 0 | 0 |
+| Health that a charge took without a `water_bucket`, on average | 0.6 | 11.5 |
+| Died without a `water_bucket` | 2 | 6 |
 
-More of them do nothing because they do not stop for the shield. Nobody died.
+More of them do nothing because they do not stop for the shield. Of the 6 who died, 5 fell to their death and one fell into the void.
 
 They go on in its breath, which no shield stops and which they [get out of](#dragons-breath), in the air and in lava. The time that they need for it does not count for the action that waits, but the reply still comes within the longest time that a call may take.
 

@@ -301,7 +301,7 @@ final class MobFacts {
 
 	/**
 	 * What it costs them when it flies through them: a blow of its head and one of a wing. Vanilla: after one, only a greater one counts for half a second ({@code
-	 * LivingEntity.hurtServer}). Measured on hard in iron armor: the most that one of 192 charges took was this, 14.6, and once 1 more by the fall after it.
+	 * LivingEntity.hurtServer}). Measured on hard in iron armor: the most that one of 230 charges took was this, 14.6, without the fall after it.
 	 */
 	static double charge(LocalPlayer player, Mob dragon) {
 		return head(player, dragon) + hurts(player, dragon, DragonRules.WING);
