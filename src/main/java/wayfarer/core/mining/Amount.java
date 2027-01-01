@@ -29,4 +29,13 @@ public final class Amount {
 	public static boolean goesOn(int mined, int count, boolean tool, boolean begun) {
 		return mined < count || tool && begun;
 	}
+
+	/**
+	 * What the AI is told when the player has dug without a tool that is made for the blocks, or null.
+	 *
+	 * @param missing id of the simplest tool that is, or null if they had one or there is none
+	 */
+	public static String slow(String missing) {
+		return missing == null ? null : "without " + missing + " or better, each block takes longer, and mine stops as soon as it has count blocks";
+	}
 }

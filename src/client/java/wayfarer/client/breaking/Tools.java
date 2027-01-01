@@ -29,10 +29,11 @@ import java.util.stream.Stream;
 public final class Tools {
 	/**
 	 * Those that an ordinary player gets one after the other, the simplest first. One of copper or gold is as good as one of them. Vanilla: besides a pickaxe
-	 * only snow and cobwebs need a tool to drop anything ({@code requiresCorrectToolForDrops} in {@code Blocks}).
+	 * only snow and cobwebs need a tool to drop anything ({@code requiresCorrectToolForDrops} in {@code Blocks}). With an axe or a hoe, what is made for it is
+	 * only broken faster.
 	 */
 	private static final List<Item> NEEDED = List.of(Items.WOODEN_PICKAXE, Items.STONE_PICKAXE, Items.IRON_PICKAXE, Items.DIAMOND_PICKAXE, Items.WOODEN_SHOVEL,
-		Items.WOODEN_SWORD);
+		Items.WOODEN_SWORD, Items.WOODEN_AXE, Items.WOODEN_HOE);
 
 	/**
 	 * The item to break a block with.
@@ -130,6 +131,16 @@ public final class Tools {
 	/** Id of the simplest tool that is made for the block, so that it drops something, or null if there is none. */
 	public static String needed(BlockState state) {
 		return NEEDED.stream().filter(tool -> new ItemStack(tool).isCorrectToolForDrops(state)).findFirst().map(Carried::id).orElse(null);
+	}
+
+	/** The same when the block drops something although the player breaks it with none such, as a log without an axe; otherwise null. */
+	public static String missing(LocalPlayer player, BlockState state, BlockPos pos, ToolWish wish) {
+		return outcome(player, state, pos, wish) == ToolChoice.Outcome.NO_DROP || isMadeFor(player, state, pos, wish) ? null : needed(state);
+	}
+
+	/** What the AI is told once the block is broken with the best tool and drops nothing for want of a better one, or null. */
+	static String lost(LocalPlayer player, BlockState state, BlockPos pos, ToolWish wish) {
+		return outcome(player, state, pos, wish) == ToolChoice.Outcome.NO_DROP ? ToolRules.lost(BlockSurroundings.id(state), needed(state)) : null;
 	}
 
 	/** The best tool for the block, or null if nothing breaks it. */

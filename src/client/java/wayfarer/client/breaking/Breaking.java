@@ -86,16 +86,18 @@ public final class Breaking {
 	 * @param stood   whether the player stood on a block at the start, or what they ride did
 	 * @param careful as for {@link BlockSurroundings#of}
 	 * @param wish    with what, which holds until the block is gone
+	 * @param lost    what the AI is told when the block drops nothing for want of a tool, or null. Looked up at the start, because the tool can break with the
+	 *                block. Cost: it is wrong when the player gets hold of a better tool while they hit the block
 	 */
 	private record Break(LocalPlayer player, BlockPos pos, BlockState state, BreakProgress progress, ItemsAround around, boolean stood, boolean careful,
-			ToolWish wish, Aftermath aftermath, ClientInput input) implements Dropping {
+			ToolWish wish, String lost, Aftermath aftermath, ClientInput input) implements Dropping {
 		/** For a block of which nothing says that it is {@link #impossible}. */
 		static Break of(LocalPlayer player, BlockPos pos, boolean careful, ToolWish wish) {
 			((AttackKey) Minecraft.getInstance()).wayfarer$forget();
 			BlockState state = player.level().getBlockState(pos);
 			return new Break(player, pos, state, new BreakProgress(Tools.ticks(player, state, pos, wish).orElseThrow()),
 				new ItemsAround(player.level(), pos, BlockSurroundings.goesWith(player.level(), pos)), BlockSurroundings.stands(player), careful,
-				wish, new Aftermath(), new RestInput());
+				wish, Tools.lost(player, state, pos, wish), new Aftermath(), new RestInput());
 		}
 
 		@Override
@@ -185,7 +187,7 @@ public final class Breaking {
 		}
 
 		private ToolResult broken() {
-			return ToolResult.ok(Kv.of("OK").put("broke", BlockSurroundings.id(state)).put("pos", BlockSurroundings.text(pos)));
+			return ToolResult.ok(Kv.of("OK").put("broke", BlockSurroundings.id(state)).put("pos", BlockSurroundings.text(pos)).quote("lost", lost));
 		}
 
 		/**

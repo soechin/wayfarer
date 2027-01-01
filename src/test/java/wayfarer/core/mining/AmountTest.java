@@ -32,4 +32,10 @@ class AmountTest {
 	void withoutItNotOneBlockMoreIsTaken() {
 		assertFalse(Amount.goesOn(5, 5, false, true));
 	}
+
+	@Test
+	void whatTheMissingToolCostsIsToldOnlyWhenOneIsMissing() {
+		assertEquals("without wooden_axe or better, each block takes longer, and mine stops as soon as it has count blocks", Amount.slow("wooden_axe"));
+		assertNull(Amount.slow(null));
+	}
 }

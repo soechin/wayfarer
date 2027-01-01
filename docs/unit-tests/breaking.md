@@ -54,7 +54,7 @@ Which tool the AI has chosen, by its kind, its enchantments or both.
 
 ## ToolRulesTest
 
-What the errors say when the tool that the AI has chosen will not do.
+What the errors say when the tool that the AI has chosen will not do, and what the reply says when a block was broken without one that is good enough.
 
 | Test | What it checks |
 |---|---|
@@ -62,6 +62,7 @@ What the errors say when the tool that the AI has chosen will not do.
 | `forAToolThatIsNotCarriedThoseAreNamedThatAre` | For a tool that is not carried, the tools that are carried are listed with uses and enchantments |
 | `whoCarriesNoToolAtAllIsToldSo` | Without any tool, that is what it says |
 | `aToolThatGetsNothingOutOfTheBlockIsRefusedWithTheOneItTakes` | For a tool that is not good enough, the simplest one that is is named, if one is known |
+| `whatABlockThatIsGoneWouldHaveTakenIsTold` | For a block that is gone and dropped nothing, the simplest tool that is good enough is named, if one is known |
 | `aToolThatBreaksNothingIsRefused` | A tool that cannot break the block is refused |
 
 ## BreakProgressTest

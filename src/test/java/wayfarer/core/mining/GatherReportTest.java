@@ -11,7 +11,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class GatherReportTest {
-	private static final Scene SCENE = new Scene(new Pos(1, 2, 3), null, List.of("cobblestone n=9"), List.of());
+	private static final Scene SCENE = new Scene(new Pos(1, 2, 3), null, null, List.of("cobblestone n=9"), List.of());
 	private static final String NONE = "ERR NOT_MINED | could not mine any stone: no place to dig it was found within 16 blocks, where what is beside water, lava or"
 		+ " something that may be built has to stay";
 
@@ -24,7 +24,15 @@ class GatherReportTest {
 	@Test
 	void whatLiesThereIsListedAndSoIsThatNothingCameIn() {
 		assertEquals("OK mined=stone n=9 stopped=time_up pos=1,2,3 torches=2 hint=\"call mine again with the same block\"\ngot none=true\ndrops\n- cobblestone pos=0,1,0",
-			new GatherReport("stone", 20, 9).told(Stop.TIME_UP, new Scene(new Pos(1, 2, 3), 2, List.of(), List.of("cobblestone pos=0,1,0")), null).text());
+			new GatherReport("stone", 20, 9).told(Stop.TIME_UP, new Scene(new Pos(1, 2, 3), 2, null, List.of(), List.of("cobblestone pos=0,1,0")), null).text());
+	}
+
+	@Test
+	void whatTheMissingToolCostsIsTold() {
+		Scene scene = new Scene(new Pos(1, 2, 3), 2, "without a wooden_shovel", List.of("dirt n=4"), List.of());
+		assertEquals("OK mined=dirt n=4 pos=1,2,3 torches=2 slow=\"without a wooden_shovel\"\ngot\n- dirt n=4", new GatherReport("dirt", 4, 4).told(null, scene, null).text());
+		assertEquals("OK mined=dirt n=4 stopped=time_up pos=1,2,3 torches=2 slow=\"without a wooden_shovel\" hint=\"call mine again with the same block\"\ngot\n- dirt n=4",
+			new GatherReport("dirt", 9, 4).told(Stop.TIME_UP, scene, null).text());
 	}
 
 	@Test

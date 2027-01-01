@@ -290,7 +290,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		clear(ctx, server);
 
 		refusesToDrop(ctx, mcp, UNDER, "you would fall 4 blocks or more");
-		breaksFromBeside(ctx, mcp, "stone", UNDER);
+		breaksFromBeside(ctx, mcp, "stone", UNDER, lost("stone"));
 		place(ctx, server, UNDER, "stone");
 		teleport(ctx, server, 0, FEET, 0);
 		placeAsGenerated(ctx, server, UNDER.below(3), "magma_block");
@@ -317,7 +317,7 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 			place(ctx, server, aboveHead.above(), falling);
 			refusesToBury(ctx, mcp, aboveHead, falling + " at " + text(aboveHead.above()) + " would fall on you");
 		}
-		breaksFromBeside(ctx, mcp, "dirt", aboveHead);
+		breaksFromBeside(ctx, mcp, "dirt", aboveHead, "");
 		clear(ctx, server);
 		teleport(ctx, server, 0, FEET, 0);
 		place(ctx, server, aboveHead.above(), "dirt");
@@ -541,7 +541,17 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 			breakBlock(ctx, mcp, FRONT), "with nothing but spears");
 		// Nothing drops then, but the block is out of the way.
 		carry(ctx, server, 0, List.of());
-		checkBroke("stone", FRONT, breakBlock(ctx, mcp, FRONT), "stone by hand");
+		check("OK broke=stone pos=" + FRONT_TEXT + lost("stone") + "\ngot none=true", breakBlock(ctx, mcp, FRONT),
+			"stone by hand");
+		place(ctx, server, FRONT, "furnace");
+		server.runCommand("item replace block " + FRONT_TEXT.replace(',', ' ') + " container.0 with coal 5");
+		check("OK broke=furnace pos=" + FRONT_TEXT + lost("furnace") + "\ngot\n- coal n=5", breakBlock(ctx, mcp, FRONT),
+			"a furnace with something in it by hand");
+		// Vanilla: a wooden pickaxe lasts for 59 blocks. It breaks with this one, which drops all the same.
+		place(ctx, server, FRONT, "stone");
+		carry(ctx, server, 0, List.of("wooden_pickaxe[damage=58]"));
+		checkBroke("stone", FRONT, breakBlock(ctx, mcp, FRONT), "with the last use of a pickaxe", "cobblestone");
+		carry(ctx, server, 0, List.of());
 
 		place(ctx, server, FRONT, "oak_log");
 		server.runCommand("effect give @a mining_fatigue infinite 3");
@@ -809,11 +819,20 @@ public class BreakBlockGameTest implements FabricClientGameTest {
 		check("ERR NOT_ALLOWED | " + reason + " | hint=" + hint, breakBlock(ctx, mcp, pos), "at " + text(pos));
 	}
 
-	/** Goes to the place beside the player that a hint asks for, and takes from there the block that was refused. */
-	private static void breaksFromBeside(ClientGameTestContext ctx, McpTestClient mcp, String block, BlockPos pos) {
+	/**
+	 * Goes to the place beside the player that a hint asks for, and takes from there the block that was refused.
+	 *
+	 * @param lost what the reply says of the missing tool, see {@link #lost}, or nothing
+	 */
+	private static void breaksFromBeside(ClientGameTestContext ctx, McpTestClient mcp, String block, BlockPos pos, String lost) {
 		BlockPos beside = new BlockPos(0, FEET, 1);
 		check("OK pos=" + text(beside), mcp.call(ctx, "goto", target(beside)), "to the place that the hint names");
-		checkGone(block, pos, breakBlock(ctx, mcp, pos), "from beside it");
+		check("OK broke=" + block + " pos=" + text(pos) + lost, breakBlock(ctx, mcp, pos).lines().findFirst().orElseThrow(), "from beside it");
+	}
+
+	/** What the reply says when a block that takes a pickaxe was broken by hand. */
+	private static String lost(String block) {
+		return " lost=\"without wooden_pickaxe or better, " + block + " drops nothing of its own\"";
 	}
 
 	/**

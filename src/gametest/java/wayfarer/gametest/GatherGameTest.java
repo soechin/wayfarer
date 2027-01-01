@@ -142,10 +142,16 @@ public class GatherGameTest implements FabricClientGameTest {
 		BlockPos heap = new BlockPos(0, FEET, 3);
 		fill(server, heap.west(), heap.offset(1, 2, 3), "dirt");
 		start(ctx, server, 0, "wooden_pickaxe");
-		check("OK mined=dirt n=4", mine(ctx, mcp, "dirt", 4), "dirt by hand", "dirt n=4");
+		checkByHand(4, mine(ctx, mcp, "dirt", 4), "dirt by hand");
 		checkCount(server, Blocks.DIRT, 36 - 4, "dirt after taking four by hand");
-		check("OK mined=dirt n=5", mine(ctx, mcp, "dirt", 5), "more dirt by hand", "dirt n=5");
+		checkByHand(5, mine(ctx, mcp, "dirt", 5), "more dirt by hand");
 		checkTunnel(server, heap, 1);
+	}
+
+	private static void checkByHand(int n, String answer, String when) {
+		String slow = " slow=\"without wooden_shovel or better, each block takes longer, and mine stops as soon as it has count blocks\"";
+		if (!answer.contains(slow + "\n")) throw new AssertionError("mine " + when + ": expected <" + slow + "> but was <" + answer + ">");
+		check("OK mined=dirt n=" + n, answer.replace(slow, ""), when, "dirt n=" + n);
 	}
 
 	private static void takesAllOfAHeapThatFalls(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
@@ -169,7 +175,7 @@ public class GatherGameTest implements FabricClientGameTest {
 		// The player looks for it in the next tick.
 		ctx.waitTicks(2);
 		server.runCommand("tp @e[type=item] 0.5 " + FEET + " " + (heap.getZ() - 8));
-		check("OK mined=dirt n=2", mcp.await(ctx, "mine", mining), "dirt that is pushed away", "dirt n=2");
+		checkByHand(2, mcp.await(ctx, "mine", mining), "dirt that is pushed away");
 	}
 
 	/** Two layers, wider than one tunnel. */

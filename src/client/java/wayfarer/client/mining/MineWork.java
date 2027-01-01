@@ -68,6 +68,8 @@ final class MineWork extends MiningSteps {
 	private final ToolWish wish;
 	/** Whether the player has the right tool for the next block. */
 	private boolean tool = true;
+	/** The tool that they lack for it, see {@link Tools#missing}. */
+	private String missing;
 	/** What comes of another call for the blocks that were given up, where that is known. */
 	private final Map<Pos, MineReport.Outlook> outlooks = new HashMap<>();
 	private final InTheWay inTheWay;
@@ -174,7 +176,9 @@ final class MineWork extends MiningSteps {
 		List<Pos> open = left().stream().filter(attempts::isOpen).toList();
 		if (open.isEmpty()) return open;
 		BlockPos any = BlockSurroundings.at(open.getFirst());
-		tool = Tools.isMadeFor(player, player.level().getBlockState(any), any, wish);
+		BlockState state = player.level().getBlockState(any);
+		tool = Tools.isMadeFor(player, state, any, wish);
+		missing = Tools.missing(player, state, any, wish);
 		if (!Amount.goesOn(mined(), count, tool, true)) return List.of();
 		Comparator<Pos> nearest = Comparator.comparingDouble(pos -> BlockSurroundings.at(pos).distToCenterSqr(player.getEyePosition()));
 		// Of a tree that the player does not fell as a whole, the upper part stays below its leaves, so that it is a tree for the next call as well.
@@ -501,7 +505,8 @@ final class MineWork extends MiningSteps {
 
 	@Override
 	protected ToolResult report() {
-		return end().told(count, stop, new MineReport.Scene(BlockSurroundings.pos(player.blockPosition()), torches.placed(), gathering.got(), gathering.lying()));
+		return end().told(count, stop,
+			new MineReport.Scene(BlockSurroundings.pos(player.blockPosition()), torches.placed(), Amount.slow(missing), gathering.got(), gathering.lying()));
 	}
 
 	@Override

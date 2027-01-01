@@ -53,10 +53,11 @@ public record MineReport(Lode lode, int all, List<Left> left) {
 	 *
 	 * @param pos     where the player is
 	 * @param torches how many the player has put up, or null for none
+	 * @param slow    what comes of digging without the right tool, as {@link Amount#slow} tells it, or null
 	 * @param got     a line for each kind of item that has come into the inventory
 	 * @param lying   a line for each kind of item that still lies there
 	 */
-	public record Scene(Pos pos, Integer torches, List<String> got, List<String> lying) {
+	public record Scene(Pos pos, Integer torches, String slow, List<String> got, List<String> lying) {
 	}
 
 	private int mined() {
@@ -73,7 +74,7 @@ public record MineReport(Lode lode, int all, List<Left> left) {
 		Stop why = left.isEmpty() || stop == null ? tooFew : stop;
 		StringBuilder text = new StringBuilder(Kv.of("OK").put("mined", lode.name()).put("n", mined()).put("left", left.isEmpty() ? null : left.size())
 			.put("stopped", why == null ? null : why.word()).put("pos", text(scene.pos())).put("torches", scene.torches())
-			.quote("hint", why == null ? null : next(why)).toString());
+			.quote("slow", scene.slow()).quote("hint", why == null ? null : next(why)).toString());
 		text.append('\n').append(Section.of(Kv.of("got").put("none", scene.got().isEmpty() ? true : null), scene.got()));
 		if (!left.isEmpty()) text.append('\n').append(Section.of(Kv.of("left"), leftLines()));
 		if (!scene.lying().isEmpty()) text.append('\n').append(Section.of(Kv.of("drops"), scene.lying()));

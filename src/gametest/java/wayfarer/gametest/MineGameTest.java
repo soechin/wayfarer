@@ -76,6 +76,7 @@ public class MineGameTest implements FabricClientGameTest {
 	private static final String NO_TREE = "ERR NOT_ALLOWED | no leaves grow on this oak_log, so it may be a part of a building | hint=to get wood, call mine at a log with"
 		+ " leaves around it; to take this one all the same, call break_block";
 	private static final String PICK_ANOTHER = " | hint=pick another block; from here, another call for this one ends in the same way";
+	private static final String WITHOUT_AN_AXE = " slow=\"without wooden_axe or better, each block takes longer, and mine stops as soon as it has count blocks\"";
 	/** Longer than ore takes with a stone pickaxe (23 ticks). */
 	private static final int SETTLE_TICKS = 40;
 
@@ -100,6 +101,7 @@ public class MineGameTest implements FabricClientGameTest {
 			fellsATreeHigherThanThePlayerReaches(ctx, server, mcp);
 			leavesTheTopOfATreeWithoutBlocksToStandOn(ctx, server, mcp);
 			takesNoLogMoreThanAskedForByHand(ctx, server, mcp);
+			tellsWhyATreeIsLeftWhenTheAxeIsGone(ctx, server, mcp);
 			stepsCloserToWhatLiesInASlot(ctx, server, mcp);
 			walksDownAsFarAsAJumpGoesUp(ctx, server, mcp);
 			walksDownNoFurtherThanAJumpGoesUp(ctx, server, mcp);
@@ -298,9 +300,19 @@ public class MineGameTest implements FabricClientGameTest {
 		teleport(ctx, server, 0, FEET, 0);
 		carry(ctx, server, 0, List.of());
 		String answer = mine(ctx, mcp, TRUNK, 2);
-		String expected = "OK mined=oak_log n=2 left=2 pos=\\S+\ngot\n- oak_log n=2\nleft\n- oak_log n=2 pos=" + text(TRUNK.above(2)) + " others=" + text(TRUNK.above(3));
+		String expected = "OK mined=oak_log n=2 left=2 pos=\\S+" + WITHOUT_AN_AXE + "\ngot\n- oak_log n=2\nleft\n- oak_log n=2 pos=" + text(TRUNK.above(2)) + " others=" + text(TRUNK.above(3));
 		if (!answer.matches(expected)) throw new AssertionError("mine two logs by hand: expected <" + expected + "> but was <" + answer + ">");
 		checkCount(server, Blocks.OAK_LOG, height - 2, "logs after taking two by hand");
+	}
+
+	/** Vanilla: a stone axe lasts for 131 blocks. */
+	private static void tellsWhyATreeIsLeftWhenTheAxeIsGone(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		rock(server);
+		tree(ctx, server, 4, 1);
+		teleport(ctx, server, 0, FEET, 0);
+		carry(ctx, server, 0, List.of("stone_axe[damage=130]"));
+		String answer = mine(ctx, mcp, TRUNK, 1);
+		if (!answer.matches("OK mined=oak_log n=1 left=3 pos=\\S+" + WITHOUT_AN_AXE + "\n(?s:.*)")) throw new AssertionError("with an axe for one log: " + answer);
 	}
 
 	/**
@@ -517,7 +529,7 @@ public class MineGameTest implements FabricClientGameTest {
 		for (int x = 0; x <= 2; x++) placeAsGenerated(ctx, server, ORE.east(x), "iron_ore");
 		carry(ctx, server, 0, List.of("stone_pickaxe[damage=129]", "wooden_pickaxe"));
 		String answer = mine(ctx, mcp, ORE, 3);
-		if (!answer.startsWith("OK mined=iron_ore n=2 left=1 stopped=no_tool ")) throw new AssertionError("with a pickaxe for two blocks: " + answer);
+		if (!answer.startsWith("OK mined=iron_ore n=2 left=1 stopped=no_tool ") || answer.contains(" slow=")) throw new AssertionError("with a pickaxe for two blocks: " + answer);
 		checkCount(server, Blocks.IRON_ORE, 1, "ore without a stone pickaxe");
 	}
 

@@ -54,7 +54,7 @@ AI 用種類、附魔或兩者指定的是哪一把工具。
 
 ## ToolRulesTest
 
-AI 指定的工具不能用時，錯誤怎麼寫。
+AI 指定的工具不能用時，錯誤怎麼寫；以及沒用夠好的工具就破壞方塊時，回傳內容怎麼寫。
 
 | 測試 | 檢查什麼 |
 |---|---|
@@ -62,6 +62,7 @@ AI 指定的工具不能用時，錯誤怎麼寫。
 | `forAToolThatIsNotCarriedThoseAreNamedThatAre` | 身上沒有那種工具時，列出身上有的，寫出還能用幾次和附魔 |
 | `whoCarriesNoToolAtAllIsToldSo` | 一把工具都沒有時，就這樣寫 |
 | `aToolThatGetsNothingOutOfTheBlockIsRefusedWithTheOneItTakes` | 工具不夠好時，知道的話就寫出最簡單的夠好的工具 |
+| `whatABlockThatIsGoneWouldHaveTakenIsTold` | 方塊沒了又什麼都沒掉時，知道的話就寫出最簡單的夠好的工具 |
 | `aToolThatBreaksNothingIsRefused` | 破壞不了方塊的工具會拒絕 |
 
 ## BreakProgressTest

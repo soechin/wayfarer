@@ -23,7 +23,7 @@ public record GatherReport(String kind, int count, int mined) {
 	public ToolResult told(Stop stop, MineReport.Scene scene, Pos next) {
 		if (mined == 0) return nothing(stop, scene.pos(), next);
 		StringBuilder text = new StringBuilder(Kv.of("OK").put("mined", kind).put("n", mined).put("stopped", mined < count ? stop.word() : null)
-			.put("pos", text(scene.pos())).put("torches", scene.torches())
+			.put("pos", text(scene.pos())).put("torches", scene.torches()).quote("slow", scene.slow())
 			.put("nearest", next == null ? null : text(next)).put("dist", next == null ? null : distance(scene.pos(), next))
 			.quote("hint", mined >= count ? null : stop == Stop.NONE_NEAR && next == null ? elsewhere() : stop.next(AGAIN)).toString());
 		text.append('\n').append(Section.of(Kv.of("got").put("none", scene.got().isEmpty() ? true : null), scene.got()));

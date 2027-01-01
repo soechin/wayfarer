@@ -6,7 +6,10 @@ import wayfarer.core.result.ToolResult;
 
 import java.util.List;
 
-/** Why the tool that the AI has chosen will not do. What is carried instead is told each time, so that the AI can choose again at once. */
+/**
+ * Why the tool that the AI has chosen will not do, and what came of having none that is good enough. What is carried instead of a chosen one is told each time,
+ * so that the AI can choose again at once.
+ */
 public final class ToolRules {
 	/** Never to leave the tool out: the block would break all the same, and what it drops would be lost. */
 	private static final String ANOTHER = "give tool and enchantment of one of these that is good enough, or get one first";
@@ -34,6 +37,15 @@ public final class ToolRules {
 	public static ToolResult noDrop(ToolWish wish, String block, String needed, List<ItemList.Item> tools) {
 		return ToolResult.error(ErrorCode.NO_ITEM, "with your " + wish.text() + ", " + block + " would break and drop nothing"
 			+ (needed == null ? "" : "; it takes " + needed + " or better") + instead(tools), ANOTHER);
+	}
+
+	/**
+	 * What came of breaking the block without a tool that is good enough. What was in it, as in a furnace, drops all the same.
+	 *
+	 * @param needed as for {@link #noDrop}
+	 */
+	public static String lost(String block, String needed) {
+		return (needed == null ? "with what you carry" : "without " + needed + " or better") + ", " + block + " drops nothing of its own";
 	}
 
 	/** The answer when such a tool does nothing to the block, as a sword in creative mode. */

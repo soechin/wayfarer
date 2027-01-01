@@ -278,7 +278,9 @@ final class TunnelWork extends MiningSteps {
 
 	@Override
 	protected ToolResult report() {
-		return end().told(stop, new MineReport.Scene(BlockSurroundings.pos(player.blockPosition()), torches.placed(), gathering.got(), gathering.lying()), beyond);
+		BlockPos pos = player.blockPosition();
+		String slow = Amount.slow(Tools.missing(player, kind.defaultBlockState(), pos, wish));
+		return end().told(stop, new MineReport.Scene(BlockSurroundings.pos(pos), torches.placed(), slow, gathering.got(), gathering.lying()), beyond);
 	}
 
 	@Override

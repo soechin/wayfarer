@@ -52,6 +52,7 @@ drops
 | `stopped` | Why the call ended before it had tried them all, or why there are fewer than `count`, see [below](#when-it-stops); otherwise left out |
 | `pos` | Where the player is now |
 | `torches` | How many torches the player has put up; left out when there were none |
+| `slow` | Only when the player digs [without the right tool](#how-many-it-takes), or would have to go on without it because theirs has broken: the simplest one that is made for the block, and what it costs to have none |
 | `hint` | After `stopped`: the next step |
 
 - `got` lists what came into the inventory, whatever it came from, such as cobblestone from the way or saplings from the leaves. When nothing did, the line is `got none=true`.
@@ -222,7 +223,8 @@ On a rock at y=250. Where nothing else is said, `count` is 1, so that all the ot
 - Coal ore 10 blocks deep, near the end of old stairs that begin on the other side of the rock: the way to it begins there, so that less stone is dug than on a way from above.
 - A tree of 9 logs in a crown, with an axe and 3 blocks of dirt: all logs are gone, the player has them and all of the dirt, has stood on dirt and never on a log, and is on the ground. It takes at most 30 seconds, so that nobody places blocks and digs them again for nothing.
 - The same tree with nothing but an axe: 7 logs are gone, the upper two are left with the exact reason, and no log was placed at any time. With dirt, the next call takes these two.
-- 2 of 4 logs by hand: exactly the lower two are gone, and the others are listed under `left`.
+- 2 of 4 logs by hand: exactly the lower two are gone, the others are listed under `left`, and `slow` names the axe.
+- One log of a tree with an axe that lasts for one: the other three are left, and `slow` names the axe.
 - A log, and another one that lies in a gap one block high, against the wall at the back: the player has both.
 - A log on soul sand 1.125 blocks below the stone that the player stands on: it is felled. One on stone 1.875 blocks below soul sand: the exact error, which does not ask for blocks to stand on, because they do not help there, and the log stays.
 - From an open doorway: the exact error, and the ore stays. The same when the player gets into the doorway on the way to the ore.
@@ -235,7 +237,7 @@ On a rock at y=250. Where nothing else is said, `count` is 1, so that all the ot
 - Logs without leaves in the very places of a tree that it has just felled are refused, and stay.
 - With room for two more raw iron, it stops after two blocks. The next call is refused, and the ore stays.
 - In creative mode with a full inventory: both blocks of ore are mined.
-- 3 blocks of ore with a stone pickaxe that lasts for two and a wooden one: it stops after two.
+- 3 blocks of ore with a stone pickaxe that lasts for two and a wooden one: it stops after two, without `slow`, because the wooden one gets nothing out of the third.
 - With only a diamond pickaxe that is about to break, it refuses.
 - A wall of logs with leaves that a player has placed, and a stone, are refused.
 - Pressing B while it digs stops it: the ore stays, and the keyboard input is back.
@@ -248,7 +250,7 @@ On the same rock, with `block`.
 - Stone below flat ground: the first call, for one block, digs the three stairs, and the second one a row at their foot. `goto` then leads up again.
 - 18 blocks of stone from a dark chamber: two rows, one torch, and the reply says so.
 - Stone below a cave with walls of planks: three stairs lead through its floor, the rest of the floor stays, and `goto` leads to the other end of the cave.
-- Dirt without a shovel: 4 blocks are exactly 4, and the 5 of the next call finish the row that was begun.
+- Dirt without a shovel: 4 blocks are exactly 4, and the 5 of the next call finish the row that was begun. Both replies name the shovel under `slow`.
 - A heap of 27 blocks of sand: all of it is mined, with `stopped=none_near`; sand that lay there before stays.
 - The first of two blocks of dirt is moved 8 blocks away as soon as it drops: the player fetches it.
 - Dirt with grass blocks on top of it, wider than one tunnel: all of both is taken, and all that dropped is picked up.

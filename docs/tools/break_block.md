@@ -23,7 +23,8 @@ got
 
 - `broke` is what the block was.
 - `you` is the block in which the player's feet are now. It is only there when that has changed, as after breaking the block underfoot.
-- `got` lists what the player has picked up, and `drops` what still lies there and why, by the [rules for all tools](README.md#picking-up-what-drops). `got none=true` alone means that nothing dropped, for example for stone broken by hand.
+- `got` lists what the player has picked up, and `drops` what still lies there and why, by the [rules for all tools](README.md#picking-up-what-drops). `got none=true` alone means that nothing dropped, for example for glass.
+- `lost` is only there when the block drops nothing for want of a tool that is good enough, as for stone broken by hand: `lost="without wooden_pickaxe or better, stone drops nothing of its own"`. It names the simplest one. What was in the block, such as coal in a furnace, drops all the same.
 
 Everything that comes with the break counts: what was in a chest, a torch that was on the block, or sugar cane above it.
 
@@ -176,7 +177,8 @@ It only looks at what is within 6 blocks of the block, which covers everything a
 - It breaks blocks even when nothing drops.
   - Stone broken by hand is gone, and so is diamond ore broken with a stone pickaxe.
   - What drops only with shears or silk touch, such as vines and packed ice, is broken with an ordinary tool or by hand even when the player carries the right one. With `tool=shears` or `enchantment=silk_touch` they get it.
-  - The client does not know what a block drops, only whether it needs a certain tool for that. So glass is broken with a plain pickaxe when the AI chooses one, and drops nothing.
+  - The client does not know what a block drops, only whether it needs a certain tool for that. So glass is broken with a plain pickaxe when the AI chooses one, and drops nothing. For the same reason `lost` is there for a spawner broken by hand, although it never drops anything.
+  - Which tool it takes is looked up before the first hit. When the player gets hold of a better one while they hit the block, `lost` is wrong.
 - A painting or an item frame on the block comes down up to 5 seconds later, and is not listed.
 - It does not say what else the break does:
   - Silverfish come out of infested stone.
@@ -245,7 +247,8 @@ Broken:
 - Leaves with a vine on them that hangs down to water.
 - Dirt above water and above lava: it breaks, and neither comes up. The dirt that fell into the lava has burnt, and there is no safe way to the one in the water, which lies one block below the floor.
 - Dirt above the head with dripstone on it that points up.
-- Stone, by hand.
+- Stone and a furnace with coal in it, by hand: both replies name the pickaxe under `lost`, and the player gets the coal.
+- Stone with the last use of a pickaxe: the player gets the cobblestone, and there is no `lost`.
 - Three blocks of gravel that bury the player, who gets out.
 
 Digging down:

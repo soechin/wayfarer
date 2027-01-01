@@ -43,6 +43,12 @@ class ToolRulesTest {
 	}
 
 	@Test
+	void whatABlockThatIsGoneWouldHaveTakenIsTold() {
+		assertEquals("without iron_pickaxe or better, diamond_ore drops nothing of its own", ToolRules.lost("diamond_ore", "iron_pickaxe"));
+		assertEquals("with what you carry, other:ore drops nothing of its own", ToolRules.lost("other:ore", null));
+	}
+
+	@Test
 	void aToolThatBreaksNothingIsRefused() {
 		assertEquals("ERR NOT_ALLOWED | your iron_sword cannot break stone | hint=leave tool and enchantment out, so that you take what can break it",
 			ToolRules.breaksNothing(new ToolWish("iron_sword", null), "stone").text());

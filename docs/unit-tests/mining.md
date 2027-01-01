@@ -40,7 +40,7 @@ What is refused before the first block or left where it is, and what the errors 
 
 ## AmountTest
 
-How many blocks one call takes.
+How many blocks one call takes, and what the reply says when the right tool was missing.
 
 | Test | What it checks |
 |---|---|
@@ -48,6 +48,7 @@ How many blocks one call takes.
 | `itGoesOnUntilThereAreEnough` | As long as there are fewer than asked for it goes on, with the right tool or without it |
 | `withTheRightToolWhatWasBegunIsFinished` | With the right tool the rest of a vein, a tree or a row is taken as well, and nothing after it |
 | `withoutItNotOneBlockMoreIsTaken` | Without it, it stops at exactly the number |
+| `whatTheMissingToolCostsIsToldOnlyWhenOneIsMissing` | The text names the missing tool, and there is none when no tool is missing |
 
 ## WayInTest
 
@@ -148,6 +149,7 @@ What the reply says after digging for ground or rock.
 |---|---|
 | `enoughNeedNoReason` | With as many blocks as asked for, or more, `stopped` is not there |
 | `whatLiesThereIsListedAndSoIsThatNothingCameIn` | `drops`, `got none=true`, `torches` and `stopped` are there when they apply |
+| `whatTheMissingToolCostsIsTold` | `slow` is there when the right tool was missing, before the hint |
 | `whenThereAreTooFewItTellsWhereToGoForMore` | `nearest` and `dist` tell of the nearest place to dig more, if one was found |
 | `whenItHasEndedEarlyTheNextStepComesBeforeTheSameCall` | After each other `stopped`, the hint names what to do first, and then the same call |
 | `withoutASingleBlockItIsAnErrorWithTheNextStep` | When nothing is mined, the error names the nearest place and the call that leads there, or that there is none, or else why the call ended |

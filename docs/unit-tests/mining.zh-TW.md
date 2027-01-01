@@ -40,7 +40,7 @@
 
 ## AmountTest
 
-一次呼叫挖幾塊。
+一次呼叫挖幾塊，以及少了對的工具時，回傳內容怎麼寫。
 
 | 測試 | 檢查什麼 |
 |---|---|
@@ -48,6 +48,7 @@
 | `itGoesOnUntilThereAreEnough` | 還不夠時就繼續，有沒有對的工具都一樣 |
 | `withTheRightToolWhatWasBegunIsFinished` | 有對的工具時，礦脈、樹或那一排剩下的也會挖完，之後就不再挖 |
 | `withoutItNotOneBlockMoreIsTaken` | 沒有對的工具時，剛好挖到要的數量就停 |
+| `whatTheMissingToolCostsIsToldOnlyWhenOneIsMissing` | 寫出少了哪種工具；沒少工具時就沒有這段文字 |
 
 ## WayInTest
 
@@ -148,6 +149,7 @@ AI 沒有指定位置時，會為哪些地面和岩石挖隧道。
 |---|---|
 | `enoughNeedNoReason` | 挖到要的數量或更多時，沒有 `stopped` |
 | `whatLiesThereIsListedAndSoIsThatNothingCameIn` | `drops`、`got none=true`、`torches` 和 `stopped` 在該出現時才有 |
+| `whatTheMissingToolCostsIsTold` | 少了對的工具時有 `slow`，寫在提示前面 |
 | `whenThereAreTooFewItTellsWhereToGoForMore` | 找得到時，`nearest` 和 `dist` 寫出還可以挖這種方塊的最近位置 |
 | `whenItHasEndedEarlyTheNextStepComesBeforeTheSameCall` | 其他每一種 `stopped` 的提示都先說要做什麼，再說用同樣的參數呼叫 |
 | `withoutASingleBlockItIsAnErrorWithTheNextStep` | 一塊都沒挖到時，錯誤寫出最近的位置和怎麼過去，或寫沒有這種地方；其他情況寫為什麼結束 |
