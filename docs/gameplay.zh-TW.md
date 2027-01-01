@@ -146,6 +146,7 @@
 | 吃東西、喝牛奶和藥水 | ✅ | [eat](tools/eat.zh-TW.md) | |
 | 吃有害的東西 | 🚫 | [eat](tools/eat.zh-TW.md) | |
 | 睡覺，並在床邊重生 | ✅ | [sleep](tools/sleep.zh-TW.md)、[respawn](tools/respawn.zh-TW.md) | |
+| 和其他人一起睡過夜 | ✅ | [sleep](tools/sleep.zh-TW.md) | 會躺著等其他人 |
 | 打凋零怪、伏守者、遠古深海守衛或突襲 | 🟡 | [attack](tools/attack.zh-TW.md) | 只有對每種生物都一樣的打法：打靠近到搆得到的，很可能會被打死時就不打 |
 | 射終界水晶 | ✅ | [shoot](tools/shoot.zh-TW.md) | |
 | 爬到終界水晶旁邊徒手炸掉 | ✅ | [attack](tools/attack.zh-TW.md#終界水晶) | |

@@ -55,7 +55,8 @@ In the **nether and the end** a bed explodes when somebody uses it, and a straw 
 
 - The player looks at the bed, clicks on it and stands still. It does not matter what they have in hand.
 - Alone, the night is over after about 5 seconds.
-- On a server, others have to sleep too. When the night does not pass within 10 seconds, the player gets up and the reply says so.
+- With others in the game, enough of them have to sleep too. The player waits in bed for them, for 2 minutes at most. When the server has said how many sleep, the error names that number and how many it takes.
+- When enough sleep, or the server says nothing about it, and the night does not pass within 10 seconds, the player gets up and the reply says so.
 - When the player wakes up earlier, such as because something hurt them, it stops and says so.
 - When the player pauses the AI, a mob attacks, or the AI cancels the call, the player leaves the bed at once.
 - Whatever ends it once the player has lain down, the error says that the bed is the spawn now, or that a straw bed is gone.
@@ -89,7 +90,7 @@ In the **nether and the end** a bed explodes when somebody uses it, and a straw 
   - The world does not let anybody sleep through the night: the game rule `players_sleeping_percentage` is over 100, or time stands still with `advance_time` off.
   - The player is in spectator mode.
 - `NOT_SLEPT`
-  - The night did not pass within 10 seconds, because others are awake.
+  - Too few others went to bed within 2 minutes, or the night did not pass within 10 seconds although enough sleep.
   - The player woke up before the night was over.
   - The player had a screen open or something was in the way, such as a mob, for 3 seconds.
   - The server did not answer the click for 5 seconds.
@@ -129,8 +130,15 @@ Leaving the bed:
 - `NOT_SLEPT`: the night does not pass for 10 seconds, and something hurts the player.
 - `NOT_ALLOWED`: a world in which nobody can sleep through the night, and one in which time stands still.
 
+### SleepTogetherGameTest
+
+With another player in the game, and a bed for each:
+
+- The player lies in bed for 15 seconds while the other one is awake. Once that one lies down, the night passes.
+- When the other one lies down first, the night passes as soon as the player does.
+- When the other one stays awake, the player gets up before the call has taken too long, and the error says that 1 player slept and that it takes 2.
+
 ### Not checked in the game
 
-- Other players who are awake. A change of the game rule stands in for them.
 - A thunderstorm.
 - Pausing after the click but before the server has answered. In the test the answer comes within the same tick.

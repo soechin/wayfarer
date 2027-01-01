@@ -112,6 +112,7 @@
 			"wayfarer.gametest.EnterPortalGameTest",
 			"wayfarer.gametest.EatGameTest",
 			"wayfarer.gametest.SleepGameTest",
+			"wayfarer.gametest.SleepTogetherGameTest",
 			"wayfarer.gametest.RespawnGameTest",
 			"wayfarer.gametest.ReadTextGameTest",
 			"wayfarer.gametest.WriteTextGameTest",

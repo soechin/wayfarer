@@ -23,6 +23,7 @@ import wayfarer.client.control.MouseHold;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
 import wayfarer.client.control.RestInput;
+import wayfarer.client.world.SleepMessage;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
 import wayfarer.core.observe.DayTime;
@@ -32,6 +33,7 @@ import wayfarer.core.sleeping.SleepProgress;
 import wayfarer.core.sleeping.SleepRules;
 import wayfarer.core.sleeping.SleepRules.Bed;
 import wayfarer.core.sleeping.SleepRules.Refusal;
+import wayfarer.core.sleeping.SleepRules.Sleepers;
 
 import java.util.List;
 import java.util.Map;
@@ -54,12 +56,16 @@ public final class Sleeping {
 	private final PlayerControl control;
 	/** What the server has said last about sleeping, or null. */
 	private Refusal said;
+	/** How many sleep by now, or null when it has not said so. */
+	private Sleepers sleepers;
 
 	public Sleeping(PlayerControl control) {
 		this.control = control;
 		ClientReceiveMessageEvents.GAME.register((message, _) -> {
 			Refusal meant = MEANING.get(key(message));
 			if (meant != null) said = meant;
+			Sleepers now = SleepMessage.sleepers(message);
+			if (now != null) sleepers = now;
 		});
 	}
 
@@ -148,8 +154,11 @@ public final class Sleeping {
 
 		@Override
 		public ToolResult tick() {
-			if (!click.clicked()) said = null;
-			return switch (progress.tick(click.clicked(), said, player.isSleeping())) {
+			if (!click.clicked()) {
+				said = null;
+				sleepers = null;
+			}
+			return switch (progress.tick(click.clicked(), said, player.isSleeping(), sleepers != null && sleepers.areTooFew())) {
 				case CLICKING -> {
 					mouse.remember();
 					click.click();
@@ -163,7 +172,7 @@ public final class Sleeping {
 				case REFUSED -> SleepRules.refused(said, bedNow());
 				case STILL_NIGHT -> {
 					getUp();
-					yield said == Refusal.NIGHT_STAYS ? SleepRules.refused(said, bed) : SleepRules.stillNight(bed);
+					yield said == Refusal.NIGHT_STAYS ? SleepRules.refused(said, bed) : SleepRules.stillNight(bed, sleepers);
 				}
 				case BLOCKED -> notSlept(click.obstacle());
 				case UNCONFIRMED -> {

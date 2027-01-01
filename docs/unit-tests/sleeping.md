@@ -11,7 +11,7 @@ What a click on a bed brings, and what the replies say about it.
 | `byDayABedThatSetsNoSpawnIsOfNoUse` | By day a straw bed is refused, and the hint says when to sleep |
 | `wakingUpAtNightIsNoSleep` | Waking up before the morning is an error, which also tells what the bed is now |
 | `whatEndsItSaysWhatTheBedIsNow` | An attack or the like after the player lay down also tells what the bed is now, and right after the click what it may be |
-| `saysThatOthersKeepTheNight` | The reason when the night does not pass |
+| `saysThatOthersKeepTheNight` | The reason when the night does not pass, with how many slept and how many it takes when the server has said so |
 | `saysThatTheNightNeverPassesInThisWorld` | The reason in a world in which nobody can sleep through the night |
 | `wakingUpAtTheSameTimeMeansThatTheNightNeverPasses` | The same reason when the player wakes up and it is no later than before |
 | `namesTheMonsters` | The monsters that are near are listed, and that the spawn is set |
@@ -34,8 +34,10 @@ What to do in each tick from the click on the bed until the player is awake.
 | `theReplyWaitsUntilTheNewTimeOfDayIsKnown` | It ends one tick after the player wakes up, so that the events tell of the morning |
 | `remembersThatThePlayerHasLainInBed` | It is known that the player has lain in bed, also when they are up again |
 | `aRefusalEndsIt` | It ends when the server does not let the player sleep |
-| `aNightThatDoesNotPassEndsIt` | It ends after 10 seconds in bed |
+| `aNightThatDoesNotPassEndsIt` | It ends after 10 seconds in bed, when nobody has said that more have to sleep |
 | `whereTheNightAlwaysStaysThePlayerGetsUpAsSoonAsTheyLie` | When the server says that the night never passes, it ends once the player lies in bed |
 | `aPlayerWhoCannotClickEndsIt` | It ends when the player cannot click for too long |
 | `aServerThatDoesNotAnswerEndsIt` | It ends when the server does not answer the click |
 | `theLongestCourseEndsWithinTheMostTicks` | The slowest possible course ends exactly at the most ticks it says it can take |
+| `waitsForOthersUntilTheCallIsNearlyOver` | While too few sleep, the player waits in bed, and gets up in time for the reply |
+| `onceEnoughLieInBedTheNightHasItsTimeToPass` | Once enough sleep, the night gets its 10 seconds, however long the player has waited |

@@ -146,6 +146,7 @@ The stages of a world that begins from nothing, and the first thing in each that
 | Eat, drink milk and potions | ✅ | [eat](tools/eat.md) | |
 | Eat what harms | 🚫 | [eat](tools/eat.md) | |
 | Sleep, and come back to life at the bed | ✅ | [sleep](tools/sleep.md), [respawn](tools/respawn.md) | |
+| Sleep through the night together with others | ✅ | [sleep](tools/sleep.md) | Waits for the others in bed |
 | Fight the wither, a warden, an elder guardian or a raid | 🟡 | [attack](tools/attack.md) | Only what holds for every mob: it hits what comes into reach, and refuses a fight that would likely kill the player |
 | Shoot end crystals | ✅ | [shoot](tools/shoot.md) | |
 | Climb up to end crystals and let them explode by hand | ✅ | [attack](tools/attack.md#end-crystals) | |

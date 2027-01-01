@@ -111,9 +111,25 @@ public final class SleepRules {
 		return ToolResult.error(ErrorCode.NOT_ALLOWED, reason, hint);
 	}
 
-	/** The answer when the player got up because the night did not pass. */
-	public static ToolResult stillNight(Bed bed) {
-		return ToolResult.error(ErrorCode.NOT_SLEPT, "you lay in " + bed.name + ", but the night does not pass while others are awake" + bed.left(),
+	/**
+	 * How many players sleep, as the server has told it last.
+	 *
+	 * @param needed with how many the night passes
+	 */
+	public record Sleepers(int sleeping, int needed) {
+		public boolean areTooFew() {
+			return sleeping < needed;
+		}
+	}
+
+	/**
+	 * The answer when the player got up because the night did not pass.
+	 *
+	 * @param last how many slept until then, with the player themselves, or null when the server has not told
+	 */
+	public static ToolResult stillNight(Bed bed, Sleepers last) {
+		String count = last == null || !last.areTooFew() ? "" : ": " + last.sleeping + (last.sleeping == 1 ? " player" : " players") + " slept, and it takes " + last.needed;
+		return ToolResult.error(ErrorCode.NOT_SLEPT, "you lay in " + bed.name + ", but the night does not pass while others are awake" + count + bed.left(),
 			"go on without sleeping, or call sleep again when they go to bed");
 	}
 

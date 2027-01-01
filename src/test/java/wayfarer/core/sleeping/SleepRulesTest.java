@@ -3,6 +3,7 @@ package wayfarer.core.sleeping;
 import org.junit.jupiter.api.Test;
 import wayfarer.core.sleeping.SleepRules.Bed;
 import wayfarer.core.sleeping.SleepRules.Refusal;
+import wayfarer.core.sleeping.SleepRules.Sleepers;
 
 import java.util.List;
 
@@ -59,7 +60,12 @@ class SleepRulesTest {
 	@Test
 	void saysThatOthersKeepTheNight() {
 		assertEquals("ERR NOT_SLEPT | you lay in red_bed at 1,2,3, but the night does not pass while others are awake; the bed is your spawn now"
-			+ " | hint=go on without sleeping, or call sleep again when they go to bed", SleepRules.stillNight(BED).text());
+			+ " | hint=go on without sleeping, or call sleep again when they go to bed", SleepRules.stillNight(BED, null).text());
+		assertEquals("ERR NOT_SLEPT | you lay in red_bed at 1,2,3, but the night does not pass while others are awake: 1 player slept, and it takes 2; the bed is your spawn now"
+			+ " | hint=go on without sleeping, or call sleep again when they go to bed", SleepRules.stillNight(BED, new Sleepers(1, 2)).text());
+		assertEquals("ERR NOT_SLEPT | you lay in straw_bed at 1,2,3, but the night does not pass while others are awake: 2 players slept, and it takes 3; the bed is gone"
+			+ " | hint=go on without sleeping, or call sleep again when they go to bed", SleepRules.stillNight(STRAW, new Sleepers(2, 3)).text());
+		assertEquals(SleepRules.stillNight(BED, null), SleepRules.stillNight(BED, new Sleepers(2, 2)));
 	}
 
 	@Test

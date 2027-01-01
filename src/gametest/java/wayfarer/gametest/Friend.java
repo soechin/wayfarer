@@ -4,6 +4,7 @@ import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
@@ -13,10 +14,15 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.MinecraftServer.MultiplayerScope;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.AbstractBedBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import wayfarer.gametest.mixin.PublishedServer;
 
 import java.util.List;
@@ -29,13 +35,12 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * {@code @a} of a command means them as well, {@code @p} only who is nearest to the spawn.
  */
 final class Friend {
-	/** Any port: nothing listens to it. */
-	private static final int PORT = 25565;
-	private static final int NOT_PUBLISHED = -1;
 	private static final List<Friend> HERE = new CopyOnWriteArrayList<>();
 
 	static {
 		ServerTickEvents.END_SERVER_TICK.register(_ -> HERE.forEach(Friend::tick));
+		// The server of the next world would wait forever for the chunk in which they were in this one.
+		ServerLifecycleEvents.SERVER_STOPPING.register(_ -> HERE.clear());
 	}
 
 	private final ServerPlayer player;
@@ -55,7 +60,7 @@ final class Friend {
 	}
 
 	private static Friend join(MinecraftServer server, String name) {
-		((PublishedServer) server).wayfarer$setPublishedPort(PORT);
+		((PublishedServer) server).wayfarer$setMultiplayerScope(MultiplayerScope.LAN);
 		GameProfile profile = new GameProfile(UUIDUtil.createOfflinePlayerUUID(name), name);
 		CommonListenerCookie cookie = CommonListenerCookie.createInitial(profile, false);
 		ServerPlayer player = new ServerPlayer(server, server.overworld(), profile, cookie.clientInformation());
@@ -79,6 +84,22 @@ final class Friend {
 		server.runOnServer(s -> player.teleportTo(s.overworld(), pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, Set.of(), 0, 0, true));
 	}
 
+	/** Lets them lie down in the bed there, beside which they stand, or get up and lie down again. It has to be dark. */
+	void liesDown(TestServerContext server, BlockPos bed) {
+		String problem = server.computeOnServer(s -> {
+			if (player.isSleeping()) player.stopSleepInBed(false, true);
+			ServerLevel level = s.overworld();
+			BlockState there = level.getBlockState(bed);
+			return player.startSleepInBed((AbstractBedBlock) there.getBlock(), there, level.environmentAttributes().getValue(EnvironmentAttributes.BED_RULE, bed), bed)
+				.left().map(Object::toString).orElse(null);
+		});
+		if (problem != null) throw new AssertionError("the friend cannot sleep: " + problem);
+	}
+
+	void getsUp(TestServerContext server) {
+		server.runOnServer(_ -> player.stopSleepInBed(false, true));
+	}
+
 	/** The player as the server has them. Only on its thread. */
 	ServerPlayer player() {
 		return player;
@@ -94,7 +115,7 @@ final class Friend {
 		server.runOnServer(s -> {
 			HERE.remove(this);
 			player.connection.onDisconnect(new DisconnectionDetails(Component.empty()));
-			if (HERE.isEmpty()) ((PublishedServer) s).wayfarer$setPublishedPort(NOT_PUBLISHED);
+			if (HERE.isEmpty()) ((PublishedServer) s).wayfarer$setMultiplayerScope(MultiplayerScope.OFF);
 		});
 		ctx.waitFor(mc -> mc.player.connection.getPlayerInfo(player.getUUID()) == null);
 	}

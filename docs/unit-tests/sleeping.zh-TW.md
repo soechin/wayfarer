@@ -11,7 +11,7 @@
 | `byDayABedThatSetsNoSpawnIsOfNoUse` | 白天的乾草床會拒絕，提示會說什麼時候再睡 |
 | `wakingUpAtNightIsNoSleep` | 早上之前就醒來是錯誤，也會說床現在怎樣 |
 | `whatEndsItSaysWhatTheBedIsNow` | 躺下之後被攻擊之類的事中斷時，也會說床現在怎樣；剛按下去就中斷時，只說可能怎樣 |
-| `saysThatOthersKeepTheNight` | 夜晚過不去時的原因 |
+| `saysThatOthersKeepTheNight` | 夜晚過不去時的原因；伺服器說過時，也寫出睡了幾個人、要幾個人 |
 | `saysThatTheNightNeverPassesInThisWorld` | 世界不能靠睡覺度過夜晚時的原因 |
 | `wakingUpAtTheSameTimeMeansThatTheNightNeverPasses` | 醒來時時間完全沒有前進，原因也是這個 |
 | `namesTheMonsters` | 列出附近的怪物，並說重生點設好了 |
@@ -34,8 +34,10 @@
 | `theReplyWaitsUntilTheNewTimeOfDayIsKnown` | 玩家醒來後再等一個 tick，事件才會說已經早上 |
 | `remembersThatThePlayerHasLainInBed` | 玩家躺過床這件事會記住，起床之後也一樣 |
 | `aRefusalEndsIt` | 伺服器不讓玩家睡時結束 |
-| `aNightThatDoesNotPassEndsIt` | 躺了 10 秒就結束 |
+| `aNightThatDoesNotPassEndsIt` | 躺了 10 秒就結束，但伺服器說睡的人不夠時不算 |
 | `whereTheNightAlwaysStaysThePlayerGetsUpAsSoonAsTheyLie` | 伺服器說夜晚過不去時，玩家一躺下就結束 |
 | `aPlayerWhoCannotClickEndsIt` | 太久沒辦法按時結束 |
 | `aServerThatDoesNotAnswerEndsIt` | 伺服器沒有回應時結束 |
 | `theLongestCourseEndsWithinTheMostTicks` | 最慢的過程剛好在它說的最多 tick 數結束 |
+| `waitsForOthersUntilTheCallIsNearlyOver` | 睡的人不夠時躺著等，到還來得及回傳的時候才起床 |
+| `onceEnoughLieInBedTheNightHasItsTimeToPass` | 睡的人夠了之後，不管之前等了多久，都再等 10 秒讓夜晚過去 |
