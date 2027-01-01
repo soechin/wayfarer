@@ -6,6 +6,7 @@ import net.minecraft.client.player.LocalPlayer;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.PlayerControl.Started;
+import wayfarer.client.world.CauseOfDeath;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
 import wayfarer.core.observe.Coords;

@@ -2,6 +2,7 @@ package wayfarer.client.respawning;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.player.LocalPlayer;
+import wayfarer.client.world.CauseOfDeath;
 import wayfarer.core.observe.Coords;
 import wayfarer.core.respawning.DeathCause;
 import wayfarer.core.respawning.DeathNews;

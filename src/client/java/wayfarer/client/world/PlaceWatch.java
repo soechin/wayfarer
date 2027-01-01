@@ -223,7 +223,7 @@ public final class PlaceWatch {
 		BlockState in = player.getInBlockState();
 		boolean inPortal = in.is(Blocks.NETHER_PORTAL) || in.is(Blocks.END_PORTAL);
 		// Whoever dies comes back to life in another dimension without going through it.
-		if (portal != null && portal.player().isDeadOrDying()) portal = null;
+		if (portal != null && CauseOfDeath.hasDied(portal.player())) portal = null;
 		if (portal != null && !portal.at().dimension().equals(feet.dimension())) {
 			if (!player.connection.hasClientLoaded()) return;
 			BlockPlace cameOut = inPortal ? portalAt(player.level(), player.blockPosition(), in.getBlock()) : feet;

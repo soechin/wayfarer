@@ -3,7 +3,7 @@ package wayfarer.client.mixin;
 import net.minecraft.client.player.LocalPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
-import wayfarer.client.respawning.CauseOfDeath;
+import wayfarer.client.world.CauseOfDeath;
 import wayfarer.core.respawning.DeathCause;
 
 /** Keeps what {@link DeathMessageMixin} finds out. */

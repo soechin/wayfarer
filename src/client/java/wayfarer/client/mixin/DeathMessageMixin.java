@@ -8,8 +8,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import wayfarer.client.respawning.CauseOfDeath;
 import wayfarer.client.respawning.DeathMessage;
+import wayfarer.client.world.CauseOfDeath;
 
 /** Remembers the server's word of what killed the player. Vanilla only shows it on the death screen, which not every world has. */
 @Mixin(ClientPacketListener.class)

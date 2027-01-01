@@ -93,7 +93,7 @@ Every reply is exactly as expected, but for the times, each of which is short.
 - After using two ender chests, there is one line. When both are gone, it is without a position.
 - A crafting table and a blast furnace are told after they were opened, and forgotten when they are gone.
 - A bed is the spawn after using it by day, and then another one is after a night in it. When the player has died and there was no room beside that one, neither is, but both are still told.
-- After going through a nether portal both ends are told, the first one with where it leads. After dying in the other one and coming back to life in the overworld, that one leads nowhere.
+- After going through a nether portal both ends are told, the first one with where it leads. After dying in the other one and coming back to life in the overworld, before the server has told that the player has no health left, that one leads nowhere.
 - After clicks on two chests at once, of which only the first one opens, neither is told with what is in it. After opening it alone, it is.
 - In another world there is nothing. In the first one the places are still there after it was closed and opened again, also a barrel that was open when the player left.
 

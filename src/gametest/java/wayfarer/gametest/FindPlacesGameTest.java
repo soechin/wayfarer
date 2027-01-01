@@ -223,8 +223,10 @@ public class FindPlacesGameTest implements FabricClientGameTest {
 		check("OK n=2\n- nether_portal pos=" + lands, reply.substring(0, reply.indexOf(" dir=")), "where it lands is the other portal");
 		near(inNether, lands);
 
-		// Without a screen in between, because of the game rule.
+		// Without a screen in between, because of the game rule. The client hears of the death before the next tick of the server, as it can over a fast connection,
+		// and asks at once to come back. The server answers that first, so that it never tells that the player has no health left.
 		server.runCommand("kill @a");
+		Delivery.toClient();
 		ctx.waitFor(mc -> mc.level.dimension().identifier().getPath().equals("overworld") && !mc.player.isDeadOrDying());
 		GotoDriver.teleport(ctx, server, 0, FEET, 0);
 		takeEvents(ctx, mcp);

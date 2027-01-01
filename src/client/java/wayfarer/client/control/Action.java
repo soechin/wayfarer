@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.ItemStack;
+import wayfarer.client.world.CauseOfDeath;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
@@ -64,7 +65,7 @@ public interface Action extends Watchable {
 			if (this != RESPAWNED) return name().toLowerCase(Locale.ROOT);
 			boolean moved = Minecraft.getInstance().player.level().dimension() != player.level().dimension();
 			// Where somebody comes back to life can be another dimension, too.
-			return moved && !player.isDeadOrDying() ? OTHER_DIMENSION : DIED.word(player);
+			return moved && !CauseOfDeath.hasDied(player) ? OTHER_DIMENSION : DIED.word(player);
 		}
 	}
 
