@@ -66,9 +66,11 @@ public class TearDownGameTest implements FabricClientGameTest {
 			takesDownAWallFromAHighPillar(ctx, server, mcp);
 			takesDownOneTowerAfterTheOther(ctx, server, mcp);
 			staysOnALongBridgeUntilItIsGone(ctx, server, mcp);
+			staysUpForWhatIsFarAwayUpThere(ctx, server, mcp);
 			leavesTheFloorUnderAPillarUntilTheTopsAreGone(ctx, server, mcp);
 			standsOnAPillarInsteadOfGoingAllTheWayRound(ctx, server, mcp);
 			picksUpOnOneSideOfAWallBeforeTheOther(ctx, server, mcp);
+			picksUpOnAHeightBeforeGoingDown(ctx, server, mcp);
 			takesTheHelperBlocksAwayAgain(ctx, server, mcp);
 			comesDownFromASlab(ctx, server, mcp);
 			leavesAWayOutOfATrench(ctx, server, mcp);
@@ -210,7 +212,10 @@ public class TearDownGameTest implements FabricClientGameTest {
 		checkThere(server, "after two towers");
 	}
 
-	/** It is longer than one stretch. Whoever went down in between for what has dropped would have to get at the rest from below. Stairs lead down from both ends. */
+	/**
+	 * It is longer than one stretch. Whoever went down in between for what has dropped would have to get at the rest from below, also when there is something to
+	 * take down there. Stairs lead down from both ends.
+	 */
 	private static void staysOnALongBridgeUntilItIsGone(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		build(ctx, server, 0, 0);
 		// Out of reach from the ground.
@@ -218,17 +223,47 @@ public class TearDownGameTest implements FabricClientGameTest {
 		for (int end : new int[] {-11, 11}) fill(ctx, server, new BlockPos(end - 1, FEET, -1), new BlockPos(end + 1, top, 1), "stone");
 		for (int step = 0; step < 9; step++) fill(ctx, server, new BlockPos(-11, FEET, 2 + step), new BlockPos(-11, top - 1 - step, 2 + step), "stone");
 		fill(ctx, server, new BlockPos(-9, top, 0), new BlockPos(9, top, 0), "oak_planks");
+		placeAsGenerated(ctx, server, new BlockPos(0, FEET, 6), "lantern");
 		GotoDriver.teleport(ctx, server, -9, top + 1, 0);
 		carry(ctx, server, 0, List.of("iron_axe", "iron_shovel", "dirt 16"));
-		var tearing = mcp.send("tear_down", blocks("oak_planks at=-9..9,260,0"));
+		var tearing = mcp.send("tear_down", blocks("oak_planks at=-9..9,260,0\nlantern at=0,251,6"));
 		while (!tearing.isDone()) {
 			ctx.waitTick();
 			boolean left = ctx.computeOnClient(mc -> mc.player.getY() < top && BlockPos.betweenClosedStream(-9, top, 0, 9, top, 0).anyMatch(pos -> !mc.level.isEmptyBlock(pos)));
 			if (left) throw new AssertionError("a long bridge: the player went down before all of it was gone");
 		}
 		String reply = mcp.await(ctx, "tear_down", tearing);
-		checkStart("OK broke=19 pos=", reply, "a long bridge");
-		if (!reply.endsWith("\ngot\n- oak_planks n=19")) throw new AssertionError("a long bridge: the player should have picked up all of it in the end: " + reply);
+		checkStart("OK broke=20 pos=", reply, "a long bridge");
+		if (!reply.contains("\n- oak_planks n=19") || reply.contains("\ndrops\n")) throw new AssertionError("a long bridge: the player should have picked up all of it in the end: " + reply);
+	}
+
+	/** The next place is far away, but some of the work is right below the player, so that they get to what has fallen down there anyway. */
+	private static void staysUpForWhatIsFarAwayUpThere(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, 0);
+		// What falls at the end of the wall stays on the ground, and a way leads around that end.
+		BlockPos[] ground = {new BlockPos(-15, Y, -3), new BlockPos(-13, Y, 4)};
+		fill(ctx, server, ground[0], ground[1], "stone");
+		// Out of reach from the ground.
+		int top = FEET + 9;
+		fill(ctx, server, new BlockPos(-12, FEET, 0), new BlockPos(9, top, 0), "stone");
+		fill(ctx, server, new BlockPos(10, FEET, -1), new BlockPos(12, top, 1), "stone");
+		for (int step = 0; step < 9; step++) fill(ctx, server, new BlockPos(11, FEET, 2 + step), new BlockPos(11, top - 1 - step, 2 + step), "stone");
+		BlockPos last = new BlockPos(11, top + 1, 0);
+		placeAsGenerated(ctx, server, new BlockPos(-12, top, -1), "oak_planks");
+		placeAsGenerated(ctx, server, last, "oak_planks");
+		placeAsGenerated(ctx, server, new BlockPos(-12, FEET, 3), "lantern");
+		GotoDriver.teleport(ctx, server, -12, top + 1, 0);
+		carry(ctx, server, 0, List.of("iron_axe", "iron_shovel", "dirt 16"));
+		var tearing = mcp.send("tear_down", blocks("oak_planks at=-12,260,-1\noak_planks at=11,261,0\nlantern at=-12,251,3"));
+		while (!tearing.isDone()) {
+			ctx.waitTick();
+			boolean left = ctx.computeOnClient(mc -> mc.player.getY() < top && !mc.level.isEmptyBlock(last));
+			if (left) throw new AssertionError("on a height: the player went down before all up there was gone");
+		}
+		String reply = mcp.await(ctx, "tear_down", tearing);
+		checkStart("OK broke=3 pos=", reply, "on a height");
+		if (!reply.contains("\n- oak_planks n=2") || reply.contains("\ndrops\n")) throw new AssertionError("on a height: the player should have picked up all of it in the end: " + reply);
+		fill(ctx, server, ground[0], ground[1], "air");
 	}
 
 	/** Two columns on an upper floor, each too high for a player without a pillar. Over that floor they get from the one to the other. */
@@ -290,6 +325,19 @@ public class TearDownGameTest implements FabricClientGameTest {
 		checkStart("OK broke=8 pos=", reply, "planks on both sides of a wall");
 		if (!reply.endsWith("\ngot\n- oak_planks n=8")) throw new AssertionError("planks on both sides of a wall: the player should have picked up all: " + reply);
 		if (changes > 2) throw new AssertionError("planks on both sides of a wall: the player went around it " + changes + " times");
+	}
+
+	/** Nothing leads up there again, because the player carries no helper blocks. */
+	private static void picksUpOnAHeightBeforeGoingDown(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, 0);
+		fill(ctx, server, new BlockPos(-4, FEET, -4), new BlockPos(4, FEET + 2, 4), "stone");
+		fill(ctx, server, new BlockPos(-3, FEET + 3, 0), new BlockPos(3, FEET + 4, 0), "oak_planks");
+		placeAsGenerated(ctx, server, new BlockPos(-8, FEET, 0), "oak_planks");
+		GotoDriver.teleport(ctx, server, 0, FEET + 3, 2);
+		carry(ctx, server, 0, List.of("iron_axe"));
+		String reply = mcp.call(ctx, "tear_down", blocks("oak_planks at=-8..3,251..255,0"));
+		checkStart("OK broke=15 pos=", reply, "planks on a height and at its foot");
+		if (!reply.endsWith("\ngot\n- oak_planks n=15")) throw new AssertionError("planks on a height and at its foot: the player should have picked up all: " + reply);
 	}
 
 	/** The next call takes over the pillar on which the player stands. */

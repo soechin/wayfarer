@@ -141,7 +141,8 @@ public final class Gathering {
 		return waits(item -> item.getY() > player.getEyeY());
 	}
 
-	private boolean waits(Predicate<ItemEntity> what) {
+	/** The same only for some of it. */
+	public boolean waits(Predicate<ItemEntity> what) {
 		if (expecting > 0) {
 			expecting--;
 			return true;

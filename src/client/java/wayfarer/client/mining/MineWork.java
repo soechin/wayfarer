@@ -345,7 +345,7 @@ final class MineWork extends MiningSteps {
 	/** Waits for what has dropped, or goes to where it lies; answers whether there is anything to do for it. */
 	private boolean fetch(Grid grid, Pos place) {
 		if (gathering.waits()) return true;
-		ItemEntity item = access.next(grid, place, gathering);
+		ItemEntity item = access.next(grid, place, gathering.lyingThere());
 		if (item == null) return false;
 		PathFinder.Result route = access.way(grid, place, item);
 		if (route.found()) {

@@ -24,6 +24,7 @@ import wayfarer.core.building.DugItems;
 import wayfarer.core.building.LevelRules;
 import wayfarer.core.building.PillarHeights;
 import wayfarer.core.building.Stop;
+import wayfarer.core.building.Stretch;
 import wayfarer.core.building.WorkProgress;
 import wayfarer.core.control.WaitLimits;
 import wayfarer.core.nav.Grid;
@@ -107,8 +108,12 @@ abstract class DigWork implements Action {
 	private int hanging;
 	/** Whether the player picks up all that lies there now, because some of it would vanish soon. */
 	private boolean saving;
-	/** Whether they do so before they go on with something else, also with what is still falling. */
-	private boolean gathersFirst;
+	/** From which height on they do so before they go on with something else, also with what is still falling; null when they go on at once. */
+	private Integer gathersFrom;
+	/** From which height on they have done so since {@link #partIsDone}, or until then need not. */
+	private int gathered = Integer.MIN_VALUE;
+	/** From which height on they do so at least before they go on from there. */
+	private int leaves;
 	/** The numbers of the items to which there was no way when they were to be saved. They are tried once more at the end. */
 	private final Set<Integer> farOff = new HashSet<>();
 	/** Whether something was done since that was looked at. */
@@ -432,7 +437,7 @@ abstract class DigWork implements Action {
 
 	/** Goes to where the player can do one of these, or up on helper blocks there, at most so many; answers whether there is such a place. */
 	final boolean go(Look look, Reachable reachable, int highest) {
-		return moving.go(look, reachable, Stage.ANY, (task, place, higher) -> may(look, task, place, higher), arrived, highest, _ -> false);
+		return moving.go(look, reachable, Stage.ANY, (task, place, higher) -> may(look, task, place, higher), arrived, highest, _ -> false, this::picksUpFirst);
 	}
 
 	/** Takes note that the player gets at none of these from anywhere, so that others come next, once all helper blocks are back; answers whether there are any. */
@@ -489,8 +494,13 @@ abstract class DigWork implements Action {
 
 	/** Waits for what has dropped, also of the helper blocks, or still comes off, or goes to where it lies; answers whether there is anything to do for it. */
 	final boolean gather(Look look) {
-		if (helpers.areComing() || gathering.waits() || comesOff()) return true;
-		ItemEntity item = access.next(look.grid, look.place, gathering);
+		return gather(look, _ -> true);
+	}
+
+	/** The same only for some of it. */
+	private boolean gather(Look look, Predicate<ItemEntity> which) {
+		if (helpers.areComing() || gathering.waits(which) || comesOff()) return true;
+		ItemEntity item = access.next(look.grid, look.place, gathering.lyingThere().filter(which));
 		if (item == null) return false;
 		if (!goFor(look, item)) gathering.findsNoWay(item);
 		return true;
@@ -513,16 +523,40 @@ abstract class DigWork implements Action {
 		return AABB.encapsulatingFullBlocks(new BlockPos(box.x1(), box.y1(), box.z1()), new BlockPos(box.x2(), box.y2(), box.z2())).inflate(1);
 	}
 
-	/** Lets the player pick up all that lies there before they go on. */
-	final void pickUp() {
-		gathersFirst = true;
+	/**
+	 * Takes note that the player is done with a part of the work, so that they pick up what they may not get back to before they go to the next one.
+	 *
+	 * @param rest what they can go on with, as far as that is known by now
+	 */
+	final void partIsDone(List<Task> rest) {
+		Pos place = BlockSurroundings.pos(player.blockPosition());
+		boolean goesFar = !rest.isEmpty() && rest.stream().allMatch(task -> Stretch.isFar(place, task.pos()));
+		gathered = Integer.MAX_VALUE;
+		leaves = goesFar ? Integer.MIN_VALUE : helpers.foot(place).y();
+	}
+
+	/** Takes note that they have begun with the next one. What lies there is picked up when that is done, too. */
+	final void partBegins() {
+		gathered = Integer.MIN_VALUE;
+	}
+
+	/**
+	 * Whether the player picks up something before they go to {@code next}. They get down again to what lies lower than their feet, but not always up to the rest,
+	 * such as from the foot of a cliff on which the last part stood. And when all of the rest is far away, they would have to come back a long way.
+	 */
+	private boolean picksUpFirst(Pos next) {
+		int lowest = Math.min(leaves, next.y() + 1);
+		if (lowest >= gathered) return false;
+		gathersFrom = lowest;
+		gathered = lowest;
+		return true;
 	}
 
 	/** Goes for what lies there when some of it would vanish soon, or when they are to pick it up before they go on; answers whether there is anything like that. */
 	private boolean save(Look look) {
-		if (gathersFirst) {
-			if (gather(look)) return true;
-			gathersFirst = false;
+		if (gathersFrom != null) {
+			if (gather(look, item -> item.getBlockY() >= gathersFrom)) return true;
+			gathersFrom = null;
 		}
 		List<ItemEntity> items = gathering.lyingThere().filter(item -> !farOff.contains(item.getId())).toList();
 		saving |= items.stream().anyMatch(item -> DugItems.vanishesSoon(item.getAge()));

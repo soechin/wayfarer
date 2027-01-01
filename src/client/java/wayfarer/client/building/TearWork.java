@@ -104,9 +104,7 @@ final class TearWork extends DigWork {
 	List<Task> tasks() {
 		List<Task> open = open(todo.go().stream().map(Task::digging)).toList();
 		if (!stretch.isEmpty() && open.stream().noneMatch(task -> stretch.contains(task.pos()))) {
-			Pos place = BlockSurroundings.pos(player.blockPosition());
-			// Otherwise they would have to come back a long way for it.
-			if (!open.isEmpty() && open.stream().allMatch(task -> Stretch.isFar(place, task.pos()))) pickUp();
+			partIsDone(open);
 			stretch = Set.of();
 		}
 		List<Task> here = stretch.isEmpty() ? open : open.stream().filter(task -> stretch.contains(task.pos())).toList();
@@ -152,7 +150,10 @@ final class TearWork extends DigWork {
 			gone.addAll(with);
 			tell.accept(Set.copyOf(gone));
 		});
-		if (begins && stretch.isEmpty()) stretch = Stretch.around(pos, todo.go()::contains);
+		if (begins && stretch.isEmpty()) {
+			partBegins();
+			stretch = Stretch.around(pos, todo.go()::contains);
+		}
 		return begins;
 	}
 

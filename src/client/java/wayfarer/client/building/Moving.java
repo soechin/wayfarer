@@ -178,9 +178,10 @@ final class Moving {
 	 * to come down from the building for it first takes away the helper blocks up there, because they do not get at them from below. The other arguments are
 	 * those of {@link Stands#search}.
 	 *
-	 * @param isNeeded as for {@link #clearHere}
+	 * @param isNeeded   as for {@link #clearHere}
+	 * @param isHeldBack is asked with the place before they go there, and answers whether they have to do something else first
 	 */
-	boolean go(Look look, Reachable tasks, Stage stage, Stands.May may, boolean arrived, int highest, Predicate<Pos> isNeeded) {
+	boolean go(Look look, Reachable tasks, Stage stage, Stands.May may, boolean arrived, int highest, Predicate<Pos> isNeeded, Predicate<Pos> isHeldBack) {
 		boolean here = PlayerMotion.of(player).isInside(look.place);
 		if (here) stands.isBare(look.place, stage);
 		Question question = new Question(look.place, stage, arrived, highest, tasks.touching().map(Task::pos).collect(Collectors.toSet()), false);
@@ -190,6 +191,7 @@ final class Moving {
 		if (!search.goOn(() -> System.nanoTime() < until)) return true;
 		Stands.Stand stand = search.stand();
 		if (stand == null) return false;
+		if (isHeldBack.test(stand.place())) return true;
 		searches.clear();
 		if (stand.down()) return clear(look, isNeeded) || back(look);
 		up = stand.up();

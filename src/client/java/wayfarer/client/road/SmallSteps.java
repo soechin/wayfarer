@@ -163,7 +163,7 @@ public abstract class SmallSteps implements Action {
 	/** Waits for what has dropped, or goes to where it lies; answers whether there is anything to do for it. */
 	protected final boolean fetch(Grid grid, Pos place, Access access, Gathering gathering) {
 		if (gathering.waits()) return true;
-		ItemEntity item = access.next(grid, place, gathering);
+		ItemEntity item = access.next(grid, place, gathering.lyingThere());
 		if (item == null) return false;
 		PathFinder.Result route = access.way(grid, place, item);
 		if (route.found()) {

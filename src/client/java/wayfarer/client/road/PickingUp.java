@@ -197,7 +197,7 @@ public final class PickingUp implements Action {
 		Grid grid = Walking.sneaking(player).withoutDoorways().andBack();
 		Pos place = Walking.place(player, grid);
 		if (stand == null) stand = place;
-		ItemEntity item = first.mayFetch() && ticks <= PickUp.LAST_START ? access.next(grid, place, gathering) : null;
+		ItemEntity item = first.mayFetch() && ticks <= PickUp.LAST_START ? access.next(grid, place, gathering.lyingThere()) : null;
 		if (item != null) {
 			goTo(item, grid, place);
 			return true;

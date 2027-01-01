@@ -21,6 +21,7 @@ import wayfarer.core.road.Around;
 
 import java.util.List;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 /** What the player gets at from where they stand, or would stand, and the way to such a place. Client thread only. */
 public final class Access {
@@ -120,9 +121,11 @@ public final class Access {
 	/**
 	 * The item to go for next, or null: the one that the player gets to soonest on foot. As the crow flies, another one can be nearer that lies behind a wall,
 	 * and with items on both sides of it they would go around its end for each of them.
+	 *
+	 * @param lying those to choose from, the nearest first
 	 */
-	public ItemEntity next(Grid grid, Pos place, Gathering gathering) {
-		List<ItemEntity> items = gathering.lyingThere().toList();
+	public ItemEntity next(Grid grid, Pos place, Stream<ItemEntity> lying) {
+		List<ItemEntity> items = lying.toList();
 		ItemEntity soonest = soonest(grid, place, items);
 		return soonest == null && !items.isEmpty() ? items.getFirst() : soonest;
 	}

@@ -658,7 +658,7 @@ final class BuildWork implements Action {
 			if (then == Stage.CUTTING_OFF && waits(tasks)) return true;
 			Stands.May may = (task, place, higher) -> may(look, tasks, then, task, place, higher);
 			if (!idle.bare().contains(then) && (act(look, tasks, then)
-					|| moving.go(look, turn(tasks, then), then, may, arrived, helpers.growth(), isNeeded(tasks)))) {
+					|| moving.go(look, turn(tasks, then), then, may, arrived, helpers.growth(), isNeeded(tasks), _ -> false))) {
 				stage = then;
 				return true;
 			}
