@@ -7,8 +7,8 @@ class Back extends Changed {
 	}
 
 	@Override
-	public double delay(Pos before, Pos place, Pos next) {
-		return swims(place) || Moves.canClimb(place(next), place(place)) ? super.delay(before, place, next) : Double.POSITIVE_INFINITY;
+	public boolean allows(Pos place, Pos next) {
+		return super.allows(place, next) && (swims(place) || Moves.canClimb(place(next), place(place)));
 	}
 
 	/** Farther down than that they do not go, so there is no need to look there. */

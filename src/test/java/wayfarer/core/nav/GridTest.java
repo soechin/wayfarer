@@ -323,15 +323,16 @@ class GridTest {
 		Pos step = new Pos(1, 4, 0);
 		Pos below = new Pos(2, 2, 0);
 		assertEquals(Cell.SOLID, back.cell(1, 3, 0));
-		assertEquals(0, back.delay(null, top, step), "one block");
-		assertEquals(Double.POSITIVE_INFINITY, back.delay(top, step, below), "two blocks");
-		assertEquals(0, stairs.delay(top, step, below), "without a thought of the way back");
+		assertTrue(back.steps(top).leadTo(step), "one block");
+		assertFalse(back.steps(step).leadTo(below), "two blocks");
+		assertFalse(back.remembered().steps(step).leadTo(below));
+		assertTrue(stairs.steps(step).leadTo(below), "without a thought of the way back");
 	}
 
 	@Test
 	void whoeverWantsToGetBackLeavesTheWaterWhereTheyCan() {
 		TestGrid pool = new TestGrid(0, 4).column(0, 0, 0, 4).set(1, 0, 0, Cell.SOLID).set(1, 1, 0, Cell.WATER).set(1, 2, 0, Cell.WATER).set(1, 3, 0, Cell.WATER);
-		assertEquals(0, pool.andBack().delay(null, new Pos(1, 3, 0), new Pos(0, 4, 0)));
+		assertTrue(pool.andBack().steps(new Pos(1, 3, 0)).leadTo(new Pos(0, 4, 0)));
 	}
 
 	@Test

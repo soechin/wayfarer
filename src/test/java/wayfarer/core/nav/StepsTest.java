@@ -62,9 +62,7 @@ class StepsTest {
 			for (Pos place : before.keySet()) {
 				assertEquals(anew.cell(place), patched.cell(place));
 				assertEquals(anew.steps(place), patched.steps(place), () -> "from " + place + " with " + changed);
-				Steps back = patched.andBack().steps(place);
-				assertEquals(anew.andBack().steps(place), back, () -> "back from " + place + " with " + changed);
-				for (Moves.Move move : back.moves()) assertEquals(anew.andBack().delay(null, place, move.to()), patched.andBack().delay(null, place, move.to()));
+				assertEquals(anew.andBack().steps(place), patched.andBack().steps(place), () -> "back from " + place + " with " + changed);
 			}
 		}
 	}

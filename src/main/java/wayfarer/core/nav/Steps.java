@@ -16,13 +16,13 @@ public record Steps(double danger, List<Moves.Move> moves) {
 
 	static Steps of(Grid grid, Pos from) {
 		// Whoever swims goes the shortest way: they do not slip, and in lava every detour hurts more than what is beside it.
-		return grid.swims(from) ? new Steps(1, notInto(grid.breath(), from, Swim.from(grid, from)))
-			: new Steps(Danger.factor(grid, from), notInto(grid.breath(), from, Moves.from(grid, from)));
+		return grid.swims(from) ? new Steps(1, allowed(grid, from, Swim.from(grid, from))) : new Steps(Danger.factor(grid, from), allowed(grid, from, Moves.from(grid, from)));
 	}
 
-	/** Those of the moves that do not lead into it. */
-	private static List<Moves.Move> notInto(Fumes breath, Pos from, List<Moves.Move> moves) {
-		return breath == Fumes.NONE ? moves : moves.stream().filter(move -> !breath.bar(from, move.to())).toList();
+	/** Those of the moves that the player takes, which do not lead into dragon's breath. */
+	private static List<Moves.Move> allowed(Grid grid, Pos from, List<Moves.Move> moves) {
+		Fumes breath = grid.breath();
+		return moves.stream().filter(move -> grid.allows(from, move.to()) && (breath == Fumes.NONE || !breath.bar(from, move.to()))).toList();
 	}
 
 	/** These, and one more that leads farther than to a neighbor. */

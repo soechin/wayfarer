@@ -152,6 +152,14 @@ public interface Grid {
 	}
 
 	/**
+	 * Whether the player takes a move from {@code place} to its neighbor {@code next}, wherever they have come from. It depends on the blocks at these two places alone,
+	 * and what it says is in the {@link #steps}.
+	 */
+	default boolean allows(Pos place, Pos next) {
+		return true;
+	}
+
+	/**
 	 * What a move from {@code place} to its neighbor {@code next} takes besides the walking, in ticks, such as for a door; without end if the player
 	 * cannot go on there.
 	 *

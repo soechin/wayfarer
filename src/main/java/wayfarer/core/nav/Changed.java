@@ -31,6 +31,11 @@ class Changed implements Grid {
 	}
 
 	@Override
+	public boolean allows(Pos place, Pos next) {
+		return world.allows(place, next);
+	}
+
+	@Override
 	public double delay(Pos before, Pos place, Pos next) {
 		return world.delay(before, place, next);
 	}
