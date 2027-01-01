@@ -52,7 +52,7 @@ When the items would come back whichever way they are thrown, it throws nothing,
 
 ## Limits
 
-- **Up a stairway**, some of it can fall back. Vanilla throws a little higher or lower by chance, and what does not stay on the second step comes back (measured: 49 of 378 cobblestone thrown one by one). `get_status` shows it when it is back.
+- **Up a stairway**, some of it can fall back. Vanilla throws a little higher or lower by chance, and what does not stay on the second step comes back. `get_status` shows it when it is back.
 - **Water** carries items on, also back to the player. The tool does not work out where.
 - **Walking over them** picks them up again, as long as they lie there. [get_surroundings](get_surroundings.md#drops) lists them.
 - **Lava** is not avoided. What is thrown away may land in it and burn.

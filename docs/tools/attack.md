@@ -87,7 +87,7 @@ Where [goto](goto.md) gets, the player gets in a fight, too:
 - **Doors** and trapdoors above a ladder they open by [the same rules](goto.md#opening-doors). They close them once they are through and go on to somewhere else. When nothing is after them any more and they have picked up what dropped, they go back to those that are still open and close them, for at most 10 seconds.
 - **Fires** they [put out](goto.md#fires).
 - **Ladders and the like** they climb.
-- **Walls of 2 and 3 blocks** they climb with [blocks under their feet](goto.md#climbing-walls). In a fight these blocks stay, because to dig them away takes time. Measured, that gets them up 2 blocks in 26 ticks and 3 blocks in 37 to 39.
+- **Walls of 2 and 3 blocks** they climb with [blocks under their feet](goto.md#climbing-walls). In a fight these blocks stay, because to dig them away takes time.
 
 They begin with a closed door, a fire or a wall only when nothing is in reach or about to hit them, and the mob to which they go does not come by itself. What shoots at them can hit them meanwhile. When a mob comes into reach, they leave it at that and fight. After each door, each fire and each wall they look for the way anew, because the mob has moved.
 
@@ -113,7 +113,7 @@ The player goes after one of the kind that was asked for when it does not come b
 How they go after it:
 
 - On [the ways of `goto`](#the-way-to-a-mob), with the same rules for danger. To an animal, also one that hits back such as a wolf, they go only where the way is open: one behind a closed door or up on a wall may belong to somebody. A fire is in the way there, too. They look for a new way at most once a second, when it has moved.
-- They [sprint](goto.md#sprinting) on the same conditions as with `goto`. Measured in 64 hunts with a stone sword, which began 20 blocks away from the animal, half of them with too little food to sprint: from the call to the end it took 89 instead of 119 ticks for a cow, 90 instead of 120 for a sheep, and 107 instead of 126 for a pig. An armadillo rolls up when somebody sprints near it, and took one hit more but as long as before.
+- They [sprint](goto.md#sprinting) on the same conditions as with `goto`. An armadillo rolls up when somebody sprints near it, and takes one hit more.
 - When it is in a place without a way for a moment, as in the middle of a jump, they go on to where it was.
 - They hit an animal with the full charge, which takes the fewest hits.
 - One that was hit comes first, then grown ones, then young ones, which drop nothing. Of these, the nearest.
@@ -137,29 +137,10 @@ The player fights by hand wherever they can. They take a bow only for a mob that
 - In water and on a ladder they do not shoot, because nobody knows from there where there is a way.
 - They shoot only when the arrow meets nothing else on its way that must not be hit: a player, [what is spared](#what-it-does-not-hit), or a mob of another kind that is not after them. An arrow that would end in a decorated pot, a chorus flower or TNT is not shot either.
 - They shoot only when their health lasts until all archers that see them are dead: as if each hit with every shot, as often as its kind shoots, and with one shot more. A skeleton shoots every 3 seconds, and on hard every 2. Most of these miss a player who steps aside, so that is rather too careful. Otherwise they hide, or the answer to the call is `NOT_ALLOWED`. `anyway=true` shoots all the same.
-- After 3 arrows in a row that have not hurt it they leave it. So now and then they leave a phantom that they could hit: without this limit, arrows hurt phantoms 1393 times, and 66 of these times it took more than 3.
+- After 3 arrows in a row that have not hurt it they leave it. So now and then they leave a phantom that they could hit.
 - Not shot are those that an arrow does not hurt: endermen, breezes, a closed shulker, and a wither with half of its health or less.
 - A bow that is enchanted and about to break is spared.
 - The arrows stay where they are, but those near the player are picked up in vanilla when they walk over them.
-
-Measured in the game, with mobs that flew as they liked, on open ground and without a delay of the network. 6 of each kind were shot, and all were killed. Of the arrows hit: 12 of 12 at ghasts, 18 of 18 at blazes, 11 of 13 at vexes, and 16 of 27 at phantoms.
-
-Measured with archers on a pillar 5 to 9 blocks away, which had 60 health and stayed there, 6 fights of each kind. This is how much health a fight cost a player who stood still, as they did before, and one who steps aside:
-
-| | Standing still | Now |
-|---|---|---|
-| Skeleton, stray, bogged, parched | 6 to 11 | 0 |
-| Skeleton on hard | 26 | 0 |
-| Drowned with a trident | 23 | 0 |
-| Pillager, piglin with a crossbow | 7 and 3 | 1 |
-| Blaze, without a shield | 9 | 0 |
-| Witch, whose potions splash, in 24 fights | 6 | 4 |
-| Skeleton, on a ledge above a drop | 10, fell in 6 of 6 | 0, fell in 0 of 6 |
-| Skeleton, in a trench one block wide | 8 | 9 without a shield, 2 with one |
-| Two skeletons | 15 | 1 |
-| Two skeletons on hard | 37 | 2 |
-
-In the trench it was 12 fights. A single one took up to twice as long to kill as when standing still, and a skeleton a fifth longer. Of the two skeletons, both were dead after 40 seconds in 2 of 6 fights, and on hard in none: the player hid from them for almost half of that time.
 
 For blocks and for end crystals from afar, there is [shoot](shoot.md).
 
@@ -186,14 +167,7 @@ OK killed=ender_dragon with=iron_sword health=20 end_portal=1,60,0 hint="the end
 
 `end_portal` is left out when it has not opened yet, and the hint then says how to find it.
 
-Measured in the game, with a dragon that did as it liked, on normal difficulty, with an iron sword, 64 steaks and no end crystals. Between two calls the player ate until their health was full:
-
-| Worn | Won | Calls for each |
-|---|---|---|
-| Full iron armor | 30 of 31 fights | 1 to 4 |
-| No armor | 14 of 18 | 1 to 5 |
-
-Most who died were hit several times by its wings as it swooped down, and then fell from high up, against which armor does not help. With 2, 4 or all 10 end crystals left, none of 8 fights was won, with up to 14 calls each.
+In full iron armor they nearly always win, in 1 to 4 calls. Most who die are hit several times by its wings as it swoops down, and then fall from high up, against which armor does not help.
 
 ### End crystals
 
@@ -224,13 +198,6 @@ OK killed=end_crystal pos=33,95,24 left=9 health=19 you=33,61,19
 - When something moves them off, they wait until they have landed, for at most 10 seconds, and then the answer is `NOT_KILLED`.
 
 **With the ender dragon around** it throws the player off now and then. So the answer is `NOT_ALLOWED` when a blow of its head and the fall from up there would together cost them all of their health and they carry no `water_bucket`, which they [pour out by themselves](README.md#falls), and also when they have too little health for a pass of the [dragon](#the-ender-dragon). `anyway=true` climbs all the same.
-
-Measured in the End on normal difficulty, with a dragon that did as it liked, and up to 30 calls in a row. The player ate between them:
-
-| Carried | What happened |
-|---|---|
-| Blocks, no `water_bucket` | In 6 climbs the dragon pushed the player off 5 times, and each time the fall killed them |
-| Blocks and a `water_bucket` | In 6 rows of climbs, 23 crystals exploded, and in one row none was left in the end. No fall hurt anybody. In 4 rows the player died before that: 3 from blows of the dragon, and 1 whom it threw off the island |
 
 The dragon breaks the blocks that it touches, but not end stone, obsidian or iron bars, as in vanilla. So a way up of dirt can have a gap when the player comes back to it. Then [make_path](make_path.md) brings them down.
 

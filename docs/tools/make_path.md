@@ -45,7 +45,7 @@ OK pos=-154,35,42 hint="this way was open, goto walks it as well; also to get ba
 ```
 
 - In one game the AI called `make_path` 77 times and [goto](goto.md) 32 times, although 24 of those ways were open: nothing had told it. Its next way may then be a new one beside one that is there, because it looks only [near the straight line](#how-far-it-looks).
-- The description of the tool names `goto` first, for the same reason: in 7 games, 104 of 113 targets of `make_path` had not been tried with `goto` before. Cost: one more call where `goto` finds no way.
+- The description of the tool names `goto` first, for the same reason. Cost: one more call where `goto` finds no way.
 - It is not refused instead: whether the way is open is known only at its end, and walking it takes about as long as with `goto`.
 - After a part of a way, with `left`, there is no hint, because the rest is not known yet. Nor is there one when the player has put up a torch, which `goto` never does, or was at the target already.
 
@@ -122,7 +122,7 @@ There is no such block:
 
 ### Which way
 
-It takes what costs the fewest game ticks, in the time that walking takes and digging with the tools the player carries, and 12 ticks for each block to place, those beside the road included (measured with turns and steps up; on a straight bridge it is about 7). On top of that:
+It takes what costs the fewest game ticks, in the time that walking takes and digging with the tools the player carries, and 12 ticks for each block to place, those beside the road included. On top of that:
 
 | What | Counts for |
 |---|---|
@@ -141,7 +141,7 @@ Where the road places blocks beside itself, whoever slips lands on them, so what
 
 - It looks for a way that gets 24 steps nearer, uses the first 8 steps of it, and then looks again. On a detour it uses more of them, until it is nearer to the target than before, so that it does not go in circles.
 - It stays within 4 blocks beside the straight line to the target. Only when there is no way there, it tries 8, and then 16.
-- Each of these searches tries at most 25,000 places. The player stands still while it looks: 7 ticks or less in 9 of 10 cases, 4 seconds at most (both calculated, the first from searches on natural terrain).
+- Each of these searches tries at most 25,000 places. The player stands still while it looks, mostly for 7 ticks or less, and for about 4 seconds at most.
 
 ## Digging
 
@@ -189,7 +189,7 @@ A road never digs away what it has placed itself in the same call.
 ### How many blocks it takes
 
 - About 3 for each step over a gap.
-- On 4 ways of 200 to 500 steps in the Nether to the nearest fortress it was between 15 and 493 (measured on natural terrain).
+- On ways of 200 to 500 steps in the Nether to the nearest fortress it was between 15 and 493.
 - When there are not enough for a floor and what belongs beside it, that step is not possible, and the way goes around or ends.
 
 ### Where it places a floor
@@ -209,7 +209,7 @@ Monsters appear in the dark. So the player puts up a torch on the floor where th
 - A few torches keep monsters away, so not in the Nether: most mobs there do not go by light, and skeletons and endermen appear up to a light of 7, for which it would take twice as many.
 - There is nothing else in the place, such as grass, and a torch holds on the floor.
 
-It takes only `torch`, no lanterns or other torches. Without any, or when one cannot be placed, the road goes on without light. A torch takes about 6 ticks, and all of them together 1 to 2% of the time of a road (measured on 3 roads through natural rock, from the surface down to y=14, with 7 torches each: of 276 places without daylight none was dark).
+It takes only `torch`, no lanterns or other torches. Without any, or when one cannot be placed, the road goes on without light.
 
 So each torch marks a place on the road where the player can stand, and `x`, `y`, `z` can be its position. The description says so. [find_blocks](find_blocks.md) lists the torches. Which torch is on the road that it wants is up to the AI: others can stand on the floor of a house, and a road in the Nether has none. `find_blocks` counts torches on walls, such as those in mineshafts, as another kind, `wall_torch`.
 
@@ -248,10 +248,10 @@ When it ends for any reason, the keyboard input comes back.
 - What players build of natural blocks counts as natural: a log cabin, a wall of dirt, a pumpkin farm. So does what an earlier call has placed, unless it is of cobblestone or cobbled deepslate.
 - It does not see a painting or an item frame on a block that it digs. These drop.
 - It puts blocks into still water on its way, also where it could walk around, because one block takes less time than two turns. So a field, a ditch or a pool that never runs dry can lose its water.
-- It can cut through the floor of an earlier road, or put a block into the room above it, although that counts for more. With 64 of each kind of block, 5 of 2,987 roads could not be walked back, and a second road cut 4 of 2,976 (measured outside the game on saved terrain).
-- Blocks can run out on the way, and leave the player where it does not go on. With 64 blocks, 3 of 184 ways were not found to the end that are found without any (measured outside the game).
-- Where one call ends on a bridge and the next begins, a block beside the road can be missing (1 of 30 times on natural terrain).
-- A road can still end on a bridge or a ledge above the target from which no step leads down, such as after a wall in the sea that it must not dig and had to bridge over. This happened to 9 of 507 roads over drawn ground like the Nether, with plenty of blocks (measured outside the game).
+- It can cut through the floor of an earlier road, or put a block into the room above it, although that counts for more.
+- Blocks can run out on the way, and leave the player where it does not go on.
+- Where one call ends on a bridge and the next begins, a block beside the road can be missing.
+- A road can still end on a bridge or a ledge above the target from which no step leads down, such as after a wall in the sea that it must not dig and had to bridge over.
 - Gravel that comes down beside the way can block or take away a part of the road that was walked already.
 - A call knows nothing of the one before. After a long detour, the next call can lead back into the same dead end; `left` then does not get less.
 - Where nothing has to be dug, the player still stops every 8 steps to look for the next part. Each stop costs 3 ticks on flat ground (measured), and more where the search takes longer.

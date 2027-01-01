@@ -201,7 +201,7 @@ got
 - Only a `beehive` or `bee_nest` with `honey_level=5` gives anything: one bottle of honey, or 3 honeycomb. It is empty afterwards, and bees fill it again with what they bring from flowers.
 - Without smoke, all bees in it and near it would attack. So a campfire has to burn below it, at most 5 blocks down. Between them there may be air and what leaves the middle open, or one block right on top of the campfire (vanilla `CampfireBlock.isSmokeyPos`). Otherwise it is refused, also when no bees live there, because the server does not tell that.
 - The campfire can be [lit](#campfires-and-candles) with `flint_and_steel`; one that a player places burns already.
-- Honeycomb flies out of a free side of the hive, up to 9 blocks far when it falls from high up. The player [picks it up](README.md#picking-up-what-drops). Measured above a campfire, with bees in hives up to 3 blocks above the ground: they got all of it in 59 of 60 cases, and once it lay on top of a hive out of reach. No bee became angry.
+- Honeycomb flies out of a free side of the hive, up to 9 blocks far when it falls from high up. The player [picks it up](README.md#picking-up-what-drops). Now and then some lies on top of a hive out of reach.
 
 ## Finding a stronghold
 
@@ -320,7 +320,7 @@ A cat that is not tame runs away from a player who comes near, and comes by itse
 - When it goes on instead, they go after it.
 - In peaceful difficulty and in creative mode no cat runs away, so the player walks right up to it.
 
-Measured in a field with some trees, with animals that moved by themselves, once per animal: 46 of 48 wolves 5 to 15 blocks away were tame after one call, and the other 2 after a second one. Of 96 cats 12 to 20 blocks away, 72 were tame after one call and 95 after a second one. The call that tamed one took 4 to 18 seconds, half of them less than 10. When a call ended without that, the player had walked as far or set out as often as one call does, and the cat had run on.
+Most wolves are tame after one call, and most cats after one or two.
 
 ## Healing a pet
 
@@ -661,5 +661,5 @@ On the same platform, in a flat world with structures. The test asks the server 
 
 - That the ways of ender eyes are forgotten when the player leaves the world: only the unit tests forget them.
 - A server that does not answer. That is a rule of its own in `ClickProgressTest` and `AnimalProgressTest`.
-- Whether a cat that moves by itself comes to the player. That was only [measured](#cats-that-run-away).
+- Whether a cat that moves by itself comes to the player.
 - Riding, and what the player may do in each game mode. `use` and `place_block` share that, and `PlaceBlockGameTest` checks it.

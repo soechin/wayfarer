@@ -101,7 +101,7 @@ While it works, other calls of `level_ground`, `build` and `tear_down` are answe
 
 A mob that attacks the player, lava that they get into, and the player who pauses the AI end it at once with an error, as with every action. The error says how much is done: `; so far dug=5 placed=0 left=20`.
 
-How much one call digs, measured where there was more than enough to dig:
+How much one call digs, about:
 
 | | Blocks |
 |---|---|
@@ -109,8 +109,6 @@ How much one call digs, measured where there was more than enough to dig:
 | Stone with an iron pickaxe | 166 |
 | Stone with a stone pickaxe | 130 |
 | Dirt by hand | 111 |
-
-A slope of 13 by 13 blocks and up to 3 high, 273 blocks of dirt, took two calls and about 165 seconds in all with iron shovels. A room of 7 by 7 by 3 in stone, 147 blocks, took 114 seconds with an iron pickaxe.
 
 ## On the screen
 

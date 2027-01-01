@@ -69,18 +69,10 @@ Never told is `distance`, by which the game decides whether leaves decay and whe
 
 A long reply costs the AI time and room to think. Claude Code even puts one with more than 50,000 characters or 25,000 tokens [into a file](https://code.claude.com/docs/en/mcp), which the AI cannot read here.
 
-With 1000 blocks (measured at 7,660 places, in random terrain and around villages, strongholds and other structures):
-
-| Replies | Characters |
-|---|---|
-| Half of them | at most 2,000 |
-| 99 of 100 | at most 7,000 |
-| The longest | 9,000 |
+With 1000 blocks, nearly all replies stay below 7,000 characters.
 
 - When no two neighbors are equal, as in a checkerboard of two kinds, it gets 18,000 characters long. By a rough estimate, that is 11,000 tokens.
 - Only a place with hundreds of different blocks could get above 50,000.
-
-Reading takes about half a millisecond, and in 99 of 100 cases at most 1 (measured on an Apple M6).
 
 ## Errors
 

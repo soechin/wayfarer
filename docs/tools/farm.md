@@ -114,15 +114,7 @@ It picks up what these crops drop and the seeds from wild grass, also what the l
 
 A mob that attacks the player, lava that they get into, and the player who pauses the AI end it at once with an error, as with every action. The error says how much is done: `; so far harvested=5 planted=3 tilled=0 left=20`.
 
-How long it takes, each measured twice:
-
-| | |
-|---|---|
-| 80 ripe wheat around a block of water, 9 by 9, with 64 seeds | 57 and 64 seconds |
-| The same with a single seed at the beginning | 64 and 61 seconds |
-| The same field made out of grass blocks, with a stone hoe | 56 seconds both times |
-| The same with short grass on every block | 67 and 68 seconds |
-| 25 by 25 ripe carrots | 172 and 154 of them in the first call; 161 in a second one |
+A field of 9 by 9 takes about a minute. In a larger one, a call gets through about 160 places.
 
 ## On the screen
 

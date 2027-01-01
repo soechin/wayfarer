@@ -64,8 +64,6 @@ It asks what vanilla asks before it lets a monster appear (`NaturalSpawner`, `Mo
 
 The game works out the light of a chunk a few frames after it has got it. Until then, and for chunks that are not loaded, the reply says `partly_loaded=true` and leaves out the places there.
 
-It takes 1 to 12 ms, and up to 46 ms at the first call after a start of the game (measured on an Apple M6, with the largest box, the longest times with a floor in every third layer).
-
 ## Errors
 
 - `INVALID_ARGUMENT`

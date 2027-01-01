@@ -356,9 +356,14 @@ A fireball gets to the player before the AI can answer, and its push throws them
 
 It holds under the same conditions as to [fight back](#fighting-back) while the AI thinks. What the player shoots themselves, or another player, is left alone.
 
+Its limits:
+
+- Food that the player is eating has to wait: they begin with it anew.
+- The server hears of the hit later over a slow connection, and the fireball of a ghast flies more than a block in a tick. So some still hit the player.
+
 ## A dragon that flies at the player
 
-The wings of the ender dragon throw whoever they touch, and its head takes 10 health. A shield stops both, but wears off fast: a charge of the dragon took 211 of its 336 on average (measured, 24 charges). So the player gets out of its way first, whatever they are doing, and keeps the shield for what would kill them. As with [fireballs](#fireballs), what they are doing waits and goes on, nobody is told, and the same conditions hold.
+The wings of the ender dragon throw whoever they touch, and its head takes 10 health. A shield stops both, but wears off fast. So the player gets out of its way first, whatever they are doing, and keeps the shield for what would kill them. As with [fireballs](#fireballs), what they are doing waits and goes on, nobody is told, and the same conditions hold.
 
 1. They see where it is going to fly. When it charges, in vanilla that is to where the player nearest to it was when it began, so there are up to 4 seconds. Otherwise they reckon with half a second straight ahead.
 2. When it would touch them, they run to the nearest place where it does not, and stay where they are when that is one. They do not go beside something that hurts, or where a [slip kills](goto.md#where-a-slip-kills).
@@ -368,35 +373,7 @@ The wings of the ender dragon throw whoever they touch, and its head takes 10 he
    - They stand right beside a drop that [kills](goto.md#where-a-slip-kills), lava or the like, where its wings could throw them.
 5. They wait until it is away, go back to where they were and go on. In a fight they do not go back, because the fight goes where it has to. When something else attacks them while they wait, they [fight that](#fighting-back).
 
-Measured on hard in iron armor, with 230 charges from the middle of the end at a player 20 to 48 blocks away, where there is often no time to get out of its way, each until the player stood on the ground again. With a `water_bucket` they [catch themselves](#falls) when its wings throw them high:
-
-| | They raised the shield for each one that touched them | They raise it only when they would die |
-|---|---|---|
-| Worn off the shield by a charge, on average | 99 | 1 |
-| Charges that did nothing at all | 38 | 57 |
-| Health that a charge took, on average | 0.3 | 6 |
-| Health that a charge took, at most | 12.3 | 14.6 |
-| Died | 0 | 0 |
-| Health that a charge took without a `water_bucket`, on average | 0.6 | 11.5 |
-| Died without a `water_bucket` | 2 | 6 |
-
-More of them do nothing because they do not stop for the shield. Of the 6 who died, 5 fell to their death and one fell into the void.
-
 They go on in its breath, which no shield stops and which they [get out of](#dragons-breath), in the air and in lava. The time that they need for it does not count for the action that waits, but the reply still comes within the longest time that a call may take.
-
-Measured with a ghast 30 blocks away and with a blaze 8 to 20 blocks away, on a bridge one block wide:
-
-| | Before | Now |
-|---|---|---|
-| Fell or died while building 30 blocks, ghast | 71 of 96 | 0 of 48 |
-| Fell or died while walking 60 blocks, ghast | 5 of 96 | 0 of 48 |
-| Fell or died while building 30 blocks, blaze, with a shield | 7 of 12 | 0 of 12 |
-| Fell or died while walking 60 blocks, blaze, with a shield | 3 of 12 | 0 of 12 |
-
-Its limits:
-
-- Food that the player is eating has to wait: they begin with it anew.
-- The server hears of the hit later over a slow connection, and the fireball of a ghast flies more than a block in a tick. Measured while building, with delays there and back: with 50 ms 19% still hit instead of 59%, with 100 ms 46% instead of 55%, and with 200 ms 73% instead of 79%.
 
 ## Falls
 
@@ -406,16 +383,9 @@ A player who falls so far that it hurts, which is 4 blocks or more, pours a buck
 - They need a bucket of water anywhere in the inventory, and a game mode in which they may place blocks.
 - They leave it when they come down in water or lava, climb down a ladder or the like, glide, fly, ride, fall slowly, or are where water evaporates, as in the nether.
 
-Measured:
-
-| Falls | Unhurt, and the bucket is full again |
-|---|---|
-| Straight down 4 to 250 blocks, onto the middle or the edge of 10 kinds of ground such as leaves, a slab, a chest and a fence; 48 of them with a delay of 200 ms there and back | 248 of 248 |
-| 9 to 38 blocks with a speed to the side, onto level and rough ground; 90 of them with that delay | 268 of 270 |
-
 Its limits:
 
-- Of the two, one died: they came down on the last 2 hundredths of a block, and slid off it before they touched the water. The other lost 2 health, because the server put them back into the air after they had poured it.
+- At the very edge of a block it can fail, because the player slides off before they touch the water.
 - The water washes away what it always does, such as a torch or a flower where they come down.
 - Food that the player is eating has to wait: they begin with it anew.
 
@@ -476,22 +446,9 @@ For the AI it is like [fighting back](#fighting-back): a running action ends wit
 | `way_out` | `false` when they could do nothing at all [without a shore](#without-a-shore). The action went on then |
 | `hint` | What to do next: after `escaping`, call `get_status` again; after `way_out=false` and `stopped=no_shore`, [make a shore](#without-a-shore); after `poured`, once they are out, take the water back |
 
-What it costs in all, without armor and without getting health back meanwhile (measured). A player has 20:
+Without armor, getting out costs about 9 of 20 health from 1 block away with a `water_bucket`, and about 18 from 2 blocks. From 3 blocks the lava alone takes about 21.
 
-| From the shore | With a `water_bucket` | With water about 5 steps away | Without either |
-|---|---|---|---|
-| 1 block | 9 | 10 | up to 22 |
-| 2 blocks | 18 | 19 | up to 31 |
-| 3 blocks | the lava alone takes about 21 | the same | the same |
-
-Whoever drinks a potion of fire resistance first loses 16, however far the shore is and however long they dig (measured). So with 20 health they live with 4.
-
-What is left of 20 health when the fire is out, without armor, for a player who gets health back as usual (measured):
-
-| From the shore | Full, with nothing | `cooked_beef`, food 14 | Full, with a `golden_apple` | Full, with a potion of fire resistance |
-|---|---|---|---|---|
-| 1 block | 3 | 8 | 14 | 15 |
-| 2 blocks | dies | dies | 8 | 6 |
+Whoever drinks a potion of fire resistance first loses 16, however far the shore is and however long they dig. So with 20 health they live with 4.
 
 So a `water_bucket` is worth carrying wherever there is lava. In the nether water evaporates, and only the food helps.
 

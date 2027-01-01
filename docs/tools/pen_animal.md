@@ -77,10 +77,10 @@ ERR PAUSED | the user paused you while bringing cow into the pen with the gate a
 ## Limits
 
 - **One animal per call**, and only on a lead. It does not lure with food.
-- **Some still get out.** See the [measurement](#measured-with-real-animals).
-- **A wall close in front of the gate** keeps some animals away: they stop behind it, or beside the fence. With 1 or 2 free blocks between the gate and the wall, one in four does not come in, see the [measurement](#measured-with-real-animals). The call ends with the gate closed and the player outside as a rule, and the hint says to make room.
+- **Some still get out.** That is rare, and the reply tells of it.
+- **A wall close in front of the gate** keeps some animals away: they stop behind it, or beside the fence. With 1 or 2 free blocks between the gate and the wall, one in four does not come in. The call ends with the gate closed and the player outside as a rule, and the hint says to make room.
 - **An animal that is wedged** between the one on the lead and the player keeps the gate open. After 30 seconds the call ends, and says so and how to close it all the same.
-- **Food in the off hand** stays there and draws the animals of the pen to the gate, see the [measurement](#measured-with-real-animals). [equip](equip.md) puts something else there.
+- **Food in the off hand** stays there and draws the animals of the pen to the gate. [equip](equip.md) puts something else there.
 - **What gets over a fence** gets out again: bees and parrots fly, goats jump up to 5 blocks high. A block right beside the fence is a step over it, for animals that jump as well.
 - **Animals outside** that stand before the gate can walk in. `animals` counts them.
 - **A full pen** in which animals always stand behind the gate leaves no room for one more. The call ends after 20 seconds with the gate closed.
@@ -161,23 +161,6 @@ At the same pen, every reply is as expected:
 - A place in the fence, a gap in the fence, two open gates, no gate, and a pen of two rows.
 - A fence between the player and the pen.
 - Spectator mode.
-
-### Measured with real animals
-
-This is no test of the repository, because it depends on chance. In each round, a cow, sheep, pig or chicken with its vanilla goals stood somewhere on a meadow of 33 by 33 blocks, and none, 2 or 5 animals of random kinds in a pen. That was 3 to 8 blocks wide and 4 to 9 deep, with the gate anywhere in a side, also in the corner.
-
-| Animals in the pen before | Rounds | Brought in | Rounds in which one got out |
-|---|---|---|---|
-| 0 | 98 | 98 | 0 |
-| 2 | 100 | 100 | 0 |
-| 5 | 282 | 282 | 4 |
-
-- In each of these 4 rounds one animal got out, and the reply told of it. The gate was closed at the end of all rounds, and the player had the lead back.
-- 4 rounds needed a second call, the others one. One round took 27 seconds on average, and the longest 99.
-- In 120 more rounds each, the AI was paused, the call was cancelled, or the lead was cut, at any moment in the first two calls. Then new calls brought every animal in, and got the player out with the gate closed.
-- In 120 rounds the animal on the lead died at any moment. The gate was closed at the end of all of them, and the player outside.
-- With 4 cows and sheep in the pen and a stick in hand, one call was enough in 75 of 75 rounds. With wheat in the off hand it was in 59 of 75. The others took up to 7, and one of them still ended with the gate open.
-- With a wall in front of the gate and along the pen, 84 of 109 animals came in when it left 1 or 2 blocks free, and 68 of 71 when it left 3. None of the other rounds left the gate open.
 
 ### Not checked in the game
 

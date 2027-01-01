@@ -35,10 +35,8 @@ import java.util.function.ToDoubleFunction;
 
 /**
  * Lets the player get out of the way of the ender dragon, whatever they are doing, and come back when it has flown past. Where they do not get away in time, they go to
- * where it hits them less often, and raise their shield only when they would die otherwise, because it wears off fast. Measured on hard in iron armor with 230 charges
- * from the middle of the end at a player 20 to 48 blocks away who has a bucket of water for the fall: with the shield raised for each one that touched them, a charge
- * took 99 of the 336 that it lasts on average and 0.3 health. Like this it takes 1 and 6 health, 14.6 at most, and 57 instead of 38 did nothing at all, because they do
- * not stop for the shield. Nobody died. Cost: without that bucket, 6 died instead of 2, by the fall. Client thread only.
+ * where it hits them less often, and raise their shield only when they would die otherwise, because it wears off fast. Cost: a charge takes more health. Client thread
+ * only.
  */
 public final class DragonDodging implements Aside {
 	/** Design choice: enough for all places within 20 blocks, and to get out of 7 charges took 7 to 20. Cost: they do not find one behind a longer way around. */

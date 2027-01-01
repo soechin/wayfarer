@@ -68,7 +68,7 @@ Vanilla decides that by where the player looks and what they click on. Some exam
 | Log | `axis` | It lies along the direction into the side it is placed against |
 
 - When `block` names no property, the first click with which the block holds is taken.
-- Otherwise the first with which it also stands as wanted. Up to 9 points on each side in sight are tried, first from where the player stands and then from over each edge. That takes 0.02 milliseconds on average (measured over 9,500 blocks of large buildings).
+- Otherwise the first with which it also stands as wanted. Up to 9 points on each side in sight are tried, first from where the player stands and then from over each edge.
 - When there is none, the player [walks to where there is one](README.md#getting-within-reach), such as to the west of the place for `oak_stairs[facing=east]`. When there is no such place either, the error lists what can be had from where they stand:
 
 ```

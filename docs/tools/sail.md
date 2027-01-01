@@ -128,20 +128,6 @@ Between two calls the player sits in the boat, which lies still.
 - `DEAD`: the player is dead, or died meanwhile.
 - `BUSY`: another action is already running.
 
-## Measured
-
-With temporary scenarios that are not part of the tests:
-
-- **120 crossings of a river 12 blocks wide**, half of them in water 1 block deep and half in water 11 blocks deep: the player had the boat again after all of them. It took 7 ticks until they sat in it and 57 to 72 on the water. To get out and take the boat along took 37 to 42 ticks, or 79 to 108 where they swam after it, which was 36 times.
-- **120 crossings between banks one block higher than the water**, 24 each with a delay of 0, 2, 4, 6 and 10 ticks there and back between the player and the server: they got onto the other bank each time. A call took 104 to 130 ticks without a delay, and up to 152 with the longest one. While they did not wait for the boat to sink yet, 12 of 80 failed.
-- **Through a gap in such a bank that was 1 block wide**, 50 times with the same delays: they got onto the bank each time. While they got out up to 0.4 blocks before the boat touched the bank, 5 of 50 failed with `STUCK`: the first jump fell short, and whoever falls back onto the boat is put back by the server again and again and jumps a second time only by luck.
-- **A boat broken beside such a bank** 20 times: the player on the bank picked up none.
-- **Real oceans with 15 seeds** at midnight on normal difficulty, with targets 500 to 540 blocks away in four directions, while this tool was being made: the player got out 31 times, and had the boat again each time. A call that went on in the boat for 128 blocks took about 350 ticks on the open sea, and up to 448 around land. In one world the boat broke on the way, at night with a skeleton nearby; what broke it was not recorded. A boat that was pulled into a current and one that landed in sugar cane have a scenario now.
-- **12 more oceans** with a view distance of 16 chunks, at midnight on normal difficulty, with targets 500 blocks away: they got to the target on the water in 5 and got out on land on the way in 7, with the boat each time. In one of them they first died above an ocean monument while they waited there for the next call. Since a call does not end there any more, they passed the same one in one call, unhurt.
-- **Landing where a creeper is**, 80 times, without armor: they died 11 times when they fought it only once the boat had not moved for 1.5 seconds, and 3 times since they do as soon as it is at the shore.
-- **With a spear in hand**, one time each: the boat did not break within 5 seconds with one of wood, stone, copper or gold, and did with one of iron, diamond or netherite.
-- **The search** in the last 4 of these worlds: half of 63 from the boat took less than 42 ms, and the longest took 72. The longest from land took 106, on a shore with 702 places to begin from. That is up to 2 ticks for which the game stands still.
-
 ## Limits
 
 - It does not get out onto a bank that is 2 blocks or more higher than the water, and brings no boat along from one that is 1 block higher.

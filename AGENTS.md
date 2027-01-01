@@ -89,6 +89,7 @@ A slice is done only when all of these hold:
 
 - This file is the only development guide; keep it short. Before adding a rule, consider whether a test or build check can enforce it instead.
 - No separate plan, known-issues, or acceptance-log documents; track work in issues or in conversation.
+- A page says what holds now: the rules, how to use it, its limits. How something was measured and how it was before goes into the commit message.
 - `docs/tools/` has one page per tool (purpose, sample reply, errors, what the tests check) and a README for shared rules; a change to a tool updates its page.
 - `docs/gameplay.md` lists what players do and which of it the AI can do; a change to what the tools can do updates its line. How they do it stays on the page of the tool.
 - `docs/unit-tests/` has a page for the tests of each package, which says in one line what each unit test checks; a change to a unit test updates its line.

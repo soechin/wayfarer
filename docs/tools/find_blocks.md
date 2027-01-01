@@ -41,8 +41,8 @@ not_found blocks=spawner
 
 The search goes over many blocks, so it is done in parts of about 5 ms, almost always one in a frame, and the game does not stutter.
 
-- Parts of the world without any of the kinds cost next to nothing. Diamond ore takes 1 to 4 ms in all (measured on an Apple M6).
-- The most there can be is 8 kinds of rock underground, about a million blocks: 12 to 14 ms, and the first time after the start of the game up to 43 ms (measured as well).
+- Parts of the world without any of the kinds cost next to nothing.
+- The most there can be, 8 kinds of rock underground, takes a few frames.
 - What changes in the world meanwhile can be told as it was before.
 
 ## Errors

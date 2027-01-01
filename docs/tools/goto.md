@@ -104,15 +104,15 @@ Calculated from vanilla physics, in ticks.
 | A step over a [magma block](#magma-blocks) | 15.4 | |
 | A step down from one, on top of the drop | 80 more | |
 
-A door costs the time to stop, open it, turn round, close it and go on. Measured in 12 walks against the same ones with the door open: 7 to 11 ticks more. So a detour of 2 steps is taken instead of a door, and one of 4 is not. The server answered at once there; each click on a server that is far away takes a round trip longer, which does not count.
+A door costs the time to stop, open it, turn round, close it and go on. So a detour of 2 steps is taken instead of a door, and one of 4 is not. Each click on a server that is far away takes a round trip longer, which does not count.
 
-The time of a climb was measured in 96 climbs of 2 and 3 blocks against the same walks on level ground, with dirt, cobblestone and netherrack and 4 different tools. Dirt that is dug by hand takes 15 ticks, so a wall of 2 blocks counts as 51 more than a jump, which is as long as 11 steps, and one of 3 blocks as 83, or 18 steps. A shorter way around is taken instead.
+Dirt that is dug by hand takes 15 ticks, so a wall of 2 blocks counts as 51 more than a jump, which is as long as 11 steps, and one of 3 blocks as 83, or 18 steps. A shorter way around is taken instead.
 
-The time on ladders, vines and scaffolding was measured on such of 5, 10 and 20 blocks. To stop before a ladder and after it takes about 3 ticks more on the way up and 10 on the way down, which do not count.
+To stop before a ladder, vines or scaffolding and after it takes about 3 ticks more on the way up and 10 on the way down, which do not count.
 
 Soul sand counts as any other floor, although a block of it takes 8.0 ticks (calculated). So the player walks across, also where a way around it would be quicker.
 
-A door that a pressure plate opens counts as much, although it takes only 0 to 2 ticks more (24 walks). So a detour of 2 steps is taken there as well. To turn round behind it and go back into its doorway counts 20 ticks more, because it can stay open that long after the player has left the plate (vanilla), with the leaf in the way to one side.
+A door that a pressure plate opens counts as much, although it takes only 0 to 2 ticks more. So a detour of 2 steps is taken there as well. To turn round behind it and go back into its doorway counts 20 ticks more, because it can stay open that long after the player has left the plate (vanilla), with the leaf in the way to one side.
 
 ### Blocks
 
@@ -169,7 +169,7 @@ The player climbs whatever vanilla lets a player climb (the block tag `climbable
 
 How they climb:
 
-- They stop before the ladder and after it, look at it, and keep to the middle of what it leaves free. In 25,056 simulated ways between random walls, ladders, vines and scaffolding, they got to the end each time, and no fall hurt them.
+- They stop before the ladder and after it, look at it, and keep to the middle of what it leaves free.
 - When the walk ends on it, whatever ends it, they [hold on](README.md#on-a-ladder). The next `goto` goes on from there.
 
 Besides `goto`, the tools that walk to [get within reach](README.md#getting-within-reach) of something climb as well. All others go around ladders and scaffolding, and through vines as if there were none. So do the way to what has [dropped](README.md#picking-up-what-drops) and a [fight](README.md#fighting-back). When such a tool, as [make_path](make_path.md), [mine](mine.md) or [build](build.md), is called for a player on a ladder, they first climb to the nearest place off it where somebody stands who does not climb.
@@ -242,7 +242,7 @@ The tools that [get within reach](README.md#getting-within-reach) of something g
 
 One hit puts out a fire or a soul fire, whatever is in the hand (vanilla). So one that is in the way counts as open: the player stops in the place before it, puts it out and goes on. That holds for every fire where their body passes, also for one at the height of the head.
 
-- **It takes 4 ticks longer** than the same way without a fire, in each of 12 walks. So the way leads straight through a fire, unless another one is about as short.
+- **It takes 4 ticks longer** than the same way without a fire. So the way leads straight through a fire, unless another one is about as short.
 - **Beside the way** a fire stays, and the player can be pushed into it. A step there counts as 2, so that the way does not lead around a fire that the player puts out.
 - **The target can be where a fire is**, or right behind one: it is out by then. Right beside a fire that is not in the way, a target is [one where a slip kills](#where-a-slip-kills).
 - **A fire that comes onto the way** during the walk ends it in front of that fire. The player looks again, and puts it out.
@@ -332,17 +332,6 @@ When the player sets out on it, there is also room on both sides for the slide t
 
 Everywhere else, such as on stairs and slabs, through a doorway, before a jump or a drop, on soul sand and past danger, the player goes from block to block.
 
-Measured in the game, on a stone platform and on natural ground (windswept hills, forest and meadow):
-
-| Walk | From block to block | Straight |
-|---|---|---|
-| 40 blocks along a row | 188 ticks | 188 ticks |
-| 28 blocks east and 28 south | 264 ticks | 187 ticks |
-| 36 blocks east and 18 south | 255 ticks | 190 ticks |
-| 67 walks of about 40 blocks on natural ground | 21,173 ticks | 18,959 ticks |
-
-The 67 are all the walks that arrived both times. The generated ground was not quite the same in the two runs. In 61 of the walks the route had as many steps and height changes both times: they took 19,104 and 17,216 ticks, and none was slower. Of the other 6, one was slower, on a longer route.
-
 ### Sprinting
 
 On a [straight way](#straight-ways) the player sprints as long as
@@ -353,16 +342,6 @@ On a [straight way](#straight-ways) the player sprints as long as
 They begin only with room for two blocks of it, so that they do not begin again and again on uneven ground.
 
 Everywhere else they walk, so nothing changes on stairs, on ledges and past danger. The route is chosen by the times at a walk.
-
-Measured in the game, each walk once with 18 food points and once with 20:
-
-| Walk | At a walk | At a sprint |
-|---|---|---|
-| 40 blocks along a row on flat ground | 188 ticks | 147 ticks |
-| 12 walks of 40 blocks on flat ground, at any angle | 2,228 ticks | 1,734 ticks |
-| 18 walks to places 40 blocks away on natural ground | 5,537 ticks | 5,030 ticks |
-
-The 18 are all that arrived out of 24, and none was slower at a sprint. The shortest sprint in them lasted 8 ticks.
 
 ### Doorways
 
@@ -415,7 +394,7 @@ It always comes to an end: each door is opened at most once from each side on a 
 When a pressure plate of wood or stone is right in front of a door, the player does not click. They stop on the plate, wait until the door is open and walk through. The plate closes the door behind them. It is the same for doors of iron, wood and copper.
 
 - The plate has to be on the place from which the player goes into the doorway, at the height of the lower half of the door. There it opens the door whatever else is built around it.
-- The door closes 0 to 20 ticks after the player has left the plate. They are past the leaf 8 to 10 ticks after they have stepped on it (measured in 24 walks, straight on and with a turn on the plate).
+- The door closes 0 to 20 ticks after the player has left the plate. They are past the leaf 8 to 10 ticks after they have stepped on it.
 - For an iron door without such a plate on the side where the player comes out, the reply has [`one_way`](#reply). When the call ends early behind it, the error says `does not open from this side: iron_door at 0,64,2`.
 
 These iron doors stay walls:
@@ -537,10 +516,10 @@ The player sees a line along the way and a mark at the target, see [On the scree
 - Under ice there is no shore, and the hint does not help: `break_block` breaks no ice over water.
 - With Slowness VI, as from a strong potion of the Turtle Master, a block takes 46 ticks (measured), and a step may take 50. So before a turn, and between reaching the target block and being inside it with the whole body, the walk can end as `STUCK`. The same `goto` then goes on from there.
 - After a push off the block in front of a doorway, the walk ends as `STUCK`, because no straight way leads back to the door.
-- Through two doors right behind each other with the leaves on opposite sides, the player brushes the leaves. On ice they can get stuck there: in 6 of 4,000 simulated walks.
+- Through two doors right behind each other with the leaves on opposite sides, the player brushes the leaves. On ice they can get stuck there.
 - When the second of two doors right behind each other does not open and there is no other way, the player stays in the doorway of the first one, and that stays open. The error says so.
 - When a call ends before the server has answered a click on a door, the error goes by what the client shows: it can say that a door is open which the server then keeps closed.
-- When `goto` is called while the player stands on the pressure plate already, the door can close in front of them in the doorway, because nobody knows when the plate goes up. The walk then ends as `STUCK`. Measured for each of the 20 ticks at which they can set out: 3 of 20 with the leaf on the far side, none with the leaf on the near side. The same `goto` then goes back onto the plate and through the door.
+- When `goto` is called while the player stands on the pressure plate already, the door can close in front of them in the doorway, because nobody knows when the plate goes up. The walk then ends as `STUCK`. The same `goto` then goes back onto the plate and through the door.
 - When a pressure plate opens a door, and every other way to a place beside its doorway takes over 20 ticks longer or there is none, the player goes through the door and back into the doorway. The door can still be open then, with the leaf in the way. The walk then ends as `STUCK` in the doorway, and the same `goto` goes on once the door has closed.
 - An error does not say `does not open from this side` when the call ends before the first stop behind the door. Neither the reply nor an error tells of an iron door that was open already when the player came.
 

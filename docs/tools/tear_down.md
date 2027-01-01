@@ -113,15 +113,7 @@ With a way up, such as stairs, there is no limit. Without one, the player stands
 
 A mob that attacks the player, lava that they get into, and the player who pauses the AI end it at once with an error, as with every action. The error says how much is done: `; so far broke=5 left=20`.
 
-How much one call takes down, measured with iron tools:
-
-| | Blocks | Calls |
-|---|---|---|
-| A hut of 13 by 13 blocks and 6 high, of cobblestone | 528 | 4, with about 146 in each full one |
-| A house of two storeys, 11 by 11 blocks and 9 high, with a fence on the roof | 645 | 6, with 69 to 135 in each full one, about 110 on average |
-| Walls of 9 by 9 blocks with a gable roof of stairs | 247 | 3, with about 116 in each full one |
-| A wall of cobblestone, 8 high and 9 long, from the ground | 72 | 1, in 87 seconds |
-| A wall of dirt, 11 high and 9 long, from the ground with 5 blocks to stand on | 99 | 1, in 82 seconds; by hand 2, with 78 in the first one |
+With iron tools, one call takes down about 70 to 150 blocks.
 
 ## On the screen
 
@@ -199,7 +191,7 @@ On a stone floor at y=250. After each scene the whole place is compared: what wa
 ### Not checked in the game
 
 - `stopped=time_up`, because a call takes 2 minutes until then. `WorkProgressTest` and `TearReportTest` check it, and the scene with the pause checks that the same call goes on.
-- Items that are picked up early so that they do not vanish, for the same reason. The rule is in `DugItemsTest`. Measured once with the house of two storeys above, which took 6 calls: in the end the player had everything that its 645 blocks drop.
+- Items that are picked up early so that they do not vanish, for the same reason. The rule is in `DugItemsTest`.
 - What only holds on to something else goes first. The order cannot be seen in the reply.
 - A mob that attacks. Every action ends in the same way then; [README](README.md#tests-of-shared-rules) says where that is checked.
 - `stopped=stuck`, a tool that is about to break, and what is not loaded. They are rules of `WorkProgressTest` and `TearRulesTest`.

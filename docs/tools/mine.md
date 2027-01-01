@@ -174,7 +174,7 @@ A mob that attacks the player, lava that they get into, and the player who pause
 - A tunnel has no roof of its own: on flat ground its first row reaches up to the surface, so that it is a trench there, open to the sky. Below a layer of something else, such as stone below dirt, that layer is its roof.
 - Sand and gravel above a tunnel fall into it, and are dug again.
 - What drops in a row at the side of a cliff can fall out of it.
-- When it looks for ground or rock and finds none near, that search can hold up the game for up to half a second (measured in natural terrain: 0.45 seconds).
+- When it looks for ground or rock and finds none near, that search can hold up the game for up to half a second.
 - What other blocks drop that are in the way comes along only by chance.
 - Whether a drop falls into lava is looked up straight below the block only.
 - Without a block to place, or when the time runs out, a hole stays where it has dug a floor. [make_path](make_path.md) leads out then.

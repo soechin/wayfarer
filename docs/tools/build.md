@@ -202,8 +202,6 @@ A player in creative mode who may use commands builds with `/fill` and `/setbloc
 - Where the design is so far away that the game does not know the blocks there, the player is taken there with `/tp`, flies above it, and is taken back at the end. When something ends the call before that, such as pressing B, they come down there, unless there is lava, the void or nothing loaded below them. When the building fills the place where they were, they end on top of it.
 - The answers of the server to these commands do not show in the chat. Other operators see them, as with every command, unless the game rule `send_command_feedback` is off.
 
-Measured in a singleplayer world: 44,865 blocks in 45 parts of a school, with one call for each part, took 34 seconds. 17,946 blocks in a single call took 1.4 seconds.
-
 ## When it stops
 
 | `stopped` | When |
@@ -237,12 +235,7 @@ What keeps a single block out, as `why` says it, and what the hint says then:
 
 A mob that attacks the player, lava that they get into, and the player who pauses the AI end it at once with an error, as with every action. The error says how many blocks are placed and left, and where helper blocks are: `; so far built=2 left=4; helper_blocks that are still there: dirt at=0,251,-3`. The same comes with `TIMEOUT` when a menu has paused a singleplayer game for longer than a call takes.
 
-How long it takes, measured with a player who digs away helper blocks at once:
-
-- A house of 9 by 9 blocks with a floor, walls 4 high, a flat roof and two windows, 288 blocks: 89 seconds in one call.
-- A house of 15 by 11 with two storeys, stairs, windows, a door and furniture, 839 blocks: 363 seconds in three calls, with 333, 303 and 203 blocks.
-- A house of 20 by 20 with a floor, walls and a flat roof, 1,102 blocks: 414 seconds in four calls, with 469, 275, 292 and 66 blocks.
-- 32 columns of 6 blocks that stand alone and that it has to stand on helper blocks for, 192 blocks: 171 seconds in two calls, with 178 and 14 blocks.
+A house of 288 blocks takes about 90 seconds in one call, and one of 1,102 blocks about 7 minutes in four calls.
 
 ## On the screen
 
