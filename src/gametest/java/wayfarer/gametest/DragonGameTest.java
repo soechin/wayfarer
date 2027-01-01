@@ -26,6 +26,7 @@ import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.gameMode;
 import static wayfarer.gametest.BlockScene.player;
 import static wayfarer.gametest.BlockScene.target;
+import static wayfarer.gametest.BlockScene.text;
 import static wayfarer.gametest.MobScene.allowMonsters;
 import static wayfarer.gametest.MobScene.removeMobs;
 import static wayfarer.gametest.MobScene.summon;
@@ -70,6 +71,7 @@ public class DragonGameTest implements FabricClientGameTest {
 			hitsTheOneThatSits(ctx, server, mcp);
 			keepsOutOfItsBreathMeanwhile(ctx, server, mcp);
 			keepsAwayFromItsHeadWhenItBreathes(ctx, server, mcp);
+			makesAPathAroundItsHead(ctx, server, mcp);
 			fightsWhatElseAttacks(ctx, server, mcp);
 			shootsAtTheOneThatFlies(ctx, server, mcp);
 			getsOutOfTheWayOfOneThatCharges(ctx, server, mcp);
@@ -133,6 +135,29 @@ public class DragonGameTest implements FabricClientGameTest {
 		}
 		String reply = mcp.await(ctx, "attack", fight);
 		if (!breathed[0] || !reply.startsWith("OK killed=ender_dragon with=iron_sword health=")) throw new AssertionError("a dragon that breathes, " + breathed[0] + ": " + reply);
+		removeMobs(ctx, server);
+	}
+
+	/**
+	 * Straight on they would run into its head, which takes 10 health each time. It looks the same way all the time, because otherwise it turns to the player, and its
+	 * head comes to them.
+	 */
+	private static void makesAPathAroundItsHead(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		begin(ctx, server, mcp, List.of());
+		sits(ctx, server, 200);
+		BlockPos behind = new BlockPos(START.getX(), FEET, -START.getZ());
+		var path = mcp.send("make_path", target(behind));
+		while (!path.isDone()) {
+			server.runOnServer(s -> s.overworld().getEntitiesOfClass(EnderDragon.class, ALL).forEach(dragon -> {
+				dragon.getPhaseManager().setPhase(EnderDragonPhase.SITTING_SCANNING);
+				dragon.setYRot(180);
+				dragon.yRotA = 0;
+			}));
+			ctx.waitTick();
+		}
+		String reply = mcp.await(ctx, "make_path", path);
+		float health = server.computeOnServer(s -> player(s).getHealth());
+		if (!reply.startsWith("OK pos=" + text(behind) + " ") || health != 20) throw new AssertionError("make_path past a dragon that sits, with health=" + health + ": " + reply);
 		removeMobs(ctx, server);
 	}
 

@@ -398,6 +398,8 @@ OK killed=end_crystal pos=33,95,24 left=9 health=19 you=33,61,19
 - `NOT_ALLOWED`：有終界水晶時，以及血量太少時。`anyway=true` 時還是會殺死牠。
 - `CANNOT_REACH`：站在沒有路能到中央的方塊上時。
 
+用 `make_path` 去停著的龍後面、而龍頭擋在直線上時，玩家會從頭的旁邊繞過去，沒有損失血量。
+
 沒有在打龍時的吐息：
 
 - AI 正在想的時候，玩家腳下出現吐息的雲，玩家會在受傷之前走出去，而且走得夠遠，雲變大也碰不到。下一個 `goto` 以 `ERR ATTACKED` 結束，`get_status` 寫著 `with=dragon_breath out=true`。

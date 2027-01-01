@@ -236,7 +236,7 @@ ERR NO_PATH | no way to 12,64,-5 by walking, digging and placing; the nearest pl
 - 不會穿過流動的水或熔岩。玩家在水裡時，會先游[上岸](#從哪裡開始)，路從那裡開始。
 - 不會自己去找方塊來放，AI 要先帶著，創造模式除外。
 - 不會特地去撿掉落物，只有走過時順便撿到的。
-- 不會注意生物，也不戰鬥。玩家探身搭橋時被打到或被箭射中，可能會掉下去，包括掉進熔岩。
+- 所有生物裡，只會避開停著的終界龍的頭和脖子，跟 [goto](goto.zh-TW.md#遠離危險) 一樣；也不戰鬥。玩家探身搭橋時被打到或被箭射中，可能會掉下去，包括掉進熔岩。
 - 不會自己合成火把，AI 要先帶著。
 - 到不了玩家腳下正下方 1 或 2 格的地方，因為得挖掉自己站的地面。往下 3 格就可以。
 - 也到不了玩家頭頂正上方 1 到 3 格的空中，因為那裡的地板會擋到玩家現在站的地方。這時錯誤可能會叫 AI 去找方塊，但有了方塊也沒用。改到旁邊一格就可以，例如玩家所在的洞的洞口邊緣；正上方 4 格也可以。
@@ -324,6 +324,10 @@ ERR NO_PATH | no way to 12,64,-5 by walking, digging and placing; the nearest pl
 ### BreathGameTest
 
 檢查的內容列在 [goto](goto.zh-TW.md#breathgametest) 那一頁：玩家和目標中間有龍之吐息。
+
+### DragonGameTest
+
+檢查的內容列在 [attack](attack.zh-TW.md#dragongametest) 那一頁：從停著的終界龍的頭旁邊過去。
 
 ### WaterGameTest
 

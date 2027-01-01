@@ -236,7 +236,7 @@ When it ends for any reason, the keyboard input comes back.
 - It does not cross water or lava that flows. A player who is in water first swims [ashore](#where-it-begins), and the road begins there.
 - It does not go and get blocks to place. The AI has to carry them, except in creative mode.
 - It does not pick up what drops, except what the player walks over.
-- It knows nothing of mobs and does not fight. A hit or an arrow while the player leans out to place a bridge can throw them off, into lava too.
+- Of all mobs it keeps away only from the head and the neck of an ender dragon that sits, as with [goto](goto.md#keeping-away-from-danger), and it does not fight. A hit or an arrow while the player leans out to place a bridge can throw them off, into lava too.
 - It does not craft torches. The AI has to carry them.
 - It does not get right below where the player stands, 1 or 2 blocks deeper, because it would have to dig away their own floor. 3 blocks deeper is possible.
 - It does not get to a place in the air right above the player either, 1 to 3 blocks up, because the floor there would be in the way where they stand. The error may then ask for blocks, but these do not help. A place beside it is possible, such as the edge of the hole that the player is in, and so is 4 blocks up.
@@ -324,6 +324,10 @@ Not arriving:
 ### BreathGameTest
 
 What it checks is listed with [goto](goto.md#breathgametest): dragon's breath between the player and the target.
+
+### DragonGameTest
+
+What it checks is listed with [attack](attack.md#dragongametest): past the head of an ender dragon that sits.
 
 ### WaterGameTest
 

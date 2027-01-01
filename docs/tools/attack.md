@@ -398,6 +398,8 @@ With a dragon that sits in one place, and an iron sword:
 - `NOT_ALLOWED`: while there is an end crystal, and with too little health. With `anyway=true` they kill it all the same.
 - `CANNOT_REACH`: from a block with no way to the middle.
 
+With `make_path` to a place behind one that sits with its head in the straight way, they go around the head and lose no health.
+
 Its breath, while no fight goes on:
 
 - When a cloud appears at the player while the AI thinks, they walk out of it before it hurts them, so far that it does not get to them when it grows. The next `goto` ends with `ERR ATTACKED`, and `get_status` says `with=dragon_breath out=true`.

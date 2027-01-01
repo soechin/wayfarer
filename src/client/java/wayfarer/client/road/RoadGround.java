@@ -58,6 +58,11 @@ final class RoadGround implements Ground {
 	}
 
 	@Override
+	public boolean hurts(int x, int y, int z) {
+		return grid.hurts(x, y, z);
+	}
+
+	@Override
 	public Fumes breath() {
 		return grid.breath();
 	}
