@@ -1,6 +1,7 @@
 package wayfarer.client.building;
 
 import wayfarer.core.building.Hold;
+import wayfarer.core.building.Nearby;
 import wayfarer.core.building.Part;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Region;
@@ -43,6 +44,8 @@ final class Others {
 	/** Derived: what hides a place, or takes the room of a player who sees it, is no farther from it than the hand gets and the player is high. */
 	private final double near;
 	private final Set<Pos> places;
+	/** The same by where they are. */
+	private final Nearby around;
 	private final Set<Pos> every;
 	private final Set<Pos> now;
 	private final Set<Pos> lacking;
@@ -66,6 +69,7 @@ final class Others {
 		this.views = views;
 		this.near = near;
 		this.places = new LinkedHashSet<>(places);
+		around = new Nearby(this.places);
 		this.every = new LinkedHashSet<>(every);
 		this.now = now;
 		this.lacking = lacking;
@@ -121,7 +125,7 @@ final class Others {
 		boolean closes = after != look.region();
 		Cut worst = Cut.NOTHING;
 		// Whoever is closed in gets at nothing any more that was to come later.
-		for (Pos place : closedIn ? every : places) {
+		for (Pos place : closedIn ? every : closes ? places : around(block)) {
 			if (place.equals(block) || !closes && (place.distance(block) > near || isAside(block, place))) continue;
 			// What cannot be placed yet can hang from others that never come, so nothing is left out because of it.
 			Cut cut = lacking.contains(place) && views.of(place) != null ? Cut.LACKING : Cut.SOME;
@@ -131,6 +135,12 @@ final class Others {
 			if (worst == Cut.LACKING || worst == Cut.SOME && lacking.isEmpty()) return worst;
 		}
 		return worst;
+	}
+
+	/** Those of the places that can be near enough for a block that closes no way to be in the way there. */
+	private List<Pos> around(Pos block) {
+		int far = (int) Math.ceil(near);
+		return around.between(block.offset(-far, -far, -far), block.offset(far, far, far));
 	}
 
 	/** Whether that one is out of the way of a player who places the other one as things are now, so that this one is neither lost nor awkward because of it. */

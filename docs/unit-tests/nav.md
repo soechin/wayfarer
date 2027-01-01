@@ -535,21 +535,21 @@ Where a player gets to from one place, and from where they get back.
 | `overAPlaceThatIsLeftOutTheyGoOnFromTheSideFromWhichOneComes` | The next places that count, over a doorway that is left out: from the east the one to the west, and from the west none but the start |
 | `theyEndAfterSoManyPlaces` | On a wide plain the far corner is not found, and what is nearer still is |
 
-## AreaTest
+## AreasTest
 
-Places between which the player gets to and fro, and what becomes of them when a block comes or goes.
+Areas of places between which the player gets to and fro, and what becomes of them when blocks come or go.
 
 | Test | What it checks |
 |---|---|
-| `aBlockOnTheGroundTakesOnePlaceAndBringsAnother` | The place with the block is gone, and the one on top of it is new |
-| `whatIsFarAwayChangesNothing` | A block high above them |
-| `theLastGapInAWallPartsIt` | When it is closed, they are to be looked for anew |
-| `whereNothingIsLeftAroundItItIsLookedForAnew` | So they are when nobody can stand any more where the block has come |
-| `besideWaterItIsLookedForAnew` | So they are when there is water around the block, or when it held the water back |
-| `nobodyStandsInTheAir` | From there, there are none |
-| `whereNoStepLeadsBackItIsLookedForAnew` | When the way to a field is closed and only the way out of it is left, they are to be looked for anew |
-| `withFieldsItIsWhatALookFromTheSamePlaceFinds` | In 100 random worlds in which up to 60 times a block or a field comes or goes, they are what a look from the first place finds |
-| `itIsWhatALookAllAroundFinds` | In 300 random worlds in which up to 60 times some blocks come or go, they are the same as when all of them are looked for anew |
+| `nobodyStandsInTheAirNorInTheGround` | From there, there are none |
+| `theLastGapInAWallPartsThemAndAnotherOneJoinsThemAgain` | When it is closed there is one on each side, and the larger one stays what it was; with another gap they are one again |
+| `whatIsFarAwayChangesNothing` | A block high above them is an area of its own, and the one on the ground stays |
+| `theyAreFoundByWhereTheyAre` | The places between two corners, and none of the others |
+| `aStepThatDoesNotLeadBackPartsThem` | Up from a field onto the block beside it, and not back down |
+| `theyAreWhatALookAtAllOfItFinds` | In 60 random worlds in which 60 times up to 3 blocks, doorways, fields or water come or go, they are the same as when all of them are looked for anew, and each move of a place is told |
+| `theyAreWhereThePlayerGetsTo` | In 300 random worlds without fields and doorways, from each place the player gets to all of its area and to nothing else |
+| `aBlockTakesNoLongerInALargeBuildingThanInASmallOne` | In a building about 9 times as large, a block in a room and one that closes a way between two rooms take exactly as many looks at blocks |
+| `toPartARoomFromTheRestTakesNoLongerInALargeBuilding` | The same for a block that closes the last way into a room, in a building about 15 times as large |
 
 ## StepsTest
 

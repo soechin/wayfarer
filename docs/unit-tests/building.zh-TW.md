@@ -135,13 +135,49 @@ AI 寫下的內容裡，哪裡要放什麼。
 
 ## NearbyTest
 
-很多地方裡，哪些在一塊方塊附近。
+很多固定不變的地方，以及其中哪些在一塊方塊附近。
 
 | 測試 | 檢查什麼 |
 |---|---|
-| `noneInRangeIsLeftOut` | 對四周的每一塊方塊，搆得到它的地方一個都沒漏 |
-| `whatIsFarAwayIsLeftOut` | 沒有一個比「搆得到的距離加一個方格」還遠；從很遠的外面問則一個都沒有 |
+| `noneIsLeftOutBetweenTwoCorners` | 對四周的每一組角落，找到的剛好就是夾在中間的那些；很遠的外面則一個都沒有 |
 | `theyStayInTheirOrder` | 順序和原本給的一樣 |
+| `theyAreTheSameInAnotherOrder` | 裝著同樣的地方就算相等，少一個就不算 |
+| `theyStayAsTheyAre` | 沒給的地方不會有，之後也不會多出來 |
+
+## ReachTest
+
+玩家在一個世界裡走路和墊高能到哪裡，以及放上或拿走方塊之後怎麼變。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theyAreWhatALookAtAllOfItFinds` | 在 30 個隨機世界裡各放上或拿走方塊 60 次，結果都和把整棟建築重看一遍一樣；從別的地方出發、只是設想放上幾塊，或玩家被關住時也一樣 |
+| `onlyOverAPillarThePlayerGetsOntoARoof` | 輔助方塊夠多才上得去，墊高的那一格被擋住就上不去 |
+| `onlyWhereAPlaceHasComeTheyHaveGrown` | 方塊上面新的那一格算新的，放了半磚的那一格也算，旁邊的地面不算 |
+| `noPillarLeadsToADoorway` | 沒有人會從墊高的方塊踏進門口 |
+| `noPillarLeadsToWhatIsNotAtTheBuilding` | 在建築的上方、下方和旁邊，只有從那裡出發的人才到得了 |
+| `whoeverIsClosedInGetsToWhatIsThere` | 在沒有出路的房間裡，整個房間都到得了 |
+| `whoeverGetsAwayFromSomewhereIsNotElsewhere` | 可能在兩間關著的房間裡時，打開其中一間就只算那一間；再關起來又兩間都算 |
+| `aBlockTakesNoLongerInAHighTowerThanInALowOne` | 在 32 層的塔裡放一塊，要看的方塊數和 8 層的完全一樣；放在牆頂時會隨底下的牆高增加，因為原本站在那裡的人現在到了牆頂 |
+
+## TurnsTest
+
+輪到建築的每一層時，玩家能到哪裡。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theyAreWhatALookAtAllOfItFinds` | 蓋 8 棟隨機建築，中間有漏掉的方塊和輔助方塊，每一層能到的地方和當時的世界，都和把底下每一層重看一遍一樣；方塊封住一條路時也一樣 |
+| `withHigherPillarsTheyGetFartherUp` | 輔助方塊比上次多時，就上得了柱子 |
+| `aBlockTakesAsLongAsThereAreLayersToKnow` | 多 8 層樓要多看的方塊數完全一樣，不管塔原本是 8 層還是 16 層 |
+
+## WaysInTest
+
+玩家從外面進得去哪裡，每次都從上次看到的接著算。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theyAreTheSamePlacesWhichChangeWithTheWorld` | 補上缺口後，後面就到不了；改從後面出發，到得了的就換成那一邊 |
+| `withHigherPillarsTheyAreLookedForAnew` | 輔助方塊比上次多就上得了柱子，變少就上不去 |
+| `whatComesIsAskedForWithoutWaitingForIt` | 先問一塊放下去會封住什麼，問完之後什麼都沒變 |
 
 ## DirectionsTest
 

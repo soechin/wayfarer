@@ -1,6 +1,6 @@
 package wayfarer.core.building;
 
-import wayfarer.core.nav.Area;
+import wayfarer.core.nav.Areas;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
@@ -31,7 +31,7 @@ public final class WaysOut {
 	public static boolean parts(Grid grid, Map<Pos, Cell> cells, Predicate<Pos> reached) {
 		Grid now = grid.andBack();
 		Grid after = grid.with(cells).andBack();
-		Set<Pos> near = Area.near(cells.keySet());
+		Set<Pos> near = Areas.near(cells.keySet());
 		Set<Pos> left = near.stream().filter(after::standable).collect(Collectors.toSet());
 		List<Pos> places = left.stream().filter(reached).toList();
 		if (places.size() < 2) return false;
@@ -75,7 +75,7 @@ public final class WaysOut {
 	 * @param then    where they get to by then
 	 */
 	public static List<Pos> cutOff(Grid after, Pos block, Predicate<Pos> reached, Region then) {
-		return Area.near(List.of(block)).stream().filter(place -> reached.test(place) && !then.has(place) && after.standable(place)).toList();
+		return Areas.near(List.of(block)).stream().filter(place -> reached.test(place) && !then.has(place) && after.standable(place)).toList();
 	}
 
 	/**

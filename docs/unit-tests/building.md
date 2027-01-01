@@ -135,13 +135,49 @@ Whether the eyes of the player can be in the same room as a place.
 
 ## NearbyTest
 
-Which of many places are around a block.
+Many places that stay as they are, and which of them are around a block.
 
 | Test | What it checks |
 |---|---|
-| `noneInRangeIsLeftOut` | For blocks all around, every place within reach is among them |
-| `whatIsFarAwayIsLeftOut` | None is farther away than the reach and a square, and from far outside there is none |
+| `noneIsLeftOutBetweenTwoCorners` | For corners all around, they are exactly those that lie between, and far outside there is none |
 | `theyStayInTheirOrder` | They come in the order in which all of them were given |
+| `theyAreTheSameInAnotherOrder` | Two of them are equal when they hold the same places, and not when one is missing |
+| `theyStayAsTheyAre` | None is there that was not given, and none ever comes |
+
+## ReachTest
+
+Where the player gets to in one world, on foot and over a pillar, and what becomes of it when blocks come or go.
+
+| Test | What it checks |
+|---|---|
+| `theyAreWhatALookAtAllOfItFinds` | In 30 random worlds in which 60 times blocks come or go, the places are the same as when the whole building is looked at anew; also from other places, with some blocks that are only thought of, and for whoever is closed in |
+| `onlyOverAPillarThePlayerGetsOntoARoof` | With enough helper blocks they do, and not when something is in the way of the pillar |
+| `onlyWhereAPlaceHasComeTheyHaveGrown` | A new place on a block counts as new, and one where a slab has come, but not the ground around it |
+| `noPillarLeadsToADoorway` | Nobody steps from a pillar into a doorway |
+| `noPillarLeadsToWhatIsNotAtTheBuilding` | Above, below and beside it only whoever begins there is there |
+| `whoeverIsClosedInGetsToWhatIsThere` | In a room without a way out they get to all of the room |
+| `whoeverGetsAwayFromSomewhereIsNotElsewhere` | Of two closed rooms in which they can be, only the one counts that is opened; when it is closed again, both do |
+| `aBlockTakesNoLongerInAHighTowerThanInALowOne` | In a tower of 32 storeys a block takes exactly as many looks at blocks as in one of 8; on top of a wall it grows with the height of the wall below it, because whoever stood there is on top now |
+
+## TurnsTest
+
+Where the player gets to by the time each layer of a building has its turn.
+
+| Test | What it checks |
+|---|---|
+| `theyAreWhatALookAtAllOfItFinds` | In 8 random buildings that grow with gaps and helper blocks, the places of each layer and its world are the same as when all layers below are looked at anew; also when a block closes a way |
+| `withHigherPillarsTheyGetFartherUp` | With more helper blocks than at the last look they get onto a post |
+| `aBlockTakesAsLongAsThereAreLayersToKnow` | 8 storeys more take exactly as many more looks at blocks, whether the tower has 8 already or 16 |
+
+## WaysInTest
+
+Where the player gets to from outside, which goes on from the last look.
+
+| Test | What it checks |
+|---|---|
+| `theyAreTheSamePlacesWhichChangeWithTheWorld` | A gap that is closed takes what is behind it away, and who begins behind it gets to that side instead |
+| `withHigherPillarsTheyAreLookedForAnew` | With more helper blocks than at the last look they get onto a post, and with fewer no more |
+| `whatComesIsAskedForWithoutWaitingForIt` | What a block would close is told, and nothing has changed after that |
 
 ## DirectionsTest
 

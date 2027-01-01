@@ -1,47 +1,59 @@
 package wayfarer.core.building;
 
+import wayfarer.core.nav.Cubes;
 import wayfarer.core.nav.Pos;
 
-import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 /**
  * Some places in an order of their own, such as the nearest ones first, and those of them that are around a block, in the same order. A player gets to
- * thousands of places at a large building, and to look through all of them for each of its blocks takes most of the time, the more the larger it is.
+ * thousands of places at a large building, so all of them are looked at only once, and not for each of its blocks.
  */
-public final class Nearby {
-	/** How long and how wide the squares are in which the blocks are asked for, in blocks as a power of two. Any size does. */
-	private static final int SQUARE = 3;
-
-	private record Square(int x, int z) {
-	}
-
+public final class Nearby implements Places {
+	private final Cubes cubes = new Cubes();
+	/** The how manieth each of them is. */
+	private final Map<Pos, Integer> order = new HashMap<>();
 	private final Collection<Pos> places;
-	private final double range;
-	/** Those around each square that was asked for. */
-	private final Map<Square, List<Pos>> around = new HashMap<>();
 
-	/** @param range how far from a block they can be, along x and along z */
-	public Nearby(Collection<Pos> places, double range) {
+	/** @param places each of them once. They stay as they are */
+	public Nearby(Collection<Pos> places) {
 		this.places = places;
-		this.range = range;
-	}
-
-	/** Those that are no farther than that from the block, and some more. */
-	public List<Pos> of(Pos block) {
-		return around.computeIfAbsent(new Square(block.x() >> SQUARE, block.z() >> SQUARE), square -> {
-			List<Pos> near = new ArrayList<>();
-			// This is the one time that all of them are looked at, for all of the blocks in the square.
-			for (Pos place : places) if (isNear(place.x(), square.x()) && isNear(place.z(), square.z())) near.add(place);
-			return near;
+		places.forEach(place -> {
+			cubes.add(place);
+			order.put(place, order.size());
 		});
 	}
 
-	private boolean isNear(int at, int square) {
-		int first = square << SQUARE;
-		return at >= first - range && at < first + (1 << SQUARE) + range;
+	@Override
+	public boolean has(Pos place) {
+		return order.containsKey(place);
+	}
+
+	@Override
+	public Stream<Pos> stream() {
+		return places.stream();
+	}
+
+	@Override
+	public List<Pos> between(Pos low, Pos high) {
+		List<Pos> between = cubes.between(low, high);
+		between.sort(Comparator.comparing(order::get));
+		return between;
+	}
+
+	/** Whether these are the same places, in whichever order. */
+	@Override
+	public boolean equals(Object other) {
+		return other instanceof Nearby nearby && order.keySet().equals(nearby.order.keySet());
+	}
+
+	@Override
+	public int hashCode() {
+		return order.keySet().hashCode();
 	}
 }

@@ -19,6 +19,8 @@ import wayfarer.core.building.Air;
 import wayfarer.core.building.Clicks;
 import wayfarer.core.building.Hold;
 import wayfarer.core.building.Nearby;
+import wayfarer.core.building.Places;
+import wayfarer.core.building.Turns;
 import wayfarer.core.nav.Body;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Edge;
@@ -108,26 +110,35 @@ final class Views {
 	private record Begun(Pos row, Pos block) {
 	}
 
+	/**
+	 * That there was no view of a place.
+	 *
+	 * @param from from where it was looked for
+	 * @param time when, see {@link Places#hasGrown}
+	 */
+	private record None(Places from, int time) {
+	}
+
 	/** A view of each place, for each time, or null where there is none. */
 	static final class Found {
 		private final Map<When, Map<Pos, View>> views = new EnumMap<>(When.class);
 		/** From where there was none, for each time but now. That stays so while the building grows: what is still to come counts as there already. */
-		private final Map<When, Map<Pos, Set<Pos>>> none = new EnumMap<>(When.class);
+		private final Map<When, Map<Pos, None>> none = new EnumMap<>(When.class);
 		/** From where, and on how many helper blocks at the most, they were looked for last. */
-		private Set<Pos> from = Set.of();
-		private Set<Pos> lasting = Set.of();
+		private Places from = new Nearby(Set.of());
+		private Places lasting = from;
 		private int highest;
 
 		private Map<Pos, View> of(When when) {
 			return views.computeIfAbsent(when, _ -> new HashMap<>());
 		}
 
-		private Map<Pos, Set<Pos>> none(When when) {
+		private Map<Pos, None> none(When when) {
 			return none.computeIfAbsent(when, _ -> new HashMap<>());
 		}
 
-		/** The same places as last time are told by the same set. */
-		private void lookFrom(Set<Pos> from, Set<Pos> lasting, int highest) {
+		/** The same places as last time are told by the same object. */
+		private void lookFrom(Places from, Places lasting, int highest) {
 			if (highest != this.highest) forget();
 			this.highest = highest;
 			if (!from.equals(this.from)) this.from = from;
@@ -139,9 +150,9 @@ final class Views {
 			none.clear();
 		}
 
-		/** Forgets that of the places beside a helper block that has come, against which they can be placed now. */
-		void helped(Pos helper) {
-			none.values().forEach(places -> places.keySet().removeAll(Hold.around(helper)));
+		/** Forgets that of the places beside a block that has come, against which they can be placed now. */
+		void comesBeside(Pos block) {
+			none.values().forEach(places -> places.keySet().removeAll(Hold.around(block)));
 		}
 	}
 
@@ -167,8 +178,8 @@ final class Views {
 	private final Helpers helpers;
 	private final Grid grid;
 	private final Grid finished;
-	private final Set<Pos> from;
-	private final Set<Pos> lasting;
+	private final Places from;
+	private final Places lasting;
 	private final Turns turns;
 	private final int highest;
 	private final double range;
@@ -179,8 +190,8 @@ final class Views {
 	private final Map<Pos, Optional<View>> walking = new HashMap<>();
 	private final Air air;
 	private final Map<Grid, Map<Pos, Integer>> heights = new IdentityHashMap<>();
-	/** For all places from which something was looked for, those of them that are near a block. */
-	private final Map<Collection<Pos>, Nearby> near = new IdentityHashMap<>();
+	/** The same for all places from which something was looked for. */
+	private final Map<Collection<Pos>, Places> near = new IdentityHashMap<>();
 	/** The world when it is the turn of a layer, but without what belongs to a place below that. */
 	private final Map<Integer, Map<Pos, Grid>> without = new HashMap<>();
 	private final Map<Pos, Set<Pos>> rows = new HashMap<>();
@@ -202,7 +213,7 @@ final class Views {
 	 * @param highest on how many helper blocks they can do so
 	 * @param before  what was found last, because it is good for the next tick as a rule. What is found now is added to it
 	 */
-	Views(LocalPlayer player, Site site, Helpers helpers, Grid grid, Grid finished, Set<Pos> from, Set<Pos> lasting, Turns turns,
+	Views(LocalPlayer player, Site site, Helpers helpers, Grid grid, Grid finished, Places from, Places lasting, Turns turns,
 			int highest, Found before) {
 		this.player = player;
 		this.site = site;
@@ -217,21 +228,21 @@ final class Views {
 		before.lookFrom(from, lasting, highest);
 		range = player.blockInteractionRange() - Reachable.OFF_MIDDLE;
 		// Under the open sky there is more air than Air ever looks at, which counts as a way out. High up on a tower, it would look at so much of it each time.
-		air = new Air((block, beside) -> !helpers.has(block) && site.shuts(block, beside), at -> at.y() >= site.surface(at.x(), at.z()) || from.contains(at.down(1)));
+		air = new Air((block, beside) -> !helpers.has(block) && site.shuts(block, beside), at -> at.y() >= site.surface(at.x(), at.z()) || from.has(at.down(1)));
 	}
 
 	/** The same for a player who gets to other places. */
 	Views from(Set<Pos> places) {
-		return in(grid, places, new Found());
+		return in(grid, near(places), new Found());
 	}
 
 	/** The same in another world. */
-	Views in(Grid world, Set<Pos> places, Found before) {
+	Views in(Grid world, Places places, Found before) {
 		return new Views(player, site, helpers, world, finished, places, lasting, turns, highest, before);
 	}
 
 	/** The same for a player who is in these places when the building is finished. */
-	Views within(Set<Pos> places, Found before) {
+	Views within(Places places, Found before) {
 		return new Views(player, site, helpers, grid, finished, from, places, turns, highest, before);
 	}
 
@@ -286,13 +297,14 @@ final class Views {
 		if (known.containsKey(place)) return known.get(place);
 		// What is found of a helper block says nothing of the one that comes to its place after it.
 		Map<Pos, View> last = isThere(place) ? new HashMap<>() : before.of(when);
-		Set<Pos> places = when == When.NOW || isThere(place) ? null : told(when, place);
-		if (places != null && before.none(when).get(place) == places) return null;
+		Places places = when == When.NOW || isThere(place) ? null : told(when, place);
+		if (places != null && isNone(before.none(when).get(place), places, place)) return null;
 		View view = isStillThere(place, last.get(place), when) ? last.get(place) : search(from(when, place), place, Come.NOTHING, when, 0, (_, _) -> true);
 		if (view == null && highest > 0) view = search(from(when, place), place, Come.NOTHING, when, highest, (_, _) -> true);
 		known.put(place, view);
 		last.put(place, view);
-		if (view == null && places != null) before.none(when).put(place, places);
+		// Whether the air leads there depends on where the player gets to now as well.
+		if (view == null && places != null && air.leadsFrom(place)) before.none(when).put(place, new None(places, places.time()));
 		return view;
 	}
 
@@ -301,8 +313,29 @@ final class Views {
 		return helpers.has(place) || site.isWanted(place) && site.isUnset(place);
 	}
 
-	/** The set that tells from where the player looks then, the same one as long as these are the same places. */
-	private Set<Pos> told(When when, Pos place) {
+	/** Whether there is still no view of that place, because there is nowhere else to look for it from. */
+	private boolean isNone(None last, Places from, Pos place) {
+		return last != null && last.from() == from && !from.hasGrown(low(place, highest), high(place), last.time());
+	}
+
+	/** The lowest corner of where the feet can be for the hand to get to a place, on so many helper blocks at the most. */
+	private Pos low(Pos place, int highest) {
+		int aside = (int) Math.ceil(range);
+		return place.offset(-aside, -highest - (int) Math.ceil(range + HIGHEST_EYES), -aside);
+	}
+
+	/** The highest corner of that. */
+	private Pos high(Pos place) {
+		int aside = (int) Math.ceil(range);
+		return place.offset(aside, aside + 1, aside);
+	}
+
+	private Places near(Collection<Pos> places) {
+		return near.computeIfAbsent(places, Nearby::new);
+	}
+
+	/** What tells from where the player looks then, the same object as long as these are the same places, or it knows itself when they have changed. */
+	private Places told(When when, Pos place) {
 		return switch (when) {
 			case NOW, SOON -> before.from;
 			case HELD, FIRST_IN_TURN, IN_TURN, LAST_IN_TURN -> from(when, place);
@@ -335,7 +368,7 @@ final class Views {
 		};
 	}
 
-	private Set<Pos> from(When when, Pos place) {
+	private Places from(When when, Pos place) {
 		return switch (when) {
 			case NOW, SOON -> from;
 			case FIRST_IN_TURN, IN_TURN -> turns.places(site.turn(place));
@@ -345,7 +378,7 @@ final class Views {
 	}
 
 	private boolean isStillThere(Pos place, View last, When when) {
-		return last != null && last.higher() <= highest && from(when, place).contains(last.feet()) && !world(when, place).isDoorway(last.feet()) && isSupport(last.support(), when)
+		return last != null && last.higher() <= highest && from(when, place).has(last.feet()) && !world(when, place).isDoorway(last.feet()) && isSupport(last.support(), when)
 			&& (last.over() == null ? height(world(when, place), last.feet()) >= last.higher() : world(when, place).isEdge(last.feet(), last.over()))
 			&& isClear(last.eye(), last.point(), place, when);
 	}
@@ -360,8 +393,12 @@ final class Views {
 	 *
 	 * @param then where the player can stand by then
 	 */
-	boolean isLeft(Collection<Pos> then, Pos place, Pos block) {
+	boolean isLeft(Places then, Pos place, Pos block) {
 		return isLeft(then, place, block, of(place) != null ? When.NOW : When.SOON);
+	}
+
+	boolean isLeft(Collection<Pos> then, Pos place, Pos block) {
+		return isLeft(near(then), place, block);
 	}
 
 	/**
@@ -371,13 +408,13 @@ final class Views {
 	 */
 	boolean isHarder(Collection<Pos> level, Pos place, Pos block) {
 		View view = walking(level, place);
-		return view != null && isCut(view, block) && search(level, place, come(block), When.NOW, 0, (_, _) -> true) == null;
+		return view != null && isCut(view, block) && search(near(level), place, come(block), When.NOW, 0, (_, _) -> true) == null;
 	}
 
 	private View walking(Collection<Pos> level, Pos place) {
 		return walking.computeIfAbsent(place, _ -> {
 			View now = of(place);
-			return Optional.ofNullable(now != null && now.higher() == 0 && level.contains(now.feet()) ? now : search(level, place, Come.NOTHING, When.NOW, 0, (_, _) -> true));
+			return Optional.ofNullable(now != null && now.higher() == 0 && level.contains(now.feet()) ? now : search(near(level), place, Come.NOTHING, When.NOW, 0, (_, _) -> true));
 		}).orElse(null);
 	}
 
@@ -389,11 +426,21 @@ final class Views {
 	 */
 	boolean isAside(Pos block, Pos place, Collection<Pos> level) {
 		// So it is with most places in a tower. To look for the room of each takes much longer, and needs the turns of all their layers.
-		if (Math.abs(block.y() - place.y()) > range + highest + HIGHEST_EYES + UP_OR_DOWN) return true;
+		if (isFarAway(Math.abs(block.y() - place.y()))) return true;
 		AABB room = rooms.computeIfAbsent(place, _ -> Optional.ofNullable(room(place, level))).orElse(null);
 		if (room == null) return true;
 		for (AABB taken : taken(block)) if (taken.intersects(room)) return false;
 		return true;
+	}
+
+	/** Whether that many blocks up or down are too many for one block to be in the way of another. */
+	private boolean isFarAway(int blocks) {
+		return blocks > range + highest + HIGHEST_EYES + UP_OR_DOWN;
+	}
+
+	/** Whether {@code block} is so far below what comes with a layer that it is in the way of nothing there. A place is at most two lower than that, see {@link Site#turn}. */
+	boolean isFarBelow(Pos block, int layer) {
+		return isFarAway(layer - 2 - block.y());
 	}
 
 	/** The room that is to stay free so that a place gets its block just as before: for one view of it, the first time that there is one. Null when there is none. */
@@ -439,6 +486,11 @@ final class Views {
 		return site.turn(place) > block.y() && (isLeftInTurn(place, block) || block.y() < layer(When.HELD, place) && of(place, When.HELD) != null);
 	}
 
+	/** The same for a block that is {@link #isFarBelow}. */
+	boolean hasItsTurn(Pos place) {
+		return comesInTurn(place) || of(place, When.HELD) != null;
+	}
+
 	private boolean isLeft(Pos place, Pos block, Region after, When when) {
 		return of(place, when) != null && isLeft(after == null ? from(when, place) : turns.places(layer(when, place), block.y() + 1, after), place, block, when);
 	}
@@ -448,9 +500,9 @@ final class Views {
 		return isLeft(lasting, place, block, When.LATER);
 	}
 
-	private boolean isLeft(Collection<Pos> then, Pos place, Pos block, When when) {
+	private boolean isLeft(Places then, Pos place, Pos block, When when) {
 		View view = of(place, when);
-		return view != null && (then.contains(view.feet()) && !isCut(view, block) || search(then, place, come(block), when, highest, (_, _) -> true) != null);
+		return view != null && (then.has(view.feet()) && !isCut(view, block) || search(then, place, come(block), when, highest, (_, _) -> true) != null);
 	}
 
 	/**
@@ -510,7 +562,7 @@ final class Views {
 		return search(grid, from, place, isThere(place) ? outside(place) : around(place, List.of(), When.NOW), null, Come.NOTHING, highest, When.NOW, (_, _) -> true) != null;
 	}
 
-	private View search(Collection<Pos> from, Pos place, Come there, When when, int highest, BiPredicate<Pos, Integer> may) {
+	private View search(Places from, Pos place, Come there, When when, int highest, BiPredicate<Pos, Integer> may) {
 		Grid blocks = world(when, place);
 		if (isThere(place)) return search(blocks, from, place, outside(place), null, there, 0, when, may);
 		Turning turn = turnings.computeIfAbsent(place, site::turning);
@@ -541,7 +593,7 @@ final class Views {
 	 * @param when    when the block is placed
 	 * @param may     whether it can be from there, on so many of them
 	 */
-	private View search(Grid blocks, Collection<Pos> from, Pos place, List<Clicks.Side> sides, Turning turn, Come there, int highest, When when,
+	private View search(Grid blocks, Places from, Pos place, List<Clicks.Side> sides, Turning turn, Come there, int highest, When when,
 			BiPredicate<Pos, Integer> may) {
 		if (isInTurn(when)) {
 			int top = when == When.FIRST_IN_TURN ? site.turn(place) - 1 : Math.max(place.y(), site.turn(place) - 1);
@@ -552,7 +604,7 @@ final class Views {
 		Map<Pos, Cell> filled = there.cells();
 		Grid world = blocks.with(filled);
 		if (!air.leadsFrom(place)) return null;
-		List<Pos> around = near.computeIfAbsent(from, all -> new Nearby(all, range)).of(place);
+		List<Pos> around = from.between(low(place, highest), high(place));
 		for (Pos at : around) {
 			if (isFar(at, place, highest)) continue;
 			Pos feet = goneUp(at, filled);
@@ -597,7 +649,7 @@ final class Views {
 	/** Whether the hand does not get there from those feet, on so many helper blocks at the most, as far as that can be told without looking at the world. */
 	private boolean isFar(Pos feet, Pos place, int highest) {
 		if (place.y() - feet.y() - highest > range + HIGHEST_EYES || feet.y() - place.y() > range + 1) return true;
-		// Without a root, because this is asked for every place in a large building.
+		// Without a root, because this is asked for all of the places around each block.
 		return Mth.square(feet.x() - place.x()) + Mth.square(feet.z() - place.z()) > Mth.square(range);
 	}
 

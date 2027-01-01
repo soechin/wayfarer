@@ -1,5 +1,8 @@
 package wayfarer.client.building;
 
+import wayfarer.core.building.Nearby;
+import wayfarer.core.building.Places;
+import wayfarer.core.building.WaysIn;
 import wayfarer.core.building.WaysOut;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Grid;
@@ -9,7 +12,10 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.NavigableMap;
+import java.util.Objects;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -18,39 +24,49 @@ import java.util.stream.Stream;
  * from inside comes before that: whoever left the last gap to such a block would shut themselves in with it. One for each building. Client thread only.
  */
 final class Rooms {
-	private final Site site;
-	/** What the building means for walking when it is finished. */
-	private final Map<Pos, Cell> finished;
-	private final Views.Found within = new Views.Found();
-	/** For the turn of each layer. */
-	private final Map<Integer, Views.Found> leaving = new HashMap<>();
-	/** The places in these rooms where a player can stand. */
-	private Set<Pos> closed = Set.of();
-
-	Rooms(Site site, Map<Pos, Cell> finished) {
-		this.site = site;
-		this.finished = finished;
+	/** What is there of the building by the turn of a layer that is not there now: what it means for walking, and the layer from whose turn on it is there. */
+	private record Late(int turn, Cell cell) {
 	}
 
-	/**
-	 * Goes by how the world looks now.
-	 *
-	 * @param lasting where the player gets to when the building is finished
-	 */
-	void look(Look look, Set<Pos> lasting) {
-		closed = look.closedRooms(finished, lasting);
+	/** What was found for the turn of a layer. It is kept from look to look. */
+	private static final class Then {
+		private final WaysIn ways = new WaysIn();
+		private final Views.Found leaving = new Views.Found();
+	}
+
+	private final Site site;
+	private final Views.Found within = new Views.Found();
+	private final Map<Integer, Then> thens = new HashMap<>();
+	/** All that is still to come and can be placed only from inside, as things were at the last look, for each place that it takes. */
+	private Map<Pos, Late> late = Map.of();
+	/** The places in these rooms where a player can stand. */
+	private Nearby closed = new Nearby(Set.of());
+
+	Rooms(Site site) {
+		this.site = site;
+	}
+
+	/** @param closed the places in these rooms where a player can stand, as things are now */
+	void look(Set<Pos> closed) {
+		this.closed = new Nearby(closed);
+	}
+
+	/** Takes note that something has come to these places, or gone from there, or that nobody knows where, when it is null. */
+	void changed(Collection<Pos> places) {
+		if (places == null) thens.clear();
+		else thens.values().forEach(then -> places.forEach(then.ways::changed));
 	}
 
 	/** Forgets what is not in sight, because something has gone that was in the way. */
 	void forget() {
 		within.forget();
-		leaving.values().forEach(Views.Found::forget);
+		thens.values().forEach(then -> then.leaving.forget());
 	}
 
-	/** Forgets that of the places beside a helper block that has come. */
-	void helped(Pos helper) {
-		within.helped(helper);
-		leaving.values().forEach(found -> found.helped(helper));
+	/** Forgets that of the places beside a block that has come. */
+	void comesBeside(Pos block) {
+		within.comesBeside(block);
+		thens.values().forEach(then -> then.leaving.comesBeside(block));
 	}
 
 	/** @param places where a block is still to come */
@@ -58,11 +74,24 @@ final class Rooms {
 		return new Inside(look, views, places);
 	}
 
+	/** Goes by what comes late as things are now. */
+	private void comeLate(Map<Pos, Late> now) {
+		Map<Pos, Late> before = late;
+		Stream.concat(before.keySet().stream(), now.keySet().stream()).distinct().filter(place -> !Objects.equals(before.get(place), now.get(place)))
+			.forEach(place -> thens.forEach((layer, then) -> {
+				if (Stream.of(before, now).map(some -> some.get(place)).anyMatch(one -> one != null && one.turn() <= layer)) then.ways.changed(place);
+			}));
+		late = now;
+	}
+
 	/** What is still to come and can be placed only from inside, as things are now. */
 	final class Inside {
 		private final Look look;
 		private final Views views;
-		private final Set<Pos> places;
+		/** For each layer to which they come, the lowest first. */
+		private final NavigableMap<Integer, List<Pos>> layers;
+		/** Those of a layer that have no turn whatever comes far below them, as far as somebody has asked. */
+		private final Map<Integer, List<Pos>> without = new HashMap<>();
 		/** For the turn of each layer, as far as somebody has asked. */
 		private final Map<Integer, Turn> turns = new HashMap<>();
 
@@ -70,38 +99,59 @@ final class Rooms {
 			this.look = look;
 			this.views = views;
 			Views in = views.within(closed, within);
-			this.places = places.stream().filter(place -> site.isWanted(place) && in.comesLater(place) && !views.comesLater(place)).collect(Collectors.toSet());
+			layers = places.stream().distinct().filter(place -> site.isWanted(place) && in.comesLater(place) && !views.comesLater(place))
+				.collect(Collectors.groupingBy(site::turn, TreeMap::new, Collectors.toList()));
+			// The others would keep how the world looked then.
+			thens.keySet().retainAll(layers.keySet());
+			Map<Pos, Late> now = new HashMap<>();
+			layers.forEach((layer, all) -> all.forEach(place -> site.cells(place).forEach((at, cell) -> now.put(at, new Late(layer, cell)))));
+			comeLate(now);
 		}
 
 		/** Those of them that the player can place no more, and still get out, when the block at {@code block} is there. What still has its turn is none. */
 		List<Pos> lostBy(Pos block) {
-			Map<Integer, List<Pos>> late = places.stream().filter(place -> !place.equals(block) && !views.hasItsTurn(place, block)).collect(Collectors.groupingBy(site::turn));
-			return late.entrySet().stream().flatMap(layer -> turns.computeIfAbsent(layer.getKey(), Turn::new).lostBy(block, layer.getValue())).toList();
+			return layers.keySet().stream().flatMap(layer -> {
+				List<Pos> late = late(layer, block);
+				return late.isEmpty() ? Stream.of() : turns.computeIfAbsent(layer, Turn::new).lostBy(block, late);
+			}).toList();
+		}
+
+		/** Those of a layer that have had their turn when that block comes. */
+		private List<Pos> late(int layer, Pos block) {
+			if (views.isFarBelow(block, layer)) return without.computeIfAbsent(layer, _ -> layers.get(layer).stream().filter(place -> !views.hasItsTurn(place)).toList());
+			return layers.get(layer).stream().filter(place -> !place.equals(block) && !views.hasItsTurn(place, block)).toList();
 		}
 
 		/** The turn of a layer, when all of them are there that come no later than that. The room can still be open where something of a higher one is missing. */
 		private final class Turn {
-			private final Set<Pos> there;
+			private final int layer;
+			private final Then then;
 			private final Grid world;
 			/** From where the player still gets out by then, and what they can place from there. */
-			private final Set<Pos> reached;
+			private final Places reached;
 			private final Views before;
 
 			private Turn(int layer) {
-				there = places.stream().filter(place -> site.turn(place) <= layer).collect(Collectors.toSet());
-				Map<Pos, Cell> come = new HashMap<>();
-				there.forEach(place -> come.putAll(site.cells(place)));
-				world = look.finished(come);
-				reached = look.fromOutside(world, come.keySet());
-				before = views.in(world, reached, leaving.computeIfAbsent(layer, _ -> new Views.Found()));
+				this.layer = layer;
+				then = thens.computeIfAbsent(layer, _ -> new Then());
+				Grid cleared = look.cleared();
+				Map<Pos, Late> come = late;
+				world = cleared.with((x, y, z) -> {
+					Late one = come.get(new Pos(x, y, z));
+					return one != null && one.turn() <= layer ? one.cell() : cleared.cell(x, y, z);
+				}).remembered();
+				// The second half of a block can be one higher than its place.
+				reached = then.ways.look(look.scene(), world, layer + 2, come.keySet(), look.farthestOutside(world));
+				before = views.in(world, reached, then.leaving);
 			}
 
 			private Stream<Pos> lostBy(Pos block, List<Pos> late) {
 				Map<Pos, Cell> come = site.cells(block);
-				boolean closes = !there.contains(block) && WaysOut.parts(world, come, reached::contains);
+				Late there = Rooms.this.late.get(block);
+				boolean closes = (there == null || there.turn() > layer) && WaysOut.parts(world, come, reached::has);
 				List<Pos> atStake = late.stream().filter(place -> (closes || !before.isAside(block, place, Set.of())) && (before.of(place) != null || before.soon(place) != null)).toList();
 				if (atStake.isEmpty()) return Stream.of();
-				Set<Pos> after = closes ? look.fromOutside(world.with(come), come.keySet()) : reached;
+				Places after = closes ? then.ways.with(look.scene(), world.with(come), come.keySet()) : reached;
 				return atStake.stream().filter(place -> !before.isLeft(after, place, block));
 			}
 		}

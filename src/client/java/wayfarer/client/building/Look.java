@@ -4,6 +4,9 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.DoorBlock;
 import wayfarer.client.nav.Walking;
+import wayfarer.core.building.Places;
+import wayfarer.core.building.Reach;
+import wayfarer.core.building.Scene;
 import wayfarer.core.building.WaysOut;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Goal;
@@ -14,7 +17,6 @@ import wayfarer.core.nav.Region;
 import wayfarer.core.observe.Box;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.HashSet;
@@ -27,7 +29,6 @@ import java.util.Set;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /** The world around the player in one tick, and where they get to in it. Client thread only. */
@@ -84,6 +85,9 @@ final class Look {
 	private Region farAround;
 	private final Map<Region, Set<Pos>> firm = new IdentityHashMap<>();
 	private Map<Pos, Double> level;
+	private Scene scene;
+	/** The places outside to which they get, the farthest first. */
+	private List<Pos> away;
 
 	/** @param blocks as {@link #blocks} */
 	Look(LocalPlayer player, Plot plot, Helpers helpers, Grid blocks) {
@@ -314,68 +318,43 @@ final class Look {
 		return finished.isEmpty() ? cleared() : cleared().with(finished).remembered();
 	}
 
-	/**
-	 * The places at the building to which the player gets when the work is done, but for its doors: from outside as soon as they get there now, be it down from
-	 * a wall, so that they do not get back.
-	 *
-	 * @param finished what the work means for walking by then
-	 * @param areas    those of that world, as far as they are known
-	 */
-	Set<Pos> lasting(Map<Pos, Cell> finished, Areas areas) {
-		Grid then = near(finished(finished)).andBack();
-		Pos outside = Stream.<Supplier<Region>>of(this::region, () -> Region.around(ground, base, AROUND)).flatMap(from -> from.get().ticks().keySet().stream())
-			.filter(place -> !plot.isWithin(place) && then.standable(place)).findFirst().orElse(null);
-		return onward(then, finished.keySet(), outside == null ? region().ticks().keySet() : List.of(outside), areas);
+	/** The building as it is now, for whoever asks where the player gets to when more of it is there. */
+	Scene scene() {
+		if (scene == null) scene = new Scene(plot.box(), helpers.wayUp(), plot::surface, cleared(), this::near, this::floors);
+		return scene;
 	}
 
 	/**
-	 * The places at the building to which the player gets in that world from outside and back, also over a pillar. Outside is the farthest place to which they get
-	 * now, because the nearest one can be in a room of which only a part belongs to the building.
+	 * From where the player gets to the building when the work is done, but for its doors: from outside as soon as they get there now, be it down from a wall, so
+	 * that they do not get back.
 	 *
-	 * @param blocks what of the building is there other than now
+	 * @param finished how the world is by then
 	 */
-	Set<Pos> fromOutside(Grid then, Collection<Pos> blocks) {
-		Grid world = near(then).andBack();
-		return region().ticks().keySet().stream().filter(place -> !plot.isWithin(place) && world.standable(place)).reduce((_, farther) -> farther)
-			.map(outside -> onward(world, blocks, List.of(outside), new Areas())).orElse(Set.of());
+	Set<Pos> outside(Grid finished) {
+		Grid then = scene().atWork(finished);
+		return Stream.<Supplier<Region>>of(this::region, () -> Region.around(ground, base, AROUND)).flatMap(from -> from.get().ticks().keySet().stream())
+			.filter(place -> !plot.isWithin(place) && then.standable(place)).findFirst().map(Set::of).orElseGet(() -> region().ticks().keySet());
+	}
+
+	/** The farthest place outside to which they get now, because the nearest one can be in a room of which only a part belongs to the building. None when there is none. */
+	Set<Pos> farthestOutside(Grid world) {
+		if (away == null) away = region().ticks().keySet().stream().filter(place -> !plot.isWithin(place)).toList().reversed();
+		Grid then = scene().atWork(world);
+		return away.stream().filter(then::standable).findFirst().map(Set::of).orElse(Set.of());
 	}
 
 	/**
 	 * The places in rooms into which nobody gets when the work is done, also when a part of such a room is there already. A place under the open sky is in none.
 	 *
-	 * @param finished what the work means for walking by then
-	 * @param lasting  where the player gets to by then
+	 * @param world   how it is by then
+	 * @param lasting where the player gets to by then
+	 * @param blocks  where the blocks of the work are
 	 */
-	Set<Pos> closedRooms(Map<Pos, Cell> finished, Set<Pos> lasting) {
-		Grid then = near(finished(finished)).andBack();
-		return Stream.of(region().ticks().keySet(), floors(), finished.keySet()).flatMap(Set::stream).flatMap(place -> Stream.of(place, place.up(1)))
-			.filter(place -> !lasting.contains(place) && then.standable(place) && (!isOutside(then, place) || plot.isCovered(place))).collect(Collectors.toSet());
-	}
-
-	/**
-	 * The places at the building to which the player gets from any of these when a part of the work is done, and from which they get away again: nobody stays
-	 * under a roof that closes, for something that they could have placed before. Whoever is closed in already gets to what is there.
-	 *
-	 * @param then  the {@link #finished} world by then
-	 * @param done  where the blocks of that part are
-	 * @param from  where they can be while they do it; whoever builds up what they stand on goes up with it
-	 * @param areas those of that world, as far as they are known
-	 */
-	Set<Pos> goingOn(Grid then, Collection<Pos> done, Collection<Pos> from, Areas areas) {
-		return onward(near(then).andBack(), done, from, areas);
-	}
-
-	/**
-	 * @param then   a world that ends near the building, so that there is no need to end the search anywhere else
-	 * @param blocks what of the building is there by then
-	 */
-	private Set<Pos> onward(Grid then, Collection<Pos> blocks, Collection<Pos> from, Areas areas) {
-		return areas.from(then, from, place -> isNear(place) ? onTop(then, place, plot.box().y2() + 1) : place, at -> isOutside(then, at), reached -> {
-			Set<Pos> floors = new LinkedHashSet<>(floors());
-			blocks.forEach(block -> floors.addAll(List.of(block, block.up(1))));
-			reached.addAll(WaysUp.onTop(then, floors, reached, helpers.wayUp()));
-			return reached;
-		});
+	Set<Pos> closedRooms(Grid world, Places lasting, Set<Pos> blocks) {
+		Grid then = scene().atWork(world);
+		Reach.Work work = scene().work(plot.box().y2() + 1);
+		return Stream.of(region().ticks().keySet(), floors(), blocks).flatMap(Set::stream).flatMap(place -> Stream.of(place, place.up(1)))
+			.filter(place -> !lasting.has(place) && then.standable(place) && (!work.isOutside(then, place) || plot.isCovered(place))).collect(Collectors.toSet());
 	}
 
 	/** The places at the building, and right beside it, where there can be something to stand on now, also on a pillar: those with a block, and those above one. */
@@ -398,11 +377,6 @@ final class Look {
 		return floors;
 	}
 
-	/** Whether nothing of the building is around the player there, or above them, so that they get away, be it over helper blocks. */
-	private boolean isOutside(Grid grid, Pos at) {
-		return !plot.isWithin(at) || IntStream.rangeClosed(at.y() + 2, plot.box().y2()).allMatch(y -> grid.cell(at.x(), y, at.z()).kind() == Cell.Kind.OPEN);
-	}
-
 	/**
 	 * That world without what is farther from the building, so that looking for ways ends there. Design choice. Cost: where the only way leads farther around,
 	 * such as along a cliff, there is none for the building.
@@ -413,12 +387,6 @@ final class Look {
 
 	private boolean isNear(Pos place) {
 		return WaysOut.isAt(around, place);
-	}
-
-	/** The place on top of what has come to where the feet were, from there up to {@code highest}. */
-	private static Pos onTop(Grid grid, Pos place, int highest) {
-		while (place.y() < highest && !grid.open(List.of(place)) && !grid.standable(place)) place = place.up(1);
-		return place;
 	}
 
 	/**

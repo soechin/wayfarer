@@ -535,21 +535,21 @@
 | `overAPlaceThatIsLeftOutTheyGoOnFromTheSideFromWhichOneComes` | 門口這一格不列入時，跨過它之後的下一格：從東邊過得到西邊，從西邊只回得到起點 |
 | `theyEndAfterSoManyPlaces` | 平原很大時找不到最遠的角落，近一點的還是找得到 |
 
-## AreaTest
+## AreasTest
 
-彼此都走得過去也走得回來的地方，以及放上或拿走方塊之後它們怎麼變。
+把彼此都走得過去也走得回來的地方歸成一區一區，以及放上或拿走方塊之後它們怎麼變。
 
 | 測試 | 檢查什麼 |
 |---|---|
-| `aBlockOnTheGroundTakesOnePlaceAndBringsAnother` | 放了方塊的那一格沒了，多出它上面那一格 |
-| `whatIsFarAwayChangesNothing` | 高高在上的方塊不影響 |
-| `theLastGapInAWallPartsIt` | 牆上最後的缺口補起來後，要重新找 |
-| `whereNothingIsLeftAroundItItIsLookedForAnew` | 方塊附近再也沒有地方可站時，要重新找 |
-| `besideWaterItIsLookedForAnew` | 方塊附近有水，或原本是它擋住水時，要重新找 |
-| `nobodyStandsInTheAir` | 從半空中出發時一格都沒有 |
-| `whereNoStepLeadsBackItIsLookedForAnew` | 進田的路被擋住、只剩出田的路時，要重新找 |
-| `withFieldsItIsWhatALookFromTheSamePlaceFinds` | 在 100 個隨機世界裡放上或拿走方塊和田，每個世界最多 60 次，結果都和從最初那一格重新找一遍一樣 |
-| `itIsWhatALookAllAroundFinds` | 在 300 個隨機世界裡放上或拿走方塊，每個世界最多 60 次，結果都和全部重新找一遍一樣 |
+| `nobodyStandsInTheAirNorInTheGround` | 半空中和地底下一格都沒有 |
+| `theLastGapInAWallPartsThemAndAnotherOneJoinsThemAgain` | 補上最後的缺口後兩邊各成一區，大的那邊照舊；另開一個缺口就又合成一區 |
+| `whatIsFarAwayChangesNothing` | 高高在上的方塊自成一區，地上那一區不變 |
+| `theyAreFoundByWhereTheyAre` | 找得到兩個角落之間的地方，不會多也不會少 |
+| `aStepThatDoesNotLeadBackPartsThem` | 從田裡上得到旁邊的方塊，卻不會再跳回田裡，所以算兩區 |
+| `theyAreWhatALookAtAllOfItFinds` | 在 60 個隨機世界裡各改 60 次，每次放上或拿走最多 3 格方塊、門口、田或水，結果都和全部重新找一遍一樣，而且每一格換到哪一區都有通知 |
+| `theyAreWhereThePlayerGetsTo` | 在 300 個沒有田和門口的隨機世界裡，從每一格走得到的，剛好就是它那一整區 |
+| `aBlockTakesNoLongerInALargeBuildingThanInASmallOne` | 建築大約 9 倍時，在房間裡放一塊、或封掉兩個房間之間的一條路，要看的方塊數完全一樣 |
+| `toPartARoomFromTheRestTakesNoLongerInALargeBuilding` | 封掉一個房間最後的出入口也一樣，建築大約 15 倍時要看的方塊數不變 |
 
 ## StepsTest
 

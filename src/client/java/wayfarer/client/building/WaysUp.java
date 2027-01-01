@@ -1,7 +1,7 @@
 package wayfarer.client.building;
 
+import wayfarer.core.building.Reach;
 import wayfarer.core.building.Vicinity;
-import wayfarer.core.nav.Body;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
@@ -27,8 +27,6 @@ import java.util.stream.Stream;
  * thread only.
  */
 final class WaysUp {
-	/** Derived: what a player takes on top of a pillar, the feet, the head, and the place above it into which they jump for the last block. */
-	private static final int ROOM = 3;
 	/**
 	 * One of these ways.
 	 *
@@ -78,7 +76,7 @@ final class WaysUp {
 		List<WayUp> up = new ArrayList<>();
 		for (Pos to : tops) {
 			for (Pos beside : to.beside()) {
-				Pos top = top(look.grid, to, beside);
+				Pos top = Reach.top(look.grid, to, beside);
 				for (int higher = 1; higher <= Math.min(most, top.y() - lowest); higher++) {
 					Pos from = top.down(higher);
 					Double way = all.get(from);
@@ -120,7 +118,7 @@ final class WaysUp {
 	record Top(Set<Pos> places, List<Set<Pos>> ways) {
 		/** Of how many blocks the lowest of these pillars is. */
 		int higher() {
-			return ways.stream().mapToInt(Set::size).min().orElseThrow() - ROOM;
+			return ways.stream().mapToInt(Set::size).min().orElseThrow() - Reach.ROOM;
 		}
 
 		/** Whether no such pillar can be there any more when there is something in these places. */
@@ -145,7 +143,7 @@ final class WaysUp {
 			if (reached.contains(to)) continue;
 			Top known = tops.stream().filter(top -> top.places().contains(to)).findFirst().orElse(null);
 			if (known != null && !all || !grid.standable(to) || grid.isDoorway(to)) continue;
-			List<Set<Pos>> ways = to.beside().stream().map(beside -> top(grid, to, beside)).flatMap(top -> ways(grid, top, reached, Math.min(highest, top.y() - lowest))).toList();
+			List<Set<Pos>> ways = to.beside().stream().map(beside -> Reach.top(grid, to, beside)).flatMap(top -> ways(grid, top, reached, Math.min(highest, top.y() - lowest))).toList();
 			if (ways.isEmpty()) continue;
 			if (known == null) {
 				known = new Top(Region.around(grid, to, Look.AROUND).ticks().keySet().stream().filter(place -> !reached.contains(place)).collect(Collectors.toSet()), new ArrayList<>());
@@ -159,14 +157,9 @@ final class WaysUp {
 	/** What the pillars take that lead up there from one of those places. No such pillar goes through a block, so what is below the first one does not matter. */
 	private static Stream<Set<Pos>> ways(Grid grid, Pos top, Set<Pos> reached, int highest) {
 		Predicate<Pos> isFree = at -> grid.cell(at).kind() == Cell.Kind.OPEN;
-		if (!IntStream.range(0, ROOM).mapToObj(top::up).allMatch(isFree)) return Stream.empty();
+		if (!IntStream.range(0, Reach.ROOM).mapToObj(top::up).allMatch(isFree)) return Stream.empty();
 		return IntStream.rangeClosed(1, highest).mapToObj(top::down).takeWhile(isFree).filter(reached::contains)
-			.map(foot -> IntStream.range(foot.y(), top.y() + ROOM).mapToObj(y -> new Pos(foot.x(), y, foot.z())).collect(Collectors.toSet()));
-	}
-
-	/** The top of the pillar in the column of {@code beside} from which the player gets to {@code to}: one below it, but not where a jump does not get as high, such as onto a slab. */
-	private static Pos top(Grid grid, Pos to, Pos beside) {
-		return grid.floor(to) - beside.down(1).y() > Body.JUMP_HEIGHT ? beside : beside.down(1);
+			.map(foot -> IntStream.range(foot.y(), top.y() + Reach.ROOM).mapToObj(y -> new Pos(foot.x(), y, foot.z())).collect(Collectors.toSet()));
 	}
 
 	private static int lowest(Set<Pos> places) {

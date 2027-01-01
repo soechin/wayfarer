@@ -5,6 +5,7 @@ import wayfarer.client.nav.Walking;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.core.building.BuildRules;
 import wayfarer.core.building.Hold;
+import wayfarer.core.building.Nearby;
 import wayfarer.core.building.Stop;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
@@ -135,7 +136,7 @@ final class Reasons {
 	}
 
 	private Views views(Grid grid, Set<Pos> from) {
-		return new Views(player, site, helpers, grid, grid, from, Set.of(), null, helpers.most(), new Views.Found());
+		return new Views(player, site, helpers, grid, grid, new Nearby(from), new Nearby(Set.of()), null, helpers.most(), new Views.Found());
 	}
 
 	/** One place for all of the same room, so that the reply does not tell another one for each block. */

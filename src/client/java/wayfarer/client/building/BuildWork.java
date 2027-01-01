@@ -19,15 +19,20 @@ import wayfarer.core.building.BuildReport;
 import wayfarer.core.building.BuildRules;
 import wayfarer.core.building.Hold;
 import wayfarer.core.building.Need;
+import wayfarer.core.building.Nearby;
 import wayfarer.core.building.Part;
+import wayfarer.core.building.Places;
 import wayfarer.core.building.Stop;
 import wayfarer.core.building.Stretch;
+import wayfarer.core.building.Turns;
 import wayfarer.core.building.Unfinished;
+import wayfarer.core.building.WaysIn;
 import wayfarer.core.building.WorkProgress;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
 import wayfarer.core.nav.Body;
 import wayfarer.core.nav.Cell;
+import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Way;
 import wayfarer.core.result.ErrorCode;
@@ -158,12 +163,12 @@ final class BuildWork implements Action {
 	private final SmallThings doing = new SmallThings();
 	private final Moving moving;
 	/** Where the player still gets to when the building is finished, or null when that is to be looked at anew. */
-	private Set<Pos> lasting;
+	private Places lasting;
 	private Turns turns;
 	/** What the building means for walking when it is finished. */
 	private final Map<Pos, Cell> finished;
-	/** The areas of the world by then, as far as they are known. Nothing that is placed of the building changes them, but a helper block does. */
-	private Areas whenFinished = new Areas();
+	/** The same as it was last, from which that goes on. */
+	private WaysIn whenFinished = new WaysIn();
 	/** Where something has come or gone since the last look, also what is not the player's work. */
 	private final ChangedBlocks changes;
 	/** The {@link Look#pillars} at the last look. */
@@ -217,7 +222,7 @@ final class BuildWork implements Action {
 		this.goesOn = goesOn;
 		this.remember = remember;
 		finished = site.finished();
-		rooms = new Rooms(site, finished);
+		rooms = new Rooms(site);
 		helpers = new Helpers(player, site);
 		helpers.takeOver(before);
 		stands = new Stands(player, helpers, true, true);
@@ -303,13 +308,14 @@ final class BuildWork implements Action {
 		widest = Math.max(widest, look.wide());
 		int higher = helpers.growth() + helpers.pillar().size();
 		if (lasting == null) {
-			lasting = look.lasting(finished, whenFinished);
-			rooms.look(look, lasting);
+			Grid then = look.finished(finished);
+			lasting = whenFinished.look(look.scene(), then, site.box().y2() + 1, finished.keySet(), look.outside(then));
+			rooms.look(look.closedRooms(then, lasting, finished.keySet()));
 		}
 		if (turns == null) turns = new Turns(finished, site::isSolid);
 		Set<Pos> heldUp = places.stream().filter(place -> !progress.isDue(place) || !attempts.isOpen(place)).flatMap(place -> site.places(place).stream()).collect(Collectors.toSet());
-		Views from = new Views(player, site, helpers, look.ground, look.finished(finished), look.region().ticks().keySet(), lasting,
-			turns.look(look, heldUp, helpers.wayUp()), higher, views);
+		Views from = new Views(player, site, helpers, look.ground, look.finished(finished), new Nearby(look.region().ticks().keySet()), lasting,
+			turns.look(look.scene(), look.region().ticks().keySet(), heldUp), higher, views);
 		stands.comeLater(from::comesLater);
 		if (parts == null || !parts.keySet().containsAll(places)) {
 			parts = Part.of(places, place -> site.isDoor(place) && from.comesLater(place), place -> site.kind(place).furnishes && from.comesLater(place), site::isSolid);
@@ -326,16 +332,26 @@ final class BuildWork implements Action {
 		Set<Pos> changed = changes.sinceLastTime();
 		if (changed == null) {
 			lasting = null;
-			whenFinished = new Areas();
+			whenFinished = new WaysIn();
 			turns = null;
+			rooms.changed(null);
+			forgetViews();
 			return;
+		}
+		if (changed.stream().anyMatch(place -> site.state(place).isAir())) {
+			forgetViews();
+		} else {
+			changed.forEach(views::comesBeside);
+			changed.forEach(rooms::comesBeside);
 		}
 		// By then the pillars are gone, so that nothing changes when the player goes up or down on one.
 		List<Pos> others = changed.stream().filter(place -> !pillars.contains(place) && !look.pillars().contains(place) || look.cleared().cell(place).kind() != Cell.Kind.OPEN).toList();
 		pillars = look.pillars();
 		if (others.isEmpty()) return;
 		lasting = null;
-		whenFinished.changed(others);
+		// What comes of the building is there anyway when it is finished.
+		others.stream().filter(place -> !finished.containsKey(place)).forEach(whenFinished::changed);
+		rooms.changed(others);
 		if (turns != null) others.forEach(turns::changed);
 	}
 
@@ -504,10 +520,6 @@ final class BuildWork implements Action {
 			if (stays) built.merge(pos, new Built(1, from), (before, one) -> new Built(before.blocks() + one.blocks(), from));
 			if (task.sets()) built.putIfAbsent(pos, new Built(1, from));
 			if (task.isOnBlock()) forgetViews();
-			if (task.target() != null) {
-				views.helped(pos);
-				rooms.helped(pos);
-			}
 			worked(pos, stays || task.isOnBlock());
 		});
 		return true;
