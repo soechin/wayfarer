@@ -58,7 +58,8 @@ public final class TradeRules {
 		if (same.isEmpty()) same = which(offers, offer -> offer.gives().isMeantBy(wish.item()));
 		if (same.isEmpty()) {
 			return refuse(ErrorCode.NO_ITEM, who + " does not give " + wish.item() + "; it gives " + offers.stream().map(offer -> offer.gives().name()).distinct()
-				.collect(Collectors.joining(", ")), "name one of these, or go next to another villager");
+				.collect(Collectors.joining(", ")), "name one of these, or with trader another one that get_surroundings lists, such as trader=librarian; when you mean another "
+				+ trader.name() + ", go beside them with goto first");
 		}
 		List<Integer> meant = same.stream().filter(i -> wish.pay() == null || offers.get(i).price().stream().anyMatch(cost -> cost.goods().isMeantBy(wish.pay())))
 			.toList();

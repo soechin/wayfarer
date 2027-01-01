@@ -3,6 +3,7 @@ package wayfarer.client.trading;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.MerchantScreen;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
@@ -50,29 +51,37 @@ public final class Trading {
 	/**
 	 * Checks whether there is someone to trade with, and starts trading with the nearest until {@code cancelled} is done.
 	 *
+	 * @param whom  the profession of a villager, or {@code wandering_trader}; null for anybody
 	 * @param item  what to get, or null to only hear what is offered
 	 * @param pay   one of the things to pay for it, or null when that does not matter
 	 * @param times how many trades
 	 */
-	public Started start(String item, String pay, int times, Future<?> cancelled) {
+	public Started start(String whom, String item, String pay, int times, Future<?> cancelled) {
 		ToolResult unavailable = control.unavailableToSpectators("trade");
 		if (unavailable != null) return Started.answered(unavailable);
 		LocalPlayer player = Minecraft.getInstance().player;
+		String asked = whom == null ? null : asked(whom);
+		if (whom != null && asked == null) return Started.answered(TraderRules.unknown(whom));
 		Named wanted = item == null ? null : Carried.named(item);
 		if (item != null && wanted == null) return Started.answered(Carried.noItem(item));
 		Named paid = pay == null ? null : Carried.named(pay);
 		if (pay != null && paid == null) return Started.answered(Carried.noItem(pay));
 		List<AbstractVillager> traders = Nearby.of(AbstractVillager.class, player);
-		TraderRules.Choice choice = choose(player, traders);
+		TraderRules.Choice choice = choose(player, asked, traders);
 		List<AbstractVillager> others = choice.others().stream().map(traders::get).toList();
-		Started refused = Started.refused(hindrance(choice, traders), () -> hindrance(choose(player, others), others));
+		Started refused = Started.refused(hindrance(choice, traders), () -> hindrance(choose(player, asked, others), others));
 		if (refused != null) return refused;
 		Wish wish = wanted == null ? null : new Wish(wanted.name(), paid == null ? null : paid.name(), times);
 		return control.start(player, new Visit(player, traders.get(choice.trader()), wish), cancelled);
 	}
 
-	private static TraderRules.Choice choose(LocalPlayer player, List<AbstractVillager> traders) {
-		return TraderRules.choose(traders.stream().map(trader -> new Candidate(name(trader), MobSight.of(player, trader).seen(trader), unfit(trader))).toList(),
+	/** As {@link #name} has it, or null when there are no such traders. */
+	private static String asked(String whom) {
+		return MobSight.kind(whom) == EntityTypes.WANDERING_TRADER ? MobSight.id(EntityTypes.WANDERING_TRADER) : Professions.named(whom);
+	}
+
+	private static TraderRules.Choice choose(LocalPlayer player, String asked, List<AbstractVillager> traders) {
+		return TraderRules.choose(asked, traders.stream().map(trader -> new Candidate(name(trader), MobSight.of(player, trader).seen(trader), unfit(trader))).toList(),
 			player.entityInteractionRange());
 	}
 
@@ -165,7 +174,7 @@ public final class Trading {
 		/** It can fall asleep or walk away meanwhile. */
 		@Override
 		protected ToolResult refusal() {
-			return choose(player, List.of(mob)).refused();
+			return choose(player, null, List.of(mob)).refused();
 		}
 
 		/** The client is not told why the server does not open it. Vanilla: {@code Villager.mobInteract}. */

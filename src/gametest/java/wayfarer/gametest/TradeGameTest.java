@@ -203,7 +203,8 @@ public class TradeGameTest implements FabricClientGameTest {
 		check("ERR NO_ITEM | " + farmer + " does not take carrot for that; it gives emerald:1 for potato:26 or emerald:1 for wheat:20"
 			+ " | hint=leave out pay, or name what it takes", trade(ctx, mcp, "emerald", "carrot", 1), "with something else to pay");
 		check("ERR NO_ITEM | " + farmer + " does not give apple; it gives emerald, enchanted_book[unbreaking:1], enchanted_book[mending:1]"
-			+ " | hint=name one of these, or go next to another villager", trade(ctx, mcp, "apple", null, 1), "with what is not offered");
+			+ " | hint=name one of these, or with trader another one that get_surroundings lists, such as trader=librarian; when you mean another farmer, go beside them with"
+			+ " goto first", trade(ctx, mcp, "apple", null, 1), "with what is not offered");
 		expectCarried(ctx, server, "book 2, emerald 9, potato 30, wheat 40", "after refusing to choose");
 		check("OK got=emerald n=2 carry=11 paid=wheat:40 left=14 " + FARMER, trade(ctx, mcp, "emerald", "wheat", 2), "with what to pay");
 		check("OK got=enchanted_book n=1 enchantments=mending:1 carry=1 paid=emerald:5,book:1 left=11 " + FARMER,
@@ -315,6 +316,14 @@ public class TradeGameTest implements FabricClientGameTest {
 		MobScene.summon(ctx, server, "villager", BESIDE, librarian);
 		farmer(ctx, server, SELL_WHEAT);
 		check("OK " + FARMER + "\noffers\n- emerald n=1 price=wheat:20 left=16 can_pay=1", trade(ctx, mcp, null, null, null), "with two in reach");
+		String other = "OK trader=librarian level=1 pos=" + text(BESIDE) + "\noffers\n- enchanted_book n=1 enchantments=mending:1 price=emerald:5,book:1 left=12 can_pay=0";
+		for (String whom : List.of("librarian", "minecraft:librarian")) check(other, tradeWith(ctx, mcp, whom), "with the farther one of two in reach");
+		check("ERR CANNOT_REACH | there is no wandering_trader near you | hint=call find_mobs with wandering_trader to look for one farther away, then go beside it with goto;"
+			+ " when it finds none, go somewhere else and call it again", tradeWith(ctx, mcp, "wandering_trader"), "with nobody of that kind");
+		for (String nobody : List.of("none", "villager", "Lib rarian")) {
+			check("ERR INVALID_ARGUMENT | there is no trader " + nobody + " | hint=give trader: the profession that get_surroundings has in brackets, such as librarian for"
+				+ " villager[librarian], or wandering_trader", tradeWith(ctx, mcp, nobody), "with what is no profession");
+		}
 		clean(ctx, server);
 		farmer(ctx, server, SELL_WHEAT);
 		server.runCommand("fill -1 " + FEET + " 1 1 " + (FEET + 2) + " 1 glass");
@@ -584,6 +593,15 @@ public class TradeGameTest implements FabricClientGameTest {
 	private static String trade(ClientGameTestContext ctx, McpTestClient mcp, String item, String pay, Integer count) {
 		String reply = mcp.call(ctx, "trade", arguments(item, pay, count));
 		// Until the server has closed the trade, it sends what changes in the inventory to a screen that the client no longer has.
+		ctx.waitTicks(2);
+		return reply;
+	}
+
+	/** Looks at the offers of this one. */
+	private static String tradeWith(ClientGameTestContext ctx, McpTestClient mcp, String whom) {
+		JsonObject o = new JsonObject();
+		o.addProperty("trader", whom);
+		String reply = mcp.call(ctx, "trade", o);
 		ctx.waitTicks(2);
 		return reply;
 	}

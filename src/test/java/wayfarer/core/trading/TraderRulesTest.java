@@ -13,6 +13,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 class TraderRulesTest {
 	private static final double REACH = 3;
+	private static final String FARTHER = " to look for one farther away, then go beside it with goto; when it finds none, go somewhere else and call it again";
+	private static final String TAKES_ONE = "to give one a profession, place a block for it near them that nobody uses, such as a composter or a lectern";
+	private static final String OTHERS = "; when that fails too, go on with goto, and call get_surroundings to look for others";
 
 	@Test
 	void theNearestThatTradesIsTaken() {
@@ -49,8 +52,35 @@ class TraderRulesTest {
 
 	@Test
 	void saysWhenThereIsNone() {
-		assertEquals("ERR CANNOT_REACH | there is no villager near you"
-				+ " | hint=call find_mobs with villager to look for one farther away, then go beside it with goto; when it finds none, go somewhere else and call it again", refused());
+		assertEquals("ERR CANNOT_REACH | there is no villager near you | hint=call find_mobs with villager" + FARTHER, refused());
+	}
+
+	@Test
+	void theNearestWithTheProfessionThatIsAskedForIsTaken() {
+		TraderRules.Choice choice = TraderRules.choose("librarian", List.of(named("librarian", 2.5), seen(1), named("farmer", 1), named("librarian", 2)), REACH);
+		assertNull(choice.refused());
+		assertEquals(3, choice.trader());
+		assertEquals(List.of(1), TraderRules.choose("wandering_trader", List.of(far(7), new Candidate("wandering_trader", new SeenMob("1,2,3", 9, false, null), null)), REACH).others());
+	}
+
+	@Test
+	void whoHasNoProfessionCanStillGetTheOneThatIsAskedFor() {
+		assertEquals("ERR NOT_ALLOWED | no librarian near you trades now (without a profession: 1, asleep: 1); the nearest is at 1,2,3 | hint=" + TAKES_ONE
+				+ "; a villager sleeps at night: call trade again in the morning" + OTHERS,
+			refused("librarian", named("farmer", 1), unfit(2, Unfit.JOBLESS), new Candidate("librarian", new SeenMob("4,5,6", 2.5, true, null), Unfit.ASLEEP)));
+		assertEquals("ERR CANNOT_REACH | there is no wandering_trader near you | hint=call find_mobs with wandering_trader" + FARTHER, refused("wandering_trader", unfit(2, Unfit.JOBLESS)));
+	}
+
+	@Test
+	void saysWhenThereIsNoneOfThatProfession() {
+		assertEquals("ERR CANNOT_REACH | there is no librarian near you | hint=call find_mobs with villager" + FARTHER,
+			refused("librarian", named("farmer", 1), unfit(2, Unfit.YOUNG)));
+	}
+
+	@Test
+	void saysHowToNameATrader() {
+		assertEquals("ERR INVALID_ARGUMENT | there is no trader villager | hint=give trader: the profession that get_surroundings has in brackets, such as librarian for "
+			+ "villager[librarian], or wandering_trader", TraderRules.unknown("villager").text());
 	}
 
 	@Test
@@ -64,8 +94,7 @@ class TraderRulesTest {
 	void tellsWhatHelpsToKnowAboutEachReason() {
 		String answer = "ERR NOT_ALLOWED | no villager near you trades now (%s: 1); the nearest is at 1,2,3 | hint=%s";
 		assertEquals(answer.formatted("nitwit", "go on with goto, and call get_surroundings to look for others; a nitwit never trades"), refused(unfit(1, Unfit.NITWIT)));
-		assertEquals(answer.formatted("without a profession", "to give one a profession, place a block for it near them that nobody uses, such as a composter or a lectern"
-			+ "; when that fails too, go on with goto, and call get_surroundings to look for others"), refused(unfit(1, Unfit.JOBLESS)));
+		assertEquals(answer.formatted("without a profession", TAKES_ONE + OTHERS), refused(unfit(1, Unfit.JOBLESS)));
 	}
 
 	private static Candidate far(double distance) {
@@ -73,9 +102,13 @@ class TraderRulesTest {
 	}
 
 	private static void assertOthers(List<Integer> expected, boolean tooFar, Candidate... traders) {
-		TraderRules.Choice choice = TraderRules.choose(List.of(traders), REACH);
+		TraderRules.Choice choice = TraderRules.choose(null, List.of(traders), REACH);
 		assertEquals(expected, choice.others());
 		assertEquals(tooFar, choice.tooFar());
+	}
+
+	private static Candidate named(String profession, double distance) {
+		return new Candidate(profession, new SeenMob("7,8,9", distance, true, null), null);
 	}
 
 	private static Candidate seen(double distance) {
@@ -87,13 +120,17 @@ class TraderRulesTest {
 	}
 
 	private static void assertChosen(int expected, Candidate... traders) {
-		TraderRules.Choice choice = TraderRules.choose(List.of(traders), REACH);
+		TraderRules.Choice choice = TraderRules.choose(null, List.of(traders), REACH);
 		assertNull(choice.refused());
 		assertEquals(expected, choice.trader());
 	}
 
 	private static String refused(Candidate... traders) {
-		TraderRules.Choice choice = TraderRules.choose(List.of(traders), REACH);
+		return refused(null, traders);
+	}
+
+	private static String refused(String asked, Candidate... traders) {
+		TraderRules.Choice choice = TraderRules.choose(asked, List.of(traders), REACH);
 		assertEquals(-1, choice.trader());
 		return choice.refused().text();
 	}

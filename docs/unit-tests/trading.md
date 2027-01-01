@@ -25,6 +25,10 @@ Whom the player trades with.
 | `allThatThePlayerCannotClickOnFromHereAreWorthTheWay` | All that are too far away or behind something are told, the nearest first, and none when the player can click on one from where they stand |
 | `saysWhatIsInFrontOfIt` | The reason when something is in front of it |
 | `saysWhenThereIsNone` | The reason when nobody is around |
+| `theNearestWithTheProfessionThatIsAskedForIsTaken` | With a profession, or the wandering trader, the nearest of those is taken, and nobody else |
+| `whoHasNoProfessionCanStillGetTheOneThatIsAskedFor` | When nobody with the profession trades now, the reason counts the villagers without one too, but not for the wandering trader |
+| `saysWhenThereIsNoneOfThatProfession` | The reason when there is none with the profession, and the hint names what find_mobs takes |
+| `saysHowToNameATrader` | The reason when there is no such profession |
 | `countsWhyNoneTrades` | The reason counts the babies, nitwits, those without a profession and those asleep |
 | `tellsWhatHelpsToKnowAboutEachReason` | The hint says that a nitwit never trades. How a villager gets a profession comes before the search for others |
 

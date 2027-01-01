@@ -25,6 +25,10 @@
 | `allThatThePlayerCannotClickOnFromHereAreWorthTheWay` | 列出所有太遠或被擋住的，最近的在前；在原地就點得到其中一個時，一個都不列 |
 | `saysWhatIsInFrontOfIt` | 前面有東西擋著時的原因 |
 | `saysWhenThereIsNone` | 附近沒有人時的原因 |
+| `theNearestWithTheProfessionThatIsAskedForIsTaken` | 指定職業或流浪商人時，選那種人之中最近的，不選別人 |
+| `whoHasNoProfessionCanStillGetTheOneThatIsAskedFor` | 指定的職業現在沒有人能交易時，原因也會把沒有職業的村民算進去；指定流浪商人時不算 |
+| `saysWhenThereIsNoneOfThatProfession` | 沒有人有指定的職業時的原因，提示寫的是 find_mobs 認得的名稱 |
+| `saysHowToNameATrader` | 沒有這種職業時的原因 |
 | `countsWhyNoneTrades` | 原因會寫出小孩、傻子、沒有職業的和正在睡覺的各有幾個 |
 | `tellsWhatHelpsToKnowAboutEachReason` | 提示會說傻子永遠不交易。村民怎麼得到職業，寫在去找別的村民之前 |
 

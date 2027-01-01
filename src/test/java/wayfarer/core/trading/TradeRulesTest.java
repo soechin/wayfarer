@@ -44,7 +44,8 @@ class TradeRulesTest {
 
 	@Test
 	void whatItDoesNotGiveIsRefused() {
-		assertEquals("ERR NO_ITEM | the farmer at 1,2,3 does not give apple; it gives emerald, bread | hint=name one of these, or go next to another villager",
+		assertEquals("ERR NO_ITEM | the farmer at 1,2,3 does not give apple; it gives emerald, bread | hint=name one of these, or with trader another one that get_surroundings lists, "
+				+ "such as trader=librarian; when you mean another farmer, go beside them with goto first",
 			refused(new Wish("apple", null, 1), WHEAT, POTATO, BREAD));
 	}
 

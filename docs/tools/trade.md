@@ -6,6 +6,7 @@ Buys from and sells to a villager or wandering trader within reach. Without `ite
 
 | Name | Meaning |
 |---|---|
+| `trader` | Whom to trade with: the profession of a villager, such as `librarian`, or `wandering_trader`. Without it, the nearest of all |
 | `item` | Id of what to get: `emerald`, `bread`. `minecraft:` in front may be left out. An enchanted book is told apart by its enchantment and a potion by its effect, in brackets: `enchanted_book[mending]`, `tipped_arrow[healing]`. Without it the tool only lists what is offered |
 | `pay` | Id of one of the things that are paid for it: `wheat`. Only needed when several offers give the same item. Only with `item` |
 | `count` | How many times to take the offer, 1 to 64. Without it once. Only with `item` |
@@ -48,9 +49,10 @@ OK got=bread n=30 carry=33 paid=emerald:5 left=7 trader=farmer level=2 pos=12,64
 
 ### With whom
 
-- With the nearest that trades now and that the player sees and reaches from where they stand, 3 blocks from the eyes in survival mode. When there is none, the player [walks to where they reach the nearest](README.md#getting-within-reach). [get_surroundings](get_surroundings.md#mobs) tells where the villagers are and which professions they have.
+- With the nearest of those that `trader` names, or of all without it, that trades now and that the player sees and reaches from where they stand, 3 blocks from the eyes in survival mode. When there is none, the player [walks to where they reach the nearest](README.md#getting-within-reach). [get_surroundings](get_surroundings.md#mobs) tells where the villagers are and which professions they have.
 - Another one can be the nearest at the next call, so the reply always names the trader and where they stand. For the same reason an offer is named by what it gives, and not by a number.
 - Babies, nitwits, villagers without a profession and those asleep are passed over. When there is nobody else, the reason counts them. For one without a profession or asleep, the hint says first what helps, and then to look for others.
+- With `trader`, the reason counts those without a profession too, because they can still get the one that was asked for.
 - The player looks at the trader and clicks on them. A name tag or spawn egg in hand would be used on them instead, and shears would cut the leads of a wandering trader's llamas, so the player takes something else in hand first.
 - The screen of the trader is usually open for less than a second, and closes then.
 
@@ -101,7 +103,7 @@ When it ends for any reason:
 
 ## Limits
 
-- **Which trader** cannot be chosen when several are in reach. The player has to go closer to the other one.
+- **Which of several with the same profession** cannot be chosen. The player has to go closer to the one that is meant.
 - **Why a trade does not open** the client is not told. Someone else can be trading there, the villager can have no offers, or the server does not allow it. The reason names all three, after 5 seconds.
 - **Sold out**: a villager makes its offers again at its workstation, up to twice a day. A wandering trader never does.
 - **Special things to pay**: some offers of a data pack ask for an item with a certain property. The tool pays only with one that has that property and nothing else.
@@ -110,11 +112,11 @@ When it ends for any reason:
 ## Errors
 
 - `INVALID_ARGUMENT`
-  - There is no such item.
+  - There is no such item, or no such profession.
   - `count` is not from 1 to 64, or `count` or `pay` is given without `item`.
   - Several offers give the item. The reason lists them.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world while trading.
-- `CANNOT_REACH`: nobody to trade with is around, the player does not [get within reach](README.md#getting-within-reach) of the nearest, or from everywhere near they are behind something. The reason says where they are, and what is in front.
+- `CANNOT_REACH`: nobody to trade with is around, or nobody of the profession that was asked for, the player does not [get within reach](README.md#getting-within-reach) of the nearest, or from everywhere near they are behind something. The reason says where they are, and what is in front.
 - `NO_ITEM`
   - The trader does not give the item, or not for `pay`. The reason says what they give.
   - The offer is sold out, or cannot be taken so often.
@@ -156,14 +158,14 @@ Listing and trading:
 - A wandering trader takes bottles of water and not a potion of healing, and gives tipped arrows.
 - With every slot taken, two trades find room because all emeralds are paid.
 - A name tag in hand is not used on the villager, and shears in hand do not cut the lead between a wandering trader and a llama.
-- Of two in reach, the nearest is taken.
+- Of two in reach, the nearest is taken, and with `trader` the farther one that has that profession.
 
 Refused, with nothing traded:
 
 - `NO_ITEM`: too little wheat with renamed wheat and wheat in the off hand, a damaged and an enchanted sword, sold out, nearly sold out, and an item or a thing to pay that is not in the offers.
 - `NOT_ALLOWED`: room for one of two trades, a baby, a nitwit, one without a profession, one asleep, and spectator mode.
-- `CANNOT_REACH`: nobody there. To one that is too far away, behind glass or behind a mob the player walks.
-- `INVALID_ARGUMENT`: several offers, items that do not exist, `count` and `pay` alone, 0 and 65.
+- `CANNOT_REACH`: nobody there, and nobody of that kind. To one that is too far away, behind glass or behind a mob the player walks.
+- `INVALID_ARGUMENT`: several offers, items and professions that do not exist, `count` and `pay` alone, 0 and 65.
 
 Stopped:
 

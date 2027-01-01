@@ -15,7 +15,17 @@ import wayfarer.core.result.ToolResult;
 public record SeenMob(String pos, double distance, boolean inSight, String blocker) {
 	/** What to say when there is none of a kind around. */
 	public static ToolResult none(String kind) {
-		return ToolResult.error(ErrorCode.CANNOT_REACH, "there is no " + kind + " near you", "call find_mobs with " + kind
+		return none(kind, kind);
+	}
+
+	/**
+	 * The same for those of a kind that have a name of their own.
+	 *
+	 * @param name such as {@code librarian}
+	 * @param kind what find_mobs knows them as, such as {@code villager}
+	 */
+	public static ToolResult none(String name, String kind) {
+		return ToolResult.error(ErrorCode.CANNOT_REACH, "there is no " + name + " near you", "call find_mobs with " + kind
 			+ " to look for one farther away, then go beside it with goto; when it finds none, go somewhere else and call it again");
 	}
 
