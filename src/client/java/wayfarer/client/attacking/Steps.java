@@ -220,7 +220,8 @@ final class Steps {
 		boolean stays = calm || still.get(mob) > STANDS || MobFacts.swells(mob) || MobFacts.shoots(mob);
 		return new Melee(new At(mob.getX(), mob.getZ()), half, mob instanceof Creeper ? SWELLS_WITHIN : half + Melee.MOB_REACH + Body.HALF_WIDTH,
 			higher -> MobSight.reachBeside(player, mob, higher) - half + MobSight.inside(mob).getXsize() / 2, higher -> !stays || mob instanceof Creeper || isLevel(mob, higher), mob.hurtTime, calm ? Melee.CALM : shield.quiet(mob),
-			mob == me.sent() ? Math.max(0, Melee.UNTIL_HIT - me.since()) : Melee.NOT_SENT, me.open().contains(mob), worth, stays ? foe.standing() : foe);
+			mob == me.sent() ? Math.max(0, Melee.UNTIL_HIT - me.since()) : Melee.NOT_SENT, me.open().contains(mob), worth, stays ? foe.standing() : foe,
+			(at, higher) -> MobSight.isOpen(player, new Vec3(at.x(), player.getEyeY() + higher, at.z()), mob));
 	}
 
 	/**

@@ -65,7 +65,7 @@ class MeleeTest {
 
 	@Test
 	void isInReachFromAsHighAsThePlayerIsThen() {
-		Melee below = new Melee(new At(0, 3), 0.3, 1.43, higher -> higher > -1 ? 0.7 : 3, higher -> higher < -1, 0, 0, Melee.NOT_SENT, false, 0, ZOMBIE);
+		Melee below = new Melee(new At(0, 3), 0.3, 1.43, higher -> higher > -1 ? 0.7 : 3, higher -> higher < -1, 0, 0, Melee.NOT_SENT, false, 0, ZOMBIE, Melee.Sight.CLEAR);
 		Path down = new Path(new At(0, 0), List.of(new At(0, 0), new At(0, 0)), List.of(-0.5, -2.0));
 		Pursuit there = below.walk(down).getFirst();
 		assertFalse(below.isInReach(there, down, 0));
@@ -75,7 +75,7 @@ class MeleeTest {
 
 	@Test
 	void strikesOnlyWhoeverIsAsHighUp() {
-		Melee below = new Melee(new At(0, 1), 0.3, 1.43, _ -> 3, higher -> higher < -1, 0, 0, Melee.NOT_SENT, false, 0, ZOMBIE.standing());
+		Melee below = new Melee(new At(0, 1), 0.3, 1.43, _ -> 3, higher -> higher < -1, 0, 0, Melee.NOT_SENT, false, 0, ZOMBIE.standing(), Melee.Sight.CLEAR);
 		Path down = new Path(new At(0, 0), Collections.nCopies(3, new At(0, 0)), List.of(-0.5, -1.0, -2.0));
 		assertEquals(List.of(3), below.blows(below.walk(down), down, noFalls(down), Hits.NEVER, false).stream().map(Blow::tick).toList());
 		assertEquals(below.halfWindow(), below.room(below.walk(down), down, 0));
@@ -126,7 +126,7 @@ class MeleeTest {
 	/** From the 6th tick on they are as low as it is, and as high up they would have run into it in the 5th. */
 	@Test
 	void whatIsFarBelowIsNotInTheWay() {
-		Melee below = new Melee(new At(0, 2), 0.3, 1.43, _ -> 3, higher -> higher < -1, 0, 0, Melee.NOT_SENT, false, 0, ZOMBIE.standing());
+		Melee below = new Melee(new At(0, 2), 0.3, 1.43, _ -> 3, higher -> higher < -1, 0, 0, Melee.NOT_SENT, false, 0, ZOMBIE.standing(), Melee.Sight.CLEAR);
 		Path above = path(0.3, 20);
 		assertEquals(Hits.NEVER, below.meets(above));
 		List<Double> falling = IntStream.rangeClosed(1, 20).mapToObj(t -> t < 6 ? 0.0 : -2.0).toList();

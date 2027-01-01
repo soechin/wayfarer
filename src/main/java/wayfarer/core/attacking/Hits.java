@@ -62,9 +62,13 @@ record Hits(int first, int[] landings, boolean[] kills, double saved) {
 		return new Hits(first, landings, kills, saved);
 	}
 
-	/** Whether the player could hit it in that tick of the path. */
+	/**
+	 * Whether the player could hit it in that tick of the path. Design choice: whether a block is in between is looked up for where it is now. Cost: of one that
+	 * comes around a corner that is only foreseen once they see it.
+	 */
 	static boolean canHit(Melee mob, List<Pursuit> walk, Path path, int tick) {
-		return mob.recovering() <= tick && mob.sent() == Melee.NOT_SENT && (tick > 0 || mob.open()) && mob.isInReach(walk.get(tick), path, tick);
+		return mob.recovering() <= tick && mob.sent() == Melee.NOT_SENT && mob.isInReach(walk.get(tick), path, tick)
+			&& (tick == 0 ? mob.open() : mob.sight().isOpen(path.at(tick), path.higher(tick)));
 	}
 
 	private static int[] sent(List<Melee> mobs) {

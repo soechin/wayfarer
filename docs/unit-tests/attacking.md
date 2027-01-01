@@ -332,6 +332,7 @@ Which mobs the player hits next, and when.
 | `waitsForTheAnswerToTheLastHit` | Not before the last hit has been answered |
 | `whatWasSentAlreadyLandsWithoutAnotherHit` | A hit that was sent already lands by itself |
 | `whatIsBehindSomethingCannotBeHitNow` | What is behind something cannot be hit now, but maybe later |
+| `doesNotForeseeAHitFromWhereABlockIsInBetween` | A hit is foreseen only from where no block is between the player and the mob |
 | `aHitSavesAsMuchAsItsChargeAllows` | A hit right after another one does little, and saves as little |
 | `oneHitAtSomeMomentOrNone` | A single hit at some moment, or none |
 | `tellsWhichHitKills` | Which hit kills the mob, which only a charged one is trusted to do |

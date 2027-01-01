@@ -26,8 +26,19 @@ import java.util.stream.IntStream;
  * @param sent       in how many game ticks the hit lands that the player has sent already, or {@link #NOT_SENT}
  * @param open       whether the player could hit it right now, as far as nothing is in between
  * @param worth      the health that the player saves when a hit at full strength lands on it, see {@link FightOdds#worth}
+ * @param sight      whether the player would see it from elsewhere, as far as blocks are in between
  */
-public record Melee(At at, double half, double reach, DoubleUnaryOperator mine, DoublePredicate level, int recovering, int quiet, int sent, boolean open, double worth, Foe foe) {
+public record Melee(At at, double half, double reach, DoubleUnaryOperator mine, DoublePredicate level, int recovering, int quiet, int sent, boolean open, double worth, Foe foe,
+		Sight sight) {
+	/** Tells whether no block is between the mob, where it is now, and a player who is there with their feet so much higher than now. */
+	@FunctionalInterface
+	public interface Sight {
+		/** No block is in between, wherever the player is. */
+		Sight CLEAR = (_, _) -> true;
+
+		boolean isOpen(At at, double higher);
+	}
+
 	/** No hit is on its way. */
 	public static final int NOT_SENT = -1;
 	/** It does nothing as long as the player does not hit it. What it does then is foreseen from the next tick on. */
@@ -44,7 +55,7 @@ public record Melee(At at, double half, double reach, DoubleUnaryOperator mine, 
 
 	/** The same for a player who does not hit it, whatever it does. */
 	public Melee notToHit() {
-		return new Melee(at, half, reach, _ -> 0, level, recovering, quiet, sent, false, 0, foe);
+		return new Melee(at, half, reach, _ -> 0, level, recovering, quiet, sent, false, 0, foe, sight);
 	}
 
 	/** What it costs the player when it gets to them. A creeper only begins to swell then, and an archer still shoots. */

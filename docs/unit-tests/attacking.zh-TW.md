@@ -332,6 +332,7 @@
 | `waitsForTheAnswerToTheLastHit` | 上一下還沒有結果時先不打 |
 | `whatWasSentAlreadyLandsWithoutAnotherHit` | 已經送出的那一下會自己打中 |
 | `whatIsBehindSomethingCannotBeHitNow` | 被擋住的現在打不到，之後也許可以 |
+| `doesNotForeseeAHitFromWhereABlockIsInBetween` | 只有在跟生物之間沒有方塊擋住的位置，才預估打得到 |
 | `aHitSavesAsMuchAsItsChargeAllows` | 緊接著再打一下傷害很少，省下的血也少 |
 | `oneHitAtSomeMomentOrNone` | 只在某一刻打一下，或都不打 |
 | `tellsWhichHitKills` | 哪一下會打死牠；要蓄滿力的才算 |

@@ -5,8 +5,10 @@ import wayfarer.core.attacking.FightOdds.Attack;
 import wayfarer.core.attacking.Footwork.Around;
 import wayfarer.core.attacking.Footwork.Me;
 import wayfarer.core.attacking.Weapon.Charge;
+import wayfarer.core.nav.Stride.At;
 
 import java.util.List;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -53,7 +55,7 @@ class HitsTest {
 
 	@Test
 	void whatWasSentAlreadyLandsWithoutAnotherHit() {
-		Melee sent = new Melee(at(2.5, 0).at(), 0.3, 1.43, _ -> 3, _ -> true, 0, 0, 1, true, 5, ZOMBIE);
+		Melee sent = new Melee(at(2.5, 0).at(), 0.3, 1.43, _ -> 3, _ -> true, 0, 0, 1, true, 5, ZOMBIE, Melee.Sight.CLEAR);
 		Hits hits = soon(me(0), sent);
 		assertArrayEquals(new int[] {1}, hits.landings());
 		assertFalse(Hits.canHit(sent, sent.walk(STANDING), STANDING, 0));
@@ -64,9 +66,17 @@ class HitsTest {
 
 	@Test
 	void whatIsBehindSomethingCannotBeHitNow() {
-		Melee hidden = new Melee(at(2.5, 0).at(), 0.3, 1.43, _ -> 3, _ -> true, 0, 0, Melee.NOT_SENT, false, 0, ZOMBIE);
+		Melee hidden = new Melee(at(2.5, 0).at(), 0.3, 1.43, _ -> 3, _ -> true, 0, 0, Melee.NOT_SENT, false, 0, ZOMBIE, Melee.Sight.CLEAR);
 		assertFalse(Hits.canHit(hidden, hidden.walk(STANDING), STANDING, 0));
 		assertTrue(Hits.canHit(hidden, hidden.walk(STANDING), STANDING, 1), "it may come out");
+	}
+
+	@Test
+	void doesNotForeseeAHitFromWhereABlockIsInBetween() {
+		Path ahead = new Path(new At(0, 0), List.of(new At(0.2, 0), new At(0.4, 0), new At(0.6, 0)));
+		Melee aroundTheCorner = new Melee(at(2.5, 0).at(), 0.3, 1.43, _ -> 3, _ -> true, 0, 0, Melee.NOT_SENT, false, 0, ZOMBIE, (from, _) -> from.x() > 0.5);
+		List<Boolean> hits = IntStream.rangeClosed(0, 3).mapToObj(t -> Hits.canHit(aroundTheCorner, aroundTheCorner.walk(ahead), ahead, t)).toList();
+		assertEquals(List.of(false, false, false, true), hits);
 	}
 
 	/** One tick after another hit it has hardly any charge: by the vanilla formula 28% of the damage of one after 10 ticks. */

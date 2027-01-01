@@ -110,7 +110,7 @@ class FootworkTest {
 	@Test
 	void getsDownToWhatTheyReachOnlyFromBelow() {
 		Ground ledge = new Ground((_, y, z) -> y == 0 && z <= 0 || y == -3 && z > 0 && z <= 6 ? Cell.SOLID : Cell.OPEN);
-		Melee below = new Melee(new At(0.5, 3.5), 0.3, 1.43, higher -> higher > -1 ? 0.7 : 3, higher -> higher < -1, 0, 0, Melee.NOT_SENT, false, 3, ZOMBIE.standing());
+		Melee below = new Melee(new At(0.5, 3.5), 0.3, 1.43, higher -> higher > -1 ? 0.7 : 3, higher -> higher < -1, 0, 0, Melee.NOT_SENT, false, 3, ZOMBIE.standing(), Melee.Sight.CLEAR);
 		Around around = new Around(List.of(below), List.of(), List.of(), new Goal(0.5, 3.5, 0.75), false, Fights.me(Footwork.UNGUARDED), Patience.ANY_TIME);
 		Choice choice = choose(ledge, around);
 		assertTrue(leads(choice.step()).z() > 0, "but was " + choice);
@@ -156,7 +156,7 @@ class FootworkTest {
 
 	private static void assertGoesDown(boolean goes, int blocks, Cell floor, double health, String why) {
 		Ground corner = Ground.withDrops((x, y, z) -> x < 0 || x == 0 && (z < 0 || y == 0) ? Cell.SOLID : x > 0 && y == -blocks ? floor : Cell.OPEN);
-		Melee zombie = new Melee(new At(0.5, 1.7), 0.3, 1.43, _ -> 0, higher -> higher > -2, 0, JUST_STRUCK, Melee.NOT_SENT, false, 0, ZOMBIE_ON_STAIRS.standing());
+		Melee zombie = new Melee(new At(0.5, 1.7), 0.3, 1.43, _ -> 0, higher -> higher > -2, 0, JUST_STRUCK, Melee.NOT_SENT, false, 0, ZOMBIE_ON_STAIRS.standing(), Melee.Sight.CLEAR);
 		Me me = new Me(Footwork.UNGUARDED, 0, CHARGED, health, Hurt.NOT);
 		Choice choice = choose(corner, new Around(List.of(zombie), List.of(), List.of(), null, false, me, Patience.ANY_TIME));
 		assertEquals(goes, choice.down(), blocks + " blocks, " + why + ": " + choice);
@@ -165,14 +165,14 @@ class FootworkTest {
 	/** It throws whoever it strikes anywhere, and they have waited long enough. */
 	private static Around hurlerBelow() {
 		Foe hurler = new Foe(8, 0, 0.6, true, 0, new Strikes(Attack.HITS, 3, 20, false, Hurl.ANYWHERE));
-		Melee below = new Melee(new At(0.5, 1.9), 0.7, 1.83, higher -> higher > -1 ? 0 : 3, higher -> higher < -1.6, 0, 0, Melee.NOT_SENT, false, 3, hurler);
+		Melee below = new Melee(new At(0.5, 1.9), 0.7, 1.83, higher -> higher > -1 ? 0 : 3, higher -> higher < -1.6, 0, 0, Melee.NOT_SENT, false, 3, hurler, Melee.Sight.CLEAR);
 		return new Around(List.of(below), List.of(), List.of(), new Goal(0.5, 1.5, 0.2), false, Fights.me(Footwork.UNGUARDED), 0);
 	}
 
 	/** The zombie stands where they want to be, and they do not reach it before it reaches them. */
 	@Test
 	void whoHasWaitedLongEnoughGoesTheShortestWay() {
-		Melee inTheWay = new Melee(new At(0.5, 3.5), 0.3, 1.43, _ -> 1, _ -> true, 0, 0, Melee.NOT_SENT, false, 3, ZOMBIE.standing());
+		Melee inTheWay = new Melee(new At(0.5, 3.5), 0.3, 1.43, _ -> 1, _ -> true, 0, 0, Melee.NOT_SENT, false, 3, ZOMBIE.standing(), Melee.Sight.CLEAR);
 		Goal goal = new Goal(0.5, 3.5, 1);
 		assertTrue(choose(FLAT, new Around(List.of(inTheWay), List.of(), List.of(), goal, false, Fights.me(Footwork.UNGUARDED), Patience.ANY_TIME)).outlook().far() > 0);
 		Choice choice = choose(FLAT, new Around(List.of(inTheWay), List.of(), List.of(), goal, false, Fights.me(Footwork.UNGUARDED), 0));
@@ -183,7 +183,7 @@ class FootworkTest {
 	/** The floor on which they stand is between them and the zombie, so the hit that seems to be next never comes. They have to go around. */
 	@Test
 	void whoHasWaitedLongEnoughDoesNotWaitForAHitToGoOnAfterIt() {
-		Melee hidden = new Melee(new At(0.5, 0), 0.3, 1.43, _ -> 1, _ -> false, 0, 0, Melee.NOT_SENT, false, 3, ZOMBIE.standing());
+		Melee hidden = new Melee(new At(0.5, 0), 0.3, 1.43, _ -> 1, _ -> false, 0, 0, Melee.NOT_SENT, false, 3, ZOMBIE.standing(), Melee.Sight.CLEAR);
 		Around around = new Around(List.of(hidden), List.of(), List.of(), new Goal(0.5, 2.5, 0.2), false, Fights.me(Footwork.UNGUARDED), 0);
 		for (int yaw = 0; yaw < 360; yaw += 5) {
 			Choice choice = Footwork.best(FLAT, FEET, standing(), yaw, true, around);
@@ -286,7 +286,7 @@ class FootworkTest {
 			int since = t - hit;
 			int recovering = since < 2 ? 0 : Math.max(0, 2 + Weapon.RECOVERY - since);
 			Melee mob = new Melee(new At(0.5, 1.5), 0.3, 1.43, _ -> 3, _ -> true, recovering, Math.max(0, blow + 1 + JUST_STRUCK - t), since < 2 ? 2 - since : Melee.NOT_SENT,
-				since >= 2 && recovering == 0, FightOdds.worth(List.of(ZOMBIE_ON_STAIRS))[0], ZOMBIE_ON_STAIRS);
+				since >= 2 && recovering == 0, FightOdds.worth(List.of(ZOMBIE_ON_STAIRS))[0], ZOMBIE_ON_STAIRS, Melee.Sight.CLEAR);
 			Me me = new Me(Math.max(0, Footwork.OPEN - (t - raised)), since < 2 ? 1 : 0, new Charge(1.6, since), 20, Hurt.NOT);
 			Choice choice = choose(PIT, new Around(List.of(mob), List.of(), List.of(), null, false, me, Patience.ANY_TIME));
 			assertTrue(choice.step().stands());

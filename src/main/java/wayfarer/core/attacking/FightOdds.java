@@ -106,7 +106,7 @@ public final class FightOdds {
 			double closer = (Melee.UNSEEN + Melee.UNTIL_HIT) * Math.max(0, step() - WALK);
 			Path back = new Path(new At(0, 0), IntStream.rangeClosed(1, Weapon.RECOVERY + Melee.UNTIL_HIT).mapToObj(t -> new At(0, -t * WALK)).toList());
 			Melee hit = new Melee(new At(0, PLAYER_REACH + HALF_WIDTH - closer), HALF_WIDTH, Melee.MOB_REACH + 2 * HALF_WIDTH, _ -> PLAYER_REACH, _ -> true, Weapon.RECOVERY, 0,
-				Melee.NOT_SENT, false, 0, this);
+				Melee.NOT_SENT, false, 0, this, Melee.Sight.CLEAR);
 			return hit.room(hit.walk(back), back, back.ticks()) > 0;
 		}
 	}
