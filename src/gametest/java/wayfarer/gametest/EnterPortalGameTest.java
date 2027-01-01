@@ -51,6 +51,7 @@ public class EnterPortalGameTest implements FabricClientGameTest {
 			light(ctx, server);
 			leavesByTheOtherHalf(ctx, server, mcp);
 			leavesThroughADoor(ctx, server, mcp);
+			triesOnlyOnceToStepUpToADoor(ctx, server, mcp);
 			opensAGateFromInside(ctx, server, mcp);
 			staysWhereNobodyMayGoThrough(ctx, server, mcp);
 			staysWhenThePortalGoesOut(ctx, server, mcp);
@@ -85,6 +86,19 @@ public class EnterPortalGameTest implements FabricClientGameTest {
 		if (server.computeOnServer(s -> s.overworld().getBlockState(FLOOR.north()).getValue(BlockStateProperties.OPEN))) {
 			throw new AssertionError("the door in front of the portal should be closed again");
 		}
+		leave(ctx, server);
+	}
+
+	/** Something holds the player back in the middle of the portal, from where the crosshair does not meet the door. */
+	private static void triesOnlyOnceToStepUpToADoor(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		standInPortal(ctx, server);
+		placeDoor(ctx, server, FLOOR.north(), "oak_door", "facing=south");
+		server.runCommand("attribute @p movement_speed base set 0");
+		ctx.waitTicks(5);
+		String reply = mcp.call(ctx, "goto", target(START));
+		GotoDriver.checkStart("ERR NO_PATH | ", reply, "out of a portal when something holds the player back");
+		if (!reply.contains("oak_door at " + text(FLOOR.north()) + " did not open: ")) throw new AssertionError("it should name the door that did not open: " + reply);
+		server.runCommand("attribute @p movement_speed base reset");
 		leave(ctx, server);
 	}
 

@@ -57,6 +57,8 @@ public final class DoorWalk implements Action {
 	private Journey.Next next;
 	/** The walk, the click, the hit or the climb, or null when that is over. */
 	private Action running;
+	/** Whether the last thing was a step closer to what they do next. */
+	private boolean stepped;
 	/** Whether the call is there for the way, and not for something at its end that is soon done. */
 	private final boolean isLong;
 	/** Whether the player stays on the way as soon as they can, because something has happened that the AI decides about first. */
@@ -176,7 +178,8 @@ public final class DoorWalk implements Action {
 	private ToolResult over(ToolResult result) {
 		Action over = running;
 		running = null;
-		if (over instanceof StepUpTo) return null;
+		stepped = over instanceof StepUpTo;
+		if (stepped) return null;
 		switch (next) {
 			case Journey.Next.Open(Door door) -> journey.opened(result, isOpen(door));
 			case Journey.Next.Close(Door door) -> journey.closed(result, isOpen(door));
@@ -219,10 +222,13 @@ public final class DoorWalk implements Action {
 		return refusal == null ? click(door, SwitchRules.OPEN) : Ready.answered(refusal);
 	}
 
-	/** Brings the door into that state, or takes the player a step closer first, when they do not get at it otherwise. Then the same comes next again. */
+	/**
+	 * Brings the door into that state, or takes the player one step closer first, when they do not get at it otherwise. Then the same comes next again, from where
+	 * they are then, also when something has held them back.
+	 */
 	private Ready click(Door door, String state) {
 		Ready here = Switching.ready(player, half(player, door), state);
-		if (here.action() != null || here.answer().ok()) return here;
+		if (stepped || here.action() != null || here.answer().ok()) return here;
 		StepUpTo step = StepUpTo.ifItHelps(player, grid, Vec3.atCenterOf(lower(door)), () -> Switching.ready(player, half(player, door), state).action() != null);
 		return step == null ? here : Ready.to(step);
 	}

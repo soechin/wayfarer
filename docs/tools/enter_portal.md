@@ -102,6 +102,7 @@ Through:
 - Through an end portal in the End, for the first time, so with the credits. The player is at their spawn point.
 - Out of a portal with stone in front of the half that the player stands in, and nothing in front of the other one, with `goto`.
 - Out of a portal with a closed door right in front of the player, with `goto`, which closes it again.
+- When something holds the player back in the portal, so that they do not get closer to such a door, the error says after a few seconds that the door did not open.
 - Out of a portal with a fence gate in front of each half: `switch_block` opens either of them from inside, and `goto` walks out.
 - Each time the reply of `enter_portal` says where the player is, no screen is open, and the keyboard input is back.
 

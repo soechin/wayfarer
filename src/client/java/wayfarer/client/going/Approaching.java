@@ -54,6 +54,8 @@ public final class Approaching {
 	private final PlayerControl control;
 	private final Function<Future<?>, Started> tool;
 	private final Approach approach = new Approach();
+	/** Whether they have taken a step closer since they arrived last. Something can have held them back in it, so that another one is of no more use. */
+	private boolean stepped;
 
 	/** @param tool starts what it does, or answers why not, for the player where they are then */
 	public Approaching(PlayerControl control, Function<Future<?>, Started> tool) {
@@ -69,7 +71,10 @@ public final class Approaching {
 	/** Starts what the tool does until {@code cancelled} is done, or a walk to where the player can do it. */
 	public Started start(Future<?> cancelled) {
 		Started started = tool.apply(cancelled);
-		if (started.answer() == null) approach.arrived();
+		if (started.answer() == null) {
+			approach.arrived();
+			stepped = false;
+		}
 		if (started.elsewhere() != null && !approach.isOver()) started = go(started.elsewhere(), cancelled);
 		return started.answer() != null ? Started.answered(told(started.answer()))
 			: new Started(null, started.done().thenApply(reply -> goesOn(reply) ? reply : told(reply)), started.maxTicks(), null);
@@ -91,7 +96,8 @@ public final class Approaching {
 		int away = look.away();
 		if (!approach.allows(away)) return Started.answered(Approach.tooFar(refused, away));
 		if (Landing.isNeededToClimb(player)) return walk(player, Going.landing(player, Goal.at(look.at.getFirst())), cancelled, before, reply -> approach.walked(0, reply));
-		StepUpTo step = look.step();
+		StepUpTo step = stepped ? null : look.step();
+		stepped = step != null;
 		if (step != null) return walk(player, step, cancelled, before, reply -> approach.walked(0, reply));
 		RouteSearch search = new RouteSearch();
 		WayAhead way = look.find(search);
