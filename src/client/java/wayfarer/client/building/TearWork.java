@@ -25,7 +25,6 @@ import wayfarer.core.result.ToolResult;
 import wayfarer.core.road.NaturalBlocks;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -44,7 +43,7 @@ final class TearWork extends DigWork {
 	private final Consumer<Set<Pos>> tell;
 	/** What there was to do at the last look. */
 	private TearSite.Todo todo;
-	/** The places of the part on which the player works before they go on to the next one. */
+	/** The places of the part on which the player works before they go on to the next one; none until they have begun with one. */
 	private Set<Pos> stretch = Set.of();
 	/** Whether ways over which the player gets to other blocks that are to go may go now, because nothing else can be done. The last one that leads away stays. */
 	private boolean cutsWays;
@@ -98,22 +97,31 @@ final class TearWork extends DigWork {
 
 	/**
 	 * One part after the other, and in each what hangs first, also so that doors are gone before the player needs to get in. The rest is done as for
-	 * {@link LevelWork}, the highest layers first. But whoever stands on a pillar does all that they get at on their way down, or they would need another one
-	 * there for the rest.
+	 * {@link LevelWork}, the highest layers first. But whoever stands on a pillar does all that they get at on their way down to its foot, or they would need
+	 * another one there for the rest. What is farther down takes none there, such as the storeys below an upper floor, over which they get to the rest of the roof.
 	 */
 	@Override
 	List<Task> tasks() {
 		List<Task> open = open(todo.go().stream().map(Task::digging)).toList();
-		if (open.stream().noneMatch(task -> stretch.contains(task.pos()))) {
-			// Otherwise they would have to come back for it.
-			if (!stretch.isEmpty()) pickUp();
+		if (!stretch.isEmpty() && open.stream().noneMatch(task -> stretch.contains(task.pos()))) {
 			Pos place = BlockSurroundings.pos(player.blockPosition());
-			stretch = open.stream().map(Task::pos).min(Comparator.comparingDouble(place::distance)).map(nearest -> Stretch.around(nearest, todo.go()::contains)).orElse(Set.of());
+			// Otherwise they would have to come back a long way for it.
+			if (!open.isEmpty() && open.stream().allMatch(task -> Stretch.isFar(place, task.pos()))) pickUp();
+			stretch = Set.of();
 		}
-		List<Task> here = open.stream().filter(task -> stretch.contains(task.pos())).toList();
-		if (!helpers.pillar().isEmpty()) return here;
-		List<Task> hanging = here.stream().filter(task -> site.hangs(task.pos())).toList();
-		return hanging.isEmpty() ? highest(here) : hanging;
+		List<Task> here = stretch.isEmpty() ? open : open.stream().filter(task -> stretch.contains(task.pos())).toList();
+		List<Pos> pillar = helpers.pillar();
+		if (!pillar.isEmpty()) return here.stream().filter(task -> task.pos().y() >= pillar.getFirst().y()).toList();
+		if (!stretch.isEmpty()) return first(here);
+		// The next part is the one to which they get soonest on foot. As the crow flies, another one can be nearer that is behind a wall.
+		Map<Pos, Task> all = here.stream().collect(Collectors.toMap(Task::pos, task -> task));
+		return Stretch.parts(all.keySet()).stream().flatMap(part -> first(part.stream().map(all::get).toList()).stream()).toList();
+	}
+
+	/** What comes first of these, which belong to one part. */
+	private List<Task> first(List<Task> part) {
+		List<Task> hanging = part.stream().filter(task -> site.hangs(task.pos())).toList();
+		return hanging.isEmpty() ? highest(part) : hanging;
 	}
 
 	@Override
@@ -139,11 +147,13 @@ final class TearWork extends DigWork {
 		if (!hasTimeFor(pos)) return true;
 		// What falls is not gone, but lies farther down.
 		List<Pos> named = with.stream().filter(other -> other.equals(pos) || todo.go().contains(other) && !BlockSurroundings.falls(site.state(other))).toList();
-		return begin(look, pos, Breaking.ready(player, at), () -> {
+		boolean begins = begin(look, pos, Breaking.ready(player, at), () -> {
 			broke += named.size();
 			gone.addAll(with);
 			tell.accept(Set.copyOf(gone));
 		});
+		if (begins && stretch.isEmpty()) stretch = Stretch.around(pos, todo.go()::contains);
+		return begins;
 	}
 
 	/** Whether a block may come off or down with another one: when it is to go as well, is natural, or is no more than the light in a portal. */

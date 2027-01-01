@@ -299,6 +299,9 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `whatStandsApartIsNot` | 中間有空隙的不算 |
 | `aLongWallIsPartedOnEachSide` | 長牆往兩邊各只算到 16 格 |
 | `aDeepWallIsPartedToo` | 另一個方向也一樣 |
+| `allPlacesAreInOnePartEach` | 所有位置分成一處一處，連在一起的算同一處，每個位置只屬於一處 |
+| `aWallThatIsLongerThanOnePartHasSeveral` | 48 塊長的牆分成三處，一塊都不漏 |
+| `farIsWhereItWouldNotGoOnWhateverTheHeight` | 往旁邊超過 16 格才算遠，高度差不算 |
 | `aHighPierIsOneStretchFromTheGroundToItsTop` | 橋墩不管多高，整座都算在內 |
 | `itBeginsWithTheFirstBlockWhateverThatIs` | 第一塊一定算在內，就算旁邊什麼都沒有 |
 

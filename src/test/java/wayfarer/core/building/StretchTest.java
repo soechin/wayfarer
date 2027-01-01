@@ -3,6 +3,7 @@ package wayfarer.core.building;
 import org.junit.jupiter.api.Test;
 import wayfarer.core.nav.Pos;
 
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -37,6 +38,28 @@ class StretchTest {
 	@Test
 	void aDeepWallIsPartedToo() {
 		assertEquals(2 * Stretch.FAR + 1, Stretch.around(FIRST, place -> place.x() == FIRST.x() && place.y() == FIRST.y()).size());
+	}
+
+	@Test
+	void allPlacesAreInOnePartEach() {
+		Pos apart = FIRST.offset(5, 0, 0);
+		assertEquals(List.of(Set.of(FIRST, FIRST.up(1)), Set.of(apart)), Stretch.parts(List.of(FIRST, apart, FIRST.up(1))));
+		assertEquals(List.of(), Stretch.parts(List.of()));
+	}
+
+	@Test
+	void aWallThatIsLongerThanOnePartHasSeveral() {
+		List<Pos> wall = IntStream.range(0, 3 * Stretch.FAR).mapToObj(x -> FIRST.offset(x, 0, 0)).toList();
+		List<Set<Pos>> parts = Stretch.parts(wall);
+		assertEquals(List.of(Stretch.FAR + 1, Stretch.FAR + 1, Stretch.FAR - 2), parts.stream().map(Set::size).toList());
+		assertEquals(Set.copyOf(wall), parts.stream().flatMap(Set::stream).collect(Collectors.toSet()));
+	}
+
+	@Test
+	void farIsWhereItWouldNotGoOnWhateverTheHeight() {
+		assertFalse(Stretch.isFar(FIRST, FIRST.offset(Stretch.FAR, 90, -Stretch.FAR)));
+		assertTrue(Stretch.isFar(FIRST, FIRST.offset(Stretch.FAR + 1, 0, 0)));
+		assertTrue(Stretch.isFar(FIRST, FIRST.offset(0, 0, -Stretch.FAR - 1)));
 	}
 
 	@Test

@@ -3,8 +3,11 @@ package wayfarer.core.building;
 import wayfarer.core.nav.Pos;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Deque;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -45,6 +48,23 @@ public final class Stretch {
 			}
 		}
 		return all;
+	}
+
+	/** All of these places, each in the one part to which it belongs. Which parts a long wall falls into depends on the order of the places. */
+	public static List<Set<Pos>> parts(Collection<Pos> places) {
+		Set<Pos> left = new LinkedHashSet<>(places);
+		List<Set<Pos>> parts = new ArrayList<>();
+		while (!left.isEmpty()) {
+			Set<Pos> part = around(left.iterator().next(), left::contains);
+			left.removeAll(part);
+			parts.add(part);
+		}
+		return parts;
+	}
+
+	/** Whether a place is so far from another one that the same stretch would not go on there. */
+	public static boolean isFar(Pos from, Pos to) {
+		return !isNear(from, to);
 	}
 
 	private static boolean isNear(Pos first, Pos next) {

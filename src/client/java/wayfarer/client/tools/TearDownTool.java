@@ -50,7 +50,7 @@ public final class TearDownTool {
 				+ "of block is where, in the form in which inspect_area answers, so you can copy the lines of its reply that you want gone. A block goes only "
 				+ "where that kind really stands, whichever way it is turned, so one box around a whole house for each of its kinds is enough. One call takes a list "
 				+ "of which at most " + BuildRules.MAX_LEFT + " blocks still stand: for more, name a part with each call, such as one storey. It works from "
-				+ "the top down, walks around by itself and picks up what drops. It opens no doors: those in the list go first, so that it gets inside. It "
+				+ "the top down, walks around by itself and picks up what drops. It opens no doors: those in the list go before the rest of their house, so that it gets inside. It "
 				+ "leaves natural blocks, such as stone, dirt, sand and logs, unless you say natural=true, so the ground below a house stays. Cobblestone and "
 				+ "planks count as placed by somebody and go without it, and so do the helper_blocks of build, over which it brings you down. It "
 				+ "leaves chests, furnaces and everything else that can have something in it, and "

@@ -299,6 +299,9 @@ Which part of a building is finished before the next one.
 | `whatStandsApartIsNot` | What has a gap in between does not |
 | `aLongWallIsPartedOnEachSide` | A long wall belongs to it only up to 16 blocks to each side |
 | `aDeepWallIsPartedToo` | The same along the other axis |
+| `allPlacesAreInOnePartEach` | All places fall into parts that hang together, each place into one |
+| `aWallThatIsLongerThanOnePartHasSeveral` | A wall of 48 blocks falls into three parts, and none of it is left out |
+| `farIsWhereItWouldNotGoOnWhateverTheHeight` | What is more than 16 blocks to a side is far, which the height does not matter for |
 | `aHighPierIsOneStretchFromTheGroundToItsTop` | A pier belongs to it as a whole, however high it is |
 | `itBeginsWithTheFirstBlockWhateverThatIs` | The first block belongs to it, also when nothing else does |
 
