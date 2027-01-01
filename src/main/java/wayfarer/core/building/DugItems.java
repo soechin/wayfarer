@@ -19,8 +19,8 @@ public final class DugItems {
 	 * seldom built with is left out, such as living coral. Cost: with a full inventory, what such a block drops can be left lying.
 	 */
 	private static final Set<String> OTHERS = Set.of("bookshelf", "composter", "dirt_path", "farmland", "gilded_blackstone", "nether_gold_ore", "sea_lantern");
-	/** The same for those that drop nothing. */
-	private static final Set<String> NOTHING = Set.of("cake", "glass", "glass_pane");
+	/** The same for those that drop nothing, and the light in a portal, which goes with its frame. */
+	private static final Set<String> NOTHING = Set.of("cake", "glass", "glass_pane", "nether_portal");
 	private static final String STAINED = "_stained_";
 	/**
 	 * Derived: an item that lies there vanishes after 6,000 ticks (vanilla {@code ItemEntity.LIFETIME}). Picked up when it has lain there for as long as one

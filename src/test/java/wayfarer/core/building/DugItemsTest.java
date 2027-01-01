@@ -33,8 +33,8 @@ class DugItemsTest {
 	}
 
 	@Test
-	void glassDropsNothing() {
-		for (String id : new String[] {"glass", "glass_pane", "red_stained_glass", "red_stained_glass_pane", "cake"}) assertTrue(DugItems.isLost(id), id);
+	void glassAndTheLightOfAPortalDropNothing() {
+		for (String id : new String[] {"glass", "glass_pane", "red_stained_glass", "red_stained_glass_pane", "cake", "nether_portal"}) assertTrue(DugItems.isLost(id), id);
 		assertFalse(DugItems.isLost("tinted_glass"));
 	}
 

@@ -164,7 +164,7 @@ On a stone floor at y=250. After each scene the whole place is compared: what wa
 - A bridge of 13 blocks between two hills that are too high to come down from, with the player in the middle: all of it goes.
 - A pole of 12 blocks with the player on top: they come down with it, and all of it goes. The same with a slab on top, in which their feet are.
 - A trench 5 deep and 3 long, filled with blocks: some of them stay as steps, also after a second call, and `goto` brings the player out.
-- A lit nether portal: with the light alone, the reply says that it goes with its frame. With the obsidian, all 14 blocks go, and the light with them.
+- A lit nether portal: with the light alone, the reply says that it goes with its frame. With the obsidian, all 14 blocks go, and the light with them, also when only one slot of the inventory is free.
 - Two blocks with an item frame on the lower one: the player waits until the frame comes off, and has it with the diamond that was in it.
 - A wall with a painting and an armor stand in front of it: all of it goes, taken from the free side, and the player has the painting.
 - A wall with an item frame on both sides of each block: all 36 blocks go, and the player has all 72 frames.

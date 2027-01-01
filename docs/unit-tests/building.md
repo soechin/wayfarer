@@ -502,7 +502,7 @@ What comes of digging a natural block.
 | `whatAlwaysDropsTheSameIsKnown` | Cobblestone from stone, dirt from grass, raw iron from its ore, and sand and logs themselves |
 | `whatDropsNowThisAndNowThatIsNot` | Gravel, clay, leaves, grass and flowers |
 | `whatSomebodyHasPlacedDropsTheItemThatPlacesIt` | A torch from a `wall_torch`; nothing certain for a bookshelf or a pot with a plant in it |
-| `glassDropsNothing` | Glass and panes of every color and a cake, but not `tinted_glass` |
+| `glassAndTheLightOfAPortalDropNothing` | Glass and panes of every color, a cake and the light of a portal, but not `tinted_glass` |
 | `whatAnEarlierCallHasLeftIsPickedUpBeforeItVanishes` | An item that has lain there for as long as a call takes comes first, a younger one does not |
 | `someBlocksDropMoreThanOne` | A double slab two, candles and sea pickles as many as there are |
 

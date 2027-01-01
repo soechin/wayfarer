@@ -502,7 +502,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `whatAlwaysDropsTheSameIsKnown` | 石頭掉鵝卵石、草地掉泥土、鐵礦掉生鐵，沙子和原木掉自己 |
 | `whatDropsNowThisAndNowThatIsNot` | 礫石、黏土、樹葉、草和花 |
 | `whatSomebodyHasPlacedDropsTheItemThatPlacesIt` | `wall_torch` 掉火把；書架和種了東西的花盆不確定會掉什麼 |
-| `glassDropsNothing` | 各種顏色的玻璃、玻璃片和蛋糕都不掉東西，`tinted_glass` 會掉 |
+| `glassAndTheLightOfAPortalDropNothing` | 各種顏色的玻璃、玻璃片、蛋糕和傳送門的光都不掉東西，`tinted_glass` 會掉 |
 | `whatAnEarlierCallHasLeftIsPickedUpBeforeItVanishes` | 掉落物躺了一次呼叫那麼久就先撿，還沒那麼久的不先撿 |
 | `someBlocksDropMoreThanOne` | 雙層半磚掉兩個，蠟燭和海鞘有幾個就掉幾個 |
 
