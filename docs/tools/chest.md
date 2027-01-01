@@ -17,7 +17,7 @@ Looks into a chest within reach, puts items in, or takes items out, and answers 
 | `take` | Ids of the items to take out, in the same way |
 | `count` | How many of the item to move, at least 1; all there are when left out. Only when `put` or `take` names a single item |
 
-With only the position, it lists what is in the chest. `put` and `take` do not go together in one call.
+With only the position, it lists what is in the chest. `put` and `take` do not go together in one call. What is in it when it closes is remembered, and [find_places](find_places.md) tells that later.
 
 ## Reply
 

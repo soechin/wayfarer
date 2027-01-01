@@ -92,3 +92,21 @@ The unfinished building of a world and its file, in a real folder.
 | `whetherOneWillBeRememberedIsKnownBefore` | Not when another one is remembered, or on an unknown server |
 | `eachWorldOnAServerHasABuildingOfItsOwn` | The file is next to the notes of that world |
 | `ofSeveralAtTheSameTimeOneIsRemembered` | Of 20 calls at once in different places, one is remembered and the others hear that they are not |
+
+## PlaceMemoryTest
+
+The [used places](places.md) of a world and their file, in a real folder.
+
+| Test | What it checks |
+|---|---|
+| `withoutAFileThereAreNoPlacesAndNothingIsWritten` | Asking, and forgetting what is not there, make no file |
+| `whatIsUsedIsThereAfterARestart` | Another one reads the same, and there is only the one file |
+| `aPersonCanReadTheFile` | Each place with only what there is to say of it |
+| `whoeverOrdersAChangeDoesNotWaitForIt` | The client thread goes on while the disk is slow, and what was ordered in between is done as well |
+| `manyChangesAreAllMadeOneAfterTheOther` | 100 places ordered at once are all there |
+| `whatComesAfterAChangeThatFailsIsDoneAllTheSame` | One that fails does not stop the next one |
+| `aDamagedFileIsToldAndLeftAlone` | Half a file, an empty one, one that is too large, names that are missing or unknown, values of another kind, and ids, positions or numbers against the rules: each with its reason |
+| `theNextPlaceReplacesADamagedFileThatIsKept` | The old file is copied; not when there is nothing to remember |
+| `whenItCannotBeReadTheAnswerSaysSo` | The error does not tell where the folder is on this computer |
+| `whenTheWorldIsDeletedNothingIsWritten` | The folder of a world that was deleted is not created again |
+| `asManyPlacesAsAllowedCanBeReadAgain` | A file that is as large as it can get is not taken for a damaged one |

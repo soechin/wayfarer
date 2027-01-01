@@ -9,6 +9,7 @@ AI 透過這些 MCP 工具玩遊戲。每一頁寫工具的用途、回傳範例
 | [find_blocks](find_blocks.zh-TW.md) | 它指定的最多 8 種方塊，64 格內最近的在哪裡，以及哪幾種一個都沒有 |
 | [find_mobs](find_mobs.zh-TW.md) | 它指定的最多 8 種生物，128 格內最近的在哪裡，以及哪幾種一隻都沒有 |
 | [inspect_area](inspect_area.zh-TW.md) | 最多 1000 格的範圍裡，哪一格是什麼方塊，包括小麥長到哪個階段之類的狀態，以及哪些地方沒有載入 |
+| [find_places](find_places.zh-TW.md) | 玩家在這個世界用過的儲物箱、床、傳送門和工作方塊在哪裡，以及儲物箱裡有什麼；多遠都算，重新啟動前用過的也算 |
 | [find_dark_places](find_dark_places.zh-TW.md) | 最多 32,768 格的範圍裡，哪些地方暗到會生怪，分成一直都暗和只有晚上暗：有幾格，以及彼此隔得夠遠的幾格 |
 | [read_text](read_text.zh-TW.md) | 告示牌上、搆得到的講台上的書裡，或玩家帶著的書裡寫了什麼 |
 | [goto](goto.zh-TW.md) | 走到某個方塊座標，會打開路上的門，過了再關上，也會爬梯子、藤蔓、鷹架和最高 3 格的牆；目標很遠時要分幾次呼叫；走到、卡住、被暫停或過了 140 秒時，才回傳結果 |
@@ -252,7 +253,7 @@ drops
 2. 在 AI 得知結果、想過之前，其他動作也都回傳 `ERR ATTACKED`。已經送出的呼叫是開打前決定的，和得知結果的那個呼叫一起送出的也是，所以全部不執行。
    - 呼叫本身不會說它和哪些是一起送出的，所以距離上一個回覆超過 0.8 秒就算 AI 想過了。Claude Code 在 1071 次回覆中，最快也要 0.88 秒。一起送出的呼叫裡，大約 20 個有 1 個因為還在寫而晚於 0.8 秒，這種仍然可能執行。
    - 過了 10 秒，不管怎樣都可以開始動作。
-3. 不算動作的工具照常可以用，戰鬥中也一樣：[get_status](get_status.zh-TW.md)、[get_surroundings](get_surroundings.zh-TW.md)、[find_blocks](find_blocks.zh-TW.md)、[find_mobs](find_mobs.zh-TW.md)、[inspect_area](inspect_area.zh-TW.md)、[find_dark_places](find_dark_places.zh-TW.md)、[write_design](write_design.zh-TW.md)、[read_design](read_design.zh-TW.md)、[read_notes](read_notes.zh-TW.md)、[write_note](write_note.zh-TW.md)，以及用 [read_text](read_text.zh-TW.md) 讀告示牌或身上的書，但不包括講台上的書。玩家死亡之後，[respawn](respawn.zh-TW.md) 也可以用。
+3. 不算動作的工具照常可以用，戰鬥中也一樣：[get_status](get_status.zh-TW.md)、[get_surroundings](get_surroundings.zh-TW.md)、[find_blocks](find_blocks.zh-TW.md)、[find_mobs](find_mobs.zh-TW.md)、[find_places](find_places.zh-TW.md)、[inspect_area](inspect_area.zh-TW.md)、[find_dark_places](find_dark_places.zh-TW.md)、[write_design](write_design.zh-TW.md)、[read_design](read_design.zh-TW.md)、[read_notes](read_notes.zh-TW.md)、[write_note](write_note.zh-TW.md)，以及用 [read_text](read_text.zh-TW.md) 讀告示牌或身上的書，但不包括講台上的書。玩家死亡之後，[respawn](respawn.zh-TW.md) 也可以用。
 4. `get_status` 會[等戰鬥結束才回傳](get_status.zh-TW.md#戰鬥中或在熔岩裡)，因為這時 AI 做不了別的事。其他的馬上回傳。
 5. 其中任何一個下一次成功時，都會說明戰鬥的結果：
 

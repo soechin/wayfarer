@@ -47,7 +47,7 @@ The stages of a world that begins from nothing, and the first thing in each that
 | Glide with an elytra | ⬜ | | [equip](tools/equip.md) puts it on |
 | Throw an ender pearl to get somewhere | ⬜ | | |
 | Find a biome or a structure | 🟡 | [find_blocks](tools/find_blocks.md), [find_mobs](tools/find_mobs.md) | They look 64 and 128 blocks far. Only for [strongholds](tools/use.md#finding-a-stronghold) is there a way to find them from farther away |
-| Find the way back | ✅ | [write_note](tools/write_note.md), [read_notes](tools/read_notes.md) | |
+| Find the way back | ✅ | [find_places](tools/find_places.md), [write_note](tools/write_note.md), [read_notes](tools/read_notes.md) | |
 | Use a map or a compass | ⬜ | | [get_status](tools/get_status.md) tells the position |
 
 ## Digging and placing
@@ -122,6 +122,7 @@ The stages of a world that begins from nothing, and the first thing in each that
 | Pick up what lies around, also after dying | ✅ | [get_surroundings](tools/get_surroundings.md#drops), [goto](tools/goto.md), [respawn](tools/respawn.md) | |
 | Throw things away or to somebody | ✅ | [drop](tools/drop.md) | |
 | Use chests, barrels, shulker boxes and ender chests | ✅ | [chest](tools/chest.md) | |
+| Remember what is in which chest | ✅ | [find_places](tools/find_places.md) | As it was when the player closed it |
 | Carry a shulker box around as a chest | 🟡 | [place_block](tools/place_block.md), [chest](tools/chest.md), [break_block](tools/break_block.md) | What is in it shows only when it stands somewhere |
 | Use hoppers, dispensers, droppers and crafters | ⬜ | | |
 | Use a bundle | ⬜ | | |

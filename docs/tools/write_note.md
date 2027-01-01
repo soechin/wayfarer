@@ -6,7 +6,7 @@ Writes down what the AI has to know after a restart. Then it remembers nothing o
 
 | Name | Meaning |
 |---|---|
-| `name` | What the note is about, such as `bed` or `iron_mine`: small letters from `a` to `z`, digits and `_`, at most 32 characters |
+| `name` | What the note is about, such as `wishes` or `iron_mine`: small letters from `a` to `z`, digits and `_`, at most 32 characters |
 | `text` | The whole note, at most 500 characters. Without it the note is removed |
 
 A note with the same name is replaced as a whole.
@@ -38,8 +38,8 @@ OK name=bed removed=true n=2 was="80,70,14 in the overworld, next to the mine"
 
 The description tells the AI:
 
-- To write down what no other tool tells and what will be true for long: where the bed, a furnace with iron in it, a chest, a portal or the mine is, with the position and the dimension, and what the user has asked for.
-- To leave out what changes all the time and what [get_status](get_status.md) tells, such as health and items.
+- To write down what no other tool tells and what will be true for long: what the user has asked for, what it is going to do next, where the mine or a village is, with the position and the dimension, and what is still in a furnace.
+- To leave out what other tools tell at any time: where chests, beds, portals and stations are and what is in the chests ([find_places](find_places.md)), and health and items ([get_status](get_status.md)).
 - To write a note again as soon as it is no longer true. Nothing else checks that.
 - To take a task or a goal that is done out of its note, whether the user asked for it or the AI chose it. Before that, it writes what stays useful, such as positions and rules that the user has set, into the notes that it belongs to, so that nothing is lost when it is interrupted in between.
   - What is done is still true, so it would stay otherwise.

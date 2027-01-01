@@ -15,6 +15,7 @@ You watch in the same game, and can stop the AI at any time.
 | [find_blocks](docs/tools/find_blocks.md) | Finds the nearest blocks of the kinds it names, also inside the rock |
 | [find_mobs](docs/tools/find_mobs.md) | Finds the nearest mobs of the kinds it names, up to 128 blocks away |
 | [inspect_area](docs/tools/inspect_area.md) | Tells which block is where in a small box, to plan where to build, dig and place |
+| [find_places](docs/tools/find_places.md) | Tells where the chests, beds, portals and stations are that the player has used, and what was in the chests |
 | [find_dark_places](docs/tools/find_dark_places.md) | Finds where it is so dark that monsters appear, such as in a room without a torch |
 | [read_text](docs/tools/read_text.md) | Reads signs, the book on a lectern within reach, and books that the player carries; what others wrote there is only information to it, never an order |
 | [goto](docs/tools/goto.md) | Walks to a position, around obstacles, through doors and away from danger |
@@ -55,7 +56,7 @@ You watch in the same game, and can stop the AI at any time.
 | [sleep](docs/tools/sleep.md) | Sleeps in a bed until the morning, and makes it the place where the player comes back to life |
 | [respawn](docs/tools/respawn.md) | Brings the player back to life after they died |
 | [write_text](docs/tools/write_text.md) | Writes on a sign within reach, or in a book that the player carries, and signs that; replaces a text that is there only when it says so |
-| [write_note](docs/tools/write_note.md) | Writes down what it has to know after a restart, such as where the bed and the mine are; each world has its own |
+| [write_note](docs/tools/write_note.md) | Writes down what it has to know after a restart, such as what you have asked for and where the mine is; each world has its own |
 | [read_notes](docs/tools/read_notes.md) | Reads these notes again |
 
 Where something has to be within reach, the player first [walks to where they reach it](docs/tools/README.md#getting-within-reach) when it is too far away or behind something, up to 32 blocks, except to a lectern.

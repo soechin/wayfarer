@@ -28,14 +28,15 @@ public final class NotesTools {
 
 	public static void register(ToolRegistry registry, NotesNews news) {
 		JsonObject props = new JsonObject();
-		props.add("name", Args.textSchema("what the note is about, such as bed or iron_mine: only small letters from a to z, digits and _, at most "
+		props.add("name", Args.textSchema("what the note is about, such as wishes or iron_mine: only small letters from a to z, digits and _, at most "
 			+ Notes.MAX_NAME + " characters"));
 		props.add("text", Args.textSchema("the whole note, at most " + Notes.MAX_TEXT + " characters; a line break becomes a space. Leave it out to remove the note"));
 		registry.register("write_note",
 			"Writes a note that is still there after a restart, when you will remember nothing of this conversation; read_notes then gives you all "
-				+ "notes back. Call it as soon as you know something that no other tool tells and that stays true for long, for example where your bed, a "
-				+ "furnace with iron in it, a chest and what is in it, a portal or the mine is, with the position and the dimension, and what the user has "
-				+ "asked you for. What changes all the time, for example health and items, get_status tells you at any time: leave that out. A note with the "
+				+ "notes back. Call it as soon as you know something that no other tool tells and that stays true for long, for example what the user has asked "
+				+ "you for, what you are going to do next, where the mine or a village is, with the position and the dimension, and what is still in a "
+				+ "furnace. Leave out what other tools tell you at any time: find_places where your chests, beds, portals, furnaces and crafting tables are and "
+				+ "what was in the chests, and get_status your health and items. A note with the "
 				+ "same name is replaced, so write all of it again. When a note is no longer true, write it again with what is true now, or remove it by "
 				+ "calling write_note with only its name. When a task or a goal in a note is done, whether the user asked for it or you chose it "
 				+ "yourself, first write what stays useful, such as positions and rules that the user has set, into the notes that it belongs to. "

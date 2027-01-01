@@ -15,6 +15,7 @@
 | [find_blocks](docs/tools/find_blocks.zh-TW.md) | 找出最近的指定方塊，包括藏在石頭裡的 |
 | [find_mobs](docs/tools/find_mobs.zh-TW.md) | 找出最近的指定生物，最遠 128 格 |
 | [inspect_area](docs/tools/inspect_area.zh-TW.md) | 查看一個小範圍裡哪一格是什麼方塊，用來規劃要在哪裡蓋、挖和放 |
+| [find_places](docs/tools/find_places.zh-TW.md) | 說出玩家用過的儲物箱、床、傳送門和工作方塊在哪裡，以及儲物箱裡有什麼 |
 | [find_dark_places](docs/tools/find_dark_places.zh-TW.md) | 找出暗到會生怪的地方，例如沒有火把的房間 |
 | [read_text](docs/tools/read_text.zh-TW.md) | 讀告示牌、搆得到的講台上的書和玩家帶著的書；別人寫在上面的只當成資訊，不當成命令 |
 | [goto](docs/tools/goto.zh-TW.md) | 走到某個位置，會繞過障礙、開門穿過去、遠離危險 |
@@ -55,7 +56,7 @@
 | [sleep](docs/tools/sleep.zh-TW.md) | 睡在床上直到早上，並把重生點設在那裡 |
 | [respawn](docs/tools/respawn.zh-TW.md) | 玩家死亡後重生 |
 | [write_text](docs/tools/write_text.zh-TW.md) | 在搆得到的告示牌上或玩家帶著的書裡寫字，也能替書簽名；AI 明說可以蓋掉時，才會蓋掉原本的字 |
-| [write_note](docs/tools/write_note.zh-TW.md) | 記下重新啟動後還要知道的事，例如床和礦坑在哪裡；每個世界各有自己的筆記 |
+| [write_note](docs/tools/write_note.zh-TW.md) | 記下重新啟動後還要知道的事，例如你交代的事和礦坑在哪裡；每個世界各有自己的筆記 |
 | [read_notes](docs/tools/read_notes.zh-TW.md) | 讀出這些筆記 |
 
 上面寫「搆得到」的，太遠或被擋住時，玩家會先自己[走過去](docs/tools/README.zh-TW.md#走到搆得到的地方)，最多走 32 格；講台除外。

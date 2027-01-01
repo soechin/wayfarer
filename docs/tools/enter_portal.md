@@ -56,7 +56,7 @@ So a `goto` can follow at once.
 ### After a nether portal
 
 - The player stands in the portal on the other side. Vanilla does not take them back before they have left it.
-- `goto` walks out of it. For the way back, remember where it is.
+- `goto` walks out of it. [find_places](find_places.md) tells for the way back where it is.
 - Called in there, the tool answers `NOT_ALLOWED` instead of waiting for nothing.
 
 ### The credits

@@ -92,3 +92,21 @@ AI 什麼時候會知道有筆記。
 | `whetherOneWillBeRememberedIsKnownBefore` | 記著另一個建築時，或在不明的伺服器上，就不會記住 |
 | `eachWorldOnAServerHasABuildingOfItsOwn` | 檔案就在那個世界的筆記旁邊 |
 | `ofSeveralAtTheSameTimeOneIsRemembered` | 同時呼叫 20 次、位置都不同時，只記住一個，其他的會說沒有記住 |
+
+## PlaceMemoryTest
+
+一個世界裡[用過的地點](places.zh-TW.md)和它的檔案，用真的資料夾測試。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `withoutAFileThereAreNoPlacesAndNothingIsWritten` | 查詢，以及忘掉不存在的地點，都不會產生檔案 |
+| `whatIsUsedIsThereAfterARestart` | 重新讀取的內容相同，而且只有一個檔案 |
+| `aPersonCanReadTheFile` | 每個地點只寫它有的項目 |
+| `whoeverOrdersAChangeDoesNotWaitForIt` | 硬碟慢的時候遊戲照常進行，這段時間交代的事也會做完 |
+| `manyChangesAreAllMadeOneAfterTheOther` | 一次交代 100 個地點，全部都在 |
+| `whatComesAfterAChangeThatFailsIsDoneAllTheSame` | 一個失敗不會擋住下一個 |
+| `aDamagedFileIsToldAndLeftAlone` | 只有一半的檔案、空的、太大的、缺少或不認得的名稱、種類不對的值，以及不合規則的 id、座標或數字：各有各的原因 |
+| `theNextPlaceReplacesADamagedFileThatIsKept` | 舊的檔案會複製一份；沒有東西要記時則不會 |
+| `whenItCannotBeReadTheAnswerSaysSo` | 錯誤不會透露資料夾在這台電腦的哪裡 |
+| `whenTheWorldIsDeletedNothingIsWritten` | 已刪除的世界，不會重新建立它的資料夾 |
+| `asManyPlacesAsAllowedCanBeReadAgain` | 檔案大到上限時，不會當成損壞 |

@@ -56,7 +56,7 @@ OK dim=minecraft:the_nether pos=12,64,-5
 ### 穿過地獄傳送門之後
 
 - 玩家會站在另一邊的傳送門裡。要先走出來，原版才會再傳送一次。
-- 用 `goto` 就能走出來。記住它的位置，回程要用。
+- 用 `goto` 就能走出來。回程時 [find_places](find_places.zh-TW.md) 會告訴 AI 它在哪裡。
 - 還站在裡面就呼叫這個工具時，會回傳 `NOT_ALLOWED`，不會白等。
 
 ### 片尾畫面

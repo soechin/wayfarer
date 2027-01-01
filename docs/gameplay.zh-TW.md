@@ -47,7 +47,7 @@
 | 用鞘翅滑翔 | ⬜ | | [equip](tools/equip.zh-TW.md) 可以穿上鞘翅 |
 | 丟終界珍珠移動 | ⬜ | | |
 | 找某種生態域或結構 | 🟡 | [find_blocks](tools/find_blocks.zh-TW.md)、[find_mobs](tools/find_mobs.zh-TW.md) | 只看得到 64 格和 128 格內。能從更遠的地方找的只有[要塞](tools/use.zh-TW.md#找要塞) |
-| 記住回去的路 | ✅ | [write_note](tools/write_note.zh-TW.md)、[read_notes](tools/read_notes.zh-TW.md) | |
+| 記住回去的路 | ✅ | [find_places](tools/find_places.zh-TW.md)、[write_note](tools/write_note.zh-TW.md)、[read_notes](tools/read_notes.zh-TW.md) | |
 | 看地圖或羅盤 | ⬜ | | [get_status](tools/get_status.zh-TW.md) 會說座標 |
 
 ## 挖掘和放置
@@ -122,6 +122,7 @@
 | 撿起地上的東西，包括死亡時掉的 | ✅ | [get_surroundings](tools/get_surroundings.zh-TW.md#掉落物)、[goto](tools/goto.zh-TW.md)、[respawn](tools/respawn.zh-TW.md) | |
 | 丟掉東西，或丟給別人 | ✅ | [drop](tools/drop.zh-TW.md) | |
 | 用儲物箱、木桶、界伏盒和終界箱 | ✅ | [chest](tools/chest.zh-TW.md) | |
+| 記得哪個儲物箱裡有什麼 | ✅ | [find_places](tools/find_places.zh-TW.md) | 是玩家關上它時的內容 |
 | 把界伏盒當成隨身的箱子 | 🟡 | [place_block](tools/place_block.zh-TW.md)、[chest](tools/chest.zh-TW.md)、[break_block](tools/break_block.zh-TW.md) | 要放在地上才看得到裡面有什麼 |
 | 用漏斗、發射器、投擲器和合成器 | ⬜ | | |
 | 用束口袋 | ⬜ | | |
