@@ -35,7 +35,7 @@ public final class SleepProgress {
 	/** Design choice: as long as a call may take. Cost: when others take longer, the player has to go to bed again. */
 	public static final int MAX_TICKS = WaitLimits.LONGEST_CALL;
 	/** Derived: for how long the player waits in bed for others, so that the night can still pass when they come at last, and the reply comes in time. */
-	static final int OTHERS = MAX_TICKS - WaitLimits.BLOCKED - WaitLimits.UNCONFIRMED - NIGHT - SETTLING - 1;
+	public static final int OTHERS = MAX_TICKS - WaitLimits.BLOCKED - WaitLimits.UNCONFIRMED - NIGHT - SETTLING - 1;
 
 	private int blocked;
 	private int waited;
