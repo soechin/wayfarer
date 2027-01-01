@@ -99,6 +99,9 @@ public final class Dodging implements Aside {
 		private List<Goal> back;
 		private boolean over;
 		private boolean steppingDown;
+		private Taken taken = Taken.NO;
+		/** Where they looked when they last went on with what they are doing: its keys lead there, also once they have turned to step aside or to raise the shield. */
+		private double facing;
 		/** What they do in this tick against what threatens them, or null, as on the way back. */
 		private Phrase move;
 
@@ -124,6 +127,12 @@ public final class Dodging implements Aside {
 		}
 
 		Taken next(List<Mob> mobs, Action during) {
+			if (taken == Taken.NO) facing = player.getYRot();
+			taken = react(mobs, during);
+			return taken;
+		}
+
+		private Taken react(List<Mob> mobs, Action during) {
 			harm.take(player);
 			shield.watch(mobs);
 			steps.watch(mobs);
@@ -183,13 +192,13 @@ public final class Dodging implements Aside {
 			return back.stream().anyMatch(goal -> motion.restsFrom(goal.x(), goal.z()) <= goal.within());
 		}
 
-		/** How they go now. */
+		/** How they go on with what they are doing. */
 		private Step pressed() {
 			Input keys = player.input.keyPresses;
 			int ahead = (keys.forward() ? 1 : 0) - (keys.backward() ? 1 : 0);
 			int left = (keys.left() ? 1 : 0) - (keys.right() ? 1 : 0);
 			Keys which = Stream.of(Keys.values()).filter(one -> one.ahead() == ahead && one.left() == left).findFirst().orElseThrow();
-			return new Step(which, player.getYRot(), keys.sprint() && ahead > 0, false);
+			return new Step(which, facing, keys.sprint() && ahead > 0, false);
 		}
 	}
 }

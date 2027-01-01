@@ -16,7 +16,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import java.net.http.HttpResponse;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 
 import static wayfarer.gametest.BlockScene.FEET;
@@ -48,6 +50,12 @@ public class DodgeGameTest implements FabricClientGameTest {
 	/** Vanilla: a skeleton shoots every 2 seconds on normal difficulty, and draws its bow in the second half of that ({@code RangedBowAttackGoal}). */
 	private static final int EVERY = 40;
 	private static final int DRAW = 20;
+	private static final BlockPos HOLE = new BlockPos(0, FEET, 0);
+	/**
+	 * How many ticks after the player has begun to walk the archer draws its bow, so that they stand on the edge of the hole when it shoots. Measured: with 2, one who
+	 * takes the way aside for that of their walk is hit every time; the others are for a walk that is a tick faster or slower.
+	 */
+	private static final List<Integer> ON_THE_EDGE = List.of(1, 2, 3);
 	/** Longer than any of this takes. */
 	private static final int LONG = 1200;
 
@@ -75,7 +83,10 @@ public class DodgeGameTest implements FabricClientGameTest {
 			whileTheyBreakABlock(ctx, server, mcp);
 			tellsWhyABlockDoesNotBreak(ctx, server, mcp);
 			for (BlockPos target : TARGETS) whileTheyWalk(ctx, server, mcp, target);
+			giveThemAShieldAndAHole(ctx, server);
 			behindTheShieldWhereThereIsNoRoom(ctx, server, mcp);
+			fromTheShieldAside(ctx, server, mcp);
+			takeThemAway(ctx, server);
 			fightsItWhenItComesDown(ctx, server, mcp);
 		}
 	}
@@ -154,23 +165,48 @@ public class DodgeGameTest implements FabricClientGameTest {
 		if (!reply.equals("OK pos=" + text(target))) throw new AssertionError("goto under fire: " + reply);
 	}
 
-	/** They stand in a hole of one block. */
-	private static void behindTheShieldWhereThereIsNoRoom(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+	/** A hole of one block. */
+	private static void giveThemAShieldAndAHole(ClientGameTestContext ctx, TestServerContext server) {
 		server.runCommand("fill -1 " + FEET + " -1 1 " + FEET + " 1 stone");
 		server.runCommand("setblock 0 " + FEET + " 0 air");
 		server.runCommand("item replace entity @p weapon.offhand with shield");
+		ctx.waitFor(mc -> mc.player.getOffhandItem().is(Items.SHIELD) && !mc.level.isEmptyBlock(new BlockPos(1, FEET, 1)) && mc.level.isEmptyBlock(HOLE));
+	}
+
+	private static void takeThemAway(ClientGameTestContext ctx, TestServerContext server) {
+		server.runCommand("item replace entity @p weapon.offhand with air");
+		server.runCommand("fill -1 " + FEET + " -1 1 " + FEET + " 1 air");
+		ctx.waitFor(mc -> mc.player.getOffhandItem().isEmpty() && mc.level.isEmptyBlock(new BlockPos(1, FEET, 1)));
+	}
+
+	/** They stand in the hole. */
+	private static void behindTheShieldWhereThereIsNoRoom(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		place(ctx, server, STONE, "stone");
 		server.runCommand("item replace entity @p hotbar.0 with stone_pickaxe");
-		ctx.waitFor(mc -> mc.player.getOffhandItem().is(Items.SHIELD) && mc.player.getInventory().getItem(0).is(Items.STONE_PICKAXE) && !mc.level.isEmptyBlock(new BlockPos(1, FEET, 1)) && mc.level.isEmptyBlock(new BlockPos(0, FEET, 0)));
+		ctx.waitFor(mc -> mc.player.getInventory().getItem(0).is(Items.STONE_PICKAXE));
 		begin(ctx, server);
 		HudFrames.begin(ctx);
 		String reply = breakUnderFire(ctx, server, mcp);
 		if (!reply.startsWith("OK broke=stone ")) throw new AssertionError("break_block in a hole under fire: " + reply);
 		HudFrames.expect(ctx, "AI: raising the shield");
 		if (ctx.computeOnClient(mc -> mc.player.getOffhandItem().getDamageValue()) == 0) throw new AssertionError("the shield should have stopped an arrow");
-		server.runCommand("item replace entity @p weapon.offhand with air");
-		server.runCommand("fill -1 " + FEET + " -1 1 " + FEET + " 1 air");
-		ctx.waitFor(mc -> mc.player.getOffhandItem().isEmpty() && mc.level.isEmptyBlock(new BlockPos(1, FEET, 1)));
+	}
+
+	/**
+	 * They walk into the hole, and on its edge they stand behind the shield until the arrow flies. Only then there is a way to step aside from it, and where they were
+	 * walking leads back into its way.
+	 */
+	private static void fromTheShieldAside(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		// Without a will of its own it stays up there, beside the pillar.
+		server.runCommand("tp @e[type=skeleton] -1.5 " + TOP.getY() + " -8.5");
+		for (int wait : ON_THE_EDGE) {
+			begin(ctx, server);
+			standAt(ctx, server, 3.5, FEET, 0.5);
+			var call = mcp.send("goto", target(HOLE));
+			ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
+			String reply = underFire(ctx, server, mcp, "goto", call, EVERY - DRAW - wait);
+			if (!reply.equals("OK pos=" + text(HOLE))) throw new AssertionError("goto into a hole under fire: " + reply);
+		}
 	}
 
 	private static void fightsItWhenItComesDown(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
@@ -203,9 +239,12 @@ public class DodgeGameTest implements FabricClientGameTest {
 		return underFire(ctx, server, mcp, "break_block", target(STONE), EVERY - 5);
 	}
 
-	/** @param from how much of the time from one arrow to the next has passed */
 	private static String underFire(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String tool, JsonObject args, int from) {
-		var call = mcp.send(tool, args);
+		return underFire(ctx, server, mcp, tool, mcp.send(tool, args), from);
+	}
+
+	/** @param from how much of the time from one arrow to the next has passed */
+	private static String underFire(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String tool, CompletableFuture<HttpResponse<String>> call, int from) {
 		int t = from;
 		for (; !call.isDone(); t++) {
 			if (t > LONG) throw new AssertionError(tool + " under fire should end");
