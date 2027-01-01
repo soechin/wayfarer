@@ -878,7 +878,7 @@ Alex goes to bed:
 - Before a `goto`: it does not begin. The same again arrives.
 - Before a `place_block`: the block is placed, and the reply brings the event. When Alex gets up and lies down again in the same night, nothing is told.
 - While the player goes through a door: they close it behind them first.
-- During a `make_path` and a `mine`: they end soon.
+- During a `make_path` and a `mine`, also while that digs its way to ore: they end soon.
 - While the player digs away a high wall from a pillar: no helper block is left, nothing of the wall is up in the air, and the player is on the ground.
 
 A zombie hits Alex while the player builds a column from a pillar:

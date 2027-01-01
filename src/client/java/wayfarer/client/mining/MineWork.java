@@ -461,7 +461,7 @@ final class MineWork extends MiningSteps {
 			walk(grid, place, wayTo(grid, place, in).steps());
 			return true;
 		}
-		begin(road(nearest, this::isAtOne), result -> {
+		begin(road(nearest, () -> isAtOne() || !progress.hasTimeFor(0)), result -> {
 			if (result.ok()) return;
 			List<Pos> given = ++failedRoads == MAX_ROADS ? open : List.of(nearest);
 			given.forEach(block -> attempts.giveUp(block, result.reason()));

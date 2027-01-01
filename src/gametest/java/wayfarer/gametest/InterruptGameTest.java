@@ -64,6 +64,7 @@ public class InterruptGameTest implements FabricClientGameTest {
 			doesNotBeginBeforeTheAiKnows(ctx, server, mcp, alex);
 			shortWorkGoesOn(ctx, server, mcp, alex);
 			closesTheDoorFirst(ctx, server, mcp, alex);
+			endsTheWayToOre(ctx, server, mcp, alex);
 			endsAPath(ctx, server, mcp, alex);
 			endsMining(ctx, server, mcp, alex);
 			digsWhatItHasLeftInTheAir(ctx, server, mcp, alex);
@@ -147,7 +148,24 @@ public class InterruptGameTest implements FabricClientGameTest {
 		if (at.getX() <= door.getX()) throw new AssertionError("the player should be behind the door, but is at " + text(at));
 	}
 
-	/** Through a wall of stone that fills the floor. */
+	/** Through a wall of stone that fills the floor, to ore at its other end. */
+	private void endsTheWayToOre(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, Friend alex) {
+		begin(ctx, server, alex, -10, 0);
+		BuildScene.fill(ctx, server, new BlockPos(-8, FEET, -BuildScene.SIDE), new BlockPos(12, FEET + 4, BuildScene.SIDE), "stone");
+		BlockPos ore = new BlockPos(10, FEET + 1, 0);
+		placeAsGenerated(ctx, server, ore, "iron_ore");
+		carry(ctx, server, 0, List.of("iron_pickaxe"));
+		JsonObject args = BlockScene.target(ore);
+		args.addProperty("count", 1);
+		String reply = whileAlexGoesToBed(ctx, server, mcp, alex, "mine", args, mc -> mc.player.getX() > -6);
+		BlockPos at = here(ctx);
+		check("ERR NOT_MINED | could not mine any iron_ore: something has happened that you decide about first; you are at " + text(at) + ", and the nearest iron_ore is "
+			+ (ore.getX() - at.getX()) + " blocks away at " + text(ore) + "; player_to_bed name=Alex sleeping=1 needed=2 | hint=decide first what to do about what has happened; to go on, call mine"
+			+ " again with the same x, y, z and count; it goes on from where you are now", reply, "on the way to ore");
+		if (at.getX() > 3) throw new AssertionError("the way to ore should end soon, but the player is at " + text(at));
+	}
+
+	/** Through the same wall. */
 	private void endsAPath(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, Friend alex) {
 		begin(ctx, server, alex, -10, 0);
 		BuildScene.fill(ctx, server, new BlockPos(-8, FEET, -BuildScene.SIDE), new BlockPos(12, FEET + 4, BuildScene.SIDE), "stone");
@@ -159,6 +177,7 @@ public class InterruptGameTest implements FabricClientGameTest {
 		}
 	}
 
+	/** From where that path has ended. */
 	private void endsMining(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, Friend alex) {
 		JsonObject args = new JsonObject();
 		args.addProperty("block", "stone");
