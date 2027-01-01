@@ -5,6 +5,9 @@ Run `python3 -B -m unittest discover -s designer/tests -t designer` from the che
 | Test | What it checks |
 |---|---|
 | `test_school` | Generates all school files and verifies the section count, placement count and project descriptions |
+| `test_perimeter_follows_wall_from_gate` | The sections of the wall around the school follow each other from the gate around all four corners back to it, and no column comes twice |
+| `test_route_keeps_whole_runs_within_limits` | A part that is delivered along a route is cut only between whole pieces of it, before the limit of blocks or the longest span; a piece that is too large and a block without a place on the route are rejected |
+| `test_route_includes_bed_head_in_span` | The head of a bed counts for the span of a section |
 | `test_comment_reader` | Reads comments, annotated headings and single sections and rejects skipped numbers |
 | `test_translation` | Translates every block and opening to a new origin, including manual water locations, and compares single and bulk exports |
 | `test_hole_survives_compression` | Preserves a door opening when packing and unpacking ranges |
@@ -27,6 +30,7 @@ Run `python3 -B -m unittest discover -s designer/tests -t designer` from the che
 | `test_generation_failure_keeps_prior_files` | A failed generation leaves the previous files intact |
 | `test_city_delivery` | Regenerates the city, checks the bounds in three axes, project descriptions and section spans, and parses the six SVG sheets |
 | `test_needle_gap_and_streets` | Follows the continuous street around the fold and checks the gap between the spires, cabin beds, mezzanines and summit marker |
+| `test_long_ascent_walkable_after_each_section` | After each of the four sections of the long ascent, its steps lead from the streets that are there already to the landing at the top of the section |
 | `test_checkpoint_sequence` | Checks all three checkpoints for the tested layout, independent lamp support, two plates and a reserved door installed last |
 | `test_dry_watercourse` | Checks the manual water rows and the channel bed, drop clearance, banks and end wall, then rechecks walking with water blocking the channel |
 | `test_unseated_plate` | Rejects a stone pressure plate with side contact and no floor |

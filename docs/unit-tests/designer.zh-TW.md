@@ -5,6 +5,9 @@
 | 測試 | 檢查什麼 |
 |---|---|
 | `test_school` | 產生學園全部施工檔，核對段數、放置次數和專案說明 |
+| `test_perimeter_follows_wall_from_gate` | 學校圍牆的各段從校門開始，一段接一段繞過四個角回到校門，沒有一行重複 |
+| `test_route_keeps_whole_runs_within_limits` | 沿著路線交付的部分，只在完整的一小段之間切開，不超過方塊數和最長跨距的限制；一小段本身就太大，或有方塊不在路線上時會拒絕 |
+| `test_route_includes_bed_head_in_span` | 床頭也算進一段的跨距 |
 | `test_comment_reader` | 能讀註解、帶說明的標題與單段檔案，並拒絕跳號 |
 | `test_translation` | 平移全部方塊、門洞與注水位置，比較單段和整批匯出 |
 | `test_hole_survives_compression` | 座標壓縮成範圍再展開，門洞仍保留 |
@@ -27,6 +30,7 @@
 | `test_generation_failure_keeps_prior_files` | 生成失敗仍保留原先的檔案 |
 | `test_city_delivery` | 重新產生折城，核對三軸範圍、施工檔說明、每段跨度並解析六張 SVG 圖面 |
 | `test_needle_gap_and_streets` | 沿連續街面走過折彎，核對雙塔針間距、小屋床數、夾層和頂端標記 |
+| `test_long_ascent_walkable_after_each_section` | 長坡道的四段每蓋好一段，就能從已經蓋好的街道沿階梯走到那一段頂端的平台 |
 | `test_checkpoint_sequence` | 核對三站實測配置、紅石燈作為拉桿的唯一支撐、雙壓力板與最後安裝的預留門 |
 | `test_dry_watercourse` | 檢查手動注水排、河床、落水淨空、兩岸與末端擋水牆，並將水域視為障礙再檢查通路 |
 | `test_unseated_plate` | 石製壓力板只有側面接觸、腳下沒有地板時拒絕 |
