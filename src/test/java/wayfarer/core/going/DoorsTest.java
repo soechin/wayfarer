@@ -70,6 +70,21 @@ class DoorsTest {
 	}
 
 	@Test
+	void noRouteEndsOnAFloorThatBurns() {
+		DoorScene scene = DoorScene.of(DOOR);
+		scene.world.set(NORTH.x(), 0, NORTH.z(), Cell.HOT);
+		assertFalse(seen(scene, List.of()).canEndAt(NORTH));
+	}
+
+	@Test
+	void whoHasNoHealthToSpareHasNoneBehindDoorsEither() {
+		DoorScene scene = DoorScene.of(DOOR);
+		assertTrue(seen(scene, List.of()).sparesHealth());
+		scene.world.withoutHealthToSpare();
+		assertFalse(seen(scene, List.of()).sparesHealth());
+	}
+
+	@Test
 	void aDoorTakesTimeWhenItsLeafIsInTheWay() {
 		Doors doors = seen(DoorScene.of(DOOR), List.of());
 		assertEquals(Doors.TICKS, doors.delay(NORTH, IN, SOUTH));

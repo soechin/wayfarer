@@ -49,4 +49,9 @@ class Changed implements Grid {
 	public int mostDrop() {
 		return world.mostDrop();
 	}
+
+	@Override
+	public boolean sparesHealth() {
+		return world.sparesHealth();
+	}
 }

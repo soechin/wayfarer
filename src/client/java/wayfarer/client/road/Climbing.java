@@ -97,7 +97,7 @@ public final class Climbing implements Action {
 
 	/** Begins with what comes next; answers the reply when that is nothing. */
 	private ToolResult next() {
-		Grid grid = Walking.around(player);
+		Grid grid = Walking.sneaking(player);
 		Pos place = Walking.place(player, grid);
 		int placed = leaves ? 0 : pillar.blocks().size();
 		if (player.onGround() && place.equals(top)) {

@@ -24,6 +24,8 @@
 | `whatHurtsBesideThemIsSeen` | 會傷人、但不是方塊的東西（例如龍頭或龍之吐息），在有門的世界裡也看得到 |
 | `oneThatDidNotOpenCountsAsClosedFromThenOn` | 沒打開的門，到呼叫結束前都算擋路，就算後來開了也一樣 |
 | `noRouteEndsInAClosedDoor` | 路線可以停在打開的門裡，或關著的門前面，但不能停在關著的門裡 |
+| `noRouteEndsOnAFloorThatBurns` | 路線不會停在岩漿塊上 |
+| `whoHasNoHealthToSpareHasNoneBehindDoorsEither` | 血夠不夠，有門沒門都一樣 |
 | `aDoorTakesTimeWhenItsLeafIsInTheWay` | 穿過關著的門要多花時間，從門板旁邊經過則不用 |
 | `aDoorIsNoWayWhenItsLeafIsInTheWayOpenAndClosed` | 門打開後門板還是會擋住去路時，就不算路 |
 | `aPressurePlateIsAWayOnlyFromItsSide` | 鐵門從有壓力板的那一側走得過去；從門後，或從門口往門板那一側，都走不過去 |
@@ -126,7 +128,7 @@
 | 測試 | 檢查什麼 |
 |---|---|
 | `whatIsNearEnoughIsReachedInOneCallAndTheRestInParts` | 64 格外一次走到；再遠 40 格時，第一次走 64 格、還剩 40 步，第二次走到 |
-| `thePlaceToStopIsOneWhereNothingHappensToThePlayer` | 不停在門口、會傷人的東西旁邊、水裡或藤蔓上；藤蔓底部的地面可以 |
+| `thePlaceToStopIsOneWhereNothingHappensToThePlayer` | 不停在門口、會傷人的東西旁邊、岩漿塊上、水裡或藤蔓上；藤蔓底部的地面可以 |
 | `theWayGoesOnToTheNextPlaceToStop` | 64 格外剛好是門口時，過了門才停；門後就是目標時也一樣 |
 | `whereTheWayLeadsAwayAtFirstEachCallStillEndsNearerToTheGoal` | 繞過很長的牆時，每次停下都比出發時離目標更近，最多三次就走到 |
 | `towardWhatIsNotLoadedItLeadsAsNearAsIsKnown` | 走到已載入範圍的邊緣，有沒有填高度都一樣，但不超過 64 格；已經在邊緣時就沒有路 |

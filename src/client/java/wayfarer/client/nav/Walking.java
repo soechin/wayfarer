@@ -207,7 +207,12 @@ public final class Walking {
 		return around(player, new LevelGrid(player));
 	}
 
-	/** The same for a player who also climbs what there is to climb, such as ladders. */
+	/** The same for a player who also sneaks over floors that burn, such as magma blocks. */
+	public static Grid sneaking(LocalPlayer player) {
+		return around(player, LevelGrid.sneaking(player));
+	}
+
+	/** The same for one who climbs what there is to climb as well, such as ladders. */
 	public static Grid climbing(LocalPlayer player) {
 		return around(player, LevelGrid.climbing(player));
 	}

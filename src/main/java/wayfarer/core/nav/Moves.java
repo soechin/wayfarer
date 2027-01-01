@@ -33,6 +33,11 @@ public final class Moves {
 	 * count as equal, whatever the order of their moves. Cost: a move is off by up to 0.0005 ticks.
 	 */
 	private static final double PARTS = 1024;
+	/**
+	 * Vanilla: {@code FoodConstants.HEALTH_TICK_COUNT}, the ticks in which a player who has eaten enough gets back 1 health, which is what a step that burns
+	 * them costs ({@code MagmaBlock.stepOn}). So a way around that takes less time than to heal is taken.
+	 */
+	private static final double HEALING = 80;
 
 	private Moves() {
 	}
@@ -69,7 +74,7 @@ public final class Moves {
 			Place to = grid.place(side.up(up));
 			int blocks = to == null ? 0 : lift(from, to);
 			if (blocks == 0 || blocks > grid.mostLift() || to.ground().givesWay() || !isFree(grid, from, to)) continue;
-			double ticks = grid.lift(from.pos(), blocks) + ticks(to.floor() - from.floor() - blocks);
+			double ticks = grid.lift(from.pos(), blocks) + ticks(from, to, to.floor() - from.floor() - blocks);
 			if (ticks < Double.POSITIVE_INFINITY) return new Move(to.pos(), to.floor() - from.floor(), ticks);
 		}
 		return null;
@@ -111,7 +116,7 @@ public final class Moves {
 			Place to = Place.of(pos, in, below);
 			if (to != null) {
 				double step = step(from, to, grid.mostDrop());
-				if (!Double.isNaN(step) && isFree(grid, from, to, step)) return new Move(pos, step, ticks(step), false, isDoorway(grid, to, in));
+				if (!Double.isNaN(step) && spares(grid, from, step) && isFree(grid, from, to, step)) return new Move(pos, step, ticks(from, to, step), false, isDoorway(grid, to, in));
 			}
 			// Where there is a floor to walk to nobody hangs on. The one below what they hang on is reached from there.
 			Move onto = in.isClimbable() && pos.y() <= y ? Climb.onto(grid, from, pos) : null;
@@ -209,6 +214,29 @@ public final class Moves {
 		double walk = rounded(Body.walkTicks());
 		if (walked(step)) return walk;
 		return walk + (step > 0 ? Body.climbTicks() : Body.fallTicks(-step));
+	}
+
+	/**
+	 * The same between two places, with the time to heal when it burns. Derived: one half of the way is over each of them, and where the floor burns the player
+	 * sneaks, see {@link HotFloor}.
+	 */
+	public static double ticks(Place from, Place to, double step) {
+		return ticks(step) + sneaking(from) + sneaking(to) + (burns(from, step) ? HEALING : 0);
+	}
+
+	/** Whether the player can afford that step: it does not burn them, or they have health to spare. */
+	public static boolean spares(Grid grid, Place from, double step) {
+		return !burns(from, step) || grid.sparesHealth();
+	}
+
+	/** Whether that step burns the player once, although they sneak: they have to let go of sneak at the edge, see {@link Walker#EDGE}. */
+	private static boolean burns(Place from, double step) {
+		return from.ground().isHot() && step < -Body.STEP_HEIGHT;
+	}
+
+	/** How much longer it takes to cross half of that place than at a walk: 5.4 ticks where the player sneaks. */
+	private static double sneaking(Place place) {
+		return place.ground().isHot() ? rounded(Body.walkTicks() * (1 / Body.SNEAKING_SPEED - 1) / 2) : 0;
 	}
 
 	/** See {@link #PARTS}. */

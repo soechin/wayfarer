@@ -2,7 +2,6 @@ package wayfarer.client.mining;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -225,7 +224,7 @@ final class MineWork extends MiningSteps {
 
 	/** Begins to dig the nearest block that is in sight and reach, or what is in front of one; answers whether there is one. */
 	private boolean dig(Grid grid, Pos place, List<Pos> open) {
-		Target target = target(place, open);
+		Target target = target(grid, place, open);
 		if (target == null) return false;
 		Pos block = target.block();
 		String never = never(block);
@@ -270,8 +269,8 @@ final class MineWork extends MiningSteps {
 	}
 
 	/** The nearest block that the player sees and reaches from where they are, or else one behind something that can be dug, or null. */
-	private Target target(Pos place, List<Pos> open) {
-		Vec3 eye = player.position().add(0, player.getEyeHeight(Pose.STANDING), 0);
+	private Target target(Grid grid, Pos place, List<Pos> open) {
+		Vec3 eye = access.eyes(grid, place);
 		Target hidden = null;
 		for (Pos block : open) {
 			BlockPos dig = attempts.mayTry(block, place) ? access.toDig(eye, block, place.down(1)) : null;
@@ -496,7 +495,8 @@ final class MineWork extends MiningSteps {
 
 	/** Whether the player gets at one of the blocks from where they are. */
 	private boolean isAtOne() {
-		return target(Walking.place(player, around(player)), left().stream().filter(attempts::isOpen).toList()) != null;
+		Grid grid = around(player);
+		return target(grid, Walking.place(player, grid), left().stream().filter(attempts::isOpen).toList()) != null;
 	}
 
 	private Ready road(Pos target, BooleanSupplier enough) {

@@ -216,6 +216,41 @@ class WalkerTest {
 	}
 
 	@Test
+	void sneaksWhereTheFloorBurns() {
+		Pos hot = new Pos(1, 1, 0);
+		Walker w = new Walker(TestGrid.flat(-5, 5, 0).set(1, 0, 0, Cell.HOT), START, List.of(hot, new Pos(2, 1, 0)), false);
+		assertFalse(w.tick(still(START, 0.5, 0.5)).sneak(), "before it");
+		Walker.Move onto = w.tick(still(START, 0.8, 0.5));
+		assertTrue(onto.sneak(), "as soon as a side is over it");
+		assertEquals(Keys.FORWARD, onto.keys());
+		assertFalse(onto.sprint());
+		assertTrue(w.tick(still(hot, 1.5, 0.5)).sneak());
+		assertFalse(w.tick(still(new Pos(2, 1, 0), 2.5, 0.5)).sneak(), "past it");
+	}
+
+	@Test
+	void sneaksOnAHotFloorAlsoWhileItStops() {
+		Walker w = new Walker(TestGrid.flat(-5, 5, 0).set(0, 0, 0, Cell.HOT).set(1, 1, 0, Cell.HARMFUL), START, List.of(new Pos(1, 1, 0)), false);
+		Walker.Move move = w.tick(motion(START, 0.5, 0.5, 0.1, 0, true, false));
+		assertEquals(Keys.BACK, move.keys());
+		assertTrue(move.sneak());
+	}
+
+	/** Vanilla holds back at the edge who sneaks, but not where the step is so low that they walk down. */
+	@Test
+	void letsGoOfSneakAtTheEdgeOfAHotFloor() {
+		TestGrid g = TestGrid.flat(-5, 5, 0).set(0, 1, 0, Cell.HOT);
+		Pos up = START.up(1);
+		Walker w = new Walker(g, up, List.of(new Pos(1, 1, 0)), false);
+		assertTrue(w.tick(still(up, 1.1, 0.5)).sneak());
+		Walker.Move off = w.tick(still(up, 1.25, 0.5));
+		assertFalse(off.sneak());
+		assertEquals(Keys.FORWARD, off.keys());
+		g.set(1, 1, 0, Cell.floor(0.5));
+		assertTrue(new Walker(g, up, List.of(new Pos(1, 1, 0)), false).tick(still(up, 1.25, 0.5)).sneak(), "half a block down");
+	}
+
+	@Test
 	void endsWhenAFireComesToTheNextStep() {
 		TestGrid g = TestGrid.flat(-5, 5, 0);
 		Walker w = new Walker(g, START, List.of(new Pos(1, 1, 0)), false);

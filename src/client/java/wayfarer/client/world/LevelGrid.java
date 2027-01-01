@@ -34,6 +34,11 @@ import java.util.function.Function;
 
 /** The blocks the client knows, as the path finder sees them. Use on the client thread only. */
 public final class LevelGrid implements Grid {
+	/**
+	 * Design choice: no step that burns the player with 3 hearts or less, because it takes half a one each time, and a mob or a fall may come on top. Cost: with so
+	 * little health there is no way down from such a floor, but still one across it and up.
+	 */
+	private static final float SPARE_HEALTH = 6;
 	private final LocalPlayer player;
 	private final Level level;
 	private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
@@ -79,9 +84,14 @@ public final class LevelGrid implements Grid {
 		return holdsBack(player) && !player.level().getWorldBorder().isWithinBounds(x, z);
 	}
 
-	/** The same blocks for a player who also climbs. */
+	/** The same blocks for a player who sneaks over floors that burn. */
+	public static LevelGrid sneaking(LocalPlayer player) {
+		return new LevelGrid(player, Cell::sneaking, false);
+	}
+
+	/** The same for one who also climbs. */
 	public static LevelGrid climbing(LocalPlayer player) {
-		return new LevelGrid(player, _ -> null, true);
+		return new LevelGrid(player, Cell::sneaking, true);
 	}
 
 	/** The same blocks for a player who is in lava. */
@@ -118,6 +128,11 @@ public final class LevelGrid implements Grid {
 	@Override
 	public int mostDrop() {
 		return mostDrop;
+	}
+
+	@Override
+	public boolean sparesHealth() {
+		return Health.left(player) > SPARE_HEALTH;
 	}
 
 	/** By the head or the neck of an ender dragon that sits. */

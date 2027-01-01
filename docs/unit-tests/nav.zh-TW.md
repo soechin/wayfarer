@@ -23,6 +23,7 @@
 | `everythingElseIsTheSameOnTheWayIntoAPortal` | 另一種傳送門和熔岩維持原本的意思 |
 | `whoeverIsInLavaSwimsInIt` | 對在熔岩裡的玩家來說，熔岩和水一樣可以游，其他方塊不變 |
 | `whatHurtsIsHarmfulWhateverItsShape` | 熔岩、火和岩漿塊會傷人，跟只是要避開的方塊分得出來 |
+| `aMagmaBlockIsAHotFloorForWhoSneaks` | 對潛行的人來說，岩漿塊是可以站、但會燙人的整格方塊，挖地道時不算要留著的地板；其他方塊不變 |
 | `whatIsClimbedIsRoomAndScaffoldingAFloorAsWell` | 梯子、藤蔓和鷹架都容得下身體，鷹架頂端還能站；底下懸空的鷹架只能站 |
 
 ## GridTest
@@ -34,7 +35,7 @@
 | `theFeetAreAboveAFullBlockButInsideAPartialOne` | 站在完整方塊上時，腳在它上面那一格；站在半磚上時，腳在半磚那一格 |
 | `aPartialBlockNeedsRoomForTheWholeBodyAboveItsTop` | 同樣高的天花板下，半磚上站不下，比較矮的方塊上站得下 |
 | `whoLeansOutOverAnEdgeNeedsRoomThereAndNothingToStandOn` | 旁邊有身體的空間、又沒有東西可站的地方，才是能探出去的邊 |
-| `otherBlocksChangeNothingElse` | 換掉一些方塊的世界，其他的都不變：還有什麼會傷人、龍之吐息、路可以在哪裡結束、多花的時間、爬牆，以及玩家能掉多深。只有必須走得回來的人，才不會掉得更深 |
+| `otherBlocksChangeNothingElse` | 換掉一些方塊的世界，其他的都不變：還有什麼會傷人、龍之吐息、路可以在哪裡結束、多花的時間、爬牆、玩家能掉多深，以及血夠不夠。只有必須走得回來的人，才不會掉得更深 |
 | `aPlayerInAPortalStandsThereButOthersDoNot` | 已經在地獄傳送門裡的玩家算是站在那裡，所以走得出來；傳送門的其他部分還是要避開 |
 | `aPlayerInAFireStandsThereButOthersDoNot` | 已經在火裡的玩家也一樣；旁邊的火還是要避開 |
 | `aPlayerInACobwebStandsThereButOthersDoNot` | 在蜘蛛網裡的玩家也一樣；旁邊和頭頂上方的蜘蛛網還是要避開 |
@@ -61,6 +62,7 @@
 | `whoeverWantsToGetBackLeavesTheWaterWhereTheyCan` | 從水裡上岸則不受限 |
 | `onALadderTheWalkStartsWhereThePlayerHangs` | 掛在梯子上的玩家從那裡出發，被旁邊方塊撐著的從那個方塊出發；在梯子底部站著，或頭上沒空間時，不算掛著 |
 | `onTheUpperEdgeOfALadderTheWalkStartsOnItsHighestRung` | 只靠梯子頂端的邊緣撐著的玩家，從梯子最上面一格出發；撐著的東西不能爬時，就從原地出發 |
+| `aPlaceBurnsWhereItsFloorIsHot` | 地板會燙人的位置才算會燙；旁邊、上面，或上面墊了半磚的都不算 |
 
 ## GapTest
 
@@ -102,6 +104,9 @@
 | `walkingUpAStepCostsNoMoreThanFlatGround` | 往上半格的成本跟平走一樣 |
 | `deeperDropsCostMoreAndEveryMoveCostsAtLeastAFlatStep` | 掉 1、2、3 格的成本越來越高，跳上去也比平走高 |
 | `timesAddUpExactly` | 各個動作的時間不管照什麼順序加，總和都完全相同，沒有捨入誤差 |
+| `acrossAHotFloorItTakesAsLongAsSneaking` | 在會燙人的地板上走一步，時間照 0.3 倍的速度算；只有一頭會燙時，只有一半的路這樣算 |
+| `aStepDownFromAHotFloorCountsTheTimeToHeal` | 從會燙人的地板往下超過 0.6 格，多算 80 tick；只下半格、往上，或往下踩到它上面都不會 |
+| `whoHasNoHealthToSpareDoesNotStepDownFromAHotFloor` | 血很少時不會這樣往下走；從其他地板往下，或走平的，都可以 |
 | `blocksUnderTheFeetHelpUpAWall` | 有一塊方塊可以墊時爬得上 2 格高的牆，有兩塊時爬得上 3 格高的；4 格高的爬不上去 |
 | `whereAJumpIsEnoughItTakesNoBlock` | 只有 1 格高時還是用跳的，時間照舊 |
 | `howManyBlocksItTakesDependsOnTheHeightOfTheFeet` | 牆頂是半磚時，跳不到才多墊一塊；每塊都算時間 |
@@ -201,11 +206,11 @@
 | `dangerIsThePartOfTheBodyOverIt` | 危險程度是身體有多少在上面 |
 | `aWayIsClearWithoutAWallOrDangerBesideIt` | 整個身體都不會碰到牆或危險，直線才走得通 |
 | `aWayIsClearOverStepsButNotToAnotherFloor` | 經過階梯走得通，但到不了上下另一層 |
-| `aWayIsLevelWithoutAStepUpOrDown` | 不必上下、身體不會碰到牆或危險，才算平的；土徑不算要上下，靈魂砂算 |
+| `aWayIsLevelWithoutAStepUpOrDown` | 不必上下、身體不會碰到牆或危險，才算平的；土徑不算要上下，靈魂砂算；會燙人的地板也可以是平的 |
 | `aWayIsNotLevelOverWhatIsHardlyHigherAndHardlyLower` | 只有地毯時算平的，但同一條直線上又有土徑就不算 |
 | `aWayIsNotLevelThroughTheCornerOfABlock` | 只有身體一角會碰到方塊，也不算平的 |
 | `whatTheBodyIsOverNowBelongsToTheWay` | 出發時身體下方的東西也算，已經在終點時也一樣 |
-| `aWayIsOpenWithoutDangerBesideIt` | 平的、旁邊也沒有危險，才算空曠 |
+| `aWayIsOpenWithoutDangerBesideIt` | 平的、旁邊也沒有危險、底下也沒有會燙人的地板，才算空曠 |
 | `aWayIsOpenOnlyWithTheRoomThatItNeeds` | 兩側要有指定的空間才算空曠；後面和終點之後不需要 |
 | `aWayAtAnAngleHasRoomOnBothSides` | 45 度的直線也一樣 |
 | `theLeafOfADoorIsAWallAndTheRestOfItsColumnIsFree` | 身體碰到門板就像碰到牆，門板旁邊則什麼都碰不到 |
@@ -238,6 +243,17 @@
 | `doesNotMindDangerThatIsThereAlready` | 已經在危險裡的可以走出來 |
 | `staysOverADeepDrop` | 在深落差上空時一直是危險 |
 | `tellsHowFarAwaySomethingIs` | 到某一點的距離 |
+
+## HotFloorTest
+
+什麼時候要因為地板會燙人而潛行。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `burnsUnderAnyPartOfTheBody` | 身體邊緣一到這種地板上方就算，剛好在旁邊不算 |
+| `burnsWhereTheBodyIsInTheNextTick` | 下一個 tick 會到的位置也算 |
+| `burnsWhereTheyGetOntoItWithoutAJump` | 比腳高或低半格都算；站在它上方一格的邊上，或它是面前的牆時，不算 |
+| `burnsInTheAirOnceTheyLandWithinTwoTicks` | 在空中時，兩個 tick 內會落到上面才算，往上跳時不算 |
 
 ## GuideTest
 
@@ -407,6 +423,9 @@
 | `theBlockBehindMayGoOnceThePlayerIsInTheStep` | 這時後面那格不見了就沒關係 |
 | `walksOnOutOfAFireThatComesToWhereItIs` | 玩家所在的位置起火時繼續走，在起點或半路都一樣 |
 | `endsWhenAFireComesToTheNextStep` | 下一步那一格起火時，走路就結束 |
+| `sneaksWhereTheFloorBurns` | 身體邊緣一到會燙人的地板上方就開始潛行，直到整個離開；同時繼續走 |
+| `sneaksOnAHotFloorAlsoWhileItStops` | 走路要結束、在那裡煞車時，也會潛行 |
+| `letsGoOfSneakAtTheEdgeOfAHotFloor` | 要往下走時，到了邊緣就放開潛行；只下半格時不放 |
 | `endsAsSoonAsDragonsBreathComesAnywhereOntoTheWay` | 還沒走的任何一格出現龍之吐息時就結束，不只看下一格 |
 | `walksOnOutOfDragonsBreathThatComesToWhereItIs` | 玩家在龍之吐息裡時，會繼續走出去 |
 

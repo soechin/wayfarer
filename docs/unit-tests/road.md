@@ -116,6 +116,7 @@ Whether one step is possible, which blocks have to go for it, and what that cost
 | `aFloorThatSomebodyCanStandOnCostsMore` | Digging away a block with two open blocks above it costs more than one inside the rock |
 | `aFloorInTheRoomAboveAnotherOneCostsMore` | So does placing a floor with less than three blocks of room above another one |
 | `doesNotStepIntoDragonsBreathButOutOfIt` | No step leads into dragon's breath, over a floor or through rock, but a player who is in it gets out |
+| `goesOverAFloorThatBurnsButDownFromItOnlyWithHealthToSpare` | A road leads over magma blocks, which takes longer, and down from one only with health to spare |
 
 ## PavingTest
 

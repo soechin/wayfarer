@@ -102,7 +102,7 @@ final class Digging {
 		if (!floor.isEmpty()) end = paved(to);
 		if (end == null) return null;
 		double step = Moves.step(start, end);
-		if (Double.isNaN(step) || Double.isNaN(Moves.step(end, start))) return null;
+		if (Double.isNaN(step) || Double.isNaN(Moves.step(end, start)) || !Moves.spares(ground, start, step)) return null;
 		if (ground.breath().bar(start.pos(), to)) {
 			obstacles.add(Obstacle.BREATH);
 			return null;
@@ -119,7 +119,7 @@ final class Digging {
 		for (Pos block : floor) {
 			if (paving.fillsRoom(block)) ticks += FLOOR;
 		}
-		return new Step(start.pos(), to, dig, floor, sides, Moves.ticks(step), ticks);
+		return new Step(start.pos(), to, dig, floor, sides, Moves.ticks(start, end, step), ticks);
 	}
 
 	/** The place with feet in {@code pos} once that is dug, or null without a floor. A partial block is a floor itself, and is kept. */

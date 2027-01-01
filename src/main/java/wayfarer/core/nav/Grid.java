@@ -177,6 +177,11 @@ public interface Grid {
 		return Body.MAX_DROP;
 	}
 
+	/** Whether the player has health to spare for a step that burns them, see {@link Moves#spares}. */
+	default boolean sparesHealth() {
+		return true;
+	}
+
 	/** The place to stand with feet in {@code p}, or null if there is no floor for them; there may be no room above it. */
 	default Place place(Pos p) {
 		return Place.of(p, cell(p), cell(p.down(1)));
@@ -191,6 +196,12 @@ public interface Grid {
 	/** Whether that place is in a doorway, whether the door is open or not. On soul sand, the feet are below the door. */
 	default boolean isDoorway(Pos place) {
 		return cell(place).kind() == Cell.Kind.DOORWAY || cell(place.up(1)).kind() == Cell.Kind.DOORWAY;
+	}
+
+	/** Whether the floor of that place burns whoever does not sneak there, so that it is a place to go over, and none to stay, see {@link HotFloor}. */
+	default boolean burns(Pos p) {
+		Place place = place(p);
+		return place != null && place.ground().isHot();
 	}
 
 	/** The height of the feet in {@link #place}, or NaN without a floor. */

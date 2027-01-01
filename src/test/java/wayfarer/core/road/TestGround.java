@@ -35,6 +35,7 @@ final class TestGround implements Ground {
 	static final Block BEDROCK = new Block(Cell.SOLID, new Material(false, false, false, false, Material.UNBREAKABLE));
 	/** Still, so that a block can be placed there, like {@link #WATER}. */
 	static final Block LAVA = new Block(Cell.HARMFUL, new Material(false, false, true, true, Material.UNBREAKABLE));
+	static final Block MAGMA = new Block(Cell.HOT, new Material(true, false, false, false, 10));
 	static final Block WATER = new Block(Cell.WATER, new Material(false, false, true, true, Material.UNBREAKABLE));
 	static final Block FLOWING_LAVA = new Block(Cell.HARMFUL, new Material(false, false, true, false, Material.UNBREAKABLE));
 
@@ -45,6 +46,7 @@ final class TestGround implements Ground {
 	private final Block filling;
 	private final int size;
 	private int carried;
+	private boolean sparesHealth = true;
 
 	/** Loaded where x and z are between -size and size. */
 	TestGround(Block filling, int size) {
@@ -65,6 +67,17 @@ final class TestGround implements Ground {
 	/** Air everywhere, except for one block under a player who stands in {@code place}. */
 	static TestGround air(int size, Pos place) {
 		return new TestGround(AIR, size).set(place.down(1), STONE);
+	}
+
+	/** For a player who has hardly any left. */
+	TestGround withoutHealthToSpare() {
+		sparesHealth = false;
+		return this;
+	}
+
+	@Override
+	public boolean sparesHealth() {
+		return sparesHealth;
 	}
 
 	/** The player carries so many blocks to place; none if this is not called. */

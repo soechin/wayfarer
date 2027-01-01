@@ -224,7 +224,8 @@ final class Steps {
 	private void press(Step step) {
 		stands = step.stands();
 		// Whoever is attacked on a ladder gets down to a floor, where they can defend themselves, but does not let go high above it.
-		if (stands && RestInput.slides(player) && !Walking.climbing(player).slidesToFloor(BlockSurroundings.pos(player.blockPosition()))) input.sneak(Keys.NONE, false);
+		boolean holdsOn = stands && RestInput.slides(player) && !Walking.climbing(player).slidesToFloor(BlockSurroundings.pos(player.blockPosition()));
+		if (holdsOn || stands && RestInput.burns(player)) input.sneak(Keys.NONE, false);
 		else input.set(step.keys(), step.jumps() && player.onGround(), step.sprints());
 	}
 

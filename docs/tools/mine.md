@@ -125,6 +125,8 @@ The player can walk back with [goto](goto.md):
 - What it digs as a way of its own to ore stays open.
 - Only from a field that lies lower than the ground around it there is no way back: it steps up from the farmland, and `goto` [never drops onto farmland](goto.md#blocks).
 
+Over magma blocks the player sneaks, as with [goto](goto.md#magma-blocks). One in the way is dug like any other natural block.
+
 It goes around doors, open or not, and does not begin in a doorway. It does not go over leaves either, which go when the logs are gone.
 
 ### High trees

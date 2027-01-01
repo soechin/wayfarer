@@ -3,7 +3,7 @@ package wayfarer.client.control;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.world.entity.player.Input;
 
-/** The keyboard, and as well a key that keeps the player where they are while the AI thinks: jump at the surface of water or lava, or sneak on a ladder. */
+/** The keyboard, and as well a key that keeps the player where they are while the AI thinks: jump at the surface of water or lava, or sneak on a ladder and where the floor burns. */
 final class StayingInput extends ClientInput {
 	private final ClientInput keyboard;
 	private final boolean holdsOn;

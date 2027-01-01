@@ -23,6 +23,7 @@ Which blocks can be stood on, walked through, or have to be avoided.
 | `everythingElseIsTheSameOnTheWayIntoAPortal` | The other kind of portal and lava stay what they are |
 | `whoeverIsInLavaSwimsInIt` | For a player in lava, lava is like water, and nothing else changes |
 | `whatHurtsIsHarmfulWhateverItsShape` | Lava, fire and magma blocks are told apart from blocks that are only avoided |
+| `aMagmaBlockIsAHotFloorForWhoSneaks` | For who sneaks, a magma block is a full block to stand on that burns, and no floor to keep in a tunnel; nothing else changes |
 | `whatIsClimbedIsRoomAndScaffoldingAFloorAsWell` | A ladder, vines and scaffolding are room for the body, and scaffolding is a floor on top; without anything below it, it is that alone |
 
 ## GridTest
@@ -34,7 +35,7 @@ Where the feet are, and what room the body needs there.
 | `theFeetAreAboveAFullBlockButInsideAPartialOne` | On a full block the feet are in the block above it, on a slab in the slab itself |
 | `aPartialBlockNeedsRoomForTheWholeBodyAboveItsTop` | Under the same ceiling there is no room on a slab, but there is on a low block |
 | `whoLeansOutOverAnEdgeNeedsRoomThereAndNothingToStandOn` | An edge is where the body has room beside the block and nothing holds it up there |
-| `otherBlocksChangeNothingElse` | A world with some blocks exchanged keeps all else: what else hurts, dragon's breath, where a way can end, delays, climbs and how deep the player can fall. Only who has to get back drops no farther than a player can climb |
+| `otherBlocksChangeNothingElse` | A world with some blocks exchanged keeps all else: what else hurts, dragon's breath, where a way can end, delays, climbs, how deep the player can fall and whether they have health to spare. Only who has to get back drops no farther than a player can climb |
 | `aPlayerInAPortalStandsThereButOthersDoNot` | Whoever is in a nether portal can stand there and so walk out; the rest of the portal stays avoided |
 | `aPlayerInAFireStandsThereButOthersDoNot` | So can whoever is in a fire; the fire beside it stays avoided |
 | `aPlayerInACobwebStandsThereButOthersDoNot` | So can whoever is in a cobweb; the one beside it and the one above the head stay avoided |
@@ -61,6 +62,7 @@ Where the feet are, and what room the body needs there.
 | `whoeverWantsToGetBackLeavesTheWaterWhereTheyCan` | Out of water they go anywhere |
 | `onALadderTheWalkStartsWhereThePlayerHangs` | A player on a ladder sets out from there, one whom a block beside it holds up from that block; at its foot and without room for the head nobody hangs |
 | `onTheUpperEdgeOfALadderTheWalkStartsOnItsHighestRung` | A player whom only the upper edge of a ladder holds up sets out from its highest rung; on something that nobody climbs they start where they are |
+| `aPlaceBurnsWhereItsFloorIsHot` | A place burns when its floor does, but not one beside it, above it or with a slab on it |
 
 ## GapTest
 
@@ -102,6 +104,9 @@ Which moves to a neighboring block are possible, and what they cost.
 | `walkingUpAStepCostsNoMoreThanFlatGround` | Half a block up costs the same as a flat step |
 | `deeperDropsCostMoreAndEveryMoveCostsAtLeastAFlatStep` | Drops of 1, 2 and 3 cost more and more, and a jump up costs more than a flat step |
 | `timesAddUpExactly` | The times of moves add up to the same in any order, without rounding |
+| `acrossAHotFloorItTakesAsLongAsSneaking` | A step over a floor that burns takes as long as at 0.3 of the speed, and half of that where only one end is hot |
+| `aStepDownFromAHotFloorCountsTheTimeToHeal` | A step down of more than 0.6 blocks from such a floor takes 80 ticks more, one of half a block, up or down onto it does not |
+| `whoHasNoHealthToSpareDoesNotStepDownFromAHotFloor` | With little health there is no such step down, but the same from another floor and one on the same height |
 | `blocksUnderTheFeetHelpUpAWall` | With one block to place, up a wall of 2; with two, up one of 3; one of 4 is too high |
 | `whereAJumpIsEnoughItTakesNoBlock` | Up a single block it stays a jump, at its usual cost |
 | `howManyBlocksItTakesDependsOnTheHeightOfTheFeet` | A slab on top of a wall takes a block more only where the jump needs it, and each block costs its time |
@@ -201,11 +206,11 @@ What is around a player who walks freely, not from block to block.
 | `dangerIsThePartOfTheBodyOverIt` | Danger is how much of the body is over it |
 | `aWayIsClearWithoutAWallOrDangerBesideIt` | A straight way is clear when neither a wall nor danger is in the way of the body |
 | `aWayIsClearOverStepsButNotToAnotherFloor` | It is clear over steps, but not to a floor above or below |
-| `aWayIsLevelWithoutAStepUpOrDown` | It is level without a step up or down, a wall or danger under the body; a dirt path is no step, soul sand is |
+| `aWayIsLevelWithoutAStepUpOrDown` | It is level without a step up or down, a wall or danger under the body; a dirt path is no step, soul sand is, and a floor that burns is level, too |
 | `aWayIsNotLevelOverWhatIsHardlyHigherAndHardlyLower` | A carpet alone is level with the ground, but not with a dirt path on the same way |
 | `aWayIsNotLevelThroughTheCornerOfABlock` | It is not level when only a corner of the body gets into a block |
 | `whatTheBodyIsOverNowBelongsToTheWay` | What the body is over at the start counts, also when it is there already |
-| `aWayIsOpenWithoutDangerBesideIt` | It is open when it is level and there is no danger beside it either |
+| `aWayIsOpenWithoutDangerBesideIt` | It is open when it is level, there is no danger beside it either, and no floor that burns is below it |
 | `aWayIsOpenOnlyWithTheRoomThatItNeeds` | It is open only when there is as much room on each side as asked for; none is needed behind it or past its end |
 | `aWayAtAnAngleHasRoomOnBothSides` | The same on a way at 45 degrees |
 | `theLeafOfADoorIsAWallAndTheRestOfItsColumnIsFree` | The body runs into the leaf like into a wall, and into nothing beside it |
@@ -238,6 +243,17 @@ Where the player gets to when they hold keys for a while.
 | `doesNotMindDangerThatIsThereAlready` | Who is in danger already may walk out of it |
 | `staysOverADeepDrop` | In the air over a deep drop the danger stays |
 | `tellsHowFarAwaySomethingIs` | The distance to a point |
+
+## HotFloorTest
+
+When the player has to sneak because the floor burns.
+
+| Test | What it checks |
+|---|---|
+| `burnsUnderAnyPartOfTheBody` | It burns as soon as a side of the body is over such a floor, and not right beside it |
+| `burnsWhereTheBodyIsInTheNextTick` | It counts where the body gets to in the next tick, too |
+| `burnsWhereTheyGetOntoItWithoutAJump` | It counts half a block above or below the feet, but not from a ledge above it or before a wall of it |
+| `burnsInTheAirOnceTheyLandWithinTwoTicks` | In the air it counts when the player lands on it within two ticks, and not on the way up |
 
 ## GuideTest
 
@@ -407,6 +423,9 @@ What to do in one tick, and when the walk ends.
 | `theBlockBehindMayGoOnceThePlayerIsInTheStep` | Removing the block behind does not matter any more then |
 | `walksOnOutOfAFireThatComesToWhereItIs` | A fire that comes to where the player is does not end the walk, at the start or on the way |
 | `endsWhenAFireComesToTheNextStep` | A fire in the step ahead does |
+| `sneaksWhereTheFloorBurns` | It sneaks from where a side of the body is over a floor that burns until the body is past it, and walks on meanwhile |
+| `sneaksOnAHotFloorAlsoWhileItStops` | Braking there, because the walk has to end, it sneaks as well |
+| `letsGoOfSneakAtTheEdgeOfAHotFloor` | At the edge of a step down it lets go of sneak, but not for one of half a block |
 | `endsAsSoonAsDragonsBreathComesAnywhereOntoTheWay` | Dragon's breath on any step that is left does, not only on the next one |
 | `walksOnOutOfDragonsBreathThatComesToWhereItIs` | A player in dragon's breath walks on out of it |
 

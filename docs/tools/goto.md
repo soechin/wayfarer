@@ -64,7 +64,7 @@ When the target is more than 64 blocks away, or is not loaded yet, a call can en
 - **When the way to the target is found**, the player goes along it, so they do not walk into a dead end. The call ends at the first place that is 64 blocks from where it began.
 - **When it is not found**, because the target is not loaded or the search stopped at its limit, the player goes toward the place nearest to the target that they can get to, also at most about 64 blocks. That can be a dead end. From there more of the world is loaded, and the next call looks for a way out of it as well.
 - **Each call ends nearer to the target than it began**, so that two of them do not lead back and forth. Where the way leads away from the target at first, the walk is longer than 64 blocks for that.
-- **The player does not stop** in a doorway, in water, on a ladder, beside something that hurts, or, without `anyway=true`, beside a drop that kills. They go on to the next place, or stop before it when the way from there is not known.
+- **The player does not stop** in a doorway, in water, on a ladder, on a [magma block](#magma-blocks), beside something that hurts, or, without `anyway=true`, beside a drop that kills. They go on to the next place, or stop before it when the way from there is not known.
 - **When no such place is nearer to the target**, the player does not move, and the error says that there is [no route](#no-route) or [no way out](#no-way-out).
 
 A target at most 64 blocks away that is loaded is reached in one call or not at all.
@@ -100,6 +100,8 @@ Calculated from vanilla physics, in ticks.
 | A climb with 1 or 2 blocks, besides a jump | | 19, and for each block 17 and the time to dig it |
 | 1 block up on a ladder, vines or scaffolding | 8.5 | 8.5 |
 | 1 block down there | 6.7 | 6.7 |
+| A step over a [magma block](#magma-blocks) | 15.4 | |
+| A step down from one, on top of the drop | 80 more | |
 
 A door costs the time to stop, open it, turn round, close it and go on. Measured in 12 walks against the same ones with the door open: 7 to 11 ticks more. So a detour of 2 steps is taken instead of a door, and one of 4 is not. The server answered at once there; each click on a server that is far away takes a round trip longer, which does not count.
 
@@ -126,7 +128,7 @@ Never stood on or walked through:
 - blocks without such a top, such as fences, walls and chests
 - stairs, slabs and other lower blocks with water in them
 - beds and azaleas
-- everything that hurts, as listed under [Keeping away from danger](#keeping-away-from-danger)
+- everything that hurts, as listed under [Keeping away from danger](#keeping-away-from-danger), but for [magma blocks](#magma-blocks)
 - cobwebs, portals, big dripleaves, brittle ice, sculk sensors and sculk shriekers
 
 Also:
@@ -134,7 +136,7 @@ Also:
 - Farmland is walked on, but never dropped onto, nor stepped down onto from a slab or stairs half a block above it: a fall of more than half a block can trample the crop.
 - To go through a portal there is [enter_portal](enter_portal.md). A player who is already in a nether portal, as after coming through it, walks out of it.
 - The same holds for a player who is already in something that hurts, such as a fire. The walk also goes on when a fire comes to the block that the middle of the player is over, as from the fireball of a blaze. When it comes to one beside that, which the body only reaches into, the walk can end right there.
-- A player who is already on a magma block walks off it, and one who is in a cobweb out of it, at a quarter of the speed. In a cobweb above the ground they sink only a block in 13 seconds (derived), so they [do not come down](#in-the-air) in time. The error then says where the cobweb is, and to break it with `break_block`, unless the fall would not be safe.
+- A player who is already in a cobweb walks out of it, at a quarter of the speed. In one above the ground they sink only a block in 13 seconds (derived), so they [do not come down](#in-the-air) in time. The error then says where the cobweb is, and to break it with `break_block`, unless the fall would not be safe.
 - It does not walk through or onto more of what hurts: a player with fire on every side is shut in.
 - It does not lead out of lava. From there the player [gets out by themselves](README.md#out-of-lava).
 - Unloaded areas count as blocked, and so does everything beyond the border of the world. A player who is beyond it already can walk back.
@@ -194,7 +196,7 @@ The route stays one block away from danger, where there is another way that is n
 
 | Danger | A step from a place beside it counts as |
 |---|---|
-| What hurts: lava, fire, soul fire, campfires, magma blocks, cactuses, sweet berry bushes, wither roses, powder snow | 10 steps |
+| What hurts: lava, fire, soul fire, campfires, cactuses, sweet berry bushes, wither roses, powder snow | 10 steps |
 | The head and the neck of an [ender dragon](attack.md#the-ender-dragon) that sits | 10 steps, and 50 from where they touch the player |
 | [Dragon's breath](README.md#dragons-breath) | 10 steps, and no step leads into it |
 | Lava farther below, and any drop that kills: 23 blocks or more, or the void | 10 steps |
@@ -221,6 +223,18 @@ OK pos=14,64,-5 left=1 hint="15,64,-5 is right beside something that hurts, such
 - **Whoever is at the target already** stays, whatever is beside it.
 
 [Getting within reach](README.md#getting-within-reach) of something does not depend on it: a tool such as [break_block](break_block.md) looks by itself for a place that is not beside something that hurts.
+
+### Magma blocks
+
+A magma block takes half a heart at a time from whoever stands on it, but not from who sneaks there (vanilla). So it is a floor, and the player sneaks as long as any part of the body is over one.
+
+- **Level, up, and down onto one**, it does not hurt.
+- **A step down from one**, of more than 0.6 blocks, can take half a heart: who sneaks does not get over an edge (vanilla), so the player lets go of sneak there. It counts as 80 ticks more, which is how long it takes to heal (vanilla).
+- **With 3 hearts or less** the player takes no such step down.
+- **Sneaking is slow**, so another way is taken when it is not three times as long.
+- **No walk ends on one**, and it is no target.
+
+The tools that [get within reach](README.md#getting-within-reach) of something go over magma blocks as well. So do [make_path](make_path.md), [mine](mine.md) and the way to what has [dropped](README.md#picking-up-what-drops), which can also end on one: the player [goes on sneaking](README.md#on-a-magma-block) there. A [fight](README.md#fighting-back) leads over them on the way to a mob, too, but whoever strikes or steps aside on one does not sneak, which can take half a heart. All others lead around them.
 
 ### Out of water
 
@@ -749,6 +763,15 @@ In a deep river between two banks at y=250. What the player does in water by the
 - From the stream above that waterfall down to the same target, with both tools.
 - Out of a flooded tunnel that is two blocks high.
 - Out of a bubble column over magma and over soul sand, one block wide and three, from the bottom, from the middle and from the surface, with `goto` and with `make_path`. Up a water elevator and out at its top.
+
+### MagmaGameTest
+
+Ways one block wide in the air, and a rock with magma blocks in it.
+
+- Across magma blocks, around two corners and a block up, and 3 blocks down onto some: the player keeps all of their health.
+- Down from them twice, a block each: it takes at most half a heart each time. With 3 hearts left, the same way is `NO_PATH`, and the player stays where they are.
+- To ore in the middle of magma blocks, with `mine` and with `make_path`: the player ends on a magma block, and has all of their health 2 seconds later.
+- Down through a layer of magma blocks to ore below it, with both tools: it takes at most half a heart.
 
 ### GotoMazeGameTest
 

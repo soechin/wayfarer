@@ -116,6 +116,7 @@
 | `aFloorThatSomebodyCanStandOnCostsMore` | 上面有兩格空間的方塊，挖掉的成本比岩石裡面的高 |
 | `aFloorInTheRoomAboveAnotherOneCostsMore` | 放地板的地方離下面能站的地面不到三格空間時，成本也比較高 |
 | `doesNotStepIntoDragonsBreathButOutOfIt` | 不會走進龍之吐息，走在地上或挖過去都一樣；已經在裡面的玩家走得出來 |
+| `goesOverAFloorThatBurnsButDownFromItOnlyWithHealthToSpare` | 路會經過岩漿塊，但比較花時間；血夠才會從岩漿塊往下走 |
 
 ## PavingTest
 

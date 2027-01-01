@@ -133,6 +133,17 @@ class CellTest {
 	}
 
 	@Test
+	void aMagmaBlockIsAHotFloorForWhoSneaks() {
+		assertEquals(Cell.HOT, Cell.sneaking("magma_block"));
+		assertTrue(Cell.HOT.isHot());
+		assertEquals(1, Cell.HOT.top());
+		assertFalse(Cell.HOT.hasRoom());
+		assertFalse(Cell.HOT.isFloor(), "so that whoever digs a tunnel keeps a floor that does not burn");
+		assertFalse(Cell.SOLID.isHot());
+		for (String other : List.of("lava", "fire", "campfire", "cactus", "stone")) assertNull(Cell.sneaking(other), other);
+	}
+
+	@Test
 	void whatIsClimbedIsRoomAndScaffoldingAFloorAsWell() {
 		for (Cell cell : new Cell[] {Cell.climbable(0, 0), Cell.climbable(1, 0), Cell.SCAFFOLDING}) {
 			assertTrue(cell.isClimbable() && cell.hasRoom(), cell.toString());

@@ -407,6 +407,10 @@ It is left to whoever sits at the keyboard as soon as they press any key of thos
 
 To get off the ladder there is [goto](goto.md#ladders-vines-and-scaffolding).
 
+## On a magma block
+
+A magma block hurts whoever stands on it and does not sneak (vanilla). So the player sneaks there by themselves, at the same times as [on a ladder](#on-a-ladder), and also in a fight. For a click on a block they let go for one tick, too, which can take half a heart. How they get across is told under [goto](goto.md#magma-blocks).
+
 ## Out of lava
 
 Lava kills a player without armor within about 3 seconds (measured), and the AI needs longer than that to answer. So when any part of the player gets into it, they get out by themselves, in the same game tick:

@@ -281,6 +281,7 @@ class GroundTest {
 		assertFalse(isLevel(flat().column(2, 1, 1, 2), to), "a wall");
 		assertFalse(isLevel(flat().set(2, 0, 1, Cell.HARMFUL), to), "danger");
 		assertTrue(isLevel(flat().set(3, 0, 1, Cell.HARMFUL), to), "danger beside it");
+		assertTrue(isLevel(flat().set(2, 0, 1, Cell.HOT), to), "a floor that burns");
 		assertFalse(isLevel(flat(), to.up(1)), "above the ground");
 	}
 
@@ -319,6 +320,8 @@ class GroundTest {
 		assertFalse(isOpen(flat().set(2, 1, 1, Cell.floor(0.5)), to, 0), "it is not level");
 		assertFalse(isOpen(flat().set(3, 0, 1, Cell.HARMFUL), to, 0), "fire");
 		assertFalse(isOpen(flat().set(3, 0, 1, Cell.OPEN), to, 0), "a deep drop");
+		assertFalse(isOpen(flat().set(2, 0, 2, Cell.HOT), to, 0), "a floor that burns below it");
+		assertTrue(isOpen(flat().set(3, 0, 1, Cell.HOT), to, 0), "one that burns beside it");
 		assertFalse(isOpen(flat().hurting(new Pos(3, 1, 1)), to, 0), "something that is no block");
 		assertTrue(isOpen(flat().set(3, 1, 0, Cell.HARMFUL), new Pos(1, 1, 3), 0), "it is far enough away");
 	}

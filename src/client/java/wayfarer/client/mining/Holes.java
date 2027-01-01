@@ -104,7 +104,7 @@ final class Holes {
 		if (!isLowEnough(place, hole) || !attempts.mayTry(hole, place)) return false;
 		// They lean out over the edge of the block they stand on, or jump out of the hole.
 		if (hole.beside().contains(place.down(1)) || hole.equals(place)) return true;
-		Vec3 eye = access.eyes(grid, place, 0).add(0, player.getEyeHeight(Pose.CROUCHING) - player.getEyeHeight(Pose.STANDING), 0);
+		Vec3 eye = Access.feet(grid, place).add(0, player.getEyeHeight(Pose.CROUCHING), 0);
 		return access.reaches(eye, hole) && Stream.of(Direction.values()).anyMatch(way -> seesSide(eye, BlockSurroundings.at(hole).relative(way), way.getOpposite()));
 	}
 

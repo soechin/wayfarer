@@ -82,6 +82,11 @@ class GridTest {
 			public int mostDrop() {
 				return 100;
 			}
+
+			@Override
+			public boolean sparesHealth() {
+				return false;
+			}
 		};
 		Grid changed = world.with((_, _, _) -> Cell.SOLID).withoutDoorways();
 		assertEquals(Cell.SOLID, changed.cell(IN));
@@ -94,6 +99,7 @@ class GridTest {
 		assertEquals(2, changed.mostLift());
 		assertEquals(30, changed.lift(IN, 1));
 		assertEquals(100, changed.mostDrop());
+		assertFalse(changed.sparesHealth());
 		assertEquals(Body.MAX_DROP, world.andBack().mostDrop(), "nobody walks back up from farther down");
 	}
 
@@ -319,5 +325,14 @@ class GridTest {
 	void whoeverWantsToGetBackLeavesTheWaterWhereTheyCan() {
 		TestGrid pool = new TestGrid(0, 4).column(0, 0, 0, 4).set(1, 0, 0, Cell.SOLID).set(1, 1, 0, Cell.WATER).set(1, 2, 0, Cell.WATER).set(1, 3, 0, Cell.WATER);
 		assertEquals(0, pool.andBack().delay(null, new Pos(1, 3, 0), new Pos(0, 4, 0)));
+	}
+
+	@Test
+	void aPlaceBurnsWhereItsFloorIsHot() {
+		TestGrid world = TestGrid.flat(0, 2, 0).set(1, 0, 0, Cell.HOT);
+		assertTrue(world.burns(new Pos(1, 1, 0)));
+		assertFalse(world.burns(new Pos(0, 1, 0)), "beside it");
+		assertFalse(world.burns(new Pos(1, 2, 0)), "above it");
+		assertFalse(world.set(1, 1, 0, Cell.floor(0.5)).burns(new Pos(1, 1, 0)), "with a slab on it");
 	}
 }

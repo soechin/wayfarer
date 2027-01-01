@@ -188,7 +188,7 @@ public final class PickingUp implements Action {
 	/** Begins with the next small thing, or waits; answers whether there is anything to do. */
 	private boolean goOn() {
 		if (gathering.waits() || drops.isUnclear() || stood && !BlockSurroundings.stands(player) && ticks <= Drops.MAX_TICKS) return true;
-		Grid grid = Walking.around(player).withoutDoorways().andBack();
+		Grid grid = Walking.sneaking(player).withoutDoorways().andBack();
 		Pos place = Walking.place(player, grid);
 		if (stand == null) stand = place;
 		ItemEntity item = first.mayFetch() && ticks <= PickUp.LAST_START ? gathering.next() : null;

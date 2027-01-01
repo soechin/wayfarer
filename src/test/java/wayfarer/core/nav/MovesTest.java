@@ -180,6 +180,41 @@ class MovesTest {
 		assertTrue(Moves.ticks(0) < Moves.ticks(1));
 	}
 
+	/** 4.63 ticks at a walk and 15.4 at 0.3 of the speed. */
+	@Test
+	void acrossAHotFloorItTakesAsLongAsSneaking() {
+		Place cold = Place.of(START, Cell.OPEN, Cell.SOLID);
+		Place hot = Place.of(new Pos(1, 1, 0), Cell.OPEN, Cell.HOT);
+		assertEquals(Moves.ticks(0), Moves.ticks(cold, cold, 0));
+		assertEquals(Moves.ticks(0) / Body.SNEAKING_SPEED, Moves.ticks(hot, hot, 0), 0.01);
+		assertEquals((Moves.ticks(cold, cold, 0) + Moves.ticks(hot, hot, 0)) / 2, Moves.ticks(cold, hot, 0), "half of the way");
+		assertEquals(Moves.ticks(cold, hot, 0), Moves.ticks(hot, cold, 0));
+		assertEquals(Moves.ticks(cold, hot, 0), Moves.from(grid.set(1, 0, 0, Cell.HOT), START).getFirst().ticks(), "that is what a route counts");
+	}
+
+	@Test
+	void aStepDownFromAHotFloorCountsTheTimeToHeal() {
+		Place cold = Place.of(START, Cell.OPEN, Cell.SOLID);
+		Place hot = Place.of(START, Cell.OPEN, Cell.HOT);
+		double half = Moves.ticks(hot, cold, 0) - Moves.ticks(0);
+		assertEquals(Moves.ticks(-1) + half + 80, Moves.ticks(hot, cold, -1));
+		assertEquals(Moves.ticks(-0.5) + half, Moves.ticks(hot, cold, -0.5), "they get down there without letting go of sneak");
+		assertEquals(Moves.ticks(1) + half, Moves.ticks(hot, cold, 1), "up");
+		assertEquals(Moves.ticks(-1) + half, Moves.ticks(cold, hot, -1), "down onto it");
+	}
+
+	@Test
+	void whoHasNoHealthToSpareDoesNotStepDownFromAHotFloor() {
+		grid.set(0, 0, 0, Cell.HOT).set(1, -1, 0, Cell.SOLID);
+		assertEquals(List.of(new Pos(1, 0, 0)), reached(START));
+		grid.withoutHealthToSpare();
+		assertEquals(List.of(), reached(START));
+		grid.set(1, 0, 0, Cell.HOT);
+		assertEquals(List.of(new Pos(1, 1, 0)), reached(START), "on the same height");
+		grid.set(0, 0, 0, Cell.SOLID).set(1, 0, 0, Cell.OPEN);
+		assertEquals(List.of(new Pos(1, 0, 0)), reached(START), "from another floor");
+	}
+
 	/** Otherwise rounding would decide which of two routes that take equally long is found. */
 	@Test
 	void timesAddUpExactly() {

@@ -158,9 +158,9 @@ public final class Ground {
 		return isLevel(feet, x, z, to, room, _ -> true);
 	}
 
-	/** The same, and nothing is beside the way that a route keeps away from. */
+	/** The same, and nothing is beside the way that a route keeps away from, nor below it a floor that burns. */
 	boolean isOpen(Pos feet, double x, double z, Pos to, double room) {
-		return isLevel(feet, x, z, to, room, pos -> Danger.factor(grid, pos) == 1);
+		return isLevel(feet, x, z, to, room, pos -> Danger.factor(grid, pos) == 1 && !grid.burns(pos));
 	}
 
 	private boolean isLevel(Pos feet, double x, double z, Pos to, double room, Predicate<Pos> isGood) {

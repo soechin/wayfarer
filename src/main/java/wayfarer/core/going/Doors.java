@@ -230,8 +230,14 @@ public final class Doors implements Grid {
 	}
 
 	@Override
+	public boolean sparesHealth() {
+		return world.sparesHealth();
+	}
+
+	/** {@inheritDoc} In none where the floor burns either, because nobody knows how long the player stays. */
+	@Override
 	public boolean canEndAt(Pos place) {
-		return at(place) == null;
+		return at(place) == null && !burns(place);
 	}
 
 	/**

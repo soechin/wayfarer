@@ -53,9 +53,18 @@ public final class Access {
 		this.mayDig = mayDig;
 	}
 
-	/** Where the eyes are when the player stands in the middle of that place, or on so many blocks there. */
+	/** Where the eyes are when the player stands in the middle of that place, or on so many blocks there. Where the floor burns they sneak, which lowers the eyes. */
 	public Vec3 eyes(Grid grid, Pos place, int higher) {
-		return feet(grid, place).add(0, higher + player.getEyeHeight(Pose.STANDING), 0);
+		return feet(grid, place).add(0, higher + eyeHeight(grid, place, higher), 0);
+	}
+
+	/** The same for a player who is in that place, from where they are. */
+	public Vec3 eyes(Grid grid, Pos place) {
+		return player.position().add(0, eyeHeight(grid, place, 0), 0);
+	}
+
+	private double eyeHeight(Grid grid, Pos place, int higher) {
+		return player.getEyeHeight(higher == 0 && grid.burns(place) ? Pose.CROUCHING : Pose.STANDING);
 	}
 
 	/** Where the feet are in the middle of that place. */

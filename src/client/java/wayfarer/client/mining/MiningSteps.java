@@ -40,7 +40,7 @@ abstract class MiningSteps extends SmallSteps {
 	 * into water gets out of it wherever they can.
 	 */
 	static Grid around(LocalPlayer player) {
-		return new OffLeaves(player, Walking.around(player).withoutDoorways().andBack());
+		return new OffLeaves(player, Walking.sneaking(player).withoutDoorways().andBack());
 	}
 
 	@Override

@@ -19,6 +19,8 @@ public final class Body {
 	public static final double VERTICAL_DRAG = 0.98;
 	/** Vanilla: {@code Player.createAttributes} sets {@code MOVEMENT_SPEED} to 0.1; walking, not sprinting. */
 	public static final double MOVEMENT_SPEED = 0.1;
+	/** Vanilla: the default of {@code Attributes.SNEAKING_SPEED}, the part of the speed that is left to whoever sneaks. */
+	static final double SNEAKING_SPEED = 0.3;
 	/** Vanilla: {@code LocalPlayer.modifyInput} scales the movement input by 0.98f. */
 	static final double INPUT_SCALE = 0.98;
 	/** Vanilla: the default block friction, {@code BlockBehaviour.Properties.friction} (0.6f). Ice has 0.98f. */

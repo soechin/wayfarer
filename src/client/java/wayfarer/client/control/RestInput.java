@@ -6,12 +6,15 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.level.block.Blocks;
+import wayfarer.client.world.LevelGrid;
+import wayfarer.client.world.PlayerMotion;
 import wayfarer.core.control.Afloat;
 import wayfarer.core.control.HoldingOn;
+import wayfarer.core.nav.HotFloor;
 
 /**
  * Stands in for the keyboard while the AI does something for which the player does not move. In deep water or lava it keeps them at the surface, and on a ladder
- * where they are. Whoever has stood meanwhile and has lost the floor, as one who breaks it, goes down to the next one, also through vines.
+ * where they are. Where the floor burns they sneak. Whoever has stood meanwhile and has lost the floor, as one who breaks it, goes down to the next one, also through vines.
  */
 public final class RestInput extends ClientInput {
 	/** Vanilla: a player who holds jump rises in water and lava ({@code LivingEntity.jumpInLiquid}). */
@@ -60,7 +63,15 @@ public final class RestInput extends ClientInput {
 			player.isPassenger(), player.getAbilities().flying);
 	}
 
-	/** Lets a player who holds on to a ladder not sneak for a tick, which comes after the next one, and hold on again. For a click that has to be without. */
+	/** Whether the floor burns a player who presses nothing. One who rides or flies does not touch it. */
+	public static boolean burns(LocalPlayer player) {
+		return !player.isPassenger() && !player.getAbilities().flying && HotFloor.burns(LevelGrid.sneaking(player), PlayerMotion.of(player));
+	}
+
+	/**
+	 * Lets a player who holds on to a ladder not sneak for a tick, which comes after the next one, and hold on again. For a click that has to be without. Where the
+	 * floor burns it is the next tick. Cost: it burns them once then.
+	 */
 	void letGo() {
 		if (grip == Grip.FIRM) grip = Grip.CLIMBING;
 	}
@@ -69,7 +80,13 @@ public final class RestInput extends ClientInput {
 	public void tick() {
 		LocalPlayer player = Minecraft.getInstance().player;
 		stood |= player.onGround();
-		keyPresses = sneaks ? SNEAK : !stood && slides(player) ? holdOn() : sinks(player) ? JUMP : Input.EMPTY;
+		keyPresses = sneaks ? SNEAK : !stood && slides(player) ? holdOn() : burns(player) ? stepCarefully() : sinks(player) ? JUMP : Input.EMPTY;
+	}
+
+	private Input stepCarefully() {
+		boolean letsGo = grip != Grip.FIRM;
+		grip = Grip.FIRM;
+		return letsGo ? Input.EMPTY : SNEAK;
 	}
 
 	private Input holdOn() {

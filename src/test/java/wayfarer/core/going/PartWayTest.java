@@ -56,6 +56,7 @@ class PartWayTest {
 		assertFalse(PartWay.mayStop(world, east(FAR)), "in a doorway");
 		assertFalse(PartWay.mayStop(world, east(FAR + 1)), "beside something that hurts");
 		assertTrue(PartWay.mayStop(world, east(FAR + 4)));
+		assertFalse(PartWay.mayStop(world.set(7, 0, 0, Cell.HOT), east(7)), "on a floor that burns");
 		assertFalse(PartWay.mayStop(world.set(5, 1, 0, Cell.WATER), east(5)), "in the water");
 		world.set(9, 1, 0, Cell.climbable(0, 0)).set(9, 2, 0, Cell.climbable(0, 0));
 		assertTrue(PartWay.mayStop(world, east(9)), "at the foot of vines");

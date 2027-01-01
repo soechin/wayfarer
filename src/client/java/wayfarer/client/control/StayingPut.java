@@ -4,7 +4,7 @@ import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Input;
 
-/** Keeps a player with whom the AI does nothing where they are: at the surface of water or lava, and on a ladder. */
+/** Keeps a player with whom the AI does nothing where they are: at the surface of water or lava, and on a ladder. Where the floor burns they sneak. */
 final class StayingPut {
 	/** Vanilla: in so many ticks after a press of jump, another one takes a player off who may fly ({@code LocalPlayer.aiStep}). */
 	private static final int TAKES_OFF = 7;
@@ -29,8 +29,8 @@ final class StayingPut {
 
 	/**
 	 * Presses a key for a player who would sink or slide down, to be called in every other tick. Measured: they sink a block in 40 ticks, and do not come up again by
-	 * themselves. One who sneaks wants to dive, and one who has just pressed jump may do so again to take off. On a ladder they hold on until somebody at the
-	 * keyboard presses a key that moves them.
+	 * themselves. One who sneaks wants to dive, and one who has just pressed jump may do so again to take off. On a ladder they hold on, and where the floor burns
+	 * they sneak, until somebody at the keyboard presses a key that moves them.
 	 *
 	 * @param leftToTheAi whether the AI has only stopped to think
 	 */
@@ -42,6 +42,6 @@ final class StayingPut {
 		boolean moves = keys.forward() || keys.backward() || keys.left() || keys.right() || keys.jump() || keys.shift();
 		holdsOn = acted || !moves && (holdsOn || leftToTheAi);
 		acted = false;
-		player.input = sinks ? StayingInput.afloat(input) : holdsOn && RestInput.slides(player) ? StayingInput.holdingOn(input) : StayingInput.keyboard(input);
+		player.input = sinks ? StayingInput.afloat(input) : holdsOn && (RestInput.slides(player) || RestInput.burns(player)) ? StayingInput.holdingOn(input) : StayingInput.keyboard(input);
 	}
 }

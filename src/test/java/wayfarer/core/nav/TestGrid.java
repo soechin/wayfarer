@@ -14,6 +14,7 @@ public final class TestGrid implements Grid {
 	private final int min;
 	private final int max;
 	private int mostDrop = Body.MAX_DROP;
+	private boolean sparesHealth = true;
 
 	/** Loaded where min <= x, z <= max. */
 	TestGrid(int min, int max) {
@@ -62,6 +63,17 @@ public final class TestGrid implements Grid {
 	public TestGrid withoutFallDamage() {
 		mostDrop = 100;
 		return this;
+	}
+
+	/** For a player who has hardly any left. */
+	public TestGrid withoutHealthToSpare() {
+		sparesHealth = false;
+		return this;
+	}
+
+	@Override
+	public boolean sparesHealth() {
+		return sparesHealth;
 	}
 
 	@Override

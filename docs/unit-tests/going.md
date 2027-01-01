@@ -24,6 +24,8 @@ The world as it is for a player who opens doors.
 | `whatHurtsBesideThemIsSeen` | What hurts there and is no block, such as the head of a dragon or its breath, does so in a world with doors, too |
 | `oneThatDidNotOpenCountsAsClosedFromThenOn` | A door that did not open bars the way until the call ends, also when it is open by then |
 | `noRouteEndsInAClosedDoor` | A route can end in an open door and in front of a closed one, but in no closed one |
+| `noRouteEndsOnAFloorThatBurns` | No route ends on a magma block |
+| `whoHasNoHealthToSpareHasNoneBehindDoorsEither` | Whether the player has health to spare is the same with doors as without |
 | `aDoorTakesTimeWhenItsLeafIsInTheWay` | To go through a closed door costs extra, but not past its leaf |
 | `aDoorIsNoWayWhenItsLeafIsInTheWayOpenAndClosed` | Where the leaf of the open door would bar the way as well, there is none |
 | `aPressurePlateIsAWayOnlyFromItsSide` | An iron door is a way from the side with the plate, and none from behind it or out of the doorway past its leaf |
@@ -126,7 +128,7 @@ Where one call ends on the way to a far target, or to one where a slip kills.
 | Test | What it checks |
 |---|---|
 | `whatIsNearEnoughIsReachedInOneCallAndTheRestInParts` | 64 blocks away it is one call; 40 blocks farther the first ends after 64 with 40 steps left, and the second at the target |
-| `thePlaceToStopIsOneWhereNothingHappensToThePlayer` | No stop in a doorway, beside something that hurts, in water or on vines, but at their foot |
+| `thePlaceToStopIsOneWhereNothingHappensToThePlayer` | No stop in a doorway, beside something that hurts, on a magma block, in water or on vines, but at their foot |
 | `theWayGoesOnToTheNextPlaceToStop` | With a doorway 64 blocks away the call ends right behind it, also when that is the target |
 | `whereTheWayLeadsAwayAtFirstEachCallStillEndsNearerToTheGoal` | Around a long wall, each call ends nearer to the target than it began, and at most three get there |
 | `towardWhatIsNotLoadedItLeadsAsNearAsIsKnown` | To the edge of what is loaded, with and without a height, but no farther than 64 blocks; from the edge there is no route |

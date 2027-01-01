@@ -42,6 +42,12 @@ public final class Walker implements Follower {
 	 */
 	static final double LEDGE_MARGIN = 0.05;
 	/**
+	 * Derived: a player who sneaks where the floor burns lets go of sneak so near to the edge over which they step down. Vanilla: whoever sneaks does not get over
+	 * an edge, and stops up to 0.05 blocks before it ({@code Player.maybeBackOffFromEdge}). One tick at a walk takes them farther than this, by 0.098 and what is left
+	 * of their speed, so the floor does not burn them any more. Cost: it burns whoever is slowed down once.
+	 */
+	static final double EDGE = 0.1;
+	/**
 	 * Design choice: how many steps of the route the player looks ahead for a straight way over open ground. Cost: they see only then that they can cut
 	 * off a turn, so the way is a little longer than the shortest one.
 	 */
@@ -91,12 +97,17 @@ public final class Walker implements Follower {
 	 *
 	 * @param yaw    Minecraft yaw in degrees (0 faces south, +z; 90 faces west, -x), or NaN to keep the current facing
 	 * @param jump   whether to press jump
-	 * @param sneak  whether to press sneak, to get down in water or through scaffolding, or to hold on to a ladder
+	 * @param sneak  whether to press sneak, to get down in water or through scaffolding, to hold on to a ladder, or where the floor burns
 	 * @param sprint whether there is room to sprint, for a player who wants to
 	 */
 	public record Move(State state, float yaw, Keys keys, boolean jump, boolean sneak, boolean sprint) {
 		Move(State state, float yaw, Keys keys, boolean jump) {
 			this(state, yaw, keys, jump, false, false);
+		}
+
+		/** The same with sneak. */
+		private Move sneaking() {
+			return new Move(state, yaw, keys, jump, true, false);
 		}
 	}
 
@@ -123,6 +134,10 @@ public final class Walker implements Follower {
 	private boolean climbs;
 	/** Whether to come down on the next step slowly, because the player has to land, stop or turn on it. */
 	private boolean lands;
+	/** Whether the way to the next step leads over an edge where whoever sneaks stops. */
+	private boolean drops;
+	/** Whether the floor burns the player if they do not sneak, see {@link HotFloor}. */
+	private boolean burns;
 	/** Whether the player must not slide past the next step, because it has to land, stop or turn on it. */
 	private boolean staysIn;
 	private int ticksOnStep;
@@ -178,6 +193,7 @@ public final class Walker implements Follower {
 		climbs = step > Body.STEP_HEIGHT;
 		lands = !Body.isLevel(-step) && !(Moves.walked(step) && walksStraightOn());
 		staysIn = lands || !goesStraightOn();
+		drops = step < -Body.STEP_HEIGHT;
 	}
 
 	/** {@link Moves#step} from the last step to {@code target}; 0 onto the start itself. */
@@ -237,6 +253,17 @@ public final class Walker implements Follower {
 	@Override
 	public Move tick(Motion m) {
 		if (failed == null) failed = advance(m);
+		burns = HotFloor.burns(grid, m);
+		Move move = go(m);
+		return burns && !isAtEdge(m) ? move.sneaking() : move;
+	}
+
+	/** Whether the player is where they step down, and have to do that without sneaking. */
+	private boolean isAtEdge(Motion m) {
+		return failed == null && drops && m.onGround() && m.depth(last, steps.get(next)) > Body.HALF_WIDTH - EDGE;
+	}
+
+	private Move go(Motion m) {
 		if (failed != null) return stop(m);
 		Pos target = steps.get(ahead);
 		boolean inGoal = ahead == steps.size() - 1 && standsOn(m, target);
@@ -297,6 +324,7 @@ public final class Walker implements Follower {
 		floor = grid.floor(target);
 		climbs = false;
 		lands = false;
+		drops = false;
 		staysIn = index > next || !goesStraightOn();
 		slidesAside = !way.isOpen(target, m.coastAside(target));
 		sprints = open && m.distance(target) - m.coast() > SPRINT_MARGIN + (sprints ? 0 : SPRINT_LEAST);
@@ -372,8 +400,8 @@ public final class Walker implements Follower {
 		if (canBrake(m, Math.hypot(overX, overZ))) return brake(overX, overZ);
 
 		boolean onLedge = lands && m.over(target) && m.onGround() && m.y() > floor + EPSILON;
-		// Without any speed, something higher than the floor holds the body up, and only walking on gets it down.
-		boolean slidesOff = onLedge && m.speed() > 0 && m.restDepth(last, target) > Body.HALF_WIDTH + LEDGE_MARGIN;
+		// Without any speed, something higher than the floor holds the body up, and only walking on gets it down. Whoever sneaks is slow enough.
+		boolean slidesOff = onLedge && !burns && m.speed() > 0 && m.restDepth(last, target) > Body.HALF_WIDTH + LEDGE_MARGIN;
 		if (slidesOff) return new Move(State.WALKING, Float.NaN, Keys.NONE, false);
 
 		double dx = m.toMiddleX(aim, gap);

@@ -269,6 +269,14 @@ class DiggingTest {
 		assertNotNull(step(TestGround.flat(5).breathing(START), EAST));
 	}
 
+	@Test
+	void goesOverAFloorThatBurnsButDownFromItOnlyWithHealthToSpare() {
+		rock.set(START.down(1), TestGround.MAGMA).set(EAST.down(1), TestGround.MAGMA);
+		assertEquals(List.of(EAST.up(1), EAST, EAST.down(1)), targets(rock));
+		assertTrue(step(rock, EAST).walkTicks() > Moves.ticks(0), "they sneak there");
+		assertEquals(List.of(EAST.up(1), EAST), targets(rock.withoutHealthToSpare()));
+	}
+
 	private static TestGround.Block floor(double top) {
 		return floor(Cell.of("oak_slab", false, false, top));
 	}

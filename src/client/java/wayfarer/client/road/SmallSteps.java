@@ -6,6 +6,7 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.item.ItemEntity;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Ready;
+import wayfarer.client.control.RestInput;
 import wayfarer.client.control.SmallThings;
 import wayfarer.client.nav.Walking;
 import wayfarer.core.control.WaitLimits;
@@ -119,8 +120,8 @@ public abstract class SmallSteps implements Action {
 		Grid grid = around();
 		Pos place = Walking.place(player, grid);
 		if (grid.swims(place)) return ashore(grid, place);
-		// Whoever has just placed a block still stands bent down for a moment, and does not reach as far.
-		boolean settled = player.onGround() && player.getPose() == Pose.STANDING;
+		// Whoever has just placed a block still stands bent down for a moment, and does not reach as far. Where the floor burns they stay so.
+		boolean settled = player.onGround() && (player.getPose() == Pose.STANDING || RestInput.burns(player));
 		unsettled = settled ? 0 : unsettled + 1;
 		if (unsettled > 0 && unsettled <= WaitLimits.LANDING) return null;
 		return goOn(grid, place) ? null : report();

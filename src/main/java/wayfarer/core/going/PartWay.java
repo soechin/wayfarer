@@ -101,10 +101,10 @@ public final class PartWay {
 	}
 
 	/**
-	 * Whether a walk may end in that place although nobody has named it: not beside something that hurts, not in the water nor on a ladder, and not in a doorway,
+	 * Whether a walk may end in that place although nobody has named it: not beside something that hurts nor on a floor that burns, not in the water nor on a ladder, and not in a doorway,
 	 * where the player would be in the way of the door.
 	 */
 	public static boolean mayStop(Grid world, Pos place) {
-		return world.restsAt(place) && !world.isDoorway(place) && !Danger.isBesideHarm(world, place);
+		return world.restsAt(place) && !world.isDoorway(place) && !world.burns(place) && !Danger.isBesideHarm(world, place);
 	}
 }

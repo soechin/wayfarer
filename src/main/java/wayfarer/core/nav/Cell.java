@@ -33,6 +33,11 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 		CLIMBABLE,
 		/** A floor for whoever is above it, and never to walk through. From below nobody gets onto it with a jump, because it holds up nobody who comes from there: {@link #PLATFORM}. */
 		PLATFORM,
+		/**
+		 * A full block to stand on that burns whoever does not sneak there: a magma block. Only whoever sneaks over it is told of it, see {@link HotFloor}: for
+		 * everybody else it is one of the {@link #HARMFUL_BLOCKS}.
+		 */
+		HOT,
 		/** Neither stood on nor walked through: blocks without a flat top, lower ones than a full block with water in them, and {@link #HAZARDS}. */
 		AVOID,
 		/** Avoided like that, except by a player who is in it already and swims out of it: {@link Swim}. Lava is as well for one who is {@link #inLava}. */
@@ -61,6 +66,7 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 	 * into it. Cost: there is no way up from below, where it is reached only through its bottom.
 	 */
 	public static final Cell PLATFORM = new Cell(Kind.PLATFORM, 1, 0, 0);
+	public static final Cell HOT = new Cell(Kind.HOT, 1, 0, 0);
 	public static final Cell AVOID = new Cell(Kind.AVOID, 0, 0, 0);
 	public static final Cell WATER = new Cell(Kind.WATER, 0, 0, 0);
 	public static final Cell WATERFALL = new Cell(Kind.WATERFALL, 0, 0, 0);
@@ -72,6 +78,7 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 
 	/** Vanilla: its id without {@code minecraft:}, whether it flows or not. */
 	private static final String LAVA = "lava";
+	private static final String MAGMA = "magma_block";
 
 	/** Vanilla: the lower half of stairs is as high as a slab, half a block ({@code StairBlock.SHAPE_STRAIGHT}). */
 	static final double STAIR = 0.5;
@@ -87,7 +94,7 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 	 * lava, fire, soul fire, campfires and magma blocks burn, cactuses and sweet berry bushes prick, wither roses wither,
 	 * and in powder snow the player sinks and freezes.
 	 */
-	private static final Set<String> HARMFUL_BLOCKS = Set.of(LAVA, "fire", "soul_fire", "campfire", "soul_campfire", "magma_block",
+	private static final Set<String> HARMFUL_BLOCKS = Set.of(LAVA, "fire", "soul_fire", "campfire", "soul_campfire", MAGMA,
 		"cactus", "sweet_berry_bush", "wither_rose", "powder_snow");
 
 	/**
@@ -153,6 +160,11 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 		return kind == Kind.OPEN || kind == Kind.CLIMBABLE && sideX == 0 && sideZ == 0;
 	}
 
+	/** Whether it burns whoever stands on it and does not sneak. */
+	boolean isHot() {
+		return kind == Kind.HOT;
+	}
+
 	boolean isClimbable() {
 		return kind == Kind.CLIMBABLE;
 	}
@@ -212,6 +224,14 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 	/** What a block is instead for a player who is in lava, or null if it is the same for them: they swim in lava as in water, only slower. */
 	public static Cell inLava(String id) {
 		return id.equals(LAVA) ? WATER : null;
+	}
+
+	/**
+	 * What a block is instead for a player who sneaks where the floor burns, or null if it is the same for them. Vanilla: a magma block hurts nobody who does
+	 * ({@code MagmaBlock.stepOn}).
+	 */
+	public static Cell sneaking(String id) {
+		return id.equals(MAGMA) ? HOT : null;
 	}
 
 	/**

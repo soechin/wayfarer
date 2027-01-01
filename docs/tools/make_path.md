@@ -97,6 +97,7 @@ The player sees which blocks it is going to dig and to place, see [On the screen
 - The body has 2 blocks of room, and 3 where the road goes up or down.
 - Where there is no floor, it places one for a step on the same height or up. For a step down there must be a floor already, or rock to dig into.
 - Slabs, soul sand, dirt paths and other partial blocks are walked on and stay.
+- Over magma blocks the player sneaks, as with [goto](goto.md#magma-blocks).
 - It leads around doors, open or not, and does not begin in a doorway. To go through one, use [goto](goto.md#doors).
 - Where the walls of a room are natural, such as in a room dug out of rock, it digs through one of them and leaves the door alone, so the room is open afterwards. In one game this opened the closed room around a portal to the Nether. The description says so, and to go out through the door with `goto` first. A room that lies on the straight way can still be dug through from outside.
 
