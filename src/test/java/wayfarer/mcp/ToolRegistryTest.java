@@ -131,9 +131,9 @@ class ToolRegistryTest {
 		registry.register("goto", "d", ToolRegistry.Hints.MOVE, ToolRegistry.noArgs(), _ -> ToolResult.error(ErrorCode.STUCK, "stuck", ""));
 		call("get_status");
 		registry.call("goto", new JsonObject(), CompletableFuture.completedFuture(null));
-		assertNull(control.notice().text());
+		assertNull(control.notice().failure());
 		call("goto");
-		assertEquals(HudText.FAILED.of(HudText.tool("goto"), HudText.error(ErrorCode.STUCK)), control.notice().text());
+		assertEquals(HudText.FAILED.of(HudText.tool("goto"), HudText.error(ErrorCode.STUCK)), control.notice().failure());
 	}
 
 	@Test

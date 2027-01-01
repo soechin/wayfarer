@@ -38,7 +38,7 @@ public final class WearWatch {
 			List<WearNews.Used> used = used(mc.player);
 			news.see(used);
 			ItemList.Item worn = warning.see(used.stream().map(WearNews.Used::item).toList(), shown.getAsBoolean() && !mc.gui.hud.isHidden());
-			if (worn != null) notice.tell(HudText.WEARS_OUT.of(Names.of(Carried.item(worn.id())), String.valueOf(worn.uses())));
+			if (worn != null) notice.warn(HudText.WEARS_OUT.of(Names.of(Carried.item(worn.id())), String.valueOf(worn.uses())));
 		});
 	}
 

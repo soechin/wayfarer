@@ -70,7 +70,7 @@ class HudTextTest {
 	private static boolean isShown(ErrorCode error) {
 		Notice notice = new Notice();
 		notice.failed("goto", error);
-		return notice.text() != null;
+		return notice.failure() != null;
 	}
 
 	private static Set<String> keys(Stream<Phrase> phrases) {

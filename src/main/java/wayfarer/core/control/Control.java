@@ -53,6 +53,7 @@ public final class Control {
 			return ToolResult.error(ErrorCode.PAUSED, "the user paused you");
 		}
 		lastTool = tool;
+		notice.goesOn();
 		playing.called();
 		return null;
 	}

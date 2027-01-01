@@ -3,6 +3,7 @@ package wayfarer.core.control;
 import org.junit.jupiter.api.Test;
 import wayfarer.core.hud.LanguageFile;
 import wayfarer.core.hud.Phrase;
+import wayfarer.core.result.ErrorCode;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -53,41 +54,71 @@ class HudLineTest {
 
 	@Test
 	void whatHasJustHappenedComesBeforeWhatThePlayerDoes() {
-		control.notice().tell(new Phrase("could not walk there"));
+		control.notice().warn(new Phrase("about to break"));
 		assertNull(text(true, false, null, "B"), "while the AI does not play");
 		call("goto");
-		assertEquals("AI: could not walk there", text(true, false, null, "B"));
-		assertEquals("AI: could not walk there", text(true, false, new Phrase("walking to 1,2,3 (4/9)"), "B"));
+		assertEquals("AI: about to break", text(true, false, null, "B"));
+		assertEquals("AI: about to break", text(true, false, new Phrase("walking to 1,2,3 (4/9)"), "B"));
 		assertEquals("AI: fighting off zombie (B to stop)", text(true, true, new Phrase("fighting off zombie"), "B"), "but not before a fight");
 	}
 
 	@Test
-	void aNoticeHasRoomOnlyWhenTheLineShowsIt() {
-		control.notice().tell(new Phrase("about to break"));
-		expectNotice(false, false, "while the AI does not play");
+	void aWarningComesBeforeAFailure() {
 		call("goto");
-		expectNotice(true, false, "while the AI plays");
-		expectNotice(false, true, "in a fight");
-		control.togglePause();
-		expectNotice(false, false, "in a pause");
+		control.notice().failed("goto", ErrorCode.NO_PATH);
+		assertEquals("AI: could not walk there: no way found", text(true, false, new Phrase("walking to 1,2,3 (4/9)"), "B"));
+		control.notice().warn(new Phrase("about to break"));
+		assertEquals("AI: about to break", text(true, false, null, "B"));
 	}
 
 	@Test
-	void aNoticeFromRightBeforeAFightIsSeenAfterIt() {
+	void theNextCallTakesThePlaceOfAFailureAtOnce() {
 		call("goto");
-		control.notice().tell(new Phrase("about to break"));
-		for (int i = 0; i <= Notice.SHOWN; i++) HudLine.tick(control, true);
+		control.notice().failed("goto", ErrorCode.NO_PATH);
+		control.admit("get_surroundings");
+		assertEquals("AI: look around", text(true, false, null, "B"));
+	}
+
+	@Test
+	void aNoticeHasRoomOnlyWhenTheLineShowsIt() {
+		control.notice().warn(new Phrase("about to break"));
+		expectWarning(false, false, "while the AI does not play");
+		call("goto");
+		expectWarning(true, false, "while the AI plays");
+		expectWarning(false, true, "in a fight");
 		control.togglePause();
-		for (int i = 0; i <= Notice.SHOWN; i++) HudLine.tick(control, false);
+		expectWarning(false, false, "in a pause");
+	}
+
+	@Test
+	void aWarningFromRightBeforeAFightIsSeenAfterIt() {
+		call("goto");
+		control.notice().warn(new Phrase("about to break"));
+		for (int i = 0; i <= Notice.WARNING; i++) HudLine.tick(control, true);
 		control.togglePause();
-		for (int i = 0; i < Notice.SHOWN; i++) {
-			expectNotice(true, false, "tick " + i + " after the fight and the pause");
+		for (int i = 0; i <= Notice.WARNING; i++) HudLine.tick(control, false);
+		control.togglePause();
+		for (int i = 0; i < Notice.WARNING; i++) {
+			expectWarning(true, false, "tick " + i + " after the fight and the pause");
 			HudLine.tick(control, false);
 		}
 		assertEquals("AI: walk there", text(true, false, null, "B"));
 	}
 
-	private void expectNotice(boolean shown, boolean fighting, String when) {
+	@Test
+	void aFailureFromRightBeforeAFightOrAPauseIsNotSeenAfterIt() {
+		call("goto");
+		control.notice().failed("goto", ErrorCode.NO_PATH);
+		HudLine.tick(control, true);
+		assertEquals("AI: walk there", text(true, false, null, "B"), "after a fight");
+		control.notice().failed("goto", ErrorCode.NO_PATH);
+		control.togglePause();
+		HudLine.tick(control, false);
+		control.togglePause();
+		assertEquals("AI: walk there", text(true, false, null, "B"), "after a pause");
+	}
+
+	private void expectWarning(boolean shown, boolean fighting, String when) {
 		assertEquals(shown, HudLine.showsNotice(control, fighting), when);
 		assertEquals(shown, "AI: about to break".equals(text(true, fighting, fighting ? new Phrase("fighting off zombie") : null, "B")), "the line " + when);
 	}

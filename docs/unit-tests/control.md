@@ -150,9 +150,12 @@ The HUD text.
 | `anAiThatListensIsShownFromItsFirstCallOn` | While the AI keeps a connection open, still no text before the first call, but the last tool long after it |
 | `showsTheLastToolWhileTheAiThinks` | What the last tool does, while no action runs |
 | `showsWhatThePlayerDoes` | What the running action does, instead of the tool |
-| `whatHasJustHappenedComesBeforeWhatThePlayerDoes` | A failure or warning replaces the action and the last tool, but not a fight, and is not shown while the AI does not play |
-| `aNoticeHasRoomOnlyWhenTheLineShowsIt` | There is room for a failure or warning exactly when the line shows it: while the AI plays, but not in a fight or a pause |
-| `aNoticeFromRightBeforeAFightIsSeenAfterIt` | A fight and a pause do not use up its 4 seconds |
+| `whatHasJustHappenedComesBeforeWhatThePlayerDoes` | A warning replaces the action and the last tool, but not a fight, and is not shown while the AI does not play |
+| `aWarningComesBeforeAFailure` | A failure replaces the action, and a warning the failure |
+| `theNextCallTakesThePlaceOfAFailureAtOnce` | When the AI calls another tool, the line shows that one and not the failure before it |
+| `aNoticeHasRoomOnlyWhenTheLineShowsIt` | There is room for a warning exactly when the line shows it: while the AI plays, but not in a fight or a pause |
+| `aWarningFromRightBeforeAFightIsSeenAfterIt` | A fight and a pause do not use up its 2 seconds |
+| `aFailureFromRightBeforeAFightOrAPauseIsNotSeenAfterIt` | A fight and a pause end a failure |
 | `pausedNamesTheKeyToResume` | While paused, the key that resumes |
 | `aFightNamesTheMobsAndTheKeyToStop` | While the player fights back by themselves, the mobs and the key that stops it |
 | `pausedComesBeforeAFight` | It says that the AI is paused also when a fight has not ended yet |
@@ -163,8 +166,10 @@ The failure or warning that the HUD shows for a moment.
 
 | Test | What it checks |
 |---|---|
-| `itIsShownForFourSeconds` | It is there for 4 seconds, and gone after them |
-| `onlyTheLastOneIsShownAndForItsWholeTime` | A new one replaces the one before and gets its own 4 seconds |
+| `aFailureIsShownForASecond` | It is there for a second, and gone after it |
+| `aWarningIsShownForTwoSeconds` | It is there for 2 seconds, and gone after them |
+| `onlyTheLastOneIsShownAndForItsWholeTime` | A new failure replaces the one before, a new warning the warning before, and each gets its whole time |
+| `whatComesNextEndsAFailureButNoWarning` | When something else comes, the failure is gone and the warning stays |
 | `aFailureNamesTheToolAndTheKindOfError` | What the tool was to do, and the kind of error |
 | `whatTheLineTellsByItselfIsLeftOut` | A pause, an attack and lava are no failures to show |
 

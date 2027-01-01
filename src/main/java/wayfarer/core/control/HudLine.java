@@ -3,6 +3,9 @@ package wayfarer.core.control;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
 
+import java.util.Objects;
+import java.util.stream.Stream;
+
 /** The one line of HUD text: what the player does for the AI or by themselves, and whether the AI can play. */
 public final class HudLine {
 	private HudLine() {
@@ -17,9 +20,10 @@ public final class HudLine {
 		return control.plays() && !reacting;
 	}
 
-	/** A game tick has passed. It counts for a notice only when the line shows it, so that one from right before a fight is seen after it. */
+	/** A game tick has passed. Without room for a notice, a warning waits until there is some, and a failure is over: after a fight it is no news any more. */
 	public static void tick(Control control, boolean reacting) {
 		if (showsNotice(control, reacting)) control.notice().tick();
+		else control.notice().goesOn();
 	}
 
 	/**
@@ -35,9 +39,7 @@ public final class HudLine {
 		if (control.paused()) return HudText.PAUSED.of(pauseKey);
 		if (reacting) return HudText.REACTING.of(doing, pauseKey);
 		if (doing == null && !control.playing().goesOn()) return null;
-		Phrase notice = control.notice().text();
-		if (notice != null) return HudText.LINE.of(notice);
-		if (doing != null) return HudText.LINE.of(doing);
-		return control.lastTool() == null ? null : HudText.LINE.of(HudText.tool(control.lastTool()));
+		Phrase tool = control.lastTool() == null ? null : HudText.tool(control.lastTool());
+		return Stream.of(control.notice().warning(), control.notice().failure(), doing, tool).filter(Objects::nonNull).findFirst().map(HudText.LINE::of).orElse(null);
 	}
 }

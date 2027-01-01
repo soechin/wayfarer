@@ -150,9 +150,12 @@ HUD 的文字。
 | `anAiThatListensIsShownFromItsFirstCallOn` | AI 開著連線時，第一次呼叫之前一樣不顯示，但最後一次呼叫很久之後仍然顯示最近的工具 |
 | `showsTheLastToolWhileTheAiThinks` | 沒有動作在執行時，顯示最近的工具做了什麼 |
 | `showsWhatThePlayerDoes` | 有動作在執行時，顯示動作的內容，而不是工具 |
-| `whatHasJustHappenedComesBeforeWhatThePlayerDoes` | 失敗或警告會取代動作和最近用的工具，但不會取代戰鬥；AI 沒在玩時不顯示 |
-| `aNoticeHasRoomOnlyWhenTheLineShowsIt` | 判斷能不能顯示失敗或警告的結果，和實際有沒有顯示一致：AI 正在玩時可以，戰鬥或暫停時不行 |
-| `aNoticeFromRightBeforeAFightIsSeenAfterIt` | 戰鬥和暫停的時間不算在它的 4 秒裡 |
+| `whatHasJustHappenedComesBeforeWhatThePlayerDoes` | 警告會取代動作和最近用的工具，但不會取代戰鬥；AI 沒在玩時不顯示 |
+| `aWarningComesBeforeAFailure` | 失敗會取代動作，警告會取代失敗 |
+| `theNextCallTakesThePlaceOfAFailureAtOnce` | AI 呼叫另一個工具時，顯示的是那個工具，不再是之前的失敗 |
+| `aNoticeHasRoomOnlyWhenTheLineShowsIt` | 判斷能不能顯示警告的結果，和實際有沒有顯示一致：AI 正在玩時可以，戰鬥或暫停時不行 |
+| `aWarningFromRightBeforeAFightIsSeenAfterIt` | 戰鬥和暫停的時間不算在它的 2 秒裡 |
+| `aFailureFromRightBeforeAFightOrAPauseIsNotSeenAfterIt` | 戰鬥和暫停會讓失敗直接消失 |
 | `pausedNamesTheKeyToResume` | 暫停時顯示恢復要按的鍵 |
 | `aFightNamesTheMobsAndTheKeyToStop` | 玩家自己還手時，顯示是哪些生物和停止要按的鍵 |
 | `pausedComesBeforeAFight` | 戰鬥還沒結束就暫停時，顯示 AI 已暫停 |
@@ -163,8 +166,10 @@ HUD 短暫顯示的失敗或警告。
 
 | 測試 | 檢查什麼 |
 |---|---|
-| `itIsShownForFourSeconds` | 顯示 4 秒，之後消失 |
-| `onlyTheLastOneIsShownAndForItsWholeTime` | 新的會取代舊的，而且一樣顯示滿 4 秒 |
+| `aFailureIsShownForASecond` | 失敗顯示 1 秒，之後消失 |
+| `aWarningIsShownForTwoSeconds` | 警告顯示 2 秒，之後消失 |
+| `onlyTheLastOneIsShownAndForItsWholeTime` | 新的失敗取代舊的失敗，新的警告取代舊的警告，而且都顯示滿自己的時間 |
+| `whatComesNextEndsAFailureButNoWarning` | 有別的事發生時，失敗會消失，警告會留著 |
 | `aFailureNamesTheToolAndTheKindOfError` | 工具要做的事，加上是哪一種錯誤 |
 | `whatTheLineTellsByItselfIsLeftOut` | 暫停、被攻擊和碰到熔岩不算要顯示的失敗 |
 

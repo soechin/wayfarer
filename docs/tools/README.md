@@ -537,8 +537,8 @@ The HUD line in the top-left corner, in the [language of the game](#language):
 | Text | When |
 |---|---|
 | `AI: walking to 120,64,-35 (14/37)` | An action is running. A walk also shows how many of its steps are done, `make_path` how many steps of the straight way it is nearer, `mine` how many blocks are gone, `build` how many are there, `level_ground` how many are dug or filled, `tear_down` how many are taken down, and `farm` in how many places everything is done |
-| `AI: could not walk there: no way found` | A call has just failed. It is shown for 4 seconds, with the kind of error only; the AI is told the details. A fight or a pause does not count |
-| `AI: Iron Pickaxe is about to break (uses left: 10)` | Something the player wears or holds has only 10 uses left. It is shown once, for 4 seconds, or after a fight or a pause |
+| `AI: could not walk there: no way found` | A call has just failed. It is shown for a second, with the kind of error only; the AI is told the details. The next call, a fight or a pause takes its place at once |
+| `AI: Iron Pickaxe is about to break (uses left: 10)` | Something the player wears or holds has only 10 uses left. It is shown once, for 2 seconds, or after a fight or a pause |
 | `AI: look around` | The AI thinks about its next call; this is what the last one did |
 | `AI: fighting off Zombie (B to stop)` | The player [fights back](#fighting-back) |
 | `AI: getting out of lava (B to stop)` | The player gets [out of lava](#out-of-lava) |
@@ -547,7 +547,7 @@ The HUD line in the top-left corner, in the [language of the game](#language):
 | `AI: off` | The AI cannot connect: no folder for the connection info is set, or the server did not start. The log says why |
 | Nothing | The AI [is not there](#when-the-ai-is-there), or has not called a tool yet |
 
-Only the last failure or warning is shown. There is none for a call that the AI cancelled itself, nor for a pause, a fight, lava or dragon's breath, which have lines of their own.
+Of each only the last one is shown, and a warning comes before a failure. There is none for a call that the AI cancelled itself, nor for a pause, a fight, lava or dragon's breath, which have lines of their own.
 
 In the world there are marks that only this player sees:
 
