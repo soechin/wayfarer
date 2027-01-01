@@ -19,7 +19,14 @@ public final class TraderRules {
 	public enum Unfit implements Unsuited.Reason {
 		YOUNG("too young", null),
 		NITWIT("nitwit", "a nitwit never trades"),
-		JOBLESS("without a profession", "to give one a profession, place a block for it near them that nobody uses, such as a composter or a lectern", true),
+		/**
+		 * Vanilla: every 20 to 39 ticks it looks for such a block up to 48 blocks away ({@code AcquirePoi.create}). It does not walk there at night and while the
+		 * others meet at the bell ({@code GoToPotentialJobSite.checkExtraStartConditions}), and has the profession 2 blocks away from it ({@code
+		 * AssignProfessionFromJobSite}).
+		 */
+		JOBLESS("without a profession", "a villager without a profession takes one from a block for it that nobody uses, such as a composter or a lectern: when there is "
+			+ "none near it, place one; by day it notices the block within 2 seconds, walks there and has the profession then, so call trade again when get_surroundings "
+			+ "lists it with one, such as villager[librarian]", true),
 		ASLEEP("asleep", "a villager sleeps at night: call trade again in the morning", true);
 
 		private final String text;

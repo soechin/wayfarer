@@ -289,7 +289,9 @@ public class TradeGameTest implements FabricClientGameTest {
 		Map<String, String> unfit = Map.of("Age:-24000,VillagerData:{profession:farmer,level:1,type:plains}", "too young: 1); the nearest is at " + text(FLOOR) + " | hint=" + others,
 			"VillagerData:{profession:nitwit,level:1,type:plains}", "nitwit: 1); the nearest is at " + text(FLOOR) + " | hint=" + others + "; a nitwit never trades",
 			"VillagerData:{profession:none,level:1,type:plains}", "without a profession: 1); the nearest is at " + text(FLOOR)
-				+ " | hint=to give one a profession, place a block for it near them that nobody uses, such as a composter or a lectern" + orElse);
+				+ " | hint=a villager without a profession takes one from a block for it that nobody uses, such as a composter or a lectern: when there is none near it, place"
+				+ " one; by day it notices the block within 2 seconds, walks there and has the profession then, so call trade again when get_surroundings lists it with one,"
+				+ " such as villager[librarian]" + orElse);
 		unfit.forEach((details, why) -> {
 			MobScene.summon(ctx, server, "villager", FLOOR, "NoAI:1b," + details);
 			check("ERR NOT_ALLOWED | no villager near you trades now (" + why, trade(ctx, mcp, null, null, null), "with " + details);

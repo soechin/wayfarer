@@ -14,7 +14,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 class TraderRulesTest {
 	private static final double REACH = 3;
 	private static final String FARTHER = " to look for one farther away, then go beside it with goto; when it finds none, go somewhere else and call it again";
-	private static final String TAKES_ONE = "to give one a profession, place a block for it near them that nobody uses, such as a composter or a lectern";
+	private static final String TAKES_ONE = "a villager without a profession takes one from a block for it that nobody uses, such as a composter or a lectern: when there is none "
+		+ "near it, place one; by day it notices the block within 2 seconds, walks there and has the profession then, so call trade again when get_surroundings lists it "
+		+ "with one, such as villager[librarian]";
 	private static final String OTHERS = "; when that fails too, go on with goto, and call get_surroundings to look for others";
 
 	@Test
