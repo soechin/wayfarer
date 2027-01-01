@@ -34,12 +34,16 @@ public final class Fall {
 	 * How high the floor is onto which somebody falls who gets from {@code feet} into that column; without end below them where something hurts
 	 * or there is none, and without end above where nobody is hurt. What one climbs catches them (vanilla: {@code
 	 * LivingEntity.handleOnClimbable}), but does not keep them from what hurts below it. Cost: a ladder that ends high above the floor counts as safe, too.
+	 *
+	 * <p>Design choice: a fire that the player puts out when it is in the way is as bad as a fall that only hurts, so that the way leads through it instead of around
+	 * it. Cost: it also leads past such a fire, where a push gets the player into it.
 	 */
 	static double bottom(Grid grid, Pos feet, int x, int z) {
 		boolean isCaught = false;
 		for (int y = feet.y() + 1; y >= feet.y() - deepest(grid); y--) {
 			Cell cell = grid.cell(x, y, z);
-			if (cell.kind() == Cell.Kind.HARMFUL || grid.hurts(x, y, z)) return Double.NEGATIVE_INFINITY;
+			if (cell.isHarmful() || grid.hurts(x, y, z)) return Double.NEGATIVE_INFINITY;
+			if (cell.kind() == Cell.Kind.TO_PUT_OUT) return feet.y() - grid.mostDrop() - 1;
 			if (cell.top() > 0 || cell.kind() == Cell.Kind.AVOID) return isCaught ? Double.POSITIVE_INFINITY : y + (cell.top() > 0 ? cell.top() : 1);
 			// Vanilla: water and a cobweb end a fall without harm (Entity.resetFallDistance).
 			if (!cell.hasRoom()) return Double.POSITIVE_INFINITY;

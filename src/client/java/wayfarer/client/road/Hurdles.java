@@ -3,6 +3,7 @@ package wayfarer.client.road;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import wayfarer.client.breaking.Breaking;
 import wayfarer.client.control.Action.Interruption;
 import wayfarer.client.control.BlockClick;
 import wayfarer.client.control.Ready;
@@ -30,7 +31,7 @@ import java.util.Set;
 import java.util.function.Function;
 
 /**
- * The ways of {@code goto} for a player who goes after a mob: through closed doors, up ladders, and up walls that are too high for a jump. They do that one at
+ * The ways of {@code goto} for a player who goes after a mob: through closed doors and fires, up ladders, and up walls that are too high for a jump. They do that one at
  * a time and then look for a way anew, because the mob has moved meanwhile. The doors they close again once their way does not lead through any more. The blocks
  * that they place to get up stay, because there is no time to take them away. One for each fight; client thread only.
  */
@@ -146,6 +147,7 @@ public final class Hurdles {
 		switch (next) {
 			case Hurdle.Shut(Pos _, Door door) -> open(door);
 			case Hurdle.Wall(Pos from, int _) -> raise(from);
+			case Hurdle.Burning(Pos _, Pos fire) -> putOut(fire);
 			case Hurdle.Narrow(Pos from, List<Pos> steps) -> doing.begin(Ready.to(Walking.along(player, grid(), Goal.at(steps.getLast()), from, steps, true)), _ -> {
 			});
 		}
@@ -157,6 +159,12 @@ public final class Hurdles {
 		if (refusal == null) opened.add(door);
 		doing.begin(refusal != null ? Ready.answered(refusal) : Switching.ready(player, half(door), SwitchRules.OPEN), reply -> {
 			if (!reply.ok()) search.shut(door, reply.reason());
+		});
+	}
+
+	private void putOut(Pos fire) {
+		doing.begin(Breaking.ready(player, BlockSurroundings.at(fire)), reply -> {
+			if (!reply.ok() && DoorWalk.burns(player, fire)) search.burns(fire, reply.reason());
 		});
 	}
 

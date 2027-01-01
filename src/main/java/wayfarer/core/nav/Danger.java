@@ -98,7 +98,7 @@ public final class Danger {
 		if (grid.hurts(x, feet, z) || breathes(grid, x, feet, z)) return true;
 		for (int y = feet + 1; y >= feet - down; y--) {
 			Cell cell = grid.cell(x, y, z);
-			if (cell.kind() == Cell.Kind.HARMFUL) return true;
+			if (cell.isHarmful()) return true;
 			if (!cell.hasRoom() || cell.top() > 0) return false;
 		}
 		return false;

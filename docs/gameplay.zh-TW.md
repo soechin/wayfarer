@@ -36,6 +36,7 @@
 | 玩家會做的事 | | 用什麼 | 備註 |
 |---|---|---|---|
 | 走路、疾跑、跳躍、爬最高 3 格的牆 | ✅ | [goto](tools/goto.zh-TW.md) | |
+| 打熄擋路的火 | ✅ | [goto](tools/goto.zh-TW.md#火)、[break_block](tools/break_block.zh-TW.md) | |
 | 穿過門、柵欄門和地板門 | ✅ | [goto](tools/goto.zh-TW.md)、[switch_block](tools/switch_block.zh-TW.md) | |
 | 挖穿岩石、上懸崖、跨過空隙和熔岩 | ✅ | [make_path](tools/make_path.zh-TW.md) | |
 | 過河、過海 | ✅ | [sail](tools/sail.zh-TW.md)、[make_path](tools/make_path.zh-TW.md) | `make_path` 用搭橋的方式。玩家只有要上岸或撿船時才游泳 |

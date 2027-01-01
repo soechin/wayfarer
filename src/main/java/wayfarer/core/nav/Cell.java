@@ -50,6 +50,10 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 		PORTAL,
 		/** Avoided like a portal, and routes keep away from it as well: {@link #HARMFUL_BLOCKS}. */
 		HARMFUL,
+		/** The same, but a hit puts it out: {@link #FIRES}. Only whoever does that on the way is told of it: for everybody else it is {@link #HARMFUL}. */
+		FIRE,
+		/** Such a fire for a route on which the player puts it out before they get there: room for the body. Only {@code Doors} tells of it. */
+		TO_PUT_OUT,
 		/** Avoided like a portal: a cobweb, in which the player gets on at a quarter of the speed (vanilla {@code WebBlock.entityInside}), and cannot jump. */
 		COBWEB,
 		/** Not loaded on the client, so unknown. */
@@ -73,6 +77,8 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 	public static final Cell BUBBLES = new Cell(Kind.BUBBLES, 0, 0, 0);
 	public static final Cell PORTAL = new Cell(Kind.PORTAL, 0, 0, 0);
 	public static final Cell HARMFUL = new Cell(Kind.HARMFUL, 0, 0, 0);
+	public static final Cell FIRE = new Cell(Kind.FIRE, 0, 0, 0);
+	public static final Cell TO_PUT_OUT = new Cell(Kind.TO_PUT_OUT, 0, 0, 0);
 	public static final Cell COBWEB = new Cell(Kind.COBWEB, 0, 0, 0);
 	public static final Cell UNLOADED = new Cell(Kind.UNLOADED, 0, 0, 0);
 
@@ -96,6 +102,9 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 	 */
 	private static final Set<String> HARMFUL_BLOCKS = Set.of(LAVA, "fire", "soul_fire", "campfire", "soul_campfire", MAGMA,
 		"cactus", "sweet_berry_bush", "wither_rose", "powder_snow");
+
+	/** Vanilla: those of them that one hit puts out, whatever is in the hand ({@code Blocks.FIRE} and {@code Blocks.SOUL_FIRE}: {@code instabreak}). */
+	private static final Set<String> FIRES = Set.of("fire", "soul_fire");
 
 	/**
 	 * Block ids avoided whatever their shape, although they do not hurt. Vanilla: end portals and gateways move the player to
@@ -152,12 +161,17 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 
 	/** Whether a body can be in it, although not everywhere in a doorway or on a ladder: see {@link Gap}. */
 	boolean hasRoom() {
-		return kind == Kind.OPEN || kind == Kind.DOORWAY || kind == Kind.CLIMBABLE;
+		return kind == Kind.OPEN || kind == Kind.DOORWAY || kind == Kind.CLIMBABLE || kind == Kind.TO_PUT_OUT;
 	}
 
 	/** Whether a body in it has nothing to run into on any side. */
 	boolean isWide() {
-		return kind == Kind.OPEN || kind == Kind.CLIMBABLE && sideX == 0 && sideZ == 0;
+		return kind == Kind.OPEN || kind == Kind.TO_PUT_OUT || kind == Kind.CLIMBABLE && sideX == 0 && sideZ == 0;
+	}
+
+	/** Whether it hurts whoever gets into it, as it is now. */
+	boolean isHarmful() {
+		return kind == Kind.HARMFUL || kind == Kind.FIRE;
 	}
 
 	/** Whether it burns whoever stands on it and does not sneak. */
@@ -232,6 +246,11 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 	 */
 	public static Cell sneaking(String id) {
 		return id.equals(MAGMA) ? HOT : null;
+	}
+
+	/** The same for one who also puts out the fires that are in the way. */
+	public static Cell puttingOut(String id) {
+		return FIRES.contains(id) ? FIRE : sneaking(id);
 	}
 
 	/**

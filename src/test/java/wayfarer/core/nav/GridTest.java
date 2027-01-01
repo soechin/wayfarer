@@ -121,6 +121,13 @@ class GridTest {
 	}
 
 	@Test
+	void soDoesWhoPutsOutTheFiresInTheWay() {
+		TestGrid fires = TestGrid.flat(-2, 2, 0).set(0, 1, 0, Cell.FIRE).set(1, 1, 0, Cell.FIRE);
+		assertTrue(fires.leaving(new Pos(0, 1, 0)).standable(new Pos(0, 1, 0)));
+		assertFalse(fires.leaving(new Pos(0, 1, 0)).standable(new Pos(1, 1, 0)));
+	}
+
+	@Test
 	void aPlayerInACobwebStandsThereButOthersDoNot() {
 		for (int x = 0; x <= 1; x++) grid.set(x, 0, 0, Cell.SOLID).set(x, 1, 0, Cell.COBWEB).set(x, 2, 0, Cell.COBWEB).set(x, 3, 0, Cell.COBWEB);
 		Grid leaving = grid.leaving(ABOVE);

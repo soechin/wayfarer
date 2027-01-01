@@ -137,4 +137,47 @@ class DoorsTest {
 		assertFalse(doors.isDoorway(NORTH));
 		assertNull(doors.at(NORTH));
 	}
+
+	/** Flat ground with these fires on it, as a search leaves it that has looked at the way along the middle. */
+	private static Doors burning(DoorScene scene, Pos... fires) {
+		for (Pos fire : fires) scene.world.set(fire.x(), fire.y(), fire.z(), Cell.FIRE);
+		Doors doors = scene.look(List.of());
+		for (Pos fire : fires) assertEquals(Cell.TO_PUT_OUT, doors.cell(fire));
+		return doors;
+	}
+
+	@Test
+	void aFireIsInNobodysWayAndTakesTime() {
+		Doors doors = burning(new DoorScene(), IN);
+		assertTrue(doors.standable(IN));
+		assertTrue(doors.canEndAt(IN));
+		assertEquals(Doors.PUTTING_OUT, doors.delay(null, NORTH, IN));
+		assertEquals(List.of(IN), doors.toPutOut(NORTH, IN));
+		assertEquals(0, doors.delay(NORTH, IN, SOUTH), "it is out by then");
+		assertEquals(0, new DoorScene().look(List.of()).delay(null, NORTH, IN));
+	}
+
+	@Test
+	void everyFireWhereTheBodyPassesIsPutOut() {
+		assertEquals(List.of(IN.up(1), IN), burning(new DoorScene(), IN, IN.up(1)).toPutOut(NORTH, IN), "at the head as well");
+		DoorScene up = new DoorScene().plateau(1, 1);
+		assertEquals(List.of(IN.up(2), SOUTH.up(1)), burning(up, IN.up(2), SOUTH.up(1)).toPutOut(IN, SOUTH.up(1)), "above the head before a jump");
+		assertEquals(List.of(), burning(new DoorScene(), IN.up(2)).toPutOut(NORTH, IN), "over the head");
+		assertEquals(List.of(), burning(new DoorScene().plateau(1, 1), IN, IN.up(1)).toPutOut(IN, SOUTH.up(1)), "those where the player is are out by then");
+		DoorScene ladder = new DoorScene();
+		ladder.world.set(0, 1, 0, Cell.climbable(0, 1)).set(0, 2, 0, Cell.climbable(0, 1));
+		Doors doors = burning(ladder, IN.up(2), IN.up(3));
+		assertEquals(List.of(IN.up(2)), doors.toPutOut(IN, IN.up(1)), "on a ladder");
+		assertEquals(List.of(IN.up(3)), doors.toPutOut(IN.up(1), IN.up(2)), "further up");
+	}
+
+	@Test
+	void aFireThatThePlayerDoesNotSeeIsInTheWay() {
+		DoorScene wall = new DoorScene().plateau(1, 2).carrying(9);
+		assertEquals(Double.POSITIVE_INFINITY, burning(wall, SOUTH.up(2)).delay(NORTH, IN, SOUTH.up(2)), "on top of a wall");
+		DoorScene ledge = new DoorScene().plateau(1, 3);
+		Doors doors = burning(ledge, IN);
+		assertEquals(Double.POSITIVE_INFINITY, doors.delay(null, SOUTH.up(3), IN), "below a ledge of 3 blocks");
+		assertEquals(Doors.PUTTING_OUT, burning(new DoorScene().plateau(1, 2), IN).delay(null, SOUTH.up(2), IN), "below one of 2");
+	}
 }

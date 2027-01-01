@@ -8,6 +8,7 @@ import wayfarer.core.nav.Way;
 import wayfarer.core.switching.SwitchRules;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
@@ -227,5 +228,40 @@ class RouteTest {
 		assertEquals(new Hurdle.Narrow(new Pos(0, 5, 2), Stream.concat(rungs.reversed().stream(), Stream.of(new Pos(0, 1, 0))).toList()), down.leg(stands).next());
 		Route toItsFoot = scene.find(new RouteSearch(), new Pos(0, 5, 2), rungs.getFirst()).route();
 		assertEquals(new Hurdle.Narrow(new Pos(0, 5, 2), rungs.reversed()), toItsFoot.leg(stands).next());
+	}
+
+	/** In a way one block wide. */
+	private static DoorScene burning(Pos... fires) {
+		DoorScene scene = new DoorScene();
+		for (int z = -6; z <= 6; z++) scene.world.column(-1, 1, z, 3).column(1, 1, z, 3);
+		for (Pos fire : fires) scene.world.set(fire.x(), fire.y(), fire.z(), Cell.FIRE);
+		return scene;
+	}
+
+	@Test
+	void aFireIsPutOutFromThePlaceBeforeIt() {
+		Pos first = new Pos(0, 1, 0);
+		Pos head = new Pos(0, 2, 2);
+		Route route = route(burning(first, head), -2, 3);
+		assertEquals(List.of(new Route.Fire(1, first), new Route.Fire(3, head)), route.fires());
+		assertEquals(List.of(new Route.Fire(1, first)), route.upTo(3, 7, null).fires());
+		assertEquals(Map.of(), route.putOut(1), "in front of it");
+		assertEquals(Map.of(first, Cell.OPEN), route.putOut(3));
+		assertEquals(Map.of(first, Cell.OPEN, head, Cell.OPEN), route.putOut(5));
+	}
+
+	@Test
+	void aFireIsAHurdle() {
+		Pos fire = new Pos(0, 1, 0);
+		Predicate<Pos> stands = place -> !place.equals(fire);
+		assertEquals(new Hurdle.Leg(List.of(new Pos(0, 1, -1)), new Hurdle.Burning(new Pos(0, 1, -1), fire)), route(burning(fire), -2, 2).leg(stands));
+		DoorScene behind = DoorScene.of(DOOR).open(DOOR);
+		Pos next = new Pos(0, 1, 1);
+		behind.world.set(0, 1, 1, Cell.FIRE);
+		for (int x = -6; x <= 6; x++) {
+			if (x != 0) behind.world.column(x, 1, 1, 3);
+		}
+		assertEquals(new Hurdle.Narrow(new Pos(0, 1, -1), List.of(fire)), route(behind, -1, 2).leg(place -> !behind.world.isDoorway(place)).next(), "up to the doorway before it");
+		assertEquals(new Hurdle.Burning(fire, next), route(behind, 0, 2).leg(place -> !behind.world.isDoorway(place)).next());
 	}
 }

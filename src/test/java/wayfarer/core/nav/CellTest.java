@@ -144,6 +144,18 @@ class CellTest {
 	}
 
 	@Test
+	void whoPutsOutFiresIsToldOfThemAndStillAvoidsThem() {
+		for (String fire : new String[] {"fire", "soul_fire"}) assertEquals(Cell.FIRE, Cell.puttingOut(fire), fire);
+		assertNull(Cell.puttingOut("campfire"), "a hit takes it away");
+		assertEquals(Cell.HOT, Cell.puttingOut("magma_block"), "they sneak there as well");
+		assertTrue(Cell.FIRE.isHarmful());
+		assertFalse(Cell.FIRE.hasRoom());
+		assertFalse(Cell.TO_PUT_OUT.isHarmful());
+		assertTrue(Cell.TO_PUT_OUT.hasRoom());
+		assertTrue(Cell.TO_PUT_OUT.isWide());
+	}
+
+	@Test
 	void whatIsClimbedIsRoomAndScaffoldingAFloorAsWell() {
 		for (Cell cell : new Cell[] {Cell.climbable(0, 0), Cell.climbable(1, 0), Cell.SCAFFOLDING}) {
 			assertTrue(cell.isClimbable() && cell.hasRoom(), cell.toString());

@@ -1,5 +1,6 @@
 package wayfarer.core.going;
 
+import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Moves;
 import wayfarer.core.nav.Place;
@@ -11,6 +12,7 @@ import wayfarer.core.switching.SwitchRules;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -19,16 +21,25 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
- * A route with the doors that have to be opened on it, and the walls that are too high for a jump.
+ * A route with the doors that have to be opened on it, the fires that have to be put out, and the walls that are too high for a jump.
  *
  * @param places   the places to step on, from the start to the end
  * @param doors    in the order in which the player comes to them
  * @param doorways which of the places are in a doorway, by their index, whether that door has to be opened or not, or in a trapdoor to open
  * @param climbs   in the order in which the player comes to them
+ * @param fires    in the order in which the player comes to them
  * @param left     about how many steps it still is from the end to where the player wants to go, or 0 when the end is there
  * @param goOn     the next step for whoever is at the end and not there yet, or null
  */
-public record Route(List<Pos> places, List<Passage> doors, Set<Integer> doorways, List<Climb> climbs, int left, String goOn) {
+public record Route(List<Pos> places, List<Passage> doors, Set<Integer> doorways, List<Climb> climbs, List<Fire> fires, int left, String goOn) {
+	/**
+	 * A fire on the way.
+	 *
+	 * @param from the index of the place in front of it, from which the player puts it out
+	 */
+	record Fire(int from, Pos at) {
+	}
+
 	/**
 	 * A wall on the way.
 	 *
@@ -70,7 +81,11 @@ public record Route(List<Pos> places, List<Passage> doors, Set<Integer> doorways
 		}
 		List<Passage> doors = new ArrayList<>();
 		List<Climb> climbs = new ArrayList<>();
+		// A winding way can come past the same one again.
+		Map<Pos, Fire> fires = new LinkedHashMap<>();
 		for (int i = 0; i < places.size(); i++) {
+			int from = i - 1;
+			if (i > 0) world.toPutOut(places.get(from), places.get(i)).forEach(fire -> fires.putIfAbsent(fire, new Fire(from, fire)));
 			if (hatches.containsKey(i)) doors.add(new Passage(hatches.get(i), i, false, false));
 			// Nothing else is to be done in a trapdoor.
 			if (doorways.contains(i)) continue;
@@ -83,7 +98,7 @@ public record Route(List<Pos> places, List<Passage> doors, Set<Integer> doorways
 			int blocks = after == null ? 0 : lift(world.place(place), world.place(after));
 			if (blocks > 0) climbs.add(new Climb(i, blocks));
 		}
-		return new Route(places, doors, doorways, climbs, 0, null);
+		return new Route(places, doors, doorways, climbs, List.copyOf(fires.values()), 0, null);
 	}
 
 	/** How many blocks the player needs to get there from the place before; none where one of them is no place to stand, because they swim or hang there. */
@@ -94,7 +109,13 @@ public record Route(List<Pos> places, List<Passage> doors, Set<Integer> doorways
 	/** Only the way up to the place with that index, which is in no doorway, for a player who still has so many steps to go from there and does that next. */
 	Route upTo(int index, int left, String goOn) {
 		return new Route(places.subList(0, index + 1), doors.stream().filter(door -> door.doorway() < index).toList(),
-			doorways.stream().filter(doorway -> doorway < index).collect(Collectors.toSet()), climbs.stream().filter(climb -> climb.foot() < index).toList(), left, goOn);
+			doorways.stream().filter(doorway -> doorway < index).collect(Collectors.toSet()), climbs.stream().filter(climb -> climb.foot() < index).toList(),
+			fires.stream().filter(fire -> fire.from() < index).toList(), left, goOn);
+	}
+
+	/** What is in the places of the fires once the player has come to the place with that index, for {@link Grid#with(Map)}. */
+	Map<Pos, Cell> putOut(int index) {
+		return fires.stream().filter(fire -> fire.from() < index).collect(Collectors.toMap(Fire::at, _ -> Cell.OPEN));
 	}
 
 	/**
@@ -111,13 +132,15 @@ public record Route(List<Pos> places, List<Passage> doors, Set<Integer> doorways
 	}
 
 	private Hurdle hurdle(int at, Predicate<Pos> hasRoom) {
+		Fire fire = fire(at);
+		if (fire != null) return new Hurdle.Burning(places.get(at), fire.at());
 		Passage passage = passage(at);
 		if (passage != null) return new Hurdle.Shut(places.get(at), passage.door());
 		Climb climb = climb(at);
 		if (climb != null && climb.foot() == at) return new Hurdle.Wall(places.get(at), climb.blocks());
 		if (at == last() || !isNarrow(at, hasRoom) && !isNarrow(at + 1, hasRoom)) return null;
 		int end = at + 1;
-		while (end < last() && isNarrow(end, hasRoom) && passage(end) == null) end++;
+		while (end < last() && isNarrow(end, hasRoom) && passage(end) == null && fire(end) == null) end++;
 		return new Hurdle.Narrow(places.get(at), places.subList(at + 1, end + 1));
 	}
 
@@ -128,6 +151,11 @@ public record Route(List<Pos> places, List<Passage> doors, Set<Integer> doorways
 	/** The door that the player opens from the place with that index, or null. */
 	private Passage passage(int at) {
 		return doors.stream().filter(door -> door.from() == at).findFirst().orElse(null);
+	}
+
+	/** The first fire that the player puts out from the place with that index, or null. */
+	private Fire fire(int at) {
+		return fires.stream().filter(fire -> fire.from() == at).findFirst().orElse(null);
 	}
 
 	/** How many blocks the player needs for all walls together. */
@@ -163,7 +191,7 @@ public record Route(List<Pos> places, List<Passage> doors, Set<Integer> doorways
 	}
 
 	/**
-	 * Derived: the most game ticks that it takes without a wall to climb. The player opens and closes each door and walks before each
+	 * Derived: the most game ticks that it takes without a wall to climb or a fire to put out. The player opens and closes each door and walks before each
 	 * click, after each ladder and to the end, and every one of these walks can begin with a step into the middle of the place where they are.
 	 */
 	int maxTicks() {

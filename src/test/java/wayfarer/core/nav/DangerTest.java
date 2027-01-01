@@ -51,6 +51,13 @@ class DangerTest {
 	}
 
 	@Test
+	void aFireOnlyCountsLessForWhoPutsItOutWhenItIsInTheWay() {
+		assertEquals(10, beside(floorBelow(1).set(0, 4, 0, Cell.FIRE)));
+		for (int y : List.of(5, 4, 2)) assertEquals(2, beside(new TestGrid(-3, 3).set(0, y, 0, Cell.TO_PUT_OUT)), "at " + y);
+		assertEquals(1, beside(floorBelow(1).set(0, 2, 0, Cell.TO_PUT_OUT)), "under the floor");
+	}
+
+	@Test
 	void aFallCountsByWhatItCosts() {
 		assertEquals(1, beside(floorBelow(3)));
 		assertEquals(2, beside(floorBelow(4)));

@@ -1,9 +1,12 @@
 package wayfarer.core.going;
 
+import wayfarer.core.nav.Body;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Fumes;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
+import wayfarer.core.nav.Moves;
+import wayfarer.core.nav.Place;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Steps;
 
@@ -19,8 +22,9 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 
 /**
- * The world for a player who opens the closed doors on the way, and gets up walls with a {@link Lift}: the leaf of a door that a click
- * or a pressure plate opens is in nobody's way, but to open it takes time. The others are as they are. A closed door is no place to end in. One for each look at the world.
+ * The world for a player who opens the closed doors on the way, puts out the fires, and gets up walls with a {@link Lift}: the leaf of a door that a click
+ * or a pressure plate opens is in nobody's way, but to open it takes time. The others are as they are. A closed door is no place to end in. A fire is in nobody's way
+ * either, and takes time as well. One for each look at the world.
  *
  * <p>A closed trapdoor stays the floor that it is. Where a click opens one above a ladder, there is one move more, all the way through it, from one place outside to
  * another: {@link Through}. So whatever the player does before and after that, they do with the trapdoor closed.
@@ -46,6 +50,18 @@ public final class Doors implements Grid {
 	 */
 	static final int PLATE_TICKS = 20;
 
+	/**
+	 * Measured: how many game ticks longer it takes to go through a fire than over the same ground without one, with stopping, turning to it, putting it out and going
+	 * on. In 12 walks in the game, straight on and with a turn right behind it, at a sprint and at a walk, that was 4 each time. Cost: the server answered at once there.
+	 */
+	static final int PUTTING_OUT = 4;
+
+	/**
+	 * Measured: how many blocks lower than the feet a fire can be for the player to put it out from the middle of the block beside it. One 3 lower is hidden by the
+	 * edge of the block that they stand on. Design choice: they do not go to the edge for it. Cost: such a fire is in the way.
+	 */
+	private static final int DEEPEST_FIRE = 2;
+
 	/** Either half of a door that can be opened. */
 	private static final Cell OUT_OF_THE_WAY = Cell.doorway(0, 0);
 
@@ -65,6 +81,8 @@ public final class Doors implements Grid {
 	private final Map<Pos, List<Through>> ways = new HashMap<>();
 	/** Whether one of them is none that the player opens. */
 	private boolean barred;
+	/** Whether a fire was seen. */
+	private boolean burns;
 
 	/**
 	 * @param closed the closed door that has a half in that place, or null
@@ -82,6 +100,10 @@ public final class Doors implements Grid {
 	public Cell cell(int x, int y, int z) {
 		Cell cell = world.cell(x, y, z);
 		if (cell.isTrapdoor()) notice(new Pos(x, y, z));
+		if (cell.kind() == Cell.Kind.FIRE) {
+			burns = true;
+			return Cell.TO_PUT_OUT;
+		}
 		if (cell.kind() != Cell.Kind.DOORWAY) return cell;
 		Door door = known.computeIfAbsent(new Pos(x, y, z), this::find);
 		if (door == null) return cell;
@@ -204,6 +226,15 @@ public final class Doors implements Grid {
 		return door != null && opens(door) && door.bars(place, before, after) ? door : null;
 	}
 
+	/** The fires that the player has to put out before they go from one place to the next one, without those that were in the way to the first one. */
+	List<Pos> toPutOut(Pos from, Pos to) {
+		if (!burns) return List.of();
+		Place start = place(from);
+		Place end = place(to);
+		List<Pos> room = start == null || end == null ? List.of(to.up(1), to) : Moves.room(start, end);
+		return room.stream().filter(at -> cell(at).kind() == Cell.Kind.TO_PUT_OUT && !at.equals(from) && !at.equals(from.up(1))).toList();
+	}
+
 	@Override
 	public boolean hurts(int x, int y, int z) {
 		return world.hurts(x, y, z);
@@ -242,14 +273,18 @@ public final class Doors implements Grid {
 
 	/**
 	 * {@inheritDoc} It counts when the player leaves the doorway: whether they have to open the door, and whether they can, depends on where they
-	 * come from and go to. And it counts when they turn round behind a door that a pressure plate opens.
+	 * come from and go to. And it counts when they turn round behind a door that a pressure plate opens. A fire counts when they get into it. From the foot of a wall
+	 * that is too high for a jump nobody sees one on top of it: the eyes are 1.62 blocks above the feet (vanilla {@code Avatar.DEFAULT_EYE_HEIGHT}).
 	 */
 	@Override
 	public double delay(Pos before, Pos place, Pos next) {
 		Door behind = next.equals(before) ? at(before) : null;
-		int turning = behind == null || behind.plates().isEmpty() ? 0 : PLATE_TICKS;
+		int ticks = behind == null || behind.plates().isEmpty() ? 0 : PLATE_TICKS;
+		int fires = toPutOut(place, next).size();
+		if (fires > 0 && (next.y() > place.y() + Body.CLIMB || next.y() < place.y() - DEEPEST_FIRE)) return Double.POSITIVE_INFINITY;
+		ticks += fires * PUTTING_OUT;
 		Door door = toOpen(before, place, next);
-		if (door == null) return turning;
-		return door.opensFrom(before) && !door.barsWhenOpen(place, before, next) ? TICKS + turning : Double.POSITIVE_INFINITY;
+		if (door == null) return ticks;
+		return door.opensFrom(before) && !door.barsWhenOpen(place, before, next) ? TICKS + ticks : Double.POSITIVE_INFINITY;
 	}
 }

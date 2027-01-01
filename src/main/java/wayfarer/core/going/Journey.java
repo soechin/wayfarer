@@ -1,7 +1,7 @@
 package wayfarer.core.going;
 
 import wayfarer.core.control.WaitLimits;
-import wayfarer.core.nav.Fumes;
+import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Way;
@@ -20,8 +20,9 @@ import java.util.stream.Stream;
 /**
  * One call to go somewhere: says what the player does next on the {@link Route}, and which doors they have left open behind them. They stop in
  * front of each door to open it, and close it behind them, see {@link Route#beyond}. One that a pressure plate opens they only wait for, and the
- * plate closes it again. They stop at the foot of each wall, too, to climb it. It comes to an end, because a route leads through a door from each side at most
- * once and up each wall only once, and each new route has one less that is open to them; and at the latest when the time for a call is over.
+ * plate closes it again. They stop at the foot of each wall, too, to climb it, and in front of each fire, to put it out. It comes to an end, because a route leads
+ * through a door from each side at most once, up each wall and through each fire only once, and each new route has one less that is open to them; and at the latest
+ * when the time for a call is over.
  */
 public final class Journey {
 	static final String GO_ON = "call goto again with the same target to go on from there";
@@ -46,7 +47,11 @@ public final class Journey {
 		record Climb(Pos foot, Pos top, int blocks) implements Next {
 		}
 
-		/** Look for another way, because a door did not open, a wall was too high or dragon's breath has come. */
+		/** Hit that fire once. */
+		record PutOut(Pos fire) implements Next {
+		}
+
+		/** Look for another way, because a door did not open, a wall was too high, a fire was not put out, or fire or dragon's breath has come. */
 		record LookAgain() implements Next {
 		}
 
@@ -64,7 +69,7 @@ public final class Journey {
 
 	private final RouteSearch search;
 	private final int maxTicks;
-	/** Null while there is none, because a door on it did not open, a wall was too high or dragon's breath has come onto it. */
+	/** Null while there is none, because a door on it did not open, a wall was too high, a fire was not put out, or fire or dragon's breath has come onto it. */
 	private Route route;
 	/** The index of the place on it where the player is. */
 	private int at;
@@ -72,6 +77,8 @@ public final class Journey {
 	private boolean inside;
 	/** How many of its doors they have come to. */
 	private int opened;
+	/** How many of its fires they have come to. */
+	private int putOut;
 	private final List<Opened> toClose = new ArrayList<>();
 	private final Set<Door> leftOpen = new LinkedHashSet<>();
 	/** The doors behind the player that do not open from there. */
@@ -86,9 +93,9 @@ public final class Journey {
 	public Journey(RouteSearch search, Route route) {
 		this.search = search;
 		this.route = route;
-		// Nobody knows how long the other ways are when a door does not open or a wall is too high. Around dragon's breath there is time, as each step may take
-		// 10 times as long as it does.
-		maxTicks = route.doors().isEmpty() && route.climbs().isEmpty() ? Math.min(route.maxTicks(), WaitLimits.LONGEST_CALL) : WaitLimits.LONGEST_CALL;
+		// Nobody knows how long the other ways are when a door does not open, a wall is too high or a fire is not put out. Around dragon's breath and a fire that
+		// comes later there is time, as each step may take 10 times as long as it does.
+		maxTicks = route.doors().isEmpty() && route.climbs().isEmpty() && route.fires().isEmpty() ? Math.min(route.maxTicks(), WaitLimits.LONGEST_CALL) : WaitLimits.LONGEST_CALL;
 	}
 
 	/** The most game ticks that it can take. */
@@ -107,6 +114,7 @@ public final class Journey {
 		// A click can take long enough for a mob to push the player aside.
 		if (stop > at || !inside) return new Next.Walk(route.places().get(at), route.places().subList(at + 1, stop + 1));
 		if (!toClose.isEmpty() && at == closesFrom()) return new Next.Close(toClose.getFirst().door());
+		if (putOut < route.fires().size() && at == route.fires().get(putOut).from()) return new Next.PutOut(route.fires().get(putOut).at());
 		Route.Climb climb = route.climb(at);
 		if (climb != null && climb.foot() == at) return new Next.Climb(route.places().get(at), route.places().get(at + 1), climb.blocks());
 		if (opened == route.doors().size()) return new Next.Arrived();
@@ -114,11 +122,12 @@ public final class Journey {
 		return passage.byItself() ? new Next.Await(passage.door()) : new Next.Open(passage.door());
 	}
 
-	/** The index of the place where the player has to stop next: to close a door, to open one, to climb, or because it is the end. */
+	/** The index of the place where the player has to stop next: to close a door, to open one, to climb, to put out a fire, or because it is the end. */
 	private int stop() {
 		int opensFrom = opened < route.doors().size() ? route.doors().get(opened).from() : route.last();
 		Route.Climb climb = route.climb(at);
-		int before = climb == null ? opensFrom : Math.min(opensFrom, climb.foot());
+		int climbsFrom = climb == null ? opensFrom : Math.min(opensFrom, climb.foot());
+		int before = putOut < route.fires().size() ? Math.min(climbsFrom, route.fires().get(putOut).from()) : climbsFrom;
 		return toClose.isEmpty() ? before : Math.min(before, closesFrom());
 	}
 
@@ -137,14 +146,16 @@ public final class Journey {
 	/**
 	 * Takes note that the {@link Next.Walk} has ended before that.
 	 *
-	 * @param breath where dragon's breath is now
-	 * @param left   how many steps were left
-	 * @return whether there is to be another way, because that is on the rest of this one
+	 * @param world as it is now
+	 * @param left  how many steps were left
+	 * @return whether there is to be another way, because fire or dragon's breath is on the rest of this one
 	 */
-	public boolean stopped(Fumes breath, int left) {
+	public boolean stopped(Grid world, int left) {
 		int stop = stop();
 		int reached = Math.max(at, stop - left);
-		if (!breath.barAny(route.places().get(reached), route.places().subList(reached + 1, stop + 1))) return false;
+		List<Pos> rest = route.places().subList(reached + 1, stop + 1);
+		boolean burns = rest.stream().anyMatch(place -> world.cell(place).kind() == Cell.Kind.FIRE || world.cell(place.up(1)).kind() == Cell.Kind.FIRE);
+		if (!burns && !world.breath().barAny(route.places().get(reached), rest)) return false;
 		route = null;
 		return true;
 	}
@@ -208,12 +219,26 @@ public final class Journey {
 		route = null;
 	}
 
+	/**
+	 * The same for {@link Next.PutOut}.
+	 *
+	 * @param burns whether it still burns. It can also have gone out by itself
+	 */
+	public void putOut(ToolResult reply, boolean burns) {
+		Pos fire = route.fires().get(putOut++).at();
+		inside = false;
+		if (reply.ok() || !burns) return;
+		search.burns(fire, reply.reason());
+		route = null;
+	}
+
 	/** Takes the other route from now on, which starts where the player is. */
 	public void goOn(Route other) {
 		route = other;
 		at = 0;
 		inside = false;
 		opened = 0;
+		putOut = 0;
 		toClose.replaceAll(before -> new Opened(before.door(), -1));
 	}
 

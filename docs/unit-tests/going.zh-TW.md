@@ -32,6 +32,9 @@
 | `whoTurnsRoundBehindADoorThatAPressurePlateOpensCountsTheTimeUntilItCloses` | 穿過壓力板會打開的門之後再折回門口，要多算 20 tick，從下一扇門的門口折回來也一樣；繼續往前走不多算，玩家自己關上的門也不多算 |
 | `onlyWhatCanBeOpenedHasToBe` | 沒有壓力板的鐵門和沒打開的門，不會再去開 |
 | `onSoulSandTheFeetAreBelowTheDoor` | 站在比整格稍低的地面上時，門在腳的上面一格也找得到 |
+| `aFireIsInNobodysWayAndTakesTime` | 起火的格子可以站、可以當終點，走進去要算一次打熄的時間 |
+| `everyFireWhereTheBodyPassesIsPutOut` | 腳和頭的高度都算，往上跳之前和在梯子上也算頭頂那一格；比頭高、碰不到的不算 |
+| `aFireThatThePlayerDoesNotSeeIsInTheWay` | 在要爬的牆頂上，以及 3 格落差底下的火會擋路；2 格落差底下的不會 |
 
 ## TrapdoorsTest
 
@@ -90,6 +93,8 @@
 | `eachDoorAddsTwoClicksAndTwoWalksToThem` | 有門和沒有門時，一條路線最多要多久 |
 | `aDeepFallAddsItsTime` | 路線的時間會算進往下掉很深所花的時間 |
 | `showsWhatIsAheadToTheEnd` | 畫面上顯示的內容：剩下的每一格、終點、走了多少，以及會衝刺到哪裡 |
+| `aFireIsPutOutFromThePlaceBeforeIt` | 路線上的每一團火都找得到，並從前一格打熄；只走一段時，只算到那段終點為止的火，走過之後就當作已經熄了 |
+| `aFireIsAHurdle` | 戰鬥時路線走到火前面就停，火緊接在門口後面時也一樣 |
 
 ## RouteSearchTest
 
@@ -101,6 +106,8 @@
 | `whatWouldComeOffKeepsADoorShut` | 上面有火把的門不會打開，錯誤會寫出門和火把 |
 | `thenItGoesAroundOrThroughAnotherDoor` | 有缺口或另一扇門時，就走那裡 |
 | `aDoorThatDidNotOpenIsAWallUntilTheCallEnds` | 沒打開的門不會再出現在路線上，錯誤會說明原因 |
+| `theWayLeadsStraightThroughAFire` | 在空地上，路線直直穿過正中間的火 |
+| `aFireThatWasNotPutOutIsAWallUntilTheCallEnds` | 沒打熄的火不會再出現在路線上，錯誤會寫原因；繞得過去時就繞路 |
 | `saysWhenOnlyDragonsBreathIsInTheWay` | 只差龍之吐息就有路時，錯誤會說是它擋住了；門也擋著時，寫的是門 |
 | `whoWalksAroundForLongerOpensWhatAClickOpens` | 要來回走很多趟的工作裡，點一下就開的門是通路；要靠壓力板的、上面有火把的，和之前沒打開的都不是 |
 | `withoutAWayTheNextStepIsToMakeOne` | 沒有路時，提示是用同一個目標呼叫 make_path；沒填高度時，會請 AI 補上 |
@@ -141,6 +148,7 @@
 | `onALongBridgeACallEndsOnlyWhenItIsTo` | 超過 64 格的窄橋，一次走到另一頭；填 `anyway` 時會停在橋上，提示也會說再帶一次 |
 | `nobodyIsLedToTheEdgeOfTheVoidWhereNoWayGoesOn` | 目標在虛空另一邊時，停在島的邊緣前一格；從那裡就沒有路，錯誤會說最近的位置旁邊是什麼 |
 | `aDoorThatStaysClosedOnTheWayThereIsNamed` | 往還沒載入的目標走時，不會打開上面有火把的門，錯誤會寫出是哪扇門 |
+| `aFireThatIsOutByThenKeepsNobodyFromStoppingThere` | 起火的格子和它正後方可以停，因為那時火已經熄了；還會繼續燒的火前面則不停 |
 
 ## JourneyTest
 
@@ -178,6 +186,11 @@
 | `looksForAnotherWayWhenThePlayerDoesNotGetUp` | 沒爬上去時，從玩家的位置改走別的路 |
 | `tellsOfTheBlocksThatAreStillThere` | 拆不掉的方塊會寫在回傳內容和錯誤裡 |
 | `closesADoorBeforeItClimbs` | 牆前面有門時，先把門關上再爬 |
+| `putsOutAFireFromThePlaceBeforeIt` | 走到火前面、打熄、繼續走；火在這期間自己熄了也一樣 |
+| `opensAndClosesTheDoorBeforeItPutsOutTheFireBehindIt` | 火在門後兩格時，先開門、關門，再打熄 |
+| `looksForAnotherWayWhenAFireIsNotPutOut` | 打了還在燒時，下一條路線會繞過它 |
+| `looksAgainWhenAFireComesOntoTheRestOfTheWalk` | 還沒走的路上，腳或頭的高度起火時，在下一條路線上打熄它；在玩家背後的不影響 |
+| `hasTimeForOtherWaysWhenThereIsAFire` | 路線上有火時，這次呼叫可以用完全部的時間 |
 
 ## LeftoversTest
 

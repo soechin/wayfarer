@@ -85,10 +85,11 @@ For all of that:
 Where [goto](goto.md) gets, the player gets in a fight, too:
 
 - **Doors** and trapdoors above a ladder they open by [the same rules](goto.md#opening-doors). They close them once they are through and go on to somewhere else. When nothing is after them any more and they have picked up what dropped, they go back to those that are still open and close them, for at most 10 seconds.
+- **Fires** they [put out](goto.md#fires).
 - **Ladders and the like** they climb.
 - **Walls of 2 and 3 blocks** they climb with [blocks under their feet](goto.md#climbing-walls). In a fight these blocks stay, because to dig them away takes time. Measured, that gets them up 2 blocks in 26 ticks and 3 blocks in 37 to 39.
 
-They begin with a closed door or a wall only when nothing is in reach or about to hit them, and the mob to which they go does not come by itself. What shoots at them can hit them meanwhile. When a mob comes into reach, they leave it at that and fight. After each door and each wall they look for the way anew, because the mob has moved.
+They begin with a closed door, a fire or a wall only when nothing is in reach or about to hit them, and the mob to which they go does not come by itself. What shoots at them can hit them meanwhile. When a mob comes into reach, they leave it at that and fight. After each door, each fire and each wall they look for the way anew, because the mob has moved.
 
 A door that only a pressure plate opens counts as a wall here: it closes again before they have looked for the way on.
 
@@ -111,7 +112,7 @@ The player goes after one of the kind that was asked for when it does not come b
 
 How they go after it:
 
-- On [the ways of `goto`](#the-way-to-a-mob), with the same rules for danger. To an animal, also one that hits back such as a wolf, they go only where the way is open: one behind a closed door or up on a wall may belong to somebody. They look for a new way at most once a second, when it has moved.
+- On [the ways of `goto`](#the-way-to-a-mob), with the same rules for danger. To an animal, also one that hits back such as a wolf, they go only where the way is open: one behind a closed door or up on a wall may belong to somebody. A fire is in the way there, too. They look for a new way at most once a second, when it has moved.
 - They [sprint](goto.md#sprinting) on the same conditions as with `goto`. Measured in 64 hunts with a stone sword, which began 20 blocks away from the animal, half of them with too little food to sprint: from the call to the end it took 89 instead of 119 ticks for a cow, 90 instead of 120 for a sheep, and 107 instead of 126 for a pig. An armadillo rolls up when somebody sprints near it, and took one hit more but as long as before.
 - When it is in a place without a way for a moment, as in the middle of a jump, they go on to where it was.
 - They hit an animal with the full charge, which takes the fewest hits.

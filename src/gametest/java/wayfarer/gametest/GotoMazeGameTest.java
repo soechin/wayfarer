@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -108,7 +109,8 @@ public class GotoMazeGameTest implements FabricClientGameTest {
 		}
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			var server = world.getServer();
-			server.runCommand("gamemode survival @a");
+			// Where nobody may change blocks the fires stay, so that the hairpins around them are some.
+			server.runCommand("gamemode adventure @a");
 			// Wither roses do nothing on peaceful, and healing would hide that the player was hurt.
 			server.runCommand("difficulty easy");
 			server.runCommand("gamerule spawn_mobs false");
@@ -127,6 +129,7 @@ public class GotoMazeGameTest implements FabricClientGameTest {
 			walksOverStairsWithoutAJump(ctx, server, mcp);
 			findsThePlaceNearby(ctx, server, mcp);
 			if (trampled(server)) problems.add("the field of wheat was trampled");
+			if (firesPutOut(server)) problems.add("a fire was put out");
 		}
 		if (!problems.isEmpty()) throw new AssertionError(problems.size() + " problems in the maze:\n" + String.join("\n", problems));
 	}
@@ -197,6 +200,11 @@ public class GotoMazeGameTest implements FabricClientGameTest {
 		Pos path = maze.place("4T");
 		expect(new Leg("4A", "4T", "to the block above a dirt path"), "OK pos=" + text(path),
 			mcp.call(ctx, "goto", target(path.x(), path.y() + 1, path.z())));
+	}
+
+	private boolean firesPutOut(TestServerContext server) {
+		return server.computeOnServer(s -> maze.blocks().stream().filter(b -> state(b.state()).getBlock() instanceof BaseFireBlock)
+			.anyMatch(b -> s.overworld().isEmptyBlock(new BlockPos(b.pos().x(), b.pos().y(), b.pos().z()))));
 	}
 
 	private boolean trampled(TestServerContext server) {

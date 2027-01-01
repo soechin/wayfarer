@@ -70,6 +70,25 @@ class RouteSearchTest {
 		assertEquals("ERR NO_PATH | no way; oak_door at 0,1,0 did not open: a mob is in the way | hint=look around", search.withReasons(NO_WAY).text());
 	}
 
+	@Test
+	void theWayLeadsStraightThroughAFire() {
+		DoorScene scene = new DoorScene();
+		scene.world.set(0, 1, 0, Cell.FIRE);
+		assertEquals(List.of(new Route.Fire(1, new Pos(0, 1, 0))), scene.find(search, START, END).route().fires());
+	}
+
+	@Test
+	void aFireThatWasNotPutOutIsAWallUntilTheCallEnds() {
+		DoorScene scene = new DoorScene().wall(0).gap(0, 0);
+		Pos fire = new Pos(0, 1, 0);
+		scene.world.set(0, 1, 0, Cell.FIRE);
+		assertNotNull(scene.find(search, START, END).route());
+		search.burns(fire, "there is lava beside it");
+		assertNull(scene.find(search, START, END).route());
+		assertEquals("ERR NO_PATH | no way; you did not put out the fire at 0,1,0: there is lava beside it | hint=look around", search.withReasons(NO_WAY).text());
+		assertEquals(List.of(), scene.gap(5, 0).find(search, START, END).route().fires(), "then it goes around");
+	}
+
 	/** Right behind the only door. */
 	@Test
 	void saysWhenOnlyDragonsBreathIsInTheWay() {

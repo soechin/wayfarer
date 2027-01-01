@@ -127,7 +127,7 @@ public final class Ground {
 
 	/** Whether it hurts, as far as that is known. */
 	private static boolean isHarmful(Cell cell) {
-		return cell.kind() == Cell.Kind.HARMFUL || cell.kind() == Cell.Kind.UNLOADED;
+		return cell.isHarmful() || cell.kind() == Cell.Kind.UNLOADED;
 	}
 
 	/**

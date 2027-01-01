@@ -53,9 +53,10 @@ public final class PartWay {
 			if (part != null) return part;
 		}
 		Pos end = route.places().getLast();
-		if (anyway || route.last() == 0 || !Danger.isDeadly(world, end)) return route;
+		Grid there = worldAt(route.last());
+		if (anyway || route.last() == 0 || !Danger.isDeadly(there, end)) return route;
 		return IntStream.iterate(route.last() - 1, index -> index > 0, index -> index - 1).filter(this::mayEnd).boxed().findFirst()
-			.map(index -> route.upTo(index, left(index), name(end) + " is " + Danger.deadly(world, end) + ", so this walk ended before it; to go there all the same, " + ANYWAY))
+			.map(index -> route.upTo(index, left(index), name(end) + " is " + Danger.deadly(there, end) + ", so this walk ended before it; to go there all the same, " + ANYWAY))
 			.orElse(null);
 	}
 
@@ -73,11 +74,17 @@ public final class PartWay {
 
 	private boolean mayEnd(int index) {
 		Pos place = route.places().get(index);
-		return !route.doorways().contains(index) && mayStop(world, place) && (anyway || !Danger.isDeadly(world, place));
+		Grid there = worldAt(index);
+		return !route.doorways().contains(index) && mayStop(there, place) && (anyway || !Danger.isDeadly(there, place));
+	}
+
+	/** The world for a player who has come to the place with that index, and has put out the fires on the way there. */
+	private Grid worldAt(int index) {
+		return world.with(route.putOut(index));
 	}
 
 	private Route upTo(int index) {
-		return route.upTo(index, left(index), Danger.isDeadly(world, route.places().get(index)) ? ANYWAY + " to go on from there" : Journey.GO_ON);
+		return route.upTo(index, left(index), Danger.isDeadly(worldAt(index), route.places().get(index)) ? ANYWAY + " to go on from there" : Journey.GO_ON);
 	}
 
 	private int left(int index) {

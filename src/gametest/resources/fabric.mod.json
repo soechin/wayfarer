@@ -50,6 +50,7 @@
 			"wayfarer.gametest.MineGameTest",
 			"wayfarer.gametest.GatherGameTest",
 			"wayfarer.gametest.MagmaGameTest",
+			"wayfarer.gametest.GotoFireGameTest",
 			"wayfarer.gametest.ChosenToolGameTest",
 			"wayfarer.gametest.MakePathGameTest",
 			"wayfarer.gametest.PlaceBlockGameTest",

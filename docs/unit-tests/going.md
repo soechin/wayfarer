@@ -32,6 +32,9 @@ The world as it is for a player who opens doors.
 | `whoTurnsRoundBehindADoorThatAPressurePlateOpensCountsTheTimeUntilItCloses` | To go back into the doorway of such a door counts 20 ticks more, also from the doorway of the next door; to go on does not, and neither does turning round behind a door that the player closes |
 | `onlyWhatCanBeOpenedHasToBe` | Iron doors without a pressure plate and doors that did not open are not to be opened |
 | `onSoulSandTheFeetAreBelowTheDoor` | On a floor hardly lower than a block, the door is found above the feet |
+| `aFireIsInNobodysWayAndTakesTime` | In a place with a fire one can stand and end, and to get into it counts the time to put it out, once |
+| `everyFireWhereTheBodyPassesIsPutOut` | At the feet and at the head, and above the head before a jump or on a ladder, but none over the head |
+| `aFireThatThePlayerDoesNotSeeIsInTheWay` | On top of a wall to climb and 3 blocks below a ledge a fire bars the way, and 2 blocks below one it does not |
 
 ## TrapdoorsTest
 
@@ -90,6 +93,8 @@ A route with the doors and the walls to climb on it.
 | `eachDoorAddsTwoClicksAndTwoWalksToThem` | How long a route can take at most, with a door and without |
 | `aDeepFallAddsItsTime` | The time for a route counts how long a deep fall on it takes |
 | `showsWhatIsAheadToTheEnd` | What is shown of it: all places that are left, where it ends, how much is done and how far the player sprints |
+| `aFireIsPutOutFromThePlaceBeforeIt` | Each fire is found on the route with the place before it, a part of the route has those up to its end, and behind them they are out |
+| `aFireIsAHurdle` | In a fight the way ends in front of a fire, also right behind a doorway |
 
 ## RouteSearchTest
 
@@ -101,6 +106,8 @@ Which way is chosen when there are doors or walls to climb, and what an error sa
 | `whatWouldComeOffKeepsADoorShut` | A door with a torch on it is not opened, and the error names both |
 | `thenItGoesAroundOrThroughAnotherDoor` | With a gap or another door, that is the way |
 | `aDoorThatDidNotOpenIsAWallUntilTheCallEnds` | A door that did not open is on no route any more, and the error says why |
+| `theWayLeadsStraightThroughAFire` | On open ground the way leads through a fire in the middle |
+| `aFireThatWasNotPutOutIsAWallUntilTheCallEnds` | A fire that was not put out is on no route any more, and the error says why; where there is a way around, it is that |
 | `saysWhenOnlyDragonsBreathIsInTheWay` | When there would be a way without dragon's breath, the error says that it is in the way. When a door is in the way as well, the error names the door |
 | `whoWalksAroundForLongerOpensWhatAClickOpens` | For work with many walks a closed door is a way when a click opens it, but not with a pressure plate, with a torch on it, or when it did not open before |
 | `withoutAWayTheNextStepIsToMakeOne` | When there is no way, the hint is make_path with the same target; when no height was given, it asks for one |
@@ -141,6 +148,7 @@ Where one call ends on the way to a far target, or to one where a slip kills.
 | `onALongBridgeACallEndsOnlyWhenItIsTo` | Over a narrow bridge longer than 64 blocks a call goes on to its other end; with `anyway` it ends on the bridge, and the hint says to give that again |
 | `nobodyIsLedToTheEdgeOfTheVoidWhereNoWayGoesOn` | Toward a target beyond the void the player stops one block before the edge of the island; from there there is no route, and the error says what the nearest place is beside |
 | `aDoorThatStaysClosedOnTheWayThereIsNamed` | A door with a torch on it is not opened on the way to a target that is not loaded, and the error names it |
+| `aFireThatIsOutByThenKeepsNobodyFromStoppingThere` | In the place of a fire and right behind it the player stops, because it is out by then, but not in front of one that goes on burning |
 
 ## JourneyTest
 
@@ -178,6 +186,11 @@ What the player does next on the way, and which doors and blocks they have left.
 | `looksForAnotherWayWhenThePlayerDoesNotGetUp` | After a climb that failed comes another route, from where the player is |
 | `tellsOfTheBlocksThatAreStillThere` | Blocks that could not be taken away again are in the reply and in errors |
 | `closesADoorBeforeItClimbs` | A door right before a wall is closed first |
+| `putsOutAFireFromThePlaceBeforeIt` | Walk up to the fire, put it out, and go on, also when it has gone out by itself meanwhile |
+| `opensAndClosesTheDoorBeforeItPutsOutTheFireBehindIt` | With a fire two blocks behind a door, the door is opened and closed first |
+| `looksForAnotherWayWhenAFireIsNotPutOut` | When it still burns afterwards, the next route leads around it |
+| `looksAgainWhenAFireComesOntoTheRestOfTheWalk` | A fire that comes to the feet or the head on the rest of the walk is put out on the next route; one behind the player does not matter |
+| `hasTimeForOtherWaysWhenThereIsAFire` | With a fire on the route the call has all of its time |
 
 ## LeftoversTest
 

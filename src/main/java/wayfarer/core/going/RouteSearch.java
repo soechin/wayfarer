@@ -1,5 +1,6 @@
 package wayfarer.core.going;
 
+import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Fumes;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
@@ -12,10 +13,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
- * Finds the way for one call, and another one when a door on it stays closed or a wall cannot be climbed, which then count as walls for good until the call
- * ends.
+ * Finds the way for one call, and another one when a door on it stays closed, a fire cannot be put out or a wall cannot be climbed, which then count as in the
+ * way for good until the call ends.
  */
 public final class RouteSearch {
 	/**
@@ -32,6 +34,8 @@ public final class RouteSearch {
 	private final Map<Door, String> shut = new LinkedHashMap<>();
 	/** The places from which the player did not get up a wall, and why. */
 	private final Map<Pos, String> tooHigh = new LinkedHashMap<>();
+	/** The fires that the player did not put out, and why. */
+	private final Map<Pos, String> burning = new LinkedHashMap<>();
 	/** Whether dragon's breath is all that was in the way when it looked last. */
 	private boolean breathes;
 
@@ -78,7 +82,8 @@ public final class RouteSearch {
 		return find(world, closed, lift, start, doors -> PathFinder.searchAfloat(doors, start, target, most), _ -> null);
 	}
 
-	private Found find(Grid world, Function<Pos, Door> closed, Lift lift, Pos start, Function<Doors, PathFinder.Result> way, Function<Doors, Door> there) {
+	private Found find(Grid around, Function<Pos, Door> closed, Lift lift, Pos start, Function<Doors, PathFinder.Result> way, Function<Doors, Door> there) {
+		Grid world = around.with(burning.keySet().stream().collect(Collectors.toMap(Function.identity(), _ -> Cell.HARMFUL)));
 		while (true) {
 			Lift climbs = without(lift);
 			Doors doors = new Doors(world, closed, shut.keySet(), climbs);
@@ -136,6 +141,11 @@ public final class RouteSearch {
 		tooHigh.put(foot, why);
 	}
 
+	/** Leads around that fire from now on, because it was not put out. */
+	public void burns(Pos fire, String why) {
+		burning.put(fire, why);
+	}
+
 	/** Leads around the door from now on, because it did not open. */
 	public void shut(Door door, String why) {
 		shut.put(door, " did not open: " + why);
@@ -162,7 +172,7 @@ public final class RouteSearch {
 	}
 
 	/**
-	 * An error that there is no way, with the doors that stay closed and the walls that the player did not get up, or with dragon's breath when only that is in
+	 * An error that there is no way, with the doors that stay closed, the walls that the player did not get up and the fires that they did not put out, or with dragon's breath when only that is in
 	 * the way.
 	 */
 	public ToolResult withReasons(ToolResult error) {
@@ -170,6 +180,7 @@ public final class RouteSearch {
 		StringBuilder reasons = new StringBuilder();
 		shut.forEach((door, why) -> reasons.append("; ").append(door.name()).append(why));
 		tooHigh.forEach((foot, why) -> reasons.append("; you did not get up the wall from ").append(Coords.block(foot.x(), foot.y(), foot.z())).append(": ").append(why));
+		burning.forEach((fire, why) -> reasons.append("; you did not put out the fire at ").append(Coords.block(fire.x(), fire.y(), fire.z())).append(": ").append(why));
 		return error.adding(reasons.toString());
 	}
 }

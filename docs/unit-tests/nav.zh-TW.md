@@ -23,6 +23,7 @@
 | `everythingElseIsTheSameOnTheWayIntoAPortal` | 另一種傳送門和熔岩維持原本的意思 |
 | `whoeverIsInLavaSwimsInIt` | 對在熔岩裡的玩家來說，熔岩和水一樣可以游，其他方塊不變 |
 | `whatHurtsIsHarmfulWhateverItsShape` | 熔岩、火和岩漿塊會傷人，跟只是要避開的方塊分得出來 |
+| `whoPutsOutFiresIsToldOfThemAndStillAvoidsThem` | 會打火的人分得出火和靈魂火，營火不算；打熄之前一樣會傷人，在路線上則算是容得下身體 |
 | `aMagmaBlockIsAHotFloorForWhoSneaks` | 對潛行的人來說，岩漿塊是可以站、但會燙人的整格方塊，挖地道時不算要留著的地板；其他方塊不變 |
 | `whatIsClimbedIsRoomAndScaffoldingAFloorAsWell` | 梯子、藤蔓和鷹架都容得下身體，鷹架頂端還能站；底下懸空的鷹架只能站 |
 
@@ -38,6 +39,7 @@
 | `otherBlocksChangeNothingElse` | 換掉一些方塊的世界，其他的都不變：還有什麼會傷人、龍之吐息、路可以在哪裡結束、多花的時間、爬牆、玩家能掉多深，以及血夠不夠。只有必須走得回來的人，才不會掉得更深 |
 | `aPlayerInAPortalStandsThereButOthersDoNot` | 已經在地獄傳送門裡的玩家算是站在那裡，所以走得出來；傳送門的其他部分還是要避開 |
 | `aPlayerInAFireStandsThereButOthersDoNot` | 已經在火裡的玩家也一樣；旁邊的火還是要避開 |
+| `soDoesWhoPutsOutTheFiresInTheWay` | 會在路上打火的人也一樣 |
 | `aPlayerInACobwebStandsThereButOthersDoNot` | 在蜘蛛網裡的玩家也一樣；旁邊和頭頂上方的蜘蛛網還是要避開 |
 | `whatHurtsBelowTheFeetOrAboveTheHeadStaysAvoided` | 比腳低（例如坑裡的熔岩）和比頭高的，還是要避開 |
 | `aPlayerOnAFullBlockThatHurtsStandsThereButOthersDoNot` | 已經站在岩漿塊上的玩家算是站在那裡，所以走得下來；旁邊的岩漿塊還是要避開 |
@@ -305,6 +307,7 @@
 | `guardsAreTooLowForWhatIsBesideTheBody` | 跟腳或頭同高的熔岩照樣算 10 倍，比頭高的不算 |
 | `guardsAreTooLowForWhatHurtsThatIsNoBlock` | 腳邊會傷人的東西不是方塊時也一樣，例如龍的頭 |
 | `lavaIsAsBadHoweverDeepItIs` | 旁邊的熔岩從腳下第 1 格到第 21 格，都算 10 倍 |
+| `aFireOnlyCountsLessForWhoPutsItOutWhenItIsInTheWay` | 對會打火的人，路旁邊或下方的火和只會受傷的落差一樣算；對其他人和熔岩一樣算；在地板底下的不算 |
 | `aFallCountsByWhatItCosts` | 摔 3 格不算危險，4 格和 22 格算 2 倍，23 格和虛空算 10 倍 |
 | `whoeverMayFlyIsHurtByNoFall` | 摔不傷的玩家，23 格不算危險，但虛空算 |
 | `waterEndsAFallWithoutHarm` | 往下掉很深但下面是水時，不算危險 |

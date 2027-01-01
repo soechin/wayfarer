@@ -228,4 +228,17 @@ class PartWayTest {
 		assertEquals("ERR NO_PATH | no way; oak_door at 0,1,0 stays closed, because wall_torch at 0,2,-1 would come off or down with it; switch_block opens"
 			+ " it all the same | hint=look around", search.withReasons(ToolResult.error(ErrorCode.NO_PATH, "no way", "look around")).text());
 	}
+
+	/** The player ends right behind it, where it does not burn any more, but stops nowhere beside one that still does. */
+	@Test
+	void aFireThatIsOutByThenKeepsNobodyFromStoppingThere() {
+		TestGrid world = TestGrid.flat(-5, 2 * FAR, 0);
+		for (int x = -5; x <= 2 * FAR; x++) world.column(x, 1, -1, 3).column(x, 1, 1, 3);
+		ends(east(6), 0, find(world.set(5, 1, 0, Cell.FIRE), START, Goal.at(east(6))));
+		ends(east(5), 0, find(world, START, Goal.at(east(5))));
+		ends(east(FAR), 40, find(world.set(FAR, 1, 0, Cell.FIRE), START, Goal.at(east(FAR + 40))));
+		ends(east(FAR + 1), 39, find(world.set(FAR, 1, 0, Cell.OPEN).set(FAR + 1, 1, 0, Cell.FIRE), START, Goal.at(east(FAR + 40))));
+		ends(east(8), 0, find(world.set(9, 1, 0, Cell.FIRE), START, Goal.at(east(8)), true));
+		ends(east(7), 1, find(world, START, Goal.at(east(8))));
+	}
 }

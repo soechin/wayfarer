@@ -23,6 +23,7 @@ Which blocks can be stood on, walked through, or have to be avoided.
 | `everythingElseIsTheSameOnTheWayIntoAPortal` | The other kind of portal and lava stay what they are |
 | `whoeverIsInLavaSwimsInIt` | For a player in lava, lava is like water, and nothing else changes |
 | `whatHurtsIsHarmfulWhateverItsShape` | Lava, fire and magma blocks are told apart from blocks that are only avoided |
+| `whoPutsOutFiresIsToldOfThemAndStillAvoidsThem` | Fire and soul fire are told apart for who puts them out, but a campfire is not; until then they hurt, and on a route they are room for the body |
 | `aMagmaBlockIsAHotFloorForWhoSneaks` | For who sneaks, a magma block is a full block to stand on that burns, and no floor to keep in a tunnel; nothing else changes |
 | `whatIsClimbedIsRoomAndScaffoldingAFloorAsWell` | A ladder, vines and scaffolding are room for the body, and scaffolding is a floor on top; without anything below it, it is that alone |
 
@@ -38,6 +39,7 @@ Where the feet are, and what room the body needs there.
 | `otherBlocksChangeNothingElse` | A world with some blocks exchanged keeps all else: what else hurts, dragon's breath, where a way can end, delays, climbs, how deep the player can fall and whether they have health to spare. Only who has to get back drops no farther than a player can climb |
 | `aPlayerInAPortalStandsThereButOthersDoNot` | Whoever is in a nether portal can stand there and so walk out; the rest of the portal stays avoided |
 | `aPlayerInAFireStandsThereButOthersDoNot` | So can whoever is in a fire; the fire beside it stays avoided |
+| `soDoesWhoPutsOutTheFiresInTheWay` | The same holds for who puts out fires on the way |
 | `aPlayerInACobwebStandsThereButOthersDoNot` | So can whoever is in a cobweb; the one beside it and the one above the head stay avoided |
 | `whatHurtsBelowTheFeetOrAboveTheHeadStaysAvoided` | Below the feet, such as in a pit of lava, and above the head it stays avoided too |
 | `aPlayerOnAFullBlockThatHurtsStandsThereButOthersDoNot` | Whoever is on a magma block can stand there and so walk off; the one beside it stays avoided |
@@ -305,6 +307,7 @@ How bad it is to stand beside something: on one block over a sea of lava, and be
 | `guardsAreTooLowForWhatIsBesideTheBody` | Lava at the height of the feet or of the head counts 10 times all the same, and above the head it does not |
 | `guardsAreTooLowForWhatHurtsThatIsNoBlock` | The same for something beside the feet that is no block, such as the head of a dragon |
 | `lavaIsAsBadHoweverDeepItIs` | Lava beside the way counts 10 times from right under the feet down to 21 blocks below |
+| `aFireOnlyCountsLessForWhoPutsItOutWhenItIsInTheWay` | For who puts it out a fire beside the way or below it counts as a fall that only hurts, for everybody else as lava; under a floor it does not count |
 | `aFallCountsByWhatItCosts` | 3 blocks count as no danger, 4 and 22 twice, 23 and the void 10 times |
 | `whoeverMayFlyIsHurtByNoFall` | For a player whom no fall hurts 23 blocks are no danger, but the void is |
 | `waterEndsAFallWithoutHarm` | A deep drop into water is no danger |

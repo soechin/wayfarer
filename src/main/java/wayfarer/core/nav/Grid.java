@@ -78,7 +78,7 @@ public interface Grid {
 			Cell cell = cell(x, y, z);
 			if (x != feet.x() || z != feet.z()) return cell;
 			boolean inBody = y >= feet.y() && y < feet.y() + Body.HEIGHT;
-			boolean leaves = cell.kind() == Cell.Kind.PORTAL || (cell.kind() == Cell.Kind.HARMFUL || cell.kind() == Cell.Kind.COBWEB) && inBody;
+			boolean leaves = cell.kind() == Cell.Kind.PORTAL || (cell.isHarmful() || cell.kind() == Cell.Kind.COBWEB) && inBody;
 			return leaves ? Cell.OPEN : cell;
 		});
 	}
@@ -95,7 +95,7 @@ public interface Grid {
 		return with((atX, atY, atZ) -> {
 			Cell cell = leaving.cell(atX, atY, atZ);
 			boolean isGround = atX == ground.x() && atY == ground.y() && atZ == ground.z();
-			return isGround && cell.kind() == Cell.Kind.HARMFUL ? Cell.SOLID : cell;
+			return isGround && cell.isHarmful() ? Cell.SOLID : cell;
 		});
 	}
 

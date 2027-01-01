@@ -17,6 +17,10 @@ public sealed interface Hurdle {
 	record Wall(Pos from, int blocks) implements Hurdle {
 	}
 
+	/** A fire to put out. */
+	record Burning(Pos from, Pos fire) implements Hurdle {
+	}
+
 	/**
 	 * Where there is no room to step aside, so that the player keeps to the places: on a ladder or the like and in a doorway, where the leaf of the open door is
 	 * beside them.

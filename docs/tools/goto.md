@@ -1,6 +1,6 @@
 # goto
 
-Walks the player to a block position, through doors that it opens and closes, and up and down [ladders and the like](#ladders-vines-and-scaffolding), and answers when the walk ends. A [far target](#far-targets) takes several calls.
+Walks the player to a block position, through doors that it opens and closes and [fires](#fires) that it puts out, and up and down [ladders and the like](#ladders-vines-and-scaffolding), and answers when the walk ends. A [far target](#far-targets) takes several calls.
 
 ## Arguments
 
@@ -97,6 +97,7 @@ Calculated from vanilla physics, in ticks.
 | A drop of 2 blocks | 11.6 | 13.0 |
 | A drop of 3 blocks | 13.6 | 14.0 |
 | A closed door on the way | | 11 more |
+| A [fire](#fires) on the way | | 4 more |
 | A climb with 1 or 2 blocks, besides a jump | | 19, and for each block 17 and the time to dig it |
 | 1 block up on a ladder, vines or scaffolding | 8.5 | 8.5 |
 | 1 block down there | 6.7 | 6.7 |
@@ -128,7 +129,7 @@ Never stood on or walked through:
 - blocks without such a top, such as fences, walls and chests
 - stairs, slabs and other lower blocks with water in them
 - beds and azaleas
-- everything that hurts, as listed under [Keeping away from danger](#keeping-away-from-danger), but for [magma blocks](#magma-blocks)
+- everything that hurts, as listed under [Keeping away from danger](#keeping-away-from-danger), but for [magma blocks](#magma-blocks) and [fires](#fires)
 - cobwebs, portals, big dripleaves, brittle ice, sculk sensors and sculk shriekers
 
 Also:
@@ -137,7 +138,7 @@ Also:
 - To go through a portal there is [enter_portal](enter_portal.md). A player who is already in a nether portal, as after coming through it, walks out of it.
 - The same holds for a player who is already in something that hurts, such as a fire. The walk also goes on when a fire comes to the block that the middle of the player is over, as from the fireball of a blaze. When it comes to one beside that, which the body only reaches into, the walk can end right there.
 - A player who is already in a cobweb walks out of it, at a quarter of the speed. In one above the ground they sink only a block in 13 seconds (derived), so they [do not come down](#in-the-air) in time. The error then says where the cobweb is, and to break it with `break_block`, unless the fall would not be safe.
-- It does not walk through or onto more of what hurts: a player with fire on every side is shut in.
+- It does not walk through or onto more of what hurts: a player with campfires on every side is shut in.
 - It does not lead out of lava. From there the player [gets out by themselves](README.md#out-of-lava).
 - Unloaded areas count as blocked, and so does everything beyond the border of the world. A player who is beyond it already can walk back.
 
@@ -196,7 +197,8 @@ The route stays one block away from danger, where there is another way that is n
 
 | Danger | A step from a place beside it counts as |
 |---|---|
-| What hurts: lava, fire, soul fire, campfires, cactuses, sweet berry bushes, wither roses, powder snow | 10 steps |
+| What hurts: lava, campfires, cactuses, sweet berry bushes, wither roses, powder snow | 10 steps |
+| [Fire](#fires) and soul fire, which the player can put out | 2 steps, and 10 in adventure mode |
 | The head and the neck of an [ender dragon](attack.md#the-ender-dragon) that sits | 10 steps, and 50 from where they touch the player |
 | [Dragon's breath](README.md#dragons-breath) | 10 steps, and no step leads into it |
 | Lava farther below, and any drop that kills: 23 blocks or more, or the void | 10 steps |
@@ -235,6 +237,21 @@ A magma block takes half a heart at a time from whoever stands on it, but not fr
 - **No walk ends on one**, and it is no target.
 
 The tools that [get within reach](README.md#getting-within-reach) of something go over magma blocks as well. So do [make_path](make_path.md), [mine](mine.md) and the way to what has [dropped](README.md#picking-up-what-drops), which can also end on one: the player [goes on sneaking](README.md#on-a-magma-block) there. A [fight](README.md#fighting-back) leads over them on the way to a mob, too, but whoever strikes or steps aside on one does not sneak, which can take half a heart. All others lead around them.
+
+### Fires
+
+One hit puts out a fire or a soul fire, whatever is in the hand (vanilla). So one that is in the way counts as open: the player stops in the place before it, puts it out and goes on. That holds for every fire where their body passes, also for one at the height of the head.
+
+- **It takes 4 ticks longer** than the same way without a fire, in each of 12 walks. So the way leads straight through a fire, unless another one is about as short.
+- **Beside the way** a fire stays, and the player can be pushed into it. A step there counts as 2, so that the way does not lead around a fire that the player puts out.
+- **The target can be where a fire is**, or right behind one: it is out by then. Right beside a fire that is not in the way, a target is [one where a slip kills](#where-a-slip-kills).
+- **A fire that comes onto the way** during the walk ends it in front of that fire. The player looks again, and puts it out.
+- **A fire that they do not see** from the place before it is in the way like a wall: on top of a wall that they would [climb](#climbing-walls), and 3 blocks below a ledge.
+- **One that they may not put out**, or that is still there afterwards, is in the way until the call ends, and the route leads around it. When there is no other way, the error names it and says why, such as `you did not put out the fire at 12,64,-5: there is lava in or beside it, which would flow out`. The rules are those of [break_block](break_block.md).
+- **In adventure mode** every fire stays, and the route keeps away from it.
+- **A campfire** is a block that a hit would take away, so the route leads around it.
+
+The tools that [get within reach](README.md#getting-within-reach) of something put out fires as well, and so does a [fight](README.md#fighting-back) on the way to a monster. To an animal they only go where no fire is in the way. All others lead around fires, but for [make_path](make_path.md) and [mine](mine.md), which put out those where they dig.
 
 ### Out of water
 
@@ -467,7 +484,7 @@ Every tick:
 - The player must be in the last step, the next one, between them or in the air above them.
 - The next step must still be possible in the world as it is now.
 - Once the player is in that step, it must still be a place to stand, even while the block behind holds the player up.
-- No [dragon's breath](#keeping-away-from-danger) may have come onto what is left of the way, up to the next door. When some has, the player brakes, and looks for another way from there.
+- No [dragon's breath](#keeping-away-from-danger) and no [fire](#fires) may have come onto what is left of the way, up to the next door. When some has, the player brakes, and looks for the way again from there.
 
 On a straight way the player is beside these steps instead, and the way must still be open. When it no longer is, the player heads for a nearer step, or goes on from block to block.
 
@@ -540,7 +557,7 @@ The player sees a line along the way and a mark at the target, see [On the scree
   - The target is not a place to stand. The hint then names the height there that can be walked to.
   - The target is beyond the border of the world.
   - The target is a closed door.
-  - There is no route. The reason then names the doors that [did not open](#opening-doors) and the walls that the player [did not get up](#climbing-walls).
+  - There is no route. The reason then names the doors that [did not open](#opening-doors), the walls that the player [did not get up](#climbing-walls) and the [fires](#fires) that they did not put out.
   - [Dragon's breath](#keeping-away-from-danger) is on the only way. The hint is to call the same `goto` again.
   - The player cannot walk out of the area they are in.
   - The search limit was reached.
@@ -773,9 +790,21 @@ Ways one block wide in the air, and a rock with magma blocks in it.
 - To ore in the middle of magma blocks, with `mine` and with `make_path`: the player ends on a magma block, and has all of their health 2 seconds later.
 - Down through a layer of magma blocks to ore below it, with both tools: it takes at most half a heart.
 
+### GotoFireGameTest
+
+Ways one block wide in the air, with fires on them that neither spread nor go out. Each time the player keeps all of their health and does not burn, and no fire is left.
+
+- Through one after a run of 7 blocks, through three in a row, of which one is a soul fire, and to a target right behind a corner where one burns.
+- Up a step onto a place with a fire, and down 1 and 2 blocks onto one. With one 3 blocks down it is `NO_PATH`.
+- Through one that hangs on wood at the height of the head.
+- Over open ground, straight through the one in the middle.
+- Past one that is lit in front of the player while they walk.
+- With `break_block` to dirt behind one, and with `attack` to an enderman behind one.
+- A campfire stays, and so does a fire in adventure mode: `NO_PATH`.
+
 ### GotoMazeGameTest
 
-A maze of five floors at y=250, drawn in `src/gametest/resources/maze.txt`.
+A maze of five floors at y=250, drawn in `src/gametest/resources/maze.txt`. The player is in adventure mode there, in which [fires](#fires) stay, so that the hairpins around them are some. No fire may be gone at the end.
 
 The player walks 45 legs between named places. On each leg:
 

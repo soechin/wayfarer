@@ -3,6 +3,8 @@ package wayfarer.client.road;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.BaseFireBlock;
+import wayfarer.client.breaking.Breaking;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.BlockClick;
 import wayfarer.client.control.Ready;
@@ -27,8 +29,8 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * A walk that opens the doors on the way and closes them again, and gets up walls that are too high for a jump: walks, clicks and climbs, one after the other,
- * as the {@link Journey} says.
+ * A walk that opens the doors on the way and closes them again, puts out the fires, and gets up walls that are too high for a jump: walks, clicks, hits and climbs,
+ * one after the other, as the {@link Journey} says.
  */
 public final class DoorWalk implements Action {
 	/** How the player gets from one door to the next. */
@@ -43,20 +45,20 @@ public final class DoorWalk implements Action {
 	private final Journey journey;
 	private final Supplier<Grid> around;
 	private final Pace pace;
-	/** Looks for another way when a door does not open, a wall is too high or dragon's breath comes. */
+	/** Looks for another way when a door does not open, a wall is too high, a fire is not put out, or fire or dragon's breath comes. */
 	private final Supplier<WayAhead> again;
 	/** For when the player does not walk. */
 	private final ClientInput rest = new RestInput();
 	/** The blocks around the player when they last set out. */
 	private Grid grid;
 	private Journey.Next next;
-	/** The walk, the click or the climb, or null when that is over. */
+	/** The walk, the click, the hit or the climb, or null when that is over. */
 	private Action running;
 
 	/**
 	 * @param journey has begun with the route to {@code goal}
 	 * @param around  the world around the player as that route was found in it, as it is now
-	 * @param again   looks for another way there when a door does not open, a wall is too high or dragon's breath comes
+	 * @param again   looks for another way there when a door does not open, a wall is too high, a fire is not put out, or fire or dragon's breath comes
 	 */
 	public DoorWalk(LocalPlayer player, Goal goal, Journey journey, Supplier<Grid> around, Pace pace, Supplier<WayAhead> again) {
 		this.player = player;
@@ -137,9 +139,10 @@ public final class DoorWalk implements Action {
 			case Journey.Next.Open(Door door) -> journey.opened(result, isOpen(door));
 			case Journey.Next.Close(Door door) -> journey.closed(result, isOpen(door));
 			case Journey.Next.Climb _ -> journey.climbed(result, ((Climbing) over).left());
+			case Journey.Next.PutOut(Pos fire) -> journey.putOut(result, burns(player, fire));
 			default -> {
 				if (result.ok()) journey.walked();
-				else if (!journey.stopped(grid.breath(), left(over))) return result;
+				else if (!journey.stopped(grid, left(over))) return result;
 			}
 		}
 		return null;
@@ -157,6 +160,7 @@ public final class DoorWalk implements Action {
 			case Journey.Next.Await(Door door) -> journey.awaited(isOpen(door)) ? next() : null;
 			case Journey.Next.Close(Door door) -> begin(Switching.ready(player, half(player, door), SwitchRules.CLOSED));
 			case Journey.Next.Climb(Pos foot, Pos top, int blocks) -> begin(Ready.to(Lifting.climb(player, foot, top, blocks)));
+			case Journey.Next.PutOut(Pos fire) -> begin(Breaking.ready(player, BlockSurroundings.at(fire)));
 			case Journey.Next.LookAgain() -> lookAgain();
 			case Journey.Next.Arrived() -> journey.arrived(here(), this::isClosed);
 		};
@@ -201,6 +205,10 @@ public final class DoorWalk implements Action {
 		return now != null && now.state().equals(SwitchRules.OPEN);
 	}
 
+	static boolean burns(LocalPlayer player, Pos fire) {
+		return player.level().getBlockState(BlockSurroundings.at(fire)).getBlock() instanceof BaseFireBlock;
+	}
+
 	/** Whether the player sees that it is not open. They do not when it is too far away by now to be loaded. */
 	private boolean isClosed(Door door) {
 		return player.level().isLoaded(lower(door)) && !isOpen(door);
@@ -211,7 +219,7 @@ public final class DoorWalk implements Action {
 		return journey.tooLate(Walking.text(goal), here());
 	}
 
-	/** Ends the walk, the click or the climb where it is. A walk has nothing to say to that. */
+	/** Ends the walk, the click, the hit or the climb where it is. A walk has nothing to say to that. */
 	private void stop(Interruption why) {
 		ToolResult result = running.interrupted(why);
 		if (!(next instanceof Journey.Next.Walk)) over(result);

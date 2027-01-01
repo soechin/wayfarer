@@ -3,7 +3,7 @@ package wayfarer.core.going;
 import org.junit.jupiter.api.Test;
 import wayfarer.core.control.WaitLimits;
 import wayfarer.core.going.Journey.Next;
-import wayfarer.core.nav.Fumes;
+import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
@@ -373,19 +373,21 @@ class JourneyTest {
 	/** What comes behind a door shows once the player is through it. */
 	@Test
 	void looksForAnotherWayWhenDragonsBreathComesOntoTheRestOfIt() {
-		Journey journey = journey(DoorScene.of());
+		DoorScene scene = DoorScene.of();
+		Journey journey = journey(scene);
 		assertEquals(walk(-2, 3), journey.next());
-		assertFalse(journey.stopped(Fumes.NONE, 5), "something else stopped the player");
-		assertFalse(journey.stopped(at(-1)::equals, 3), "it is behind them");
+		assertFalse(journey.stopped(scene.world, 5), "something else stopped the player");
+		assertFalse(journey.stopped(scene.world.breathing(at(-1)), 3), "it is behind them");
 		assertEquals(walk(-2, 3), journey.next());
-		assertTrue(journey.stopped(at(1)::equals, 3));
+		assertTrue(journey.stopped(scene.world.breathing(at(1)), 3));
 		assertEquals(new Next.LookAgain(), journey.next());
 		journey.goOn(DoorScene.of().find(search, at(0), END).route());
 		assertEquals(walk(0, 3), journey.next());
 
-		Journey withDoor = journey(DoorScene.of(DOOR));
+		DoorScene door = DoorScene.of(DOOR);
+		Journey withDoor = journey(door);
 		assertEquals(walk(-2, -1), withDoor.next());
-		assertFalse(withDoor.stopped(at(1)::equals, 1), "behind the door");
+		assertFalse(withDoor.stopped(door.world.breathing(at(1)), 1), "behind the door");
 	}
 
 	@Test
@@ -398,7 +400,7 @@ class JourneyTest {
 	/** It has no door, but each of its steps may take 50 ticks. */
 	@Test
 	void takesNoLongerThanACallMayOnALongWay() {
-		Route route = new Route(IntStream.rangeClosed(0, 64).mapToObj(JourneyTest::at).toList(), List.of(), Set.of(), List.of(), 0, null);
+		Route route = new Route(IntStream.rangeClosed(0, 64).mapToObj(JourneyTest::at).toList(), List.of(), Set.of(), List.of(), List.of(), 0, null);
 		assertTrue(route.maxTicks() > WaitLimits.LONGEST_CALL);
 		Journey journey = new Journey(search, route);
 		assertEquals(WaitLimits.LONGEST_CALL, journey.maxTicks());
@@ -468,5 +470,74 @@ class JourneyTest {
 		closes(journey, DOOR, SWITCHED, false);
 		walks(journey, 1, 1);
 		assertEquals(new Next.Climb(at(1), at(2).up(2), 1), journey.next());
+	}
+
+	private static final Pos FIRE = at(0);
+
+	/** The only way leads through it. */
+	private static DoorScene burning() {
+		DoorScene scene = new DoorScene().wall(0).gap(0, 0);
+		scene.world.set(0, 1, 0, Cell.FIRE);
+		return scene;
+	}
+
+	@Test
+	void putsOutAFireFromThePlaceBeforeIt() {
+		for (boolean outByItself : new boolean[] {false, true}) {
+			Journey journey = journey(burning());
+			walks(journey, -2, -1);
+			assertEquals(new Next.PutOut(FIRE), journey.next());
+			journey.putOut(outByItself ? REFUSED : SWITCHED, false);
+			walks(journey, -1, 3);
+			assertEquals(new Next.Arrived(), journey.next());
+			assertEquals("OK pos=0,1,3", arrived(journey, "0,1,3").text());
+		}
+	}
+
+	@Test
+	void opensAndClosesTheDoorBeforeItPutsOutTheFireBehindIt() {
+		DoorScene scene = DoorScene.of(DOOR).wall(2).gap(0, 2);
+		scene.world.set(0, 1, 2, Cell.FIRE);
+		Journey journey = journey(scene);
+		walks(journey, -2, -1);
+		opens(journey, DOOR, SWITCHED, true);
+		walks(journey, -1, 1);
+		closes(journey, DOOR, SWITCHED, false);
+		walks(journey, 1, 1);
+		assertEquals(new Next.PutOut(at(2)), journey.next());
+	}
+
+	@Test
+	void looksForAnotherWayWhenAFireIsNotPutOut() {
+		DoorScene scene = burning();
+		Journey journey = journey(scene);
+		walks(journey, -2, -1);
+		assertEquals(new Next.PutOut(FIRE), journey.next());
+		journey.putOut(REFUSED, true);
+		assertEquals(new Next.LookAgain(), journey.next());
+		assertNull(scene.find(search, at(-1), END).route());
+		journey.goOn(scene.gap(1, 0).find(search, at(-1), END).route());
+		assertEquals(0, ((Next.Walk) journey.next()).steps().stream().filter(FIRE::equals).count());
+	}
+
+	@Test
+	void looksAgainWhenAFireComesOntoTheRestOfTheWalk() {
+		for (Pos fire : List.of(at(1), at(1).up(1))) {
+			DoorScene scene = new DoorScene();
+			Journey journey = journey(scene);
+			assertEquals(walk(-2, 3), journey.next());
+			scene.world.set(fire.x(), fire.y(), fire.z(), Cell.FIRE);
+			assertFalse(journey.stopped(scene.world, 1), "it is behind them");
+			assertTrue(journey.stopped(scene.world, 3));
+			assertEquals(new Next.LookAgain(), journey.next());
+			journey.goOn(scene.find(search, at(0), END).route());
+			walks(journey, 0, 0);
+			assertEquals(new Next.PutOut(fire), journey.next());
+		}
+	}
+
+	@Test
+	void hasTimeForOtherWaysWhenThereIsAFire() {
+		assertEquals(WaitLimits.LONGEST_CALL, journey(burning()).maxTicks());
 	}
 }
