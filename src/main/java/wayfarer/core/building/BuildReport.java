@@ -19,7 +19,8 @@ import java.util.Objects;
  * @param open    where the doors are that the player has opened on the way and that are still open
  */
 public record BuildReport(int built, List<BlockLines.Block> left, List<Need> needs, List<BlockLines.Block> helpers, List<String> open) {
-	private static final String OUT = "to get out, open a fence gate or trapdoor of the building with switch_block, or take a block of it away with break_block";
+	private static final String OUT = "to get out, open a fence gate or trapdoor of the building with switch_block, or take a block of it away with break_block; to"
+		+ " get out of a pit, call make_path";
 
 	/** The player stays up there when the time is up. This is for somebody who does not go on at once, but looks for shelter before that. */
 	private static final String DOWN = "; to come down before that, call tear_down with the helper_blocks of this reply as blocks";

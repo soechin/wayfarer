@@ -14,7 +14,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BuildReportTest {
 	private static final String POS = "1.5,64,2.5";
-	private static final String OUT = "to get out, open a fence gate or trapdoor of the building with switch_block, or take a block of it away with break_block";
+	private static final String OUT = "to get out, open a fence gate or trapdoor of the building with switch_block, or take a block of it away with break_block; to"
+		+ " get out of a pit, call make_path";
 	private static final List<Need> DONE = enough(0);
 	private static final List<Need> TOO_FEW = List.of(new Need("stone", 9, 2, 0), new Need("glass", 3, 0, 0), new Need("torch", 4, 4, 1));
 	private static final List<Block> NOT_YET = List.of(block(1, null), block(2, null));

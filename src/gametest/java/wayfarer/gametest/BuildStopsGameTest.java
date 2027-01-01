@@ -560,7 +560,8 @@ public class BuildStopsGameTest implements FabricClientGameTest {
 		String shelter = "oak_planks at=-2..2,251..254,-2..2\nopen at=-1..1,251..253,-1..1";
 		String reply = mcp.call(ctx, "build", blocks(shelter));
 		checkStart("OK built=73 pos=", reply, "a shelter on an island");
-		checkEnd(" closed_in=true hint=\"to get out, open a fence gate or trapdoor of the building with switch_block, or take a block of it away with break_block\"", reply,
+		checkEnd(" closed_in=true hint=\"to get out, open a fence gate or trapdoor of the building with switch_block, or take a block of it away with break_block; to"
+			+ " get out of a pit, call make_path\"", reply,
 			"a shelter on an island");
 		checkThere(server, "a shelter on an island", "water at=-12..12,250,-12..12\nstone at=-2..2,250,-2..2", shelter);
 		digAsUsual(ctx, server);
