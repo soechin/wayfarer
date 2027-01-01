@@ -382,6 +382,25 @@ class FootworkTest {
 	}
 
 	@Test
+	void isUnderFireOfWhatIsShotNowOrExplodesButNotOfBlows() {
+		assertFalse(around(List.of(zombie(0.5, 2.5, 5, 0, HOGLIN)), List.of(), List.of()).isUnderFire());
+		assertTrue(around(List.of(), List.of(), List.of(Shot.coming(0.5, 10.5, Footwork.RUN_UP, 0, 0, 4))).isUnderFire());
+		assertFalse(around(List.of(), List.of(), List.of(Shot.coming(0.5, 10.5, Footwork.RUN_UP + 1, 0, 0, 4))).isUnderFire());
+		assertTrue(swelling(3, Footwork.UNGUARDED).isUnderFire());
+	}
+
+	@Test
+	void aStepLeadsToWhatIsAheadOfItAndNotToTheSide() {
+		Step south = new Step(Keys.FORWARD, 0, false, false);
+		assertTrue(south.leadsTo(0, 3));
+		assertTrue(south.leadsTo(2, 2), "half to the side");
+		assertFalse(south.leadsTo(3, 0), "to the side");
+		assertFalse(south.leadsTo(0, -3));
+		assertTrue(new Step(Keys.BACK, 180, false, false).leadsTo(0, 3), "backward, looking away");
+		assertFalse(Step.NONE.leadsTo(0, 3));
+	}
+
+	@Test
 	void getsAwayFromACreeperThatSwells() {
 		assertTrue(leads(best(swelling(3, Footwork.UNGUARDED))).z() < 0);
 		assertTrue(leads(best(swelling(3, 0))).z() < 0, "also behind the shield, because it takes the blocks with it");

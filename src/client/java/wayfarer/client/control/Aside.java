@@ -2,6 +2,7 @@ package wayfarer.client.control;
 
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
+import wayfarer.core.hud.Phrase;
 
 /**
  * Something that takes the player for a moment, such as a tick or two, so that what they are doing waits and goes on right after it. A {@link Reflex} ends it.
@@ -26,6 +27,11 @@ public interface Aside {
 	 * @param during what waits meanwhile, or null while the AI thinks
 	 */
 	Taken takes(LocalPlayer player, Action during);
+
+	/** What it has had the player do in the tick in which it took them last, to show it, or null when that is nothing to show. */
+	default Phrase quickMove() {
+		return null;
+	}
 
 	/** Stands in for the keyboard in a tick in which it has the player go somewhere. */
 	default ClientInput input() {

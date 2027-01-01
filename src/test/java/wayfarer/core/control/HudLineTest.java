@@ -125,6 +125,38 @@ class HudLineTest {
 	}
 
 	@Test
+	void aMoveTakesThePlaceOfWhatThePlayerDoesForAMoment() {
+		call("goto");
+		Phrase walking = new Phrase("walking to 1,2,3");
+		Phrase fight = new Phrase("fighting off zombie");
+		control.moves(new Phrase("stepping aside"));
+		assertEquals("AI: stepping aside", text(true, false, walking, "B"));
+		assertEquals("AI: stepping aside", text(true, false, null, "B"), "while the AI thinks");
+		assertEquals("AI: stepping aside (B to stop)", text(true, true, fight, "B"));
+		for (int i = 0; i < LastMove.SHOWN; i++) HudLine.tick(control, true, true);
+		assertEquals("AI: fighting off zombie (B to stop)", text(true, true, fight, "B"));
+		assertEquals("AI: walking to 1,2,3", text(true, false, walking, "B"));
+	}
+
+	@Test
+	void ofAMoveAndAFailureTheLaterOneIsShown() {
+		call("goto");
+		control.moves(new Phrase("stepping aside"));
+		control.notice().failed("goto", ErrorCode.NO_PATH);
+		assertEquals("AI: could not walk there: no way found", text(true, false, null, "B"));
+		control.moves(new Phrase("stepping aside"));
+		assertEquals("AI: stepping aside", text(true, false, null, "B"));
+	}
+
+	@Test
+	void aWarningComesBeforeAMove() {
+		call("goto");
+		control.notice().warn(new Phrase("about to break"));
+		control.moves(new Phrase("stepping aside"));
+		assertEquals("AI: about to break", text(true, false, null, "B"));
+	}
+
+	@Test
 	void whatThePlayerHasPickedUpIsBelowTheLine() {
 		call("goto");
 		assertEquals(List.of("AI: walk there"), lines(true, false), "nothing yet");

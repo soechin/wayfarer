@@ -55,6 +55,14 @@ public interface Watchable {
 		return null;
 	}
 
+	/**
+	 * What the player has begun to do in this tick that takes only a moment, such as to step aside. It is shown in place of the {@link #title}, and for a moment after
+	 * it. To hit is no such move: it would take the place of each of the others at once, because the player does it between all of them.
+	 */
+	default Phrase quickMove() {
+		return null;
+	}
+
 	/** The mob that the player is fighting. */
 	default Entity foe() {
 		return null;

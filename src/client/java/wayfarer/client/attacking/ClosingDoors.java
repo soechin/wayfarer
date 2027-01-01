@@ -45,6 +45,11 @@ final class ClosingDoors implements Action {
 	}
 
 	@Override
+	public Phrase quickMove() {
+		return done == null ? first.quickMove() : null;
+	}
+
+	@Override
 	public Entity foe() {
 		return done == null ? first.foe() : null;
 	}

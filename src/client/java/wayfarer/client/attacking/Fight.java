@@ -75,12 +75,17 @@ final class Fight implements Dropping {
 
 	@Override
 	public Phrase title() {
-		return HudText.ATTACKING.of(Names.of(kind));
+		return HudText.ATTACKING.of(Names.of(combat.foe() == null ? kind : combat.foe().getType()));
 	}
 
 	@Override
 	public boolean weighsShots() {
 		return combat.weighsShots();
+	}
+
+	@Override
+	public Phrase quickMove() {
+		return combat.move();
 	}
 
 	@Override

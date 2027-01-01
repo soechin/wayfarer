@@ -12,7 +12,10 @@ import wayfarer.client.control.Action;
 import wayfarer.client.control.Aside;
 import wayfarer.client.control.AttackKey;
 import wayfarer.client.control.UseKey;
+import wayfarer.client.world.Names;
 import wayfarer.core.attacking.HitBack;
+import wayfarer.core.hud.HudText;
+import wayfarer.core.hud.Phrase;
 
 import java.util.Comparator;
 
@@ -54,6 +57,11 @@ public final class HittingBack implements Aside {
 		}
 		player.lookAt(EntityAnchorArgument.Anchor.EYES, move == HitBack.HIT ? nearest(player, shot) : away(player, shot));
 		return Taken.STANDING;
+	}
+
+	@Override
+	public Phrase quickMove() {
+		return HudText.HITTING_BACK.of(Names.of(aimed.getType()));
 	}
 
 	private HitBack move(LocalPlayer player, Projectile shot) {

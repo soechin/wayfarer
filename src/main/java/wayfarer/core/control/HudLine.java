@@ -29,6 +29,7 @@ public final class HudLine {
 	public static void tick(Control control, boolean reacting, boolean fighting) {
 		if (showsNotice(control, reacting)) control.notice().tick();
 		else control.notice().goesOn();
+		control.lastMove().tick();
 		if (control.plays()) control.loot().tick(reacting || fighting);
 		else control.loot().forget();
 	}
@@ -52,9 +53,10 @@ public final class HudLine {
 	static Phrase text(boolean running, Control control, boolean reacting, Phrase doing, String pauseKey) {
 		if (!running) return HudText.OFF.of();
 		if (control.paused()) return HudText.PAUSED.of(pauseKey);
-		if (reacting) return HudText.REACTING.of(doing, pauseKey);
+		Phrase move = control.lastMove().text();
+		if (reacting) return HudText.REACTING.of(move == null ? doing : move, pauseKey);
 		if (doing == null && !control.playing().goesOn()) return null;
 		Phrase tool = control.lastTool() == null ? null : HudText.tool(control.lastTool());
-		return Stream.of(control.notice().warning(), control.notice().failure(), doing, tool).filter(Objects::nonNull).findFirst().map(HudText.LINE::of).orElse(null);
+		return Stream.of(control.notice().warning(), control.notice().failure(), move, doing, tool).filter(Objects::nonNull).findFirst().map(HudText.LINE::of).orElse(null);
 	}
 }

@@ -460,6 +460,8 @@ Which way the player steps in a fight.
 | `goesOutOfTheWayOfAnArrow` | They step aside from an arrow |
 | `foreseesWhatComesOfGoingOn` | To stand before an arrow costs health, and to step aside does not |
 | `anArcherMattersWhenItIsAboutToShoot` | An arrow counts only when they have to begin with something against it, which is earlier with a shield |
+| `isUnderFireOfWhatIsShotNowOrExplodesButNotOfBlows` | An arrow that comes now and a creeper that swells count as fire; a later arrow and a mob that strikes do not |
+| `aStepLeadsToWhatIsAheadOfItAndNotToTheSide` | A step leads to what is ahead of it or half to the side, whichever keys it takes, and not to what is at the side or behind |
 | `getsAwayFromACreeperThatSwells` | They get away from a creeper that swells until it is far enough, also with a shield |
 | `ratherTakesABlowThanFallsIntoADrop` | They rather take a blow than fall down where there is no floor in sight |
 | `ratherGoesDownADropThanBeStruckWhenThatCostsLess` | With a wall behind them they step down 4 blocks when the blow would cost more, but not when the fall would, nor into lava |

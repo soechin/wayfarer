@@ -27,12 +27,12 @@ public enum Keys {
 	 * {@code LocalPlayer.modifyInputSpeedForSquareMovement} makes up for {@link Body#INPUT_SCALE}. Design choice: that is left out. Cost: in the 27 ticks that
 	 * a fight looks ahead, the player gets about 0.1 blocks farther with them than foreseen.
 	 */
-	double x(double yaw) {
+	public double x(double yaw) {
 		return along(-Math.sin(Math.toRadians(yaw)), Math.cos(Math.toRadians(yaw)));
 	}
 
 	/** Like {@link #x}, for z. */
-	double z(double yaw) {
+	public double z(double yaw) {
 		return along(Math.cos(Math.toRadians(yaw)), Math.sin(Math.toRadians(yaw)));
 	}
 

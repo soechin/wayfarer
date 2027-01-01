@@ -66,6 +66,8 @@ final class Course {
 	/** How much health it could cost to shoot at one from here, when that is too much, otherwise 0. */
 	private double tooMuch;
 	private boolean leaving;
+	/** Whether the way leads behind something where no archer sees them. */
+	private boolean hiding;
 	private boolean nowhere;
 
 	/**
@@ -120,6 +122,11 @@ final class Course {
 		return leaving;
 	}
 
+	/** Whether the player is on their way to where archers do not see them. */
+	boolean isHiding() {
+		return hiding;
+	}
+
 	/** The mob to which the player goes, or null. */
 	Mob mob() {
 		return mob;
@@ -148,6 +155,7 @@ final class Course {
 		mob = null;
 		target = null;
 		leaving = false;
+		hiding = false;
 	}
 
 	/**
@@ -168,6 +176,7 @@ final class Course {
 		if (!stands && guide != null && !gone && !Steps.hangs(player)) return;
 		sinceLook = stands ? 0 : BETWEEN_LOOKS;
 		nowhere = false;
+		hiding = false;
 		mob = null;
 		target = null;
 		tooMuch = 0;
@@ -203,7 +212,8 @@ final class Course {
 	 * @param seen those of them that see the player now
 	 */
 	private boolean hides(List<Mob> archers, List<Mob> seen, Grid grid, Pos place) {
-		return !seen.isEmpty() && (hides(archers, grid, place) || seen.size() < archers.size() && hides(seen, grid, place));
+		hiding = !seen.isEmpty() && (hides(archers, grid, place) || seen.size() < archers.size() && hides(seen, grid, place));
+		return hiding;
 	}
 
 	private boolean hides(List<Mob> archers, Grid grid, Pos place) {

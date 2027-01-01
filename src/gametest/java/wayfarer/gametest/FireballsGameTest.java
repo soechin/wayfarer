@@ -69,8 +69,10 @@ public class FireballsGameTest implements FabricClientGameTest {
 	private static void whileTheAiThinks(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, boolean ghast) {
 		prepare(ctx, server, ghast, List.of("dirt"));
 		mcp.call(ctx, "get_status");
+		HudFrames.begin(ctx);
 		shoot(ctx, server, ghast);
 		checkUnhurt(ctx, server, ghast, "while the AI thinks");
+		HudFrames.expect(ctx, ghast ? "AI: hitting back Fireball" : "AI: raising the shield");
 	}
 
 	private static void whileMakingAPath(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, boolean ghast) {

@@ -540,14 +540,30 @@ The HUD line in the top-left corner, in the [language of the game](#language):
 | `AI: could not walk there: no way found` | A call has just failed. It is shown for a second, with the kind of error only; the AI is told the details. The next call, a fight or a pause takes its place at once |
 | `AI: Iron Pickaxe is about to break (uses left: 10)` | Something the player wears or holds has only 10 uses left. It is shown once, for 2 seconds, or after a fight or a pause |
 | `AI: look around` | The AI thinks about its next call; this is what the last one did |
-| `AI: fighting off Zombie (B to stop)` | The player [fights back](#fighting-back) |
+| `AI: fighting off Zombie (B to stop)` | The player [fights back](#fighting-back). It names the mob with the red outline |
+| `AI: stepping aside (B to stop)` | What the player does in a fight, or against something that attacks them meanwhile, that takes only a moment |
 | `AI: getting out of lava (B to stop)` | The player gets [out of lava](#out-of-lava) |
 | `AI: getting out of dragon's breath (B to stop)` | The player gets [out of dragon's breath](#dragons-breath) |
 | `AI: paused (B to resume)` | The player [paused](#pause) the AI |
 | `AI: off` | The AI cannot connect: no folder for the connection info is set, or the server did not start. The log says why |
 | Nothing | The AI [is not there](#when-the-ai-is-there), or has not called a tool yet |
 
-Of each only the last one is shown, and a warning comes before a failure. There is none for a call that the AI cancelled itself, nor for a pause, a fight, lava or dragon's breath, which have lines of their own.
+Of failures and warnings only the last one is shown, and a warning comes before a failure. There is none for a call that the AI cancelled itself, nor for a pause, a fight, lava or dragon's breath, which have lines of their own.
+
+What takes only a moment takes the place of what the player is doing, at once, and is there until the next such thing or for a second after it:
+
+| Text | When |
+|---|---|
+| `stepping aside` | Out of the way of an arrow, a fireball or a creeper that is about to explode, or of a blow while the player does something else than fight |
+| `raising the shield` | Against the same |
+| `getting behind cover` | To where archers do not see them |
+| `getting away` | From a fight that would kill them |
+| `swimming ashore` | Out of the water in which something attacks them |
+| `shooting at Skeleton` | At a mob that they do not get to |
+| `hitting back Fireball` | What can be hit back, such as the fireball of a ghast |
+| `getting out of the dragon's way` | When the ender dragon charges at them or flies past |
+
+To hit, to step back after it and to stand behind the shield until the next hit are parts of the fight, and have no text of their own. They follow each other so fast that nobody could read it.
 
 The line below it says what they have picked up, such as `Picked up: Rotten Flesh ×3, Iron Ingot ×1`:
 
@@ -667,6 +683,15 @@ Every call needs an id of its own, as MCP demands. One with the id of a call tha
 
 - After the player has broken a stone, the second line tells of the cobblestone that they have picked up, and is gone some seconds later.
 - What they pick up in a fight is there for as long as the fight goes on, and for a moment after it. Experience that comes with it is not told of.
+
+The texts of what takes only a moment are checked where the player does it:
+
+- `stepping aside` and `raising the shield` in [DodgeGameTest](#dodgegametest) and [BowFightGameTest](attack.md#bowfightgametest), and that there is none for the shield in a fight hand to hand in HudGameTest
+- `getting behind cover` and `getting away` in [FightMovesGameTest](attack.md#fightmovesgametest)
+- `swimming ashore` in [DefenseGameTest](#defensegametest)
+- `shooting at Skeleton` in BowFightGameTest
+- `hitting back Fireball` in [FireballsGameTest](#fireballsgametest)
+- `getting out of the dragon's way` in [DragonGameTest](attack.md#dragongametest)
 
 ### LanguageGameTest
 

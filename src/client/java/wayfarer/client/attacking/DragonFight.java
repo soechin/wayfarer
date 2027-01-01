@@ -84,6 +84,8 @@ final class DragonFight implements Action {
 	private int sinceHit = Weapon.RECOVERY;
 	/** Whether they hit it in this tick, for which they look at it and not where they walk. */
 	private boolean hits;
+	/** Whether they are about to shoot at it. */
+	private boolean shoots;
 	/** The fight with other mobs that goes on, or null. */
 	private Defense defense;
 	/** The other kinds that they have killed. */
@@ -139,12 +141,18 @@ final class DragonFight implements Action {
 
 	@Override
 	public Phrase title() {
-		return HudText.ATTACKING.of(Names.of(dragon.entity().getType()));
+		return defense == null ? HudText.ATTACKING.of(Names.of(dragon.entity().getType())) : defense.title();
 	}
 
 	@Override
 	public boolean weighsShots() {
 		return defense != null && defense.weighsShots();
+	}
+
+	@Override
+	public Phrase quickMove() {
+		if (defense != null) return defense.quickMove();
+		return shoots ? HudText.SHOOTING.of(Names.of(dragon.entity().getType())) : null;
 	}
 
 	@Override
@@ -177,6 +185,7 @@ final class DragonFight implements Action {
 	@Override
 	public ToolResult tick() {
 		hits = false;
+		shoots = false;
 		Dragon now = Dragon.around(player);
 		if (now != null) dragon = now;
 		double pass = MobFacts.pass(player, dragon.entity());
@@ -195,7 +204,8 @@ final class DragonFight implements Action {
 		if (defends()) return null;
 		if (next != Next.WATCH && next != Next.LEAVE && hit()) return null;
 		stands = !walks();
-		if (stands && doing == DragonProgress.Dragon.FLIES && shots.shoot(dragon)) return null;
+		shoots = stands && doing == DragonProgress.Dragon.FLIES && shots.shoot(dragon);
+		if (shoots) return null;
 		shots.lower();
 		if (stands) player.lookAt(EntityAnchorArgument.Anchor.EYES, dragon.entity().getBoundingBox().getCenter());
 		return null;

@@ -28,6 +28,7 @@ import java.util.stream.Collectors;
 final class Defense implements Dropping {
 	private final LocalPlayer player;
 	private final String by;
+	/** For when the player has to do with none of them any more. */
 	private final Phrase title;
 	private final Course course;
 	private final Combat combat;
@@ -88,12 +89,17 @@ final class Defense implements Dropping {
 
 	@Override
 	public Phrase title() {
-		return title;
+		return combat.foe() == null ? title : HudText.FIGHTING_OFF.of(Names.of(combat.foe().getType()));
 	}
 
 	@Override
 	public boolean weighsShots() {
 		return combat.weighsShots();
+	}
+
+	@Override
+	public Phrase quickMove() {
+		return combat.move();
 	}
 
 	@Override

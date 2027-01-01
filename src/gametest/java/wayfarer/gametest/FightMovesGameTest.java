@@ -158,8 +158,10 @@ public class FightMovesGameTest implements FabricClientGameTest {
 	private static void hidesFromAnArcherItCannotGetTo(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		begin(ctx, server, mcp, List.of());
 		putAnArcher(ctx, server);
+		HudFrames.begin(ctx);
 		isShotAndHides(ctx, server);
 		ctx.waitFor(mc -> mc.player.input instanceof KeyboardInput, LONG);
+		HudFrames.expect(ctx, "AI: getting behind cover (B to stop)");
 		String told = mcp.call(ctx, "get_status");
 		if (!told.endsWith("\n- attacked by=skeleton stopped=out_of_reach with=none health=19")) throw new AssertionError("a look while hiding: " + told);
 		takeTheArcherAway(ctx, server);
@@ -320,8 +322,10 @@ public class FightMovesGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.player.getHealth() == 8);
 		summon(ctx, server, "zombified_piglin", NEAR, "NoAI:1b,IsBaby:0b,equipment:{mainhand:{id:golden_sword}}");
 		server.runCommand("attribute @e[type=zombified_piglin,limit=1] movement_speed modifier add attacking 0.05 add_value");
+		HudFrames.begin(ctx);
 		server.runCommand("damage @p 1 mob_attack by @e[type=zombified_piglin,limit=1]");
 		checkFight(ctx, mcp, "- attacked by=zombified_piglin stopped=got_away with=none health=7");
+		HudFrames.expect(ctx, "AI: getting away (B to stop)");
 		double far = ctx.computeOnClient(mc -> mc.player.position().distanceTo(Vec3.atBottomCenterOf(NEAR)));
 		if (far < Nearby.RADIUS) throw new AssertionError("the player should be away from the piglin, but is only " + far + " blocks");
 		server.runCommand("attribute @p max_health base reset");

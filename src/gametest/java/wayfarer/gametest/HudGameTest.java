@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.Items;
 
 import java.util.List;
 import java.util.function.Predicate;
@@ -47,31 +48,46 @@ public class HudGameTest implements FabricClientGameTest {
 		await(ctx, lines -> lines.size() == 1, "the end of that");
 	}
 
-	/** The husk does nothing, and the player needs many minutes to kill it. Experience is no item. */
+	/**
+	 * The husk does nothing, and the player needs much longer to kill it than they are watched. They have so much health that they do not get away from it. That they
+	 * stand behind the shield between two hits is a part of the fight and has no text of its own. Experience is no item.
+	 */
 	private static void tellsAfterAFightWhatCameInIt(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		server.runCommand("attribute @p max_health base set 1000");
+		server.runCommand("effect give @a instant_health 1 9 true");
+		server.runCommand("item replace entity @p weapon.offhand with shield");
+		ctx.waitFor(mc -> mc.player.getOffhandItem().is(Items.SHIELD) && mc.player.getHealth() > 500);
 		mcp.call(ctx, "get_status");
-		summon(ctx, server, "husk", FLOOR, "NoAI:1b,Health:1000f,attributes:[{id:max_health,base:1000}]");
+		summon(ctx, server, "husk", FLOOR, "NoAI:1b,Health:300f,attributes:[{id:max_health,base:300}]");
 		server.runCommand("damage @p 1 mob_attack by @e[type=husk,limit=1]");
 		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
 		server.runCommand("summon experience_orb 0.5 " + FEET + " 0.5 {Value:3}");
 		server.runCommand("summon item 0.5 " + FEET + " 0.5 {Item:{id:bone,count:2}}");
 		List<String> fighting = List.of("AI: fighting off Husk (B to stop)", "Picked up: Bone ×2");
 		await(ctx, fighting::equals, "what came in the fight");
-		ctx.waitTicks(LONG);
-		await(ctx, fighting::equals, "the same, as long as the fight goes on");
+		HudFrames.begin(ctx);
+		boolean blocks = false;
+		for (int i = 0; i < LONG; i++) {
+			ctx.waitTick();
+			blocks |= ctx.computeOnClient(mc -> mc.player.isBlocking());
+		}
+		if (!blocks) throw new AssertionError("the player should stand behind the shield");
+		if (!HudFrames.all(ctx).equals(List.of(fighting))) throw new AssertionError("as long as the fight goes on the screen should show the same, but showed " + HudFrames.all(ctx));
+		server.runCommand("item replace entity @p weapon.offhand with air");
 		removeMobs(ctx, server);
 		await(ctx, lines -> lines.equals(List.of("AI: check its status", "Picked up: Bone ×2")), "the same after the fight");
 		await(ctx, lines -> lines.size() == 1, "the end of that");
+		server.runCommand("attribute @p max_health base reset");
 		// Otherwise the next call would be refused, because the AI has not been told of the fight.
 		mcp.call(ctx, "get_status");
 	}
 
 	private static void await(ClientGameTestContext ctx, Predicate<List<String>> lines, String what) {
-		ctx.runOnClient(_ -> HudFrames.begin());
+		HudFrames.begin(ctx);
 		for (int i = 0; i < LONG; i++) {
 			ctx.waitTick();
-			if (ctx.computeOnClient(_ -> HudFrames.all().stream().anyMatch(lines))) return;
+			if (HudFrames.all(ctx).stream().anyMatch(lines)) return;
 		}
-		throw new AssertionError("the screen should show " + what + ", but showed " + ctx.computeOnClient(_ -> HudFrames.all().stream().distinct().toList()));
+		throw new AssertionError("the screen should show " + what + ", but showed " + HudFrames.all(ctx));
 	}
 }

@@ -21,6 +21,8 @@ import wayfarer.core.attacking.Footwork.Goal;
 import wayfarer.core.attacking.Footwork.Step;
 import wayfarer.core.attacking.Hurt;
 import wayfarer.core.attacking.Outlook;
+import wayfarer.core.hud.HudText;
+import wayfarer.core.hud.Phrase;
 import wayfarer.core.nav.Body;
 import wayfarer.core.nav.Ground;
 import wayfarer.core.nav.Keys;
@@ -76,6 +78,11 @@ public final class Dodging implements Aside {
 	}
 
 	@Override
+	public Phrase quickMove() {
+		return moves.move;
+	}
+
+	@Override
 	public ClientInput input() {
 		return moves.input();
 	}
@@ -92,6 +99,8 @@ public final class Dodging implements Aside {
 		private List<Goal> back;
 		private boolean over;
 		private boolean steppingDown;
+		/** What they do in this tick against what threatens them, or null, as on the way back. */
+		private Phrase move;
 
 		Moves(LocalPlayer player, List<Goal> back) {
 			this.player = player;
@@ -136,6 +145,7 @@ public final class Dodging implements Aside {
 			boolean needed = dodge.isNeeded(goesOn, isBack(motion));
 			// On something that is no floor, such as a stalagmite, there is no way to step aside.
 			steppingDown = (needed || steppingDown) && !stays && down.goesOn(player);
+			move = steppingDown ? HudText.STEPPING_ASIDE.of() : null;
 			if (steppingDown) return Taken.MOVING;
 			if (!needed) return Taken.NO;
 			boolean sprints = player.getFoodData().hasEnoughFood();
@@ -150,6 +160,8 @@ public final class Dodging implements Aside {
 			steps.take(next.step());
 			if (next == guarded) shield.raise();
 			else shield.lower();
+			if (next == guarded) move = HudText.RAISING_SHIELD.of();
+			else if (goesOn.loss() > 0) move = HudText.STEPPING_ASIDE.of();
 			return next.step().stands() ? Taken.STANDING : Taken.MOVING;
 		}
 

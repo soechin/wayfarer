@@ -159,9 +159,22 @@ The HUD text.
 | `pausedNamesTheKeyToResume` | While paused, the key that resumes |
 | `aFightNamesTheMobsAndTheKeyToStop` | While the player fights back by themselves, the mobs and the key that stops it |
 | `pausedComesBeforeAFight` | It says that the AI is paused also when a fight has not ended yet |
+| `aMoveTakesThePlaceOfWhatThePlayerDoesForAMoment` | What takes only a moment, such as stepping aside, replaces the action, the last tool and the fight, and they are back a second later |
+| `ofAMoveAndAFailureTheLaterOneIsShown` | A failure replaces such a move, and the next move the failure |
+| `aWarningComesBeforeAMove` | A warning is shown in place of a move |
 | `whatThePlayerHasPickedUpIsBelowTheLine` | What the player has picked up is a second line, also in a fight |
 | `whatAPlayerHasPickedUpWhoPlaysAloneIsNotShown` | There is no second line before the first call nor in a pause, and what came before then is not shown later |
 | `whatComesInAFightStaysUntilAfterIt` | A fight of the player's own and one for the AI do not use up its 3 seconds |
+
+## LastMoveTest
+
+What the player has done last that takes only a moment.
+
+| Test | What it checks |
+|---|---|
+| `itIsShownForASecondAfterIt` | It is there for a second, and gone after it |
+| `theNextOneTakesItsPlaceAtOnceAndForItsWholeTime` | The next one replaces it at once and gets its own second |
+| `forgetsAtOnce` | It is gone after it was told to forget |
 
 ## LootTest
 

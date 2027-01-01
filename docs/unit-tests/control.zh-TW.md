@@ -159,9 +159,22 @@ HUD 的文字。
 | `pausedNamesTheKeyToResume` | 暫停時顯示恢復要按的鍵 |
 | `aFightNamesTheMobsAndTheKeyToStop` | 玩家自己還手時，顯示是哪些生物和停止要按的鍵 |
 | `pausedComesBeforeAFight` | 戰鬥還沒結束就暫停時，顯示 AI 已暫停 |
+| `aMoveTakesThePlaceOfWhatThePlayerDoesForAMoment` | 一下子就做完的動作（例如閃開）會取代正在做的事、最近用的工具和戰鬥，1 秒後再換回來 |
+| `ofAMoveAndAFailureTheLaterOneIsShown` | 失敗會取代這樣的動作，下一個動作又會取代失敗 |
+| `aWarningComesBeforeAMove` | 有警告時先顯示警告，不顯示動作 |
 | `whatThePlayerHasPickedUpIsBelowTheLine` | 玩家撿到的東西寫在第二行，戰鬥時也是 |
 | `whatAPlayerHasPickedUpWhoPlaysAloneIsNotShown` | 第一次呼叫之前和暫停時沒有第二行，在那之前撿到的之後也不會顯示 |
 | `whatComesInAFightStaysUntilAfterIt` | 玩家自己還手和替 AI 戰鬥的時間，都不算在它的 3 秒裡 |
+
+## LastMoveTest
+
+玩家最近做的、一下子就做完的動作。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `itIsShownForASecondAfterIt` | 顯示 1 秒，之後消失 |
+| `theNextOneTakesItsPlaceAtOnceAndForItsWholeTime` | 下一個立刻取代它，而且一樣顯示滿 1 秒 |
+| `forgetsAtOnce` | 要它忘記之後就消失 |
 
 ## LootTest
 

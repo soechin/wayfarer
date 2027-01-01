@@ -10,6 +10,8 @@ import wayfarer.client.control.Action;
 import wayfarer.client.control.Aside;
 import wayfarer.client.world.PlayerMotion;
 import wayfarer.core.attacking.Fireball;
+import wayfarer.core.hud.HudText;
+import wayfarer.core.hud.Phrase;
 
 import java.util.Comparator;
 
@@ -41,6 +43,11 @@ public final class Blocking implements Aside {
 		new Shield(player).raise();
 		player.lookAt(EntityAnchorArgument.Anchor.EYES, from(player));
 		return Taken.STANDING;
+	}
+
+	@Override
+	public Phrase quickMove() {
+		return HudText.RAISING_SHIELD.of();
 	}
 
 	/** Vanilla: what counts is on which side of the player it is when it hits, and that can be behind them when it comes from above. */

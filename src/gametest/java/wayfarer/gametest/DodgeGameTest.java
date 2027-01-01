@@ -96,6 +96,7 @@ public class DodgeGameTest implements FabricClientGameTest {
 		server.runCommand("item replace entity @p weapon.offhand with " + offHand);
 		ctx.waitFor(mc -> BlockScene.isItem(mc.player.getOffhandItem(), offHand));
 		begin(ctx, server);
+		HudFrames.begin(ctx);
 		double farthest = 0;
 		for (int t = 0; t <= 3 * EVERY; t++) {
 			shoot(server, t);
@@ -104,6 +105,7 @@ public class DodgeGameTest implements FabricClientGameTest {
 			if (ctx.computeOnClient(mc -> mc.player.isUsingItem())) throw new AssertionError("the player should not use the " + offHand + " in the off hand");
 		}
 		expectNotHurt(ctx, "while the AI thinks");
+		HudFrames.expect(ctx, "AI: stepping aside");
 		if (farthest < 0.5) throw new AssertionError("the player should have stepped aside, but went only " + farthest + " blocks");
 		ctx.waitTicks(EVERY);
 		if (fromTheStart(ctx) > 0.5) throw new AssertionError("the player should be back, but is " + fromTheStart(ctx) + " blocks away");
@@ -161,8 +163,10 @@ public class DodgeGameTest implements FabricClientGameTest {
 		server.runCommand("item replace entity @p hotbar.0 with stone_pickaxe");
 		ctx.waitFor(mc -> mc.player.getOffhandItem().is(Items.SHIELD) && mc.player.getInventory().getItem(0).is(Items.STONE_PICKAXE) && !mc.level.isEmptyBlock(new BlockPos(1, FEET, 1)) && mc.level.isEmptyBlock(new BlockPos(0, FEET, 0)));
 		begin(ctx, server);
+		HudFrames.begin(ctx);
 		String reply = breakUnderFire(ctx, server, mcp);
 		if (!reply.startsWith("OK broke=stone ")) throw new AssertionError("break_block in a hole under fire: " + reply);
+		HudFrames.expect(ctx, "AI: raising the shield");
 		if (ctx.computeOnClient(mc -> mc.player.getOffhandItem().getDamageValue()) == 0) throw new AssertionError("the shield should have stopped an arrow");
 		server.runCommand("item replace entity @p weapon.offhand with air");
 		server.runCommand("fill -1 " + FEET + " -1 1 " + FEET + " 1 air");

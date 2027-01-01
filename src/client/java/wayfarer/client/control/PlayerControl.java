@@ -8,6 +8,7 @@ import net.minecraft.world.level.GameType;
 import wayfarer.client.mixin.JumpTimeAccessor;
 import wayfarer.core.control.WaitLimits;
 import wayfarer.core.control.Control;
+import wayfarer.core.hud.Phrase;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
@@ -189,6 +190,7 @@ public final class PlayerControl {
 
 	private CompletableFuture<ToolResult> handOver(LocalPlayer player, Action action, Future<?> cancelled, boolean reacts) {
 		goOnAfterAnAside();
+		control.lastMove().forget();
 		active = new Active(action, player, StayingInput.keyboard(player.input), new CompletableFuture<>(), cancelled, reacts, new AtomicInteger());
 		given = action.input();
 		player.input = given;
@@ -283,11 +285,18 @@ public final class PlayerControl {
 			}
 			if (result != null) {
 				end().complete(result);
-			} else if (active.player().input == given) {
+			} else {
+				shows(active.action().quickMove());
+				if (active.player().input != given) return;
 				given = active.action().input();
 				active.player().input = given;
 			}
 		}
+	}
+
+	/** @param move what the player does in this tick that takes only a moment, or null */
+	private void shows(Phrase move) {
+		if (move != null) control.moves(move);
 	}
 
 	/** Whether one of these takes the player in this tick, in which the action gets none. */
@@ -296,6 +305,7 @@ public final class PlayerControl {
 		for (Aside aside : asides) {
 			Aside.Taken taken = aside.takes(player, active == null ? null : active.action());
 			if (taken == Aside.Taken.NO) continue;
+			shows(aside.quickMove());
 			// While the AI thinks nobody presses anything, or it would not come to this.
 			if (active == null ? taken != Aside.Taken.STANDING : player.input == given) {
 				rest = new Rest(player, player.input, taken == Aside.Taken.MOVING ? aside.input()
@@ -331,6 +341,7 @@ public final class PlayerControl {
 		goOnAfterAnAside();
 		Active ended = active;
 		active = null;
+		control.lastMove().forget();
 		if (ended.player().input == given) ended.player().input = ended.keyboard();
 		return ended.done();
 	}

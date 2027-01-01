@@ -18,6 +18,8 @@ import wayfarer.core.attacking.Refuge;
 import wayfarer.core.attacking.Sweep;
 import wayfarer.core.control.WaitLimits;
 import wayfarer.core.going.PartWay;
+import wayfarer.core.hud.HudText;
+import wayfarer.core.hud.Phrase;
 import wayfarer.core.nav.Danger;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
@@ -77,6 +79,13 @@ public final class DragonDodging implements Aside {
 	private boolean isPossible(LocalPlayer player) {
 		boolean flies = PlayerMotion.inTheAir(player) && (moves == null || moves.walk == null);
 		return !flies && !player.isSpectator() && !player.getAbilities().invulnerable && !player.isSleeping() && !player.isInLava() && !Breath.hurts(player);
+	}
+
+	/** Nothing for the way back, and nothing for a player who waits for it without having moved. */
+	@Override
+	public Phrase quickMove() {
+		if (moves.guards) return HudText.RAISING_SHIELD.of();
+		return moves.returns ? null : HudText.DODGING_DRAGON.of();
 	}
 
 	@Override

@@ -103,8 +103,10 @@ public class BowFightGameTest implements FabricClientGameTest {
 	private static void shootsBackAtAnArcherOnAPillar(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		begin(ctx, server, mcp, ARMED);
 		summon(ctx, server, "skeleton", TOP, "NoAI:1b,equipment:{mainhand:{id:bow}}");
+		HudFrames.begin(ctx);
 		shootAtThePlayer(server);
 		checkFight(ctx, mcp, "- attacked by=skeleton killed=skeleton with=bow health=19");
+		HudFrames.expect(ctx, "AI: shooting at Skeleton (B to stop)");
 		removeMobs(ctx, server);
 	}
 
@@ -295,6 +297,7 @@ public class BowFightGameTest implements FabricClientGameTest {
 		JsonObject args = new JsonObject();
 		args.addProperty("entity", "skeleton");
 		args.addProperty("anyway", true);
+		HudFrames.begin(ctx);
 		var fight = mcp.send("attack", args);
 		int shot = 0;
 		int drawn = 0;
@@ -324,6 +327,7 @@ public class BowFightGameTest implements FabricClientGameTest {
 		}
 		if (shot < 6) throw new AssertionError("the skeleton should shoot several times, but has shot " + shot + " arrows");
 		if (raised != blocks) throw new AssertionError(blocks ? "the player should raise the shield" : "the player has no shield to raise");
+		HudFrames.expect(ctx, blocks ? "AI: raising the shield" : "AI: stepping aside");
 		removeMobs(ctx, server);
 	}
 

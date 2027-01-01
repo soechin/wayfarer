@@ -61,6 +61,11 @@ public final class Footwork {
 	 * @param within in how many ticks they have to get on, see {@link Patience#within}
 	 */
 	public record Around(List<Melee> mobs, List<Blast> blasts, List<Shot> shots, Goal goal, boolean leaves, Me me, int within) {
+		/** Whether the player has to do something right now about what is shot at them or about to explode. */
+		public boolean isUnderFire() {
+			return !blasts.isEmpty() || !dueShots().isEmpty();
+		}
+
 		/** Only what comes so soon that they have to begin with something against it now: before that it only takes them out of their way. */
 		List<Shot> dueShots() {
 			int notice = me.guard() == UNGUARDED ? RUN_UP : OPEN;
@@ -91,9 +96,16 @@ public final class Footwork {
 	 */
 	public record Step(Keys keys, double yaw, boolean sprints, boolean jumps) {
 		public static final Step NONE = new Step(Keys.NONE, 0, false, false);
+		/** Derived: of the eight ways, the last that still leads there is 45 degrees off, and the next one 90. This is halfway between them. */
+		private static final double FORWARD = Math.cos(Math.toRadians(67.5));
 
 		public boolean stands() {
 			return keys == Keys.NONE;
+		}
+
+		/** Whether it leads that way, and not to the side or back. */
+		public boolean leadsTo(double x, double z) {
+			return keys.x(yaw) * x + keys.z(yaw) * z > FORWARD * Math.hypot(x, z);
 		}
 	}
 

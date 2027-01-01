@@ -33,6 +33,16 @@ public enum HudText {
 	/** With the last of the items, and how many kinds there are in all. */
 	PICKED_UP_KINDS,
 
+	/** What takes only a moment, as all up to {@link #DODGING_DRAGON}, see {@link wayfarer.core.control.LastMove}. */
+	STEPPING_ASIDE,
+	RAISING_SHIELD,
+	GETTING_BEHIND_COVER,
+	GETTING_AWAY,
+	SWIMMING_ASHORE,
+	/** With what flies at the player. */
+	HITTING_BACK,
+	DODGING_DRAGON,
+
 	/** With the mob. */
 	ATTACKING,
 	BARTERING,

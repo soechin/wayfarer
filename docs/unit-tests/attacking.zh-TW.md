@@ -460,6 +460,8 @@
 | `goesOutOfTheWayOfAnArrow` | 往旁邊閃開箭 |
 | `foreseesWhatComesOfGoingOn` | 站在箭前面會損血，閃開就不會 |
 | `anArcherMattersWhenItIsAboutToShoot` | 必須開始應付時才算進箭；有盾牌時要早一點 |
+| `isUnderFireOfWhatIsShotNowOrExplodesButNotOfBlows` | 馬上要射到的箭和正在膨脹的苦力怕算在攻擊範圍內；比較晚的箭和近身攻擊的生物不算 |
+| `aStepLeadsToWhatIsAheadOfItAndNotToTheSide` | 不管按哪些鍵，這一步都算是走向前方或斜前方的東西，不算走向旁邊或後面的 |
 | `getsAwayFromACreeperThatSwells` | 離開正在膨脹的苦力怕，夠遠就停；有盾牌也一樣 |
 | `ratherTakesABlowThanFallsIntoADrop` | 寧可挨打，也不掉進看不到底的地方 |
 | `ratherGoesDownADropThanBeStruckWhenThatCostsLess` | 背後是牆、挨打損失比較多時，會自己往下跳 4 格；摔傷比較重或下面是熔岩時不會 |

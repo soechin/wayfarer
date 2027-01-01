@@ -157,7 +157,9 @@ public class DragonGameTest implements FabricClientGameTest {
 	private static void getsOutOfTheWayOfOneThatCharges(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		begin(ctx, server, mcp, List.of());
 		server.runCommand("item replace entity @a weapon.offhand with shield");
+		HudFrames.begin(ctx);
 		charges(ctx, server, START);
+		HudFrames.expect(ctx, "AI: getting out of the dragon's way");
 		ctx.waitFor(mc -> mc.player.position().distanceTo(Vec3.atBottomCenterOf(START)) < 1);
 		checkUntouched(server, "that has charged");
 	}
@@ -179,7 +181,9 @@ public class DragonGameTest implements FabricClientGameTest {
 		BlockPos top = START.above(10);
 		place(ctx, server, top.below(), "stone");
 		GotoDriver.teleport(ctx, server, top.getX(), top.getY(), top.getZ());
+		HudFrames.begin(ctx);
 		charges(ctx, server, top);
+		HudFrames.expect(ctx, "AI: raising the shield");
 		Vec3 stands = ctx.computeOnClient(mc -> mc.player.position());
 		float health = server.computeOnServer(s -> player(s).getHealth());
 		if (health != 20 || stands.distanceTo(Vec3.atBottomCenterOf(top)) > 0.1) {

@@ -1,5 +1,6 @@
 package wayfarer.core.control;
 
+import wayfarer.core.hud.Phrase;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
@@ -19,6 +20,7 @@ public final class Control {
 	private final Playing playing = new Playing();
 	private final Notice notice = new Notice();
 	private final Loot loot = new Loot();
+	private final LastMove lastMove = new LastMove();
 
 	public boolean paused() {
 		return paused;
@@ -51,6 +53,17 @@ public final class Control {
 	/** What the line below it shows. Client thread only. */
 	public Loot loot() {
 		return loot;
+	}
+
+	/** What the player has just done that takes only a moment. Client thread only. */
+	public LastMove lastMove() {
+		return lastMove;
+	}
+
+	/** The player does this now, which takes only a moment. It is newer than a failure, and so takes its place. Client thread only. */
+	public void moves(Phrase move) {
+		notice.goesOn();
+		lastMove.now(move);
 	}
 
 	/** Null if the tool may run now, otherwise the error to return instead. */

@@ -99,6 +99,8 @@ final class Steps {
 	private final Shield shield;
 	private final WalkInput input = new WalkInput();
 	private boolean stands = true;
+	/** See {@link #isUnderFire}. */
+	private boolean underFire;
 	/** How each mob comes to the player, and for how many ticks it has not. */
 	private final Map<Mob, Approach> approaches = new HashMap<>();
 	private final Map<Mob, Integer> still = new HashMap<>();
@@ -124,7 +126,13 @@ final class Steps {
 		return stands;
 	}
 
+	/** Whether what {@link #choose} has found best is also against what is shot at the player or about to explode, and not only against blows. */
+	boolean isUnderFire() {
+		return underFire;
+	}
+
 	void rest() {
+		underFire = false;
 		press(Step.NONE);
 	}
 
@@ -159,8 +167,10 @@ final class Steps {
 			.mapToObj(i -> new Blast(i, Shield.untilBlast((Creeper) mobs.get(i)), far -> MobFacts.blast(player, (Creeper) mobs.get(i), far))).toList();
 		Charge charge = mobs.isEmpty() ? NO_WEAPON : Weapons.charge(player, mobs.getFirst());
 		Me now = new Me(shield.untilUp(), me.sent() == null ? 0 : 1, charge, Health.left(player), me.hurt());
+		Around around = new Around(near, blasts, shots(mobs, _ -> true), goal, leaves, now, me.within());
+		underFire = around.isUnderFire();
 		return Footwork.best(ground == null ? NO_GROUND : ground, place, PlayerMotion.of(player), player.getYRot(),
-			me.sent() == null && player.getFoodData().hasEnoughFood(), new Around(near, blasts, shots(mobs, _ -> true), goal, leaves, now, me.within()));
+			me.sent() == null && player.getFoodData().hasEnoughFood(), around);
 	}
 
 	/**
