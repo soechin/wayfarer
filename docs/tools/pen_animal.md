@@ -57,6 +57,7 @@ escaped
 - On the lead, an animal goes to whatever place is nearest to the player, and that can be on another side of the pen, above all with a gate near a corner. So before they go in, the player works out where the lead would draw it. When that is not the gate, they first lead it up to 6 blocks straight away from the gate and come back, so that it stands in front of the gate and not beside the fence. When it does not come although it should, they go out again and do the same, up to 5 times in a call.
 - When another animal stands behind the gate, the player walks up to it, and as a rule it goes aside. One in a corner cannot. So after 3 seconds they give way, and it goes away by itself.
 - When another animal comes into its way behind the gate, the player closes that at once and tries again. The two would push each other between the posts, and the faster one would get out.
+- When somebody is in the way of the gate as it closes, the player goes up to it, which pushes them aside. As soon as nobody is, the player stops and closes it, so that they do not push an animal into the gate that only stands behind it.
 - An animal is in the pen when its whole body is on that side of the middle of the fence.
 - The player leads it away from the gate, up to 6 blocks, before the lead comes off. So it is not in the way when they go out.
 - A click that the server has not confirmed is not made again: the same click puts the lead on and takes it off, and opens and closes the gate.
@@ -136,7 +137,7 @@ A pen of 5 by 5 blocks on a platform at y=250. The animals have no goals of thei
 - A cow is brought in over a dirt path that goes through the gate.
 - A cow is brought into a pen with a carpet on the fence.
 - With a gate in the corner and a cauldron in the place where the player would wait for the cow, they wait in another one, and it is brought in.
-- A chicken comes into the way of the cow as soon as the gate is open for that. The gate is closed in less than 3 seconds, and the chicken is still in the pen. When it has gone away again, the cow is brought in.
+- A chicken comes into the way of the cow as soon as the gate is open for that. The gate is closed in less than 3 seconds, and nobody has pushed the chicken, which stands clear of it in the pen. When it has gone away again, the cow is brought in.
 - A pig that is put into the pen after the call has begun, and taken out of it while the gate is open: `escaped` says where it is.
 - Pressing B while the gate is open for the cow: the gate is closed, and the error says that the player has clicked on it and that the cow is on the lead. The next call brings it in.
 - Pressing B while the player is in the pen with the cow: the next call takes the lead off and gets the player out.

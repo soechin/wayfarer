@@ -168,7 +168,12 @@ public final class McpTestClient {
 	/** Ticks until a call from {@link #send} answers, and returns its text. */
 	public String await(ClientGameTestContext ctx, String tool, CompletableFuture<HttpResponse<String>> f) {
 		while (!f.isDone()) ctx.waitTick();
-		JsonObject o = JsonParser.parseString(f.join().body()).getAsJsonObject();
+		return text(tool, f.join());
+	}
+
+	/** The text of a reply. */
+	static String text(String tool, HttpResponse<String> reply) {
+		JsonObject o = JsonParser.parseString(reply.body()).getAsJsonObject();
 		if (o.has("error")) throw new AssertionError(tool + ": " + o.getAsJsonObject("error"));
 		return o.getAsJsonObject("result").getAsJsonArray("content").get(0).getAsJsonObject().get("text").getAsString();
 	}

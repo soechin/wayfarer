@@ -52,7 +52,9 @@ final class Closing implements Action {
 	private final Motions motions;
 	private final Gate gate;
 	private final boolean inside;
-	private final SmallThings doing = new SmallThings();
+	private SmallThings doing = new SmallThings();
+	/** Whether what the player does now is to make room in the gate. */
+	private boolean makesRoom;
 	private int ticks;
 
 	Closing(LocalPlayer player, Enclosure pen, Motions motions, Gate gate) {
@@ -101,6 +103,7 @@ final class Closing implements Action {
 	@Override
 	public ToolResult tick() {
 		ticks++;
+		if (makesRoom && !motions.isTaken(gate)) stop();
 		doing.goOn();
 		if (doing.running() != null) return null;
 		if (!PenWorld.isOpen(player.level(), gate)) return ToolResult.ok("OK");
@@ -114,23 +117,39 @@ final class Closing implements Action {
 
 	/**
 	 * Goes right up to the gate, whoever is in it: on the way they come between them and whoever is on their side, and push the one back out of the gate to the
-	 * other side, and the other away from it.
+	 * other side, and the other away from it. A player who is in the way themselves goes out of it, or stands still when they only come toward it.
 	 */
 	private void makeRoom() {
 		Footprint you = PenWorld.footprint(player);
-		if (gate.fills(you)) {
-			if (motions.catches(gate, player)) walk();
-		} else if (gate.isBefore(you, inside)) {
-			doing.begin(Ready.to(new AlongGate(player, gate, 0, () -> gate.fills(PenWorld.footprint(player)), "somebody is in the gate", WaitLimits.BLOCKED)), _ -> {
-			});
+		if (!motions.isTaken(gate)) {
+			if (gate.catches(you, you)) walk();
+		} else if (gate.fills(you)) {
+			if (motions.catches(gate, player)) walkToMakeRoom(walking());
 		} else {
-			walk();
+			walkToMakeRoom(!gate.isBefore(you, inside) ? walking()
+				: Ready.to(new AlongGate(player, gate, 0, () -> gate.fills(PenWorld.footprint(player)), "somebody is in the gate", WaitLimits.BLOCKED)));
 		}
 	}
 
+	private void walkToMakeRoom(Ready ready) {
+		makesRoom = true;
+		doing.begin(ready, _ -> makesRoom = false);
+	}
+
+	/** Once there is room, the player closes the gate from where they are. If they went on, they could push an animal into it that only stands behind it. */
+	private void stop() {
+		doing.interrupt(Interruption.CANCELLED);
+		doing = new SmallThings();
+		makesRoom = false;
+	}
+
 	private void walk() {
-		doing.begin(Walking.to(player, Walking.around(player), Goal.at(inside ? gate.inside() : gate.outside()), null), _ -> {
+		doing.begin(walking(), _ -> {
 		});
+	}
+
+	private Ready walking() {
+		return Walking.to(player, Walking.around(player), Goal.at(inside ? gate.inside() : gate.outside()), null);
 	}
 
 	private void goToSeeIt() {

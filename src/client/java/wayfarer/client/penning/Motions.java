@@ -53,12 +53,17 @@ final class Motions {
 		if (places.size() > REMEMBERED) places.removeFirst();
 	}
 
-	/**
-	 * Whether somebody, the player included, is in the way of the gate as it closes. An animal on the player's lead is not: whichever side of the planks it comes
-	 * out on, it stays on the lead. Nor is one that gets back into the pen from there.
-	 */
+	/** Whether somebody, the player included, is in the way of the gate as it closes. */
 	boolean isBlocked(Gate gate) {
-		return !places.isEmpty() && places.getLast().keySet().stream().anyMatch(one -> catches(gate, one)
+		return catches(gate, player) || isTaken(gate);
+	}
+
+	/**
+	 * Whether somebody other than the player is. An animal on the player's lead is not: whichever side of the planks it comes out on, it stays on the lead. Nor is
+	 * one that gets back into the pen from there.
+	 */
+	boolean isTaken(Gate gate) {
+		return !places.isEmpty() && places.getLast().keySet().stream().anyMatch(one -> one != player && catches(gate, one)
 			&& !(one instanceof Mob mob && (mob.getLeashHolder() == player || gate.letsIn(PenWorld.footprint(mob), before(mob)))));
 	}
 

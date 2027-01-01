@@ -108,10 +108,11 @@ final class PenScene {
 	 *
 	 * @return how many ticks that has taken
 	 */
-	static int until(ClientGameTestContext ctx, TestServerContext server, CompletableFuture<?> call, Predicate<MinecraftServer> there, String what) {
+	static int until(ClientGameTestContext ctx, TestServerContext server, CompletableFuture<HttpResponse<String>> call, Predicate<MinecraftServer> there,
+		String what) {
 		int ticks = 0;
 		while (!server.computeOnServer(there::test)) {
-			if (call.isDone()) throw new AssertionError("pen_animal ended before " + what);
+			if (call.isDone()) throw new AssertionError("pen_animal ended before " + what + ": was <" + McpTestClient.text("pen_animal", call.join()) + ">");
 			ctx.waitTick();
 			ticks++;
 		}

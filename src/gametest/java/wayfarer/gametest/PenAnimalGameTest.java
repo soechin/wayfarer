@@ -10,6 +10,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import wayfarer.client.PauseControls;
 import wayfarer.core.control.WaitLimits;
 
@@ -172,7 +173,7 @@ public class PenAnimalGameTest implements FabricClientGameTest {
 		return isOpen(server) && isPlayerIn(server) && player(server).getZ() < GATE.getZ() - 1;
 	}
 
-	/** A chicken gets into the way of the cow as soon as the gate opens for that, stays there until it is closed, and goes away again. */
+	/** A chicken gets into the way of the cow as soon as the gate opens for that, stays there until it is closed, and goes away again. It stands clear of the gate. */
 	private static void shutsTheGateBeforeAnotherOneGetsOut(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		begin(ctx, server);
 		summon(ctx, server, "cow", MEADOW, "Age:0");
@@ -182,7 +183,8 @@ public class PenAnimalGameTest implements FabricClientGameTest {
 		move(server, "chicken", DOORWAY);
 		int open = until(ctx, server, bringing, s -> !isOpen(s), "the gate was closed in front of the chicken");
 		if (open >= WaitLimits.BLOCKED) throw new AssertionError("the gate should be closed at once, and not only when the cow does not come, but it was open for " + open + " ticks");
-		if (!server.computeOnServer(s -> isIn(one(s, "chicken").getBoundingBox()))) throw new AssertionError("the chicken should still be in the pen");
+		Vec3 chicken = server.computeOnServer(s -> one(s, "chicken").position());
+		if (!chicken.closerThan(Vec3.atBottomCenterOf(DOORWAY), 0.01)) throw new AssertionError("the player should not push the chicken, but it is at " + chicken);
 		move(server, "chicken", CORNER);
 		expectPenned(ctx, server, "cow", 2, "", mcp.await(ctx, "pen_animal", bringing));
 	}
