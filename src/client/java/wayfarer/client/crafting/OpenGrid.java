@@ -13,6 +13,7 @@ import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.display.RecipeDisplayId;
 import wayfarer.client.control.MenuClicks;
 import wayfarer.client.world.Carried;
+import wayfarer.core.crafting.CraftProgress.Laid;
 import wayfarer.core.crafting.CraftProgress.Taking;
 
 import java.util.List;
@@ -51,21 +52,31 @@ final class OpenGrid {
 	}
 
 	/**
-	 * Asks the server to lay out one craft, not as many as there are materials for, and then to tell everything. By itself it tells of one slot after
-	 * the other at the end of its tick ({@code AbstractContainerMenu.broadcastChanges}), and if the client ticks in between, it sees only a part.
+	 * Asks the server to lay out the recipe, and then to tell everything. By itself it tells of one slot after the other at the end of its tick
+	 * ({@code AbstractContainerMenu.broadcastChanges}), and if the client ticks in between, it sees only a part.
+	 *
+	 * @param all whether to lay out as many crafts as there are materials for and as the slots hold, and not only one. Vanilla: what a shift-click on the
+	 *            recipe does ({@code ServerPlaceRecipe.calculateAmountToCraft})
 	 */
-	void lay(RecipeDisplayId recipe) {
+	void lay(RecipeDisplayId recipe, boolean all) {
 		before = lies();
-		Minecraft.getInstance().gameMode.handlePlaceRecipe(menu.containerId, recipe, false);
+		Minecraft.getInstance().gameMode.handlePlaceRecipe(menu.containerId, recipe, all);
 		clicks.askForEverything();
 	}
 
 	/**
-	 * Whether the server has laid out a recipe that makes the item. It sends what that makes at once, and what is in the grid only after that,
-	 * with all other changes. With something on the mouse, which only the player can have put there, nothing can be taken out.
+	 * What the server has laid out, when it makes the item. It sends what that makes at once, and what is in the grid only after that, with all other
+	 * changes. With something on the mouse, which only the player can have put there, nothing can be taken out.
+	 *
+	 * @param wanted how many crafts to take out at most
 	 */
-	boolean isLaidOut(Item item) {
-		return menu.getResultSlot().getItem().is(item) && hasChanged(before) && menu.getCarried().isEmpty();
+	Laid laidOut(Item item, int wanted) {
+		ItemStack result = menu.getResultSlot().getItem();
+		if (!result.is(item) || !hasChanged(before) || !menu.getCarried().isEmpty()) return Laid.NOTHING;
+		int crafts = lies().stream().filter(stack -> !stack.isEmpty()).mapToInt(ItemStack::getCount).min().orElse(0);
+		// The mouse holds what comes out, one stack.
+		int most = Math.min(Math.min(crafts, wanted), Math.max(1, result.getMaxStackSize() / result.getCount()));
+		return new Laid(crafts, IntStream.iterate(most, n -> n > 0, n -> n - 1).filter(n -> tooMuch(n) == null).findFirst().orElse(0));
 	}
 
 	/** Whether something else lies in the grid than then; not if there was no such time yet. */
@@ -79,15 +90,19 @@ final class OpenGrid {
 		return menu.getInputGridSlots().stream().map(slot -> slot.getItem().copy()).toList();
 	}
 
-	/** The first of the things that come out for which the inventory has no room, or null. */
-	ItemStack tooMuch() {
-		return Carried.tooMuch(player, Stream.concat(Stream.of(menu.getResultSlot().getItem().copy()), lies().stream().flatMap(OpenGrid::leaves)));
+	/**
+	 * The first of the things that come out of so many crafts, or stay in the grid after them, for which the inventory has no room, or null. What the
+	 * crafts use up lies in the grid already, so its slots are free.
+	 */
+	ItemStack tooMuch(int crafts) {
+		ItemStack result = menu.getResultSlot().getItem();
+		return Carried.tooMuch(player, Stream.concat(Stream.of(result.copyWithCount(crafts * result.getCount())), lies().stream().flatMap(stack -> leaves(stack, crafts))));
 	}
 
-	/** What one craft leaves of what lies in a slot, such as the empty bottles of a honey block. */
-	private static Stream<ItemStack> leaves(ItemStack stack) {
+	/** What so many crafts leave of what lies in a slot, such as the empty bottles of a honey block. */
+	private static Stream<ItemStack> leaves(ItemStack stack, int crafts) {
 		ItemStackTemplate remainder = stack.getItem().getCraftingRemainder();
-		return Stream.of(stack.copyWithCount(Math.max(0, stack.getCount() - 1)), remainder == null ? ItemStack.EMPTY : remainder.create())
+		return Stream.of(stack.copyWithCount(Math.max(0, stack.getCount() - crafts)), remainder == null ? ItemStack.EMPTY : remainder.create().copyWithCount(crafts))
 			.filter(left -> !left.isEmpty());
 	}
 
@@ -95,16 +110,19 @@ final class OpenGrid {
 	 * Asks the server for what the recipe makes, without taking it here yet, and to put that and what is left in the grid into the inventory. With
 	 * a shift-click it would throw what does not fit on the ground at once, and nothing would show that ({@code CraftingMenu.quickMoveStack},
 	 * {@code InventoryMenu.quickMoveStack}). So the mouse picks it up and puts it into a slot of the grid, from where a shift-click leaves what does
-	 * not fit, and picks up the rest. The server tells everything after each of these clicks, as they come with an old state id.
+	 * not fit, and picks up the rest. The server tells everything after each of these clicks, as they come with an old state id. Of several crafts, each
+	 * click on what comes out does one, and the mouse holds what they make together ({@code AbstractContainerMenu.doClick}).
 	 *
 	 * <p>Every slot of the grid is put away, also one that seems to be empty: the client can still see only a part when the server has heard of the
 	 * recipe and of the question in {@link #lay} in two ticks. Cost: one more answer with everything for each slot.
 	 */
-	void take() {
+	void take(int crafts) {
 		laid = lies();
 		List<Slot> grid = menu.getInputGridSlots();
 		int first = grid.getFirst().index;
-		clicks.askForEverythingAfter(menu.getResultSlot().index);
+		int result = menu.getResultSlot().index;
+		for (int i = 1; i < crafts; i++) clicks.request(result, AbstractContainerMenu.CONTAINER_CLICK_PRIMARY, ContainerInput.PICKUP);
+		clicks.askForEverythingAfter(result);
 		grid.forEach(slot -> putAway(slot.index));
 		clicks.askForEverythingAfter(first);
 		putAway(first);

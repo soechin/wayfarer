@@ -78,6 +78,8 @@ A larger one needs a crafting table:
 
 For each craft, the server lays out the recipe, and the player takes out what it makes. Only when the server says that this and what is left in the grid are in the inventory, the next one follows.
 
+When there is no room for what one craft makes, the server lays out as many crafts as the materials and the slots of the grid allow. That empties slots of the inventory. The player takes out at once as many as are still to be made and have room then, with what they leave and with the materials that come back. So 124 snowballs in a full inventory become snow blocks. When there is no room for even one that way, it stops.
+
 A craft takes 4 game ticks. A call takes 2 more, and with a crafting table 5. With a server that is far away, each craft takes two round trips.
 
 ### Something in the way
@@ -108,7 +110,7 @@ When it ends for any reason:
 - **Leather armor** is not dyed, because that makes no new item.
 - **Bundles and shulker boxes** are dyed one at a time, and only while the player carries none that has the new color already: the server could take that one, of which nothing comes out. Otherwise it is refused.
 - **Copies of a map** take eight empty maps, because the recipe book always lays out that many.
-- **A full inventory** stops it before anything would fall on the ground, also what a recipe leaves, such as the bottles of a honey block. What was made until then is kept, and the error says how much.
+- **A full inventory** in which the materials leave too few slots empty stops it before anything would fall on the ground, also what a recipe leaves, such as the bottles of a honey block. What was made until then is kept, and the error says how much.
 - **An item on the ground**: if the player picks something up in the moment when the server crafts, a part of what comes out, or of what the recipe leaves, can fall on the ground. The error says what and how much. But when the call is stopped before that craft is done, by the pause key or a closed crafting table for example, what was made or laid out can fall on the ground without the reply saying so.
 - **When the player dies or leaves the world**, what is in the grid at that moment falls on the ground, as in vanilla.
 - **When the player opens a chest halfway**, what is in the grid of the inventory stays there. It comes back with the next call once the chest is closed, whatever that is to make, or when the player opens and closes their inventory.
@@ -172,6 +174,7 @@ Not crafted, and nothing is used up:
 Waiting and stopping:
 
 - With a full inventory it stops after the first craft. The log for the second one is back.
+- With a full inventory in which the materials leave slots empty, it makes everything: 31 snow blocks out of 124 snowballs, the planks of three logs, and two honey blocks with their empty bottles. Of the same three logs, it makes nothing when one would be left.
 - With room for a honey block but not for its empty bottles, it makes nothing.
 - When the client sees only a part of what is laid out at first, a honey block is made and its empty bottles are back all the same, and planks find room where their log was.
 - When the player picks up planks or dirt before or in the moment when the server crafts, the reply says what falls on the ground, and that is what lies there: two of four planks, the bottles of a honey block, or a pickaxe at a crafting table.

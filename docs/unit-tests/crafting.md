@@ -28,6 +28,9 @@ What to do in each tick while crafting, from what the last tick brought.
 | Test | What it checks |
 |---|---|
 | `everyCraftIsLaidOutAndTakenOnce` | Lay out the recipe, take what it makes and wait for the server; then the next craft, until all are made |
+| `withoutRoomForOneAsManyAsPossibleAreLaidOutAndTakenAtOnce` | Without room for what one craft makes, as many as possible are laid out, and those that have room are taken at once; the next craft is laid out alone again |
+| `withoutRoomForAnyOfThemItEnds` | It ends when there is no room even then |
+| `whereNoSecondOneComesThereAreNoMaterialsForIt` | It also ends when the server lays out no second craft within a second |
 | `aCraftingTableIsOpenedFirst` | With a crafting table, click on it and wait until it is open before the first craft |
 | `aGridThatCannotBeUsedEndsIt` | It ends when a screen or something else is in the way for too long in all, also between two crafts |
 | `aScreenOfThePlayerHoldsUpOnlyTheNextCraft` | When the player opens a screen, the craft that has begun is finished, and the next one waits, also for a chest |

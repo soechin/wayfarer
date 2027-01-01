@@ -109,6 +109,8 @@ public class CraftGameTest implements FabricClientGameTest {
 			saysWhatItCannotCraft(ctx, server, mcp);
 			walksToTheNearestCraftingTable(ctx, server, mcp);
 			stopsWhenTheInventoryIsFull(ctx, server, mcp);
+			fitsWhereTheMaterialsWere(ctx, server, mcp);
+			fitsWithWhatTheCraftsLeave(ctx, server, mcp);
 			needsRoomForWhatACraftLeaves(ctx, server, mcp);
 			waitsUntilAllIsLaidOut(ctx, server, mcp);
 			saysWhatFallsOnTheGround(ctx, server, mcp);
@@ -284,6 +286,37 @@ public class CraftGameTest implements FabricClientGameTest {
 		check("ERR NOT_CRAFTED | there is no room for oak_planks in the inventory; 4 of 8 made | hint=make room with drop, then call craft again for the rest",
 			craft(ctx, mcp, "oak_planks", 8), "without room");
 		expectCarried(ctx, server, "oak_log 2, oak_planks 64, stone_pickaxe 34", "without room");
+	}
+
+	/**
+	 * Crafting uses up whole stacks, and what it makes fits where they were. One craft at a time empties no slot here: 4 snowballs leave 12 in their stack. Of
+	 * three logs, there is room for the planks of all three, but not for those of one and two logs.
+	 */
+	private static void fitsWhereTheMaterialsWere(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		unlock(ctx, server, "snow_block");
+		List<String> snowballs = new ArrayList<>(Collections.nCopies(28, "stone_pickaxe"));
+		snowballs.addAll(Collections.nCopies(7, "snowball 16"));
+		snowballs.add("snowball 12");
+		carry(ctx, server, 0, snowballs);
+		check("OK crafted=snow_block n=31 carry=31", craft(ctx, mcp, "snow_block", 31), "with every slot taken by snowballs and others");
+		expectCarried(ctx, server, "snow_block 31, stone_pickaxe 28", "with every slot taken by snowballs and others");
+		List<String> logs = new ArrayList<>(Collections.nCopies(35, "stone_pickaxe"));
+		logs.add("oak_log 3");
+		carry(ctx, server, 0, logs);
+		check("ERR NOT_CRAFTED | there is no room for oak_planks in the inventory | hint=make room with drop, then call craft again for the rest",
+			craft(ctx, mcp, "oak_planks", 8), "with a log that would be left");
+		expectCarried(ctx, server, "oak_log 3, stone_pickaxe 35", "with a log that would be left");
+		check("OK crafted=oak_planks n=12 carry=12" + InventoryFullGameTest.FULL, craft(ctx, mcp, "oak_planks", 12), "with all logs used up");
+		expectCarried(ctx, server, "oak_planks 12, stone_pickaxe 35", "with all logs used up");
+	}
+
+	/** Each craft leaves four empty bottles. Eight of them go where the honey was, with the blocks. */
+	private static void fitsWithWhatTheCraftsLeave(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		List<String> items = new ArrayList<>(Collections.nCopies(34, "stone_pickaxe"));
+		items.addAll(List.of("honey_bottle 4", "honey_bottle 4"));
+		carry(ctx, server, 0, items);
+		check("OK crafted=honey_block n=2 carry=2" + InventoryFullGameTest.FULL, craft(ctx, mcp, "honey_block", 2), "with room for the empty bottles of both crafts");
+		expectCarried(ctx, server, "glass_bottle 8, honey_block 2, stone_pickaxe 34", "with room for the empty bottles of both crafts");
 	}
 
 	/** The block fits where the bottles were, but then the empty ones do not. */

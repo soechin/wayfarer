@@ -22,6 +22,7 @@ import wayfarer.client.world.Carried;
 import wayfarer.client.world.Names;
 import wayfarer.core.crafting.CraftProgress;
 import wayfarer.core.crafting.CraftProgress.Grid;
+import wayfarer.core.crafting.CraftProgress.Laid;
 import wayfarer.core.crafting.CraftProgress.Taking;
 import wayfarer.core.crafting.Recipe;
 import wayfarer.core.hud.HudText;
@@ -104,6 +105,8 @@ public final class Crafting {
 		private final ClientInput input = new RestInput();
 		/** Where the recipe is laid out, or null before the crafting table is open. */
 		private OpenGrid grid;
+		/** What there was no room for when one craft was laid out. */
+		private String tooMuch;
 
 		Craft(LocalPlayer player, Item item, Recipe recipe, BlockPos table, int count) {
 			this.player = player;
@@ -146,22 +149,31 @@ public final class Crafting {
 			if (table != null) table.remember();
 			boolean clicked = table != null && table.clicked();
 			if (grid == null && table.screen() != null) grid = new OpenGrid(player, table.screen().getMenu());
-			return switch (progress.tick(state(), clicked, grid != null && grid.isLaidOut(item), grid == null ? Taking.WAITING : grid.taking(),
+			return switch (progress.tick(state(), clicked, grid == null ? Laid.NOTHING : grid.laidOut(item, progress.left()), grid == null ? Taking.WAITING : grid.taking(),
 				grid == null ? 0 : grid.menu().getStateId(), Carried.count(player, item))) {
 				case OPENING -> {
 					if (table != null) table.open();
 					yield null;
 				}
 				case LAYING -> {
-					grid.lay(new RecipeDisplayId(recipe.id()));
+					grid.lay(new RecipeDisplayId(recipe.id()), false);
+					yield null;
+				}
+				case LAYING_ALL -> {
+					tooMuch = Carried.id(grid.tooMuch(1).getItem());
+					grid.lay(new RecipeDisplayId(recipe.id()), true);
 					yield null;
 				}
 				case WAITING -> null;
-				case TAKING -> take();
+				case TAKING -> {
+					grid.take(progress.batch());
+					yield null;
+				}
 				case DONE -> {
 					close();
 					yield ToolResult.ok(Kv.of("OK").put("crafted", name()).put("n", progress.made()).put("carry", Carried.count(player, item)));
 				}
+				case FULL -> notCrafted("there is no room for " + tooMuch + " in the inventory", "make room with drop, then call craft again for the rest");
 				case NO_ROOM -> notCrafted("you picked up something, and there is no room any more for " + rest() + ", so it falls on the ground",
 					Room.PICK_UP);
 				case BLOCKED -> notCrafted(table == null ? "the user has a screen open" : table.obstacle());
@@ -176,17 +188,6 @@ public final class Crafting {
 			Screen screen = Minecraft.getInstance().gui.screen();
 			if (table == null) return player.containerMenu != grid.menu() ? Grid.GONE : screen == null ? Grid.READY : Grid.BUSY;
 			return grid == null ? Grid.BUSY : table.isOpen() ? Grid.READY : Grid.GONE;
-		}
-
-		/** Takes out what the recipe makes; answers why that is not possible, or null. */
-		private ToolResult take() {
-			ItemStack tooMuch = grid.tooMuch();
-			if (tooMuch != null) {
-				return notCrafted("there is no room for " + Carried.id(tooMuch.getItem()) + " in the inventory",
-					"make room with drop, then call craft again for the rest");
-			}
-			grid.take();
-			return null;
 		}
 
 		/** What has no room, such as {@code 2 oak_planks}. */

@@ -28,6 +28,9 @@
 | 測試 | 檢查什麼 |
 |---|---|
 | `everyCraftIsLaidOutAndTakenOnce` | 擺好材料、拿出成品、等伺服器，再做下一份，直到全部做完 |
+| `withoutRoomForOneAsManyAsPossibleAreLaidOutAndTakenAtOnce` | 一份做出來的放不下時，會盡量擺出最多份，再一次拿出放得下的那幾份；下一份又是單獨擺 |
+| `withoutRoomForAnyOfThemItEnds` | 這樣還是放不下時就結束 |
+| `whereNoSecondOneComesThereAreNoMaterialsForIt` | 伺服器一秒內沒有擺出第二份時也會結束 |
 | `aCraftingTableIsOpenedFirst` | 需要工作台時，先點它，等它打開才做第一份 |
 | `aGridThatCannotBeUsedEndsIt` | 被畫面或別的東西擋著，總共太久就結束，兩份之間的等待也算 |
 | `aScreenOfThePlayerHoldsUpOnlyTheNextCraft` | 玩家打開畫面時，已經開始的那一份會做完，下一份再等；儲物箱也一樣 |
