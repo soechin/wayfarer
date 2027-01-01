@@ -528,7 +528,7 @@ Two things can matter more than what the AI is doing:
 
 | Event | When | Values |
 |---|---|---|
-| `player_to_bed` | Another player lies down in a bed, and the night needs more sleepers. Once in a night, and again when more of them sleep than ever in it | `name`, of those that the player sees; how many others are `sleeping`; how many players are `needed` for the night to pass |
+| `player_to_bed` | Another player lies down in a bed, and the night needs more sleepers. Once in a night, and again when more of them sleep than ever in it. While the player lies in bed too, it waits until they get up | `name`, of those that the player sees; how many others are `sleeping`; how many players are `needed` for the night to pass |
 | `player_attacked` | A mob hurts another player within 32 blocks. Once in a fight, which is over when no mob has hurt them for 15 seconds | `name`, what hurts them as `by`, `pos`, `dir`, `dist` and `health` as in [get_surroundings](get_surroundings.md#players) |
 
 Long work then **winds up**: it begins nothing new, puts in order what it would leave half done, and ends. What to do about it is up to the AI:
@@ -888,6 +888,7 @@ When Alex falls, a `goto` arrives.
 What is no news any more, and what still is:
 
 - Alex goes to bed during a `build`, and B pauses the AI before the player is down from the pillar. Alex gets up, and after another press of B a `goto` arrives.
+- With Sam as a third player in the game, Alex goes to bed while the player lies in bed. After the call of `sleep` has been cancelled, the next reply tells of Alex.
 
 ### WearNewsGameTest
 

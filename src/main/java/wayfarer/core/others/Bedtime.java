@@ -9,7 +9,7 @@ public final class Bedtime {
 	private long day = Long.MIN_VALUE;
 	private int sleeping;
 	private int needed;
-	/** The most who have slept since that day began. */
+	/** The most of whom the AI was to hear since that day began. */
 	private int most;
 
 	/**
@@ -18,14 +18,17 @@ public final class Bedtime {
 	 * @param today    how many days are over. A night belongs to the day before it, and whoever sleeps through one wakes up on another
 	 * @param sleeping how many others lie in bed now
 	 * @param needed   with how many the night passes
-	 * @return whether the AI is to hear of it
 	 */
-	public boolean says(long today, int sleeping, int needed) {
+	public void says(long today, int sleeping, int needed) {
 		if (today != day) most = 0;
 		day = today;
 		this.sleeping = sleeping;
 		this.needed = needed;
-		if (sleeping <= most) return false;
+	}
+
+	/** Whether the AI is to hear of them now. Only to be asked while the player is up: whoever lies in bed already has nothing to decide, but may get up before the others. */
+	public boolean isNews(long today) {
+		if (isOver(today) || sleeping <= most) return false;
 		most = sleeping;
 		return true;
 	}

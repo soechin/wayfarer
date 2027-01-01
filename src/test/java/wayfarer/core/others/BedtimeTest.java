@@ -13,7 +13,8 @@ class BedtimeTest {
 
 	@Test
 	void theFirstToGoToBedIsTold() {
-		assertTrue(bedtime.says(3, 1, 2));
+		bedtime.says(3, 1, 2);
+		assertTrue(bedtime.isNews(3));
 		assertEquals("player_to_bed name=Alex sleeping=1 needed=2 hint=\"the night passes as soon as needed= players sleep; to be one of them, call sleep\"",
 			bedtime.matter(List.of("Alex")).line());
 	}
@@ -28,15 +29,40 @@ class BedtimeTest {
 	@Test
 	void whoGetsUpAndLiesDownAgainInTheSameNightIsNotToldAgain() {
 		bedtime.says(3, 1, 3);
-		assertFalse(bedtime.says(3, 0, 3));
-		assertFalse(bedtime.says(3, 1, 3));
-		assertTrue(bedtime.says(3, 2, 3));
+		assertTrue(bedtime.isNews(3));
+		assertFalse(bedtime.isNews(3));
+		bedtime.says(3, 0, 3);
+		assertFalse(bedtime.isNews(3));
+		bedtime.says(3, 1, 3);
+		assertFalse(bedtime.isNews(3));
+		bedtime.says(3, 2, 3);
+		assertTrue(bedtime.isNews(3));
+	}
+
+	/** The AI is not asked for while the player lies in bed themselves. */
+	@Test
+	void whoStillWaitsWhenThePlayerGetsUpIsToldThen() {
+		bedtime.says(3, 1, 4);
+		bedtime.says(3, 2, 4);
+		bedtime.says(3, 1, 4);
+		assertTrue(bedtime.isNews(3));
+		bedtime.says(3, 2, 4);
+		bedtime.says(3, 0, 4);
+		assertFalse(bedtime.isNews(3), "nobody waits any more");
+	}
+
+	@Test
+	void inTheMorningNobodyIsNews() {
+		bedtime.says(3, 1, 2);
+		assertFalse(bedtime.isNews(4));
 	}
 
 	@Test
 	void theNextNightIsToldAgain() {
 		bedtime.says(3, 1, 2);
-		assertTrue(bedtime.says(4, 1, 2));
+		assertTrue(bedtime.isNews(3));
+		bedtime.says(4, 1, 2);
+		assertTrue(bedtime.isNews(4));
 	}
 
 	@Test

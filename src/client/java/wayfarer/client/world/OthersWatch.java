@@ -94,8 +94,7 @@ public final class OthersWatch {
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player == null) return;
 		Sleepers sleepers = SleepMessage.sleepers(message);
-		// With enough of them the night passes without the AI.
-		if (sleepers != null && sleepers.areTooFew()) said = new Said(sleepers, player.level().getGameTime());
+		if (sleepers != null) said = new Said(sleepers, player.level().getGameTime());
 		if (!(message.getContents() instanceof TranslatableContents text)) return;
 		Object[] args = text.getArgs();
 		if (args.length == 0) return;
@@ -138,11 +137,12 @@ public final class OthersWatch {
 		long today = DayTime.daysOver(player.level().getOverworldClockTime());
 		List<String> names = others(player).stream().filter(Player::isSleeping).map(OtherPlayers::name).sorted().toList();
 		if (said != null && player.level().getGameTime() - said.at() >= SETTLING) {
-			boolean isNew = bedtime.says(today, said.sleepers().sleeping() - (player.isSleeping() ? 1 : 0), said.sleepers().needed());
+			// With enough of them the night passes, and nobody waits any more.
+			int sleeping = said.sleepers().areTooFew() ? said.sleepers().sleeping() - (player.isSleeping() ? 1 : 0) : 0;
+			bedtime.says(today, sleeping, said.sleepers().needed());
 			said = null;
-			// Whoever lies in bed already has nothing to decide.
-			if (isNew && !player.isSleeping()) news.happens(BED, bedtime.matter(names));
 		}
+		if (!player.isSleeping() && bedtime.isNews(today)) news.happens(BED, bedtime.matter(names));
 		if (bedtime.isOver(today)) news.isOver(BED);
 		else news.goesOn(BED, bedtime.matter(names));
 	}

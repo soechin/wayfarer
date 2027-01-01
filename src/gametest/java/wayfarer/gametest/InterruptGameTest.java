@@ -67,6 +67,7 @@ public class InterruptGameTest implements FabricClientGameTest {
 			forgetsWhatIsOverAfterAPause(ctx, server, mcp, alex);
 			comesDownWhenAMobAttacks(ctx, server, mcp, alex);
 			takesAFallForNoBusinessOfTheAi(ctx, server, mcp, alex);
+			hearsWhoStillWaitsInBedAfterGettingUp(ctx, server, mcp, alex);
 		}
 	}
 
@@ -237,6 +238,34 @@ public class InterruptGameTest implements FabricClientGameTest {
 		while (!call.isDone() && ctx.computeOnClient(mc -> mc.player.getX() < -7)) ctx.waitTick();
 		alex.isHurt(server, null);
 		check("OK pos=10," + FEET + ",0", mcp.await(ctx, "goto", call), "while somebody falls");
+	}
+
+	/** Alex lies down while the player lies in bed, and with a third one in the game the night does not pass. */
+	private void hearsWhoStillWaitsInBedAfterGettingUp(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, Friend alex) {
+		begin(ctx, server, alex, 0, -3);
+		Friend sam = Friend.joins(ctx, server, "Sam", FRIEND.west());
+		BlockPos own = new BlockPos(0, FEET, 0);
+		placeAsGenerated(ctx, server, own, "red_bed[facing=south,part=foot]");
+		placeAsGenerated(ctx, server, own.south(), "red_bed[facing=south,part=head]");
+		// That Sam has joined.
+		mcp.call(ctx, "get_status");
+		night++;
+		server.runCommand("time set " + (MIDNIGHT + night * DAY));
+		ctx.waitFor(mc -> mc.level.isDarkOutside());
+		var call = mcp.send("sleep", BlockScene.target(own));
+		while (!call.isDone() && !ctx.computeOnClient(mc -> mc.player.isSleeping())) ctx.waitTick();
+		alex.liesDown(server, BED);
+		waitUntilKnown(ctx);
+		mcp.cancelLast();
+		mcp.await(ctx, "sleep", call);
+		waitUntilKnown(ctx);
+		String told = mcp.call(ctx, "get_status");
+		if (!told.endsWith("\n- player_to_bed name=Alex sleeping=1 needed=3 hint=\"the night passes as soon as needed= players sleep; to be one of them, call sleep\"")) {
+			throw new AssertionError("whoever gets up should hear of the one who still waits in bed, but was <" + told + ">");
+		}
+		alex.getsUp(server);
+		sam.leaves(ctx, server);
+		mcp.call(ctx, "get_status");
 	}
 
 	/** Longer than it takes until it is clear who lies in bed. */

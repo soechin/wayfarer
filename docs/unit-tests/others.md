@@ -29,6 +29,8 @@ When somebody who goes to bed is told.
 | `theFirstToGoToBedIsTold` | The first one, with the name, how many sleep and how many it takes |
 | `whoseNameIsNotKnownIsToldWithoutOne` | Without a name when the player does not see them |
 | `whoGetsUpAndLiesDownAgainInTheSameNightIsNotToldAgain` | Lying down again in the same night is not told, but more sleepers than ever in it are |
+| `whoStillWaitsWhenThePlayerGetsUpIsToldThen` | Who goes to bed while nobody asks, because the player lies in bed, is told when they get up, unless nobody waits any more |
+| `inTheMorningNobodyIsNews` | Who slept is not told in the morning |
 | `theNextNightIsToldAgain` | Each night counts anew |
 | `itIsOverWhenAllAreUpOrTheNightHasPassed` | It is over when nobody lies in bed any more, and in the morning |
 

@@ -29,6 +29,8 @@ AI 會聽到其他玩家的什麼事，以及這對它的工作有什麼影響�
 | `theFirstToGoToBedIsTold` | 第一個上床的人，寫出名字、幾個人在睡、要幾個人 |
 | `whoseNameIsNotKnownIsToldWithoutOne` | 玩家看不到他時不寫名字 |
 | `whoGetsUpAndLiesDownAgainInTheSameNightIsNotToldAgain` | 同一個晚上起床又躺下不再說，睡的人比那晚之前都多才再說 |
+| `whoStillWaitsWhenThePlayerGetsUpIsToldThen` | 玩家自己躺在床上時不會問，這時上床的人等玩家起床才說；已經沒有人在等就不說 |
+| `inTheMorningNobodyIsNews` | 到了早上，就不再說誰睡過 |
 | `theNextNightIsToldAgain` | 每個晚上重新算 |
 | `itIsOverWhenAllAreUpOrTheNightHasPassed` | 沒有人躺在床上，或已經早上時，就算過去了 |
 
