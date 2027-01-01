@@ -4,6 +4,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.ToolResult;
 
 /**
  * A block or a mob with a screen, such as a crafting table, that an action opens with a {@link Click} and closes at the end. One for each
@@ -60,9 +62,9 @@ public final class Station<S extends Screen> {
 		return screen() != null && Minecraft.getInstance().gui.screen() == screen;
 	}
 
-	/** What has kept the player from clicking on it. */
-	public String obstacle() {
-		return click.obstacle();
+	/** The error when something has kept the player from clicking on it. */
+	public ToolResult blocked(ErrorCode code) {
+		return click.blocked(code);
 	}
 
 	/** Why its screen is gone before the action is over. */

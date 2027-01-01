@@ -112,7 +112,7 @@ ERR CODE | reason | hint=next step
 | `INVALID_ARGUMENT` | Bad argument, or one that the tool does not have; then the tool does nothing, and the reason names those that it has | — |
 | `INTERNAL` | A bug in the mod, not a mistake by the AI | get there in another way, such as with another tool |
 
-When something keeps the player from clicking on a block or from placing one, the reason is `something is in the way of ...`, `such as a mob`. When it is another player, it has their name and where they stand instead.
+When something keeps the player from clicking on a block or from placing one, the reason is `something is in the way of ...`, `such as a mob`. When it is another player, it has their name and where they stand instead. They can stay there, so for a click the hint says to go to a place from which nothing is between, and to call the tool again there.
 
 When the player has respawned or changed dimension meanwhile, no action goes on from where they were: the hint is then to call `get_status` to see where they are, and to call again what is still needed there.
 

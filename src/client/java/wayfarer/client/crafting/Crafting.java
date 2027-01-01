@@ -176,7 +176,10 @@ public final class Crafting {
 				case FULL -> notCrafted("there is no room for " + tooMuch + " in the inventory", "make room with drop, then call craft again for the rest");
 				case NO_ROOM -> notCrafted("you picked up something, and there is no room any more for " + rest() + ", so it falls on the ground",
 					Room.PICK_UP);
-				case BLOCKED -> notCrafted(table == null ? "the user has a screen open" : table.obstacle());
+				case BLOCKED -> {
+					ToolResult blocked = table == null ? ToolResult.error(ErrorCode.NOT_CRAFTED, "the user has a screen open") : table.blocked(ErrorCode.NOT_CRAFTED);
+					yield notCrafted(blocked.reason(), blocked.hint());
+				}
 				case CLOSED -> unsure(notCrafted(table == null ? "the user opened something else, such as a chest" : table.closed()));
 				case TAKEN_BACK -> notCrafted("the server took " + name() + " back; it may not allow crafting it");
 				case UNCONFIRMED -> unsure(notCrafted(grid == null ? "the crafting table did not open"

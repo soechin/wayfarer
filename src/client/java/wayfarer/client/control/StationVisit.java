@@ -178,7 +178,7 @@ public abstract class StationVisit<M extends AbstractContainerMenu> implements A
 				yield null;
 			}
 			case DONE -> done();
-			case BLOCKED -> ToolResult.error(unfinished, station.obstacle());
+			case BLOCKED -> station.blocked(unfinished);
 			case CLOSED -> stopped(ToolResult.error(unfinished, station.closed()));
 			case TAKEN_BACK -> ToolResult.error(unfinished, putBack() + "; it may not allow using this " + kind);
 			case UNCONFIRMED -> ToolResult.error(unfinished, "the " + kind + " did not open" + whyUnopened());

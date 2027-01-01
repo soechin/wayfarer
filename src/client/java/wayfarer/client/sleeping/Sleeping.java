@@ -178,7 +178,7 @@ public final class Sleeping {
 					getUp();
 					yield said == Refusal.NIGHT_STAYS ? refused(player, pos, said, bed) : SleepRules.stillNight(bed, sleepers);
 				}
-				case BLOCKED -> notSlept(click.obstacle());
+				case BLOCKED -> click.blocked(ErrorCode.NOT_SLEPT);
 				case UNCONFIRMED -> {
 					getUp();
 					yield notSlept("the server did not answer the click on " + bed.name() + "; it may not allow it");

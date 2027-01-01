@@ -14,6 +14,7 @@ import wayfarer.client.world.OtherPlayers;
 import wayfarer.client.world.Sight;
 import wayfarer.core.control.LateScreen;
 import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.NextStep;
 import wayfarer.core.result.ToolResult;
 
 import java.util.List;
@@ -102,9 +103,10 @@ public final class BlockClick implements Click {
 	}
 
 	@Override
-	public String obstacle() {
+	public ToolResult blocked(ErrorCode code) {
 		String busy = opens ? Hand.busyToOpen(player) : Hand.busy(player);
-		return busy != null ? busy : OtherPlayers.inTheWay(player, pos, name + " at " + BlockSurroundings.text(pos));
+		return busy != null ? ToolResult.error(code, busy)
+			: ToolResult.error(code, OtherPlayers.inTheWay(player, pos, name + " at " + BlockSurroundings.text(pos)), NextStep.PAST_WHO_IS_IN_FRONT);
 	}
 
 	@Override

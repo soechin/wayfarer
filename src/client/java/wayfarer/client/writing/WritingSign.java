@@ -127,7 +127,7 @@ final class WritingSign implements Action {
 			case WAITING -> null;
 			case WRITING -> write();
 			case DONE -> SignRules.written(Signs.view(player, Signs.at(player.level(), pos)), side, lines);
-			case BLOCKED -> ToolResult.error(ErrorCode.NOT_WRITTEN, station.obstacle());
+			case BLOCKED -> station.blocked(ErrorCode.NOT_WRITTEN);
 			case NOT_OPENED -> notOpened();
 			case UNCONFIRMED -> ToolResult.error(ErrorCode.NOT_WRITTEN, "the server did not confirm the text; it may not allow it");
 		};

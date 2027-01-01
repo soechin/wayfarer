@@ -93,7 +93,7 @@ final class ReadingLectern implements Action {
 			}
 			case WAITING, WORKING, DONE, TAKEN_BACK -> null;
 			case MOVING -> read();
-			case BLOCKED -> ToolResult.error(ErrorCode.NOT_READ, station.obstacle());
+			case BLOCKED -> station.blocked(ErrorCode.NOT_READ);
 			case CLOSED -> ToolResult.error(ErrorCode.NOT_READ, station.closed());
 			case UNCONFIRMED -> ToolResult.error(ErrorCode.NOT_READ, "the lectern did not open");
 		};

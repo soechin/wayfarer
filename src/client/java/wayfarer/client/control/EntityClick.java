@@ -11,6 +11,9 @@ import net.minecraft.world.phys.Vec3;
 import wayfarer.client.world.Carried;
 import wayfarer.client.world.MobSight;
 import wayfarer.core.control.LateScreen;
+import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.NextStep;
+import wayfarer.core.result.ToolResult;
 
 /**
  * One click with the use key on a mob that has a screen, such as a villager. In each tick the player looks at it where it is then, so it does
@@ -60,9 +63,9 @@ public final class EntityClick implements Click {
 	}
 
 	@Override
-	public String obstacle() {
+	public ToolResult blocked(ErrorCode code) {
 		String busy = Hand.busyToOpen(player);
-		return busy != null ? busy : "something is in the way of " + name;
+		return busy != null ? ToolResult.error(code, busy) : ToolResult.error(code, "something is in the way of " + name, NextStep.PAST_WHO_IS_IN_FRONT);
 	}
 
 	/** Vanilla: the server answers only clicks on blocks and in the air ({@code ServerGamePacketListenerImpl.handleInteract}). */

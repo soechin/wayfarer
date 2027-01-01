@@ -190,7 +190,7 @@ public final class Switching {
 					startClick();
 					yield click();
 				}
-				case BLOCKED -> notSwitched(click.obstacle());
+				case BLOCKED -> click.blocked(ErrorCode.NOT_SWITCHED);
 				case TAKEN_BACK -> notSwitched("the server has " + BlockSurroundings.described(changes().wayfarer$answered()) + " there after " + doing()
 					+ "; it may not allow it");
 				case UNCONFIRMED -> notSwitched("the server did not answer whether " + doing() + " has worked");

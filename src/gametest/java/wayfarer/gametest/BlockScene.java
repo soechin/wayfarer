@@ -50,6 +50,8 @@ final class BlockScene {
 	static final String NOWHERE = "; no way was found to a safe place from which it works";
 	/** The hint when a block is in front that the player may break. */
 	static final String BREAK_IT = " | hint=break that first with break_block, then call it again";
+	/** The hint when a mob or the like stays in front of what the player has to click on. */
+	static final String PAST_THEM = " | hint=call goto to a place from which nothing is between you and it, then call it again";
 
 	private BlockScene() {
 	}

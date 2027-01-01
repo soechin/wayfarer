@@ -59,7 +59,7 @@ final class Boarding implements Action {
 			}
 			case WAITING -> null;
 			case DONE -> ToolResult.ok("boarded");
-			case BLOCKED -> ToolResult.error(ErrorCode.STUCK, use.obstacle());
+			case BLOCKED -> use.blocked(ErrorCode.STUCK);
 			case NOTHING -> notIn();
 		};
 	}

@@ -1,6 +1,8 @@
 package wayfarer.client.control;
 
 import wayfarer.core.control.LateScreen;
+import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.ToolResult;
 
 /** One click with the use key on something that has a screen, see {@link Station}. One for each action. Client thread only. */
 public interface Click {
@@ -10,8 +12,8 @@ public interface Click {
 	/** Whether the server has been sent the click. */
 	boolean clicked();
 
-	/** What has kept the player from clicking on it. */
-	String obstacle();
+	/** The error when something has kept the player from clicking on it: what that was, and what to do about it. */
+	ToolResult blocked(ErrorCode code);
 
 	/** For how long its screen is still expected when the action is over before it has opened. */
 	LateScreen lateScreen();

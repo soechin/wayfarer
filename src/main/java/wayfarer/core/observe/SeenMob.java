@@ -43,7 +43,7 @@ public record SeenMob(String pos, double distance, boolean inSight, String block
 	public ToolResult outOfReach(String kind, String purpose, double reach) {
 		if (blocker != null) {
 			return ToolResult.error(ErrorCode.CANNOT_REACH, blocker + " is in front of the " + kind + " at " + pos,
-				NextStep.from("a place from which nothing is between you and it"));
+				NextStep.PAST_WHO_IS_IN_FRONT);
 		}
 		return tooFar(kind, purpose, "you reach " + reach + " blocks from your eyes");
 	}

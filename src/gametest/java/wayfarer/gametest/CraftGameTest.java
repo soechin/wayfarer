@@ -423,8 +423,14 @@ public class CraftGameTest implements FabricClientGameTest {
 		// In reach as well, but farther away. A search through the blocks around the player finds it first.
 		place(ctx, server, new BlockPos(-3, FLOOR.getY(), 0), "crafting_table");
 		summonVillager(ctx, server, BETWEEN);
-		check("ERR NOT_CRAFTED | something is in the way of the crafting table at " + TABLE_TEXT + ", such as a mob" + AGAIN,
+		check("ERR NOT_CRAFTED | something is in the way of the crafting table at " + TABLE_TEXT + ", such as a mob" + BlockScene.PAST_THEM,
 			craft(ctx, mcp, "wooden_pickaxe"), "behind a villager");
+		String gone = mcp.call(ctx, "goto", BlockScene.target(BETWEEN.east()));
+		if (!gone.startsWith("OK ")) throw new AssertionError("goto beside the villager: " + gone);
+		check("OK crafted=wooden_pickaxe n=1 carry=1", craft(ctx, mcp, "wooden_pickaxe"), "from beside the villager, as the hint says");
+
+		carry(ctx, server, 0, List.of("oak_planks 3", "stick 2"));
+		GotoDriver.teleport(ctx, server, 0, BlockScene.FEET, 0);
 		var crafting = mcp.send("craft", arguments("wooden_pickaxe"));
 		ctx.waitTicks(WAIT_TICKS);
 		if (crafting.isDone()) throw new AssertionError("craft should wait for the villager to go away");

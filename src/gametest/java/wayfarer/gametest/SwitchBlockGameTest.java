@@ -328,7 +328,7 @@ public class SwitchBlockGameTest implements FabricClientGameTest {
 		check("OK block=oak_door pos=" + FLOOR_TEXT + " state=closed", call(ctx, mcp, FLOOR, "closed"), "after that");
 		BlockPos between = FLOOR.north();
 		BlockScene.summonVillager(ctx, server, between);
-		check("ERR NOT_SWITCHED | something is in the way of oak_door at " + FLOOR_TEXT + ", such as a mob" + AGAIN, call(ctx, mcp, FLOOR, "open"),
+		check("ERR NOT_SWITCHED | something is in the way of oak_door at " + FLOOR_TEXT + ", such as a mob" + BlockScene.PAST_THEM, call(ctx, mcp, FLOOR, "open"),
 			"behind a villager");
 		expect(server, FLOOR, BlockStateProperties.OPEN, false, "the door behind the villager");
 		var opening = mcp.send("switch_block", target(FLOOR, "open"));
