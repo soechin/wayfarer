@@ -583,6 +583,9 @@
 | `whatIsFarBelowMattersForWhoeverCanSlipDownThere` | 站在 6 格和 22 格高的牆上，牆腳多了岩漿之後，上面每一步都算最危險 |
 | `whereTheWorldEndsNobodyGoesOnAndElsewhereAllIsTheSame` | 在 30 個只看到某個距離為止的隨機世界裡，從每一格能走的每一步，都和外面全部不能走的世界裡找到的一樣 |
 | `aWorldThatRemembersLooksAtEachBlockOnce` | 在玩家四周找兩次路，沒有一個方塊看過兩次 |
+| `aWorldThatIsRememberedWhileItChangesIsWhatItIsNow` | 20 個隨機世界各變動 20 次，每次都沿用之前記住的東西：每一格的方塊和能走的每一步，都和把整個世界重看一遍一樣；手上還拿著變動前那一份的，看到的仍是當時看過的樣子 |
+| `whatIsRememberedIsLookedAtAgainOnlyWhereSomethingHasChanged` | 多了一個方塊之後再找路，在大的世界裡要看的方塊和在小的世界裡一樣少 |
+| `whatIsFartherAwayIsLookedAtAnewWithoutAWord` | 超出「有變動就會通知」的那塊範圍時，沒有通知就多出來的方塊也看得到 |
 | `oneMoreCanLeadFartherThanToANeighbor` | 在從某處出發的走法之外多加一個，通往比隔壁更遠的地方 |
 | `alongSeveralPlacesTheTicksAddUp` | 沿著好幾個位置走要花的時間；其中一段走不通時就沒有 |
 | `withoutAnyOtherBlocksItIsTheSameWorld` | 沒有方塊改變時，不另外做一份 |

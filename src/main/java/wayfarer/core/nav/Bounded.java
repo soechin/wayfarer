@@ -24,18 +24,13 @@ final class Bounded extends Changed {
 	}
 
 	@Override
-	public Steps steps(Pos from) {
-		return isWithin(from) ? world.steps(from) : super.steps(from);
+	Steps shared(Pos from) {
+		return isWithin(from) ? world.steps(from) : null;
 	}
 
 	@Override
 	public Grid andBack() {
 		Grid back = world.andBack();
-		return new Back(this) {
-			@Override
-			public Steps steps(Pos from) {
-				return isWithin(from) ? back.steps(from) : super.steps(from);
-			}
-		};
+		return new Back(this, from -> isWithin(from) ? back.steps(from) : null);
 	}
 }

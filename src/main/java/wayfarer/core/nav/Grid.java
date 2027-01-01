@@ -142,7 +142,7 @@ public interface Grid {
 	 * The same world for whoever looks for many ways in it: each block is looked at only once, and so are the steps from each place, also of what is
 	 * {@link #with(Map)} other blocks or {@link #andBack} from here. What changes afterwards, they do not see.
 	 */
-	default Grid remembered() {
+	default Remembered remembered() {
 		return new Remembered(this);
 	}
 

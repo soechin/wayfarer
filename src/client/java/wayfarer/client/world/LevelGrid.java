@@ -28,8 +28,12 @@ import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
 
+import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 
 /** The blocks the client knows, as the path finder sees them. Use on the client thread only. */
@@ -39,6 +43,9 @@ public final class LevelGrid implements Grid {
 	 * little health there is no way down from such a floor, but still one across it and up.
 	 */
 	private static final float SPARE_HEALTH = 6;
+	/** The kinds of blocks that are something else for a player who is in them, see {@link Grid#leaving}, or who opens them. */
+	private static final Set<Cell.Kind> UNSTEADY = EnumSet.of(Cell.Kind.DOORWAY, Cell.Kind.PORTAL, Cell.Kind.HARMFUL, Cell.Kind.FIRE, Cell.Kind.COBWEB);
+
 	private final LocalPlayer player;
 	private final Level level;
 	private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
@@ -54,7 +61,17 @@ public final class LevelGrid implements Grid {
 	 * one to the west and north where the player could still stand.
 	 */
 	private final WorldBorder border;
+	private final List<Double> bounds;
 	private final int mostDrop;
+	/** What {@link #sparesHealth} was at first. */
+	private final boolean sparedHealth;
+	/**
+	 * Where what is there can become something else for the player although the block stays the same: a door by what hangs on it, what hurts or holds only who is not
+	 * in it already, and a shape that depends on more than the state.
+	 */
+	private final Set<Pos> unsteady = new HashSet<>();
+	/** Whether an ender dragon or its breath was around when somebody looked. */
+	private boolean nearDragon;
 	/** Where dragon's breath was in the game tick {@link #breathTick}, or null before the first look. */
 	private Fumes breath;
 	private int breathTick;
@@ -70,8 +87,10 @@ public final class LevelGrid implements Grid {
 		this.instead = instead;
 		this.climbs = climbs;
 		border = holdsBack(player) ? level.getWorldBorder() : null;
+		bounds = border == null ? List.of() : List.of(border.getMinX(), border.getMinZ(), border.getMaxX(), border.getMaxZ());
 		// Vanilla: no fall hurts a player who may fly (Player.causeFallDamage). None is deeper than the world is high.
 		mostDrop = player.getAbilities().mayfly ? level.getHeight() : Body.MAX_DROP;
+		sparedHealth = sparesHealth();
 	}
 
 	/** Whether the border of the world is a wall for the player. Vanilla: only from within ({@code WorldBorder.isInsideCloseToBorder}). */
@@ -116,13 +135,26 @@ public final class LevelGrid implements Grid {
 		if (border != null && !border.isWithinBounds(x, z)) return Cell.AVOID;
 		pos.set(x, y, z);
 		BlockState state = chunk.getBlockState(pos);
+		// The shape of a few blocks, such as an opening shulker box, depends on more than the state.
+		boolean moves = state.getBlock().hasDynamicShape();
 		Cell cell = known.get(state);
 		if (cell == null) {
 			cell = cell(state, pos);
-			// The shape of a few blocks, such as an opening shulker box, depends on more than the state. So does whether an open trapdoor is climbed.
-			if (!state.getBlock().hasDynamicShape() && !(climbs && isOpenTrapdoor(state))) known.put(state, cell);
+			// So does whether an open trapdoor is climbed.
+			if (!moves && !(climbs && isOpenTrapdoor(state))) known.put(state, cell);
 		}
+		if (moves || UNSTEADY.contains(cell.kind())) unsteady.add(new Pos(x, y, z));
 		return cell;
+	}
+
+	/** Where somebody has looked at a block that can become something else for the player although it stays the same. */
+	public Set<Pos> unsteady() {
+		return unsteady;
+	}
+
+	/** Whether nothing but blocks can be others than {@code before} saw them, so that whoever remembers that world has to look only at these. Not near an ender dragon. */
+	public boolean differsOnlyInBlocks(LevelGrid before) {
+		return level == before.level && mostDrop == before.mostDrop && sparedHealth == before.sparedHealth && bounds.equals(before.bounds) && !before.nearDragon && breath() == Fumes.NONE && !nearDragon;
 	}
 
 	@Override
@@ -149,6 +181,7 @@ public final class LevelGrid implements Grid {
 		if (breath == null || breathTick != player.tickCount) {
 			breath = Breath.around(player, PathFinder.MAX_DISTANCE).fumes(player, this);
 			breathTick = player.tickCount;
+			nearDragon |= breath != Fumes.NONE || !level.dragonParts().isEmpty();
 		}
 		return breath;
 	}

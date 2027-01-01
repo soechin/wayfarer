@@ -15,6 +15,21 @@ class Changed implements Grid {
 		return cells.cell(x, y, z);
 	}
 
+	/** The steps from there when they are known to be the same as in another world that remembers them, otherwise null. */
+	Steps shared(Pos from) {
+		return null;
+	}
+
+	static Steps shared(Grid world, Pos from) {
+		return world instanceof Changed changed ? changed.shared(from) : null;
+	}
+
+	@Override
+	public Steps steps(Pos from) {
+		Steps elsewhere = shared(from);
+		return elsewhere == null ? Steps.of(this, from) : elsewhere;
+	}
+
 	@Override
 	public boolean hurts(int x, int y, int z) {
 		return world.hurts(x, y, z);

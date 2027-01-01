@@ -2,10 +2,12 @@ package wayfarer.core.nav;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -110,6 +112,70 @@ class StepsTest {
 		Region.around(remembered.andBack(), new Pos(-20, 0, 15), 500);
 		assertEquals(1, looked.values().stream().mapToInt(times -> times).max().orElseThrow());
 		assertSame(remembered.andBack(), remembered.andBack());
+	}
+
+	/** It is changed 20 times, and every time somebody has looked at some of it. */
+	@Test
+	void aWorldThatIsRememberedWhileItChangesIsWhatItIsNow() {
+		Random random = new Random(11);
+		Pos low = new Pos(-99, 0, -99);
+		Pos high = new Pos(99, 0, 99);
+		for (int round = 0; round < 20; round++) {
+			Map<Pos, Cell> cells = blocks(random);
+			int mostDrop = random.nextBoolean() ? Body.MAX_DROP : 6;
+			int mostLift = random.nextInt(3);
+			Remembered known = new Random3D(Map.copyOf(cells), mostDrop, mostLift).remembered();
+			for (int time = 0; time < 20; time++) {
+				Remembered before = known;
+				List<Pos> seen = cells.keySet().stream().filter(_ -> random.nextInt(4) > 0).toList();
+				Map<Pos, Steps> then = new HashMap<>();
+				Map<Pos, Steps> thenBack = new HashMap<>();
+				seen.forEach(place -> then.put(place, before.steps(place)));
+				if (random.nextInt(4) > 0) seen.forEach(place -> thenBack.put(place, before.andBack().steps(place)));
+				Map<Pos, Cell> changed = new HashMap<>();
+				for (int more = random.nextInt(4); more > 0; more--) changed.put(new Pos(random.nextInt(WIDE), random.nextInt(HIGH), random.nextInt(WIDE)), kind(random));
+				cells.putAll(changed);
+				Grid anew = new Random3D(Map.copyOf(cells), mostDrop, mostLift);
+				known = before.then(anew, changed.keySet(), low, high);
+				for (Pos place : cells.keySet()) {
+					assertEquals(anew.cell(place), known.cell(place));
+					assertEquals(anew.steps(place), known.steps(place), () -> "from " + place + " with " + changed);
+					assertEquals(anew.andBack().steps(place), known.andBack().steps(place), () -> "back from " + place + " with " + changed);
+				}
+				then.forEach((place, steps) -> assertEquals(steps, before.steps(place), "who still has the one before finds in it what they have seen"));
+				thenBack.forEach((place, steps) -> assertEquals(steps, before.andBack().steps(place)));
+			}
+		}
+	}
+
+	@Test
+	void whatIsRememberedIsLookedAtAgainOnlyWhereSomethingHasChanged() {
+		Pos start = new Pos(0, 1, 0);
+		Pos block = new Pos(5, 1, 5);
+		List<Integer> looks = new ArrayList<>();
+		for (int side : List.of(10, 30)) {
+			TestGrid world = TestGrid.flat(-side, side, 0);
+			Remembered known = world.remembered();
+			Region.around(known.andBack(), start, Integer.MAX_VALUE);
+			CountedGrid then = new CountedGrid(world.with(Map.of(block, Cell.SOLID)));
+			Region around = Region.around(known.then(then, List.of(block), new Pos(-32, 0, -32), new Pos(31, 0, 31)).andBack(), start, Integer.MAX_VALUE);
+			assertTrue(around.has(block.up(1)) && !around.has(block));
+			looks.add(then.looks());
+		}
+		assertEquals(looks.get(0), looks.get(1), "no more of them in a larger world");
+		assertTrue(looks.get(0) < 20, "only at the block and above it: " + looks.get(0));
+	}
+
+	@Test
+	void whatIsFartherAwayIsLookedAtAnewWithoutAWord() {
+		TestGrid world = TestGrid.flat(-20, 20, 0);
+		Remembered known = world.remembered();
+		Region.around(known.andBack(), new Pos(0, 1, 0), Integer.MAX_VALUE);
+		List<Pos> blocks = List.of(new Pos(-17, 1, 0), new Pos(17, 1, 0), new Pos(0, 1, -17), new Pos(0, 1, 17));
+		Remembered then = known.then(world.with(blocks.stream().collect(Collectors.toMap(block -> block, _ -> Cell.SOLID))), List.of(), new Pos(-16, 0, -16), new Pos(15, 0, 15));
+		blocks.forEach(block -> assertEquals(Cell.SOLID, then.cell(block)));
+		blocks.forEach(block -> assertTrue(then.andBack().standable(block.up(1))));
+		blocks.forEach(block -> assertEquals(Cell.OPEN, known.cell(block)));
 	}
 
 	@Test

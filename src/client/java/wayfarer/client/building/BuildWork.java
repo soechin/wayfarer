@@ -13,6 +13,7 @@ import wayfarer.client.nav.Walking;
 import wayfarer.client.road.NaturalDigging;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.ChangedBlocks;
+import wayfarer.client.world.LevelGrid;
 import wayfarer.client.world.PlayerMotion;
 import wayfarer.core.building.BlockLines;
 import wayfarer.core.building.BuildReport;
@@ -171,6 +172,7 @@ final class BuildWork implements Action {
 	private WaysIn whenFinished = new WaysIn();
 	/** Where something has come or gone since the last look, also what is not the player's work. */
 	private final ChangedBlocks changes;
+	private final KnownBlocks known;
 	/** The {@link Look#pillars} at the last look. */
 	private Set<Pos> pillars = Set.of();
 	private final Views.Found views = new Views.Found();
@@ -227,6 +229,7 @@ final class BuildWork implements Action {
 		helpers.takeOver(before);
 		stands = new Stands(player, helpers, true, true);
 		changes = new ChangedBlocks((ClientLevel) player.level(), Look.around(player, site));
+		known = new KnownBlocks((ClientLevel) player.level(), Look.around(player, site));
 		moving = new Moving(player, doing, helpers, stands, progress);
 		Pos here = BlockSurroundings.pos(player.blockPosition());
 		site.left().stream().min(Comparator.comparingDouble(here::distance)).ifPresent(this::begin);
@@ -301,7 +304,8 @@ final class BuildWork implements Action {
 		if (!looksAgain && seen.at().equals(player.position()) && player.tickCount - seen.tick() < LOOKS_AGAIN && seen.places().equals(places)) {
 			return go(seen);
 		}
-		Look look = new Look(player, site, helpers, moving.throughDoors());
+		LevelGrid blocks = new LevelGrid(player);
+		Look look = new Look(player, site, helpers, known.look(blocks, moving.throughDoors(blocks)));
 		takeIn(look);
 		if (look.grid.swims(look.place)) return ashore(look);
 		if (moving.comesDown()) return null;
@@ -788,7 +792,7 @@ final class BuildWork implements Action {
 		List<Need> needs = site.needs();
 		remember.accept(now);
 		List<Pos> places = missing();
-		Reasons reasons = new Reasons(player, site, moving.throughDoors(), attempts, helpers, stop, over, closing, places);
+		Reasons reasons = new Reasons(player, site, moving.throughDoors(new LevelGrid(player)), attempts, helpers, stop, over, closing, places);
 		return new BuildReport(built.values().stream().mapToInt(Built::blocks).sum(),
 			places.stream().map(place -> new BlockLines.Block(place, site.wanted(place), reasons.of(place))).toList(), needs, helpers.told(), moving.leftOpen());
 	}

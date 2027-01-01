@@ -31,19 +31,14 @@ final class Patched extends Changed {
 	}
 
 	@Override
-	public Steps steps(Pos from) {
-		return Steps.reads(this, from, low, high) ? super.steps(from) : world.steps(from);
+	Steps shared(Pos from) {
+		return Steps.reads(this, from, low, high) ? null : world.steps(from);
 	}
 
 	/** Which ways back there are has to be said anew where the blocks are other ones. */
 	@Override
 	public Grid andBack() {
 		Grid back = world.andBack();
-		return new Back(this) {
-			@Override
-			public Steps steps(Pos from) {
-				return Steps.reads(this, from, low, high) ? super.steps(from) : back.steps(from);
-			}
-		};
+		return new Back(this, from -> Steps.reads(back, from, low, high) ? null : back.steps(from));
 	}
 }

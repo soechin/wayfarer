@@ -374,8 +374,7 @@ final class Moving {
 	}
 
 	/** The world as it is now, for a player who opens the doors on the way from now on. */
-	Grid throughDoors() {
-		LevelGrid blocks = new LevelGrid(player);
+	Grid throughDoors(LevelGrid blocks) {
 		doors = search.doors(Walking.around(player, blocks), WayAhead.closedDoors(player.level(), blocks));
 		return doors;
 	}

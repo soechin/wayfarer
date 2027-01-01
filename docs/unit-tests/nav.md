@@ -583,6 +583,9 @@ What is remembered of a world for many searches in it.
 | `whatIsFarBelowMattersForWhoeverCanSlipDownThere` | On a wall 6 and 22 blocks high, lava that comes to its foot makes every step on top of it as dangerous as it gets |
 | `whereTheWorldEndsNobodyGoesOnAndElsewhereAllIsTheSame` | In 30 random worlds that end at some distance, the moves from every place are those that one finds in a world with nothing to stand on beyond that |
 | `aWorldThatRemembersLooksAtEachBlockOnce` | Two searches around a player look at no block twice |
+| `aWorldThatIsRememberedWhileItChangesIsWhatItIsNow` | 20 random worlds change 20 times each, and what is remembered from before goes on: the blocks and the moves from every place are those of a look at all of it, and whoever still has the world from before finds in it what they have seen |
+| `whatIsRememberedIsLookedAtAgainOnlyWhereSomethingHasChanged` | After one block has come, a search looks at as few blocks in a large world as in a small one |
+| `whatIsFartherAwayIsLookedAtAnewWithoutAWord` | Beyond the part of the world in which somebody tells of each change, blocks are seen that have come without a word |
 | `oneMoreCanLeadFartherThanToANeighbor` | One more move put to those from a place, which leads past the neighbors |
 | `alongSeveralPlacesTheTicksAddUp` | The time along several places, and none when one does not lead to the next |
 | `withoutAnyOtherBlocksItIsTheSameWorld` | Nothing is made anew when no block has changed |

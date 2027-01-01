@@ -1,5 +1,6 @@
 package wayfarer.core.nav;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -13,7 +14,6 @@ public record Steps(double danger, List<Moves.Move> moves) {
 	static final int ASIDE = 1;
 	/** Derived: at most, from less than a block above the place, the feet get to the next block and one more, and the body needs room above that. */
 	private static final int ABOVE = 1 + Body.CLIMB + (int) Math.ceil(Body.HEIGHT);
-
 	static Steps of(Grid grid, Pos from) {
 		// Whoever swims goes the shortest way: they do not slip, and in lava every detour hurts more than what is beside it.
 		return grid.swims(from) ? new Steps(1, allowed(grid, from, Swim.from(grid, from))) : new Steps(Danger.factor(grid, from), allowed(grid, from, Moves.from(grid, from)));
@@ -55,6 +55,17 @@ public record Steps(double danger, List<Moves.Move> moves) {
 	 */
 	private static int below(Grid grid) {
 		return Fall.deepest(grid);
+	}
+
+	/** The places from which what is to be known of the steps can depend on that block, see {@link #reads}. */
+	static List<Pos> readers(Grid grid, Pos block) {
+		List<Pos> all = new ArrayList<>();
+		for (int x = block.x() - ASIDE; x <= block.x() + ASIDE; x++) {
+			for (int z = block.z() - ASIDE; z <= block.z() + ASIDE; z++) {
+				for (int y = block.y() - ABOVE - grid.mostLift(); y <= block.y() + below(grid); y++) all.add(new Pos(x, y, z));
+			}
+		}
+		return all;
 	}
 
 	/** Whether what is to be known of the steps from a place can depend on one of the blocks between these two corners. */
