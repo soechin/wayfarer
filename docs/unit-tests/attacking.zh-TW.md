@@ -114,6 +114,8 @@
 | `aLittleResistanceDoesNotMatter` | 有些殭屍有一點抗擊退，也一樣 |
 | `whatIsFastOrHardlyPushedIsKeptOffAsWell` | 生氣的終界使者很快、豬布獸不太推得動，也不會損血 |
 | `whatIsFastAndReachesFarIsNotKeptOff` | 和生氣的終界使者一樣快、又搆得更遠的生物就擋不開，每 20 刻打中一下 |
+| `aChargeCostsMoreWithEachWholeBlockASecond` | 用矛衝鋒時，每秒多接近一格就多痛一點，小數捨去；太慢就沒有傷害 |
+| `aHitCostsWhatItDoesToWhoStandsStill` | 一下多痛，是以玩家站著、生物過來的情況算的，矛才有差別 |
 | `whatIsBackBeforeTheNextHitHitsAllTheTime` | 天花板很低時，終界使者在下一次打中前就回來了，每 20 刻打中一下 |
 | `withoutRoomItHitsAllTheTime` | 在階梯這種沒有空間的地方，殭屍每 20 刻打中一下 |
 | `whereThereIsRoomTheyAllHitAtOnce` | 在空曠處，兩隻推不開的會同時打 |
@@ -173,6 +175,7 @@
 | `strikesAsSoonAsItIsNearEnough` | 夠近就會打，可能比畫面上看到的早 |
 | `strikesOnlyWhoeverIsAsHighUp` | 打不到比牠高或低太多的玩家 |
 | `strikesAgainAfterItsOwnInterval` | 隔多久再打，看牠是哪一種 |
+| `aSpearHurtsMoreTheFasterTheyGetCloserToEachOther` | 玩家迎向拿矛的生物時會更痛，後退得比牠快時就沒有傷害 |
 | `strikesAllTheTimeWhenItNeedsNoPause` | 不用停頓的（例如史萊姆），只要夠近就每一刻都會打到 |
 | `whatDoesNotStrikeOnlyComesClose` | 苦力怕靠近時不會打人 |
 | `tellsWhenThePlayerRunsIntoIt` | 玩家什麼時候會撞上牠，因為穿不過去 |

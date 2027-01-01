@@ -114,6 +114,8 @@ How much health a fight will likely cost.
 | `aLittleResistanceDoesNotMatter` | Nor does a zombie with the little resistance that some have |
 | `whatIsFastOrHardlyPushedIsKeptOffAsWell` | Neither do an angry enderman, which is fast, and a hoglin, which is hardly pushed |
 | `whatIsFastAndReachesFarIsNotKeptOff` | One as fast as an angry enderman that reaches farther does, and hits every 20 ticks |
+| `aChargeCostsMoreWithEachWholeBlockASecond` | A charge with a spear adds a part of each block a second, rounded down, and does nothing when it is too slow |
+| `aHitCostsWhatItDoesToWhoStandsStill` | What a hit costs is reckoned for a player who stands while the mob comes, which matters for a spear |
 | `whatIsBackBeforeTheNextHitHitsAllTheTime` | An enderman below a low ceiling is back before the next hit, so it hits every 20 ticks |
 | `withoutRoomItHitsAllTheTime` | A zombie hits every 20 ticks where there is no room, as on a stairway |
 | `whereThereIsRoomTheyAllHitAtOnce` | In the open, two that cannot be pushed hit at the same time |
@@ -173,6 +175,7 @@ When a mob strikes while the player goes one way.
 | `strikesAsSoonAsItIsNearEnough` | It strikes when it is near enough, which may be sooner than it is seen there |
 | `strikesOnlyWhoeverIsAsHighUp` | It does not strike a player who is above or below it |
 | `strikesAgainAfterItsOwnInterval` | It strikes again after as many ticks as its kind needs |
+| `aSpearHurtsMoreTheFasterTheyGetCloserToEachOther` | A spear hurts more when the player walks toward the mob, and does nothing when they walk away faster than it comes |
 | `strikesAllTheTimeWhenItNeedsNoPause` | One that needs no pause, as a slime, strikes in every tick in which it is near enough |
 | `whatDoesNotStrikeOnlyComesClose` | A creeper that comes close does not strike |
 | `tellsWhenThePlayerRunsIntoIt` | When the player runs into it, because they do not get through |

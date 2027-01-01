@@ -58,9 +58,17 @@ public record Melee(At at, double half, double reach, DoubleUnaryOperator mine, 
 		return new Melee(at, half, reach, _ -> 0, level, recovering, quiet, sent, false, 0, foe, sight);
 	}
 
-	/** What it costs the player when it gets to them. A creeper only begins to swell then, and an archer still shoots. */
-	double damage() {
-		return foe.attack() == Attack.HITS ? foe.damage() : 0;
+	/**
+	 * What it costs the player when it gets to them. A creeper only begins to swell then, and an archer still shoots.
+	 *
+	 * @param closer by how many blocks they get closer to each other in that tick
+	 */
+	double damage(double closer) {
+		return foe.attack() == Attack.HITS ? foe.damage(closer) : 0;
+	}
+
+	private static double far(List<Pursuit> course, Path player, int tick) {
+		return player.at(tick).distance(course.get(tick).x(), course.get(tick).z());
 	}
 
 	/** Half of how much farther the player reaches from here than the mob: when it is there, there is as much time to hit it as to get away. */
@@ -141,10 +149,12 @@ public record Melee(At at, double half, double reach, DoubleUnaryOperator mine, 
 			Pursuit mob = course.get(t);
 			// Vanilla: bodies that touch push each other away (LivingEntity.pushEntities), so none gets through the player to the other side.
 			if (player.at(t).distance(mob.x(), mob.z()) > half + Body.HALF_WIDTH) toward = Blow.toward(mob.x() - player.at(t).x(), mob.z() - player.at(t).z());
-			if (t < soonest(next) || damage() == 0 || room(mob, player, t) >= 0) continue;
+			if (t < soonest(next) || room(mob, player, t) >= 0) continue;
+			double damage = damage(far(course, player, t - 1) - far(course, player, t));
+			if (damage == 0) continue;
 			double likely = t >= next ? 1 : EARLY;
 			Hurl hurl = foe.strikes().hurl();
-			blows.add(new Blow(t, toward, 0, damage(), falls.thrown(hurl, t, toward), likely, foe.blocked()));
+			blows.add(new Blow(t, toward, 0, damage, falls.thrown(hurl, t, toward), likely, foe.blocked()));
 			List<Landing> hurled = foe.blocked() ? falls.behindShield(hurl, t, toward) : List.of();
 			if (!hurled.isEmpty()) blows.add(new Blow(t, toward, 0, 0, hurled, likely * Falls.often(hurl), false));
 			if (t >= next) next = t + foe.every();

@@ -27,11 +27,15 @@ final class Fights {
 	/** One that nothing pushes away, as on a stairway, behind the shield of the player. */
 	static final Foe ZOMBIE_ON_STAIRS = foe(6, 3, 0.23, 0, false, 2, Attack.HITS, true);
 
+	/** Vanilla: with an iron spear, which reaches 2.25 blocks and adds 0.95 for each block a second from 0.92 on. */
+	static final Foe ZOMBIE_WITH_SPEAR = new Foe(6, 0.23, 0, true, 2,
+		new Strikes(Attack.HITS, 2.25, closer -> FightOdds.charge(3, closer, 0.95, 0.92), 20, false, Hurl.AS_USUAL));
+
 	private Fights() {
 	}
 
 	static Foe foe(int hits, double damage, double speed, double resistance, boolean room, double above, Attack attack, boolean blocked) {
-		return new Foe(hits, speed, resistance, room, above, new Strikes(attack, Melee.MOB_REACH, damage, 20, blocked, Hurl.AS_USUAL));
+		return new Foe(hits, speed, resistance, room, above, new Strikes(attack, Melee.MOB_REACH, _ -> damage, 20, blocked, Hurl.AS_USUAL));
 	}
 
 	/** One that the player can hit now, but that saves them nothing in the rest of the fight. */

@@ -433,15 +433,21 @@ public class AttackGameTest implements FabricClientGameTest {
 
 	/**
 	 * Nothing keeps off a rider whose horse is faster than the player walks back. Derived: the 6 hits that kill the zombie take 10 ticks each, so it strikes 3 times
-	 * meanwhile, and one blow more is added. Vanilla: a blow costs 3 health, and 5 more with the sword.
+	 * meanwhile, and one blow more is added. Vanilla: a blow costs 3 health, and 5 more with the sword. With the spear a horse is 1.4
+	 * times as fast, which makes 4.9 blocks a second here. For each of them the spear adds 0.95, which is 4 more.
 	 */
 	private static void asksBeforeAFightWithARider(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("stone_sword"));
-		summon(ctx, server, "zombie_horse", BEHIND, "NoAI:1b,attributes:[{id:movement_speed,base:0.35}],"
-			+ "Passengers:[{id:zombie,NoAI:1b,IsBaby:0b,equipment:{mainhand:{id:iron_sword}}}]");
+		asksBeforeAFightWithARider(ctx, server, mcp, "iron_sword", 0.35, 4 * 8);
+		asksBeforeAFightWithARider(ctx, server, mcp, "iron_spear", 0.24, 4 * 7);
+	}
+
+	private static void asksBeforeAFightWithARider(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String weapon, double speed, int cost) {
+		summon(ctx, server, "zombie_horse", BEHIND, "NoAI:1b,attributes:[{id:movement_speed,base:" + speed + "}],"
+			+ "Passengers:[{id:zombie,NoAI:1b,IsBaby:0b,equipment:{mainhand:{id:" + weapon + "}}}]");
 		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(Zombie.class, new AABB(BEHIND).inflate(2)).stream().anyMatch(one -> one.isPassenger() && !one.getMainHandItem().isEmpty()));
-		check("ERR NOT_ALLOWED | fighting the zombie with stone_sword could cost you 32 health, and you have 20 | hint=go away from it with goto; to fight"
-			+ " although it may kill you, call attack again with anyway=true", attack(ctx, mcp, "zombie", false), "on a zombie with an iron_sword on a horse");
+		check("ERR NOT_ALLOWED | fighting the zombie with stone_sword could cost you " + cost + " health, and you have 20 | hint=go away from it with goto; to fight"
+			+ " although it may kill you, call attack again with anyway=true", attack(ctx, mcp, "zombie", false), "on a zombie with an " + weapon + " on a horse");
 		reset(ctx, server);
 	}
 

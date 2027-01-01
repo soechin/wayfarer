@@ -1,5 +1,6 @@
 package wayfarer.core.attacking;
 
+import wayfarer.core.control.WaitLimits;
 import wayfarer.core.nav.Body;
 import wayfarer.core.nav.Stride;
 import wayfarer.core.nav.Stride.At;
@@ -9,6 +10,7 @@ import wayfarer.core.result.ToolResult;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.DoubleUnaryOperator;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -37,12 +39,12 @@ public final class FightOdds {
 	 * How a mob hurts the player.
 	 *
 	 * @param reach   how far from its body it hits
-	 * @param damage  what one hit, arrow or explosion of it costs them
+	 * @param damage  what one hit, arrow or explosion of it costs them when the two of them get closer to each other by so many blocks in that tick, which matters for a spear
 	 * @param every   how many game ticks after one hit the next one can come
 	 * @param blocked whether they have a shield that stops it, and is for it
 	 * @param hurl    how it throws them
 	 */
-	public record Strikes(Attack attack, double reach, double damage, int every, boolean blocked, Hurl hurl) {
+	public record Strikes(Attack attack, double reach, DoubleUnaryOperator damage, int every, boolean blocked, Hurl hurl) {
 	}
 
 	/**
@@ -80,8 +82,14 @@ public final class FightOdds {
 			return strikes.reach();
 		}
 
+		/** What a hit of it costs a player who stands still. */
 		public double damage() {
-			return strikes.damage();
+			return damage(step());
+		}
+
+		/** What it costs when the two of them get closer to each other by so many blocks in that tick. */
+		double damage(double closer) {
+			return strikes.damage().applyAsDouble(closer);
 		}
 
 		int every() {
@@ -224,6 +232,20 @@ public final class FightOdds {
 	public static double blast(double radius, double far) {
 		double force = 1 - far / (2 * radius);
 		return force < 0 ? 0 : (force * force + force) / 2 * 7 * 2 * radius + 1;
+	}
+
+	/**
+	 * What a mob does that charges with a spear, before difficulty and armor. Vanilla: what it does with its bare hand, and more by how fast it and the player get
+	 * closer to each other, in blocks a second ({@code KineticWeapon.damageEntities}).
+	 *
+	 * @param blow   what it does with its bare hand
+	 * @param closer by how many blocks they do in a tick
+	 * @param force  how much each block a second adds
+	 * @param least  how many a second it takes to do anything
+	 */
+	public static double charge(double blow, double closer, double force, double least) {
+		double speed = closer * WaitLimits.SECOND;
+		return speed < least ? 0 : blow + Math.floor(speed * force);
 	}
 
 	/**

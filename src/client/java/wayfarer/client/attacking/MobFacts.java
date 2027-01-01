@@ -2,6 +2,7 @@ package wayfarer.client.attacking;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -44,6 +45,8 @@ import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
+import net.minecraft.world.item.component.AttackRange;
+import net.minecraft.world.item.component.KineticWeapon;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -66,6 +69,7 @@ import wayfarer.core.nav.Body;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.function.DoubleUnaryOperator;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -96,6 +100,9 @@ final class MobFacts {
 	private static final Identifier ANGER = Identifier.withDefaultNamespace("attacking");
 	/** Derived: halfway between how wide a shulker opens to peep, 0.3, and to shoot, 1 (vanilla: {@code ShulkerPeekGoal} and {@code ShulkerAttackGoal}). */
 	private static final float OPEN = 0.65F;
+
+	/** Vanilla: a mob needs only so much of the speed at which the spear of a player does anything ({@code KineticWeapon.damageEntities}). */
+	private static final float LEAST_OF_A_MOB = 0.2F;
 
 	private MobFacts() {
 	}
@@ -230,18 +237,19 @@ final class MobFacts {
 		boolean blocked = hitsBack && Shield.isReady(player) && Shield.isFor(mob);
 		Attack attack = mob instanceof Creeper ? Attack.EXPLODES : shoots(mob) ? Attack.SHOOTS : Attack.HITS;
 		return new Foe(Weapons.hits(player, mob), speed(mob), resistance(mob), room, above(mob),
-			new Strikes(attack, reach(mob), hitsBack ? damage(player, mob, room) : 0, every(mob), blocked, hurl(mob)));
+			new Strikes(attack, reach(mob), hitsBack ? damage(player, mob, room) : _ -> 0, every(mob), blocked, hurl(mob)));
 	}
 
 	/**
-	 * How fast it comes at the player, as the movement speed. Vanilla: a rider moves what it rides ({@code Mob.getNavigation}).
+	 * How fast it comes at the player, as the movement speed. Vanilla: a rider moves what it rides ({@code Mob.getNavigation}), and that gets faster while the rider
+	 * charges with a spear ({@code SpearUseGoal.tick}).
 	 */
 	private static double speed(Mob mob) {
 		// Vanilla: it cannot move a boat or a minecart.
 		if (!(mob.getRootVehicle() instanceof Mob mover)) return 0;
 		// Vanilla: anger makes only its own legs faster, and an angry piglin does not look angry for half a second after each blow (ZombieAttackGoal.tick).
 		boolean angry = mover != mob || mob.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(ANGER);
-		return mover.getAttributeValue(Attributes.MOVEMENT_SPEED) * kind(mob).pace(shoots(mob), angry);
+		return mover.getAttributeValue(Attributes.MOVEMENT_SPEED) * kind(mob).pace(shoots(mob), angry) * (spear(mob) == null ? 1 : mover.chargeSpeedModifier());
 	}
 
 	/** Which part of a push it does not feel. Vanilla: what one does to a rider is gone in the next tick ({@code Entity.rideTick}). */
@@ -255,11 +263,18 @@ final class MobFacts {
 	}
 
 	/**
-	 * How far from its body it hits. Vanilla: a rider does so from where the body ends that carries it ({@code Mob.getAttackBoundingBox}).
+	 * How far from its body it hits. Vanilla: what it holds can have a reach of its own, as a spear has, and a rider hits from where the body ends that carries it
+	 * ({@code Mob.isWithinMeleeAttackRange} and {@code getAttackBoundingBox}).
 	 */
 	private static double reach(Mob mob) {
+		AttackRange range = mob.getActiveItem().get(DataComponents.ATTACK_RANGE);
 		double beside = mob.getVehicle() == null ? 0 : Math.max(0, mob.getVehicle().getBbWidth() - mob.getBbWidth()) / 2;
-		return beside + Melee.MOB_REACH;
+		return beside + (range == null ? Melee.MOB_REACH : range.effectiveMaxRange(mob));
+	}
+
+	/** What it charges with, or null when it holds no spear. */
+	private static KineticWeapon spear(Mob mob) {
+		return mob.getMainHandItem().get(DataComponents.KINETIC_WEAPON);
 	}
 
 	/** Vanilla: only {@code Hoglin}, {@code Zoglin} and {@code Ravager} do something of their own in {@code blockedByItem}. */
@@ -278,13 +293,18 @@ final class MobFacts {
 		return kind(mob).shotEvery(difficulty(player) == Difficulty.HARD);
 	}
 
-	/** What one hit, arrow or explosion of it costs the player with what they wear. */
-	private static double damage(LocalPlayer player, Mob mob, boolean room) {
-		if (shoots(mob)) return shot(player, mob, mob);
+	/** What one hit, arrow or explosion of it costs the player with what they wear, by how many blocks they get closer to each other in that tick. */
+	private static DoubleUnaryOperator damage(LocalPlayer player, Mob mob, boolean room) {
 		// One that another mod adds need not have it.
 		double blow = kind(mob).damage(usual(mob).hasAttribute(Attributes.ATTACK_DAMAGE) ? usual(mob).getValue(Attributes.ATTACK_DAMAGE) : 0);
-		return hurts(player, mob, mob instanceof Creeper creeper ? FightOdds.blast(radius(creeper), room)
+		KineticWeapon spear = spear(mob);
+		if (spear != null) {
+			double least = spear.damageConditions().map(KineticWeapon.Condition::minRelativeSpeed).orElse(Float.MAX_VALUE) * LEAST_OF_A_MOB;
+			return closer -> hurts(player, mob, FightOdds.charge(blow, closer, spear.damageMultiplier(), least));
+		}
+		double damage = shoots(mob) ? shot(player, mob, mob) : hurts(player, mob, mob instanceof Creeper creeper ? FightOdds.blast(radius(creeper), room)
 			: Weapons.modifiers(mob.getMainHandItem()).compute(Attributes.ATTACK_DAMAGE, blow, EquipmentSlot.MAINHAND));
+		return _ -> damage;
 	}
 
 	private static MobKind kind(Mob mob) {

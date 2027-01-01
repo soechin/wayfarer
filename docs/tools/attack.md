@@ -221,7 +221,7 @@ Everything else can be attacked. An animal of the player in a fence looks like a
 
 Before it begins, the tool works out what it will likely cost:
 
-- **What one hit costs**, from the damage of a mob of that kind, size and age, its weapon, the difficulty, and the armor of the player.
+- **What one hit costs**, from the damage of a mob of that kind, size and age, its weapon, the difficulty, and the armor of the player. A spear does more the faster the mob gets closer to the player, so it is reckoned by how fast the mob charges.
 - **How often it hits**: never when a player who steps back after each hit can hit it again before it gets to them. That holds for nearly all mobs where there is room to push them away. Without it, as on a stairway or below a low ceiling, it strikes as often as its kind can: most mobs once a second, a hoglin every 2 seconds, and a slime all the time. Slimes and magma cubes get on only with their jumps and rest in between, so they come later than their speed says. A rider comes as fast as what carries them, and no hit pushes them away, as in vanilla. So only walking back keeps them off, and not when they come faster.
 - **How many there are**: each one after the fourth is counted with one hit.
 - **Arrows**, fireballs and the like: one from each archer, and one more.
@@ -324,7 +324,7 @@ Killed, with the reply as expected:
 
 Not attacked:
 
-- `NOT_ALLOWED`: a villager, a cow with a name, a tame horse, a warden without `anyway`, a wither skeleton of which one hit would kill the player, and anything in spectator mode. When the player loses health on the way to a calm wither skeleton, they do not hit it either. For one of 9 zombified piglins 24 blocks away they do not even set out. A zombie with an iron sword on a fast zombie horse could cost them 32 health.
+- `NOT_ALLOWED`: a villager, a cow with a name, a tame horse, a warden without `anyway`, a wither skeleton of which one hit would kill the player, and anything in spectator mode. When the player loses health on the way to a calm wither skeleton, they do not hit it either. For one of 9 zombified piglins 24 blocks away they do not even set out. A zombie with an iron sword on a fast zombie horse could cost them 32 health, and one with an iron spear on a slower one 28.
 - `CANNOT_REACH`: a kind of which there is none.
 - `NO_PATH`: a cow in a fence, and an enderman on a pillar.
 - `INVALID_ARGUMENT`: a mob that does not exist.

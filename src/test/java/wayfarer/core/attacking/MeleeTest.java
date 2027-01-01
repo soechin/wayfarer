@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static wayfarer.core.attacking.Fights.BLOCKED_ZOMBIE;
 import static wayfarer.core.attacking.Fights.FEET;
 import static wayfarer.core.attacking.Fights.ZOMBIE;
+import static wayfarer.core.attacking.Fights.ZOMBIE_WITH_SPEAR;
 import static wayfarer.core.attacking.Fights.foe;
 import static wayfarer.core.attacking.Fights.melee;
 import static wayfarer.core.attacking.Fights.noFalls;
@@ -32,9 +33,9 @@ class MeleeTest {
 
 	@Test
 	void onlyACreeperOrAnArcherDoesNotHurtByComingClose() {
-		assertEquals(3, at(3).damage());
-		assertEquals(0, kind(3, foe(4, 20, 0.25, 0, true, 2, Attack.EXPLODES, false)).damage());
-		assertEquals(0, kind(3, foe(4, 4, 0.25, 0, true, 2, Attack.SHOOTS, false)).damage());
+		assertEquals(3, at(3).damage(0));
+		assertEquals(0, kind(3, foe(4, 20, 0.25, 0, true, 2, Attack.EXPLODES, false)).damage(0));
+		assertEquals(0, kind(3, foe(4, 4, 0.25, 0, true, 2, Attack.SHOOTS, false)).damage(0));
 	}
 
 	@Test
@@ -95,15 +96,28 @@ class MeleeTest {
 	void strikesAgainAfterItsOwnInterval() {
 		Path longer = path(0, 27);
 		assertEquals(List.of(1, 21), strikes(at(1), longer, 0, Hits.NEVER));
-		Foe slow = new Foe(6, 0.23, 0, true, 2, new Strikes(Attack.HITS, Melee.MOB_REACH, 3, 25, false, Hurl.AS_USUAL));
+		Foe slow = new Foe(6, 0.23, 0, true, 2, new Strikes(Attack.HITS, Melee.MOB_REACH, _ -> 3, 25, false, Hurl.AS_USUAL));
 		assertEquals(List.of(1, 26), strikes(kind(1, slow), longer, 0, Hits.NEVER));
 		assertEquals(List.of(6), strikes(zombie(0, 1, 0, 5, ZOMBIE), STANDING, 0, Hits.NEVER), "it has just struck");
+	}
+
+	/** It comes 2.3 blocks in a second, and the player 4 more or away from it. */
+	@Test
+	void aSpearHurtsMoreTheFasterTheyGetCloserToEachOther() {
+		assertEquals(3 + 2, hurtByASpear(STANDING));
+		assertEquals(3 + 5, hurtByASpear(path(0.2, 20)));
+		assertEquals(0, hurtByASpear(BACK));
+	}
+
+	private static double hurtByASpear(Path path) {
+		Melee mob = melee(new At(0, 2.5), 0.3, 0.3 + ZOMBIE_WITH_SPEAR.reach() + 0.3, 3, 0, 0, ZOMBIE_WITH_SPEAR);
+		return blows(mob, path, noFalls(path), 0, Hits.NEVER).stream().findFirst().map(Blow::damage).orElse(0.0);
 	}
 
 	/** As a slime, which hurts whoever it touches. */
 	@Test
 	void strikesAllTheTimeWhenItNeedsNoPause() {
-		Foe slime = new Foe(6, 0.23, 0, true, 2, new Strikes(Attack.HITS, Melee.MOB_REACH, 3, 1, false, Hurl.AS_USUAL));
+		Foe slime = new Foe(6, 0.23, 0, true, 2, new Strikes(Attack.HITS, Melee.MOB_REACH, _ -> 3, 1, false, Hurl.AS_USUAL));
 		assertEquals(IntStream.rangeClosed(1, STANDING.ticks()).boxed().toList(), strikes(kind(1, slime), STANDING, 0, Hits.NEVER));
 	}
 
@@ -135,7 +149,7 @@ class MeleeTest {
 
 	@Test
 	void whatIsKilledDoesNotStrikeAgain() {
-		Melee golem = kind(1, new Foe(1, 0.23, 1, true, 2, new Strikes(Attack.HITS, Melee.MOB_REACH, 3, 5, false, Hurl.AS_USUAL)));
+		Melee golem = kind(1, new Foe(1, 0.23, 1, true, 2, new Strikes(Attack.HITS, Melee.MOB_REACH, _ -> 3, 5, false, Hurl.AS_USUAL)));
 		List<Pursuit> course = golem.course(golem.walk(STANDING), STANDING, 0, 7);
 		assertEquals(List.of(1, 6), golem.blows(course, STANDING, noFalls(STANDING), 7, true).stream().map(Blow::tick).toList());
 		assertEquals(List.of(1, 6, 11, 16), golem.blows(course, STANDING, noFalls(STANDING), 7, false).stream().map(Blow::tick).toList());
@@ -160,7 +174,7 @@ class MeleeTest {
 	@Test
 	void onlyWhatStrikesOnceInARoundDoesSoTooEarly() {
 		Path longer = path(0, 27);
-		Foe hoglin = new Foe(6, 0.23, 0, true, 2, new Strikes(Attack.HITS, Melee.MOB_REACH, 3, 40, false, Hurl.AS_USUAL));
+		Foe hoglin = new Foe(6, 0.23, 0, true, 2, new Strikes(Attack.HITS, Melee.MOB_REACH, _ -> 3, 40, false, Hurl.AS_USUAL));
 		assertEquals(1, blows(kind(1, hoglin), longer, noFalls(longer), 0, Hits.NEVER).size());
 	}
 
@@ -239,7 +253,7 @@ class MeleeTest {
 
 	private static List<Blow> atTheEdge(Ground ground, Hurl hurl) {
 		Path path = path(0, 1);
-		Melee mob = kind(1, new Foe(6, 0.23, 0, true, 2, new Strikes(Attack.HITS, Melee.MOB_REACH, 3, 20, true, hurl)));
+		Melee mob = kind(1, new Foe(6, 0.23, 0, true, 2, new Strikes(Attack.HITS, Melee.MOB_REACH, _ -> 3, 20, true, hurl)));
 		return blows(mob, path, new Falls(ground, FEET, path, 20), 0, Hits.NEVER);
 	}
 
