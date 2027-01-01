@@ -161,11 +161,13 @@ class RouteTest {
 	void showsWhatIsAheadToTheEnd() {
 		DoorScene scene = DoorScene.of(DOOR);
 		Route route = route(scene, -2, 2);
-		Way way = route.way(scene.world, 1);
+		Way way = route.way(scene.world, 1, 3);
 		assertEquals(List.of(new Way.Spot(0.5, 1, -0.5), new Way.Spot(0.5, 1, 0.5), new Way.Spot(0.5, 1, 1.5), new Way.Spot(0.5, 1, 2.5)), way.ahead());
 		assertEquals(new Way.Spot(0.5, 1, 2.5), way.goal());
 		assertEquals("1/4", way.progress());
-		assertEquals(1, route.way(scene.world, 4).ahead().size(), "at the end");
+		assertEquals(2, way.sprinted());
+		assertEquals(1, route.way(scene.world, 4, 0).ahead().size(), "at the end");
+		assertEquals(0, route.way(scene.world, 4, 0).sprinted(), "a walk that is over");
 	}
 
 	/** The player hangs on it where a jump would not get them, and gets up without a block. */

@@ -144,6 +144,25 @@ class LegsTest {
 		go(grid, new Pos(3, 2 * HIGH + 1, 0), new Pos(-2, 1, 0));
 	}
 
+	/** It heads for the sixth step, or for the fifth after one into the middle of the place where it starts. */
+	@Test
+	void theWayTellsToWhichStepTheySprintToALadder() {
+		TestGrid grid = TestGrid.flat(-12, 3, 0);
+		grid.column(1, 1, 0, HIGH);
+		for (int y = 1; y <= HIGH; y++) grid.set(0, y, 0, Cell.climbable(1, 0));
+		Pos start = new Pos(-9, 1, 0);
+		List<Pos> route = PathFinder.find(grid, start, Goal.at(new Pos(1, HIGH + 1, 0))).steps();
+		assertEquals(new Way.Spot(-3.5, 1, 0.5), sprintsTo(Follower.of(grid, start, start, route, false), 0.5));
+		assertEquals(new Way.Spot(-4.5, 1, 0.5), sprintsTo(Follower.of(grid, new Pos(-9, 1, 1), start, route, false), 1.1));
+	}
+
+	/** For a player who stands at this z beside the start. */
+	private static Way.Spot sprintsTo(Follower follower, double z) {
+		assertTrue(follower.tick(new Motion(-8.5, 1, z, 0, 0, 0, true, false, Body.push(true, Body.MOVEMENT_SPEED, Body.FRICTION), Body.keep(true, Body.FRICTION))).sprint());
+		assertEquals(0, follower.way().done());
+		return follower.way().ahead().get(follower.way().sprinted());
+	}
+
 	/** Whatever stands beside each other, wherever a route is found that climbs, vanilla gets the player along it without a fall that hurts. */
 	@Test
 	void everyRouteThatClimbsCanBeWalked() {

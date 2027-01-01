@@ -13,10 +13,17 @@ import wayfarer.core.nav.Way;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Shows where the player is walking: a line on the floor along the rest of the way, and a frame around the block of the goal. */
+/** Shows where the player is walking: a line on the floor along the rest of the way, of another color where they sprint now, and a frame around the block of the goal. */
 final class WayMarks {
 	/** Design choice: a pale mint, which neither grass, stone, sand nor snow has. RGB. */
 	private static final int COLOR = 0xA0FFE4;
+	/**
+	 * Design choice: a pale lime for where the player sprints now. It is as bright as {@link #COLOR} and only of another hue (CIELAB: both have a lightness of 94).
+	 * Derived from the floors on screenshots of grass, stone, deepslate, sand, red sand, snow, planks and prismarine: it differs by 39 or more from {@link #COLOR}
+	 * and by 36 or more from the floor (CIE76). Two shades of blue, cyan, green and yellow come nearer to one of the two. Cost: on sand it is less striking than
+	 * elsewhere.
+	 */
+	private static final int SPRINTED = 0xC8FF80;
 	/** Design choice: how opaque the line is where it is strongest and behind blocks. Of 255. */
 	private static final int BEHIND = 0xA8;
 	/**
@@ -68,6 +75,6 @@ final class WayMarks {
 	private static Corner corner(Trail.Slice slice, int side, int opaque) {
 		Vector middle = slice.middle();
 		return new Corner(new Vec3(middle.x() + side * slice.side().x(), middle.y() + side * slice.side().y(), middle.z() + side * slice.side().z()),
-			ARGB.color((int) Math.round(opaque * slice.strength()), COLOR));
+			ARGB.color((int) Math.round(opaque * slice.strength()), ARGB.srgbLerp((float) slice.sprint(), COLOR, SPRINTED)));
 	}
 }

@@ -464,6 +464,8 @@
 | `slowsDownEarlierOnIce` | 在藍冰上會多滑 2.5 格，所以提早那麼多停止衝刺 |
 | `walksBackToTheRouteAfterAPush` | 被推到火旁邊後，用走的回到路線上 |
 | `walksOnWhereTheStraightWayEnds` | 路旁邊起火時就停止衝刺 |
+| `theWayTellsToWhichStepItSprints` | 要顯示的路線會說衝刺到哪一步，也就是正在前往的那一步的前一步；出發前和改用走的之後都沒有 |
+| `theWayTellsOfNoSprintAfterAWalkThatFailed` | 因為龍息而停下來時，路線上沒有衝刺 |
 | `touchesNothingAtASprint` | 照原版的方式移動，走過隨機擺了牆、火和深洞的地面，石頭和藍冰都有：都走得到，身體從來沒有碰到這些東西 |
 
 ## WalkerDoorwayTest
@@ -603,6 +605,7 @@
 | `endsWhenDragonsBreathComesToTheShore` | 岸上出現龍之吐息時也會結束 |
 | `eachPartOfTheWayGetsItsOwnTime` | 每一段最多 50 tick，超過就是卡住；`maxTicks` 把每一段都算進去 |
 | `theWayLeadsThroughTheWaterToTheGoal` | HUD 上的線和進度把游泳和走路算成同一條路 |
+| `theWayTellsToWhichStepTheySprintAshore` | 線上會標出在陸地上衝刺的路段，在水裡沒有 |
 | `whoeverSetsOutAshoreOnlyWalks` | 從岸上出發時就是一般走路 |
 | `climbsUpALadderAboveTheWater` | 從水裡爬上梯子，再到頂端的地面；梯子不見時就結束 |
 
@@ -684,6 +687,7 @@
 | `goesOnFromWhereverTheyHang` | 從梯子中間出發，在一格裡的任何高度都可以 |
 | `endsWhereTheyAreToHang` | 從下面和從上面爬到梯子中間，頭都離開上面第二格 |
 | `climbsTwoLaddersOneAfterTheOther` | 兩座梯子之間有地面 |
+| `theWayTellsToWhichStepTheySprintToALadder` | 走向梯子的路上，標出的是正確的那一步；一開始要先走到所在那格的中間時也一樣 |
 | `everyRouteThatClimbsCanBeWalked` | 20,000 個隨機世界：只要路線有攀爬，玩家都能準時走到底，也不會摔傷 |
 
 ## GazeTest
@@ -705,3 +709,4 @@
 | 測試 | 檢查什麼 |
 |---|---|
 | `progressIsWhatIsDoneOfAll` | 例如 `14/25` |
+| `whoWalksDoesNotSprintWhereThereIsRoomForIt` | 玩家只用走的時候，路線上沒有衝刺 |

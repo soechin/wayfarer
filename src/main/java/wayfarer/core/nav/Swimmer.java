@@ -134,7 +134,7 @@ final class Swimmer implements Follower {
 	public Way way() {
 		int reached = ashore == null ? next - 1 : places.size() - 1 - ashore.way().all() + ashore.way().done();
 		List<Way.Spot> ahead = places.subList(reached, places.size()).stream().map(place -> Way.Spot.of(grid, place)).toList();
-		return new Way(ahead, Way.Spot.of(grid, places.getLast()), reached, places.size() - 1);
+		return new Way(ahead, Way.Spot.of(grid, places.getLast()), reached, places.size() - 1, ashore == null ? 0 : ashore.way().sprinted());
 	}
 
 	@Override

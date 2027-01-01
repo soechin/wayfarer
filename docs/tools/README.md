@@ -577,6 +577,7 @@ In the world there are marks that only this player sees:
 | Mark | When |
 |---|---|
 | A thin mint-colored line on the floor along the whole way to the target, or on the water | `goto`, `sail` and `enter_portal`, and `mine`, `build`, `level_ground`, `tear_down`, `farm` and the tools that [walk closer](#getting-within-reach) on each way that they walk; with `make_path` it goes as far as nothing has to be dug or placed |
+| The next few blocks of this line in a pale lime | The player sprints there now. It does not tell where they are going to sprint later |
 | A mint frame around the block of the target | All of the time that these tools walk |
 | An orange frame around the blocks to dig, and a faint orange tint on them | `make_path`, `mine`, `build`, `level_ground`, `tear_down`, `farm` and `break_block` |
 | A see-through block in a violet frame where one will be placed | `make_path`, `mine`, `build`, `level_ground`, `tear_down`, `farm` and `place_block` |
@@ -707,6 +708,7 @@ A `goto` to a target 45 blocks away:
 
 - Before the walk nothing is mint-colored.
 - During the walk the line is on the floor, and the target is marked above it, at the horizon.
+- While the player sprints, the line is lime-colored right before them and not farther on. It is all mint for a player who has too little food to sprint.
 - The line can be seen behind a wall, also after a step that turns its back to the player, and with improved transparency on in the video settings.
 - With the HUD hidden they go away, and they come back with it.
 - After pausing they are gone.

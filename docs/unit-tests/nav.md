@@ -464,6 +464,8 @@ Where the player sprints on the way.
 | `slowsDownEarlierOnIce` | On blue ice, where it slides 2.5 blocks, it stops sprinting that much earlier |
 | `walksBackToTheRouteAfterAPush` | Beside a fire after a push, it walks back to the route |
 | `walksOnWhereTheStraightWayEnds` | It stops sprinting when fire appears beside the way |
+| `theWayTellsToWhichStepItSprints` | The way to show tells of a sprint to the step before the one that it heads for, and of none before it sets out and once it walks |
+| `theWayTellsOfNoSprintAfterAWalkThatFailed` | It tells of none while it stops because of dragon's breath |
 | `touchesNothingAtASprint` | Moved as in vanilla, over random ground with walls, fires and deep holes, of stone and of blue ice, it arrives and its body never gets into any of them |
 
 ## WalkerDoorwayTest
@@ -603,6 +605,7 @@ What to press while swimming, and when it ends.
 | `endsWhenDragonsBreathComesToTheShore` | Dragon's breath on the shore does, too |
 | `eachPartOfTheWayGetsItsOwnTime` | Every part may take 50 ticks, then the player is stuck; `maxTicks` counts all parts |
 | `theWayLeadsThroughTheWaterToTheGoal` | The line and the progress on the HUD count the water and the walk as one way |
+| `theWayTellsToWhichStepTheySprintAshore` | The line tells of a sprint on land, and of none in the water |
 | `whoeverSetsOutAshoreOnlyWalks` | From a shore the walk is an ordinary one |
 | `climbsUpALadderAboveTheWater` | Up out of the water onto the ladder, on to a floor at its top, and over when the ladder is gone |
 
@@ -684,6 +687,7 @@ Whether the player gets along such a route. A simulated player moves as vanilla 
 | `goesOnFromWhereverTheyHang` | From the middle of a ladder, at any height in a block |
 | `endsWhereTheyAreToHang` | To the middle of a ladder, from below and from above, with the head out of the block two above |
 | `climbsTwoLaddersOneAfterTheOther` | With a floor in between |
+| `theWayTellsToWhichStepTheySprintToALadder` | The line tells of the right step on the walk to a ladder, also when it begins with a step into the middle of the place where it starts |
 | `everyRouteThatClimbsCanBeWalked` | In 20,000 random worlds: wherever a route climbs, the player gets to its end in time, and no fall hurts them |
 
 ## GazeTest
@@ -705,3 +709,4 @@ How far a walk has come.
 | Test | What it checks |
 |---|---|
 | `progressIsWhatIsDoneOfAll` | Such as `14/25` |
+| `whoWalksDoesNotSprintWhereThereIsRoomForIt` | It tells of no sprint for a player who only walks |

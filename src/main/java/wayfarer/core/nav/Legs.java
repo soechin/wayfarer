@@ -79,9 +79,10 @@ final class Legs implements Follower {
 	public Way way() {
 		Way part = leg.way();
 		// The walk can begin with a step into the middle of the place where it starts, which is none of the route.
-		int reached = Math.max(legs.get(now).from(), legs.get(now).to() - part.all() + part.done());
+		int begun = legs.get(now).to() - part.all() + part.done();
+		int reached = Math.max(legs.get(now).from(), begun);
 		return new Way(IntStream.range(reached, places.size()).mapToObj(i -> Way.Spot.of(grid, places.get(i))).toList(), Way.Spot.of(grid, places.getLast()), reached,
-			places.size() - 1);
+			places.size() - 1, Math.max(0, begun + part.sprinted() - reached));
 	}
 
 	/** Derived: that of all legs, of which each walk can begin with a step into the middle of the place where it starts. */

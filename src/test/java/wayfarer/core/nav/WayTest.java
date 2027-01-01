@@ -14,4 +14,9 @@ class WayTest {
 	void progressIsWhatIsDoneOfAll() {
 		assertEquals("14/25", new Way(List.of(SPOT), SPOT, 14, 25).progress());
 	}
+
+	@Test
+	void whoWalksDoesNotSprintWhereThereIsRoomForIt() {
+		assertEquals(new Way(List.of(SPOT, SPOT), SPOT, 14, 25, 0), new Way(List.of(SPOT, SPOT), SPOT, 14, 25, 1).walked());
+	}
 }

@@ -48,7 +48,7 @@ public final class Walking {
 
 		@Override
 		public Way way() {
-			return route.way();
+			return sprints.test(player) ? route.way() : route.way().walked();
 		}
 
 		@Override

@@ -3,6 +3,8 @@ package wayfarer.core.nav;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -124,6 +126,17 @@ class SwimmerTest {
 		swimmer.tick(motion(2.5, 1, true));
 		assertEquals("3/4", swimmer.way().progress());
 		assertEquals(List.of(new Way.Spot(2.5, 1, 0.5), new Way.Spot(3.5, 1, 0.5)), swimmer.way().ahead());
+	}
+
+	@Test
+	void theWayTellsToWhichStepTheySprintAshore() {
+		TestGrid wide = TestGrid.flat(-5, 12, 0).set(0, 0, 0, Cell.WATER).set(1, 0, 0, Cell.WATER);
+		List<Pos> route = Stream.concat(Stream.of(MIDDLE, SHORE), IntStream.rangeClosed(3, 11).mapToObj(x -> new Pos(x, 1, 0))).toList();
+		Follower follower = Follower.of(wide, SURFACE, SURFACE, route, false);
+		follower.tick(motion(0.5, 0.1, false));
+		assertEquals(0, follower.way().sprinted(), "in the water");
+		assertTrue(follower.tick(motion(2.5, 1, true)).sprint());
+		assertEquals(new Way.Spot(7.5, 1, 0.5), follower.way().ahead().get(follower.way().sprinted()));
 	}
 
 	@Test

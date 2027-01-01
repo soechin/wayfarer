@@ -87,7 +87,7 @@ A route with the doors and the walls to climb on it.
 | `aLadderIsOneHurdleUpToTheFloorAboveAndDownAgain` | A ladder is climbed in one go, up to the floor above it, down to the one below, and from its foot or its highest rung |
 | `eachDoorAddsTwoClicksAndTwoWalksToThem` | How long a route can take at most, with a door and without |
 | `aDeepFallAddsItsTime` | The time for a route counts how long a deep fall on it takes |
-| `showsWhatIsAheadToTheEnd` | What is shown of it: all places that are left, where it ends and how much is done |
+| `showsWhatIsAheadToTheEnd` | What is shown of it: all places that are left, where it ends, how much is done and how far the player sprints |
 
 ## RouteSearchTest
 
@@ -167,6 +167,7 @@ What the player does next on the way, and which doors and blocks they have left.
 | `aDoorThatSomebodyElseHasClosedSinceIsNotLeftOpen` | Neither the reply nor an error names a door that the player sees closed by then; the others are still named |
 | `aDoorThatItClosesLaterIsNoLongerLeftOpen` | A door that is opened and closed once more is no longer told of |
 | `showsTheWholeWayAlsoInFrontOfADoor` | The way that is shown goes on behind the door, and tells how much of all is done |
+| `showsWhereTheySprintBetweenTheDoors` | The way that is shown tells to which place the player sprints in the part that they walk now |
 | `looksForAnotherWayWhenDragonsBreathComesOntoTheRestOfIt` | When dragon's breath comes onto what is left of the way up to the next door, a new search is due, but not when it is behind the player or behind that door |
 | `hasTimeForOtherWaysOnlyWhenThereIsADoor` | The most ticks it can take: what the steps need, and with a door as many as a call may take |
 | `takesNoLongerThanACallMayOnALongWay` | On a long way without a door it is no more than that either |

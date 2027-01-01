@@ -87,7 +87,7 @@
 | `aLadderIsOneHurdleUpToTheFloorAboveAndDownAgain` | 梯子一次爬完：往上到上面的地板，往下到下面的地板，從梯腳或最高一格開始也一樣 |
 | `eachDoorAddsTwoClicksAndTwoWalksToThem` | 有門和沒有門時，一條路線最多要多久 |
 | `aDeepFallAddsItsTime` | 路線的時間會算進往下掉很深所花的時間 |
-| `showsWhatIsAheadToTheEnd` | 畫面上顯示的內容：剩下的每一格、終點，以及走了多少 |
+| `showsWhatIsAheadToTheEnd` | 畫面上顯示的內容：剩下的每一格、終點、走了多少，以及會衝刺到哪裡 |
 
 ## RouteSearchTest
 
@@ -167,6 +167,7 @@
 | `aDoorThatSomebodyElseHasClosedSinceIsNotLeftOpen` | 玩家看到已經關上的門，回傳內容和錯誤都不會提到；其他的照樣寫出來 |
 | `aDoorThatItClosesLaterIsNoLongerLeftOpen` | 之後又開過並關上的門，不再提到 |
 | `showsTheWholeWayAlsoInFrontOfADoor` | 顯示的路線會一直到門後面，也會說走了全部的多少 |
+| `showsWhereTheySprintBetweenTheDoors` | 顯示的路線會說，在現在走的這一段裡，玩家正衝刺到哪一格 |
 | `looksForAnotherWayWhenDragonsBreathComesOntoTheRestOfIt` | 龍之吐息來到下一扇門之前還沒走的路上時，要重新找路；在玩家後面或那扇門後面時不用 |
 | `hasTimeForOtherWaysOnlyWhenThereIsADoor` | 最多要多少 tick：每一步需要的時間；路上有門時，就是一次呼叫最多能用的時間 |
 | `takesNoLongerThanACallMayOnALongWay` | 沒有門但路很長時，也不會超過一次呼叫最多能用的時間 |

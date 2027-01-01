@@ -31,6 +31,17 @@ class TrailTest {
 	}
 
 	@Test
+	void itTellsWhereThePlayerSprints() {
+		List<Slice> line = sprinted(4, toTheEast(12));
+		assertEquals(1, sprintAt(line, 1), 1e-9);
+		assertEquals(1, sprintAt(line, 4), 1e-9);
+		assertEquals(0.5, sprintAt(line, 4.25), 1e-9, "where the one goes over into the other");
+		assertEquals(0, sprintAt(line, 4.5), 1e-9, "the middle of the step");
+		assertEquals(0, line.getLast().sprint(), 1e-9);
+		for (Slice slice : sprinted(0, toTheEast(12))) assertEquals(0, slice.sprint(), 1e-9);
+	}
+
+	@Test
 	void itEndsAtTheBlockOfTheGoal() {
 		Spot goal = at(2, 64, 0);
 		assertEquals(2, line(goal, at(0, 64, 0), at(1, 64, 0), goal).getLast().middle().x(), 1e-9);
@@ -128,6 +139,11 @@ class TrailTest {
 		return Trail.of(way(goal, List.of(ahead)), new Vector(first.x(), first.y(), first.z()), new Vector(first.x(), first.y() + 1.62, first.z()));
 	}
 
+	/** The same for one who sprints to the step with this index. */
+	private static List<Slice> sprinted(int to, Spot... ahead) {
+		return Trail.of(new Way(List.of(ahead), FAR, 0, 100, to), new Vector(0.5, 64, 0.5), new Vector(0.5, 65.62, 0.5));
+	}
+
 	private static Spot[] toTheEast(int count) {
 		Spot[] steps = new Spot[count];
 		for (int x = 0; x < count; x++) steps[x] = at(x, 64, 0);
@@ -143,6 +159,10 @@ class TrailTest {
 	/** Of a line toward the east. */
 	private static double strengthAt(List<Slice> line, double x) {
 		return at(line, x).strength();
+	}
+
+	private static double sprintAt(List<Slice> line, double x) {
+		return at(line, x).sprint();
 	}
 
 	private static double heightAt(List<Slice> line, double x) {

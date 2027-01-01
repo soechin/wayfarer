@@ -7,6 +7,7 @@ The line on the floor along the rest of a walk.
 | Test | What it checks |
 |---|---|
 | `theLineBeginsHalfAStepBeforeThePlayer` | It gets its full strength within half a step from there, lies just above the floor, and has the same width everywhere near the player |
+| `itTellsWhereThePlayerSprints` | It has the color of a sprint as far as the player sprints, and goes over into the other within half a block; for a player who walks it has only the other |
 | `itEndsAtTheBlockOfTheGoal` | Nothing of it is in the block of the target, which has a mark of its own |
 | `itGoesOnToAGoalFarAwayWithoutFading` | To a target 60 blocks away it is as strong everywhere, and has few pieces where it goes straight on |
 | `farAwayItFacesThePlayerAndIsWider` | Near the player it lies flat; far away its side is at right angles to where they look, and it gets wider with the distance |

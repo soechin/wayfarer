@@ -263,7 +263,7 @@ class WalkerStraightTest {
 		assertEquals("0/6", w.way().progress());
 		w.tick(at(1.6, 1.6));
 		Way.Spot goal = new Way.Spot(3.5, 1, 3.5);
-		assertEquals(new Way(List.of(new Way.Spot(3.5, 1, 0.5), new Way.Spot(3.5, 1, 1.5), new Way.Spot(3.5, 1, 2.5), goal), goal, 3, 6), w.way());
+		assertEquals(new Way(List.of(new Way.Spot(3.5, 1, 0.5), new Way.Spot(3.5, 1, 1.5), new Way.Spot(3.5, 1, 2.5), goal), goal, 3, 6, 2), w.way());
 	}
 
 	@Test

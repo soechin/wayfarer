@@ -220,10 +220,13 @@ public final class Journey {
 	/**
 	 * How far the player has come on the whole route, to show it, or null while there is none.
 	 *
-	 * @param left how many steps are left until they stop, which is 0 while they do something else than walk
+	 * @param left     how many steps are left until they stop, which is 0 while they do something else than walk
+	 * @param sprinted to how many of these they sprint now
 	 */
-	public Way way(Grid world, int left) {
-		return route == null ? null : route.way(world, Math.max(at, stop() - left));
+	public Way way(Grid world, int left, int sprinted) {
+		if (route == null) return null;
+		int reached = stop() - left;
+		return route.way(world, Math.max(at, reached), reached + sprinted);
 	}
 
 	/**

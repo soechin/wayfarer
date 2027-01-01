@@ -222,13 +222,16 @@ public final class Walker implements Follower {
 		return down > Body.MAX_DROP ? Body.fallTicks(down) : 0;
 	}
 
-	/** How far the walk has come. */
+	/**
+	 * How far the walk has come, and how far there is room to sprint now, for a player who wants to: to the step before the one that they head for, because
+	 * they walk again about there, see {@link #SPRINT_MARGIN}.
+	 */
 	@Override
 	public Way way() {
 		List<Way.Spot> ahead = new ArrayList<>();
 		ahead.add(Way.Spot.of(grid, last));
 		for (Pos step : steps.subList(next, steps.size())) ahead.add(Way.Spot.of(grid, step));
-		return new Way(ahead, Way.Spot.of(grid, steps.getLast()), next, steps.size());
+		return new Way(ahead, Way.Spot.of(grid, steps.getLast()), next, steps.size(), sprints && failed == null ? this.ahead - next : 0);
 	}
 
 	@Override

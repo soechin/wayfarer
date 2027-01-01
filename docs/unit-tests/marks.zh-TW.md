@@ -7,6 +7,7 @@
 | 測試 | 檢查什麼 |
 |---|---|
 | `theLineBeginsHalfAStepBeforeThePlayer` | 從玩家前方半步開始，再半步就完全顯示；稍微高過地面，在玩家附近每個地方都一樣寬 |
+| `itTellsWhereThePlayerSprints` | 玩家會衝刺到哪裡，衝刺的顏色就畫到哪裡，並在半格內變回原來的顏色；用走的就只有原來的顏色 |
 | `itEndsAtTheBlockOfTheGoal` | 目標那一格裡沒有線，因為它有自己的標示 |
 | `itGoesOnToAGoalFarAwayWithoutFading` | 目標在 60 格外時，每個地方都一樣清楚；直走的地方只分成很少段 |
 | `farAwayItFacesThePlayerAndIsWider` | 在玩家附近平放在地上；遠處的側邊和玩家的視線垂直，而且越遠越寬 |

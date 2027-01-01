@@ -78,6 +78,28 @@ class WalkerSprintTest {
 		assertFalse(w.tick(at(0.7, SPRINTING)).sprint());
 	}
 
+	/** It heads for the last step, which is the sixth. */
+	@Test
+	void theWayTellsToWhichStepItSprints() {
+		Walker w = walker(false);
+		assertEquals(0, w.way().sprinted(), "before it sets out");
+		w.tick(at(0.5, 0));
+		assertEquals(new Way.Spot(5.5, 1, 0.5), w.way().ahead().get(w.way().sprinted()));
+		w.tick(at(3.6, SPRINTING));
+		assertEquals(new Way.Spot(5.5, 1, 0.5), w.way().ahead().get(w.way().sprinted()));
+		w.tick(at(5.2, SPRINTING));
+		assertEquals(0, w.way().sprinted(), "once it walks");
+	}
+
+	@Test
+	void theWayTellsOfNoSprintAfterAWalkThatFailed() {
+		Walker w = walker(false);
+		w.tick(at(0.5, 0));
+		ground.breathing(new Pos(4, 1, 0));
+		assertEquals(Walker.State.IN_BREATH, w.tick(at(0.5, 0)).state());
+		assertEquals(0, w.way().sprinted());
+	}
+
 	/** Moves the player as vanilla does, over random ground with walls, fires and deep holes. */
 	@Test
 	void touchesNothingAtASprint() {

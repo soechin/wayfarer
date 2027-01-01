@@ -180,9 +180,14 @@ public record Route(List<Pos> places, List<Passage> doors, Set<Integer> doorways
 		return index > 0 && places.get(index).sameColumn(places.get(index - 1));
 	}
 
-	/** How far a player has come on it who has reached the place with that index. */
-	Way way(Grid world, int reached) {
+	/**
+	 * How far a player has come on it.
+	 *
+	 * @param reached  the index of the place that they have reached last
+	 * @param sprinted that of the one to which they sprint now, or one that is no farther than {@code reached}
+	 */
+	Way way(Grid world, int reached, int sprinted) {
 		List<Way.Spot> ahead = places.subList(reached, places.size()).stream().map(place -> Way.Spot.of(world, place)).toList();
-		return new Way(ahead, Way.Spot.of(world, places.getLast()), reached, last());
+		return new Way(ahead, Way.Spot.of(world, places.getLast()), reached, last(), Math.max(0, sprinted - reached));
 	}
 }

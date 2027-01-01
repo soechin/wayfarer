@@ -49,8 +49,9 @@ public final class Trail {
 	 * @param middle   of the line
 	 * @param side     from the middle to one side of the line; the other side is as far away in the opposite direction
 	 * @param strength from 0 for what cannot be seen to 1
+	 * @param sprint   from 0 for where the player walks, or is not yet about to sprint, to 1 for where they sprint now
 	 */
-	public record Slice(Vector middle, Vector side, double strength) {
+	public record Slice(Vector middle, Vector side, double strength, double sprint) {
 	}
 
 	/** A place in the world, or a way from one to another. */
@@ -107,9 +108,11 @@ public final class Trail {
 			Spot at = ahead.get(step);
 			Spot before = step > 0 ? ahead.get(step - 1) : opposite(at, ahead.get(1));
 			Spot after = step + 1 < ahead.size() ? ahead.get(step + 1) : opposite(at, before);
-			// Straight on, one piece is enough for a step.
-			if (step >= NEXT_STEPS && along > 0 && piece < end && isStraight(before, at, after)) continue;
-			flat.add(slice(before, at, after, along, part((step + along - 0.5 - come - GAP) / GAP), flat.isEmpty() ? new Vector(1, 0, 0) : flat.getLast().side()));
+			// Straight on, one piece is enough for a step, but for the one in which the player stops sprinting.
+			if (step >= NEXT_STEPS && step != way.sprinted() && along > 0 && piece < end && isStraight(before, at, after)) continue;
+			Slice slice = slice(before, at, after, along, flat.isEmpty() ? new Vector(1, 0, 0) : flat.getLast().side());
+			double from = step + along - 0.5;
+			flat.add(new Slice(slice.middle(), slice.side(), part((from - come - GAP) / GAP), part((way.sprinted() - from) / GAP)));
 		}
 		List<Slice> slices = new ArrayList<>();
 		for (int i = 0; i < flat.size(); i++) {
@@ -131,18 +134,18 @@ public final class Trail {
 	}
 
 	/**
-	 * A slice that lies on the floor.
+	 * A slice that lies on the floor, in its full strength.
 	 *
 	 * @param along how far through the block of {@code at}, from the side of {@code before} at 0 to that of {@code after} at 1
 	 * @param last  the side of the slice before, which straight up or down it keeps
 	 */
-	private static Slice slice(Spot before, Spot at, Spot after, double along, double strength, Vector last) {
+	private static Slice slice(Spot before, Spot at, Spot after, double along, Vector last) {
 		double down = Math.max(0, before.y() - at.y()) * (1 - smooth(along / SLOPE));
 		double up = Math.max(0, after.y() - at.y()) * smooth((along - 1 + SLOPE) / SLOPE);
 		double towardX = (at.x() - before.x()) * (1 - along) + (after.x() - at.x()) * along;
 		double towardZ = (at.z() - before.z()) * (1 - along) + (after.z() - at.z()) * along;
 		Vector middle = new Vector(curve(before.x(), at.x(), after.x(), along), at.y() + down + up + ABOVE_FLOOR, curve(before.z(), at.z(), after.z(), along));
-		return new Slice(middle, new Vector(-towardZ, 0, towardX).withLength(1, last), strength);
+		return new Slice(middle, new Vector(-towardZ, 0, towardX).withLength(1, last), 1, 0);
 	}
 
 	/**
@@ -158,7 +161,7 @@ public final class Trail {
 		if (across.dot(last) < 0) across = across.times(-1);
 		double standing = smooth((distance - FLAT) / STANDING_UP);
 		Vector side = flat.side().times(1 - standing).plus(across.times(standing));
-		return new Slice(flat.middle(), side.withLength(Math.max(HALF_WIDTH, distance * HALF_LEAST_WIDTH), last), flat.strength());
+		return new Slice(flat.middle(), side.withLength(Math.max(HALF_WIDTH, distance * HALF_LEAST_WIDTH), last), flat.strength(), flat.sprint());
 	}
 
 	/** The place on the other side of {@code at}, as if the walk went straight on there. */

@@ -80,7 +80,8 @@ public final class DoorWalk implements Action {
 
 	@Override
 	public Way way() {
-		return journey.way(grid, left(running));
+		Way part = running == null ? null : running.way();
+		return journey.way(grid, left(running), part == null ? 0 : part.sprinted());
 	}
 
 	/** How many steps of that walk are left, which is 0 when it is something else or null. */

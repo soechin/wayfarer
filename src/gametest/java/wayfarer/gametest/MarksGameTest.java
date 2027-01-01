@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptio
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.food.FoodConstants;
 import wayfarer.client.PauseControls;
 
 import javax.imageio.ImageIO;
@@ -30,13 +31,14 @@ import static wayfarer.gametest.GotoDriver.teleport;
 
 /**
  * What the player sees in the world of what the AI does, in a place high in the air with nothing but stone and the sky: the way of a
- * {@code goto} and its goal, also behind a wall, the blocks that {@code make_path} and {@code break_block} are going to dig, the one that
+ * {@code goto} and its goal, also behind a wall, and where they sprint, the blocks that {@code make_path} and {@code break_block} are going to dig, the one that
  * {@code place_block} has just placed, all by their colors on screenshots, and the outline of the mob that {@code attack} hits. All of it is
  * gone after the action. The see-through blocks are not checked.
  */
 public class MarksGameTest implements FabricClientGameTest {
 	/** Away from the floor of {@link BlockScene}. */
 	private static final int ROW = 20;
+	private static final int WIDE_ROW = -20;
 	/** The middle of a floor with a wall across it. */
 	private static final int WALL_ROW = 40;
 	/** More than the 15 ticks for which the frame of a short action stays. */
@@ -51,10 +53,12 @@ public class MarksGameTest implements FabricClientGameTest {
 
 	/**
 	 * Colors as hues from 0 to 1, which stay the same where the gray floor shows through. Measured on screenshots: those of the way and the
-	 * goal are from 0.449 to 0.459, and those around the blocks to dig from 0.074 to 0.079.
+	 * goal are from 0.449 to 0.459, and those around the blocks to dig from 0.074 to 0.079. Derived: that of the
+	 * line where the player sprints is 0.239.
 	 */
 	private enum Hue {
 		MINT(0.43F, 0.48F),
+		LIME(0.22F, 0.26F),
 		ORANGE(0.06F, 0.09F),
 		VIOLET(0.71F, 0.76F);
 
@@ -94,6 +98,8 @@ public class MarksGameTest implements FabricClientGameTest {
 		 * behind a wall from 4 to 9 blocks away.
 		 */
 		static final Part BEHIND_THE_WALL = new Part(60, 64);
+		/** Derived: the floor from 3.8 to 3.5 blocks away, as 1.6 / 3.8 / (2 * tan 35°) is 30 hundredths and 1.6 / 3.5 / (2 * tan 35°) is 33. */
+		static final Part BEFORE_THE_PLAYER = new Part(80, 83);
 		/** Above the hearts and the hotbar. */
 		static final Part ALL = new Part(10, 80);
 	}
@@ -116,6 +122,7 @@ public class MarksGameTest implements FabricClientGameTest {
 			BlockScene.build(ctx, server);
 			server.runCommand("fill 0 " + Y + " " + ROW + " " + FAR + " " + Y + " " + ROW + " stone");
 			showsTheWay(ctx, server, mcp);
+			showsWhereThePlayerSprints(ctx, server, mcp);
 			showsTheWayBehindAWall(ctx, server, mcp, false);
 			showsTheWayBehindAWall(ctx, server, mcp, true);
 			showsWhatIsToBeDug(ctx, server, mcp);
@@ -144,6 +151,35 @@ public class MarksGameTest implements FabricClientGameTest {
 
 		pause(ctx, mcp, "goto", walk);
 		expectNone(ctx, Hue.MINT, "after the walk");
+	}
+
+	/**
+	 * Nobody sprints along the edge of a hole, so the floor is wider here. As long as the way goes straight on, the player sprints to a place more than 4 blocks
+	 * away, and is never about to sprint 8 blocks.
+	 */
+	private static void showsWhereThePlayerSprints(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		server.runCommand("fill 0 " + Y + " " + (WIDE_ROW - 3) + " " + FAR + " " + Y + " " + (WIDE_ROW + 3) + " stone");
+		teleport(ctx, server, 0, FEET, WIDE_ROW);
+		ctx.runOnClient(mc -> mc.player.setYRot(EAST));
+		waitForStone(ctx, Part.BEHIND_THE_WALL);
+		CompletableFuture<HttpResponse<String>> walk = mcp.send("goto", target(FAR, FEET, WIDE_ROW));
+		ctx.waitFor(mc -> mc.player.isSprinting() && mc.player.getX() > 1);
+		expectSome(ctx, Hue.LIME, Part.BEFORE_THE_PLAYER, "the other color where the player sprints");
+		expectSome(ctx, Hue.MINT, Part.BEHIND_THE_WALL, "the line farther on");
+		expectNone(ctx, Hue.LIME, Part.BEHIND_THE_WALL, "where the player is not about to sprint yet");
+		pause(ctx, mcp, "goto", walk);
+
+		// In a peaceful world the player gets back to full food by themselves.
+		server.runCommand("difficulty normal");
+		GotoDriver.feed(ctx, server, FoodConstants.HEAL_LEVEL);
+		teleport(ctx, server, 0, FEET, WIDE_ROW);
+		CompletableFuture<HttpResponse<String>> hungry = mcp.send("goto", target(FAR, FEET, WIDE_ROW));
+		ctx.waitFor(mc -> mc.player.getX() > 1);
+		expectSome(ctx, Hue.MINT, Part.BEFORE_THE_PLAYER, "the line before a player who has no food to sprint");
+		expectNone(ctx, Hue.LIME, "while the player walks");
+		pause(ctx, mcp, "goto", hungry);
+		GotoDriver.feed(ctx, server, FoodConstants.MAX_FOOD);
+		server.runCommand("difficulty peaceful");
 	}
 
 	/**
@@ -265,7 +301,11 @@ public class MarksGameTest implements FabricClientGameTest {
 	}
 
 	private static void expectNone(ClientGameTestContext ctx, Hue hue, String when) {
-		expect(0, pixels(ctx, hue::has, Part.ALL), when);
+		expectNone(ctx, hue, Part.ALL, when);
+	}
+
+	private static void expectNone(ClientGameTestContext ctx, Hue hue, Part part, String when) {
+		expect(0, pixels(ctx, hue::has, part), when);
 	}
 
 	/** How many pixels of this part of the screen have the color now. */
