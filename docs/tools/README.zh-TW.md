@@ -692,7 +692,7 @@ Claude Code 從連上遊戲到結束，會一直開著一條連線。連線開�
 
 ## 取消
 
-AI 取消呼叫時（MCP 的 `notifications/cancelled`）：
+AI 取消呼叫時（MCP 的 `notifications/cancelled`）；例如呼叫還在執行時，使用者說想改做別的，Claude Code 就用它的 `TaskStop` 工具取消：
 
 - 正在執行的動作（例如 `goto`）會在原地停下，下一個 tick 不會再做任何事。
 - 還在等遊戲、沒開始的就不會開始。

@@ -96,7 +96,9 @@ AI 要想幾秒才能回應，所以在它玩的時候，玩家被怪物攻擊�
 
 切到別的視窗時，遊戲會打開選單，單人世界會停住，和平常一樣。[Claude Code 一連上](docs/tools/README.zh-TW.md#切到別的視窗時)就會自己繼續，直到 Claude Code 結束。
 
-腳本只給 Claude Code 這個模組的工具和[一段簡短的說明](prompts/how-to-play.md)。它不能讀你的檔案或執行指令，也不會用到你自己的 Claude Code 設定。
+它正在做事時，你也可以跟它說話。它會馬上讀到，也能停下手上的事。
+
+腳本只給 Claude Code 這個模組的工具、一個用來停下它們的工具，以及[一段簡短的說明](prompts/how-to-play.md)。它不能讀你的檔案或執行指令，也不會用到你自己的 Claude Code 設定。
 
 它有自己的登入，對話存在這個專案的 `run/claude-home`，不和你自己的放在一起，所以 Claude 桌面版不會列出這些對話。不要把這個資料夾交給別人。
 

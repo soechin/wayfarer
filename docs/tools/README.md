@@ -692,7 +692,7 @@ With the mouse in the game, the player can look around while the AI plays:
 
 ## Cancelling
 
-When the AI cancels a call (MCP `notifications/cancelled`):
+When the AI cancels a call (MCP `notifications/cancelled`), as Claude Code does with its tool `TaskStop` when the user writes during a call that they want something else:
 
 - A running action, such as a `goto`, stops where it is, before it does anything in the next tick.
 - One that is still waiting for the game does not start at all.

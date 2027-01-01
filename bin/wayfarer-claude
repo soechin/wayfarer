@@ -1,6 +1,6 @@
 #!/bin/sh
 # Starts Claude Code connected to the running game through the Wayfarer MCP server.
-# Claude gets only the mod's MCP tools and prompts/how-to-play.md: no built-in tools or system prompt, and none of the
+# Claude gets only the mod's MCP tools, TaskStop and prompts/how-to-play.md: no other built-in tool or system prompt, and none of the
 # user's settings, plugins, CLAUDE.md, memory, IDE connection or other MCP servers.
 #
 #   bin/wayfarer-claude                 interactive session
@@ -86,7 +86,7 @@ print(json.dumps({"mcpServers": {"wayfarer": {
     "headers": {"Authorization": "Bearer " + info["token"]},
     "alwaysLoad": True}}}, indent=2))' "$GAME_HOME/runtime.json" > "$CONF/mcp.json"
 
-# Second line of defence: if --tools "" ever changes meaning, the built-in tools are still denied.
+# Second line of defence: if --tools ever changes meaning, the other built-in tools are still denied.
 # viewMode=default keeps each tool result on one line even when .claude.json has "verbose": true,
 # which --setting-sources "" does not ignore.
 python3 -I -c 'import json
@@ -94,14 +94,14 @@ print(json.dumps({
   "viewMode": "default",
   "autoMemoryEnabled": False,
   "permissions": {
-    "allow": ["mcp__wayfarer"],
+    "allow": ["mcp__wayfarer", "TaskStop"],
     "deny": ["Bash", "Read", "Write", "Edit", "NotebookEdit", "Glob", "Grep",
              "WebFetch", "WebSearch", "Agent", "Task", "Skill", "TodoWrite"],
     "defaultMode": "dontAsk"
   }
 }, indent=2))' > "$CONF/settings.json"
 
-# --tools "" also removes ToolSearch, so load every MCP tool up front (with alwaysLoad above).
+# --tools also removes ToolSearch, so load every MCP tool up front (with alwaysLoad above).
 export ENABLE_TOOL_SEARCH=false
 # Auto-memory reads MEMORY.md for the working directory even with --setting-sources ""; 1 turns it off for good.
 export CLAUDE_CODE_DISABLE_AUTO_MEMORY=1
@@ -118,7 +118,8 @@ export MCP_TOOL_TIMEOUT=155000
 # By default Claude Code puts a call into the background after 120 seconds and tells the AI to do something else meanwhile (both
 # seen when the AI played), which the game then refuses, because it does one thing at a time. So the call stays in front until Claude
 # gives up on it. Not 0, which turns this off altogether: a message that the user writes during a call puts it into the background, too,
-# so that the AI reads the message at once.
+# so that the AI reads the message at once. It can stop the call then, for which it has the built-in tool TaskStop: Claude Code cancels
+# the call, and the player stops where they are.
 export CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS="$MCP_TOOL_TIMEOUT"
 # Claude Code summarizes the conversation when it gets long, which it does at about 367,000 tokens by default
 # (code.claude.com/docs/en/model-config).
@@ -131,12 +132,12 @@ export CLAUDE_CODE_AUTO_COMPACT_WINDOW=233000
 EXTRA_COUNT=$#
 # --system-prompt-file replaces Claude Code's own system prompt, which is about software work.
 set -- "$@" claude \
-	--tools "" \
+	--tools TaskStop \
 	--system-prompt-file "$PROJECT/prompts/how-to-play.md" \
 	--strict-mcp-config --mcp-config "$CONF/mcp.json" \
 	--setting-sources "" \
 	--settings "$CONF/settings.json" \
-	--allowedTools mcp__wayfarer \
+	--allowedTools mcp__wayfarer TaskStop \
 	--permission-mode dontAsk \
 	--disable-slash-commands \
 	--no-chrome

@@ -96,7 +96,9 @@ While the AI plays, the player also [fights back by themselves](docs/tools/READM
 
 While you are in another window, the game opens its menu and a singleplayer world stands still, as always. It goes on by itself [as soon as Claude Code has connected](docs/tools/README.md#while-another-window-is-in-front), and until Claude Code ends.
 
-The script gives Claude Code only the tools of the mod and [a short instruction](prompts/how-to-play.md). It cannot read your files or run commands, and your own Claude Code settings are not used.
+You can also write to it while it is busy. It reads that at once, and can stop what it is doing.
+
+The script gives Claude Code only the tools of the mod, one to stop them and [a short instruction](prompts/how-to-play.md). It cannot read your files or run commands, and your own Claude Code settings are not used.
 
 It has a login of its own, and its conversations are kept in `run/claude-home` in this project rather than with yours, so that the Claude desktop app does not list them. Do not give that folder to anybody.
 
