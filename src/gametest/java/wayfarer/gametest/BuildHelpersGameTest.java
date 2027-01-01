@@ -61,6 +61,7 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 			getsOverAnEaveOfSlabs(ctx, server, mcp);
 			comesDownFromARoofOfSlabs(ctx, server, mcp);
 			towerInTheMiddleOfARoof(ctx, server, mcp);
+			topOfATowerInTheMiddleOfARoof(ctx, server, mcp);
 			buildsAHipRoof(ctx, server, mcp);
 			laysBeams(ctx, server, mcp);
 			buildsWhatHangsFromAbove(ctx, server, mcp);
@@ -280,6 +281,16 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 		fill(server, new BlockPos(-6, FEET, -6), new BlockPos(6, FEET + 4, 6), "stone");
 		carry(ctx, server, 0, List.of("oak_planks 27", "dirt 8"));
 		checkFinished(27, mcp.call(ctx, "build", blocks("oak_planks at=-1..1,256..258,-1..1")), "a tower in the middle of a roof");
+	}
+
+	/** The tower stands but for its top, which is out of reach from the roof. So it takes one pillar up to the roof, and another one on it. */
+	private static void topOfATowerInTheMiddleOfARoof(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -8);
+		fill(server, new BlockPos(-5, FEET, -5), new BlockPos(5, FEET + 4, 5), "stone");
+		fill(server, new BlockPos(-1, FEET + 5, -1), new BlockPos(1, FEET + 10, 1), "stone");
+		carry(ctx, server, 0, List.of("oak_planks 9", "dirt 16"));
+		checkFinished(9, mcp.call(ctx, "build", blocks("oak_planks at=-1..1,262,-1..1")), "the top of a tower in the middle of a roof");
+		checkThere(server, "the top of a tower in the middle of a roof", "stone at=-5..5,251..255,-5..5;-1..1,256..261,-1..1", "oak_planks at=-1..1,262,-1..1");
 	}
 
 	/** On top of a house without a way up. Its rows touch only at their edges, so that the upper ones begin with helper blocks, which come out again before the roof is closed. */

@@ -67,7 +67,7 @@ final class WaysUp {
 		int lowest = lowest(all.keySet());
 		// On top of the pillar that they have left, the player is on the way down. They need no second one to get there.
 		Predicate<Pos> isUp = to -> !all.containsKey(to) && !look.isTop(to) && look.grid.standable(to) && !look.grid.isDoorway(to);
-		Set<Pos> tops = look.floors().stream().filter(to -> near.has(to) && isUp.test(to)).collect(Collectors.toCollection(LinkedHashSet::new));
+		Set<Pos> tops = (farther ? look.floors(lowest) : look.floors()).stream().filter(to -> near.has(to) && isUp.test(to)).collect(Collectors.toCollection(LinkedHashSet::new));
 		if (farther) {
 			for (Pos to : List.copyOf(tops)) {
 				if (around.values().stream().noneMatch(part -> part.has(to))) around(to).ticks().keySet().stream().filter(isUp).forEach(tops::add);

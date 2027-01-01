@@ -223,16 +223,16 @@ final class Stands {
 			int higher = elsewhere.test(place) ? higher(look.blocks, tasks, stage, may, highest, place) : -1;
 			return arrived && higher >= 0 && !look.leavesWayOut(place) ? -1 : higher;
 		}));
-		if (farther && ontoBuilding && helpers.left().isEmpty()) ways.add(() -> new FarUp(farUp(look, tasks, stage, may, near)));
+		if (farther && ontoBuilding && helpers.left().isEmpty()) ways.add(() -> new FarUp(farUp(look, tasks, stage, may, near, highest)));
 		return new StandSearch(ways);
 	}
 
-	/** Looks for a pillar anywhere over which the player gets to where something can be done. */
-	private StandSearch farUp(Look look, Reachable tasks, Stage stage, May may, Vicinity near) {
+	/** Looks for a pillar anywhere over which the player gets to where something can be done, be it from a second pillar up there. */
+	private StandSearch farUp(Look look, Reachable tasks, Stage stage, May may, Vicinity near, int highest) {
 		WaysUp up = new WaysUp(look, near, helpers, this, true);
 		Map<Pos, Double> places = new LinkedHashMap<>(up.ticks());
 		places.keySet().removeIf(place -> up.to(place) == null);
-		return new StandSearch(choices(look, tasks, stage, may, places, 0, up));
+		return new StandSearch(choices(look, tasks, stage, may, places, highest, up));
 	}
 
 	/**
@@ -280,9 +280,14 @@ final class Stands {
 		return () -> {
 			Vicinity near = near(tasks);
 			return new Choice(look, helpers, place -> up == null || up.to(place) == null ? null : wayUp(look.grid, tasks, may, place, up), new StandChoice.Search(places, highest, helpers.each(look.place),
-				(place, higher) -> near.has(place) && (higher == 0 || up == null || up.to(place) == null) ? count(look.grid, tasks, stage, place, higher) : 0,
+				(place, higher) -> near.has(place) && (higher == 0 || up == null || up.to(place) == null || isEnoughForBoth(up.to(place), higher)) ? count(look.grid, tasks, stage, place, higher) : 0,
 				(place, higher) -> isUseful(look.grid, tasks, may, place, higher)));
 		};
+	}
+
+	/** Whether the player has the blocks for that pillar and another one of so many up there. Only when nothing else helps, because both stand at the same time. */
+	private boolean isEnoughForBoth(WaysUp.WayUp up, int higher) {
+		return farther && up.higher() + higher <= helpers.spare();
 	}
 
 	/** The best of these places for a pillar from which the player digs. */
