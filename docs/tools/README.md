@@ -816,6 +816,7 @@ A skeleton on a pillar shoots every 2 seconds, always right at the player, and t
 - [goto](goto.md) across the way of the arrows and right into them gets to its target.
 - In a hole of one block, they raise the shield, and `break_block` succeeds.
 - On the edge of that hole, on the way into it with `goto`, they stand behind the shield until the arrow flies, step aside from it and do not walk back into its way. `goto` succeeds.
+- On the way into that hole they step back from the stones around it, from where only a jump leads on. `goto` looks for the way again and succeeds.
 - When the skeleton stands on the floor, they go there and kill it.
 
 ### FireballsGameTest

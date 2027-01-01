@@ -56,6 +56,11 @@ public class DodgeGameTest implements FabricClientGameTest {
 	 * takes the way aside for that of their walk is hit every time; the others are for a walk that is a tick faster or slower.
 	 */
 	private static final List<Integer> ON_THE_EDGE = List.of(1, 2, 3);
+	/**
+	 * The same for one who steps back from the stones around the hole, from where only a jump leads on. Measured: with 4 and with 5, one who does not look for the way
+	 * again stays there; the others are for a walk that is a tick faster or slower.
+	 */
+	private static final List<Integer> AT_THE_STONES = List.of(3, 4, 5, 6);
 	/** Longer than any of this takes. */
 	private static final int LONG = 1200;
 
@@ -86,6 +91,7 @@ public class DodgeGameTest implements FabricClientGameTest {
 			giveThemAShieldAndAHole(ctx, server);
 			behindTheShieldWhereThereIsNoRoom(ctx, server, mcp);
 			fromTheShieldAside(ctx, server, mcp);
+			backFromTheStones(ctx, server, mcp);
 			takeThemAway(ctx, server);
 			fightsItWhenItComesDown(ctx, server, mcp);
 		}
@@ -197,11 +203,28 @@ public class DodgeGameTest implements FabricClientGameTest {
 	 * walking leads back into its way.
 	 */
 	private static void fromTheShieldAside(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		intoTheHole(ctx, server, mcp, 3.5, -1.5, ON_THE_EDGE);
+	}
+
+	/** They step aside from the arrow to where no level way leads back to their route. */
+	private static void backFromTheStones(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		// The floor for them to begin on.
+		server.runCommand("fill 4 " + BlockScene.Y + " 0 5 " + BlockScene.Y + " 6 stone");
+		ctx.waitFor(mc -> !mc.level.isEmptyBlock(new BlockPos(5, BlockScene.Y, 6)));
+		intoTheHole(ctx, server, mcp, 4.5, 1.5, AT_THE_STONES);
+	}
+
+	/**
+	 * @param from   the x from which they walk
+	 * @param archer that of the archer
+	 * @param waits  how many ticks after they have begun to walk it draws its bow, once for each
+	 */
+	private static void intoTheHole(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, double from, double archer, List<Integer> waits) {
 		// Without a will of its own it stays up there, beside the pillar.
-		server.runCommand("tp @e[type=skeleton] -1.5 " + TOP.getY() + " -8.5");
-		for (int wait : ON_THE_EDGE) {
+		server.runCommand("tp @e[type=skeleton] " + archer + " " + TOP.getY() + " -8.5");
+		for (int wait : waits) {
 			begin(ctx, server);
-			standAt(ctx, server, 3.5, FEET, 0.5);
+			standAt(ctx, server, from, FEET, 0.5);
 			var call = mcp.send("goto", target(HOLE));
 			ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
 			String reply = underFire(ctx, server, mcp, "goto", call, EVERY - DRAW - wait, () -> false);

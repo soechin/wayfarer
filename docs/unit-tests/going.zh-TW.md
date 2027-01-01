@@ -179,6 +179,8 @@
 | `showsTheWholeWayAlsoInFrontOfADoor` | 顯示的路線會一直到門後面，也會說走了全部的多少 |
 | `showsWhereTheySprintBetweenTheDoors` | 顯示的路線會說，在現在走的這一段裡，玩家正衝刺到哪一格 |
 | `looksForAnotherWayWhenDragonsBreathComesOntoTheRestOfIt` | 龍之吐息來到下一扇門之前還沒走的路上時，要重新找路；在玩家後面或那扇門後面時不用 |
+| `looksForAnotherWayWhenTheyDoNotGetBackAfterSteppingAside` | 玩家閃開後還沒走到下一步，路就走不下去時，要重新找路；走到之後，或已經改走新找的路時不用 |
+| `looksForAnotherWayWhenTheyHaveSteppedAsideBeforeTheWalk` | 還沒開始走，或正在開門時閃開，也一樣；之後又走了一段就不用 |
 | `hasTimeForOtherWaysOnlyWhenThereIsADoor` | 最多要多少 tick：每一步需要的時間；路上有門時，就是一次呼叫最多能用的時間 |
 | `takesNoLongerThanACallMayOnALongWay` | 沒有門但路很長時，也不會超過一次呼叫最多能用的時間 |
 | `whenTheTimeIsUpItSaysWhichDoorsDidNotOpenAndHowToGoOn` | 時間到時的錯誤會寫出玩家在哪裡、哪些門沒打開，以及怎麼繼續走 |

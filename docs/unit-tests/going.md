@@ -179,6 +179,8 @@ What the player does next on the way, and which doors and blocks they have left.
 | `showsTheWholeWayAlsoInFrontOfADoor` | The way that is shown goes on behind the door, and tells how much of all is done |
 | `showsWhereTheySprintBetweenTheDoors` | The way that is shown tells to which place the player sprints in the part that they walk now |
 | `looksForAnotherWayWhenDragonsBreathComesOntoTheRestOfIt` | When dragon's breath comes onto what is left of the way up to the next door, a new search is due, but not when it is behind the player or behind that door |
+| `looksForAnotherWayWhenTheyDoNotGetBackAfterSteppingAside` | When the walk ends after the player has stepped aside and before they have got to another step, a new search is due; later, or on the way found then, it is not |
+| `looksForAnotherWayWhenTheyHaveSteppedAsideBeforeTheWalk` | The same when they step aside before they begin to walk, or while they open a door; once they have walked on, it is not |
 | `hasTimeForOtherWaysOnlyWhenThereIsADoor` | The most ticks it can take: what the steps need, and with a door as many as a call may take |
 | `takesNoLongerThanACallMayOnALongWay` | On a long way without a door it is no more than that either |
 | `whenTheTimeIsUpItSaysWhichDoorsDidNotOpenAndHowToGoOn` | The error when they are over says where the player is, which doors did not open, and how to go on |

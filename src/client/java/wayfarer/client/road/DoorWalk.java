@@ -47,7 +47,7 @@ public final class DoorWalk implements Action {
 	private final Journey journey;
 	private final Supplier<Grid> around;
 	private final Pace pace;
-	/** Looks for another way when a door does not open, a wall is too high, a fire is not put out, or fire or dragon's breath comes. */
+	/** Looks for another way, see {@link Journey.Next.LookAgain}. */
 	private final Supplier<WayAhead> again;
 	/** For when the player does not walk. */
 	private final ClientInput rest = new RestInput();
@@ -64,7 +64,7 @@ public final class DoorWalk implements Action {
 	/**
 	 * @param journey has begun with the route to {@code goal}
 	 * @param around  the world around the player as that route was found in it, as it is now
-	 * @param again   looks for another way there when a door does not open, a wall is too high, a fire is not put out, or fire or dragon's breath comes
+	 * @param again   looks for another way there, see {@link Journey.Next.LookAgain}
 	 * @param isLong  whether the call is there for the way, so that it can end on it
 	 */
 	public DoorWalk(LocalPlayer player, Goal goal, Journey journey, Supplier<Grid> around, Pace pace, Supplier<WayAhead> again, boolean isLong) {
@@ -123,6 +123,13 @@ public final class DoorWalk implements Action {
 	@Override
 	public int maxTicks() {
 		return journey.maxTicks();
+	}
+
+	@Override
+	public void afterAnAside() {
+		if (running != null) running.afterAnAside();
+		if (running != null && next instanceof Journey.Next.Walk) journey.steppedAside(left(running));
+		else journey.steppedAside();
 	}
 
 	@Override

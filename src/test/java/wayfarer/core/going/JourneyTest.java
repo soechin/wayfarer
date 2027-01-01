@@ -391,6 +391,39 @@ class JourneyTest {
 	}
 
 	@Test
+	void looksForAnotherWayWhenTheyDoNotGetBackAfterSteppingAside() {
+		DoorScene scene = DoorScene.of();
+		Journey journey = journey(scene);
+		journey.steppedAside(3);
+		assertEquals(walk(-2, 3), journey.next(), "they can get back by themselves");
+		assertFalse(journey.stopped(scene.world, 2), "they have got to the next step since, so something else stopped them");
+		journey.steppedAside(2);
+		assertTrue(journey.stopped(scene.world, 2));
+		assertEquals(new Next.LookAgain(), journey.next());
+		journey.goOn(scene.find(search, at(1), END).route());
+		assertEquals(walk(1, 3), journey.next());
+		assertFalse(journey.stopped(scene.world, 2), "the other way begins where they stand");
+	}
+
+	/** Such as from an arrow that was on its way already when the call began. */
+	@Test
+	void looksForAnotherWayWhenTheyHaveSteppedAsideBeforeTheWalk() {
+		DoorScene scene = DoorScene.of(DOOR);
+		Journey journey = journey(scene);
+		journey.steppedAside();
+		assertEquals(walk(-2, -1), journey.next());
+		assertTrue(journey.stopped(scene.world, 1));
+		journey.goOn(scene.find(search, START, END).route());
+		walks(journey, -2, -1);
+		journey.steppedAside();
+		opens(journey, DOOR, SWITCHED, true);
+		walks(journey, -1, 1);
+		closes(journey, DOOR, SWITCHED, false);
+		assertEquals(walk(1, 3), journey.next());
+		assertFalse(journey.stopped(scene.world, 2), "they have been on the route since");
+	}
+
+	@Test
 	void hasTimeForOtherWaysOnlyWhenThereIsADoor() {
 		Route open = DoorScene.of().find(search, START, END).route();
 		assertEquals(open.maxTicks(), new Journey(search, open).maxTicks());

@@ -52,7 +52,10 @@ public final class Journey {
 		record PutOut(Pos fire) implements Next {
 		}
 
-		/** Look for another way, because a door did not open, a wall was too high, a fire was not put out, or fire or dragon's breath has come. */
+		/**
+		 * Look for another way, because a door did not open, a wall was too high, a fire was not put out, fire or dragon's breath has come, or the player has stepped
+		 * aside and does not get back to the route.
+		 */
 		record LookAgain() implements Next {
 		}
 
@@ -70,12 +73,14 @@ public final class Journey {
 
 	private final RouteSearch search;
 	private final int maxTicks;
-	/** Null while there is none, because a door on it did not open, a wall was too high, a fire was not put out, or fire or dragon's breath has come onto it. */
+	/** Null while there is none, see {@link Next.LookAgain}. */
 	private Route route;
 	/** The index of the place on it where the player is. */
 	private int at;
 	/** Whether they have walked to the middle of that place and done nothing since. */
 	private boolean inside;
+	/** The index of the place that they had reached when they last stepped aside, or -1 when they are back on the route for sure. */
+	private int aside = -1;
 	/** How many of its doors they have come to. */
 	private int opened;
 	/** How many of its fires they have come to. */
@@ -95,7 +100,7 @@ public final class Journey {
 		this.search = search;
 		this.route = route;
 		// Nobody knows how long the other ways are when a door does not open, a wall is too high or a fire is not put out. Around dragon's breath and a fire that
-		// comes later there is time, as each step may take 10 times as long as it does.
+		// comes later, and from where the player has stepped aside, there is time, as each step may take 10 times as long as it does.
 		maxTicks = route.doors().isEmpty() && route.climbs().isEmpty() && route.fires().isEmpty() ? Math.min(route.maxTicks(), WaitLimits.LONGEST_CALL) : WaitLimits.LONGEST_CALL;
 	}
 
@@ -141,6 +146,7 @@ public final class Journey {
 	public void walked() {
 		at = stop();
 		inside = true;
+		aside = -1;
 		route.doors().subList(0, opened).stream().filter(passage -> passage.oneWay() && passage.doorway() < at).map(Route.Passage::door).forEach(oneWay::add);
 	}
 
@@ -149,16 +155,40 @@ public final class Journey {
 	 *
 	 * @param world as it is now
 	 * @param left  how many steps were left
-	 * @return whether there is to be another way, because fire or dragon's breath is on the rest of this one
+	 * @return whether there is to be another way, because fire or dragon's breath is on the rest of this one, or the player has stepped aside and has not got to
+	 *         another step since
 	 */
 	public boolean stopped(Grid world, int left) {
-		int stop = stop();
-		int reached = Math.max(at, stop - left);
-		List<Pos> rest = route.places().subList(reached + 1, stop + 1);
-		boolean burns = rest.stream().anyMatch(place -> world.cell(place).kind() == Cell.Kind.FIRE || world.cell(place.up(1)).kind() == Cell.Kind.FIRE);
-		if (!burns && !world.breath().barAny(route.places().get(reached), rest)) return false;
+		int reached = reached(left);
+		if (reached != aside && !isBarred(world, reached)) return false;
 		route = null;
 		return true;
+	}
+
+	/** The index of the place on the route that the player has reached, with so many steps left of the {@link Next.Walk}. */
+	private int reached(int left) {
+		return Math.max(at, stop() - left);
+	}
+
+	/** Whether fire or dragon's breath is on the rest of the {@link Next.Walk}. */
+	private boolean isBarred(Grid world, int reached) {
+		List<Pos> rest = route.places().subList(reached + 1, stop() + 1);
+		return rest.stream().anyMatch(place -> world.cell(place).kind() == Cell.Kind.FIRE || world.cell(place.up(1)).kind() == Cell.Kind.FIRE)
+			|| world.breath().barAny(route.places().get(reached), rest);
+	}
+
+	/**
+	 * Takes note that the player has stepped aside during the {@link Next.Walk}, such as from an arrow, and can be beside the route now.
+	 *
+	 * @param left how many steps are left
+	 */
+	public void steppedAside(int left) {
+		aside = reached(left);
+	}
+
+	/** The same for a player who does something else than walk, or has not begun yet. */
+	public void steppedAside() {
+		aside = at;
 	}
 
 	/**
@@ -238,6 +268,7 @@ public final class Journey {
 		route = other;
 		at = 0;
 		inside = false;
+		aside = -1;
 		opened = 0;
 		putOut = 0;
 		toClose.replaceAll(before -> new Opened(before.door(), -1));

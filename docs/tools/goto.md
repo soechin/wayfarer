@@ -469,7 +469,7 @@ On a straight way the player is beside these steps instead, and the way must sti
 
 A player who is beside the steps after that, or after a push, goes straight to the first of the next 6 steps that it gets to on level ground. One where the slide to a side has room comes first, because there may be a fire beside the way.
 
-Otherwise the walk ends.
+Otherwise the walk ends. But when the player has [stepped aside](README.md#dodging), such as from an arrow, and has not got to another step since, they look for the way again from where they are.
 
 ### Game paused
 
@@ -544,7 +544,7 @@ The player sees a line along the way and a mark at the target, see [On the scree
 - `NOT_ALLOWED`: a slip at the target [kills](#where-a-slip-kills), the player is as near to it as they get without that, and `anyway` is not `true`.
 - `STUCK`: the reason says where the player stopped, and which door they have left open and which [blocks](#climbing-walls) they have left.
   - A step took more than 2.5 seconds.
-  - Something moved the player off the route, to where no level way leads back.
+  - Something moved the player off the route, to where no level way leads back. When they have [stepped aside](#checks-on-the-way) by themselves, they look for the way again instead.
   - The blocks on the way changed.
   - The walk took 140 seconds. The reason then also names the doors that [did not open](#opening-doors), and the hint is to call the same `goto` again.
   - The player respawned or changed dimension.
