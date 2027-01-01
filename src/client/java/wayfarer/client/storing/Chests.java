@@ -11,9 +11,9 @@ import net.minecraft.world.level.block.EnderChestBlock;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.world.BlockSurroundings;
+import wayfarer.client.world.Containers;
 import wayfarer.client.world.MobSight;
 import wayfarer.core.observe.NearbyList;
 import wayfarer.core.result.ToolResult;
@@ -36,18 +36,12 @@ final class Chests {
 		return ChestRules.refusal(BlockSurroundings.name(player.level(), pos), cover(player.level(), pos), piglins(player));
 	}
 
-	/** The position of the other half of a large chest, or null. */
-	static BlockPos otherHalf(Level level, BlockPos pos) {
-		BlockState state = level.getBlockState(pos);
-		return state.getBlock() instanceof ChestBlock && state.getValue(ChestBlock.TYPE) != ChestType.SINGLE ? ChestBlock.getConnectedBlockPos(pos, state) : null;
-	}
-
 	/** What keeps the lid shut, or null. A barrel has none. */
 	private static String cover(Level level, BlockPos pos) {
 		BlockState state = level.getBlockState(pos);
 		return switch (state.getBlock()) {
 			// Vanilla: on either half of a large chest it keeps both shut (ChestBlock.combine).
-			case ChestBlock _ -> Stream.of(pos, otherHalf(level, pos)).filter(Objects::nonNull).filter(half -> ChestBlock.isChestBlockedAt(level, half))
+			case ChestBlock _ -> Stream.of(pos, Containers.otherHalf(level, pos)).filter(Objects::nonNull).filter(half -> ChestBlock.isChestBlockedAt(level, half))
 				.map(BlockPos::above).map(above -> isSolid(level, above) ? BlockSurroundings.name(level, above)
 					: "a sitting cat at " + BlockSurroundings.text(above)).findFirst().orElse(null);
 			// Vanilla: a cat does not matter there (EnderChestBlock.useWithoutItem).

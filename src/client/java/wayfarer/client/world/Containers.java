@@ -1,9 +1,13 @@
 package wayfarer.client.world;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.ChestType;
 
 import java.util.Set;
 
@@ -20,5 +24,11 @@ public final class Containers {
 
 	public static boolean is(BlockState state) {
 		return SINGLE.contains(state.getBlock()) || state.is(BlockTags.COPPER_CHESTS) || state.is(BlockTags.SHULKER_BOXES);
+	}
+
+	/** The position of the other half of a large chest, or null. */
+	public static BlockPos otherHalf(Level level, BlockPos pos) {
+		BlockState state = level.getBlockState(pos);
+		return state.getBlock() instanceof ChestBlock && state.getValue(ChestBlock.TYPE) != ChestType.SINGLE ? ChestBlock.getConnectedBlockPos(pos, state) : null;
 	}
 }

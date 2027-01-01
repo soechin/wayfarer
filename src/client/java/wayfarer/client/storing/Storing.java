@@ -100,7 +100,7 @@ public final class Storing {
 		@Override
 		protected ToolResult done() {
 			if (order.way() != null) return ChestRules.moved(order.way(), chest.free(), Carried.free(player), chest.moved(order.way()));
-			BlockPos other = Chests.otherHalf(player.level(), pos);
+			BlockPos other = Containers.otherHalf(player.level(), pos);
 			return ChestRules.looked(other == null ? null : BlockSurroundings.text(other), chest.free(), Carried.free(player), chest.items());
 		}
 	}
