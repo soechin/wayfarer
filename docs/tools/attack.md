@@ -89,7 +89,7 @@ Where [goto](goto.md) gets, the player gets in a fight, too:
 - **Ladders and the like** they climb.
 - **Walls of 2 and 3 blocks** they climb with [blocks under their feet](goto.md#climbing-walls). In a fight these blocks stay, because to dig them away takes time.
 
-They begin with a closed door, a fire or a wall only when nothing is in reach or about to hit them, and the mob to which they go does not come by itself. What shoots at them can hit them meanwhile. When a mob comes into reach, they leave it at that and fight. After each door, each fire and each wall they look for the way anew, because the mob has moved.
+They begin with a closed door, a fire or a wall only when nothing is in reach or about to hit them, and the mob to which they go does not come by itself. What shoots at them can hit them meanwhile. When a mob comes into reach, they leave it at that and fight. Whoever [gets away](#when-the-fight-would-kill-the-player) begins with it and goes on whatever is near. After each door, each fire and each wall they look for the way anew, because the mob has moved.
 
 A door that only a pressure plate opens counts as a wall here: it closes again before they have looked for the way on.
 

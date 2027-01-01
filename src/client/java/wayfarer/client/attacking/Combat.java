@@ -330,7 +330,8 @@ final class Combat {
 
 	/**
 	 * Begins with what is in the way, or closes a door that the player has gone through; answers whether they do. Design choice: only when nothing is near that they
-	 * have to watch, and the mob to which they go does not come by itself. Cost: what shoots at them meanwhile hits them, for a second or two up a wall.
+	 * have to watch, and the mob to which they go does not come by itself, or when they want to get away, which does not wait. Cost: what shoots at them
+	 * meanwhile hits them, for a second or two up a wall.
 	 */
 	private boolean beginsToPass(List<Mob> threats, Found found) {
 		Hurdles hurdles = course.hurdles();
