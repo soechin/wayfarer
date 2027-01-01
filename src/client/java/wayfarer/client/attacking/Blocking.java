@@ -63,6 +63,12 @@ public final class Blocking implements Aside {
 			.stream().min(Comparator.comparing(player::distanceToSqr)).orElse(null);
 	}
 
+	/** Whether anything that the shield stops comes near, whether it will hit or not. */
+	static boolean isShotAt(LocalPlayer player) {
+		return !player.level().getEntitiesOfClass(AbstractHurtingProjectile.class, player.getBoundingBox().inflate(WITHIN),
+			one -> !(one.getOwner() instanceof Player) && comes(player, one)).isEmpty();
+	}
+
 	private static boolean comes(LocalPlayer player, AbstractHurtingProjectile shot) {
 		return shot.getDeltaMovement().dot(player.position().subtract(shot.position())) > 0;
 	}

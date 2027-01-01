@@ -1,6 +1,8 @@
 package wayfarer.client.mining;
 
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.item.ItemStack;
+import wayfarer.client.breaking.Tools;
 import wayfarer.client.nav.Walking;
 import wayfarer.client.road.OffLeaves;
 import wayfarer.client.road.SmallSteps;
@@ -56,6 +58,11 @@ abstract class MiningSteps extends SmallSteps {
 	@Override
 	protected final void isStuck() {
 		stop = Stop.STUCK;
+	}
+
+	@Override
+	public final boolean spares(ItemStack stack) {
+		return !Tools.isTool(stack);
 	}
 
 	@Override

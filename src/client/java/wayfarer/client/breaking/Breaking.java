@@ -5,6 +5,7 @@ import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.control.AttackKey;
@@ -118,6 +119,11 @@ public final class Breaking {
 		@Override
 		public AABB area() {
 			return around.area();
+		}
+
+		@Override
+		public boolean spares(ItemStack stack) {
+			return !Tools.isTool(stack);
 		}
 
 		@Override

@@ -3,6 +3,7 @@ package wayfarer.client.control;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.item.ItemStack;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
@@ -81,6 +82,19 @@ public interface Action extends Watchable {
 	 * see {@code Blocking}.
 	 */
 	default boolean weighsShots() {
+		return false;
+	}
+
+	/**
+	 * Whether it has no use for this thing in the inventory, so that the player may hold it in the off hand for a moment, see {@link OffHand}. By default nothing
+	 * moves, as most actions count or choose what is there.
+	 */
+	default boolean spares(ItemStack stack) {
+		return false;
+	}
+
+	/** Whether it gives the player experience right where they are, which is picked up before anybody sees it. */
+	default boolean bringsExperience() {
 		return false;
 	}
 

@@ -135,6 +135,17 @@ public final class Smelting {
 			this.fuel = fuel;
 		}
 
+		/** A furnace takes nothing that is worn, see {@link Supplies}. */
+		@Override
+		public boolean spares(ItemStack stack) {
+			return true;
+		}
+
+		@Override
+		public boolean bringsExperience() {
+			return true;
+		}
+
 		/** Takes out what is done and puts in what is ordered. */
 		@Override
 		protected ToolResult move(AbstractFurnaceMenu menu) {

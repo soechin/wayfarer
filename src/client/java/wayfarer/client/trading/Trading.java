@@ -7,6 +7,7 @@ import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.inventory.MerchantMenu;
+import net.minecraft.world.item.ItemStack;
 import wayfarer.client.control.EntityClick;
 import wayfarer.client.control.Hindrance;
 import wayfarer.client.control.PlayerControl;
@@ -148,6 +149,17 @@ public final class Trading {
 
 		private Trader trader() {
 			return new Trader(name(mob), mob instanceof Villager villager ? villager.getVillagerData().level() : null, BlockSurroundings.text(mob.blockPosition()));
+		}
+
+		/** Nobody buys what is worn. */
+		@Override
+		public boolean spares(ItemStack stack) {
+			return true;
+		}
+
+		@Override
+		public boolean bringsExperience() {
+			return true;
 		}
 
 		/** It can fall asleep or walk away meanwhile. */

@@ -77,6 +77,7 @@
 			"wayfarer.gametest.CutStoneGameTest",
 			"wayfarer.gametest.TradeGameTest",
 			"wayfarer.gametest.EquipGameTest",
+			"wayfarer.gametest.MendGameTest",
 			"wayfarer.gametest.DropGameTest",
 			"wayfarer.gametest.WearNewsGameTest",
 			"wayfarer.gametest.InventoryFullGameTest",

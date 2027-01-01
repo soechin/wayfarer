@@ -134,6 +134,7 @@ Caught:
 - In that shallow pond when its nearest row flows: the bobber lands farther out, and the player gets the catch.
 - 10 ink sacs at once, with a bite that comes when chance brings it.
 - With an enchanted rod that has 10 uses left and a plain one that has 6: the plain one catches one, and the reply says `stopped=no_rod`.
+- With a damaged helmet with mending in the inventory and a shield in the off hand: the shield stays there until something bites, the catch [repairs the helmet](README.md#repairing-with-experience), and both are back in their places.
 - With one empty slot: `stopped=inventory_full` after one catch.
 - With a wall that rises between the player and the water after the cast: the reply says where the catch lies.
 - From a boat, in which the client never sees the catch fly.

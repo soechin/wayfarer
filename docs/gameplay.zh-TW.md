@@ -78,6 +78,7 @@
 | 切石頭 | ✅ | [cut_stone](tools/cut_stone.zh-TW.md) | |
 | 做獄髓裝備、在盔甲上加紋飾 | ✅ | [smith](tools/smith.zh-TW.md) | |
 | 附魔、修理、合併、取名字、去掉附魔 | ✅ | [enchant](tools/enchant.zh-TW.md)、[anvil](tools/anvil.zh-TW.md)、[grindstone](tools/grindstone.zh-TW.md) | |
+| 用修補附魔，靠經驗修東西 | ✅ | [自己會做](tools/README.zh-TW.md#用經驗修補) | |
 | 釀藥水、用瓶子裝水 | ✅ | [brew](tools/brew.zh-TW.md)、[use](tools/use.zh-TW.md) | |
 | 用堆肥箱做骨粉 | ✅ | [use](tools/use.zh-TW.md#做骨粉) | |
 | 用紡織機或製圖台 | ⬜ | | |

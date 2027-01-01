@@ -7,6 +7,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase;
 import wayfarer.client.world.MobSight;
 import wayfarer.client.world.Nearby;
 import wayfarer.core.attacking.Unbeaten;
@@ -89,6 +90,15 @@ public final class Attackers {
 	 */
 	List<Mob> notFought(LocalPlayer player) {
 		return after(player).filter(mob -> MobFacts.shoots(mob) || !MobFacts.mayFight(mob) || unbeaten.isInVain(mob)).toList();
+	}
+
+	/**
+	 * Whether the player could need their shield at any moment: a mob near them is after them, in reach or not, something flies at them from farther away, or there
+	 * is an ender dragon, which charges from anywhere.
+	 */
+	public boolean areAfter(LocalPlayer player) {
+		return after(player).findAny().isPresent() || Blocking.isShotAt(player)
+			|| player.level().dragonParts().stream().anyMatch(part -> part.parentMob.getPhaseManager().getCurrentPhase().getPhase() != EnderDragonPhase.DYING);
 	}
 
 	/** Whether there is any of these, so that the player had better not stay here. */

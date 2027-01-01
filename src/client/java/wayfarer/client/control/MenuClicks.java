@@ -109,6 +109,16 @@ public final class MenuClicks {
 			Int2ObjectMaps.emptyMap(), HashedStack.create(menu.getCarried(), player.connection.decoratedHashOpsGenenerator())));
 	}
 
+	/**
+	 * Lets what is in a slot of the inventory change places with what is in the off hand. Vanilla: the key that changes the hands does so with the slot under the
+	 * mouse.
+	 *
+	 * @param slot its number in {@link Inventory}
+	 */
+	public void swapWithOffHand(int slot) {
+		click(menu.getSlot(menu.findSlot(player.getInventory(), slot).orElseThrow()), Inventory.SLOT_OFFHAND, ContainerInput.SWAP);
+	}
+
 	/** Picks up what is in the slot, or puts down there what the mouse holds. */
 	public void pickUp(Slot slot) {
 		click(slot, AbstractContainerMenu.CONTAINER_CLICK_PRIMARY, ContainerInput.PICKUP);

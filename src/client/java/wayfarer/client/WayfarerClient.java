@@ -12,6 +12,7 @@ import wayfarer.client.building.LeftHelpers;
 import wayfarer.client.control.LateScreens;
 import wayfarer.client.control.LostFocus;
 import wayfarer.client.control.MouseLook;
+import wayfarer.client.control.OffHand;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.client.control.SentLook;
 import wayfarer.client.control.Watchable;
@@ -164,7 +165,7 @@ public class WayfarerClient implements ClientModInitializer {
 		FindDarkPlacesTool.register(registry);
 		LateScreens.register();
 		player = new PlayerControl(control, List.of(new Falling(), new HittingBack(), new Blocking(), new DragonDodging(attackers)),
-			List.of(new Escaping(reflexes), new LeavingBreath(reflexes), defending), List.of(new Dodging(attackers)));
+			List.of(new Escaping(reflexes), new LeavingBreath(reflexes), defending), List.of(new Dodging(attackers)), new OffHand(attackers::areAfter));
 		ClientTickEvents.START_CLIENT_TICK.register(player::tick);
 		MouseLook.register(player);
 		SentLook.register(player);

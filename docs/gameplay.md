@@ -78,6 +78,7 @@ The stages of a world that begins from nothing, and the first thing in each that
 | Cut stone | ✅ | [cut_stone](tools/cut_stone.md) | |
 | Make netherite gear, put trims on armor | ✅ | [smith](tools/smith.md) | |
 | Enchant, repair, join, give a name, take enchantments off | ✅ | [enchant](tools/enchant.md), [anvil](tools/anvil.md), [grindstone](tools/grindstone.md) | |
+| Repair with experience, by the mending enchantment | ✅ | [By themselves](tools/README.md#repairing-with-experience) | |
 | Brew potions, fill bottles with water | ✅ | [brew](tools/brew.md), [use](tools/use.md) | |
 | Make bone meal in a composter | ✅ | [use](tools/use.md#making-bone-meal) | |
 | Use a loom or a cartography table | ⬜ | | |

@@ -3,8 +3,10 @@ package wayfarer.client.road;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.BaseFireBlock;
 import wayfarer.client.breaking.Breaking;
+import wayfarer.client.breaking.Tools;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.BlockClick;
 import wayfarer.client.control.Ready;
@@ -105,6 +107,11 @@ public final class DoorWalk implements Action {
 	@Override
 	public ClientInput input() {
 		return running == null ? rest : running.input();
+	}
+
+	@Override
+	public boolean spares(ItemStack stack) {
+		return !Tools.isTool(stack);
 	}
 
 	@Override

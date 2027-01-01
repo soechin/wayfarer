@@ -39,6 +39,8 @@ public enum HudText {
 	GETTING_BEHIND_COVER,
 	GETTING_AWAY,
 	SWIMMING_ASHORE,
+	/** With the item. */
+	MENDING,
 	/** With what flies at the player. */
 	HITTING_BACK,
 	DODGING_DRAGON,

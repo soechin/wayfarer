@@ -215,6 +215,14 @@ final class Combat {
 		return gone || killed.isEmpty() && died.isEmpty() && !blewUp;
 	}
 
+	/**
+	 * Whether the mob that the player fought last has just died, and it was one of those that they wanted to kill. What it leaves is there at once, and its
+	 * experience can get to the player two ticks later (measured), which is before the fight is over.
+	 */
+	boolean isWon() {
+		return foe != null && !foe.isAlive() && (wanted == null || foe.getType() == wanted);
+	}
+
 	/** The one that the player fights now, also while it is out of reach for a moment, or else the one to which they go, or null. */
 	Mob foe() {
 		if (course.target() != null) return course.target();

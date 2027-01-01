@@ -51,6 +51,7 @@ With `off_hand=true`, anything that the player carries goes there: a totem of un
 - When the same item is there already, it is changed only for a better one.
 - `take_off=true` takes back what is there, also without `off_hand`. When the player wears one of that item as well, that one is taken off, and with `off_hand=true` the one in the off hand.
 - Back in the inventory, a stack goes to others of its kind. When there is no room, it stays in the off hand, and the error says so. A helmet or the like comes into the inventory, too, and not onto the head, which a shift-click would do in vanilla.
+- While experience comes, the player [holds something damaged that has mending there](README.md#repairing-with-experience) for a moment, in place of a shield or nothing.
 - Whether there is a totem or a shield is up to the AI: nothing changes the two by itself. Without a shield there, the player [fights](attack.md) and [steps aside](README.md#dodging) as one who has none, and leaves whatever else is there alone.
 
 ### Which piece

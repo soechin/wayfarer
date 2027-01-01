@@ -3,8 +3,10 @@ package wayfarer.client.road;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import wayfarer.client.breaking.Tools;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Ready;
 import wayfarer.client.control.RestInput;
@@ -136,6 +138,11 @@ final class RoadWork implements Action {
 	@Override
 	public ClientInput input() {
 		return running == null ? rest : running.input();
+	}
+
+	@Override
+	public boolean spares(ItemStack stack) {
+		return !Tools.isTool(stack);
 	}
 
 	@Override

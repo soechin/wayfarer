@@ -87,6 +87,7 @@ public final class PlayerControl {
 	private final List<Aside> asides;
 	private final List<Reflex> reflexes;
 	private final List<Aside> lastAsides;
+	private final OffHand offHand;
 	private Active active;
 	/** What stands in for the keyboard now. */
 	private ClientInput given;
@@ -104,12 +105,14 @@ public final class PlayerControl {
 	 * @param reflexes asked every tick, so that the player does at once what cannot wait for the AI. The first one that has something to do goes
 	 *                 first
 	 * @param lastAsides like the others, but asked after the reflexes, for what the player does only when they do not react in another way
+	 * @param offHand    goes on beside all of them
 	 */
-	public PlayerControl(Control control, List<Aside> asides, List<Reflex> reflexes, List<Aside> lastAsides) {
+	public PlayerControl(Control control, List<Aside> asides, List<Reflex> reflexes, List<Aside> lastAsides, OffHand offHand) {
 		this.control = control;
 		this.asides = asides;
 		this.reflexes = reflexes;
 		this.lastAsides = lastAsides;
+		this.offHand = offHand;
 	}
 
 	/** What the player is doing for the AI or by themselves, to show it, or null while no action runs. */
@@ -122,7 +125,7 @@ public final class PlayerControl {
 		return active != null || isLeftToTheAi(mc);
 	}
 
-	/** Why no action can start now, or null if the player is alive in a world and free. */
+	/** Why no action can start now, or null if the player is alive in a world and free. Then they carry and wear what the action is to find. */
 	public ToolResult unavailable() {
 		endIfCancelled();
 		Minecraft mc = Minecraft.getInstance();
@@ -131,7 +134,9 @@ public final class PlayerControl {
 		if (active != null && active.reacts() && mc.player.isDeadOrDying()) interrupt(Action.Interruption.DIED);
 		if (active != null && !active.reacts()) return ToolResult.error(ErrorCode.BUSY, "already " + active.action().doing());
 		if (mc.player.isDeadOrDying()) return ToolResult.error(ErrorCode.DEAD, "you are dead");
-		return reflexes.stream().map(Reflex::untold).filter(Objects::nonNull).findFirst().orElse(null);
+		ToolResult untold = reflexes.stream().map(Reflex::untold).filter(Objects::nonNull).findFirst().orElse(null);
+		if (untold == null) offHand.release(mc.player);
+		return untold;
 	}
 
 	/**
@@ -252,6 +257,8 @@ public final class PlayerControl {
 		goOnAfterAnAside();
 		endIfCancelled();
 		if (!mc.isPaused()) control.playing().tick(active != null && !active.reacts());
+		if (mc.player == null) offHand.forget();
+		else if (!mc.isPaused()) shows(offHand.tick(mc.player, active == null ? null : active.action(), !control.paused() && hasPlayer(mc)));
 		if (active == null && mc.player != null && !mc.isPaused() && isLeftToTheAi(mc) && !isTaken(mc.player, asides)) {
 			react(mc.player);
 			if (active == null) isTaken(mc.player, lastAsides);

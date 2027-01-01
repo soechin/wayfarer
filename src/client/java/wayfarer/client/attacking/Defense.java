@@ -5,6 +5,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.attacking.Combat.Found;
 import wayfarer.client.control.Action;
@@ -90,6 +91,11 @@ final class Defense implements Dropping {
 	@Override
 	public Phrase title() {
 		return combat.foe() == null ? title : HudText.FIGHTING_OFF.of(Names.of(combat.foe().getType()));
+	}
+
+	@Override
+	public boolean spares(ItemStack stack) {
+		return combat.isWon();
 	}
 
 	@Override

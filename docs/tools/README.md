@@ -245,6 +245,26 @@ After 30 seconds it ends wherever they are. `you` in the first line is the block
 
 [mine](mine.md), [level_ground](level_ground.md), [tear_down](tear_down.md) and [farm](farm.md) pick up what drops while they work, as in steps 1 and 2. When no way leads to an item, they look for one again once another block is gone. [make_path](make_path.md) picks up only what the player walks over.
 
+## Repairing with experience
+
+In vanilla the mending enchantment repairs only what the player holds or wears when they pick up experience: 2 uses for each point, and of several damaged things one at random. What lies in the inventory gets nothing. So the player holds something damaged that has mending from the inventory in the [off hand](equip.md#the-off-hand) by themselves while experience comes, and then puts back what was there:
+
+- Experience comes when an orb is within 4 blocks, from where it takes about 1.5 seconds to the player (measured). [smelt](smelt.md), [trade](trade.md) and [fish](fish.md) give it right where the player stands or beside them, so there the thing is in the off hand before: from the start, and while fishing as soon as something bites.
+- Of several things the player takes the one that has lost the largest part of its uses. When that is repaired, the next one follows.
+- It goes on beside what the player is doing. No action waits for it, and nobody waits for the experience. What is there before the thing is in the off hand goes to the level or to what the player wears, as in vanilla.
+- The shield is back 1 second after the last experience. It is back at once, in the same game tick, when a mob near the player is after them, when a fireball comes towards them from farther away, as long as there is an ender dragon, when the AI calls a tool that acts, when somebody plays by hand, and when the AI is paused. Only while the player has a chest or the like open, or holds something with the mouse, that waits until they have closed it or put it down. An orb that has been near for 5 seconds without getting to the player, such as one behind a wall, counts no more.
+- The AI is not told. [get_status](get_status.md) shows what is in the off hand at that moment, and the HUD line shows `AI: repairing Diamond Pickaxe with experience` for a moment.
+
+What stays as it is:
+
+- An off hand that holds anything but a shield, such as a totem of undying or a torch: somebody has put it there for a reason. The same goes for a shield that is damaged and has mending itself.
+- An empty off hand with fewer than two free slots in the inventory, because what the player picks up would take the place of the thing.
+- While the player walks or digs, all tools with which one breaks blocks, swords among them, because they can need one of them next. Armor, bows and the like are repaired then. While they fish, the other fishing rods stay.
+- Everything during a fight, and during all other actions, such as [craft](craft.md), [chest](chest.md) and [build](build.md), as they count or choose what lies in the inventory.
+- Everything while the AI [is not there](#when-the-ai-is-there).
+
+When the world is left in that moment, the thing stays in the off hand, and the shield in the inventory.
+
 ## Fighting back
 
 A mob kills the player within seconds, and the AI needs that long to answer. So when a mob attacks, the player fights back by themselves, in the same way as with [attack](attack.md#how-it-fights):
@@ -564,6 +584,7 @@ What takes only a moment takes the place of what the player is doing, at once, a
 | `getting behind cover` | To where archers do not see them |
 | `getting away` | From a fight that would kill them |
 | `swimming ashore` | Out of the water in which something attacks them |
+| `repairing Diamond Pickaxe with experience` | Taking a damaged thing in the off hand [for the experience that comes](#repairing-with-experience) |
 | `shooting at Skeleton` | At a mob that they do not get to |
 | `hitting back Fireball` | What can be hit back, such as the fireball of a ghast |
 | `getting out of the dragon's way` | When the ender dragon charges at them or flies past |
@@ -832,6 +853,20 @@ For what is too far away or behind something, on a long floor at y=250, mostly w
 - An iron helmet, which has 165 uses, is told with 33 and with 16 uses left, and not with one more or just below. After being hurt twice more, there is one line with 14 uses.
 - When `equip` changes a helmet that is about to break for a new one, its reply does not tell of the old one, which is in hand then.
 - A stone pickaxe with 3 uses left is told when it is in hand, and again after breaking a block with it. An axe that is not in hand is not told.
+
+### MendGameTest
+
+The damaged things have the mending enchantment, and the off hand holds a shield unless something else is said. Afterwards everything is where it was before, on the server as well.
+
+- A pickaxe outside the hotbar gets 20 uses from an orb with 10 points that flies to the player while the AI thinks, and the level stays at 0.
+- It gets uses from a husk that the player kills, from a trade, and all that 64 iron ingots in a furnace give.
+- A helmet is repaired while the player digs diamond ore.
+- With a totem in the off hand, and with an empty off hand and a full inventory, nothing moves, and the experience goes to the level.
+- With an empty off hand and two free slots, the pickaxe is back in the inventory once something else fills them.
+- With experience behind glass: the shield is back one tick after a husk begins to be after the player, and stays there. It stops a fireball from 24 blocks away. It is back when the AI is paused, and when the experience has not come for a while. `break_block` on obsidian has the pickaxe.
+- It is also back while the inventory is open, after dying where the player keeps what they carry, and once more when the server says that it was not.
+- As long as there is an ender dragon, nothing moves.
+- The same while fishing is tested with [fish](fish.md#fishgametest).
 
 ### InventoryFullGameTest
 

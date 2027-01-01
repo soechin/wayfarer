@@ -60,6 +60,20 @@
 | `theExperienceIsAtLeastHalfOfWhatTheyAreWorth` | 最少和最多的經驗，和原版一樣進位；兩個一樣時只寫一個數字 |
 | `theReplyTellsWhatBecomesOfTwo` | 沒寫和有寫 `apply` 的回傳內容，用兩把劍 |
 
+## MendingTest
+
+玩家什麼時候把磨損的東西拿到非慣用手、讓經驗修它，以及拿哪一件。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `nothingComesWithoutExperience` | 附近沒有經驗球，正在做的事也不會給經驗時，就沒有經驗要來 |
+| `itWaitsAMomentForMore` | 最後一顆經驗球之後還會算 1 秒，不會更久 |
+| `whatThePlayerDoesCanBringItUnseen` | 正在做會給經驗的事時，沒看到經驗球也算，做多久都算 |
+| `whatDoesNotGetToThePlayerCountsNoMore` | 在附近停了 5 秒的經驗球不再算，但旁邊新來的會算 |
+| `whatComesBackCountsAgain` | 中間離開過的會重新算 |
+| `theOneThatHasLostTheLargestPartComesFirst` | 總次數少、大多用掉了的劍，排在用掉較多次但還剩很多的鎬子前面；兩件一樣時拿第一件 |
+| `anotherSlotHasToBeFreeForTheWayBack` | 非慣用手空著時，換之前和換了之後都要有兩個空格 |
+
 ## SmithRulesTest
 
 放進鍛造台的是什麼、什麼時候不行、什麼時候不拿做出來的東西，以及回傳內容怎麼寫。

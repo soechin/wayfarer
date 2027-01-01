@@ -20,6 +20,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.PauseControls;
 import wayfarer.client.mixin.FishingHookAccessor;
+import wayfarer.core.control.WaitLimits;
 import wayfarer.core.fishing.FishProgress;
 import wayfarer.gametest.mixin.BiteFate;
 
@@ -87,6 +88,7 @@ public class FishGameTest implements FabricClientGameTest {
 			reelsInWithARodAfterThePlayerTookSomethingElse(ctx, server, mcp);
 			waitsForABiteThatChanceBrings(ctx, server, mcp);
 			usesNoRodUntilItBreaks(ctx, server, mcp);
+			repairsWhatIsWornMeanwhile(ctx, server, mcp);
 			stopsWhenTheInventoryIsFull(ctx, server, mcp);
 			tellsWhereACatchIs(ctx, server, mcp);
 			saysWhenTheBobberIsAshore(ctx, server, mcp);
@@ -193,6 +195,27 @@ public class FishGameTest implements FabricClientGameTest {
 		NextLoot.set(new ItemStack(Items.INK_SAC, 10));
 		check("OK caught=1 uses=" + (NEW - 1) + "\n- ink_sac n=10", fish(ctx, mcp, null), "for one that comes by chance");
 		expectCarried(ctx, server, "fishing_rod 1, ink_sac 10", "after a bite by chance");
+	}
+
+	/** Vanilla: a catch gives 1 to 6 points right where the player stands, so the helmet has to be in the off hand before. */
+	private void repairsWhatIsWornMeanwhile(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		// The player waits a second for more experience after the last catch, and would take the helmet in the off hand at once.
+		ctx.waitTicks(WaitLimits.SECOND + 3);
+		carry(ctx, server, 0, List.of("fishing_rod", "stick", "diamond_helmet[enchantments={mending:1},damage=300]"));
+		server.runCommand("item replace entity @a weapon.offhand with shield");
+		ctx.waitFor(mc -> mc.player.getOffhandItem().is(Items.SHIELD));
+		NextLoot.set(new ItemStack(Items.COD));
+		var fishing = send(mcp, null);
+		ctx.waitFor(mc -> mc.player.fishing != null && mc.player.fishing.isInWater());
+		if (ctx.computeOnClient(mc -> !mc.player.getOffhandItem().is(Items.SHIELD))) throw new AssertionError("the player should have their shield until something bites");
+		check("OK caught=1 uses=" + (NEW - 1) + "\n- cod", awaitBiting(ctx, server, mcp, fishing), "with a worn helmet in the inventory");
+		ctx.waitFor(mc -> mc.player.getOffhandItem().is(Items.SHIELD) && mc.player.getInventory().getItem(2).is(Items.DIAMOND_HELMET));
+		int damage = ctx.computeOnClient(mc -> mc.player.getInventory().getItem(2).getDamageValue());
+		if (damage >= 300) throw new AssertionError("with a worn helmet in the inventory: the experience should repair it");
+		// Until the server has put the shield back as well.
+		ctx.waitTicks(2);
+		server.runCommand("item replace entity @a weapon.offhand with air");
+		ctx.waitFor(mc -> mc.player.getOffhandItem().isEmpty());
 	}
 
 	private void usesNoRodUntilItBreaks(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

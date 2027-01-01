@@ -2,6 +2,8 @@ package wayfarer.client.attacking;
 
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
+import wayfarer.client.breaking.Tools;
 import wayfarer.client.control.Action;
 import wayfarer.client.road.Hurdles;
 import wayfarer.core.hud.Phrase;
@@ -72,6 +74,12 @@ final class ClosingDoors implements Action {
 	@Override
 	public boolean weighsShots() {
 		return done == null && first.weighsShots();
+	}
+
+	/** Once the fight is over, there can be blocks to take away again. */
+	@Override
+	public boolean spares(ItemStack stack) {
+		return done == null ? first.spares(stack) : !Tools.isTool(stack);
 	}
 
 	@Override

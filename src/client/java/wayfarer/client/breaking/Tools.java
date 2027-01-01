@@ -119,7 +119,8 @@ public final class Tools {
 		return carried(player).map(stack -> Carried.listed(stack).with(Carried.details(stack))).toList();
 	}
 
-	private static boolean isTool(ItemStack stack) {
+	/** Whether it is made to break blocks. Vanilla: so is a sword, for cobwebs. */
+	public static boolean isTool(ItemStack stack) {
 		return stack.has(DataComponents.TOOL);
 	}
 

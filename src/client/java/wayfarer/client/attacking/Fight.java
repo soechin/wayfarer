@@ -6,6 +6,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.food.FoodConstants;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.attacking.Combat.Found;
 import wayfarer.client.control.Action;
@@ -76,6 +77,11 @@ final class Fight implements Dropping {
 	@Override
 	public Phrase title() {
 		return HudText.ATTACKING.of(Names.of(combat.foe() == null ? kind : combat.foe().getType()));
+	}
+
+	@Override
+	public boolean spares(ItemStack stack) {
+		return combat.isWon();
 	}
 
 	@Override

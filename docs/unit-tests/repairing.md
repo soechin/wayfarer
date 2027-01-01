@@ -60,6 +60,20 @@ What goes into a grindstone, why nothing does, why the player does not take what
 | `theExperienceIsAtLeastHalfOfWhatTheyAreWorth` | The least and the most experience, rounded as in vanilla, and a single number when they are the same |
 | `theReplyTellsWhatBecomesOfTwo` | The reply without and with `apply`, for two swords |
 
+## MendingTest
+
+When the player holds something damaged in the off hand so that experience repairs it, and what.
+
+| Test | What it checks |
+|---|---|
+| `nothingComesWithoutExperience` | Without an orb near, and when the player does nothing that gives experience, none comes |
+| `itWaitsAMomentForMore` | It still counts for a second after the last orb, and not longer |
+| `whatThePlayerDoesCanBringItUnseen` | While the player does something that gives experience, it counts without an orb, however long that takes |
+| `whatDoesNotGetToThePlayerCountsNoMore` | An orb that stays near for 5 seconds counts no more, but a new one beside it does |
+| `whatComesBackCountsAgain` | One that was away in between counts anew |
+| `theOneThatHasLostTheLargestPartComesFirst` | A sword that has lost most of its few uses goes before a pickaxe that has lost more uses but has many left; of two that are the same the first one goes |
+| `anotherSlotHasToBeFreeForTheWayBack` | With an empty off hand two slots have to be free, before and while the thing is there |
+
 ## SmithRulesTest
 
 What goes into a smithing table, why nothing does, why the player does not take what comes out, and what the replies say.

@@ -71,6 +71,18 @@ final class FishingTrip implements Action {
 		return input;
 	}
 
+	/** The player can need another rod when this one is about to break, and one in the off hand keeps the bobber out, see {@link #reelIn}. */
+	@Override
+	public boolean spares(ItemStack stack) {
+		return !stack.is(Items.FISHING_ROD);
+	}
+
+	/** Right before the line comes in, so that the player has their shield while they wait for a bite. */
+	@Override
+	public boolean bringsExperience() {
+		return line() == Line.BITING;
+	}
+
 	@Override
 	public int maxTicks() {
 		return FishProgress.MAX_TICKS;

@@ -18,6 +18,7 @@
 	"hud.wayfarer.getting_behind_cover": "getting behind cover",
 	"hud.wayfarer.getting_away": "getting away",
 	"hud.wayfarer.swimming_ashore": "swimming ashore",
+	"hud.wayfarer.mending": "repairing %s with experience",
 	"hud.wayfarer.hitting_back": "hitting back %s",
 	"hud.wayfarer.dodging_dragon": "getting out of the dragon's way",
 	"hud.wayfarer.attacking": "attacking %s",

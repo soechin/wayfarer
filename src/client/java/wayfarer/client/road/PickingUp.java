@@ -7,6 +7,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Dropping;
@@ -136,6 +137,11 @@ public final class PickingUp implements Action {
 	@Override
 	public boolean weighsShots() {
 		return done == null && first.weighsShots();
+	}
+
+	@Override
+	public boolean spares(ItemStack stack) {
+		return done != null || first.spares(stack);
 	}
 
 	@Override
