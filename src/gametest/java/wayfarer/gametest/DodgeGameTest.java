@@ -1,6 +1,5 @@
 package wayfarer.gametest;
 
-import com.google.gson.JsonObject;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -19,6 +18,7 @@ import net.minecraft.world.phys.Vec3;
 import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.BooleanSupplier;
 import java.util.stream.Stream;
 
 import static wayfarer.gametest.BlockScene.FEET;
@@ -161,7 +161,7 @@ public class DodgeGameTest implements FabricClientGameTest {
 
 	private static void whileTheyWalk(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, BlockPos target) {
 		begin(ctx, server);
-		String reply = underFire(ctx, server, mcp, "goto", target(target), EVERY - DRAW);
+		String reply = underFire(ctx, server, mcp, "goto", mcp.send("goto", target(target)), EVERY - DRAW, () -> false);
 		if (!reply.equals("OK pos=" + text(target))) throw new AssertionError("goto under fire: " + reply);
 	}
 
@@ -204,7 +204,7 @@ public class DodgeGameTest implements FabricClientGameTest {
 			standAt(ctx, server, 3.5, FEET, 0.5);
 			var call = mcp.send("goto", target(HOLE));
 			ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
-			String reply = underFire(ctx, server, mcp, "goto", call, EVERY - DRAW - wait);
+			String reply = underFire(ctx, server, mcp, "goto", call, EVERY - DRAW - wait, () -> false);
 			if (!reply.equals("OK pos=" + text(HOLE))) throw new AssertionError("goto into a hole under fire: " + reply);
 		}
 	}
@@ -230,27 +230,28 @@ public class DodgeGameTest implements FabricClientGameTest {
 		return Stream.of(TOP, TOP.below(5)).flatMap(at -> archers(server, at).stream()).distinct().toList();
 	}
 
-	/** The first arrow comes when they have just begun. */
+	/** The first arrow comes when they have just begun, and none once the stone is broken: then they only fetch what it has dropped. */
 	private static String breakUnderFire(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		for (int t = EVERY - DRAW; t < EVERY - 5; t++) {
 			shoot(server, t);
 			ctx.waitTick();
 		}
-		return underFire(ctx, server, mcp, "break_block", target(STONE), EVERY - 5);
+		return underFire(ctx, server, mcp, "break_block", mcp.send("break_block", target(STONE)), EVERY - 5, () -> server.computeOnServer(s -> s.overworld().isEmptyBlock(STONE)));
 	}
 
-	private static String underFire(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String tool, JsonObject args, int from) {
-		return underFire(ctx, server, mcp, tool, mcp.send(tool, args), from);
-	}
-
-	/** @param from how much of the time from one arrow to the next has passed */
-	private static String underFire(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String tool, CompletableFuture<HttpResponse<String>> call, int from) {
+	/**
+	 * @param from  how much of the time from one arrow to the next has passed
+	 * @param holds whether the archer stops shooting before the call is over
+	 */
+	private static String underFire(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String tool, CompletableFuture<HttpResponse<String>> call, int from,
+		BooleanSupplier holds) {
 		int t = from;
-		for (; !call.isDone(); t++) {
+		for (; !call.isDone() && !holds.getAsBoolean(); t++) {
 			if (t > LONG) throw new AssertionError(tool + " under fire should end");
 			shoot(server, t);
 			ctx.waitTick();
 		}
+		server.runOnServer(s -> near(s).forEach(LivingEntity::stopUsingItem));
 		String reply = mcp.await(ctx, tool, call);
 		if (t < EVERY + 5) throw new AssertionError(tool + " should have taken longer than until the first arrow, but took " + (t - from) + " ticks: " + reply);
 		expectNotHurt(ctx, "during " + tool);
