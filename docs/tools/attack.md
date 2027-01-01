@@ -332,7 +332,8 @@ Not attacked:
 
 - On stone and on soul sand, the player slides on as the mod foresees it.
 - A creeper costs no health, whether it is killed or explodes.
-- Neither does a hoglin with 20 health, which a hit hardly pushes, with a stone sword. The fight begins when it comes.
+- In a gully without a way out, they hold out behind the shield until a creeper has exploded, and lose no health: neither when they have waited for a second by then, nor beside a husk that they could hit once more.
+- A hoglin with 20 health, which a hit hardly pushes, costs no health either, with a stone sword. The fight begins when it comes.
 - When a skeleton aims with its bow from 9 blocks away, the player goes there and kills it.
 - On the tip of a stalagmite, they step down first, and then go to the husk that has hurt them and kill it.
 - When a skeleton on a pillar shoots, the player goes behind a wall. The event says `stopped=out_of_reach`.

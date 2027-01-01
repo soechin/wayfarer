@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -59,6 +60,7 @@ public class FightMovesGameTest implements FabricClientGameTest {
 			widen(ctx, server);
 			foreseesHowSoulSandSlows(ctx, server);
 			backsOffFromACreeper(ctx, server, mcp);
+			holdsOutUntilACreeperHasExploded(ctx, server, mcp);
 			keepsOffWhatIsHardlyPushed(ctx, server, mcp);
 			goesToAnArcher(ctx, server, mcp);
 			getsDownFromAStalagmite(ctx, server, mcp);
@@ -117,6 +119,44 @@ public class FightMovesGameTest implements FabricClientGameTest {
 		}
 		if (ctx.computeOnClient(mc -> mc.player.getHealth() < mc.player.getMaxHealth())) throw new AssertionError("the creeper should not have hurt the player");
 		removeMobs(ctx, server);
+	}
+
+	/**
+	 * In a gully without a way out, before a creeper that no hit kills. Alone, it begins to swell so long after a hit that they have waited for a whole round
+	 * before it explodes, but they are in no hurry. With a husk that is worth a hit, they see that there is no time for one more.
+	 */
+	private static void holdsOutUntilACreeperHasExploded(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		server.runCommand("fill -2 " + FEET + " -5 2 " + (FEET + 3) + " 2 stone");
+		server.runCommand("fill 0 " + FEET + " -3 0 " + (FEET + 1) + " 0 air");
+		ctx.waitFor(mc -> !mc.level.isEmptyBlock(new BlockPos(2, FEET + 3, 2)) && mc.level.isEmptyBlock(new BlockPos(0, FEET, 0)));
+		for (boolean husk : new boolean[] {false, true}) {
+			// Measured: with the old rules, the player was hurt when it began to swell 8 to 11 ticks after a hit, and beside the husk after 9.
+			for (int after = 8; after <= 10; after++) holdsOut(ctx, server, mcp, husk, after);
+		}
+		server.runCommand("fill -2 " + FEET + " -5 2 " + (FEET + 3) + " 2 air");
+		ctx.waitFor(mc -> mc.level.isEmptyBlock(new BlockPos(2, FEET + 3, 2)));
+	}
+
+	/** @param after how many ticks after a hit of the player the creeper begins to swell */
+	private static void holdsOut(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, boolean husk, int after) {
+		begin(ctx, server, mcp, List.of("stone_sword"));
+		server.runCommand("item replace entity @a weapon.offhand with shield");
+		BlockPos far = new BlockPos(0, FEET, -3);
+		BlockPos hit = husk ? far.south() : far;
+		String still = "NoAI:1b,Health:200f,attributes:[{id:max_health,base:200}]";
+		summon(ctx, server, "creeper", far, still);
+		if (husk) summon(ctx, server, "husk", hit, still + ",IsBaby:0b");
+		anger(ctx, server, hit);
+		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(Mob.class, new AABB(hit)).stream().anyMatch(mob -> mob.hurtTime == mob.hurtDuration - 1));
+		ctx.waitTicks(after);
+		server.runCommand("data merge entity @e[type=creeper,limit=1] {ignited:1b}");
+		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(Creeper.class, new AABB(far)).isEmpty());
+		// Vanilla: the health comes after the explosion.
+		ctx.waitTicks(3);
+		float health = ctx.computeOnClient(mc -> mc.player.getHealth());
+		if (health < 20) throw new AssertionError("the shield should have stopped the explosion, " + after + " ticks after a hit, with a husk: " + husk + ", but the health was " + health);
+		removeMobs(ctx, server);
+		ctx.waitFor(mc -> mc.player.input instanceof KeyboardInput);
 	}
 
 	/** Vanilla: a hoglin feels only 0.4 of a push, and comes nearly as fast as the player walks. So they have to go back after each hit. */
