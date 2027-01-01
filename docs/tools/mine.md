@@ -26,7 +26,8 @@ It also gets what the ground and the rock are made of, such as stone or dirt: fo
 
 Left out, the player takes what [break_block](break_block.md#tool) would take. With `tool`, `enchantment` or both, they use [only a tool that fits](break_block.md#a-tool-that-the-ai-chooses):
 
-- **It holds for the blocks that count**: the vein, the logs, or the blocks of the kind, on the stairs down to the tunnel as well. What is in the way is dug with the best tool as ever, so that a pickaxe with Fortune is not worn out on stone.
+- **It holds for the blocks that count**: the vein, the logs, or the blocks of the kind, on the stairs down to the tunnel as well.
+- **What is in the way may be dug with any tool**, in the same order as ever: an ordinary one before one of diamond or netherite, and one with silk touch last. Of those that are spared alike, the chosen one goes first when it is plain, and last when it has enchantments. So a stone pickaxe that the AI has chosen digs the stone as well and spares an iron one, and a pickaxe with Fortune is not worn out on stone. The cost is that the stone pickaxe is slower.
 - **It is checked before the first block, and again before each one.** When the last tool that fits is gone, it ends with `stopped=no_tool`, although the player carries another one. One that is [about to break and worth a repair](#what-it-refuses) is kept here as well, unlike with `break_block`.
 - With silk touch the blocks themselves are what drops, such as `stone` instead of cobblestone, and there has to be room for them.
 
@@ -274,6 +275,7 @@ On the same rock, with `block`.
 On the same rock, with `tool` or `enchantment`. What it checks for `break_block` is on [its page](break_block.md#chosentoolgametest).
 
 - Two blocks of iron ore behind stone, with a plain pickaxe and one with silk touch, which is chosen: the player gets the ore itself, and the pickaxe with silk touch has lost exactly two uses, so that the stone was dug with the other one.
+- Iron ore behind stone, with an iron pickaxe and a stone one, which is chosen: the iron one has lost no use.
 - A vein of three with a chosen stone pickaxe that lasts for two: it stops after two with `stopped=no_tool`, although the player carries an iron pickaxe, too.
 - A chosen diamond pickaxe that is about to break: refused with the exact error, also with an iron pickaxe in the inventory. One with two uses more digs two blocks of the stairs down and then stops with `stopped=tool_wears_out`.
 - An iron axe for diamond ore: refused with the exact error and the tools that are carried.

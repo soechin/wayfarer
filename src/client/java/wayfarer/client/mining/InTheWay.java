@@ -25,9 +25,9 @@ record InTheWay(LocalPlayer player, Lode lode, ToolWish wish) {
 		return NaturalDigging.isNatural(state) && NaturalDigging.outcome(player, state) == ToolChoice.Outcome.DROPS;
 	}
 
-	/** With what to dig such a block: the AI chooses only for what it wants, and the player for everything else. */
+	/** With what to dig such a block. */
 	ToolWish with(BlockState state) {
-		return isOfLode(state) ? wish : ToolWish.ANY;
+		return isOfLode(state) ? wish : wish.forTheRest();
 	}
 
 	/** Checks whether such a block may and can be dug. */

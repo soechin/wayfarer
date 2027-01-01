@@ -31,7 +31,7 @@ Which of the items the player carries to break a block with.
 | `aBetterToolIsTakenWhenTheOthersWouldTakeTooLong` | A tool that would be over the time limit comes after all others |
 | `ofEqualSlotsTheOneInHandIsKept` | Of equal slots, the one in hand |
 | `ofEqualSlotsNotInHandTheFirstIsTaken` | Otherwise the first; one that cannot break the block does not count |
-| `ofThoseThatTheAiHasChosenThePlainestIsTaken` | When the AI has chosen, fewer enchantments go before a faster tool, and one that cannot break the block is still not taken |
+| `ofThoseThatTheAiHasChosenThePlainestIsTaken` | When the AI has chosen, the tool whose turn it is goes before a faster one, and one that cannot break the block is still not taken |
 | `ofThoseThatTheAiHasChosenAPlainOneIsSparedAsWell` | But a good tool that is about to break is spared before that |
 | `noSlotWillDo` | -1 when no slot will do |
 | `aToolIsSparedForItsMaterialAndForSilkTouch` | Silk touch counts more than a precious material; other enchantments do not count |
@@ -50,6 +50,8 @@ Which tool the AI has chosen, by its kind, its enchantments or both.
 | `theKindHasToBeTheSame` | With a kind, only that one fits, whether the id has `minecraft:` in front or not |
 | `theEnchantmentAloneWillDo` | With an enchantment alone, a tool of any kind that has it fits |
 | `bothHaveToFit` | With both, a tool has to have both |
+| `ofThoseThatItIsForThePlainestGoesFirst` | For the blocks that it is for, the tool with the fewest enchantments goes first; without a wish, none does |
+| `whatIsInTheWayIsDugWithAPlainOneAndNotWithAnEnchantedOne` | For other blocks every tool may be taken, a chosen one before the others when it is plain, and after them when it is enchanted |
 | `itIsToldAsItWasAskedFor` | How the errors name it, such as `tool with silk_touch` |
 
 ## ToolRulesTest

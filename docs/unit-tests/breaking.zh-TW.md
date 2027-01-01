@@ -31,7 +31,7 @@
 | `aBetterToolIsTakenWhenTheOthersWouldTakeTooLong` | 會超過時間上限的工具排在所有工具後面 |
 | `ofEqualSlotsTheOneInHandIsKept` | 都一樣時，選已經在手上的 |
 | `ofEqualSlotsNotInHandTheFirstIsTaken` | 否則選第一個；破壞不了這個方塊的不算 |
-| `ofThoseThatTheAiHasChosenThePlainestIsTaken` | AI 指定時，附魔少的比快的優先；破壞不了方塊的還是不選 |
+| `ofThoseThatTheAiHasChosenThePlainestIsTaken` | AI 指定時，先輪到的比快的優先；破壞不了方塊的還是不選 |
 | `ofThoseThatTheAiHasChosenAPlainOneIsSparedAsWell` | 但快壞的好工具還是先省著，這點更優先 |
 | `noSlotWillDo` | 沒有一格可用時回傳 -1 |
 | `aToolIsSparedForItsMaterialAndForSilkTouch` | 絲綢之觸比珍貴的材質優先算；其他附魔不算 |
@@ -50,6 +50,8 @@ AI 用種類、附魔或兩者指定的是哪一把工具。
 | `theKindHasToBeTheSame` | 給了種類時，只有那一種符合，id 前面有沒有 `minecraft:` 都一樣 |
 | `theEnchantmentAloneWillDo` | 只給附魔時，有這個附魔的任何工具都符合 |
 | `bothHaveToFit` | 兩個都給時，工具要兩項都符合 |
+| `ofThoseThatItIsForThePlainestGoesFirst` | 挖指定要用它挖的方塊時，附魔最少的先用；沒有指定時不分先後 |
+| `whatIsInTheWayIsDugWithAPlainOneAndNotWithAnEnchantedOne` | 挖其他方塊時，什麼工具都可以用；指定的那種沒有附魔就比別的先用，有附魔就比別的後用 |
 | `itIsToldAsItWasAskedFor` | 錯誤裡怎麼稱呼它，例如 `tool with silk_touch` |
 
 ## ToolRulesTest

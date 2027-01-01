@@ -28,7 +28,7 @@ import static wayfarer.gametest.RockScene.rock;
 
 /**
  * {@code break_block} and {@code mine} dig with the tool that the AI chooses by its kind, its enchantments or both, although the player would take another one.
- * What they do not carry, and what gets nothing out of the block, they refuse, and a vein ends when the tool does.
+ * {@code mine} digs what is in the way with it as well if that spares a better one, and with another one if that spares it. What they do not carry, and what gets nothing out of the block, they refuse, and a vein ends when the tool does.
  */
 public class ChosenToolGameTest implements FabricClientGameTest {
 	private static final String SILK_TOUCH = "iron_pickaxe[enchantments={silk_touch:1}]";
@@ -53,6 +53,7 @@ public class ChosenToolGameTest implements FabricClientGameTest {
 			getsTheBlockItself(ctx, server, mcp);
 			refusesWhatWillNotDo(ctx, server, mcp);
 			minesOnlyTheOreWithIt(ctx, server, mcp);
+			sparesTheBetterOne(ctx, server, mcp);
 			stopsWhenItIsGone(ctx, server, mcp);
 			keepsItFromBreaking(ctx, server, mcp);
 			digsStairsAndTunnelsWithIt(ctx, server, mcp);
@@ -116,8 +117,22 @@ public class ChosenToolGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("iron_pickaxe", SILK_TOUCH));
 		String answer = mine(ctx, mcp, ORE, 2, null, "silk_touch");
 		if (!answer.startsWith("OK mined=iron_ore n=2 pos=") || !answer.contains("\n- iron_ore n=2")) throw new AssertionError("mine with silk touch: " + answer);
-		int used = server.computeOnServer(s -> BlockScene.player(s).getInventory().getItem(1).getDamageValue());
-		if (used != 2) throw new AssertionError("the pickaxe with silk touch should have dug the two blocks of ore and nothing else, but has " + used + " uses less");
+		if (used(server, 1) != 2) throw new AssertionError("the pickaxe with silk touch should have dug the two blocks of ore and nothing else, but has " + used(server, 1) + " uses less");
+	}
+
+	/** Iron ore behind stone, and a stone pickaxe that is good enough for both. */
+	private static void sparesTheBetterOne(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		hill(ctx, server, "stone");
+		place(ctx, server, ORE, "iron_ore");
+		carry(ctx, server, 0, List.of("iron_pickaxe", "stone_pickaxe"));
+		String answer = mine(ctx, mcp, ORE, 1, "stone_pickaxe", null);
+		if (!answer.startsWith("OK mined=iron_ore n=1 pos=")) throw new AssertionError("mine with a stone pickaxe: " + answer);
+		if (used(server, 0) != 0 || used(server, 1) < 2) throw new AssertionError("the stone pickaxe should have dug all of it, but the uses are " + used(server, 1) + ", and " + used(server, 0) + " of the iron one");
+	}
+
+	/** How many uses less the tool in that slot has than a new one. */
+	private static int used(TestServerContext server, int slot) {
+		return server.computeOnServer(s -> BlockScene.player(s).getInventory().getItem(slot).getDamageValue());
 	}
 
 	/** Vanilla: a stone pickaxe lasts for 131 blocks. */

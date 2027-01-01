@@ -39,9 +39,9 @@ public final class ToolChoice {
 	 * @param progress  the part of the block it breaks in one tick; 0 if it cannot break the block
 	 * @param rightTool whether it is good enough for the block, as an iron pickaxe is for diamond ore; anything is for a block that
 	 *                  needs no tool
-	 * @param enchantments how many it has when the AI has {@link ToolWish chosen} the tool, otherwise 0
+	 * @param turn what the AI has said of the tool, see {@link ToolWish#turn}
 	 */
-	public record Slot(float progress, boolean rightTool, Wear wear, int enchantments) {
+	public record Slot(float progress, boolean rightTool, Wear wear, int turn) {
 		/** One that the player chooses by themselves. */
 		public Slot(float progress, boolean rightTool, Wear wear) {
 			this(progress, rightTool, wear, 0);
@@ -72,8 +72,7 @@ public final class ToolChoice {
 	 * axe, logs are broken by hand, and so are leaves and bamboo with only a sword. What would take longer than the time limit comes after everything else. Of equal slots, the
 	 * one already in hand is taken, then the first.
 	 *
-	 * <p>When the AI has chosen the tool, only such ones count, and of the first kind of wear the one with the fewest enchantments is taken before a faster
-	 * one. So it can name every one that it carries, also the plain one of two.
+	 * <p>When the AI has chosen the tool, what it {@link ToolWish#turn wants} comes before the speed.
 	 *
 	 * @return the index in {@code slots}, or -1 if nothing breaks the block
 	 */
@@ -83,7 +82,7 @@ public final class ToolChoice {
 			.mapToDouble(Slot::progress).max().orElse(0);
 		Comparator<Integer> order = Comparator.comparing((Integer i) -> slots.get(i).tooSlow())
 			.thenComparing(i -> slots.get(i).wear())
-			.thenComparing(i -> slots.get(i).enchantments())
+			.thenComparing(i -> slots.get(i).turn())
 			.thenComparing(i -> -slots.get(i).progress())
 			.thenComparing(i -> i != inHand);
 		return IntStream.range(0, slots.size())

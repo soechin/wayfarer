@@ -38,7 +38,7 @@ public final class MineTool {
 				+ "whole: the whole vein, the whole tree, or whole rows of a tunnel and all of the stairs down to it. Without it, it takes exactly count of what "
 				+ "drops all the same, such as logs or dirt.\n"
 				+ "It uses the best tool that you carry, and one with silk touch last. To choose another one, give tool or enchantment. "
-				+ "Only such a tool is used then for the blocks that count, and the best one for what is in the way.\n"
+				+ "Only such a tool is used then for the blocks that count. What is in the way is dug with it, too, except with one that is enchanted or made of diamond or netherite when you carry an ordinary one.\n"
 				+ "For a vein or a tree, give x, y and z of one ore block, one log of a tree with leaves, or one "
 				+ "crimson_stem or warped_stem of a huge fungus, as find_blocks and get_surroundings list them, up to " + PathFinder.MAX_DISTANCE + " "
 				+ "blocks away. It goes there by itself and takes that block and those of the same kind that touch it or each other, also at a corner; "

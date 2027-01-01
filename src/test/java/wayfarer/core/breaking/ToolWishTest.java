@@ -42,6 +42,24 @@ class ToolWishTest {
 	}
 
 	@Test
+	void ofThoseThatItIsForThePlainestGoesFirst() {
+		ToolWish wish = new ToolWish("iron_pickaxe", null);
+		assertTrue(wish.turn(true, 0) < wish.turn(true, 1));
+		assertEquals(ToolWish.ANY.turn(true, 3), ToolWish.ANY.turn(true, 0), "nothing was chosen");
+	}
+
+	@Test
+	void whatIsInTheWayIsDugWithAPlainOneAndNotWithAnEnchantedOne() {
+		ToolWish rest = new ToolWish("iron_pickaxe", null).forTheRest();
+		assertTrue(rest.isAny());
+		assertTrue(rest.turn(true, 0) < rest.turn(false, 0));
+		assertTrue(rest.turn(false, 2) < rest.turn(true, 1));
+		ToolWish fortune = new ToolWish(null, "fortune").forTheRest();
+		assertTrue(fortune.turn(false, 0) < fortune.turn(true, 1), "chosen by its enchantment alone");
+		assertEquals(ToolWish.ANY, ToolWish.ANY.forTheRest());
+	}
+
+	@Test
 	void itIsToldAsItWasAskedFor() {
 		assertEquals("diamond_pickaxe", new ToolWish("minecraft:diamond_pickaxe", null).text());
 		assertEquals("tool with silk_touch", new ToolWish(null, "silk_touch").text());

@@ -168,10 +168,11 @@ public final class Tools {
 				// Vanilla answers only for the item in hand. Nothing else sees the item change, as it is put back at once.
 				inventory.setSelectedItem(item);
 				// Vanilla: a spear attacks only when the key goes down, so holding it breaks nothing (Minecraft.continueAttack).
+				boolean fits = fits(wish, item);
 				boolean breaks = (Inventory.isHotbarSlot(slots.size()) || item.isEmpty() || item.has(DataComponents.TOOL))
-					&& item.canDestroyBlock(state, player.level(), pos, player) && !item.has(DataComponents.PIERCING_WEAPON) && (wish.isAny() || fits(wish, item));
+					&& item.canDestroyBlock(state, player.level(), pos, player) && !item.has(DataComponents.PIERCING_WEAPON) && (wish.isAny() || fits);
 				slots.add(new ToolChoice.Slot(!breaks ? 0 : creative ? 1 : progress(player, item, state, pos),
-					creative || player.hasCorrectToolForDrops(state), creative ? ToolChoice.Wear.NONE : wear(item), wish.isAny() ? 0 : item.getEnchantments().size()));
+					creative || player.hasCorrectToolForDrops(state), creative ? ToolChoice.Wear.NONE : wear(item), wish.turn(fits, item.getEnchantments().size())));
 			}
 		} finally {
 			// Also when an item of another mod fails: the player must not end up with a copy of it in hand.

@@ -184,7 +184,7 @@ final class TunnelWork extends MiningSteps {
 	}
 
 	private ToolWish with(BlockState state) {
-		return kinds.contains(state.getBlock()) ? wish : ToolWish.ANY;
+		return kinds.contains(state.getBlock()) ? wish : wish.forTheRest();
 	}
 
 	/** Takes note of a block that is gone. */
