@@ -85,6 +85,6 @@ The HTTP and JSON-RPC side, over real local connections.
 |---|---|
 | `writesPortTokenAndUrlReadableOnlyByTheOwner` | The file holds the port, token, URL and process id, and only its owner can read it |
 | `deleteOnlyRemovesTheFileItStillOwns` | A file with another token or from another process is left alone |
-| `theGameFromBeforeIsFoundAgainIfItStillRuns` | After a newer game has closed, the file of the one from before comes back if that still runs, and not when it has crashed or cannot be read |
+| `theGameFromBeforeIsFoundAgainIfItStillRuns` | After a newer game has closed, the file of the one from before comes back if that still runs, and not when it has crashed, also when another process has its number now, or cannot be read |
 | `deleteIgnoresBrokenFiles` | A file that cannot be read is no error and stays |
 | `homeComesOnlyFromTheSystemProperty` | The folder is the one set by `wayfarer.home`; without it there is none |

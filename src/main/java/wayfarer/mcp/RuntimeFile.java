@@ -15,6 +15,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.PosixFilePermissions;
+import java.time.Instant;
 import java.util.Optional;
 
 /**
@@ -24,6 +25,9 @@ public final class RuntimeFile {
 	public static final String NAME = "runtime.json";
 
 	public static final String HOME_PROPERTY = "wayfarer.home";
+
+	/** When the process of the game began, because another one can have its number once it is gone. */
+	private static final String STARTED = "started";
 
 	/**
 	 * The folder set by {@code -Dwayfarer.home}, or empty when it is not set.
@@ -53,6 +57,7 @@ public final class RuntimeFile {
 		o.addProperty("token", token);
 		o.addProperty("url", "http://127.0.0.1:" + port + "/mcp");
 		o.addProperty("pid", ProcessHandle.current().pid());
+		o.addProperty(STARTED, started(ProcessHandle.current()));
 
 		Path target = home.resolve(NAME);
 		try (var channel = lockChannel(home); var _ = channel.lock()) {
@@ -103,10 +108,17 @@ public final class RuntimeFile {
 	/** Whether the game that wrote it still runs; one that crashed has left its file behind. */
 	private static boolean isRunning(byte[] file) {
 		try {
-			return parse(file).get("pid") instanceof JsonPrimitive pid && pid.isNumber() && ProcessHandle.of(pid.getAsLong()).isPresent();
+			JsonObject info = parse(file);
+			return info.get("pid") instanceof JsonPrimitive pid && pid.isNumber()
+				&& ProcessHandle.of(pid.getAsLong()).filter(process -> new JsonPrimitive(started(process)).equals(info.get(STARTED))).isPresent();
 		} catch (JsonParseException _) {
 			return false;
 		}
+	}
+
+	/** In milliseconds since 1970, or 0 where the system does not tell. */
+	private static long started(ProcessHandle process) {
+		return process.info().startInstant().map(Instant::toEpochMilli).orElse(0L);
 	}
 
 	private static JsonObject parse(byte[] file) {

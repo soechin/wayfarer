@@ -61,7 +61,9 @@ class RuntimeFileTest {
 		crashed.waitFor();
 		JsonObject left = read(older.path());
 		left.addProperty("pid", crashed.pid());
-		for (String before : new String[]{left.toString(), "{}", "[1]", "{not json"}) {
+		JsonObject reused = read(older.path());
+		reused.addProperty("started", reused.get("started").getAsLong() - 1);
+		for (String before : new String[]{left.toString(), reused.toString(), "{}", "[1]", "{not json"}) {
 			Files.writeString(older.path(), before);
 			RuntimeFile.write(dir, 2345, McpServer.newToken()).delete();
 			assertFalse(Files.exists(older.path()), before);
