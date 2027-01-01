@@ -143,8 +143,8 @@ public final class OthersWatch {
 			said = null;
 		}
 		if (!player.isSleeping() && bedtime.isNews(today)) news.happens(BED, bedtime.matter(names));
-		if (bedtime.isOver(today)) news.isOver(BED);
-		else news.goesOn(BED, bedtime.matter(names));
+		if (!bedtime.isOver(today)) news.goesOn(BED, bedtime.matter(names));
+		else if (news.isOver(BED)) bedtime.unheard();
 	}
 
 	private void lookForFights(LocalPlayer player) {

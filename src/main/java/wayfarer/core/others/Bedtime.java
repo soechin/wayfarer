@@ -33,6 +33,14 @@ public final class Bedtime {
 		return true;
 	}
 
+	/**
+	 * The AI has not heard of them, because it was {@link #isOver over} before that. So whoever waits after that is news, also in the same night. Cost: when the AI
+	 * had heard of fewer of them before, it hears of these once more.
+	 */
+	public void unheard() {
+		most = 0;
+	}
+
 	/** Whether nobody waits in bed any more: all of them have got up, or the night is over. */
 	public boolean isOver(long today) {
 		return sleeping == 0 || today != day;

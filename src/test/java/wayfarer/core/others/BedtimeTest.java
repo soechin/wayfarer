@@ -39,6 +39,19 @@ class BedtimeTest {
 		assertTrue(bedtime.isNews(3));
 	}
 
+	/** As when the player lies down for a moment, so that enough sleep. */
+	@Test
+	void whoWaitsAgainIsToldWhenTheAiHasNotHeardOfThemBefore() {
+		bedtime.says(3, 1, 2);
+		assertTrue(bedtime.isNews(3));
+		bedtime.says(3, 0, 0);
+		bedtime.unheard();
+		assertFalse(bedtime.isNews(3), "nobody waits");
+		bedtime.says(3, 1, 2);
+		assertTrue(bedtime.isNews(3));
+		assertFalse(bedtime.isNews(3));
+	}
+
 	/** The AI is not asked for while the player lies in bed themselves. */
 	@Test
 	void whoStillWaitsWhenThePlayerGetsUpIsToldThen() {

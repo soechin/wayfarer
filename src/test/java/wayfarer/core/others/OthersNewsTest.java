@@ -78,12 +78,13 @@ class OthersNewsTest {
 	@Test
 	void whatIsOverIsToldOnlyWhenWorkHasEndedForIt() {
 		news.happens("bed", BED);
-		news.isOver("bed");
+		assertTrue(news.isOver("bed"), "the AI does not hear of it");
 		assertEquals(List.of(), news.take());
 		news.happens("bed", BED);
 		news.endsWork();
-		news.isOver("bed");
+		assertFalse(news.isOver("bed"), "it does");
 		assertEquals(1, news.take().size());
+		assertFalse(news.isOver("bed"), "it has");
 		news.happens("bed", BED);
 		news.isOver("bed");
 		assertFalse(news.isUntold());

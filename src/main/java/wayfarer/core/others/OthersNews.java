@@ -64,9 +64,13 @@ public final class OthersNews implements News {
 		endedWork.replace(about, matter);
 	}
 
-	/** It is over, so that the AI need not hear of it any more, unless work ends for it. */
-	public synchronized void isOver(String about) {
-		matters.remove(about);
+	/**
+	 * It is over, so that the AI need not hear of it any more, unless work ends for it.
+	 *
+	 * @return whether the AI was to hear of it and now does not
+	 */
+	public synchronized boolean isOver(String about) {
+		return matters.remove(about) != null && !endedWork.containsKey(about);
 	}
 
 	/** Somebody has died. */
