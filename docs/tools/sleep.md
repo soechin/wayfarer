@@ -46,7 +46,12 @@ The server decides, and the reply says why:
   ```
 
 - **A block above the bed** that leaves no room, such as stone. Glass does not matter.
-- **Somebody else in the bed**, a player or a villager.
+- **Somebody else in the bed**, a player or a villager. The error names the nearest bed within 32 blocks in which nobody sleeps and that has room above it, or says that there is none:
+
+  ```
+  ERR NOT_ALLOWED | somebody sleeps in red_bed at 0,64,2 | hint=call sleep with the nearest free bed, blue_bed at 3,64,4
+  ```
+
 - **Too far away**: the player is more than 3 blocks to the side or 2 up or down from both halves of the bed, and does not [get closer](README.md#getting-within-reach).
 
 In the **nether and the end** a bed explodes when somebody uses it, and a straw bed just breaks. The tool refuses there and does not touch the bed.
@@ -119,7 +124,8 @@ Sleeping:
 Refused:
 
 - `CANNOT_REACH`: a position without a bed. To a bed that they reach, but that is too far away to lie down in, the player walks, and sleeps.
-- `NOT_ALLOWED`: stone above the head of the bed, and a bed that is occupied.
+- `NOT_ALLOWED`: stone above the head of the bed.
+- `NOT_ALLOWED`: a bed that is occupied, clicked on at each half. Of three others, the error names the free one, which is the farthest, and the player sleeps in it. Without others, the error says that none is free.
 - `NOT_ALLOWED`: a zombie near the bed. The error says where it is, and the spawn is set.
 - `NOT_ALLOWED`: a bed and a straw bed in the nether. Both stay.
 

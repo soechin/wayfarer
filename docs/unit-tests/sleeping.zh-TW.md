@@ -17,7 +17,8 @@
 | `namesTheMonsters` | 列出附近的怪物，並說重生點設好了 |
 | `monstersThatAreGoneAreNoReasonAnyMore` | 怪物已經不在時，提示會說再睡一次 |
 | `namesWhatIsAboveTheBed` | 擋住床上方的方塊還在時，會寫出是哪一個 |
-| `aBedForSomebodyElseIsRefused` | 有人在睡的床會拒絕 |
+| `aBedForSomebodyElseIsRefused` | 有人在睡的床會拒絕，提示會寫出最近的空床 |
+| `saysWhenNoOtherBedIsFree` | 附近沒有空床時的原因，以及接下來怎麼辦的提示 |
 | `aBedTooFarAwayIsRefused` | 太遠而不能躺下的床會拒絕 |
 | `thePlayerLiesDownWithinThreeBlocksToASideAndTwoUpOrDown` | 每個方向離床多遠躺得下、多遠躺不下 |
 | `aBedThatExplodesIsRefused` | 床會爆炸的地方會拒絕 |

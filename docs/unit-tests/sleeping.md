@@ -17,7 +17,8 @@ What a click on a bed brings, and what the replies say about it.
 | `namesTheMonsters` | The monsters that are near are listed, and that the spawn is set |
 | `monstersThatAreGoneAreNoReasonAnyMore` | When they are gone by then, the hint says to sleep again |
 | `namesWhatIsAboveTheBed` | The block that leaves no room above the bed is named, as long as it is there |
-| `aBedForSomebodyElseIsRefused` | A bed in which somebody sleeps is refused |
+| `aBedForSomebodyElseIsRefused` | A bed in which somebody sleeps is refused, and the hint names the nearest free one |
+| `saysWhenNoOtherBedIsFree` | The reason when there is no free one near, and the hint what to do then |
 | `aBedTooFarAwayIsRefused` | A bed that is too far away to lie down in is refused |
 | `thePlayerLiesDownWithinThreeBlocksToASideAndTwoUpOrDown` | From where the player can lie down in a bed, and from where not, in each direction |
 | `aBedThatExplodesIsRefused` | A bed is refused where beds explode |

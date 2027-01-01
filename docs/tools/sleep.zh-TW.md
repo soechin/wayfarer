@@ -46,7 +46,12 @@ OK slept=true spawn=unchanged bed=gone
   ```
 
 - **床的上方被擋住**，例如有石頭。玻璃沒關係。
-- **床上有別人**，不管是玩家還是村民。
+- **床上有別人**，不管是玩家還是村民。錯誤會寫出 32 格內最近的一張沒有人睡、上方也沒有被擋住的床，沒有時也會說：
+
+  ```
+  ERR NOT_ALLOWED | somebody sleeps in red_bed at 0,64,2 | hint=call sleep with the nearest free bed, blue_bed at 3,64,4
+  ```
+
 - **太遠**：玩家離床的兩半水平都超過 3 格，或上下都超過 2 格，也[走不近](README.zh-TW.md#走到搆得到的地方)。
 
 在**地獄和終界**用床會爆炸，用乾草床則只有床會壞掉。工具在那裡會拒絕，也不會碰床。
@@ -119,7 +124,8 @@ OK slept=true spawn=unchanged bed=gone
 拒絕的：
 
 - `CANNOT_REACH`：沒有床的位置。床搆得到、但太遠而不能躺下時，玩家會走近再睡。
-- `NOT_ALLOWED`：床頭上方有石頭，以及有人在睡的床。
+- `NOT_ALLOWED`：床頭上方有石頭。
+- `NOT_ALLOWED`：有人在睡的床，兩半都點過。旁邊另外有三張床時，錯誤會寫出空著的那一張，也就是最遠的，玩家接著睡在那裡。沒有其他床時，錯誤會說沒有空的。
 - `NOT_ALLOWED`：床附近有殭屍。錯誤會說牠在哪裡，重生點也會設好。
 - `NOT_ALLOWED`：地獄裡的床和乾草床，而且兩張床都還在。
 

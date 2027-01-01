@@ -98,9 +98,13 @@ public final class Sleeping {
 		}
 		Bed bed = Beds.read(player, pos);
 		// The server throws a villager out of the bed and says nothing, so this is asked before the click.
-		if (there.getValue(AbstractBedBlock.OCCUPIED)) return Hindrance.anywhere(SleepRules.refused(Refusal.OCCUPIED, bed));
+		if (there.getValue(AbstractBedBlock.OCCUPIED)) return Hindrance.anywhere(refused(player, pos, Refusal.OCCUPIED, bed));
 		// The bed must be nearer than for a click, by day, too.
-		return Beds.isBeside(player, pos) ? null : new Hindrance(SleepRules.refused(Refusal.TOO_FAR, bed), List.of(pos), true);
+		return Beds.isBeside(player, pos) ? null : new Hindrance(refused(player, pos, Refusal.TOO_FAR, bed), List.of(pos), true);
+	}
+
+	private static ToolResult refused(LocalPlayer player, BlockPos pos, Refusal refusal, Bed bed) {
+		return SleepRules.refused(refusal, bed, () -> Beds.nearestFree(player, pos));
 	}
 
 	/** One click on a bed, and the night after it. */
@@ -169,10 +173,10 @@ public final class Sleeping {
 					closeScreen();
 					yield SleepRules.awake(bed, DayTime.daysOver(time()) > DayTime.daysOver(time), time() == time);
 				}
-				case REFUSED -> SleepRules.refused(said, bedNow());
+				case REFUSED -> refused(player, pos, said, bedNow());
 				case STILL_NIGHT -> {
 					getUp();
-					yield said == Refusal.NIGHT_STAYS ? SleepRules.refused(said, bed) : SleepRules.stillNight(bed, sleepers);
+					yield said == Refusal.NIGHT_STAYS ? refused(player, pos, said, bed) : SleepRules.stillNight(bed, sleepers);
 				}
 				case BLOCKED -> notSlept(click.obstacle());
 				case UNCONFIRMED -> {

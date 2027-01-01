@@ -20,6 +20,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -55,10 +56,10 @@ public final class BlockSearch {
 	}
 
 	/** All blocks of this kind that are loaded and at most {@code radius} blocks from {@code from}, at once. For kinds of which there are few. */
-	public static List<BlockPos> all(Level level, BlockPos from, int radius, Block kind) {
+	public static List<BlockPos> all(Level level, BlockPos from, int radius, Predicate<BlockState> kind) {
 		List<BlockPos> found = new ArrayList<>();
 		chunks(from, radius).map(chunk -> level.getChunkSource().getChunkNow(chunk.x(), chunk.z())).filter(Objects::nonNull)
-			.forEach(chunk -> chunk.findBlocks(state -> state.is(kind), (pos, _) -> found.add(pos.immutable())));
+			.forEach(chunk -> chunk.findBlocks(kind, (pos, _) -> found.add(pos.immutable())));
 		found.removeIf(pos -> !pos.closerThan(from, radius));
 		return found;
 	}

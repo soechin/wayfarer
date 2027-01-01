@@ -57,6 +57,7 @@ public class SleepGameTest implements FabricClientGameTest {
 			sleepsUntilTheMorning(ctx, server, mcp);
 			aStrawBedIsGoneAfterwards(ctx, server, mcp);
 			saysWhyThePlayerCannotSleep(ctx, server, mcp);
+			namesAFreeBed(ctx, server, mcp);
 			namesTheMonsters(ctx, server, mcp);
 			getsUpWhenPausedOrCancelled(ctx, server, mcp);
 			getsUpWhenTheNightStays(ctx, server, mcp);
@@ -115,10 +116,27 @@ public class SleepGameTest implements FabricClientGameTest {
 		// Near enough to click on the bed, but not to lie down in it.
 		standAt(ctx, server, 0.5, FEET, -1);
 		expectWalked(ctx, server, "OK slept=true ", sleep(ctx, mcp, FOOT), "sleep from too far away");
-		night(ctx, server);
-		bed(ctx, server, "red_bed", ",occupied=true");
-		check("ERR NOT_ALLOWED | somebody sleeps in " + BED + " | hint=use another bed", sleep(ctx, mcp, FOOT), "in a bed of somebody else");
 		expectUp(ctx, server, "when the player cannot sleep");
+	}
+
+	/** Of the beds around, the nearer ones are taken or have no room above them, and the free one is the farthest. */
+	private static void namesAFreeBed(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		night(ctx, server);
+		String taken = ",occupied=true";
+		bed(ctx, server, "red_bed", taken);
+		check("ERR NOT_ALLOWED | somebody sleeps in " + BED + ", and no other bed within 32 blocks of you is free | hint=place one with place_block and call sleep with it,"
+			+ " or go on without sleeping", sleep(ctx, mcp, FOOT), "in the only bed, with somebody in it");
+		BlockPos free = FOOT.offset(3, 0, 2);
+		putBed(ctx, server, FOOT.east(), "white_bed", taken);
+		putBed(ctx, server, FOOT.west(), "black_bed", "");
+		place(ctx, server, HEAD.west().above(), "stone");
+		putBed(ctx, server, free, "blue_bed", "");
+		for (BlockPos half : List.of(FOOT, HEAD)) {
+			check("ERR NOT_ALLOWED | somebody sleeps in red_bed at " + text(half) + " | hint=call sleep with the nearest free bed, blue_bed at " + text(free),
+				sleep(ctx, mcp, half), "in a bed of somebody else");
+		}
+		expectUp(ctx, server, "when somebody else lies in the bed");
+		expectWalked(ctx, server, "OK slept=true spawn=set", sleep(ctx, mcp, free), "sleep in the free bed");
 	}
 
 	private static void namesTheMonsters(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
@@ -250,9 +268,14 @@ public class SleepGameTest implements FabricClientGameTest {
 	private static void bed(ClientGameTestContext ctx, TestServerContext server, String id, String properties) {
 		clear(ctx, server);
 		GotoDriver.teleport(ctx, server, 0, FEET, 0);
+		putBed(ctx, server, FOOT, id, properties);
+	}
+
+	/** A bed with its head south of its foot. */
+	private static void putBed(ClientGameTestContext ctx, TestServerContext server, BlockPos foot, String id, String properties) {
 		// As generated, because half a bed does not stay.
-		placeAsGenerated(ctx, server, FOOT, half(id, "foot", properties));
-		placeAsGenerated(ctx, server, HEAD, half(id, "head", properties));
+		placeAsGenerated(ctx, server, foot, half(id, "foot", properties));
+		placeAsGenerated(ctx, server, foot.south(), half(id, "head", properties));
 	}
 
 	private static String half(String id, String part, String properties) {

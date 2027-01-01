@@ -1,5 +1,6 @@
 package wayfarer.core.sleeping;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import wayfarer.core.sleeping.SleepRules.Bed;
 import wayfarer.core.sleeping.SleepRules.Refusal;
@@ -20,7 +21,7 @@ class SleepRulesTest {
 	}
 
 	private static void checkRefused(String expected, Refusal refusal, Bed bed) {
-		assertEquals("ERR " + expected, SleepRules.refused(refusal, bed).text());
+		assertEquals("ERR " + expected, SleepRules.refused(refusal, bed, Assertions::fail).text());
 	}
 
 	@Test
@@ -31,7 +32,7 @@ class SleepRulesTest {
 
 	@Test
 	void byDayItOnlySetsTheSpawn() {
-		assertEquals("OK slept=false spawn=set", SleepRules.refused(Refusal.DAY, BED).text());
+		assertEquals("OK slept=false spawn=set", SleepRules.refused(Refusal.DAY, BED, Assertions::fail).text());
 	}
 
 	@Test
@@ -76,7 +77,7 @@ class SleepRulesTest {
 
 	@Test
 	void wakingUpAtTheSameTimeMeansThatTheNightNeverPasses() {
-		assertEquals(SleepRules.refused(Refusal.NIGHT_STAYS, STRAW).text(), SleepRules.awake(STRAW, false, true).text());
+		assertEquals(SleepRules.refused(Refusal.NIGHT_STAYS, STRAW, Assertions::fail).text(), SleepRules.awake(STRAW, false, true).text());
 	}
 
 	@Test
@@ -100,7 +101,14 @@ class SleepRulesTest {
 
 	@Test
 	void aBedForSomebodyElseIsRefused() {
-		checkRefused("NOT_ALLOWED | somebody sleeps in red_bed at 1,2,3 | hint=use another bed", Refusal.OCCUPIED, BED);
+		assertEquals("ERR NOT_ALLOWED | somebody sleeps in red_bed at 1,2,3 | hint=call sleep with the nearest free bed, blue_bed at 4,5,6",
+			SleepRules.refused(Refusal.OCCUPIED, BED, () -> "blue_bed at 4,5,6").text());
+	}
+
+	@Test
+	void saysWhenNoOtherBedIsFree() {
+		assertEquals("ERR NOT_ALLOWED | somebody sleeps in red_bed at 1,2,3, and no other bed within 32 blocks of you is free"
+			+ " | hint=place one with place_block and call sleep with it, or go on without sleeping", SleepRules.refused(Refusal.OCCUPIED, BED, () -> null).text());
 	}
 
 	@Test

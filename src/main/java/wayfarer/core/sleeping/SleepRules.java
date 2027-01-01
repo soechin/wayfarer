@@ -1,10 +1,12 @@
 package wayfarer.core.sleeping;
 
+import wayfarer.core.going.Approach;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 /** What a click on a bed brings, and what the replies say about it. Whether the player can sleep is up to the server. */
 public final class SleepRules {
@@ -23,6 +25,8 @@ public final class SleepRules {
 	public static final int LIES_DOWN_ASIDE = 3;
 	/** Vanilla: the same, but up or down. */
 	private static final int LIES_DOWN_ABOVE = 2;
+	/** How far away another bed is looked for when somebody sleeps in this one, in blocks: as far as one call walks to it. */
+	public static final int OTHER_BEDS = Approach.MOST_BLOCKS;
 
 	/** What the server says to a click on a bed when the player cannot sleep, or not through the night. */
 	public enum Refusal {
@@ -89,13 +93,18 @@ public final class SleepRules {
 		return ToolResult.error(ErrorCode.NOT_ALLOWED, (known ? does : mayDo) + " when you use it in " + dimension, "sleep in the overworld");
 	}
 
-	/** The answer when the server has refused, or {@link Refusal#NIGHT_STAYS} and the player got up again. */
-	public static ToolResult refused(Refusal refusal, Bed bed) {
+	/**
+	 * The answer when the server has refused, or {@link Refusal#NIGHT_STAYS} and the player got up again.
+	 *
+	 * @param free looks for the nearest other bed up to {@link #OTHER_BEDS} blocks away in which the player has room, such as {@code blue_bed at 4,5,6}, or null
+	 *             when there is none; only asked when somebody sleeps in this one
+	 */
+	public static ToolResult refused(Refusal refusal, Bed bed, Supplier<String> free) {
 		return switch (refusal) {
 			case TOO_FAR -> ToolResult.error(ErrorCode.CANNOT_REACH, "you are too far away to lie down in " + bed.name, "go beside the bed with goto");
 			case COVERED -> notAllowed((bed.cover == null ? "a block" : bed.cover) + " leaves no room above " + bed.name,
 				"break that block first, or use another bed");
-			case OCCUPIED -> notAllowed("somebody sleeps in " + bed.name, "use another bed");
+			case OCCUPIED -> occupied(bed, free.get());
 			case DAY -> bed.setsSpawn ? ToolResult.ok(slept(false, bed))
 				: notAllowed("you can sleep only at night or in a thunderstorm, and " + bed.name + " does not become your spawn",
 					"go on, and sleep when time in get_surroundings is dusk or night");
@@ -103,8 +112,19 @@ public final class SleepRules {
 				: notAllowed("you cannot sleep while monsters are near " + bed.name + ": " + String.join("; ", bed.monsters) + bed.spawn(),
 					"attack them, then call sleep again; when that fails too, sleep in a bed that is farther than " + MONSTERS_ASIDE
 						+ " blocks away from them");
-			case NIGHT_STAYS -> notAllowed("nobody can sleep through the night in this world" + bed.left(), "go on without sleeping");
+			case NIGHT_STAYS -> nightStays(bed);
 		};
+	}
+
+	private static ToolResult occupied(Bed bed, String free) {
+		String reason = "somebody sleeps in " + bed.name;
+		return free == null
+			? notAllowed(reason + ", and no other bed within " + OTHER_BEDS + " blocks of you is free", "place one with place_block and call sleep with it, or go on without sleeping")
+			: notAllowed(reason, "call sleep with the nearest free bed, " + free);
+	}
+
+	private static ToolResult nightStays(Bed bed) {
+		return notAllowed("nobody can sleep through the night in this world" + bed.left(), "go on without sleeping");
 	}
 
 	private static ToolResult notAllowed(String reason, String hint) {
@@ -141,7 +161,7 @@ public final class SleepRules {
 	 *                sleep get up as if the night were over, but it is not.
 	 */
 	public static ToolResult awake(Bed bed, boolean morning, boolean stopped) {
-		if (stopped) return refused(Refusal.NIGHT_STAYS, bed);
+		if (stopped) return nightStays(bed);
 		return morning ? ToolResult.ok(slept(true, bed)) : ToolResult.error(ErrorCode.NOT_SLEPT, "you woke up in " + bed.name
 			+ " before the night was over, such as because something hurt you or the user got up" + bed.left());
 	}

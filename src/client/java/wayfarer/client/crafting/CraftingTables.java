@@ -23,7 +23,7 @@ final class CraftingTables {
 	static List<BlockPos> around(LocalPlayer player) {
 		Vec3 eye = player.getEyePosition();
 		// Vanilla: only this block opens the menu to craft with (CraftingMenu.stillValid).
-		return BlockSearch.all(player.level(), player.blockPosition(), RADIUS, Blocks.CRAFTING_TABLE).stream()
+		return BlockSearch.all(player.level(), player.blockPosition(), RADIUS, state -> state.is(Blocks.CRAFTING_TABLE)).stream()
 			.sorted(Comparator.comparingDouble(pos -> pos.distToCenterSqr(eye))).toList();
 	}
 
