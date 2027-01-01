@@ -38,7 +38,7 @@ public final class FightOdds {
 	 *
 	 * @param damage  what one hit, arrow or explosion of it costs them
 	 * @param every   how many game ticks after one hit the next one can come
-	 * @param blocked whether they have a shield that stops it
+	 * @param blocked whether they have a shield that stops it, and is for it
 	 * @param hurl    how it throws them
 	 */
 	public record Strikes(Attack attack, double damage, int every, boolean blocked, Hurl hurl) {
@@ -155,7 +155,7 @@ public final class FightOdds {
 		double price(Known target) {
 			Foe foe = target.foe();
 			// Behind a shield the player hits the target right after it has struck.
-			Crowd all = target.stays() && (!foe.blocked() || foe.every() <= Footwork.OPEN) ? with(foe) : this;
+			Crowd all = target.stays() && !foe.blocked() ? with(foe) : this;
 			// Vanilla: however many strike, only one hit in 10 ticks counts, or the worst one (LivingEntity.hurtServer).
 			double unguarded = Math.min(all.worst, all.open);
 			// Behind a shield the player lets the target come, also when they could keep it off.

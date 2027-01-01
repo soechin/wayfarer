@@ -112,6 +112,8 @@ public class DefenseGameTest implements FabricClientGameTest {
 			fightsWhileTheAiThinks(ctx, server, mcp);
 			fightsBehindAScreen(ctx, server, mcp);
 			lowersTheShieldBehindAScreen(ctx, server, mcp);
+			leavesTheShieldDown(ctx, server, mcp, "vindicator", "equipment:{mainhand:{id:iron_axe}}");
+			leavesTheShieldDown(ctx, server, mcp, "slime", "Size:1");
 			leavesTheOffHandAloneWithoutAShield(ctx, server, mcp);
 			picksUpWhatAMobHasDropped(ctx, server, mcp);
 			tellsOfAMobThatDiesByItself(ctx, server, mcp);
@@ -419,6 +421,24 @@ public class DefenseGameTest implements FabricClientGameTest {
 		if (ctx.computeOnClient(mc -> mc.player.isUsingItem())) throw new AssertionError("the shield should be down after the fight");
 		checkEnd("attacked by=husk stopped=no_effect with=none health=19", mcp.call(ctx, "get_status"), "a fight with a shield behind the chat");
 		ctx.runOnClient(mc -> mc.gui.setScreen(null));
+		reset(ctx, server);
+	}
+
+	/** Before what would break it or wear it off fast. For a husk in the same place they raise it, see above. */
+	private static void leavesTheShieldDown(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String kind, String details) {
+		carry(ctx, server, 0, List.of("stone_sword"));
+		server.runCommand("item replace entity @a weapon.offhand with shield");
+		ctx.waitFor(mc -> mc.player.getOffhandItem().is(Items.SHIELD));
+		mcp.call(ctx, "get_status");
+		summon(ctx, server, kind, FLOOR, "NoAI:1b," + details);
+		MobScene.anger(ctx, server, FLOOR);
+		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
+		while (!ctx.computeOnClient(mc -> mc.player.input instanceof KeyboardInput)) {
+			if (ctx.computeOnClient(mc -> mc.player.isUsingItem())) throw new AssertionError("the player should leave the shield down before a " + kind);
+			ctx.waitTick();
+		}
+		checkEnd("attacked by=" + kind + " killed=" + kind + " with=stone_sword health=20", mcp.call(ctx, "get_status"), "a fight with a shield against a " + kind);
+		if (kind.equals("slime")) awaitSmallestSlimes(ctx);
 		reset(ctx, server);
 	}
 

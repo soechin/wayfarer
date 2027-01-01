@@ -228,8 +228,7 @@ final class MobFacts {
 		// Vanilla: an angry piglin does not look angry for half a second after each blow (ZombieAttackGoal.tick).
 		boolean angry = mob.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(ANGER);
 		boolean room = !here || hasRoom(player, mob, mob instanceof Creeper ? ROOM_FOR_A_CREEPER : ROOM);
-		// An axe, or the hit of a warden, keeps the player from raising the shield again for a while.
-		boolean blocked = hitsBack && Shield.isReady(player) && mob.getSecondsToDisableBlocking() == 0;
+		boolean blocked = hitsBack && Shield.isReady(player) && Shield.isFor(mob);
 		Attack attack = mob instanceof Creeper ? Attack.EXPLODES : shoots(mob) ? Attack.SHOOTS : Attack.HITS;
 		return new Foe(Weapons.hits(player, mob), mob.getAttributeValue(Attributes.MOVEMENT_SPEED) * kind(mob).pace(shoots(mob), angry),
 			usual(mob).getValue(Attributes.KNOCKBACK_RESISTANCE), room, above(mob), new Strikes(attack, hitsBack ? damage(player, mob, room) : 0, every(mob), blocked, hurl(mob)));

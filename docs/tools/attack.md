@@ -100,7 +100,7 @@ With a shield in the off hand, where [equip](equip.md) puts it, the player raise
 - A shield stops only what comes from the front. So they face between the mobs when all that is coming is in front then, and otherwise what comes next.
 - To hit, they lower it, click and raise it again in the same game tick. In vanilla it blocks again 5 ticks later.
 - They hit when that saves more health in the rest of the fight than it costs now. That is mostly right after a blow. When they have got nowhere for a second, they take the best moment of the next one.
-- An axe, as vindicators and piglin brutes have, keeps the shield down for 5 seconds in vanilla. So it hardly helps against them.
+- Before mobs that would disable it or wear it off fast they leave it down, also where there is no room to step back. In vanilla an axe, as vindicators and piglin brutes have, and the blow of a warden disable it for 5 seconds. Slimes and magma cubes hurt whoever they touch in every game tick, and each time wears it off. When other mobs attack as well, or arrows come, they raise it against those.
 - Some mobs throw the player also when the shield stops the blow: hoglins and zoglins by about 2 blocks, 4 at most, in any direction, a ravager every other time by about 8 blocks straight away from it. So near a drop or lava they stand behind it only where nothing else costs less.
 
 ### Hunting
@@ -260,7 +260,7 @@ Before it begins, the tool works out what it will likely cost:
 - **Arrows**, fireballs and the like: one from each archer, and one more.
 - **An explosion**: only when there is no room to get away from the creeper.
 - **How long it takes**, from its health and armor, and the best weapon of the player.
-- **What a shield stops**, when the player holds one: explosions, and the blows of what is not pushed away, except with an axe. The more mobs strike, the less often there is a moment to hit between their blows. That one strikes earlier than usual, while the shield is down for a hit, is counted as often as it was measured.
+- **What a shield stops**, when the player holds one: explosions, and the blows of what is not pushed away, except of mobs before which it [stays down](#the-shield). The more mobs strike, the less often there is a moment to hit between their blows. That one strikes earlier than usual, while the shield is down for a hit, is counted as often as it was measured.
 - **Nobody who helps**: the wolves of the player, for example, are not counted. The odds are as if the player were alone, here and when they fight back by themselves, so with wolves beside them the tool is at most too careful.
 - **Which others join in**: hostile mobs that are after the player already, and for neutral mobs except endermen the others of its kind around it.
 - **How much room there is** where the player stands. Before they [go to it](#hunting) there counts as enough, because that shows only where the fight begins.

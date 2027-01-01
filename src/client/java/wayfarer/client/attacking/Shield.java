@@ -64,6 +64,16 @@ final class Shield {
 		return FUSE - Math.round(creeper.getSwelling(1) * SWOLLEN);
 	}
 
+	/**
+	 * Whether it is for the blows of that mob, which it is not when they break it or wear it off fast. Vanilla: an axe, or the hit of a warden, keeps the player from
+	 * raising it again for a while ({@code LivingEntity.getSecondsToDisableBlocking}), and what hurts by touch, such as a slime, does so in every tick and leaves no
+	 * moment to hit ({@code AbstractCubeMob.playerTouch}). Design choice. Cost: none that shows. Measured on hard in iron armor in a dead end 3 blocks wide, with 96 fights
+	 * against two magma cubes of size 4 each: with the shield raised for them 4.6 health and up to 28 worn off it in a fight, like this 4.8 health and none.
+	 */
+	static boolean isFor(Mob mob) {
+		return mob.getSecondsToDisableBlocking() == 0 && MobFacts.every(mob) > Footwork.OPEN;
+	}
+
 	/** Whether the player holds one that can be raised. Vanilla: after the hit of an axe it cannot for 5 seconds. */
 	static boolean isReady(LocalPlayer player) {
 		ItemStack held = player.getOffhandItem();

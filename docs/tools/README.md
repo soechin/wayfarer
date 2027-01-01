@@ -805,6 +805,7 @@ The see-through blocks are not checked, nor are the frames around blocks to use.
 - Up on a ladder, the player turns to a husk behind them. When it hits them there, they slide down to the floor, but hold on where the ladder ends 4 blocks above it.
 - The player also kills a husk that attacks while the inventory is open, with the sword in the hotbar and not the better one outside it, and with the chat open, with the better one. The screen stays open.
 - When a fight with a shield ends behind the chat, the shield is down.
+- While they fight a vindicator with an axe, or a slime, the shield stays down all the time. They kill it and lose no health.
 - With a golden apple in the off hand, they fight without ever using it.
 - With gold on the head, they leave a piglin alone that is after something, until it has hurt them.
 - In the middle of a pool with a drowned beside them that has hurt them, they swim ashore and hit it on the way.

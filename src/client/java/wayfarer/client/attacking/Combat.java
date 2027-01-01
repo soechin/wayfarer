@@ -306,7 +306,7 @@ final class Combat {
 		if (mobs.isEmpty() && found.mob() != null) hitNow(found);
 		else if (!found.isHunt() && step(mobs, found)) return state;
 		// Also in the tick of a hit, after which vanilla handles the use key.
-		if (!mobs.isEmpty() && !found.isHunt() && steps.stands()) {
+		if (!found.isHunt() && steps.stands() && (mobs.stream().anyMatch(Shield::isFor) || !mobs.isEmpty() && steps.isUnderFire())) {
 			shield.raise();
 			if (move != null || steps.isUnderFire() && Shield.isReady(player)) move = HudText.RAISING_SHIELD.of();
 		} else {

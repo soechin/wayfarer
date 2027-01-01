@@ -132,7 +132,7 @@ class FightOddsTest {
 	/** As a slime, which hurts whoever it touches. */
 	@Test
 	void whatStrikesWithoutAPauseStrikesTheOneWhoHitsIt() {
-		Foe slime = new Foe(6, 0.23, 0, false, 1.25, new Strikes(Attack.HITS, 4, 1, true, Hurl.AS_USUAL));
+		Foe slime = new Foe(6, 0.23, 0, false, 1.25, new Strikes(Attack.HITS, 4, 1, false, Hurl.AS_USUAL));
 		assertLoss(6 * 4, slime);
 	}
 
