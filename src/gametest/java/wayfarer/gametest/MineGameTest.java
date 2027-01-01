@@ -415,8 +415,13 @@ public class MineGameTest implements FabricClientGameTest {
 		placeAsGenerated(ctx, server, log.above(), GROWN);
 		teleport(ctx, server, 0, FEET, 0);
 		carry(ctx, server, 0, List.of("iron_axe", "dirt 3"));
-		check("ERR NOT_MINED | could not mine any oak_log: no place to walk to was found from which you see and reach it, also not on a pillar of 3 blocks; you are at " + text(new BlockPos(0, FEET, 0))
-			+ PICK_ANOTHER, mine(ctx, mcp, log), "a log high up");
+		String tooHigh = "ERR NOT_MINED | could not mine any oak_log: no place to walk to was found from which you see and reach it, also not on a pillar of 3 blocks; you are at "
+			+ text(new BlockPos(0, FEET, 0)) + PICK_ANOTHER;
+		check(tooHigh, mine(ctx, mcp, log), "a log high up");
+		// Steps lead up to a place that is nearer to the log in a straight line than the ground below it.
+		for (int step = 0; step < 5; step++) fill(server, log.atY(FEET).offset(3 + step, 0, 0), log.atY(FEET).offset(7, step, 0), "stone");
+		check(tooHigh, mine(ctx, mcp, log), "a log high up with higher ground some blocks aside");
+		fill(server, log.atY(FEET).offset(3, 0, 0), log.atY(FEET).offset(7, 4, 0), "air");
 		fill(server, log, log.above(), "air");
 	}
 
