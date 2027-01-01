@@ -11,6 +11,11 @@ import java.util.List;
 public final class Sweep {
 	/** What {@link #touches} answers when it never does. */
 	public static final int NEVER = Integer.MAX_VALUE;
+	/**
+	 * How many ticks before it touches the player they raise the shield. Derived: what they do counts at once here, because {@code late} holds the way to the server
+	 * and back already, which {@link Fireball#NOTICE} holds, too. Cost: they stand still for so long.
+	 */
+	public static final int SHIELD = Fireball.NOTICE - Footwork.SERVER;
 	/** Vanilla: a charge is over some ticks after the dragon has come so near to where it flies ({@code DragonChargePlayerPhase.doServerTick}). */
 	private static final double NEAR = 10;
 	private static final int OVER = 10;

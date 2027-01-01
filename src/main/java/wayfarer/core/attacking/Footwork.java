@@ -26,11 +26,13 @@ import java.util.function.ToDoubleFunction;
  * shield.
  */
 public final class Footwork {
+	/** Design choice: how many ticks it takes to the server and back. Cost: on a slower server some blows get through. */
+	static final int SERVER = 2;
 	/**
-	 * How long the player is open to blows after a hit. Vanilla: a shield blocks 5 ticks after it was raised ({@code BlocksAttacks.blockDelaySeconds}).
-	 * Design choice: 2 more for the way to the server and back. Cost: on a slower server some blows get through.
+	 * How long the player is open to blows after a hit. Vanilla: a shield blocks 5 ticks after it was raised ({@code BlocksAttacks.blockDelaySeconds}), and the server
+	 * hears of it later.
 	 */
-	public static final int OPEN = 5 + 2;
+	public static final int OPEN = 5 + SERVER;
 	/** Derived: how far to look ahead, to see each moment of a round for a hit and what comes until the shield is up again. */
 	private static final int TICKS = Patience.ROUND + OPEN;
 	/**

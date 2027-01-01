@@ -13,7 +13,6 @@ import wayfarer.client.control.UseKey;
 import wayfarer.client.nav.Walking;
 import wayfarer.client.world.Breath;
 import wayfarer.client.world.PlayerMotion;
-import wayfarer.core.attacking.Fireball;
 import wayfarer.core.attacking.Refuge;
 import wayfarer.core.attacking.Sweep;
 import wayfarer.core.control.WaitLimits;
@@ -120,7 +119,7 @@ public final class DragonDodging implements Aside {
 			int touched = first == null ? Sweep.NEVER : touches(first, way, fast);
 			guards &= !isAway(passing, List.of(here()));
 			boolean getsAway = !guards && touched != Sweep.NEVER && getsAway(passing);
-			guards |= !getsAway && touched <= Fireball.NOTICE;
+			guards |= !getsAway && touched <= Sweep.SHIELD;
 			if (guards && Shield.isReady(player)) {
 				walk = null;
 				new Shield(player).raise();
