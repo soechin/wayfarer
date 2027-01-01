@@ -12,8 +12,10 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.StandingAndWallBlockItem;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.block.Block;
 import wayfarer.core.items.Stack;
 import wayfarer.core.observe.Equipment.Place;
 import wayfarer.core.observe.ItemDetails;
@@ -43,6 +45,14 @@ public final class Carried {
 	public static Item item(String id) {
 		Identifier identifier = Identifier.tryParse(id);
 		return identifier == null ? null : BuiltInRegistries.ITEM.getOptional(identifier).orElse(null);
+	}
+
+	/**
+	 * The item that places this block, such as that of a sign for one on a wall, or null. Vanilla: a cauldron with water in it belongs to the item of the empty one,
+	 * which does not place it.
+	 */
+	public static BlockItem placing(Block block) {
+		return block.asItem() instanceof BlockItem item && (item.getBlock() == block || item instanceof StandingAndWallBlockItem) ? item : null;
 	}
 
 	/** The answer when there is no item with this id. */

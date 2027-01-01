@@ -12,7 +12,7 @@ import java.util.stream.Collectors;
 /**
  * The block that the AI asks for, and if it matters, how it has to stand: as in commands, {@code oak_stairs[facing=east,half=top]}.
  *
- * @param id    the id as an item, without {@code minecraft:}
+ * @param id    the id as an item, or that of one of the blocks that an item places, such as {@code oak_wall_sign}, without {@code minecraft:}
  * @param state the properties that matter, with their values
  */
 public record WantedBlock(String id, Map<String, String> state) {
@@ -62,6 +62,11 @@ public record WantedBlock(String id, Map<String, String> state) {
 	public String instead(List<Map<String, String>> possible) {
 		String choice = possible.stream().map(this::chosen).filter(chosen -> !chosen.isEmpty()).distinct().collect(Collectors.joining(" or "));
 		return "from where you stand, " + id + (choice.isEmpty() ? " gets no " + String.join(" or ", state.keySet()) : " can only get " + choice);
+	}
+
+	/** What the AI is told when it has named one of the blocks that an item places, and the item only becomes another one of them there. */
+	public String becomes(List<String> others) {
+		return "from where you stand, " + id + " would become " + String.join(" or ", others);
 	}
 
 	private String chosen(Map<String, String> placed) {

@@ -56,3 +56,4 @@ AI 怎麼指定方塊的擺法，做不到時又會看到什麼。
 | `aPropertyThatTheBlockHasIsKnown` | 方塊有的屬性不會被指出來 |
 | `listsWhatThereIsToChooseFrom` | 列出能放成哪些樣子，每種只列一次 |
 | `saysWhenThereIsNothingToChooseFrom` | 只在別的位置才有的屬性（例如牆上的火把），會說明這裡沒有 |
+| `saysWhatTheItemWouldBecomeInstead` | 指定了一種物品能放成的其中一種方塊，但在那裡會變成另一種時，原因會寫出兩種 |

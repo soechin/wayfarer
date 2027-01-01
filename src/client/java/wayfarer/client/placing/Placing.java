@@ -31,7 +31,6 @@ import wayfarer.client.control.UseKey;
 import wayfarer.client.world.BlockChanges;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Brink;
-import wayfarer.client.world.Carried;
 import wayfarer.client.world.Containers;
 import wayfarer.client.world.LevelGrid;
 import wayfarer.client.world.Names;
@@ -90,7 +89,7 @@ public final class Placing {
 
 	/** Checks whether the player can place the block from where they are. They sneak for it. A chest becomes half of a large one where it can, unless {@code block} says something else. */
 	public static Ready ready(LocalPlayer player, BlockPos pos, WantedBlock block) {
-		Predicate<BlockState> named = placed -> block.matches(BlockSurroundings.properties(placed));
+		Predicate<BlockState> named = placed -> Supplies.isNamed(placed, block.id()) && block.matches(BlockSurroundings.properties(placed));
 		return ready(player, pos, block, placed -> named.test(placed) && otherHalf(player, pos, named, placed) == null);
 	}
 
@@ -188,7 +187,7 @@ public final class Placing {
 
 		@Override
 		public Phrase title() {
-			return HudText.PLACING.of(Names.of(Carried.item(block.id())));
+			return HudText.PLACING.of(Names.of(Supplies.item(block.id())));
 		}
 
 		@Override
@@ -394,12 +393,13 @@ public final class Placing {
 	}
 
 	/** The answer when the block can be placed, but not so that it stands as wanted. */
-	private static ToolResult notAs(WantedBlock block, Item item, List<Map<String, String>> ways) {
+	private static ToolResult notAs(WantedBlock block, Item item, List<BlockState> ways) {
 		// An item can be several blocks, such as a torch on the floor and one on a wall.
 		String unknown = block.unknown(Item.BY_BLOCK.entrySet().stream().filter(entry -> entry.getValue() == item)
 			.flatMap(entry -> entry.getKey().getStateDefinition().getProperties().stream()).map(Property::getName).distinct().sorted().toList());
 		if (unknown != null) return ToolResult.error(ErrorCode.INVALID_ARGUMENT, unknown);
-		return ToolResult.error(ErrorCode.CANNOT_REACH, block.instead(ways),
+		List<Map<String, String>> named = ways.stream().filter(way -> Supplies.isNamed(way, block.id())).map(BlockSurroundings::properties).toList();
+		return ToolResult.error(ErrorCode.CANNOT_REACH, named.isEmpty() ? block.becomes(ways.stream().map(BlockSurroundings::id).distinct().toList()) : block.instead(named),
 			"place a block beside, below or above the place to put this one against, then call it again");
 	}
 }

@@ -22,7 +22,8 @@ public final class PlaceBlockTool {
 		props.add("y", Args.integerSchema("block y, such as 64; your feet are at the y of pos in get_status, and the block you stand on is one below, "
 			+ "or at that y if it is a partial one such as a slab"));
 		props.add("z", Args.integerSchema("block z, such as -5; south is +z, north is -z"));
-		props.add("block", Args.textSchema("id of a block that you carry, or in creative mode of any block, such as dirt, torch or wheat_seeds. "
+		props.add("block", Args.textSchema("id of a block that you carry, or in creative mode of any block, such as dirt, torch or wheat_seeds. The id under which it stands in the world "
+			+ "works, too: oak_wall_sign is an oak_sign on a wall. "
 			+ "To choose which way it stands, add that as in commands, such as oak_stairs[facing=east,half=top], oak_log[axis=x] or oak_slab[type=top]"));
 		registry.register("place_block",
 			"Places one block of any kind that you carry, for example a building block, a torch, a crafting_table, a bed, a sign, seeds or a sapling. "

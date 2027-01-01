@@ -7,7 +7,7 @@
 | 名稱 | 意思 |
 |---|---|
 | `x`、`y`、`z` | 整數：方塊要放的位置。玩家的腳在 `get_status` 裡 `pos` 的 `y`，腳下踩的方塊再低一格；踩的是半磚之類不完整的方塊時，就在同一個 `y` |
-| `block` | 玩家帶著的方塊 id，創造模式則是任何方塊，用物品的 id：`dirt`、`torch`。前面的 `minecraft:` 可以省略。在意[方塊怎麼擺](#方塊怎麼擺)時，寫法和指令一樣：`oak_stairs[facing=east,half=top]` |
+| `block` | 玩家帶著的方塊 id，創造模式則是任何方塊，用物品的 id：`dirt`、`torch`。也可以用方塊在世界裡的 id，這時指的就是那一種：`oak_wall_sign` 是掛在牆上的 `oak_sign`。前面的 `minecraft:` 可以省略。在意[方塊怎麼擺](#方塊怎麼擺)時，寫法和指令一樣：`oak_stairs[facing=east,half=top]` |
 
 ## 回傳內容
 
@@ -270,6 +270,7 @@ ERR CANNOT_REACH | from where you stand, you do not see the side of the chest at
 - 床，就算玩家原本看的方向放不下。
 - 南邊被石頭擋住的床、上面被石頭擋住的門和向日葵：錯誤會說出另一半的位置和那裡的石頭。
 - 插在牆上的火把，是 `wall_torch`。
+- 玩家帶著 `oak_sign` 時指定 `oak_wall_sign`：只有地板時拒絕，因為在那裡會變成 `oak_sign`；有牆就放得上去。`water_cauldron` 不是空鍋釜的物品能放出來的。
 - 下方空著的沙會標示會掉下來，放在沙上的就留在原地。
 - 從最後一格的中央開始，連續搭三格橋，第三格轉彎。會回傳玩家的新位置，玩家也真的站在橋上。
 - 站在半磚上，旁邊再放一片半磚。

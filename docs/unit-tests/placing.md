@@ -56,3 +56,4 @@ How the AI says which way a block has to stand, and what it is told when that do
 | `aPropertyThatTheBlockHasIsKnown` | A property that the block has is not named |
 | `listsWhatThereIsToChooseFrom` | The ways the block can stand are listed, each once |
 | `saysWhenThereIsNothingToChooseFrom` | When it has the property only in other places, such as a torch on a wall, the reason says so |
+| `saysWhatTheItemWouldBecomeInstead` | When one of the blocks that an item places was named, and it would become another one there, the reason names both |

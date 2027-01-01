@@ -22,7 +22,6 @@ import wayfarer.core.placing.PlaceRules;
 
 import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -62,8 +61,8 @@ record Spot(Vec3 eye, Brink brink, BlockHitResult hit, BlockState placed, boolea
 	}
 
 	/** How the block can stand at {@code pos}, whatever is wanted. */
-	static List<Map<String, String>> ways(LocalPlayer player, BlockPos pos, ItemStack item) {
-		return all(player, pos, item).filter(spot -> spot.placed() != null).map(spot -> BlockSurroundings.properties(spot.placed())).toList();
+	static List<BlockState> ways(LocalPlayer player, BlockPos pos, ItemStack item) {
+		return all(player, pos, item).map(Spot::placed).filter(Objects::nonNull).toList();
 	}
 
 	/**

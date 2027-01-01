@@ -7,7 +7,7 @@ Places one block that the player carries where they can see and reach, and answe
 | Name | Meaning |
 |---|---|
 | `x`, `y`, `z` | Whole numbers: where the block goes. The player's feet are at the `y` of `pos` in `get_status`, and the block they stand on is one below, or at that `y` if it is a partial one such as a slab |
-| `block` | Id of a block the player carries, or in creative mode of any block, as an item: `dirt`, `torch`. `minecraft:` in front may be left out. If it matters [how the block stands](#how-the-block-stands), with that as in commands: `oak_stairs[facing=east,half=top]` |
+| `block` | Id of a block the player carries, or in creative mode of any block, as an item: `dirt`, `torch`. The id under which the block stands in the world works as well, and means that one: `oak_wall_sign` is an `oak_sign` on a wall. `minecraft:` in front may be left out. If it matters [how the block stands](#how-the-block-stands), with that as in commands: `oak_stairs[facing=east,half=top]` |
 
 ## Reply
 
@@ -270,6 +270,7 @@ Placed:
 - A bed, although it would not fit the way the player looked before.
 - A bed with stone to the south, and a door and a sunflower with stone above: the exact error, with the place of the other half and the stone there.
 - A torch on a wall, which is a `wall_torch`.
+- An `oak_wall_sign`, for which the player carries an `oak_sign`: with only a floor it is refused, because it would become an `oak_sign` there, and with a wall it is placed. A `water_cauldron` is none that the item of the empty one places.
 - Sand above nothing is said to fall, and on sand it stays.
 - Three blocks of a bridge from the middle of the last block, the third around a corner. The replies say where the player is, and they stand on the bridge.
 - A slab beside the slab the player stands on.

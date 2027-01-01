@@ -89,6 +89,7 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 			placesIntoANarrowGap(ctx, server, mcp);
 			placesWhatDependsOnTheView(ctx, server, mcp);
 			saysWhatIsInTheWayOfTheOtherHalf(ctx, server, mcp);
+			placesWhatIsNamedAsItStandsInTheWorld(ctx, server, mcp);
 			placesAsTheAiWants(ctx, server, mcp);
 			joinsChests(ctx, server, mcp);
 			saysWhenAChestCannotJoin(ctx, server, mcp);
@@ -288,6 +289,20 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		place(ctx, server, FRONT.south(), "stone");
 		check("OK placed=wall_torch pos=" + FRONT_TEXT + " left=0", placeBlock(ctx, mcp, FRONT, "torch"), "a torch on a wall");
 		clear(ctx, server);
+	}
+
+	/** As inspect_area and get_surroundings tell it. The item is that of a sign on the floor. */
+	private static void placesWhatIsNamedAsItStandsInTheWorld(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("oak_sign"));
+		check("ERR CANNOT_REACH | from where you stand, oak_wall_sign would become oak_sign" + NOWHERE
+			+ " | hint=place a block beside, below or above the place to put this one against, then call it again", placeBlock(ctx, mcp, FLOOR, "oak_wall_sign"), "with only a floor");
+		place(ctx, server, FLOOR.south(), "stone");
+		check("OK placed=oak_wall_sign[facing=north] pos=" + FLOOR_TEXT + " left=0", placeBlock(ctx, mcp, FLOOR, "oak_wall_sign[facing=north]"), "with a wall");
+		expectOnServer(server, FLOOR, "oak_wall_sign", "with a wall");
+		clear(ctx, server);
+		carry(ctx, server, 0, List.of("cauldron"));
+		check("ERR NO_ITEM | you carry no water_cauldron; the blocks you carry: cauldron n=1 | hint=use one of the blocks you carry; when none of them fits, get some first",
+			placeBlock(ctx, mcp, FLOOR, "water_cauldron"), "what no item places");
 	}
 
 	/** The player looks to the south at a place with a floor below, a wall behind and a wall to the east. */

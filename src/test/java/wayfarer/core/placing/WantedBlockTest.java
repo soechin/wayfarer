@@ -65,6 +65,11 @@ class WantedBlockTest {
 		assertEquals("from where you stand, torch gets no facing", WantedBlock.parse("torch[facing=east]").instead(List.of(Map.of())));
 	}
 
+	@Test
+	void saysWhatTheItemWouldBecomeInstead() {
+		assertEquals("from where you stand, oak_wall_sign would become oak_sign", WantedBlock.parse("oak_wall_sign").becomes(List.of("oak_sign")));
+	}
+
 	private static Map<String, String> stairs(String facing, String half) {
 		Map<String, String> state = new LinkedHashMap<>();
 		state.put("facing", facing);

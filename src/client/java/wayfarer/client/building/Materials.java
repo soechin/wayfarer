@@ -3,7 +3,6 @@ package wayfarer.client.building;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.StandingAndWallBlockItem;
 import net.minecraft.world.level.block.BambooStalkBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ChestBlock;
@@ -66,8 +65,7 @@ final class Materials {
 	private static BuildRules.Asked asked(String id) {
 		Item item = placedAs(id);
 		Block named = named(id);
-		// Vanilla: a cauldron with water in it belongs to the item of the empty one. A torch and a sign have one for the wall, too, which that item places.
-		boolean other = named != null && item instanceof BlockItem placing && !(item instanceof StandingAndWallBlockItem) && placing.getBlock() != named;
+		boolean other = named != null && item instanceof BlockItem && Carried.placing(named) == null;
 		return new BuildRules.Asked(id, item != null, item instanceof BlockItem && !other, other ? Carried.id(item) : null);
 	}
 
