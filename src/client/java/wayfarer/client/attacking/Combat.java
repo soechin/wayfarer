@@ -418,13 +418,15 @@ final class Combat {
 		goesTo = course.mob();
 		pressed = threats.stream().anyMatch(mob -> !MobFacts.shoots(mob));
 		Set<Mob> calm = mobs.stream().filter(this::isCalm).collect(Collectors.toSet());
+		// Vanilla: a creeper that swells explodes or stops within 30 ticks (Creeper.DEFAULT_MAX_SWELL).
+		boolean swells = mobs.stream().anyMatch(MobFacts::swells);
 		Choice choice = steps.choose(mobs, ground, place, goal, leaves,
-			new Fighter(progress.mayHit() ? null : clicked, sinceClick, open.keySet(), calm, harm.hurt(player), patience.within()));
+			new Fighter(progress.mayHit() ? null : clicked, sinceClick, open.keySet(), calm, harm.hurt(player), patience.within(swells)));
 		steps.take(choice.step());
 		if (!choice.step().stands()) move = move(choice.step(), goal, leaves);
 		goesDown = choice.down();
 		if (choice.hit() == Choice.NOBODY) {
-			patience.tick(nearer && !choice.step().stands() || goal == null && !choice.could());
+			patience.tick(nearer && !choice.step().stands() || goal == null && !choice.could(), swells);
 			return false;
 		}
 		Mob mob = mobs.get(choice.hit());

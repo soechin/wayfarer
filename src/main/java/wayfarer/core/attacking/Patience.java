@@ -22,9 +22,11 @@ public final class Patience {
 	/**
 	 * In how many ticks the player has to do something that gets them on, or {@link #ANY_TIME}. When they have waited for a round, they have one more
 	 * to choose the best moment of it, and less in each tick, so that this moment does come.
+	 *
+	 * @param passes whether what they wait for is over by itself soon, whatever they do, such as a creeper that swells: then there is no hurry
 	 */
-	public int within() {
-		return over ? Math.max(0, 2 * ROUND - waited) : ANY_TIME;
+	public int within(boolean passes) {
+		return over && !passes ? Math.max(0, 2 * ROUND - waited) : ANY_TIME;
 	}
 
 	/** To be called in each tick in which the player has hit a mob. */
@@ -36,9 +38,11 @@ public final class Patience {
 	/**
 	 * To be called in any other tick of a fight. A few steps do not count as much as a hit, but each makes up for some of the ticks that were waited.
 	 *
-	 * @param goes whether the player goes on to where they want to be, or could neither do that nor hit something soon
+	 * @param goes   whether the player goes on to where they want to be, or could neither do that nor hit something soon
+	 * @param passes as in {@link #within}; such a tick does not count, so that they are in no more of a hurry afterwards than before
 	 */
-	public void tick(boolean goes) {
+	public void tick(boolean goes, boolean passes) {
+		if (passes) return;
 		waited = Math.max(0, waited + (goes ? -PAYS : 1));
 		over = over ? waited > 0 : waited > ROUND;
 	}

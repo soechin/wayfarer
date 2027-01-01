@@ -50,7 +50,7 @@ The player keeps moving, by the same rule against every kind of mob. In each gam
 
 1. Not to slide into lava, fire or a drop so deep that nobody survives it.
 2. Not to die. A small risk, below about 1 in 20, counts as none.
-3. When they have waited for a second without getting on: to hit something within the next one, or else to go to where they want to be the shortest way.
+3. When they have waited for a second without getting on: to hit something within the next one, or else to go to where they want to be the shortest way. While a creeper swells they are in no hurry, because that is over within one and a half seconds by itself, and that time does not count as waiting.
 4. To lose the least health until the end of the fight: what lands in that time, less what their hits save later. When a blow would throw them over a drop, or when they step down one themselves to get away from the blows, the fall counts as well, by how deep it is: lava, fire or a drop without a floor in sight costs all of their health.
 5. To hit as soon as possible, but not to let a creeper explode for that, because it takes the blocks with it.
 6. To keep the mobs farther away than they reach, and a creeper that swells as far as possible.

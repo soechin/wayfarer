@@ -422,6 +422,7 @@ How long the player waits for a better moment.
 | `aHitBeginsANewRound` | A hit begins anew |
 | `stepsMakeUpForWhatWasWaited` | Each step makes up for three ticks |
 | `whoGoesOnNowAndThenMayWaitInBetween` | Who goes on in a quarter of the time may wait in between |
+| `nobodyHurriesWhileItPassesByItself` | There is no hurry while a creeper swells, and that time does not count |
 
 ## FootworkTest
 

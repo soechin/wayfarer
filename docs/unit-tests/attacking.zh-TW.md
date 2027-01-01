@@ -422,6 +422,7 @@
 | `aHitBeginsANewRound` | 打中一下就重新開始等 |
 | `stepsMakeUpForWhatWasWaited` | 每走一步抵掉三刻 |
 | `whoGoesOnNowAndThenMayWaitInBetween` | 有四分之一的時間在前進，中間就可以等 |
+| `nobodyHurriesWhileItPassesByItself` | 苦力怕膨脹時不急，這段時間也不算在等 |
 
 ## FootworkTest
 
