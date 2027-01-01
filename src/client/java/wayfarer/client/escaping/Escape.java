@@ -6,7 +6,6 @@ import net.minecraft.core.BlockPos;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.RestInput;
 import wayfarer.client.eating.Eating;
-import wayfarer.client.nav.Walking;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Health;
 import wayfarer.client.world.PlayerMotion;
@@ -16,6 +15,7 @@ import wayfarer.core.escaping.EscapeProgress.Next;
 import wayfarer.core.hud.HudText;
 import wayfarer.core.hud.Phrase;
 import wayfarer.core.observe.Coords;
+import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
 
@@ -149,6 +149,6 @@ final class Escape implements Action {
 			.put("pos", here ? Coords.block(player.getX(), player.getY(), player.getZ()) : null).put("health", player.getHealth())
 			.put("burning", Dousing.burns(player) ? true : null)
 			.put("dug", dug > 0 ? dug : null).put("ate", ate.isEmpty() ? null : String.join(",", ate)).put("poured", poured == null ? null : BlockSurroundings.text(poured))
-			.quote("hint", NO_SHORE.equals(stopped) ? Walking.LOWER_THE_EDGE : poured != null && player.isAlive() && !player.isInLava() ? TAKE_BACK : null));
+			.quote("hint", NO_SHORE.equals(stopped) ? ErrorCode.IN_LAVA.hint() : poured != null && player.isAlive() && !player.isInLava() ? TAKE_BACK : null));
 	}
 }

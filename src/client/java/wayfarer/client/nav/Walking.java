@@ -102,8 +102,6 @@ public final class Walking {
 	/** The hint for who climbs to where nothing leads off. */
 	private static final String GET_OFF = "call get_surroundings to see what closes the way: open a closed trapdoor above you with switch_block, or break the block"
 		+ " above you with break_block, or go on downward with place_block for another ladder right below the lowest one; then call it again";
-	/** The hint in lava without a shore. With one, the player gets out by themselves. */
-	public static final String LOWER_THE_EDGE = "lower the edge to the height of the lava with break_block, then call get_status until it says that you are out";
 	/** The hint of a tool that does not walk that far by itself, or does not know the blocks there. */
 	private static final String COME_NEARER = NextStep.from("a place beside it");
 
@@ -177,7 +175,7 @@ public final class Walking {
 				+ ", and no way was found from there to a place to stand" + more, GET_OFF);
 		}
 		return ToolResult.error(ErrorCode.NO_PATH, "you are not standing on a floor goto can walk on, with room above it;"
-			+ " under you is " + BlockSurroundings.under(player) + more, player.isInLava() ? LOWER_THE_EDGE : player.onGround() ? MAKE_A_FLOOR : COME_DOWN);
+			+ " under you is " + BlockSurroundings.under(player) + more, player.isInLava() ? ErrorCode.IN_LAVA.hint() : player.onGround() ? MAKE_A_FLOOR : COME_DOWN);
 	}
 
 	/**

@@ -35,9 +35,9 @@ import static wayfarer.gametest.MobScene.summon;
  * so much health that they live through all of it.
  */
 public class LavaGameTest implements FabricClientGameTest {
-	private static final String LOWER_THE_EDGE = "hint=\"lower the edge to the height of the lava with break_block, then call get_status until it says that you are out\"";
+	private static final String WAIT = "call get_status until it says that you are out, then call get_surroundings and go on";
 	/** The end of a reply when there is no shore, and nothing that the player can do about it by themselves. */
-	private static final String NO_SHORE = "\n- in_lava way_out=false " + LOWER_THE_EDGE;
+	private static final String NO_SHORE = "\n- in_lava way_out=false hint=\"" + WAIT + "\"";
 	private static final String AGAINST_FIRE = "potion[potion_contents=fire_resistance]";
 	private static final int HALF = 12;
 	private static final int DEPTH = 9;
@@ -275,7 +275,7 @@ public class LavaGameTest implements FabricClientGameTest {
 		ctx.getInput().pressKey(PauseControls.DEFAULT_KEY);
 	}
 
-	/** The edge is one block higher than a swimmer gets, and nobody digs stone by hand there. The player stays at the surface, and the AI can act. */
+	/** The edge is one block higher than a swimmer gets, and nobody digs stone by hand there. The player stays at the surface. */
 	private static void saysWhenThereIsNoShore(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		edge(server, 1, "stone");
 		stand(ctx, server);
@@ -287,8 +287,8 @@ public class LavaGameTest implements FabricClientGameTest {
 		if (!endsWithNoShoreOnce(told)) throw new AssertionError("without a shore: " + told);
 		double y = ctx.computeOnClient(mc -> mc.player.getY());
 		if (y < Y) throw new AssertionError("without a shore the player should stay at the surface, but is at y=" + y);
-		check("ERR NO_PATH | you are not standing on a floor goto can walk on, with room above it; under you is lava | hint=lower the edge to the height of"
-			+ " the lava with break_block, then call get_status until it says that you are out", mcp.call(ctx, "goto", target(TARGET)), "without a shore");
+		check("ERR NO_PATH | you are not standing on a floor goto can walk on, with room above it; under you is lava | hint="
+			+ WAIT, mcp.call(ctx, "goto", target(TARGET)), "without a shore");
 		stand(ctx, server);
 	}
 
@@ -342,8 +342,7 @@ public class LavaGameTest implements FabricClientGameTest {
 	}
 
 	/**
-	 * Between barrels, which the player leaves alone by themselves. What get_status and goto tell the AI to do there helps: the player looks for a way
-	 * again and swims ashore.
+	 * Between barrels, which the player leaves alone by themselves. Once one of them is gone, they find the way when they look again, and swim ashore.
 	 */
 	private static void getsOutOnceTheEdgeIsLowered(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		pool(ctx, server);
@@ -355,7 +354,7 @@ public class LavaGameTest implements FabricClientGameTest {
 		// They begin to get out in the tick after they got in.
 		ctx.waitTick();
 		String told = mcp.call(ctx, "get_status");
-		if (!told.matches("(?s).*\\n- in_lava stopped=no_shore pos=\\S+ health=\\S+ ate=potion\\[fire_resistance\\] " + LOWER_THE_EDGE)) {
+		if (!told.matches("(?s).*\\n- in_lava stopped=no_shore pos=\\S+ health=\\S+ ate=potion\\[fire_resistance\\] hint=\"" + WAIT + "\"")) {
 			throw new AssertionError("between barrels: " + told);
 		}
 		String broken = mcp.call(ctx, "break_block", target(new BlockPos(POOL + 1, FEET, 0)));

@@ -4,7 +4,6 @@ import net.minecraft.client.player.LocalPlayer;
 import wayfarer.Wayfarer;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.Reflex;
-import wayfarer.client.nav.Walking;
 import wayfarer.client.world.PlayerMotion;
 import wayfarer.core.control.Reaction;
 import wayfarer.core.control.ReflexNews;
@@ -12,6 +11,7 @@ import wayfarer.core.control.WaitLimits;
 import wayfarer.core.escaping.EscapeProgress;
 import wayfarer.core.escaping.EscapeTries;
 import wayfarer.core.nav.Goal;
+import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
 
@@ -49,7 +49,7 @@ public final class Escaping implements Reflex {
 		Escape escape = new Escape(player);
 		if (!escape.begins()) {
 			tries.inVain(now);
-			news.tell(Kv.of("in_lava").put("way_out", false).quote("hint", Walking.LOWER_THE_EDGE).toString());
+			news.tell(Kv.of("in_lava").put("way_out", false).quote("hint", ErrorCode.IN_LAVA.hint()).toString());
 			return null;
 		}
 		tries.begin();

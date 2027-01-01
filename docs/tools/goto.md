@@ -530,7 +530,7 @@ The player sees a line along the way and a mark at the target, see [On the scree
   - An argument is missing or not a whole number.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world while walking.
 - `NO_PATH`
-  - The player is not in a place to stand, and does not [come down](#in-the-air) to one. The reason then names the block under them, as `get_surroundings` does, or the cobweb in which they hang. For one who stands on something like a fence and does not [get down from it](#from-something-that-is-no-floor), the hint is to break it with [break_block](break_block.md), or to place a block right above it when it has to stay, such as a chest; the user is asked only when neither helps. [In lava](README.md#without-a-shore) it is to lower the edge.
+  - The player is not in a place to stand, and does not [come down](#in-the-air) to one. The reason then names the block under them, as `get_surroundings` does, or the cobweb in which they hang. For one who stands on something like a fence and does not [get down from it](#from-something-that-is-no-floor), the hint is to break it with [break_block](break_block.md), or to place a block right above it when it has to stay, such as a chest; the user is asked only when neither helps. [In lava](README.md#without-a-shore) it is to call `get_status` until they are out.
   - The player hangs on a [ladder](#ladders-vines-and-scaffolding) from which no way leads to a place to stand, such as below a trapdoor that stays closed and too high above the floor. The hint says how to make one.
   - The player is in water without a [shore](#out-of-water) to swim to.
   - The target is [far away or not loaded yet](#far-targets), and the player gets no nearer.

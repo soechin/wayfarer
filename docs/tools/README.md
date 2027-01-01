@@ -454,7 +454,7 @@ For the AI it is like [fighting back](#fighting-back): a running action ends wit
 | `dug` | How many blocks they have dug out of an [edge that was too high](#without-a-shore) |
 | `ate` | What they have eaten or drunk, in this order, such as `cooked_beef,golden_apple` |
 | `way_out` | `false` when they could do nothing at all [without a shore](#without-a-shore). The action went on then |
-| `hint` | What to do next: after `escaping`, call `get_status` again; after `way_out=false` and `stopped=no_shore`, [make a shore](#without-a-shore); after `poured`, once they are out, take the water back |
+| `hint` | What to do next: after `escaping`, call `get_status` again; after `way_out=false` and `stopped=no_shore`, call `get_status` until they are out; after `poured`, once they are out, take the water back |
 
 Without armor, getting out costs about 9 of 20 health from 1 block away with a `water_bucket`, and about 18 from 2 blocks. From 3 blocks the lava alone takes about 21.
 
@@ -475,7 +475,7 @@ In a pit whose edge is a block higher than the lava there is no shore. The playe
 - They dig [what is natural](make_path.md) first. Only where that gets nobody out, they dig what somebody may have built. What holds things, such as a chest, stays.
 - A block that takes longer than 30 seconds stays, too, such as stone without a pickaxe. In lava everything takes 5 times as long as on the ground.
 
-When that is not possible, the player stays at the surface, and the AI can act: the `hint` in the event tells it to lower the edge to the height of the lava with [break_block](break_block.md). The player looks for a way again every 10 seconds, and then swims ashore.
+When that is not possible, the player stays at the surface. They look for a way again every 10 seconds, and swim ashore when there is one. The `hint` in the event tells the AI to call `get_status` until they are out.
 
 Without armor and without a potion of fire resistance, the lava kills within the 3 seconds from above, unless the edge is quick to dig.
 
@@ -945,11 +945,11 @@ The damaged things have the mending enchantment, and the off hand holds a shield
 - In a fight with a husk, the fight ends with `stopped=in_lava`, and then the player gets out. A `goto` meanwhile ends with `ERR IN_LAVA`.
 - Pressing B on the way ends it at once and gives the keyboard back.
 - They do nothing while paused, and while a key to walk is held.
-- In a pool with an edge that is too high, the event says `way_out=false` once, although the player bobs up out of the lava meanwhile. The player stays at the surface, and `goto` ends with `NO_PATH` and the hint to lower the edge.
+- In a pool with an edge that is too high, the event says `way_out=false` once, although the player bobs up out of the lava meanwhile. The player stays at the surface, and `goto` ends with `NO_PATH` and the same hint.
 - Between stone walls 3 blocks high, a player with 20 health, a diamond pickaxe and a potion of fire resistance drinks, digs 2 blocks and gets out alive.
 - Where all of the edge is cobblestone but one block of stone, they dig the stone, although it is farther away. Where all of it is cobblestone, they dig that.
 - From 4 steps off the shore, one with such a potion drinks first and gets out alive.
-- Between barrels they drink, and leave the barrels alone: the event says `stopped=no_shore`. After `break_block` on one of them they get out by themselves.
+- Between barrels they drink, and leave the barrels alone: the event says `stopped=no_shore`. Once one of them is broken, they get out by themselves.
 
 ### LostFocusGameTest
 
