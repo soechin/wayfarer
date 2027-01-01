@@ -2,6 +2,8 @@ package wayfarer.core.nav;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -104,12 +106,33 @@ class GridTest {
 	}
 
 	@Test
-	void aPlayerInAPortalStandsThereButOthersDoNot() {
-		for (int x = 0; x <= 1; x++) grid.set(x, 0, 0, Cell.SOLID).set(x, 1, 0, Cell.PORTAL).set(x, 2, 0, Cell.PORTAL);
-		assertFalse(grid.standable(ABOVE));
-		Grid leaving = grid.leaving(ABOVE);
+	void aPlayerInAPortalCanStandInAllOfItButNotInAnother() {
+		TestGrid level = new TestGrid(0, 3);
+		for (int x : new int[] {0, 1, 3}) level.set(x, 0, 0, Cell.SOLID).set(x, 1, 0, Cell.PORTAL).set(x, 2, 0, Cell.PORTAL).set(x, 3, 0, Cell.PORTAL);
+		Pos half = new Pos(1, 1, 0);
+		Pos other = new Pos(3, 1, 0);
+		assertFalse(level.standable(ABOVE));
+		assertFalse(level.leaving(ABOVE.offset(0, 0, 1)).standable(ABOVE), "from beside it");
+		Grid leaving = level.leaving(ABOVE);
 		assertTrue(leaving.standable(ABOVE));
-		assertFalse(leaving.standable(new Pos(1, 1, 0)), "the other half of the portal");
+		assertTrue(leaving.standable(half), "the other half of the portal");
+		assertEquals(Cell.OPEN, leaving.cell(half.up(2)), "above the head");
+		assertFalse(leaving.standable(other), "another portal");
+		assertTrue(level.leaving(other).standable(other));
+	}
+
+	@Test
+	void theWayOutOfAPortalCanLeadThroughItsOtherHalf() {
+		TestGrid level = TestGrid.flat(-3, 4, 0);
+		// Walls all around the portal, but for the block in front of its other half.
+		for (int x = -1; x <= 2; x++) level.column(x, 1, -1, 4).column(x, 1, 1, 4);
+		level.column(-1, 1, 0, 4).column(2, 1, 0, 4);
+		for (int x = 0; x <= 1; x++) {
+			for (int y = 1; y <= 3; y++) level.set(x, y, 0, Cell.PORTAL);
+		}
+		for (int y = 1; y <= 2; y++) level.set(1, y, 1, Cell.OPEN);
+		PathFinder.Result way = PathFinder.find(level.leaving(ABOVE), ABOVE, Goal.at(new Pos(1, 1, 2)));
+		assertEquals(List.of(new Pos(1, 1, 0), new Pos(1, 1, 1), new Pos(1, 1, 2)), way.steps());
 	}
 
 	@Test

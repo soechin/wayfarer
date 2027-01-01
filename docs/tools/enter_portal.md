@@ -56,7 +56,7 @@ So a `goto` can follow at once.
 ### After a nether portal
 
 - The player stands in the portal on the other side. Vanilla does not take them back before they have left it.
-- `goto` walks out of it. [find_places](find_places.md) tells for the way back where it is.
+- `goto` walks out of it, by any block of the portal. [find_places](find_places.md) tells for the way back where it is.
 - Called in there, the tool answers `NOT_ALLOWED` instead of waiting for nothing.
 
 ### The credits
@@ -99,7 +99,8 @@ Through:
 - Into a lit nether portal behind an open door, by a block that is not its lowest. The call comes while the player is in the air, and they come down first. Out of the one on the other side with `goto`, and back through it into the first one.
 - Into an end portal from outside its frames, with lava below it as in a stronghold. The player does not catch fire.
 - Through an end portal in the End, for the first time, so with the credits. The player is at their spawn point.
-- Each time the reply says where the player is, no screen is open, and the keyboard input is back.
+- Out of a portal with stone in front of the half that the player stands in, and nothing in front of the other one, with `goto`.
+- Each time the reply of `enter_portal` says where the player is, no screen is open, and the keyboard input is back.
 
 Not through:
 

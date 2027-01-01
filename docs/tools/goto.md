@@ -135,7 +135,7 @@ Never stood on or walked through:
 Also:
 
 - Farmland is walked on, but never dropped onto, nor stepped down onto from a slab or stairs half a block above it: a fall of more than half a block can trample the crop.
-- To go through a portal there is [enter_portal](enter_portal.md). A player who is already in a nether portal, as after coming through it, walks out of it.
+- To go through a portal there is [enter_portal](enter_portal.md). A player who is already in a nether portal, as after coming through it, walks out of it, also through the other blocks of that portal when something closes the way right in front of them.
 - The same holds for a player who is already in something that hurts, such as a fire. The walk also goes on when a fire comes to the block that the middle of the player is over, as from the fireball of a blaze. When it comes to one beside that, which the body only reaches into, the walk can end right there.
 - A player who is already in a cobweb walks out of it, at a quarter of the speed. In one above the ground they sink only a block in 13 seconds (derived), so they [do not come down](#in-the-air) in time. The error then says where the cobweb is, and to break it with `break_block`, unless the fall would not be safe.
 - It does not walk through or onto more of what hurts: a player with campfires on every side is shut in.

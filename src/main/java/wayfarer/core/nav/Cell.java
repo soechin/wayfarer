@@ -46,7 +46,7 @@ public record Cell(Kind kind, double top, int sideX, int sideZ) {
 		WATERFALL,
 		/** Water that carries whoever is in it up or down: avoided like that, except by a player whom it holds already, see {@link Bubbles}. */
 		BUBBLES,
-		/** Avoided like that, unless the player is in it already: a nether portal. {@link Grid#leaving} */
+		/** Avoided like that, unless the player is in that portal already: a nether portal. {@link Grid#leaving} */
 		PORTAL,
 		/** Avoided like a portal, and routes keep away from it as well: {@link #HARMFUL_BLOCKS}. */
 		HARMFUL,

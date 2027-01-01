@@ -37,7 +37,8 @@
 | `aPartialBlockNeedsRoomForTheWholeBodyAboveItsTop` | 同樣高的天花板下，半磚上站不下，比較矮的方塊上站得下 |
 | `whoLeansOutOverAnEdgeNeedsRoomThereAndNothingToStandOn` | 旁邊有身體的空間、又沒有東西可站的地方，才是能探出去的邊 |
 | `otherBlocksChangeNothingElse` | 換掉一些方塊的世界，其他的都不變：還有什麼會傷人、龍之吐息、路可以在哪裡結束、多花的時間、爬牆、玩家能掉多深，以及血夠不夠。只有必須走得回來的人，才不會掉得更深 |
-| `aPlayerInAPortalStandsThereButOthersDoNot` | 已經在地獄傳送門裡的玩家算是站在那裡，所以走得出來；傳送門的其他部分還是要避開 |
+| `aPlayerInAPortalCanStandInAllOfItButNotInAnother` | 已經在地獄傳送門裡的玩家，整個傳送門都能站，所以走得出來；別的傳送門還是要避開，人在門外時這一個也要避開 |
+| `theWayOutOfAPortalCanLeadThroughItsOtherHalf` | 四周都是牆、只有另一半的前面空著時，會從另一半走出去 |
 | `aPlayerInAFireStandsThereButOthersDoNot` | 已經在火裡的玩家也一樣；旁邊的火還是要避開 |
 | `soDoesWhoPutsOutTheFiresInTheWay` | 會在路上打火的人也一樣 |
 | `onARouteWithoutTheFiresInTheWayThereIsRoomWhereTheyAre` | 在會打熄火的路線上，起火的格子容得下身體，其他會傷人的格子則不行 |

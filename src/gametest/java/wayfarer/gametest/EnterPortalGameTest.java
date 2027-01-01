@@ -16,6 +16,7 @@ import java.util.regex.Pattern;
 
 import static wayfarer.gametest.BlockScene.FEET;
 import static wayfarer.gametest.BlockScene.FLOOR;
+import static wayfarer.gametest.BlockScene.START;
 import static wayfarer.gametest.BlockScene.buildFrame;
 import static wayfarer.gametest.BlockScene.buildRing;
 import static wayfarer.gametest.BlockScene.clear;
@@ -46,6 +47,7 @@ public class EnterPortalGameTest implements FabricClientGameTest {
 				mcp.call(ctx, "enter_portal", target(FLOOR)), "without a portal");
 			buildFrame(ctx, server);
 			light(ctx, server);
+			leavesByTheOtherHalf(ctx, server, mcp);
 			staysWhereNobodyMayGoThrough(ctx, server, mcp);
 			staysWhenThePortalGoesOut(ctx, server, mcp);
 			light(ctx, server);
@@ -61,6 +63,30 @@ public class EnterPortalGameTest implements FabricClientGameTest {
 		GotoDriver.teleport(ctx, server, 0, FEET, 0);
 		server.runCommand("fill " + corners(FLOOR, FLOOR.east().above(2)) + " nether_portal[axis=x]");
 		ctx.waitFor(mc -> mc.level.getBlockState(FLOOR.east().above(2)).is(Blocks.NETHER_PORTAL));
+	}
+
+	/** Between walls that leave only the block in front of its other half open. */
+	private static void leavesByTheOtherHalf(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		standInPortal(ctx, server);
+		for (int up = 0; up <= 1; up++) place(ctx, server, FLOOR.north().east().above(up), "air");
+		GotoDriver.check("OK pos=" + text(START), mcp.call(ctx, "goto", target(START)), "out by the other half of a portal");
+		leave(ctx, server);
+	}
+
+	/** In the middle of one half of the portal, with stone in front of it and behind it, and for as long as it takes. */
+	private static void standInPortal(ClientGameTestContext ctx, TestServerContext server) {
+		server.runCommand("gamerule players_nether_portal_default_delay 1000000");
+		for (int z : new int[] {FLOOR.getZ() - 1, FLOOR.getZ() + 1}) server.runCommand("fill -1 " + FEET + " " + z + " 2 " + (FEET + 2) + " " + z + " stone");
+		ctx.waitFor(mc -> mc.level.getBlockState(new BlockPos(2, FEET + 2, FLOOR.getZ() + 1)).is(Blocks.STONE));
+		GotoDriver.teleport(ctx, server, FLOOR.getX(), FLOOR.getY(), FLOOR.getZ());
+	}
+
+	/** Takes that away again. */
+	private static void leave(ClientGameTestContext ctx, TestServerContext server) {
+		GotoDriver.teleport(ctx, server, START.getX(), START.getY(), START.getZ());
+		for (int z : new int[] {FLOOR.getZ() - 1, FLOOR.getZ() + 1}) server.runCommand("fill -1 " + FEET + " " + z + " 2 " + (FEET + 2) + " " + z + " air");
+		ctx.waitFor(mc -> mc.level.isEmptyBlock(new BlockPos(2, FEET + 2, FLOOR.getZ() + 1)));
+		server.runCommand("gamerule players_nether_portal_default_delay 80");
 	}
 
 	private static void staysWhereNobodyMayGoThrough(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

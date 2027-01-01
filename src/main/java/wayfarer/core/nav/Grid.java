@@ -2,6 +2,7 @@ package wayfarer.core.nav;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Predicate;
 
 /** The world as the path finder sees it. The game reads real blocks; tests draw their own. */
@@ -68,18 +69,19 @@ public interface Grid {
 	}
 
 	/**
-	 * The same world for a player with the feet in {@code feet}. When they are in a nether portal there, in a cobweb or in something that hurts,
-	 * such as a fire, they are in it already, so it is room for their body, and they can walk out of it. The rest of it stays avoided. So does
-	 * what hurts or holds them below the feet, because at the edge of a pit of lava the middle of the body can be above the lava, and above the
-	 * head, where a jump would get into it.
+	 * The same world for a player with the feet in {@code feet}. When they are in a cobweb there or in something that hurts, such as a fire, they
+	 * are in it already, so it is room for their body, and they can walk out of it. The rest of it stays avoided. So does what hurts or holds them
+	 * below the feet, because at the edge of a pit of lava the middle of the body can be above the lava, and above the head, where a jump would
+	 * get into it. When they are in a nether portal, all of it is room, because one block of it does no more to them than another, and the way out
+	 * can lead through the others. Other portals stay avoided.
 	 */
 	default Grid leaving(Pos feet) {
+		Set<Pos> portal = Portal.around(this, feet);
 		return with((x, y, z) -> {
 			Cell cell = cell(x, y, z);
-			if (x != feet.x() || z != feet.z()) return cell;
-			boolean inBody = y >= feet.y() && y < feet.y() + Body.HEIGHT;
-			boolean leaves = cell.kind() == Cell.Kind.PORTAL || (cell.isHarmful() || cell.kind() == Cell.Kind.COBWEB) && inBody;
-			return leaves ? Cell.OPEN : cell;
+			if (cell.kind() == Cell.Kind.PORTAL) return portal.contains(new Pos(x, y, z)) ? Cell.OPEN : cell;
+			boolean inBody = x == feet.x() && z == feet.z() && y >= feet.y() && y < feet.y() + Body.HEIGHT;
+			return inBody && (cell.isHarmful() || cell.kind() == Cell.Kind.COBWEB) ? Cell.OPEN : cell;
 		});
 	}
 

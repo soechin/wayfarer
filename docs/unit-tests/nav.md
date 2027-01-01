@@ -37,7 +37,8 @@ Where the feet are, and what room the body needs there.
 | `aPartialBlockNeedsRoomForTheWholeBodyAboveItsTop` | Under the same ceiling there is no room on a slab, but there is on a low block |
 | `whoLeansOutOverAnEdgeNeedsRoomThereAndNothingToStandOn` | An edge is where the body has room beside the block and nothing holds it up there |
 | `otherBlocksChangeNothingElse` | A world with some blocks exchanged keeps all else: what else hurts, dragon's breath, where a way can end, delays, climbs, how deep the player can fall and whether they have health to spare. Only who has to get back drops no farther than a player can climb |
-| `aPlayerInAPortalStandsThereButOthersDoNot` | Whoever is in a nether portal can stand there and so walk out; the rest of the portal stays avoided |
+| `aPlayerInAPortalCanStandInAllOfItButNotInAnother` | Whoever is in a nether portal can stand in all of it and so walk out; another portal stays avoided, and so does this one for whoever is beside it |
+| `theWayOutOfAPortalCanLeadThroughItsOtherHalf` | With walls all around but in front of its other half, the way out leads through that one |
 | `aPlayerInAFireStandsThereButOthersDoNot` | So can whoever is in a fire; the fire beside it stays avoided |
 | `soDoesWhoPutsOutTheFiresInTheWay` | The same holds for who puts out fires on the way |
 | `onARouteWithoutTheFiresInTheWayThereIsRoomWhereTheyAre` | On a route on which the fires are put out there is room in their places, but not in those of anything else that hurts |
