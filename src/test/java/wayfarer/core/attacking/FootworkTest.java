@@ -164,7 +164,7 @@ class FootworkTest {
 
 	/** It throws whoever it strikes anywhere, and they have waited long enough. */
 	private static Around hurlerBelow() {
-		Foe hurler = new Foe(8, 0, 0.6, true, 0, new Strikes(Attack.HITS, 3, 20, false, Hurl.ANYWHERE));
+		Foe hurler = new Foe(8, 0, 0.6, true, 0, new Strikes(Attack.HITS, Melee.MOB_REACH, 3, 20, false, Hurl.ANYWHERE));
 		Melee below = new Melee(new At(0.5, 1.9), 0.7, 1.83, higher -> higher > -1 ? 0 : 3, higher -> higher < -1.6, 0, 0, Melee.NOT_SENT, false, 3, hurler, Melee.Sight.CLEAR);
 		return new Around(List.of(below), List.of(), List.of(), new Goal(0.5, 1.5, 0.2), false, Fights.me(Footwork.UNGUARDED), 0);
 	}
@@ -237,7 +237,7 @@ class FootworkTest {
 
 	private static Step beforeADrop(Hurl hurl, int quiet) {
 		Ground edge = new Ground((_, y, z) -> y == 0 && z >= -6 ? Cell.SOLID : Cell.OPEN);
-		Foe ravager = new Foe(20, 0.35, 0.75, true, 2, new Strikes(Attack.HITS, 12, 20, true, hurl));
+		Foe ravager = new Foe(20, 0.35, 0.75, true, 2, new Strikes(Attack.HITS, Melee.MOB_REACH, 12, 20, true, hurl));
 		Melee mob = worth(FightOdds.worth(List.of(ravager))[0], melee(new At(0.5, 0.5 + 3), 0.975, 2.1, 3, 0, quiet, ravager));
 		return choose(edge, Fights.around(List.of(mob), List.of(), List.of(), null, false, 0)).step();
 	}

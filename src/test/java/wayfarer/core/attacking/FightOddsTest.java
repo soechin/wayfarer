@@ -47,6 +47,12 @@ class FightOddsTest {
 		assertLoss(0, HOGLIN);
 	}
 
+	/** As fast as the one that is kept off, but it reaches farther, as with a spear or on something wide. */
+	@Test
+	void whatIsFastAndReachesFarIsNotKeptOff() {
+		assertLoss(11 * 10 / 20.0 * 7, new Foe(11, 0.45, 0, true, 1.25, new Strikes(Attack.HITS, 2.25, 7, 20, false, Hurl.AS_USUAL)));
+	}
+
 	@Test
 	void whatIsBackBeforeTheNextHitHitsAllTheTime() {
 		assertLoss(11 * 10 / 20.0 * 7, ENDERMAN_BELOW_A_CEILING);
@@ -99,7 +105,7 @@ class FightOddsTest {
 	@Test
 	void behindTheShieldAHitCostsOnlyWhatStrikesTooEarly() {
 		assertEquals(3 * EARLY, FightOdds.worth(List.of(foe(6, 3, 0.23, 0, true, 1.25, Attack.HITS, true)))[0], 1e-9, "also when it could be kept off");
-		assertEquals(0, FightOdds.worth(List.of(new Foe(6, 0.23, 0, false, 1.25, new Strikes(Attack.HITS, 3, 40, true, Hurl.AS_USUAL))))[0]);
+		assertEquals(0, FightOdds.worth(List.of(new Foe(6, 0.23, 0, false, 1.25, new Strikes(Attack.HITS, Melee.MOB_REACH, 3, 40, true, Hurl.AS_USUAL))))[0]);
 		assertEquals(0, FightOdds.worth(List.of(foe(6, 4, 0.23, 0, false, 1.25, Attack.SHOOTS, true)))[0]);
 	}
 
@@ -143,13 +149,13 @@ class FightOddsTest {
 	/** As a slime, which hurts whoever it touches. */
 	@Test
 	void whatStrikesWithoutAPauseStrikesTheOneWhoHitsIt() {
-		Foe slime = new Foe(6, 0.23, 0, false, 1.25, new Strikes(Attack.HITS, 4, 1, false, Hurl.AS_USUAL));
+		Foe slime = new Foe(6, 0.23, 0, false, 1.25, new Strikes(Attack.HITS, Melee.MOB_REACH, 4, 1, false, Hurl.AS_USUAL));
 		assertLoss(6 * 4, slime);
 	}
 
 	@Test
 	void whatStrikesSeldomCostsLess() {
-		Foe hoglin = new Foe(11, 0.3, 0.6, false, 1.25, new Strikes(Attack.HITS, 6, 40, false, Hurl.AS_USUAL));
+		Foe hoglin = new Foe(11, 0.3, 0.6, false, 1.25, new Strikes(Attack.HITS, Melee.MOB_REACH, 6, 40, false, Hurl.AS_USUAL));
 		assertLoss(11 * 10 / 40.0 * 6, hoglin);
 	}
 

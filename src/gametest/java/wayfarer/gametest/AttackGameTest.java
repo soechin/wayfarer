@@ -10,6 +10,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.monster.skeleton.WitherSkeleton;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.food.FoodConstants;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
@@ -83,6 +84,7 @@ public class AttackGameTest implements FabricClientGameTest {
 			reckonsWithThoseAroundTheMob(ctx, server, mcp);
 			goesAroundGlass(ctx, server, mcp);
 			asksBeforeAFightThatWouldKill(ctx, server, mcp);
+			asksBeforeAFightWithARider(ctx, server, mcp);
 			reachesNoMob(ctx, server, mcp);
 		}
 	}
@@ -426,6 +428,20 @@ public class AttackGameTest implements FabricClientGameTest {
 		check("ERR NOT_ALLOWED | fighting the wither_skeleton with your bare hand could cost you 8 health, and you have 8 | hint=go away from it with goto; to fight"
 			+ " although it may kill you, call attack again with anyway=true", attack(ctx, mcp, "wither_skeleton", false), "on a wither skeleton");
 		heal(ctx, server);
+		reset(ctx, server);
+	}
+
+	/**
+	 * Nothing keeps off a rider whose horse is faster than the player walks back. Derived: the 6 hits that kill the zombie take 10 ticks each, so it strikes 3 times
+	 * meanwhile, and one blow more is added. Vanilla: a blow costs 3 health, and 5 more with the sword.
+	 */
+	private static void asksBeforeAFightWithARider(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		carry(ctx, server, 0, List.of("stone_sword"));
+		summon(ctx, server, "zombie_horse", BEHIND, "NoAI:1b,attributes:[{id:movement_speed,base:0.35}],"
+			+ "Passengers:[{id:zombie,NoAI:1b,IsBaby:0b,equipment:{mainhand:{id:iron_sword}}}]");
+		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(Zombie.class, new AABB(BEHIND).inflate(2)).stream().anyMatch(one -> one.isPassenger() && !one.getMainHandItem().isEmpty()));
+		check("ERR NOT_ALLOWED | fighting the zombie with stone_sword could cost you 32 health, and you have 20 | hint=go away from it with goto; to fight"
+			+ " although it may kill you, call attack again with anyway=true", attack(ctx, mcp, "zombie", false), "on a zombie with an iron_sword on a horse");
 		reset(ctx, server);
 	}
 

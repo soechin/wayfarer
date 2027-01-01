@@ -113,6 +113,7 @@
 | `whatIsPushedAwayCostsNothing` | 殭屍和衛道士來得及推開，不會損血 |
 | `aLittleResistanceDoesNotMatter` | 有些殭屍有一點抗擊退，也一樣 |
 | `whatIsFastOrHardlyPushedIsKeptOffAsWell` | 生氣的終界使者很快、豬布獸不太推得動，也不會損血 |
+| `whatIsFastAndReachesFarIsNotKeptOff` | 和生氣的終界使者一樣快、又搆得更遠的生物就擋不開，每 20 刻打中一下 |
 | `whatIsBackBeforeTheNextHitHitsAllTheTime` | 天花板很低時，終界使者在下一次打中前就回來了，每 20 刻打中一下 |
 | `withoutRoomItHitsAllTheTime` | 在階梯這種沒有空間的地方，殭屍每 20 刻打中一下 |
 | `whereThereIsRoomTheyAllHitAtOnce` | 在空曠處，兩隻推不開的會同時打 |

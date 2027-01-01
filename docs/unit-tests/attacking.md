@@ -113,6 +113,7 @@ How much health a fight will likely cost.
 | `whatIsPushedAwayCostsNothing` | A zombie and a vindicator, which are pushed away in time, cost nothing |
 | `aLittleResistanceDoesNotMatter` | Nor does a zombie with the little resistance that some have |
 | `whatIsFastOrHardlyPushedIsKeptOffAsWell` | Neither do an angry enderman, which is fast, and a hoglin, which is hardly pushed |
+| `whatIsFastAndReachesFarIsNotKeptOff` | One as fast as an angry enderman that reaches farther does, and hits every 20 ticks |
 | `whatIsBackBeforeTheNextHitHitsAllTheTime` | An enderman below a low ceiling is back before the next hit, so it hits every 20 ticks |
 | `withoutRoomItHitsAllTheTime` | A zombie hits every 20 ticks where there is no room, as on a stairway |
 | `whereThereIsRoomTheyAllHitAtOnce` | In the open, two that cannot be pushed hit at the same time |

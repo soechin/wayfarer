@@ -58,6 +58,7 @@ import wayfarer.core.attacking.FightOdds.Attack;
 import wayfarer.core.attacking.FightOdds.Foe;
 import wayfarer.core.attacking.FightOdds.Hurl;
 import wayfarer.core.attacking.FightOdds.Strikes;
+import wayfarer.core.attacking.Melee;
 import wayfarer.core.attacking.MobKind;
 import wayfarer.core.attacking.Patience;
 import wayfarer.core.nav.Body;
@@ -225,13 +226,40 @@ final class MobFacts {
 
 	private static Foe foe(LocalPlayer player, Mob mob, boolean here) {
 		boolean hitsBack = hitsBack(mob);
-		// Vanilla: an angry piglin does not look angry for half a second after each blow (ZombieAttackGoal.tick).
-		boolean angry = mob.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(ANGER);
 		boolean room = !here || hasRoom(player, mob, mob instanceof Creeper ? ROOM_FOR_A_CREEPER : ROOM);
 		boolean blocked = hitsBack && Shield.isReady(player) && Shield.isFor(mob);
 		Attack attack = mob instanceof Creeper ? Attack.EXPLODES : shoots(mob) ? Attack.SHOOTS : Attack.HITS;
-		return new Foe(Weapons.hits(player, mob), mob.getAttributeValue(Attributes.MOVEMENT_SPEED) * kind(mob).pace(shoots(mob), angry),
-			usual(mob).getValue(Attributes.KNOCKBACK_RESISTANCE), room, above(mob), new Strikes(attack, hitsBack ? damage(player, mob, room) : 0, every(mob), blocked, hurl(mob)));
+		return new Foe(Weapons.hits(player, mob), speed(mob), resistance(mob), room, above(mob),
+			new Strikes(attack, reach(mob), hitsBack ? damage(player, mob, room) : 0, every(mob), blocked, hurl(mob)));
+	}
+
+	/**
+	 * How fast it comes at the player, as the movement speed. Vanilla: a rider moves what it rides ({@code Mob.getNavigation}).
+	 */
+	private static double speed(Mob mob) {
+		// Vanilla: it cannot move a boat or a minecart.
+		if (!(mob.getRootVehicle() instanceof Mob mover)) return 0;
+		// Vanilla: anger makes only its own legs faster, and an angry piglin does not look angry for half a second after each blow (ZombieAttackGoal.tick).
+		boolean angry = mover != mob || mob.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(ANGER);
+		return mover.getAttributeValue(Attributes.MOVEMENT_SPEED) * kind(mob).pace(shoots(mob), angry);
+	}
+
+	/** Which part of a push it does not feel. Vanilla: what one does to a rider is gone in the next tick ({@code Entity.rideTick}). */
+	private static double resistance(Mob mob) {
+		return mob.isPassenger() ? 1 : usual(mob).getValue(Attributes.KNOCKBACK_RESISTANCE);
+	}
+
+	/** Whether a hit still throws it, so that where it goes does not say what it is up to. */
+	static boolean isThrown(Mob mob) {
+		return mob.hurtTime > 0 && resistance(mob) < 1;
+	}
+
+	/**
+	 * How far from its body it hits. Vanilla: a rider does so from where the body ends that carries it ({@code Mob.getAttackBoundingBox}).
+	 */
+	private static double reach(Mob mob) {
+		double beside = mob.getVehicle() == null ? 0 : Math.max(0, mob.getVehicle().getBbWidth() - mob.getBbWidth()) / 2;
+		return beside + Melee.MOB_REACH;
 	}
 
 	/** Vanilla: only {@code Hoglin}, {@code Zoglin} and {@code Ravager} do something of their own in {@code blockedByItem}. */

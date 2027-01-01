@@ -36,12 +36,13 @@ public final class FightOdds {
 	/**
 	 * How a mob hurts the player.
 	 *
+	 * @param reach   how far from its body it hits
 	 * @param damage  what one hit, arrow or explosion of it costs them
 	 * @param every   how many game ticks after one hit the next one can come
 	 * @param blocked whether they have a shield that stops it, and is for it
 	 * @param hurl    how it throws them
 	 */
-	public record Strikes(Attack attack, double damage, int every, boolean blocked, Hurl hurl) {
+	public record Strikes(Attack attack, double reach, double damage, int every, boolean blocked, Hurl hurl) {
 	}
 
 	/**
@@ -72,6 +73,11 @@ public final class FightOdds {
 
 		Attack attack() {
 			return strikes.attack();
+		}
+
+		/** How far from its body it hits. */
+		public double reach() {
+			return strikes.reach();
 		}
 
 		public double damage() {
@@ -105,7 +111,7 @@ public final class FightOdds {
 			if (!room) return false;
 			double closer = (Melee.UNSEEN + Melee.UNTIL_HIT) * Math.max(0, step() - WALK);
 			Path back = new Path(new At(0, 0), IntStream.rangeClosed(1, Weapon.RECOVERY + Melee.UNTIL_HIT).mapToObj(t -> new At(0, -t * WALK)).toList());
-			Melee hit = new Melee(new At(0, PLAYER_REACH + HALF_WIDTH - closer), HALF_WIDTH, Melee.MOB_REACH + 2 * HALF_WIDTH, _ -> PLAYER_REACH, _ -> true, Weapon.RECOVERY, 0,
+			Melee hit = new Melee(new At(0, PLAYER_REACH + HALF_WIDTH - closer), HALF_WIDTH, reach() + 2 * HALF_WIDTH, _ -> PLAYER_REACH, _ -> true, Weapon.RECOVERY, 0,
 				Melee.NOT_SENT, false, 0, this, Melee.Sight.CLEAR);
 			return hit.room(hit.walk(back), back, back.ticks()) > 0;
 		}

@@ -148,7 +148,7 @@ final class Steps {
 	}
 
 	private boolean comes(Mob mob) {
-		return approaches.computeIfAbsent(mob, _ -> new Approach(STANDS)).comes(new At(mob.getX(), mob.getZ()), new At(player.getX(), player.getZ()), mob.hurtTime > 0);
+		return approaches.computeIfAbsent(mob, _ -> new Approach(STANDS)).comes(new At(mob.getX(), mob.getZ()), new At(player.getX(), player.getZ()), MobFacts.isThrown(mob));
 	}
 
 	/**
@@ -234,7 +234,7 @@ final class Steps {
 		boolean calm = me.calm().contains(mob);
 		// A creeper that swells and an archer stay where they are.
 		boolean stays = calm || isStill(mob) || MobFacts.swells(mob) || MobFacts.shoots(mob);
-		return new Melee(new At(mob.getX(), mob.getZ()), half, mob instanceof Creeper ? SWELLS_WITHIN : half + Melee.MOB_REACH + Body.HALF_WIDTH,
+		return new Melee(new At(mob.getX(), mob.getZ()), half, mob instanceof Creeper ? SWELLS_WITHIN : half + foe.reach() + Body.HALF_WIDTH,
 			higher -> MobSight.reachBeside(player, mob, higher) - half + MobSight.inside(mob).getXsize() / 2, higher -> !stays || mob instanceof Creeper || isLevel(mob, higher), mob.hurtTime, calm ? Melee.CALM : shield.quiet(mob),
 			mob == me.sent() ? Math.max(0, Melee.UNTIL_HIT - me.since()) : Melee.NOT_SENT, me.open().contains(mob), worth, stays ? foe.standing() : foe,
 			(at, higher) -> MobSight.isOpen(player, new Vec3(at.x(), player.getEyeY() + higher, at.z()), mob));

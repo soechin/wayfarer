@@ -31,7 +31,7 @@ final class Fights {
 	}
 
 	static Foe foe(int hits, double damage, double speed, double resistance, boolean room, double above, Attack attack, boolean blocked) {
-		return new Foe(hits, speed, resistance, room, above, new Strikes(attack, damage, 20, blocked, Hurl.AS_USUAL));
+		return new Foe(hits, speed, resistance, room, above, new Strikes(attack, Melee.MOB_REACH, damage, 20, blocked, Hurl.AS_USUAL));
 	}
 
 	/** One that the player can hit now, but that saves them nothing in the rest of the fight. */
