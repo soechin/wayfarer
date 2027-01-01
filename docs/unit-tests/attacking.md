@@ -511,6 +511,8 @@ Whether somebody comes, or only moves.
 | `whoeverFollowsComes` | Whoever goes after somebody who goes away comes when they get nearer to where that one is now |
 | `whoeverWasThrownAwayComesAgainFromThere` | After a blow, it counts from where that has thrown them |
 | `whoeverAHitDoesNotMoveDoesNotCome` | A blow that does not move them does not make them come |
+| `countsForHowLongTheyHaveNotCome` | It counts the ticks since they last came |
+| `whoeverAHitThrowsDoesNotStand` | The ticks in which a blow throws them do not count, neither as coming nor as standing |
 
 ## DragonFlightTest
 

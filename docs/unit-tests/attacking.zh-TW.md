@@ -511,6 +511,8 @@
 | `whoeverFollowsComes` | 對方走開、自己追過去，離對方現在的位置更近時算靠近 |
 | `whoeverWasThrownAwayComesAgainFromThere` | 被打飛之後，從落點重新算 |
 | `whoeverAHitDoesNotMoveDoesNotCome` | 挨打但沒有被推動，不算靠近 |
+| `countsForHowLongTheyHaveNotCome` | 計算有多少刻沒有靠近 |
+| `whoeverAHitThrowsDoesNotStand` | 被打飛的那幾刻不算，不當成靠近，也不當成站著不動 |
 
 ## DragonFlightTest
 

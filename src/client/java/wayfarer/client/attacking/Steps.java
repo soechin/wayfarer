@@ -101,9 +101,8 @@ final class Steps {
 	private boolean stands = true;
 	/** See {@link #isUnderFire}. */
 	private boolean underFire;
-	/** How each mob comes to the player, and for how many ticks it has not. */
+	/** How each mob comes to the player. */
 	private final Map<Mob, Approach> approaches = new HashMap<>();
-	private final Map<Mob, Integer> still = new HashMap<>();
 	/** For how many ticks each crossbow has been loaded, as far as the player has seen it. */
 	private final Map<Mob, Integer> loaded = new HashMap<>();
 
@@ -138,17 +137,15 @@ final class Steps {
 
 	/** Takes note of what these mobs do; to be called in every tick. */
 	void watch(List<Mob> mobs) {
-		for (Mob mob : mobs) still.put(mob, comes(mob) ? 0 : still.get(mob) + 1);
+		At here = new At(player.getX(), player.getZ());
+		for (Mob mob : mobs) approaches.computeIfAbsent(mob, _ -> new Approach(STANDS)).comes(new At(mob.getX(), mob.getZ()), here, MobFacts.isThrown(mob));
 		for (Mob mob : mobs) loaded.put(mob, Shot.loadedFor(loaded.get(mob), CrossbowItem.isCharged(mob.getMainHandItem()), LOADED));
 	}
 
 	/** Whether it has not come nearer for a while. */
 	boolean isStill(Mob mob) {
-		return still.getOrDefault(mob, 0) > STANDS;
-	}
-
-	private boolean comes(Mob mob) {
-		return approaches.computeIfAbsent(mob, _ -> new Approach(STANDS)).comes(new At(mob.getX(), mob.getZ()), new At(player.getX(), player.getZ()), MobFacts.isThrown(mob));
+		Approach approach = approaches.get(mob);
+		return approach != null && approach.still() > STANDS;
 	}
 
 	/**

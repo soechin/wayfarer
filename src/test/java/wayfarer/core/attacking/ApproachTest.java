@@ -3,6 +3,7 @@ package wayfarer.core.attacking;
 import org.junit.jupiter.api.Test;
 import wayfarer.core.nav.Stride.At;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -73,6 +74,26 @@ class ApproachTest {
 		comes(3);
 		assertFalse(thrown(3));
 		assertFalse(comes(3));
+	}
+
+	@Test
+	void countsForHowLongTheyHaveNotCome() {
+		comes(5);
+		comes(5);
+		comes(5.2);
+		assertEquals(2, approach.still());
+		comes(4.9);
+		assertEquals(0, approach.still());
+	}
+
+	@Test
+	void whoeverAHitThrowsDoesNotStand() {
+		comes(3);
+		for (double far : new double[]{3.3, 3.5, 3.6}) thrown(far);
+		assertEquals(0, approach.still());
+		comes(3.6);
+		thrown(3.9);
+		assertEquals(1, approach.still(), "nor does it come");
 	}
 
 	private boolean thrown(double far) {
