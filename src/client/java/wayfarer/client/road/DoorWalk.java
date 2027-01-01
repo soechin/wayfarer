@@ -5,6 +5,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.BaseFireBlock;
+import net.minecraft.world.phys.Vec3;
 import wayfarer.client.breaking.Breaking;
 import wayfarer.client.control.Action;
 import wayfarer.client.control.BlockClick;
@@ -175,6 +176,7 @@ public final class DoorWalk implements Action {
 	private ToolResult over(ToolResult result) {
 		Action over = running;
 		running = null;
+		if (over instanceof StepUpTo) return null;
 		switch (next) {
 			case Journey.Next.Open(Door door) -> journey.opened(result, isOpen(door));
 			case Journey.Next.Close(Door door) -> journey.closed(result, isOpen(door));
@@ -198,7 +200,7 @@ public final class DoorWalk implements Action {
 			}
 			case Journey.Next.Open(Door door) -> begin(open(door));
 			case Journey.Next.Await(Door door) -> journey.awaited(isOpen(door)) ? next() : null;
-			case Journey.Next.Close(Door door) -> begin(Switching.ready(player, half(player, door), SwitchRules.CLOSED));
+			case Journey.Next.Close(Door door) -> begin(click(door, SwitchRules.CLOSED));
 			case Journey.Next.Climb(Pos foot, Pos top, int blocks) -> begin(Ready.to(Lifting.climb(player, foot, top, blocks)));
 			case Journey.Next.PutOut(Pos fire) -> begin(Breaking.ready(player, BlockSurroundings.at(fire)));
 			case Journey.Next.LookAgain() -> lookAgain();
@@ -214,7 +216,15 @@ public final class DoorWalk implements Action {
 	/** Looks once more at what the door holds, because the route can be older. */
 	private Ready open(Door door) {
 		ToolResult refusal = door.refusal(WayAhead.holds(player.level(), lower(door)));
-		return refusal == null ? Switching.ready(player, half(player, door), SwitchRules.OPEN) : Ready.answered(refusal);
+		return refusal == null ? click(door, SwitchRules.OPEN) : Ready.answered(refusal);
+	}
+
+	/** Brings the door into that state, or takes the player a step closer first, when they do not get at it otherwise. Then the same comes next again. */
+	private Ready click(Door door, String state) {
+		Ready here = Switching.ready(player, half(player, door), state);
+		if (here.action() != null || here.answer().ok()) return here;
+		StepUpTo step = StepUpTo.ifItHelps(player, grid, Vec3.atCenterOf(lower(door)), () -> Switching.ready(player, half(player, door), state).action() != null);
+		return step == null ? here : Ready.to(step);
 	}
 
 	private ToolResult lookAgain() {

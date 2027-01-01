@@ -12,10 +12,12 @@ import wayfarer.client.nav.Landing;
 import wayfarer.client.nav.Walking;
 import wayfarer.client.road.Access;
 import wayfarer.client.road.DoorWalk;
+import wayfarer.client.road.StepUpTo;
 import wayfarer.client.road.WayAhead;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Imagined;
 import wayfarer.client.world.LevelGrid;
+import wayfarer.client.world.Sight;
 import wayfarer.core.going.Approach;
 import wayfarer.core.going.Journey;
 import wayfarer.core.going.PartWay;
@@ -38,9 +40,9 @@ import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 /**
- * Starts what a tool does, and when the player cannot do it from where they stand, because it is too far away or something is in front of it, for example, a walk to
- * where they can. They go the ways that goto goes, but climb no walls with blocks, so nothing is dug or placed for it. One for each call; client thread only,
- * unless it says otherwise.
+ * Starts what a tool does, and when the player cannot do it from where they stand, because it is too far away or something is in front of it, for example, a step
+ * closer or a walk to where they can. They go the ways that goto goes, but climb no walls with blocks, so nothing is dug or placed for it. One for each call; client
+ * thread only, unless it says otherwise.
  */
 public final class Approaching {
 	/** Derived: from the middle of a block its corners are 0.87 blocks away, so it is out of reach for sure when the middle is so much farther away than the hand gets. */
@@ -89,6 +91,8 @@ public final class Approaching {
 		int away = look.away();
 		if (!approach.allows(away)) return Started.answered(Approach.tooFar(refused, away));
 		if (Landing.isNeededToClimb(player)) return walk(player, Going.landing(player, Goal.at(look.at.getFirst())), cancelled, before, reply -> approach.walked(0, reply));
+		StepUpTo step = look.step();
+		if (step != null) return walk(player, step, cancelled, before, reply -> approach.walked(0, reply));
 		RouteSearch search = new RouteSearch();
 		WayAhead way = look.find(search);
 		if (way.route() == null) return Started.answered(way.none());
@@ -145,6 +149,20 @@ public final class Approaching {
 		}
 
 		/**
+		 * What gets the player past what is in front of something within reach, without leaving the block that they stand on, or null. To what is too far away they
+		 * walk, because there a mob would soon be out of reach again after a step.
+		 */
+		StepUpTo step() {
+			Vec3 eyes = player.getEyePosition();
+			if (tooFar || at.stream().noneMatch(pos -> Sight.inReach(player, eyes, BlockSurroundings.at(pos)))) return null;
+			return StepUpTo.ifItHelps(player, Walking.around(player, LevelGrid.climbing(player)), nearest(eyes), () -> hindrance.get() == null);
+		}
+
+		private Vec3 nearest(Vec3 eyes) {
+			return at.stream().map(pos -> Vec3.atCenterOf(BlockSurroundings.at(pos))).min(Comparator.comparing(eyes::distanceToSqr)).orElseThrow();
+		}
+
+		/**
 		 * The way there, or why there is none that the player goes in this call. Measured in 59 searches on small floors: it takes at most 30 ms, with 66 places from
 		 * which it does not work.
 		 */
@@ -177,8 +195,7 @@ public final class Approaching {
 		private boolean fits(Grid grid, Pos place) {
 			Vec3 feet = Access.feet(grid, place);
 			Vec3 eyes = feet.add(0, player.getEyeHeight(), 0);
-			Vec3 next = at.stream().map(pos -> Vec3.atCenterOf(BlockSurroundings.at(pos))).min(Comparator.comparing(eyes::distanceToSqr)).orElseThrow();
-			if (!next.closerThan(eyes, near) || !PartWay.mayStop(grid, place)) return false;
+			if (!nearest(eyes).closerThan(eyes, near) || !PartWay.mayStop(grid, place)) return false;
 			Hindrance there = ENDS.stream().map(end -> Imagined.ask(player, feet.add(end), hindrance)).filter(Objects::nonNull).findFirst().orElse(null);
 			if (there != null && !there.tooFar()) note(there.reply());
 			return there == null;

@@ -1,5 +1,6 @@
 package wayfarer.gametest;
 
+import com.google.gson.JsonObject;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -11,6 +12,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -48,6 +50,8 @@ public class EnterPortalGameTest implements FabricClientGameTest {
 			buildFrame(ctx, server);
 			light(ctx, server);
 			leavesByTheOtherHalf(ctx, server, mcp);
+			leavesThroughADoor(ctx, server, mcp);
+			opensAGateFromInside(ctx, server, mcp);
 			staysWhereNobodyMayGoThrough(ctx, server, mcp);
 			staysWhenThePortalGoesOut(ctx, server, mcp);
 			light(ctx, server);
@@ -71,6 +75,33 @@ public class EnterPortalGameTest implements FabricClientGameTest {
 		for (int up = 0; up <= 1; up++) place(ctx, server, FLOOR.north().east().above(up), "air");
 		GotoDriver.check("OK pos=" + text(START), mcp.call(ctx, "goto", target(START)), "out by the other half of a portal");
 		leave(ctx, server);
+	}
+
+	/** Right in front of the half in which the player stands. */
+	private static void leavesThroughADoor(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		standInPortal(ctx, server);
+		placeDoor(ctx, server, FLOOR.north(), "oak_door", "facing=south");
+		GotoDriver.check("OK pos=" + text(START), mcp.call(ctx, "goto", target(START)), "out of a portal through a closed door");
+		if (server.computeOnServer(s -> s.overworld().getBlockState(FLOOR.north()).getValue(BlockStateProperties.OPEN))) {
+			throw new AssertionError("the door in front of the portal should be closed again");
+		}
+		leave(ctx, server);
+	}
+
+	/** With a gate in front of each half. In the middle of a block of the portal, where the player stands, the crosshair meets nothing but the portal. */
+	private static void opensAGateFromInside(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		for (BlockPos gate : List.of(FLOOR.north(), FLOOR.north().east())) {
+			standInPortal(ctx, server);
+			for (BlockPos front : List.of(FLOOR.north(), FLOOR.north().east())) {
+				place(ctx, server, front, "oak_fence_gate");
+				place(ctx, server, front.above(), "air");
+			}
+			JsonObject open = target(gate);
+			open.addProperty("state", "open");
+			check("OK block=oak_fence_gate pos=" + text(gate) + " state=open you=" + text(FLOOR), mcp.call(ctx, "switch_block", open), "switch_block from inside");
+			GotoDriver.check("OK pos=" + text(START), mcp.call(ctx, "goto", target(START)), "out through a gate opened from inside");
+			leave(ctx, server);
+		}
 	}
 
 	/** In the middle of one half of the portal, with stone in front of it and behind it, and for as long as it takes. */

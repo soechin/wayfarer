@@ -57,6 +57,7 @@ So a `goto` can follow at once.
 
 - The player stands in the portal on the other side. Vanilla does not take them back before they have left it.
 - `goto` walks out of it, by any block of the portal. [find_places](find_places.md) tells for the way back where it is.
+- The portal is a pane in the middle of its blocks (vanilla `NetherPortalBlock.SHAPES`). Whoever stands in the middle of one has their eyes in the pane, and wherever they look, they click on nothing but the portal. So the other tools first take [a step closer](README.md#getting-within-reach) to what they need, out of the pane. This way [switch_block](switch_block.md) opens a gate right in front of the portal, or closes it, from inside, and `goto` opens a door there.
 - Called in there, the tool answers `NOT_ALLOWED` instead of waiting for nothing.
 
 ### The credits
@@ -100,6 +101,8 @@ Through:
 - Into an end portal from outside its frames, with lava below it as in a stronghold. The player does not catch fire.
 - Through an end portal in the End, for the first time, so with the credits. The player is at their spawn point.
 - Out of a portal with stone in front of the half that the player stands in, and nothing in front of the other one, with `goto`.
+- Out of a portal with a closed door right in front of the player, with `goto`, which closes it again.
+- Out of a portal with a fence gate in front of each half: `switch_block` opens either of them from inside, and `goto` walks out.
 - Each time the reply of `enter_portal` says where the player is, no screen is open, and the keyboard input is back.
 
 Not through:

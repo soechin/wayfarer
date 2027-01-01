@@ -280,7 +280,7 @@ public record Sight(Vec3 aim, BlockPos blocker) {
 	 * Whether the hand can reach some part of the place with the eyes there. Like vanilla's {@code Player.isWithinBlockInteractionRange}, whose box of the
 	 * last block that an {@code int} can name wraps around, though, and then has the player in it.
 	 */
-	private static boolean inReach(LocalPlayer player, Vec3 eye, BlockPos pos) {
+	public static boolean inReach(LocalPlayer player, Vec3 eye, BlockPos pos) {
 		AABB place = AABB.unitCubeFromLowerCorner(Vec3.atLowerCornerOf(pos));
 		return place.distanceToSqr(eye) < Mth.square(player.blockInteractionRange());
 	}
