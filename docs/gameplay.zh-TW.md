@@ -147,7 +147,7 @@
 | 吃有害的東西 | 🚫 | [eat](tools/eat.zh-TW.md) | |
 | 睡覺，並在床邊重生 | ✅ | [sleep](tools/sleep.zh-TW.md)、[respawn](tools/respawn.zh-TW.md) | |
 | 和其他人一起睡過夜 | ✅ | [sleep](tools/sleep.zh-TW.md) | 有人上床時 AI 會知道，也會躺著等其他人 |
-| 打凋零怪、伏守者、遠古深海守衛或突襲 | 🟡 | [attack](tools/attack.zh-TW.md) | 只有對每種生物都一樣的打法：打靠近到搆得到的，很可能會被打死時就不打 |
+| 打凋零怪、伏守者、遠古深海守衛或突襲 | 🟡 | [attack](tools/attack.zh-TW.md) | 只有對每種生物都一樣的打法：走過去用手打，沒有路可以走到時用弓射，很可能會被打死時就不打 |
 | 射終界水晶 | ✅ | [shoot](tools/shoot.zh-TW.md) | |
 | 爬到終界水晶旁邊徒手炸掉 | ✅ | [attack](tools/attack.zh-TW.md#終界水晶) | |
 | 打終界龍 | ✅ | [attack](tools/attack.zh-TW.md#終界龍) | 要先炸掉終界水晶 |
@@ -172,7 +172,7 @@
 |---|---|---|---|
 | 蓋地獄傳送門、點亮、穿過去 | ✅ | [build](tools/build.zh-TW.md)、[use](tools/use.zh-TW.md#點亮地獄傳送門)、[enter_portal](tools/enter_portal.zh-TW.md) | |
 | 和豬布林以物易物 | ✅ | [barter](tools/barter.zh-TW.md) | |
-| 找到地獄要塞，拿烈焰桿和地獄疙瘩 | 🟡 | [find_blocks](tools/find_blocks.zh-TW.md)、[find_mobs](tools/find_mobs.zh-TW.md)、[attack](tools/attack.zh-TW.md) | 烈焰使者要靠近到搆得到才打得到 |
+| 找到地獄要塞，拿烈焰桿和地獄疙瘩 | 🟡 | [find_blocks](tools/find_blocks.zh-TW.md)、[find_mobs](tools/find_mobs.zh-TW.md)、[attack](tools/attack.zh-TW.md) | 沒有路可以走到的烈焰使者，例如飛在空中的，要有弓和箭才打得到 |
 | 用重生錨 | ⬜ | | |
 | 找到要塞、打開終界傳送門、穿過去 | ✅ | [use](tools/use.zh-TW.md#找要塞)、[enter_portal](tools/enter_portal.zh-TW.md#怎麼找到終界傳送門) | |
 | 穿過終界折躍門 | ⬜ | | |

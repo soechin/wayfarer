@@ -147,7 +147,7 @@ The stages of a world that begins from nothing, and the first thing in each that
 | Eat what harms | 🚫 | [eat](tools/eat.md) | |
 | Sleep, and come back to life at the bed | ✅ | [sleep](tools/sleep.md), [respawn](tools/respawn.md) | |
 | Sleep through the night together with others | ✅ | [sleep](tools/sleep.md) | The AI hears when one goes to bed, and waits for the others in bed |
-| Fight the wither, a warden, an elder guardian or a raid | 🟡 | [attack](tools/attack.md) | Only what holds for every mob: it hits what comes into reach, and refuses a fight that would likely kill the player |
+| Fight the wither, a warden, an elder guardian or a raid | 🟡 | [attack](tools/attack.md) | Only what holds for every mob: it fights by hand, shoots with a bow where there is no way to it, and refuses a fight that would likely kill the player |
 | Shoot end crystals | ✅ | [shoot](tools/shoot.md) | |
 | Climb up to end crystals and let them explode by hand | ✅ | [attack](tools/attack.md#end-crystals) | |
 | Fight the ender dragon | ✅ | [attack](tools/attack.md#the-ender-dragon) | Its end crystals come first |
@@ -172,7 +172,7 @@ The stages of a world that begins from nothing, and the first thing in each that
 |---|---|---|---|
 | Build, light and use a nether portal | ✅ | [build](tools/build.md), [use](tools/use.md#lighting-a-nether-portal), [enter_portal](tools/enter_portal.md) | |
 | Barter with piglins | ✅ | [barter](tools/barter.md) | |
-| Find a fortress, and get blaze rods and nether wart | 🟡 | [find_blocks](tools/find_blocks.md), [find_mobs](tools/find_mobs.md), [attack](tools/attack.md) | A blaze is hit only when it comes into reach |
+| Find a fortress, and get blaze rods and nether wart | 🟡 | [find_blocks](tools/find_blocks.md), [find_mobs](tools/find_mobs.md), [attack](tools/attack.md) | It takes a bow and arrows for a blaze to which there is no way, such as one in the air |
 | Use a respawn anchor | ⬜ | | |
 | Find a stronghold, open the end portal and go through | ✅ | [use](tools/use.md#finding-a-stronghold), [enter_portal](tools/enter_portal.md#getting-to-the-end-portal) | |
 | Go through an end gateway | ⬜ | | |
