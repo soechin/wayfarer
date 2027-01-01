@@ -423,6 +423,11 @@ public final class BlockSurroundings {
 		return Collapse.falls(state);
 	}
 
+	/** Id of the water that breaking the block leaves there, as ice does, or null. */
+	public static String fluidLeft(Level level, BlockPos broken) {
+		return name(left(level, broken).getFluidState());
+	}
+
 	/**
 	 * What breaking the block leaves there. Vanilla: ice on a block or on water becomes water, but brittle ice nothing
 	 * ({@code IceBlock.playerDestroy}).

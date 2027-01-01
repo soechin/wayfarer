@@ -17,8 +17,8 @@ class TearReportTest {
 	private static final Scene SCENE = new Scene("1,64,2", List.of(), List.of());
 	private static final List<Block> HELPERS = List.of(new Block(new Pos(7, 64, 0), "dirt", null));
 	private static final String AGAIN = "call tear_down again with the same arguments";
-	private static final String NATURAL = TearRules.stays(new Kind("dirt", null, true, false, null), null, false);
-	private static final String CAN_HOLD = TearRules.stays(new Kind("chest", null, false, true, null), null, false);
+	private static final String NATURAL = TearRules.stays(new Kind("dirt", null, true, false, null), null, null, false);
+	private static final String CAN_HOLD = TearRules.stays(new Kind("chest", null, false, true, null), null, null, false);
 
 	@Test
 	void whenAllIsGoneItTakesOneLineAndWhatCameOfIt() {

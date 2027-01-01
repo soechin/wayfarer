@@ -545,7 +545,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `whatSomebodyHasPlacedGoes` | 木板，有沒有 `natural=true` 都會拆 |
 | `whatTheWorldMakesStaysUnlessTheAiSaysSo` | 泥土要有 `natural=true` 才拆 |
 | `whatCanHaveSomethingInItStaysAlways` | 儲物箱，有 `natural=true` 也不拆 |
-| `waterAndLavaStayAndWhatHoldsThemBack` | 水本身、含水的階梯，以及熔岩旁邊的木板 |
+| `waterAndLavaStayAndWhatHoldsThemBack` | 水本身、含水的階梯、熔岩旁邊的木板，以及會變成水的冰 |
 | `whatWouldBeWastedStays` | 沒有鎬子時的鵝卵石 |
 | `theLightOfAPortalGoesOnlyWithItsFrame` | 有自己的原因，寫 `natural=true` 也一樣留著 |
 | `whatTheGameDoesNotKnowStays` | 沒載入的地方 |

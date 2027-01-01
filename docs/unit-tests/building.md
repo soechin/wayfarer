@@ -545,7 +545,7 @@ Which of the named blocks stay, why, and what to do about it.
 | `whatSomebodyHasPlacedGoes` | Planks, with and without `natural=true` |
 | `whatTheWorldMakesStaysUnlessTheAiSaysSo` | Dirt goes only with `natural=true` |
 | `whatCanHaveSomethingInItStaysAlways` | A chest, also with `natural=true` |
-| `waterAndLavaStayAndWhatHoldsThemBack` | Water itself, stairs with water in them, and planks beside lava |
+| `waterAndLavaStayAndWhatHoldsThemBack` | Water itself, stairs with water in them, planks beside lava, and ice that would become water |
 | `whatWouldBeWastedStays` | Cobblestone without a pickaxe |
 | `theLightOfAPortalGoesOnlyWithItsFrame` | It stays with its own reason, also with `natural=true` |
 | `whatTheGameDoesNotKnowStays` | A place that is not loaded |

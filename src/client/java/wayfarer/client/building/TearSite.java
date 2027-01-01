@@ -124,10 +124,11 @@ final class TearSite extends Plot {
 		String id = kind.known().id();
 		// Nobody knows whether it is one of them, but it can be.
 		if (!there.is(Blocks.VOID_AIR) && !list.names(place, id, kind.item()) || comesWithAnother(place, there, id)) return;
+		BlockPos at = BlockSurroundings.at(place);
 		Pos other = otherHalf(place);
 		boolean staysWhole = other != null && list.leavesOpen(other) && state(other).is(there.getBlock());
 		String why = staysWhole ? BlockSurroundings.name(player.level(), BlockSurroundings.at(other)) + NaturalBlocks.GOES_WITH_IT
-			: TearRules.stays(kind.known(), beside(BlockSurroundings.at(place)), natural || isPlaced(place));
+			: TearRules.stays(kind.known(), beside(at), BlockSurroundings.fluidLeft(player.level(), at), natural || isPlaced(place));
 		if (why == null) going.add(place);
 		else staying.put(place, new BlockLines.Block(place, id, why));
 	}

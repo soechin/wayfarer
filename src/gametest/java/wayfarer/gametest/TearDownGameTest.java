@@ -76,6 +76,7 @@ public class TearDownGameTest implements FabricClientGameTest {
 			picksUpWhatLiesHighUpAndFarIn(ctx, server, mcp);
 			leavesLogsUnlessTheAiSaysSo(ctx, server, mcp);
 			leavesWhatHoldsWaterBack(ctx, server, mcp);
+			leavesIceThatWouldBecomeWater(ctx, server, mcp);
 			leavesWhatCarriesSomethingElse(ctx, server, mcp);
 			leavesADoorOfWhichOneHalfIsToStay(ctx, server, mcp);
 			letsNothingFallOnThePlayer(ctx, server, mcp);
@@ -393,6 +394,19 @@ public class TearDownGameTest implements FabricClientGameTest {
 		checkEnd(" hint=\"place a block such as dirt into that water or lava with place_block" + AGAIN + ", or leave it there\"\ngot\n- cobblestone n=12\nleft\n"
 			+ "- cobblestone n=4 at=0,251,-1;-1,251,0;1,251,0;0,251,1 why=\"water is beside it, which would flow out\"\n- water at=0,251,0 why=\"tear_down takes away no water\"", reply, "a well");
 		checkThere(server, "after a well", "cobblestone at=0,251,-1;-1,251,0;1,251,0;0,251,1", "water at=0,251,0");
+	}
+
+	/** Three blocks of it on the floor, and a roof over nothing but air. Only the roof leaves no water. */
+	private static void leavesIceThatWouldBecomeWater(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -4);
+		fill(ctx, server, new BlockPos(-1, FEET, 0), new BlockPos(1, FEET, 0), "ice");
+		fill(ctx, server, new BlockPos(-1, FEET + 2, 0), new BlockPos(1, FEET + 2, 0), "ice");
+		carry(ctx, server, 0, List.of("iron_pickaxe"));
+		String reply = mcp.call(ctx, "tear_down", blocks("ice at=-1..1,251..253,0"));
+		checkStart("OK broke=3 left=3 pos=", reply, "ice");
+		checkEnd(" hint=\"take it up with break_block and enchantment=silk_touch, which leaves no water, or leave it there\"\nleft\n"
+			+ "- ice n=3 at=-1..1,251,0 why=\"water would be left in its place, which would flow out\"", reply, "ice");
+		checkThere(server, "after ice", "ice at=-1..1,251,0");
 	}
 
 	private static void leavesWhatCarriesSomethingElse(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

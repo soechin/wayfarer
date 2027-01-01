@@ -14,6 +14,7 @@ public final class TearRules {
 	private static final String CAN_HOLD = "it can have something in it";
 	private static final String NATURAL = "the world itself makes blocks of this kind, and natural=true is not set";
 	private static final String IN_IT = " is in it";
+	private static final String IS_LEFT = " would be left in its place";
 	private static final String PORTAL = "nothing breaks it, but it goes with the frame that it is in";
 	private static final String LAST_WAY = "it is a part of the last way down or away from there";
 	private static final String HOLDS_YOU = "you stand on it, and there is no floor right below it";
@@ -55,16 +56,18 @@ public final class TearRules {
 	 * Why a named block stays wherever the player stands, or null when it may go.
 	 *
 	 * @param beside  id of the water or lava next to it, or null
+	 * @param becomes id of the water that is there once the block is broken, as with ice, or null
 	 * @param natural whether the AI wants what the world itself makes to go as well
 	 */
-	public static String stays(Kind there, String beside, boolean natural) {
+	public static String stays(Kind there, String beside, String becomes, boolean natural) {
 		if (there.id().equals(LevelRules.UNKNOWN)) return LevelRules.NOT_LOADED;
 		if (isPortal(there.id())) return PORTAL;
 		if (there.holds()) return CAN_HOLD;
 		if (there.natural() && !natural) return NATURAL;
 		if (there.id().equals(there.fluid())) return TAKES_NO + there.fluid();
 		if (there.fluid() != null) return there.fluid() + IN_IT + LevelRules.FLOWS_OUT;
-		return beside != null ? LevelRules.flowsOut(beside) : there.tool();
+		if (beside != null) return LevelRules.flowsOut(beside);
+		return becomes != null ? becomes + IS_LEFT + LevelRules.FLOWS_OUT : there.tool();
 	}
 
 	/** Whether a player may break the block that they stand on: only onto a floor right below, so that they fall one block. */
@@ -101,6 +104,7 @@ public final class TearRules {
 		if (tool != null) return tool + THEN_AGAIN + LevelRules.OR_LEAVE_IT;
 		String past = LevelRules.getPast(why, "tear_down");
 		if (past != null) return past;
+		if (why.endsWith(IS_LEFT + LevelRules.FLOWS_OUT)) return "take it up with break_block and enchantment=silk_touch, which leaves no water" + LevelRules.OR_LEAVE_IT;
 		if (why.startsWith(TAKES_NO) || why.endsWith(LevelRules.FLOWS_OUT)) return LevelRules.CLOSE_IT + THEN_AGAIN + LevelRules.OR_LEAVE_IT;
 		if (why.equals(LevelRules.carriesOthers())) return LevelRules.BESIDE_HIGHEST + THEN_AGAIN;
 		if (why.equals(LAST_WAY) || why.equals(HOLDS_YOU)) return "call goto to a place on the ground beside the lowest of them" + THEN_AGAIN + LevelRules.OR_LEAVE_IT;
