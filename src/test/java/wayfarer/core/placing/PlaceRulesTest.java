@@ -5,6 +5,8 @@ import wayfarer.core.placing.PlaceRules.Half;
 import wayfarer.core.placing.PlaceRules.Jump;
 import wayfarer.core.placing.PlaceRules.Lean;
 import wayfarer.core.placing.PlaceRules.Place;
+import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.ToolResult;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -94,6 +96,15 @@ class PlaceRulesTest {
 	@Test
 	void aMobInThePlaceMayGoAway() {
 		assertNull(PlaceRules.refusal(new Place("dirt", null, false, false, null, null, null, true, null, null, null)));
+	}
+
+	@Test
+	void aChestThatCannotJoinTheOneBesideItIsToldHowItStaysSingle() {
+		String reason = "from where you stand, you do not see the side of the chest at 1,2,3 against which this one becomes the other half of a large chest";
+		assertEquals(ToolResult.error(ErrorCode.CANNOT_REACH, reason, "to place it as a single chest, call place_block with chest[type=single]"),
+			PlaceRules.staysSingle(WantedBlock.parse("chest"), "1,2,3"));
+		assertEquals("to place it as a single chest, call place_block with trapped_chest[facing=north,type=single]",
+			PlaceRules.staysSingle(WantedBlock.parse("trapped_chest[facing=north]"), "1,2,3").hint());
 	}
 
 	@Test

@@ -78,6 +78,18 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `noPlaceIsAskedAgainForEachCall` | 500 個範圍的棋盤，每次十個：每一格最多問兩次，不是每次都問 |
 | `aBlockIsTakenAwayWithAir` | 收掉墊腳方塊的指令 |
 
+## LargeChestsTest
+
+設計裡哪些箱子會合成大箱子的兩半。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `twoSideBySideBecomeOneWhicheverWayTheyFace` | 朝四個方向時，兩個裡哪一個是左半 |
+| `ofARowEachTwoBecomeOneAndTheLastStaysAlone` | 一排三個，朝兩種方向；一排四個 |
+| `whatDoesNotStandSideBySideStaysAlone` | 一前一後、一上一下、朝不同邊、不同種類，或不知道朝哪邊的，都不合 |
+| `whatTheDesignSaysCounts` | 寫了 `type=single` 的，左右兩邊都不合；已經屬於別的箱子的一半，也不會再跟其他的合 |
+| `aChestBecomesTheHalfThatIsMissingBesideOneThatIsSaidToBeAHalf` | 會跟寫了是一半的那個合，不跟另一邊的合 |
+
 ## HoldTest
 
 設計裡哪些方塊有東西可以靠著放。

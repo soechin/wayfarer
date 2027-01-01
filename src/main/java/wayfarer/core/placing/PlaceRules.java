@@ -1,5 +1,11 @@
 package wayfarer.core.placing;
 
+import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.ToolResult;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 /** Where a block must not or cannot be placed. The one place that decides it, before the click and until it is made. */
 public final class PlaceRules {
 	/**
@@ -61,6 +67,18 @@ public final class PlaceRules {
 		+ " another side of the place, then call it again";
 
 	private PlaceRules() {
+	}
+
+	/**
+	 * The answer when a chest would only stay a single one beside another single one, because the player does not see where to click to make one large chest of the two.
+	 *
+	 * @param beside where that one is, as {@code 1,2,3}
+	 */
+	public static ToolResult staysSingle(WantedBlock chest, String beside) {
+		Map<String, String> single = new LinkedHashMap<>(chest.state());
+		single.put("type", "single");
+		return ToolResult.error(ErrorCode.CANNOT_REACH, "from where you stand, you do not see the side of the chest at " + beside + " against which this one becomes the other half of a large chest",
+			"to place it as a single chest, call place_block with " + new WantedBlock(chest.id(), single).describe(chest.id(), single));
 	}
 
 	/** The next step after a {@link #refusal}. A few steps take the player out of a place that they are only partly in, so that it can still be used. */

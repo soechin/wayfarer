@@ -18,6 +18,7 @@ OK placed=dirt pos=12,64,-5 left=16
 | 鍵 | 意思 |
 |---|---|
 | `placed` | 放到世界裡之後的方塊，id 可能和物品不同：插在牆上的 `torch` 是 `wall_torch`。`block` 有指定的屬性也會列出，值是現在實際的值 |
+| `other_half` | 方塊成了[大型儲物箱的一半](#並排的儲物箱)時，另一半的座標；其他時候省略 |
 | `you` | 玩家的腳現在在哪一格。只有位置變了才會有，例如墊高或搭橋之後 |
 | `left` | 玩家還剩幾個，創造模式是 `unlimited` |
 | `falls` | 方塊不會留在那裡時是 `true`，例如下方是空的沙；會留著時省略 |
@@ -75,6 +76,21 @@ ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south,ha
 ```
 
 玩家真的會看著點下去的位置，不會告訴伺服器別的方向。
+
+### 並排的儲物箱
+
+儲物箱的左邊或右邊有單個的儲物箱，而且兩個種類相同、朝同一邊時，會合併成一個大型儲物箱。
+
+- `block` 沒寫 `facing` 時，跟原本那個朝同一邊。
+- 玩家是潛行的，這時原版只有在點原本那個的側面時才會合併。看不到側面時，玩家會[走到看得到的地方](README.zh-TW.md#走到搆得到的地方)。
+- 寫 `chest[type=single]` 就不合併。
+- 附近哪裡都看不到側面時，什麼都不放，提示會說怎麼放成單個的：
+
+```
+ERR CANNOT_REACH | from where you stand, you do not see the side of the chest at 12,64,-5 against which this one becomes the other half of a large chest; no way was found to a safe place from which it works | hint=to place it as a single chest, call place_block with chest[type=single]
+```
+
+銅箱氧化的程度不同時，在這裡不算同一種，因為合併時原版會改變其中一個。
 
 ### 拿到手上
 
@@ -213,6 +229,7 @@ ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south,ha
   - 從附近哪裡看，前面都有別的方塊。
   - 從附近哪裡都看不到旁邊任何方塊的側面。
   - 從附近哪裡都放不出指定的擺法，原因會列出從原地能放成哪些樣子。
+  - 從附近哪裡都看不到要[合併](#並排的儲物箱)的那個儲物箱的側面。
   - 放到一半變成上面的情況。
 - `NOT_ALLOWED`
   - 上面的情況之一。
@@ -259,7 +276,9 @@ ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south,ha
 - 在藍冰的邊緣外放火把和沙：玩家會退回原來那格。
 - 在地面和兩面牆之間：正放和倒放的階梯、三個方向的原木，伺服器上也一樣。
 - 門軸在左邊和右邊的門。
-- 放在另一個儲物箱旁邊、但不合併成大型儲物箱的儲物箱。
+- 寫了 `type=single`、放在另一個儲物箱旁邊的儲物箱，兩個不會合併。
+- 放在單個儲物箱旁邊的儲物箱：伺服器上是大型儲物箱的兩半，回覆也寫出另一半在哪裡。站在原本那個的正前方、要走幾步才看得到側面時也一樣；站在它背後、沒寫 `facing` 時也一樣。
+- 放在大型儲物箱旁邊、單個儲物箱的前面，或和它背對背的儲物箱，以及放在儲物箱旁邊的陷阱儲物箱，都還是單個。原本的大型儲物箱不變。
 - 從方塊邊緣放朝向側邊的階梯，伺服器上也一樣。
 - 探出邊緣，把泥土放在隔壁那格的下面一格，以及再旁邊一格：玩家會退回原來那格。
 - 站在轉角、稍微偏離方塊中央，把泥土放在邊緣往下兩格：會從看得到目標的那一邊探出去，不會選另一邊。
@@ -288,6 +307,7 @@ ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south,ha
 - 只有地面可以靠時，倒放的階梯。朝向側邊的階梯，玩家會走到那一邊再放好。
 - 平台外面的位置，上方和眼睛一樣高的地方有方塊。玩家會走到看得到側面的位置再放好。
 - 只有地面可以靠時，要朝向北邊的火把。
+- 凹洞裡的儲物箱，旁邊有一個單個的，但從哪裡都看不到它的側面。照提示再呼叫一次，就放成單個的。
 - 旁邊只有一個方塊，而且超出世界邊界的位置。
 
 回傳 `INVALID_ARGUMENT`：

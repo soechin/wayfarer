@@ -18,6 +18,7 @@ Where a block may be placed, and the reason when it may not.
 | `aBlockThatDoesNotHoldIsRefused` | Not where it does not hold |
 | `whatIsInTheWayOfTheOtherHalfIsNamedWithWhatToDo` | Nor where something is in the place of the other half of a bed or door; the reason names it, and the hint says how to turn the bed, or what room a door takes |
 | `theHintIsAboutTheReasonThatIsTold` | When another reason comes first, the hint is the one for that |
+| `aChestThatCannotJoinTheOneBesideItIsToldHowItStaysSingle` | When the side of the chest beside it is not in sight, the reason says where that one is, and the hint keeps what was asked for and adds `type=single` |
 | `aBlockThatWouldHurtThePlayerIsRefused` | Not where the player is in it and it hurts them; the reason names it |
 | `aMobInThePlaceMayGoAway` | A mob in the place is no reason to refuse |
 | `aBlockGoesWhereThePlayerSeesItsPlaceFromTheEdge` | A place that is seen from the edge only is allowed |

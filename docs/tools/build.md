@@ -60,6 +60,15 @@ What a click sets about a block that is there is set right after it is placed, w
 
 `rotation` is the side from which one reads the sign: 0 south, 4 west, 8 north, 12 east. When a direction is missing, the [error](#what-it-refuses) says all this for the blocks of the design.
 
+### Chests side by side
+
+Two chests of the same kind side by side that face the same way become one large chest. Which two, `build` decides for the whole design before it begins, so the order in which they are placed does not matter:
+
+1. What the design says counts. `type=single` keeps a chest apart, and `chest[facing=south,type=right] at=0,64,0` and `chest[facing=south,type=left] at=1,64,0` are the two halves of one.
+2. A chest without `type` becomes the half that is missing beside one that is said to be a half.
+3. The others without `type` become one by twos. The last one of an odd row stays single.
+4. A chest that has no other half in the design joins a single one beside it that somebody else has placed.
+
 ## Reply
 
 ```
@@ -118,7 +127,7 @@ missing
 
 A block that is there already as the design wants it, with all that the brackets say. `dirt` and `grass_block` count as the same, because grass grows over dirt, and so do `kelp` and `kelp_plant`, into which it turns when more of it is placed on top; vines of the Nether and of caves likewise. `bamboo` counts from when it is planted, although it is a `bamboo_sapling` until it grows by itself. So the same call again goes on where the last one has stopped.
 
-What the blocks beside it decide does not count, even if the brackets have it: the corners of stairs, rails and walls (`shape`), to which sides fences, panes and walls reach, and whether two chests side by side are one large one (`type`). It places the second one so that they become one large chest when the design says so, as in `chest[facing=south,type=right] at=0,64,0` and `chest[facing=south,type=left] at=1,64,0`, but does not take apart two that are there. For a rail, `shape=east_west` or `north_south` says along which way it is placed, and what the rails beside it make of that later is fine.
+What the blocks beside it decide does not count, even if the brackets have it: the corners of stairs, rails and walls (`shape`), to which sides fences, panes and walls reach, and whether two chests side by side are one large one (`type`). It does not take apart two single ones that are there, see [chests side by side](#chests-side-by-side). For a rail, `shape=east_west` or `north_south` says along which way it is placed, and what the rails beside it make of that later is fine.
 
 The game knows only the blocks near the player, as far as its view distance goes, or that of the server when it is shorter. Farther away, what was there when it last knew the place counts. So a design that is wider than that is finished, too, although nobody sees all of it at once. This is remembered for the design that was built last, until the player leaves the world or the dimension. A place that was never seen counts as still to be placed.
 
@@ -246,7 +255,7 @@ How long it takes, measured with a player who digs away helper blocks at once:
 - It climbs no ladders. What belongs into a room to which only a ladder leads is placed before the room is closed when it is in the same design. Afterwards it stays out, with the reason, until the player is up there: [goto](goto.md#ladders-vines-and-scaffolding) climbs, and the next call of `build` goes on from that room.
 - What is higher than the highest [pillar](#helper-blocks) needs something of the building to stand on, such as stairs.
 - A room in the ground that is too deep to jump into is built from its rim. What the player does not see from there is left with the reason, and the building above it is finished all the same: [make_path](make_path.md) leads down into it afterwards.
-- Two chests side by side without a `type` can stay single ones: the player sneaks when they place a block, and then the second one joins the first only with a click on its side.
+- For [one large chest](#chests-side-by-side) the player has to see the side of the first one. When they see it from nowhere, as when other furniture is there already, the second one is left with the reason. With `type=single` it is placed as a chest of its own.
 - It digs only where a block goes, and only the leaves of trees and wild plants that do no harm and that nobody has planted, such as flowers. Leaves that a player has placed, logs, berry bushes, saplings, crops and wither roses stay, with the reason. So a tree right beside the building can lose some of its leaves.
 - It does not pick up helper blocks that fall to a side when it takes them away. Those that come close to the player are picked up as always.
 - When time runs out, or something ends the call, one part of the building can stand up to its top while blocks are still missing far below it, or another part is not begun.
@@ -336,7 +345,7 @@ On the same floor.
 On the same floor, in creative mode with permission for commands.
 
 - Nine blocks that float far above the floor: refused in creative mode without permission, and in survival mode with it, as by hand. With both they are there, the player has not moved, and the chat stays empty. Once more: `already_there=9`.
-- A house with furniture whose lines come before those of the walls: torches, a lantern, a ladder, a carpet, a column of sand, a door, a bed, a large chest, a double slab, a sunflower, leaves and a fence. All stand as they would when placed by hand.
+- A house with furniture whose lines come before those of the walls: torches, a lantern, a ladder, a carpet, a column of sand, a door, a bed, a large chest, three chests without a `type`, a double slab, a sunflower, leaves and a fence. All stand as they would when placed by hand, and the first two of the three chests are one large chest.
 - Blocks of others in the place of a wall and in that of the upper half of a door stay, a flower gives way, and a torch in the air and sand with nothing below it are left, each with its reason.
 - A repeater with another delay and a closed door where the design has an open one: both are set.
 - An armor stand in a wall: the wall is built around it, and the next call without `blocks` fills the gap.
@@ -400,6 +409,7 @@ On open ground, where the player sees 8 chunks to each side.
 
 On the same floor.
 
+- Chests of which the design says no `type`: two side by side become one large chest, of three the first two, and one goes with a single chest that is there already. One of others beside two of the design stays single, and so do two with `type=single`.
 - Stairs to all four sides, also upside down, slabs of all three kinds, logs along all three axes, and the two halves of a large chest. Stairs with `facing=east` are high in the east.
 - Torches on a wall and on the floor, a ladder, lanterns, carpets, a flower and a button on blocks of the same design that are named after them.
 - A door and a bed whose second place is taken, a ladder that could only stand in another way, and a torch in the air: each is left with its reason.

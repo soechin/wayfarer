@@ -18,6 +18,7 @@ OK placed=dirt pos=12,64,-5 left=16
 | Key | Meaning |
 |---|---|
 | `placed` | The block as it is in the world, which can have another id than the item: a `torch` on a wall is a `wall_torch`. With the properties that `block` named, and the values they have now |
+| `other_half` | Where the other half is when the block is [half of a large chest](#chests-side-by-side); left out otherwise |
 | `you` | The block in which the player's feet are now. It is only there when that has changed, as after building up or a bridge |
 | `left` | How many the player still carries, or `unlimited` in creative mode |
 | `falls` | `true` when the block does not stay there, as sand with nothing below; left out otherwise |
@@ -75,6 +76,21 @@ ERR CANNOT_REACH | from where you stand, oak_stairs can only get facing=south,ha
 ```
 
 The player really looks where they click. The server is never told another direction.
+
+### Chests side by side
+
+A chest becomes one large chest with a single chest to its left or right when both are of the same kind and face the same way.
+
+- When `block` names no `facing`, it faces as that one does.
+- The player sneaks, and then vanilla makes one of the two only with a click on the side of the chest that is there. When they do not see that side, they [walk to where they do](README.md#getting-within-reach).
+- `chest[type=single]` stays apart.
+- When they see that side from nowhere near, nothing is placed, and the hint says how to place a single one:
+
+```
+ERR CANNOT_REACH | from where you stand, you do not see the side of the chest at 12,64,-5 against which this one becomes the other half of a large chest; no way was found to a safe place from which it works | hint=to place it as a single chest, call place_block with chest[type=single]
+```
+
+Copper chests that are weathered differently are not of the same kind here, because vanilla would change one of them.
 
 ### Taking it in hand
 
@@ -213,6 +229,7 @@ The first one that applies is the reason in the reply:
   - A block is in front of it from everywhere near.
   - From nowhere near a side of a block beside it is in sight.
   - The block can stand as wanted from nowhere near; the reason lists how it can from here.
+  - From nowhere near the side of the chest is in sight that it is to [become one with](#chests-side-by-side).
   - One of these comes true while placing.
 - `NOT_ALLOWED`
   - One of the rules above.
@@ -259,7 +276,9 @@ Placed:
 - A torch and sand over the edge of blue ice: the player is back on the block.
 - Between a floor and two walls: stairs with the lower half at the top and at the bottom, and a log along each axis, also on the server.
 - A door with the hinge on either side.
-- A chest beside another one, so that they do not become one large chest.
+- A chest with `type=single` beside another one, so that they do not become one large chest.
+- A chest beside a single one: the two halves are on the server, and the reply says where the other one is. The same from in front of the one that is there, where the player has to walk to see its side, and from behind it, without `facing`.
+- A chest beside a large one, in front of a single one, or back to back with one stays single, and so does a trapped chest beside a chest. The large one stays as it is.
 - Stairs that face to the side, from the edge of a block, also on the server.
 - Dirt from over the edge below the block beside the player's, and beside the next one: the player is back on the block.
 - Dirt two below the edge of a corner, from a little beside the middle of the block: they lean out over the edge from which they see the place, and not over the other one.
@@ -288,6 +307,7 @@ In creative mode:
 - Stairs upside down with only a floor to place them on. For stairs that face to the side, the player walks to that side and places them.
 - A place over the edge of the platform, with a block at the height of the eyes above it. The player walks to where they see a side, and places it.
 - A torch that has to face to the north, with only a floor.
+- A chest in a niche beside a single one, whose side shows from nowhere. With what the hint says, it is placed as a single one.
 - A place with nothing beside it but a block beyond the border of the world.
 
 `INVALID_ARGUMENT`:

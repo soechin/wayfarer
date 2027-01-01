@@ -100,12 +100,14 @@ public class BuildCommandsGameTest implements FabricClientGameTest {
 		String held = "torch at=-1,252,2;0,251,1 lantern at=0,253,2 ladder at=1,251..253,2 white_carpet at=-1,251,1 sand at=5,252..254,0";
 		String house = "cobblestone at=-2..2,251..254,4;-2,251..254,0..3;2,251..254,0..3;-1,251..254,0;1,251..254,0;0,253..254,0;-1..1,254,1..3 oak_door[facing=south] at=0,251,0 red_bed[facing=east] at=0,251,3"
 			+ " cherry_leaves at=5,251,0;6..7,251,0 smooth_stone_slab[type=double] at=5,251,2 oak_fence at=5..7,251,4 chest[facing=north,type=left] at=5,251,6"
-			+ " chest[facing=north,type=right] at=4,251,6 sunflower at=8,252,2 grass_block at=8,251,2 birch_door[facing=north] at=-8..-7,251,0 oak_stairs[facing=east,half=top] at=-5..-4,251,2";
+			+ " chest[facing=north,type=right] at=4,251,6 sunflower at=8,252,2 grass_block at=8,251,2 birch_door[facing=north] at=-8..-7,251,0 oak_stairs[facing=east,half=top] at=-5..-4,251,2"
+			+ " chest[facing=north] at=-6..-4,251,6";
 		checkStart("OK built=", mcp.call(ctx, "build", blocks(held + " " + house)), "a house with furniture");
 		checkThere(server, "a house with furniture", held.replace("torch at=-1,252,2;0,251,1", "wall_torch[facing=east] at=-1,252,2 torch at=0,251,1")
 			.replace("lantern", "lantern[hanging=true]").replace("ladder", "ladder[facing=west]"), house.replace("cherry_leaves", "cherry_leaves[persistent=true]")
 			.replace("oak_fence at=5..7,251,4", "oak_fence[east=true] at=5..6,251,4 oak_fence[west=true,east=false] at=7,251,4").replace("sunflower at=8,252,2",
-				"sunflower at=8,252..253,2").replace("birch_door[facing=north] at=-8..-7,251,0", "birch_door[facing=north,hinge=left] at=-8,251,0 birch_door[facing=north,hinge=right] at=-7,251,0"));
+				"sunflower at=8,252..253,2").replace("birch_door[facing=north] at=-8..-7,251,0", "birch_door[facing=north,hinge=left] at=-8,251,0 birch_door[facing=north,hinge=right] at=-7,251,0"),
+			"chest[facing=north,type=left] at=-6,251,6 chest[facing=north,type=right] at=-5,251,6 chest[facing=north,type=single] at=-4,251,6");
 	}
 
 	private static void leavesWhatIsThere(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

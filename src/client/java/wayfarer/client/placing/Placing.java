@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.SignBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
@@ -31,6 +32,7 @@ import wayfarer.client.world.BlockChanges;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.Brink;
 import wayfarer.client.world.Carried;
+import wayfarer.client.world.Containers;
 import wayfarer.client.world.LevelGrid;
 import wayfarer.client.world.Names;
 import wayfarer.client.world.PlayerMotion;
@@ -85,9 +87,19 @@ public final class Placing {
 		return Started.refused(() -> Hindrance.of(player, pos, true, ready(player, pos, block).answer()));
 	}
 
-	/** Checks whether the player can place the block from where they are. They sneak for it. */
+	/** Checks whether the player can place the block from where they are. They sneak for it. A chest becomes half of a large one where it can, unless {@code block} says something else. */
 	public static Ready ready(LocalPlayer player, BlockPos pos, WantedBlock block) {
-		return ready(player, pos, block, placed -> block.matches(BlockSurroundings.properties(placed)));
+		Predicate<BlockState> named = placed -> block.matches(BlockSurroundings.properties(placed));
+		return ready(player, pos, block, placed -> named.test(placed) && otherHalf(player, pos, named, placed) == null);
+	}
+
+	/**
+	 * Where the single chest is with which a chest would stand as wanted as half of a large one, or null.
+	 *
+	 * @param placed what would come there instead; for all but a single chest, there is none
+	 */
+	private static BlockPos otherHalf(LocalPlayer player, BlockPos pos, Predicate<BlockState> wanted, BlockState placed) {
+		return Containers.halves(player.level(), pos, placed).filter(wanted).map(half -> ChestBlock.getConnectedBlockPos(pos, half)).findFirst().orElse(null);
 	}
 
 	/**
@@ -268,8 +280,10 @@ public final class Placing {
 			BlockPos now = player.blockPosition();
 			BlockState there = player.level().getBlockState(pos);
 			BlockState state = comesDown || there.isAir() ? placed : there;
+			BlockPos otherHalf = Containers.otherHalf(player.level(), pos);
 			return ToolResult.ok(Kv.of("OK")
 				.put("placed", block.describe(BlockSurroundings.id(state), BlockSurroundings.properties(state))).put("pos", BlockSurroundings.text(pos))
+				.put("other_half", otherHalf == null ? null : BlockSurroundings.text(otherHalf))
 				.put("you", now.equals(from) ? null : BlockSurroundings.text(now)).put("falls", comesDown ? true : null)
 				.put("left", CarriedBlocks.told(Supplies.left(player, block.id()))));
 		}
@@ -373,7 +387,9 @@ public final class Placing {
 			spot != null && spot.bodyInIt(), jumping, spot == null ? null : spot.brink(), spot == null ? null : spot.half());
 		String rule = PlaceRules.refusal(place);
 		if (rule != null) return ToolResult.error(ErrorCode.NOT_ALLOWED, rule, PlaceRules.hint(place));
-		return spot.placed() == null || spot.isAs(wanted) ? null : notAs(block, item.getItem(), Spot.ways(player, pos, item));
+		if (spot.placed() == null || spot.isAs(wanted)) return null;
+		BlockPos otherHalf = otherHalf(player, pos, wanted, spot.placed());
+		return otherHalf != null ? PlaceRules.staysSingle(block, BlockSurroundings.text(otherHalf)) : notAs(block, item.getItem(), Spot.ways(player, pos, item));
 	}
 
 	/** The answer when the block can be placed, but not so that it stands as wanted. */

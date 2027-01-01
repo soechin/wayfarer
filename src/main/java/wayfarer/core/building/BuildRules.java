@@ -274,7 +274,8 @@ public final class BuildRules {
 		boolean otherwise = why.startsWith(OTHERWISE);
 		if (!otherwise && !why.startsWith(NO_WAY)) return null;
 		String road = otherwise ? "leave the side open from which it has to be placed, which is the front of a chest or a furnace and the low side of stairs,"
-			+ " or write another facing= for it; then call build again" : "call goto to a place beside it, or name stairs that lead up to it as well" + again;
+			+ " or write another facing= for it, or type=single for a chest that is beside another one; then call build again"
+			: "call goto to a place beside it, or name stairs that lead up to it as well" + again;
 		return why.endsWith(NO_HELPERS) ? "when it is too high to reach from the ground, " + get + ", otherwise " + road : road;
 	}
 }

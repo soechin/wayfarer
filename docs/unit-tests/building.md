@@ -78,6 +78,18 @@ The commands that bring the blocks of a design to their places.
 | `noPlaceIsAskedAgainForEachCall` | A checkerboard of 500 boxes, ten with each call: each place is asked at most twice, not once for each call |
 | `aBlockIsTakenAwayWithAir` | The command for a helper block |
 
+## LargeChestsTest
+
+Which chests of a design become the two halves of a large one.
+
+| Test | What it checks |
+|---|---|
+| `twoSideBySideBecomeOneWhicheverWayTheyFace` | Which of the two is the left half, for each of the four sides to which they can face |
+| `ofARowEachTwoBecomeOneAndTheLastStaysAlone` | Rows of three, facing both ways, and of four |
+| `whatDoesNotStandSideBySideStaysAlone` | One behind or above the other, facing another way, of another kind, or facing no way that is known |
+| `whatTheDesignSaysCounts` | `type=single` stays apart on both sides, and a half that belongs to another one takes no other |
+| `aChestBecomesTheHalfThatIsMissingBesideOneThatIsSaidToBeAHalf` | It goes with that one, and not with the one on its other side |
+
 ## HoldTest
 
 Which blocks of a building have something to be placed against.

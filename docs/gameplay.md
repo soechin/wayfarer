@@ -58,7 +58,7 @@ The stages of a world that begins from nothing, and the first thing in each that
 | Mine a vein, fell a tree, gather stone, sand or dirt | ✅ | [mine](tools/mine.md) | |
 | Choose the tool, such as one with Fortune or Silk Touch | ✅ | [break_block](tools/break_block.md#a-tool-that-the-ai-chooses), [mine](tools/mine.md#the-tool) | |
 | Make the ground flat, hollow out a room | ✅ | [level_ground](tools/level_ground.md) | |
-| Place a block, and choose how it stands | ✅ | [place_block](tools/place_block.md) | |
+| Place a block, and choose how it stands | ✅ | [place_block](tools/place_block.md) | A chest beside a single one becomes one large chest with it |
 | Take and pour water, make obsidian | ✅ | [use](tools/use.md) | |
 | Pour lava anywhere, light a fire that spreads | 🚫 | [use](tools/use.md#where-lava-may-be-poured) | |
 | Light campfires and candles | ✅ | [use](tools/use.md#campfires-and-candles) | |

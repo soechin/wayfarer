@@ -70,6 +70,7 @@ public class BuildFurnishedGameTest implements FabricClientGameTest {
 			TestServerContext server = world.getServer();
 			server.runCommand("difficulty peaceful");
 			turns(ctx, server, mcp);
+			joinsChests(ctx, server, mcp);
 			hangsOnWhatIsNew(ctx, server, mcp);
 			saysWhatCannotStandThere(ctx, server, mcp);
 			saysWhatNoClickMakesOfIt(ctx, server, mcp);
@@ -112,6 +113,21 @@ public class BuildFurnishedGameTest implements FabricClientGameTest {
 		// The way up is where the high half is.
 		checkHigh(server, new Vec3(-2.25, 251.75, 0.5), new Vec3(-2.75, 251.75, 0.5), "stairs to the east");
 		digAsUsual(ctx, server);
+	}
+
+	/**
+	 * Of what the design says nothing about: two side by side become one, of three the first two, one goes with a single one that is there already, and the one that is there
+	 * beside them stays what it is, as do those that are to be single ones.
+	 */
+	private static void joinsChests(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, -3);
+		carry(ctx, server, 0, List.of("chest 9", "dirt 8"));
+		place(ctx, server, new BlockPos(3, FEET, 3), "chest[facing=north]");
+		place(ctx, server, new BlockPos(-5, FEET, 0), "chest[facing=north]");
+		String design = "chest[facing=north] at=-4..-3,251,0;-1..1,251,0;4,251,3 chest[facing=north,type=single] at=3..4,251,0";
+		checkFinished(8, mcp.call(ctx, "build", blocks(design)), "chests side by side");
+		checkThere(server, "chests side by side", "chest[facing=north,type=right] at=-3,251,0;0,251,0;4,251,3", "chest[facing=north,type=left] at=-4,251,0;-1,251,0;3,251,3",
+			"chest[facing=north,type=single] at=-5,251,0;1,251,0;3..4,251,0");
 	}
 
 	/** That there is something to bump into at one point, and not at the other. */
@@ -168,7 +184,7 @@ public class BuildFurnishedGameTest implements FabricClientGameTest {
 		checkStart("ERR NOT_BUILT | no block was placed, and 1 is left: you reach it, but only from where it would get to stand in another way, also on a pillar of 3 blocks; ", reply,
 			"a furnace with its front to a wall");
 		checkEnd(" | hint=leave the side open from which it has to be placed, which is the front of a chest or a furnace and the low side of stairs,"
-			+ " or write another facing= for it; then call build again", reply, "a furnace with its front to a wall");
+			+ " or write another facing= for it, or type=single for a chest that is beside another one; then call build again", reply, "a furnace with its front to a wall");
 		mcp.call(ctx, "build", flag("forget"));
 		reply = mcp.call(ctx, "build", blocks("candle[candles=3] at=0,251,0"));
 		checkStart("ERR NOT_BUILT | no block was placed, and 1 is left: it can only become candle[candles=1] and not candle[candles=3] by being placed; ", reply, "three candles");

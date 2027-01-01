@@ -151,7 +151,8 @@ final class Materials {
 		return placed;
 	}
 
-	private static <T extends Comparable<T>> BlockState with(BlockState state, Property<T> property, String value) {
+	/** The same block with another value of that property, if there is such a one. */
+	static <T extends Comparable<T>> BlockState with(BlockState state, Property<T> property, String value) {
 		return property == null ? state : property.getValue(value).map(known -> state.setValue(property, known)).orElse(state);
 	}
 

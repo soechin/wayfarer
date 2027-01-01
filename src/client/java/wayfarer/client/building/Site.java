@@ -29,12 +29,14 @@ import wayfarer.client.road.Trees;
 import wayfarer.client.switching.Switches;
 import wayfarer.client.switching.Switching;
 import wayfarer.client.world.BlockSurroundings;
+import wayfarer.client.world.Containers;
 import wayfarer.client.world.LevelGrid;
 import wayfarer.core.building.Alike;
 import wayfarer.core.building.Blueprint;
 import wayfarer.core.building.Clicks;
 import wayfarer.core.building.FillCommands;
 import wayfarer.core.building.Hold;
+import wayfarer.core.building.LargeChests;
 import wayfarer.core.building.LastSeen;
 import wayfarer.core.building.Need;
 import wayfarer.core.building.Unfinished;
@@ -94,6 +96,8 @@ final class Site extends Plot {
 	private final Map<Pos, List<Pos>> holders = new HashMap<>();
 	/** All blocks of the design in their places. */
 	private final Map<BlockPos, BlockState> placed;
+	/** Which half of a large chest each chest is, or that it is a single one, as far as the design decides that. */
+	private final Map<Pos, String> chests;
 	private final LevelGrid grid;
 	private final LastSeen<BlockState> seen;
 	/** Which sides a block fills, as far as that was asked before. */
@@ -114,6 +118,8 @@ final class Site extends Plot {
 			places.put(place, design.places(place));
 		});
 		placed = design.blocks().keySet().stream().collect(Collectors.toMap(BlockSurroundings::at, place -> kind(place).placed));
+		chests = LargeChests.types(design.blocks().entrySet().stream().filter(block -> kind(block.getKey()).placed.getBlock() instanceof ChestBlock)
+			.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)));
 		shell = design.blocks().keySet().stream().filter(place -> !isDoor(place) && !kind(place).furnishes).collect(Collectors.toSet());
 	}
 
@@ -393,21 +399,25 @@ final class Site extends Plot {
 		return Placing.ready(player, BlockSurroundings.at(place), kind.order(item), next(place));
 	}
 
-	/** Which blocks may come to {@code place} now. */
+	/** Which blocks may come to {@code place} now: of a chest only half of a large one when the other half is there already as a chest of its own, and otherwise only a single one. */
 	private Predicate<BlockState> next(Pos place) {
 		Predicate<BlockState> next = kind(place).next(state(place));
-		return isSecondHalf(place) ? next.and(state -> state.getValue(ChestBlock.TYPE) != ChestType.SINGLE) : next;
+		BlockState chest = asked(place);
+		if (!(chest.getBlock() instanceof ChestBlock)) return next;
+		boolean joins = Containers.halves(player.level(), BlockSurroundings.at(place), chest.setValue(ChestBlock.TYPE, ChestType.SINGLE)).anyMatch(chest::equals);
+		ChestType type = joins ? chest.getValue(ChestBlock.TYPE) : ChestType.SINGLE;
+		return next.and(state -> state.getValue(ChestBlock.TYPE) == type);
 	}
 
-	/**
-	 * Whether the design has one half of a large chest there, and the other half is there already as a chest of its own. Vanilla: a player who sneaks joins the two only with a
-	 * click on the side of that one ({@code ChestBlock.getStateForPlacement}).
-	 */
-	private boolean isSecondHalf(Pos place) {
-		BlockState half = kind(place).asked;
-		if (!(half.getBlock() instanceof ChestBlock) || half.getValue(ChestBlock.TYPE) == ChestType.SINGLE) return false;
-		BlockState other = player.level().getBlockState(ChestBlock.getConnectedBlockPos(BlockSurroundings.at(place), half));
-		return other.is(half.getBlock()) && other.getValue(ChestBlock.TYPE) == ChestType.SINGLE && other.getValue(ChestBlock.FACING) == half.getValue(ChestBlock.FACING);
+	/** The block with all that the design says of it. A chest that has no other half in the design can have one in a single chest of others that is beside it. */
+	private BlockState asked(Pos place) {
+		BlockState asked = kind(place).asked;
+		if (!(asked.getBlock() instanceof ChestBlock)) return asked;
+		String type = chests.get(place);
+		if (type != null) return Materials.with(asked, ChestBlock.TYPE, type);
+		BlockPos at = BlockSurroundings.at(place);
+		return Containers.halves(player.level(), at, asked).filter(half -> half.getValue(ChestBlock.FACING) == asked.getValue(ChestBlock.FACING))
+			.filter(half -> !isWanted(BlockSurroundings.pos(ChestBlock.getConnectedBlockPos(at, half)))).findFirst().orElse(asked);
 	}
 
 	/** Begins to click on the block at {@code place} until it is set as the design wants it. */
@@ -477,7 +487,7 @@ final class Site extends Plot {
 	/** How the block stands at {@code place} when no click decides it: as the design says, and otherwise as one that a player places there. */
 	private BlockState standing(Pos place) {
 		WantedBlock wanted = design.blocks().get(place);
-		BlockState state = kind(place).asked;
+		BlockState state = asked(place);
 		BlockPos at = BlockSurroundings.at(place);
 		if (kind(place).held && !BlockSurroundings.holds(player.level(), placed, at, state)) {
 			// Such as a torch, which holds on to what is there. The fewest differences from the usual one, or it could be a lamp that is lit.

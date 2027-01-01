@@ -53,7 +53,8 @@ public final class BuildTool {
 			+ "torch at=12,65,-3 a torch into the room. To choose which way a block stands, add that as in commands, such as oak_stairs[facing=east] or "
 			+ "oak_door[facing=north]. Blocks such as stairs, doors, beds, chests, furnaces, gates and trapdoors need facing=: for stairs it is the way up, "
 			+ "for a door the way you look when you walk in from outside, for a bed the way from its foot to its head, for a chest or a furnace the side on "
-			+ "which its front is. Without brackets a torch, a ladder and the like take the block that holds them there, a log stands upright, and a slab "
+			+ "which its front is. Two chests of the same kind side by side that face the same way become one large chest, also with one that is there already; "
+			+ "type=single keeps a chest apart. Without brackets a torch, a ladder and the like take the block that holds them there, a log stands upright, and a slab "
 			+ "is the lower one. A door or a bed takes two places: name only its lower half or its foot. Leave blocks out to go on with the building that "
 			+ "is remembered"));
 		props.add("only_count", Args.flagSchema("true to place nothing and only be told how many blocks it takes"));

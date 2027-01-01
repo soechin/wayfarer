@@ -90,6 +90,8 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 			placesWhatDependsOnTheView(ctx, server, mcp);
 			saysWhatIsInTheWayOfTheOtherHalf(ctx, server, mcp);
 			placesAsTheAiWants(ctx, server, mcp);
+			joinsChests(ctx, server, mcp);
+			saysWhenAChestCannotJoin(ctx, server, mcp);
 			saysThatSandFalls(ctx, server, mcp);
 			listsWhatThePlayerCarries(ctx, server, mcp);
 			refusesWhatItCannotReach(ctx, server, mcp);
@@ -324,6 +326,52 @@ public class PlaceBlockGameTest implements FabricClientGameTest {
 		check("ERR INVALID_ARGUMENT | oak_log has no facing; it has axis", placeBlock(ctx, mcp, FLOOR, "oak_log[facing=east]"), "a log with a facing");
 		check("ERR INVALID_ARGUMENT | block must be an id such as dirt, or with properties such as oak_stairs[facing=east]",
 			placeBlock(ctx, mcp, FLOOR, "oak_stairs[east]"), "with something else in brackets");
+		clear(ctx, server);
+	}
+
+	/** The floor is what a click meets first, and a player who sneaks gets a chest of its own with that. */
+	private static void joinsChests(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		BlockPos beside = FLOOR.east();
+		carry(ctx, server, 0, List.of("chest 9", "trapped_chest"));
+		place(ctx, server, beside, "chest[facing=north]");
+		check("OK placed=chest pos=" + FLOOR_TEXT + " other_half=" + text(beside) + " left=8", placeBlock(ctx, mcp, FLOOR, "chest"), "beside a single chest");
+		expectAsWanted(server, FLOOR, "chest[facing=north,type=left]");
+		expectAsWanted(server, beside, "chest[facing=north,type=right]");
+		clear(ctx, server);
+		// From in front of the one that is there, nothing shows of the side that the other one goes against.
+		place(ctx, server, FLOOR, "chest[facing=north]");
+		expectWalked(ctx, server, "OK placed=chest[facing=north] pos=" + text(beside) + " other_half=" + FLOOR_TEXT + " ", placeBlock(ctx, mcp, beside, "chest[facing=north]"),
+			"from in front of a single chest");
+		expectAsWanted(server, beside, "chest[facing=north,type=right]");
+		check("OK placed=chest pos=" + text(FLOOR.west()) + " left=6", placeBlock(ctx, mcp, FLOOR.west(), "chest"), "beside a large chest");
+		expectAsWanted(server, FLOOR, "chest[facing=north,type=left]");
+		clear(ctx, server);
+		// Those that stand one behind the other, or face another way than was asked for, and another kind.
+		place(ctx, server, beside, "chest[facing=west]");
+		check("OK placed=chest pos=" + FLOOR_TEXT + " left=5", placeBlock(ctx, mcp, FLOOR, "chest"), "in front of a chest");
+		clear(ctx, server);
+		// Without a facing, it takes that of the other one.
+		place(ctx, server, beside, "chest[facing=south]");
+		check("OK placed=chest pos=" + FLOOR_TEXT + " other_half=" + text(beside) + " left=4", placeBlock(ctx, mcp, FLOOR, "chest"), "behind a single chest");
+		expectAsWanted(server, FLOOR, "chest[facing=south,type=right]");
+		clear(ctx, server);
+		place(ctx, server, beside, "chest[facing=south]");
+		check("OK placed=chest[facing=north] pos=" + FLOOR_TEXT + " left=3", placeBlock(ctx, mcp, FLOOR, "chest[facing=north]"), "back to back with a chest");
+		clear(ctx, server);
+		place(ctx, server, beside, "chest[facing=north]");
+		check("OK placed=trapped_chest pos=" + FLOOR_TEXT + " left=0", placeBlock(ctx, mcp, FLOOR, "trapped_chest"), "beside a chest of another kind");
+		clear(ctx, server);
+	}
+
+	/** The place is in a niche behind the corner of the chest: the back wall shows over the chest, and the side of the chest from nowhere. */
+	private static void saysWhenAChestCannotJoin(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		BlockPos niche = FLOOR.east();
+		carry(ctx, server, 0, List.of("chest 2"));
+		for (BlockPos wall : List.of(niche.north(), niche.south(), niche.east(), niche.above())) place(ctx, server, wall, "stone");
+		place(ctx, server, FLOOR, "chest[facing=north]");
+		check("ERR CANNOT_REACH | from where you stand, you do not see the side of the chest at " + FLOOR_TEXT + " against which this one becomes the other half of a large chest"
+			+ NOWHERE + " | hint=to place it as a single chest, call place_block with chest[type=single]", placeBlock(ctx, mcp, niche, "chest"), "without a sight of the side of a chest");
+		check("OK placed=chest[type=single] pos=" + text(niche) + " left=1", placeBlock(ctx, mcp, niche, "chest[type=single]"), "as the hint says");
 		clear(ctx, server);
 	}
 

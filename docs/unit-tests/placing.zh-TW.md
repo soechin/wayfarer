@@ -18,6 +18,7 @@
 | `aBlockThatDoesNotHoldIsRefused` | 放不住的位置不行 |
 | `whatIsInTheWayOfTheOtherHalfIsNamedWithWhatToDo` | 床或門的另一半被擋住時也不行；原因會說出是什麼，提示會說床要怎麼轉向、門要多大的空位 |
 | `theHintIsAboutTheReasonThatIsTold` | 先遇到別的原因時，提示講的是那個原因 |
+| `aChestThatCannotJoinTheOneBesideItIsToldHowItStaysSingle` | 看不到旁邊箱子的側面時，原因會說那個箱子在哪裡；提示保留原本要求的擺法，再加上 `type=single` |
 | `aBlockThatWouldHurtThePlayerIsRefused` | 玩家在那一格裡、而方塊會傷到玩家時拒絕，原因會寫出是什麼 |
 | `aMobInThePlaceMayGoAway` | 有生物站在那裡，不構成拒絕的原因 |
 | `aBlockGoesWhereThePlayerSeesItsPlaceFromTheEdge` | 只有從邊緣才看得到的位置可以放 |

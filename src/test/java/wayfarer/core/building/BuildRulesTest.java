@@ -86,7 +86,7 @@ class BuildRulesTest {
 		assertHint("name blocks that connect it to the ground or to the rest of the building as well, then call build again", "nothing is next to it to place it against",
 			BuildRules.touchesNothing(true));
 		assertHint("leave the side open from which it has to be placed, which is the front of a chest or a furnace and the low side of stairs,"
-			+ " or write another facing= for it; then call build again", "you reach it, but only from where it would get to stand in another way, also on a pillar of 3 blocks",
+			+ " or write another facing= for it, or type=single for a chest that is beside another one; then call build again", "you reach it, but only from where it would get to stand in another way, also on a pillar of 3 blocks",
 			BuildRules.onlyOtherwise(3, 4, 7));
 		assertEquals("something is in the way of stone, such as a mob", BuildRules.inTheWay("stone"));
 		assertNull(BuildRules.hint(BuildRules.inTheWay("stone")));
@@ -163,7 +163,7 @@ class BuildRulesTest {
 		assertHint(high, noWay + three + few, BuildRules.outOfReach(3, 40, 42, false));
 		assertEquals(noWay + three, BuildRules.outOfReach(3, 40, 43, false));
 		assertHint("when it is too high to reach from the ground, " + get + ", otherwise leave the side open from which it has to be placed, which is the front of a chest or a"
-				+ " furnace and the low side of stairs, or write another facing= for it; then call build again",
+				+ " furnace and the low side of stairs, or write another facing= for it, or type=single for a chest that is beside another one; then call build again",
 			"you reach it, but only from where it would get to stand in another way" + few, BuildRules.onlyOtherwise(0, 0, 0));
 		assertEquals("you reach it, but only from where it would get to stand in another way, also on a pillar of 7 blocks" + few, BuildRules.onlyOtherwise(7, 11, 7));
 		assertHint(get + again, "nothing is next to it to place it against" + few, BuildRules.touchesNothing(false));

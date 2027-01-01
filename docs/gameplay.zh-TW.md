@@ -58,7 +58,7 @@
 | 挖礦脈、砍樹、採集石頭、沙子或泥土 | ✅ | [mine](tools/mine.zh-TW.md) | |
 | 挑工具，例如有幸運或絲綢之觸的 | ✅ | [break_block](tools/break_block.zh-TW.md#ai-指定的工具)、[mine](tools/mine.zh-TW.md#工具) | |
 | 把地整平、挖出一個房間 | ✅ | [level_ground](tools/level_ground.zh-TW.md) | |
-| 放一個方塊，並選擇怎麼擺 | ✅ | [place_block](tools/place_block.zh-TW.md) | |
+| 放一個方塊，並選擇怎麼擺 | ✅ | [place_block](tools/place_block.zh-TW.md) | 放在單個儲物箱旁邊的儲物箱，會跟它合併成大型的 |
 | 舀水、倒水、做黑曜石 | ✅ | [use](tools/use.zh-TW.md) | |
 | 隨處倒熔岩、點會蔓延的火 | 🚫 | [use](tools/use.zh-TW.md#哪裡能倒熔岩) | |
 | 點燃營火和蠟燭 | ✅ | [use](tools/use.zh-TW.md#營火和蠟燭) | |
