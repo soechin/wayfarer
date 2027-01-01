@@ -59,6 +59,7 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 			laysLogsOnPosts(ctx, server, mcp);
 			leavesALogWithTooFew(ctx, server, mcp);
 			getsOverAnEaveOfSlabs(ctx, server, mcp);
+			comesDownFromARoofOfSlabs(ctx, server, mcp);
 			towerInTheMiddleOfARoof(ctx, server, mcp);
 			buildsAHipRoof(ctx, server, mcp);
 			laysBeams(ctx, server, mcp);
@@ -255,6 +256,22 @@ public class BuildHelpersGameTest implements FabricClientGameTest {
 		fill(server, new BlockPos(-5, FEET, -5), new BlockPos(5, FEET + 4, 5), "stone");
 		carry(ctx, server, 0, List.of("oak_planks 2", "dirt 5"));
 		checkFinished(2, mcp.call(ctx, "build", blocks("oak_planks at=0,256..257,0")), "blocks on a roof with an eave of slabs");
+	}
+
+	/** The player gets up and down over a pillar under the eave. With a slab on top of it they could still stand there, but not take it away any more. */
+	private static void comesDownFromARoofOfSlabs(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, 6);
+		digAtOnce(ctx, server);
+		carry(ctx, server, 0, List.of("iron_shovel", "stone_bricks 64", "stone_bricks 14", "stone_brick_slab 63", "oak_door 1", "torch 4", "dirt 8"));
+		String hut = """
+			stone_bricks at=-2..2,251..254,-3..3
+			open at=-1..1,251..254,-2..2
+			oak_door[facing=south] at=0,251,-3
+			stone_brick_slab at=-3..3,255,-4..4
+			torch at=-5,251,-5;5,251,-5;-5,251,5;5,251,5""";
+		checkFinished(146, mcp.call(ctx, "build", blocks(hut)), "a roof of slabs");
+		checkThere(server, "a roof of slabs", hut);
+		digAsUsual(ctx, server);
 	}
 
 	/** Beside the tower there is only the roof, so the way up to it is at the edge of that, which is no part of the design. */

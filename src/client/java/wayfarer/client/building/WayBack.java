@@ -1,6 +1,7 @@
 package wayfarer.client.building;
 
 import wayfarer.core.building.WaysOut;
+import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Goal;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.PathFinder;
@@ -60,9 +61,13 @@ final class WayBack {
 		this.reached = place -> place.equals(to) || reached.test(place);
 	}
 
-	/** Whether the player does not get back from there when that block is there. */
+	/**
+	 * Whether the player does not get back from there when that block is there. One right on top of the pillar cuts the way down as well when they can stand on
+	 * it, as on a slab, because they could not take away the pillar under their feet any more.
+	 */
 	boolean isCut(Pos from, Pos block) {
 		if (from.equals(to)) return false;
+		if (plot.cells(block).getOrDefault(to, Cell.OPEN).top() > 0) return true;
 		Set<Pos> room = starts.stream().filter(start -> start.around().has(from)).findFirst().orElseGet(() -> start(from)).room();
 		if (room == null) return true;
 		After then = after.computeIfAbsent(block, _ -> new After(world.with(plot.cells(block)), new ArrayList<>(), new ArrayList<>()));
