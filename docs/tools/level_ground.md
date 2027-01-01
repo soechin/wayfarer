@@ -59,7 +59,7 @@ Each of these is listed under `left`, and the others are dug all the same:
 
 | What | Next step |
 |---|---|
-| What is not natural, because somebody may have built it. A log on which no leaves have grown counts as built, too | Take it away with `break_block` or [tear_down](tear_down.md), if nobody needs it |
+| What is not natural, because somebody may have built it. A log that [may be a part of a house](mine.md#what-it-refuses) counts as built, too | Take it away with `break_block` or [tear_down](tear_down.md), if nobody needs it |
 | The ground below something like that, down to the floor, so that no house hangs in the air, and what something is attached to, such as a torch | The same |
 | The ground below something like that which stands right on top of the area | Name a smaller `height`, so that a layer of ground stays under it |
 | Water and lava above the floor, holes in the floor that are out of reach below them, lava in the floor, and every block beside water or lava, because it would flow out | Place a block into it with `place_block` |
@@ -159,6 +159,7 @@ On a floor or a rock at y=250. After each area that gets flat, every block on th
 - A pole of dirt 12 high, without a block to stand on: nothing of it is dug, although its lower half is in reach. With just the 6 blocks that it takes, all of it goes, and the player carries these again.
 - A wall of dirt, 9 long and 11 high, by hand, with just the 5 blocks to stand on that it takes, which needs more than one call: after each, `goto` brings the player away over the ground, no helper block is left, and no part of the wall is up in the air. In the end all of it is gone.
 - A wall of planks, a chest on two blocks of dirt, a torch on a wall of dirt, a log without leaves, and iron ore without a pickaxe: all of them stay with what carries them, each with its exact reason.
+- A tree that touches a log of a house at an edge, with planks beside that log outside the area: all the logs stay, and the reason names the planks.
 - Planks right on top of the area: the ground below them stays, and the next step is a smaller `height`.
 - Stone, snow and dirt without any tool: the stone stays and names the pickaxe that it takes, and the others are dug.
 - A tree of which only half fits into the inventory, and whose leaves are gone before the next call: that one digs the rest. Logs that are placed there later count as built.

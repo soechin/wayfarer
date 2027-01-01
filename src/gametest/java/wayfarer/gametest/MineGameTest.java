@@ -121,6 +121,7 @@ public class MineGameTest implements FabricClientGameTest {
 			stopsWhenTheToolIsGone(ctx, server, mcp);
 			keepsAGoodToolFromBreaking(ctx, server, mcp);
 			leavesAloneWhatIsNoVeinOrTree(ctx, server, mcp);
+			leavesAHouseThatTouchesATree(ctx, server, mcp);
 			stopsWhenPaused(ctx, server, mcp);
 		}
 	}
@@ -581,6 +582,28 @@ public class MineGameTest implements FabricClientGameTest {
 		BlockPos stone = new BlockPos(0, Y, 2);
 		check("ERR NOT_ALLOWED | with x, y and z, mine takes only ores and the logs of trees, not stone at " + text(stone) + " | hint=to gather ground or rock such as stone, call mine with block and count; to break this one block, call break_block;"
 			+ " to find ores and logs, call find_blocks", mine(ctx, mcp, stone), "at a stone");
+	}
+
+	/** A cabin of logs with a floor of planks, whose corner touches the trunk of a tree only at an edge. Leaves of the tree grow on the cabin as well. */
+	private static void leavesAHouseThatTouchesATree(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		rock(server);
+		int height = 5;
+		tree(ctx, server, height, 1);
+		BlockPos corner = TRUNK.offset(1, 0, 1);
+		fill(server, corner, corner.offset(4, 2, 4), "oak_log");
+		fill(server, corner.offset(1, 0, 1), corner.offset(3, 2, 3), "air");
+		BlockPos floor = corner.offset(1, 0, 1);
+		fill(server, floor, floor.offset(2, 0, 2), "oak_planks");
+		ctx.waitFor(mc -> mc.level.getBlockState(floor.offset(2, 0, 2)).is(Blocks.OAK_PLANKS));
+		teleport(ctx, server, 0, FEET, 0);
+		carry(ctx, server, 0, List.of("iron_axe"));
+		int logs = RockScene.count(server, Blocks.OAK_LOG);
+		for (BlockPos log : List.of(TRUNK, corner.offset(4, 0, 0))) {
+			String answer = mine(ctx, mcp, log);
+			if (!answer.matches("ERR NOT_ALLOWED \\| oak_planks at \\S+ touches this oak_log or a log connected with it, so it may be a part of a building \\| hint=to get wood, call mine at another"
+				+ " tree, which touches nothing that may be built; to take this one all the same, call break_block")) throw new AssertionError("mine a tree that touches a cabin: " + answer);
+		}
+		checkCount(server, Blocks.OAK_LOG, logs, "logs of a tree and a cabin");
 	}
 
 	private static void stopsWhenPaused(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

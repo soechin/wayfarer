@@ -8,6 +8,15 @@ Which blocks a road may dig without being asked.
 |---|---|
 | `whatPlayersBuildWithIsNotNatural` | Stone is on the list; cobblestone, planks, obsidian and raw iron blocks are not |
 
+## TimberTest
+
+What tells a tree from a house of logs.
+
+| Test | What it checks |
+|---|---|
+| `logsAreOfTreesWhenLeavesGrowOnThemAndNothingBuiltTouchesThem` | Without leaves, or with something built at one of them, they may be a part of a building, and the reason says which it is |
+| `whatTheWorldMakesAndWhatNobodyBumpsIntoIsNoSignOfABuilding` | Planks, glass and doors are signs of a building; dirt, leaves, bee nests, cocoa and torches are not |
+
 ## FloorBlocksTest
 
 Which blocks a road places.

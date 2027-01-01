@@ -87,7 +87,8 @@ public final class Mining {
 		forgetOtherWorlds(player.level());
 		boolean goesOn = last.contains(start);
 		List<Pos> vein = Vein.around(start, goesOn ? last : List.of(), at -> lode.has(BlockSurroundings.id(player.level().getBlockState(BlockSurroundings.at(at)))));
-		if (lode.tree() && !goesOn && vein.stream().noneMatch(at -> Trees.hasLeaves(player.level(), BlockSurroundings.at(at)))) return Ready.answered(MineRules.noTree(lode.name()));
+		ToolResult noTree = lode.tree() && !goesOn ? MineRules.noTree(lode.name(), Trees.timber(player.level(), vein)) : null;
+		if (noTree != null) return Ready.answered(noTree);
 		MineWork work = new MineWork(player, lode, vein, count, wish, left -> last = left);
 		ToolResult refused = refusal(player, state, pos, lode.name(), wish);
 		if (refused != null) return Ready.answered(refused);

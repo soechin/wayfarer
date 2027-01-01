@@ -99,7 +99,11 @@ Before the first block:
 - **Ore that would drop nothing**, because no pickaxe that the player carries is good enough. The error names the simplest one that is.
 - **Ore for which there is only a tool that is about to break and worth a repair**: one of diamond or netherite, or with an enchantment, with 10 uses or fewer left.
 - **A tool that the AI has chosen** and that the player does not carry, or with which the block would drop nothing. The error lists the tools that they carry.
-- **Logs on which no leaves have grown**, because they may be a part of a house. Leaves that a player has placed do not count. This is wrong for a tree that lies on the ground; `break_block` takes those.
+- **Logs that may be a part of a house**. These are logs of a tree: leaves have grown on one of all that are connected, and nothing that may be built touches any of them at a side.
+  - Leaves that a player has placed do not count. A tree that lies on the ground has none and is refused, too; `break_block` takes those.
+  - What may be built is anything that one bumps into and that is not [natural](make_path.md#what-it-digs), such as planks, glass or a door. What grows on trees, such as bee nests and cocoa, is no sign of a house, and a torch is none either.
+  - Where a tree and a house hang together, nothing tells where one ends and the other begins, so all of it stays. This is wrong for a tree that touches a fence. The error names the block and where it is.
+  - A wall of nothing but the same logs is felled together with a tree that it touches.
 - Anything that is no ore and no log. With `block`: anything that is no [ground or rock](#ground-and-rock); for cobblestone, the hint names stone.
 - When there is no room in the inventory for what it drops, or the player is in water.
 
@@ -192,7 +196,7 @@ A mob that attacks the player, lava that they get into, and the player who pause
 - `INVALID_ARGUMENT`: an argument is missing or not a whole number, `count` is not from 1 to 64, or the block is more than 64 blocks away; or `block` is no id of a block, or is there together with `x`, `y` or `z`; or `tool` is no id of an item or nothing to break blocks with.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world meanwhile.
 - `NOT_ALLOWED`
-  - The block is no ore and no log, or no leaves grow on it.
+  - The block is no ore and no log, or a log that may be a part of a house.
   - `block` is no kind of ground or rock that drops something.
   - The player is in adventure or spectator mode, or rides something.
 - `NO_ITEM`: no tool is good enough, or the only one is about to break, or the player does not carry the one that the AI has chosen.
@@ -245,6 +249,7 @@ On a rock at y=250. Where nothing else is said, `count` is 1, so that all the ot
 - 3 blocks of ore with a stone pickaxe that lasts for two and a wooden one: it stops after two, without `slow`, because the wooden one gets nothing out of the third.
 - With only a diamond pickaxe that is about to break, it refuses.
 - A wall of logs with leaves that a player has placed, and a stone, are refused.
+- A cabin of logs with a floor of planks, and a tree that touches one of its corners at an edge: a log of either is refused, and all of them stay.
 - Pressing B while it digs stops it: the ore stays, and the keyboard input is back.
 
 ### GatherGameTest

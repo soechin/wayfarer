@@ -17,8 +17,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class LevelRulesTest {
-	private static final Around DRY = new Around(true, null, null);
-	private static final Around BY_WATER = new Around(true, "water", null);
+	private static final String DOUBT = "glass at 1,2,3 touches it or a log connected with it, so it may be a part of a building";
+	private static final Around DRY = new Around(null, null, null);
+	private static final Around BY_WATER = new Around(null, "water", null);
 	private static final Kind AIR = new Kind("air", null, false, true, false, null);
 	private static final Kind STONE = new Kind("stone", null, true, false, true, null);
 	private static final Kind GRASS = new Kind("short_grass", null, true, true, false, null);
@@ -52,17 +53,17 @@ class LevelRulesTest {
 	}
 
 	@Test
-	void aLogWithoutLeavesStays() {
-		assertPlan(Work.STAY, "no leaves grow on it, so it may be a part of a building", LevelRules.above(LOG, new Around(false, null, null), false));
+	void aLogThatMayBeAPartOfABuildingStays() {
+		assertPlan(Work.STAY, DOUBT, LevelRules.above(LOG, new Around(DOUBT, null, null), false));
 	}
 
 	@Test
 	void whatCarriesABuildingStaysDownToTheFloor() {
-		Around under = new Around(true, null, "chest");
+		Around under = new Around(null, null, "chest");
 		assertPlan(Work.STAY, "chest stands on it, which somebody may have built", LevelRules.above(STONE, under, false));
 		assertEquals("chest", LevelRules.onTop(CHEST, DRY));
 		assertEquals("chest", LevelRules.onTop(STONE, under), "the ground under it carries it, too");
-		assertEquals("oak_log", LevelRules.onTop(LOG, new Around(false, null, null)));
+		assertEquals("oak_log", LevelRules.onTop(LOG, new Around(DOUBT, null, null)));
 		assertNull(LevelRules.onTop(LOG, DRY));
 		assertNull(LevelRules.onTop(AIR, under), "it hangs in the air already");
 		assertNull(LevelRules.onTop(WATER, under));
@@ -70,9 +71,9 @@ class LevelRulesTest {
 
 	@Test
 	void whatIsBuiltRightAboveTheAreaIsCarriedByItsHighestLayer() {
-		assertEquals("oak_planks above the area", LevelRules.rightAbove(PLANKS, true));
-		assertEquals("oak_log above the area", LevelRules.rightAbove(LOG, false));
-		for (Kind nobodys : List.of(STONE, LOG, AIR, WATER, NOT_KNOWN)) assertNull(LevelRules.rightAbove(nobodys, true), nobodys.id());
+		assertEquals("oak_planks above the area", LevelRules.rightAbove(PLANKS, null));
+		assertEquals("oak_log above the area", LevelRules.rightAbove(LOG, DOUBT));
+		for (Kind nobodys : List.of(STONE, LOG, AIR, WATER, NOT_KNOWN)) assertNull(LevelRules.rightAbove(nobodys, null), nobodys.id());
 	}
 
 	@Test
@@ -93,7 +94,7 @@ class LevelRulesTest {
 	@Test
 	void whatHoldsWaterOrLavaBackStays() {
 		assertPlan(Work.STAY, "water is beside it, which would flow out", LevelRules.above(STONE, BY_WATER, false));
-		assertPlan(Work.STAY, "lava is beside it, which would flow out", LevelRules.above(STONE, new Around(true, "lava", null), false));
+		assertPlan(Work.STAY, "lava is beside it, which would flow out", LevelRules.above(STONE, new Around(null, "lava", null), false));
 		assertPlan(Work.STAY, "water is beside it, which would flow out", LevelRules.floor(POPPY, BY_WATER));
 	}
 
@@ -158,7 +159,7 @@ class LevelRulesTest {
 		String fluid = "place a block such as dirt into that water or lava with place_block" + AGAIN + ", or leave it there";
 		assertHint("call goto to a place beside the area" + AGAIN, LevelRules.above(NOT_KNOWN, DRY, false).why());
 		assertHint(leave, LevelRules.above(PLANKS, DRY, false).why());
-		assertHint(leave, LevelRules.above(LOG, new Around(false, null, null), false).why());
+		assertHint(leave, LevelRules.above(LOG, new Around(DOUBT, null, null), false).why());
 		assertHint("when nobody needs that, take it away with break_block first" + AGAIN + "; otherwise leave it there", "wall_torch at 1,64,0" + NaturalBlocks.GOES_WITH_IT);
 		assertHint("when nobody needs that, take it away with break_block first" + AGAIN + "; otherwise leave it there", "chest stands on it, which somebody may have built");
 		assertHint(fluid, LevelRules.above(WATER, DRY, false).why());

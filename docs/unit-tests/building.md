@@ -480,7 +480,7 @@ What `level_ground` digs and fills, and why it leaves some blocks where they are
 |---|---|
 | `whatIsNaturalAboveTheFloorIsDug` | Stone, grass, flowers and logs; where there is air, nothing is done |
 | `whatIsNotNaturalStays` | Planks and chests, above the floor and in it |
-| `aLogWithoutLeavesStays` | It counts as built |
+| `aLogThatMayBeAPartOfABuildingStays` | It counts as built |
 | `whatCarriesABuildingStaysDownToTheFloor` | The ground below a chest and all below that, but not what is below air, water or a tree |
 | `whatIsBuiltRightAboveTheAreaIsCarriedByItsHighestLayer` | Planks and logs without leaves right above the area, but not stone, a tree or water |
 | `waterAndLavaAboveTheFloorStay` | Each with its name in the reason |

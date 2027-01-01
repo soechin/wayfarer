@@ -480,7 +480,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 |---|---|
 | `whatIsNaturalAboveTheFloorIsDug` | 石頭、草、花和原木；空的地方什麼都不做 |
 | `whatIsNotNaturalStays` | 木板和箱子，在地板上方或地板裡都一樣 |
-| `aLogWithoutLeavesStays` | 當作是蓋出來的 |
+| `aLogThatMayBeAPartOfABuildingStays` | 當作是蓋出來的 |
 | `whatCarriesABuildingStaysDownToTheFloor` | 儲物箱底下的地面，以及更下面的，都留著；中間隔著空氣、水或樹的不算 |
 | `whatIsBuiltRightAboveTheAreaIsCarriedByItsHighestLayer` | 緊貼在範圍上方的木材和沒有樹葉的原木；石頭、樹和水不算 |
 | `waterAndLavaAboveTheFloorStay` | 原因會寫出是哪一種 |

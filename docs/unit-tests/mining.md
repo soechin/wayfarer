@@ -30,7 +30,7 @@ What is refused before the first block or left where it is, and what the errors 
 | Test | What it checks |
 |---|---|
 | `onlyOresAndLogsAreMined` | A stone at a position is refused, and the hint names the call with `block` and `count`, and `break_block` |
-| `logsWithoutLeavesAreLeftAlone` | Logs without leaves are refused as a possible building |
+| `logsThatMayBeAPartOfABuildingAreLeftAlone` | Logs without leaves, and those that something built touches, are refused, each with the next step; a tree is not |
 | `oreIsNotWastedAndTheToolItNeedsIsNamed` | When nothing carried makes the ore drop, it is refused, and the error names the pickaxe if one is known |
 | `aGoodToolThatIsAboutToBreakIsKept` | When the only tool that does is worth a repair, it is refused; the error says when that is the only one of those that the AI has chosen |
 | `thereMustBeRoomForWhatDrops` | Without room in the inventory it is refused |

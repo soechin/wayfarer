@@ -3,6 +3,7 @@ package wayfarer.core.building;
 import wayfarer.core.breaking.ToolChoice;
 import wayfarer.core.road.FloorBlocks;
 import wayfarer.core.road.NaturalBlocks;
+import wayfarer.core.road.Timber;
 
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -23,7 +24,6 @@ public final class LevelRules {
 
 	public static final String NOT_LOADED = "the game does not know from here what is there";
 	private static final String NOT_NATURAL = "it is not natural, so somebody may have built it";
-	private static final String NO_TREE = "no leaves grow on it, so it may be a part of a building";
 	private static final String STANDS_ON_IT = " stands on it, which somebody may have built";
 	private static final String TAKES_NO = "level_ground takes away no ";
 	private static final String ON_TOP_OF_IT = ", and there is some on top of it";
@@ -66,11 +66,11 @@ public final class LevelRules {
 	/**
 	 * What there is to know of one place, besides what is in it.
 	 *
-	 * @param grown  whether what is there is no log, or one of a tree that has grown
+	 * @param doubt  why a log that is there may be a part of a building, as {@link Timber#doubt} tells it, or null for one of a tree and for anything else
 	 * @param beside id of the water or lava next to it, or null
 	 * @param onTop  id of what may be built and stands on top of it, be it on more ground, or null
 	 */
-	public record Around(boolean grown, String beside, String onTop) {
+	public record Around(String doubt, String beside, String onTop) {
 	}
 
 	/** What is to happen with a place. */
@@ -130,22 +130,22 @@ public final class LevelRules {
 	/** What may be built and stands on top of the place right below this one, or null. */
 	public static String onTop(Kind there, Around around) {
 		if (there.isNothing() || there.fluid() != null || there.id().equals(UNKNOWN)) return null;
-		return there.natural() && around.grown() ? around.onTop() : there.id();
+		return there.natural() && around.doubt() == null ? around.onTop() : there.id();
 	}
 
 	/**
 	 * The same for the highest place of the area, from what is right above that.
 	 *
-	 * @param grown as in {@link Around}
+	 * @param doubt as in {@link Around}
 	 */
-	public static String rightAbove(Kind there, boolean grown) {
-		String id = onTop(there, new Around(grown, null, null));
+	public static String rightAbove(Kind there, String doubt) {
+		String id = onTop(there, new Around(doubt, null, null));
 		return id == null ? null : id + ABOVE_AREA;
 	}
 
 	private static Plan dig(Kind there, Around around) {
 		if (!there.natural()) return Plan.stay(NOT_NATURAL);
-		if (!around.grown()) return Plan.stay(NO_TREE);
+		if (around.doubt() != null) return Plan.stay(around.doubt());
 		if (around.onTop() != null) return Plan.stay(around.onTop() + STANDS_ON_IT);
 		if (there.tool() != null) return Plan.stay(there.tool());
 		return around.beside() == null ? Plan.DIG : Plan.stay(flowsOut(around.beside()));
@@ -233,7 +233,7 @@ public final class LevelRules {
 	/** The next step after one of these reasons, or null for the usual one, as after what went wrong with a block. */
 	static String hint(String why) {
 		if (why.equals(NOT_LOADED)) return "call goto to a place beside the area" + AGAIN;
-		if (why.equals(NOT_NATURAL) || why.equals(NO_TREE)) return "when nobody needs it, take it away with break_block" + AGAIN + "; otherwise leave it there";
+		if (why.equals(NOT_NATURAL) || why.endsWith(Timber.MAY_BE_BUILDING)) return "when nobody needs it, take it away with break_block" + AGAIN + "; otherwise leave it there";
 		if (why.endsWith(ABOVE_AREA + STANDS_ON_IT)) {
 			return "to dig below that, call level_ground with a smaller height, so that a layer of ground stays under it; when nobody needs it, take it away with "
 				+ "break_block first" + AGAIN + "; otherwise leave it there";

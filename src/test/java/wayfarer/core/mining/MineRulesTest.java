@@ -2,6 +2,7 @@ package wayfarer.core.mining;
 
 import org.junit.jupiter.api.Test;
 import wayfarer.core.road.FloorBlocks;
+import wayfarer.core.road.Timber;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -17,9 +18,12 @@ class MineRulesTest {
 	}
 
 	@Test
-	void logsWithoutLeavesAreLeftAlone() {
+	void logsThatMayBeAPartOfABuildingAreLeftAlone() {
 		assertEquals("ERR NOT_ALLOWED | no leaves grow on this oak_log, so it may be a part of a building | hint=to get wood, call mine at a log"
-			+ " with leaves around it; to take this one all the same, call break_block", MineRules.noTree("oak_log").text());
+			+ " with leaves around it; to take this one all the same, call break_block", MineRules.noTree("oak_log", new Timber(false, null)).text());
+		assertEquals("ERR NOT_ALLOWED | oak_planks at 1,2,3 touches this oak_log or a log connected with it, so it may be a part of a building | hint=to get wood, call mine at"
+			+ " another tree, which touches nothing that may be built; to take this one all the same, call break_block", MineRules.noTree("oak_log", new Timber(true, "oak_planks at 1,2,3")).text());
+		assertNull(MineRules.noTree("oak_log", new Timber(true, null)));
 	}
 
 	@Test

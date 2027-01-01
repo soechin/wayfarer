@@ -66,6 +66,7 @@ public class LevelGroundGameTest implements FabricClientGameTest {
 			digAsUsual(ctx, server);
 			leavesWhatIsBuiltAndWhatCarriesIt(ctx, server, mcp);
 			leavesWhatCarriesAHouseAbove(ctx, server, mcp);
+			leavesAHouseThatTouchesATree(ctx, server, mcp);
 			leavesStoneWithoutAPickaxe(ctx, server, mcp);
 			knowsATreeUntilItIsGone(ctx, server, mcp);
 			fillsHolesBeforeAnythingFallsIn(ctx, server, mcp);
@@ -226,6 +227,21 @@ public class LevelGroundGameTest implements FabricClientGameTest {
 		checkEnd(" hint=\"to dig below that, call level_ground with a smaller height, so that a layer of ground stays under it; when nobody needs it, take it away with "
 			+ "break_block first" + AGAIN + "; otherwise leave it there\"\ngot\n- dirt n=16\nleft\n"
 			+ "- dirt n=2 at=0,251..252,0 why=\"oak_planks above the area stands on it, which somebody may have built\"", reply, "planks above the area");
+	}
+
+	/** A log of the house touches the trunk at an edge. The planks beside that log are outside the area. */
+	private static void leavesAHouseThatTouchesATree(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, -4, 0);
+		fill(ctx, server, new BlockPos(0, FEET, 0), new BlockPos(0, FEET + 1, 0), "oak_log");
+		placeAsGenerated(ctx, server, new BlockPos(0, FEET + 2, 0), "oak_leaves[persistent=false,distance=1]");
+		placeAsGenerated(ctx, server, new BlockPos(1, FEET, 1), "oak_log");
+		placeAsGenerated(ctx, server, new BlockPos(2, FEET, 1), "oak_planks");
+		carry(ctx, server, 0, List.of("iron_axe"));
+		String reply = mcp.call(ctx, "level_ground", area(-1, -1, 1, 1, Y, 3));
+		checkStart("OK dug=1 placed=0 left=3 pos=", reply, "a tree that touches a house");
+		String why = "why=\"oak_planks at 2,251,1 touches it or a log connected with it, so it may be a part of a building\"";
+		if (!reply.contains(why)) throw new AssertionError("a tree that touches a house: expected " + why + " in <" + reply + ">");
+		checkThere(server, "after a tree that touches a house", "oak_log at=0,251..252,0;1,251,1", "oak_planks at=2,251,1");
 	}
 
 	/** Snow drops nothing either, but is gone at once. */

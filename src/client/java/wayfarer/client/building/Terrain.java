@@ -126,7 +126,7 @@ final class Terrain extends Plot {
 		// From the top down, because what is built holds what carries it, also when it stands right on top of the area.
 		BlockPos above = column.atY(area.all().y2() + 1);
 		LevelRules.Kind there = kind(above);
-		String onTop = LevelRules.rightAbove(there, isGrown(there, above));
+		String onTop = LevelRules.rightAbove(there, doubt(there, above));
 		for (int y = area.all().y2(); y >= area.all().y1(); y--) onTop = look(column.atY(y), onTop, todo);
 		return todo;
 	}
@@ -137,7 +137,7 @@ final class Terrain extends Plot {
 		boolean floor = at.getY() == area.floor().y1();
 		if (!floor && kind.isNothing()) return null;
 		Pos pos = BlockSurroundings.pos(at);
-		LevelRules.Around around = new LevelRules.Around(isGrown(kind, at), beside(at), onTop);
+		LevelRules.Around around = new LevelRules.Around(doubt(kind, at), beside(at), onTop);
 		LevelRules.Plan plan = floor ? LevelRules.floor(kind, around) : LevelRules.above(kind, around, at.getY() == area.free().y1());
 		switch (plan.work()) {
 			case NONE -> {
@@ -149,9 +149,9 @@ final class Terrain extends Plot {
 		return LevelRules.onTop(kind, around);
 	}
 
-	/** Whether it is no log, or one of a tree that has grown. */
-	private boolean isGrown(LevelRules.Kind kind, BlockPos at) {
-		return !NaturalBlocks.LOGS.contains(kind.id()) || trees.isGrown(player.level(), BlockSurroundings.pos(at));
+	/** Why what is there may be a part of a building although it is natural, or null: only a log can, when it is of no tree. */
+	private String doubt(LevelRules.Kind kind, BlockPos at) {
+		return NaturalBlocks.LOGS.contains(kind.id()) ? trees.doubt(player.level(), BlockSurroundings.pos(at)) : null;
 	}
 
 	private LevelRules.Kind kind(BlockPos at) {

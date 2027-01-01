@@ -30,7 +30,7 @@
 | 測試 | 檢查什麼 |
 |---|---|
 | `onlyOresAndLogsAreMined` | 用位置指定石頭會被拒絕，提示寫出給 `block` 和 `count` 的呼叫方式，以及 `break_block` |
-| `logsWithoutLeavesAreLeftAlone` | 沒有樹葉的原木會被拒絕，因為可能是建築 |
+| `logsThatMayBeAPartOfABuildingAreLeftAlone` | 沒有樹葉的原木，以及碰到人蓋的東西的原木，都會被拒絕，並各自寫出下一步；樹不會 |
 | `oreIsNotWastedAndTheToolItNeedsIsNamed` | 帶的東西都挖不出礦石的掉落物時拒絕；知道要用哪種鎬子時會寫出來 |
 | `aGoodToolThatIsAboutToBreakIsKept` | 只剩值得修的工具挖得出來時拒絕；那是 AI 指定的工具裡唯一的一把時，錯誤會這樣寫 |
 | `thereMustBeRoomForWhatDrops` | 物品欄放不下時拒絕 |

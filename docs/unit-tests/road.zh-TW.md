@@ -8,6 +8,15 @@
 |---|---|
 | `whatPlayersBuildWithIsNotNatural` | 石頭在表上；鵝卵石、木材、黑曜石和鐵原礦方塊不在 |
 
+## TimberTest
+
+怎麼分辨樹和用原木蓋的房子。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `logsAreOfTreesWhenLeavesGrowOnThemAndNothingBuiltTouchesThem` | 沒有樹葉，或其中一塊碰到人蓋的東西，就可能是建築的一部分，原因會寫出是哪一種 |
+| `whatTheWorldMakesAndWhatNobodyBumpsIntoIsNoSignOfABuilding` | 木材、玻璃和門表示有房子；泥土、樹葉、蜂窩、可可豆莢和火把不表示 |
+
 ## FloorBlocksTest
 
 開路時會放哪些方塊。

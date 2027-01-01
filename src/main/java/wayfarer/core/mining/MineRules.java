@@ -5,6 +5,7 @@ import wayfarer.core.observe.Durability;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.road.HelperBlocks;
+import wayfarer.core.road.Timber;
 
 /** What {@code mine} refuses before the first block, so that no ore is wasted and no building taken for a tree. */
 public final class MineRules {
@@ -21,12 +22,16 @@ public final class MineRules {
 	}
 
 	/**
-	 * The answer to logs on which no leaves have grown. Design choice: they are taken for a part of a building. Cost: that is wrong for a tree that lies
-	 * on the ground, and for logs that are left of one whose leaves are gone.
+	 * The answer to logs that may be a part of a building, or null for a tree. Design choice: those on which no leaves have grown are taken for one. Cost: that is
+	 * wrong for a tree that lies on the ground, and for logs that are left of one whose leaves are gone.
+	 *
+	 * @param log  id of the one that the AI has named
+	 * @param logs all that are connected with it
 	 */
-	public static ToolResult noTree(String log) {
-		return ToolResult.error(ErrorCode.NOT_ALLOWED, "no leaves grow on this " + log + ", so it may be a part of a building",
-			"to get wood, call mine at a log with leaves around it; to take this one all the same, call break_block");
+	public static ToolResult noTree(String log, Timber logs) {
+		String doubt = logs.doubt("this " + log);
+		String other = logs.leaves() ? "at another tree, which touches nothing that may be built" : "at a log with leaves around it";
+		return doubt == null ? null : ToolResult.error(ErrorCode.NOT_ALLOWED, doubt, "to get wood, call mine " + other + "; to take this one all the same, call break_block");
 	}
 
 	/**
