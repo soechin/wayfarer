@@ -178,6 +178,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `theyAreTheSamePlacesWhichChangeWithTheWorld` | 補上缺口後，後面就到不了；改從後面出發，到得了的就換成那一邊 |
 | `withHigherPillarsTheyAreLookedForAnew` | 輔助方塊比上次多就上得了柱子，變少就上不去 |
 | `whatComesIsAskedForWithoutWaitingForIt` | 先問一塊放下去會封住什麼，問完之後什麼都沒變 |
+| `whatIsReachedOverAPillarStaysSoWhenAWayIsClosed` | 還沒放的柱子，頂上要墊輔助方塊才上得去；別處的缺口被封住後，那裡仍然算到得了 |
 
 ## DirectionsTest
 

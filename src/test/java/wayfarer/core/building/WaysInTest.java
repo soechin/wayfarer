@@ -69,4 +69,16 @@ class WaysInTest {
 		assertFalse(then.has(NORTH));
 		assertTrue(then.has(SOUTH) && places.has(NORTH));
 	}
+
+	@Test
+	void whatIsReachedOverAPillarStaysSoWhenAWayIsClosed() {
+		Grid world = wall().column(3, 1, 2, 3);
+		Pos top = new Pos(3, 4, 2);
+		Scene scene = new Scene(ReachTest.BOX, 2, (_, _) -> 0, world, Grid::remembered, Set::of);
+		WaysIn ways = new WaysIn();
+		assertTrue(ways.look(scene, world, 9, List.of(top.down(1)), Set.of(SOUTH)).has(top));
+		Places then = ways.with(scene, world.with(CLOSED), GAP);
+		assertFalse(then.has(NORTH));
+		assertTrue(then.has(top));
+	}
 }

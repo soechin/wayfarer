@@ -178,6 +178,7 @@ Where the player gets to from outside, which goes on from the last look.
 | `theyAreTheSamePlacesWhichChangeWithTheWorld` | A gap that is closed takes what is behind it away, and who begins behind it gets to that side instead |
 | `withHigherPillarsTheyAreLookedForAnew` | With more helper blocks than at the last look they get onto a post, and with fewer no more |
 | `whatComesIsAskedForWithoutWaitingForIt` | What a block would close is told, and nothing has changed after that |
+| `whatIsReachedOverAPillarStaysSoWhenAWayIsClosed` | The top of a post that is still to come, onto which they get only over helper blocks, still counts when a block closes a gap elsewhere |
 
 ## DirectionsTest
 
