@@ -580,6 +580,7 @@
 | 測試 | 檢查什麼 |
 |---|---|
 | `aroundOtherBlocksTheyAreFoundAnewAndElsewhereTheyAreKnown` | 在 60 個隨機世界裡換掉幾個方塊之後，從每一格能走的每一步，都和把整個世界重看一遍找到的一樣；只算回得來的路時也一樣 |
+| `whatIsFarBelowMattersForWhoeverCanSlipDownThere` | 站在 6 格和 22 格高的牆上，牆腳多了岩漿之後，上面每一步都算最危險 |
 | `whereTheWorldEndsNobodyGoesOnAndElsewhereAllIsTheSame` | 在 30 個只看到某個距離為止的隨機世界裡，從每一格能走的每一步，都和外面全部不能走的世界裡找到的一樣 |
 | `aWorldThatRemembersLooksAtEachBlockOnce` | 在玩家四周找兩次路，沒有一個方塊看過兩次 |
 | `oneMoreCanLeadFartherThanToANeighbor` | 在從某處出發的走法之外多加一個，通往比隔壁更遠的地方 |

@@ -69,6 +69,19 @@ class StepsTest {
 		}
 	}
 
+	/** On top of a wall, how bad it is to slip depends on what is at its foot, as far down as anybody survives a fall. */
+	@Test
+	void whatIsFarBelowMattersForWhoeverCanSlipDownThere() {
+		for (int high : List.of(Body.MAX_DROP + 3, Body.MAX_DROP + 19)) {
+			Pos top = new Pos(0, high + 1, 0);
+			Grid wall = TestGrid.flat(-2, 2, 0).column(0, 1, 0, high).remembered();
+			assertEquals(2, wall.andBack().steps(top).danger());
+			Map<Pos, Cell> lava = Map.of(new Pos(1, 0, 0), Cell.HARMFUL);
+			assertEquals(10, wall.with(lava).steps(top).danger());
+			assertEquals(10, wall.with(lava).andBack().steps(top).danger());
+		}
+	}
+
 	@Test
 	void whereTheWorldEndsNobodyGoesOnAndElsewhereAllIsTheSame() {
 		Random random = new Random(7);

@@ -580,6 +580,7 @@ What is remembered of a world for many searches in it.
 | Test | What it checks |
 |---|---|
 | `aroundOtherBlocksTheyAreFoundAnewAndElsewhereTheyAreKnown` | In 60 random worlds, after some blocks have changed, the moves from every place are those that one finds who looks at the whole world again, also where only ways that lead back count |
+| `whatIsFarBelowMattersForWhoeverCanSlipDownThere` | On a wall 6 and 22 blocks high, lava that comes to its foot makes every step on top of it as dangerous as it gets |
 | `whereTheWorldEndsNobodyGoesOnAndElsewhereAllIsTheSame` | In 30 random worlds that end at some distance, the moves from every place are those that one finds in a world with nothing to stand on beyond that |
 | `aWorldThatRemembersLooksAtEachBlockOnce` | Two searches around a player look at no block twice |
 | `oneMoreCanLeadFartherThanToANeighbor` | One more move put to those from a place, which leads past the neighbors |
