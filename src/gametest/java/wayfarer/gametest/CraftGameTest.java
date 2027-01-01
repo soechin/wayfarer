@@ -192,7 +192,7 @@ public class CraftGameTest implements FabricClientGameTest {
 	}
 
 	private static void saysWhatIsMissing(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
-		String hint = " | hint=get or craft what is missing first";
+		String hint = " | hint=get or craft what is missing first; find_places with items= tells which chest had it";
 		// Vanilla does not craft with renamed items.
 		carry(ctx, server, 0, List.of("oak_planks 5", "stick 2", "stick[custom_name=mine] 4"));
 		check("ERR NO_ITEM | wooden_pickaxe needs #wooden_tool_materials (such as oak_planks) n=6 (you carry 5), stick n=4 (you carry 2)" + hint,
@@ -207,7 +207,7 @@ public class CraftGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("leather_boots", "red_bundle", "red_dye 2"));
 		ctx.waitTicks(WAIT_TICKS);
 		String boots = craft(ctx, mcp, "leather_boots");
-		check("ERR NO_ITEM | leather_boots needs leather n=4 (you carry 0) | hint=get or craft what is missing first", boots, "with boots to dye");
+		check("ERR NO_ITEM | leather_boots needs leather n=4 (you carry 0) | hint=get or craft what is missing first; find_places with items= tells which chest had it", boots, "with boots to dye");
 		String bundle = craft(ctx, mcp, "red_bundle");
 		if (!bundle.startsWith("ERR NO_ITEM | red_bundle needs #bundles")) throw new AssertionError("with a bundle that is red already: " + bundle);
 		expectCarried(ctx, server, "leather_boots 1, red_bundle 1, red_dye 2", "with nothing to make");

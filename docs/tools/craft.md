@@ -26,7 +26,7 @@ OK crafted=oak_planks n=8 carry=10
 When there is not enough for `count`, nothing is made, and the error lists what all of it needs:
 
 ```
-ERR NO_ITEM | wooden_pickaxe needs #wooden_tool_materials (such as oak_planks) n=3 (you carry 1), stick n=2 (you carry 0) | hint=get or craft what is missing first
+ERR NO_ITEM | wooden_pickaxe needs #wooden_tool_materials (such as oak_planks) n=3 (you carry 1), stick n=2 (you carry 0) | hint=get or craft what is missing first; find_places with items= tells which chest had it
 ```
 
 - An ingredient that can be one of up to three items names them all: `coal or charcoal`.

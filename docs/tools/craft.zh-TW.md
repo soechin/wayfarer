@@ -26,7 +26,7 @@ OK crafted=oak_planks n=8 carry=10
 材料不夠做到 `count` 個時，什麼都不做，錯誤會列出全部需要的材料：
 
 ```
-ERR NO_ITEM | wooden_pickaxe needs #wooden_tool_materials (such as oak_planks) n=3 (you carry 1), stick n=2 (you carry 0) | hint=get or craft what is missing first
+ERR NO_ITEM | wooden_pickaxe needs #wooden_tool_materials (such as oak_planks) n=3 (you carry 1), stick n=2 (you carry 0) | hint=get or craft what is missing first; find_places with items= tells which chest had it
 ```
 
 - 一種材料可以用的物品在三種以內時，全部列出：`coal or charcoal`。

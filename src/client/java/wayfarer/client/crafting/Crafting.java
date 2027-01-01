@@ -68,7 +68,7 @@ public final class Crafting {
 		Recipe recipe = Recipe.choose(recipes, count);
 		if (recipe == null) {
 			return Started.answered(ToolResult.error(ErrorCode.NO_ITEM, Recipe.missing(Carried.id(item), recipes, count),
-				"get or craft what is missing first"));
+				"get or craft what is missing first; find_places with items= tells which chest had it"));
 		}
 		if (recipe.canMakeNothing(count)) {
 			String id = Carried.id(item);
