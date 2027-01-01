@@ -629,7 +629,7 @@ On the same platform. The whole reply is exactly as expected each time, and the 
 - An open door stays open. A door that only a pressure plate can open is walked through, and the plate closes it.
 - With a gap in the wall right beside the door, the player walks around and the door stays closed. With the gap 3 blocks away, they go through the door.
 - A closed iron door, also with a pressure plate of iron in front of it: the `NO_PATH` error.
-- In a pen with a closed gate: the error names the gate, and after `switch_block` there the same `goto` gets out.
+- In a pen with a closed gate: the error names the gate, also for a target in the air or 200 blocks away, and after `switch_block` there the same `goto` gets out. `chest` for one outside only says that no way leads to it.
 - Through an iron door with a pressure plate on both sides, back with a turn on the plate, and through once more, with the leaf on either side of the block, the hinge on either side, and plates of stone and of oak: the plates close the door each time.
 - An iron door with a pressure plate on one side only: the reply names it as `one_way`, and there is no way back.
 - A pressure plate that does not open the door: the error says so after 3 seconds, and its hint names a lever.

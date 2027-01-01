@@ -9,7 +9,9 @@ import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.TestGrid;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
+import wayfarer.core.road.Around;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
@@ -253,6 +255,19 @@ class TrapdoorsTest {
 		assertEquals("ERR NO_PATH | no way; iron_trapdoor at 0,5,0 stays closed, because it does not open by hand | hint=look around", search.withReasons(NO_WAY).text());
 		assertEquals("switch the lever beside the trapdoor that is named here with switch_block, or place one right beside it with place_block first, then call goto"
 			+ " again; when that fails too, " + MAKE_ONE, search.otherwise(Goal.at(UP)));
+	}
+
+	/** Whoever looks for a place hears of each that is asked for, such as what would be in the way there. */
+	@Test
+	void theSearchForAPlaceAmongManyAsksOnlyForThoseThatThePlayerGetsTo() {
+		List<Pos> asked = new ArrayList<>();
+		Around above = new Around(UP, 1, place -> {
+			asked.add(place);
+			return place.equals(UP);
+		});
+		assertNull(search.find(house(IRON.closed()), at -> IRON.has(at) ? IRON : null, DOWN, above).route());
+		assertEquals(List.of(), asked.stream().filter(place -> place.y() > HATCH.y()).toList());
+		assertEquals(NO_WAY, search.withReasons(NO_WAY));
 	}
 
 	@Test

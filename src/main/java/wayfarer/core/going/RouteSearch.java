@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Finds the way for one call, and another one when a door on it stays closed, a fire cannot be put out or a wall cannot be climbed, which then count as in the
@@ -39,8 +40,10 @@ public final class RouteSearch {
 	private final Map<Pos, String> tooHigh = new LinkedHashMap<>();
 	/** The fires that the player did not put out, and why. */
 	private final Map<Pos, String> burning = new LinkedHashMap<>();
-	/** The closed fence gates on the way that there would be if they were open, when it found none the last time. */
+	/** The closed fence gates on the way that there would be if they were open. */
 	private final Set<Pos> gates = new LinkedHashSet<>();
+	/** Whether it has seen a closed fence gate while it looked in vain. */
+	private boolean gated;
 	/** Whether dragon's breath is all that was in the way when it looked last. */
 	private boolean breathes;
 
@@ -54,7 +57,7 @@ public final class RouteSearch {
 	 * @param start  where the player is
 	 */
 	public Found find(Grid world, Function<Pos, Door> closed, Lift lift, Pos start, Goal goal) {
-		return find(world, closed, lift, start, doors -> PathFinder.find(doors, start, doors.nearestPlace(goal)), doors -> doors.at(doors.nearestPlace(goal)));
+		return find(world, closed, lift, start, doors -> PathFinder.find(doors, start, doors.nearestPlace(goal)), doors -> doors.at(doors.nearestPlace(goal)), true);
 	}
 
 	/**
@@ -68,7 +71,7 @@ public final class RouteSearch {
 		Found found = find(world, closed, lift, start, goal);
 		if (found.route() != null) return new Found(new PartWay(world, found.route(), goal, anyway).ofWhole(far), found.result(), null);
 		if (found.result().failure() == PathFinder.Failure.GOAL_NOT_LOADED) {
-			found = find(world, closed, lift, start, doors -> PathFinder.searchAfloat(doors, start, goal, PathFinder.MAX_VISITED), _ -> null);
+			found = find(world, closed, lift, start, doors -> PathFinder.searchAfloat(doors, start, goal, PathFinder.MAX_VISITED), _ -> null, true);
 		} else if (!far || found.result().failure() != PathFinder.Failure.TOO_FAR_TO_SEARCH) return found;
 		Pos nearest = found.result().nearest();
 		if (nearest == null) return found;
@@ -77,18 +80,22 @@ public final class RouteSearch {
 		return part == null ? found : new Found(part, way.result(), null);
 	}
 
-	/** The same as {@link #find} for a target that is not one certain place, and for a player who climbs no walls. */
+	/**
+	 * The same as {@link #find} for a target that is not one certain place, and for a player who climbs no walls. It asks only for places that the player gets to,
+	 * and so finds out nothing about trapdoors that stay closed: goto to a certain place names these.
+	 */
 	public Found find(Grid world, Function<Pos, Door> closed, Pos start, PathFinder.Target target) {
-		return find(world, closed, Lift.NONE, start, target, PathFinder.MAX_VISITED);
+		return find(world, closed, Lift.NONE, start, doors -> PathFinder.searchAfloat(doors, start, target, PathFinder.MAX_VISITED), _ -> null, false);
 	}
 
 	/** @param most how many places to try, at most {@link PathFinder#MAX_VISITED} */
 	public Found find(Grid world, Function<Pos, Door> closed, Lift lift, Pos start, PathFinder.Target target, int most) {
-		return find(world, closed, lift, start, doors -> PathFinder.searchAfloat(doors, start, target, most), _ -> null);
+		return find(world, closed, lift, start, doors -> PathFinder.searchAfloat(doors, start, target, most), _ -> null, true);
 	}
 
-	private Found find(Grid around, Function<Pos, Door> closed, Lift lift, Pos start, Function<Doors, PathFinder.Result> way, Function<Doors, Door> there) {
-		gates.clear();
+	/** @param names whether to name the trapdoors that are in the way, for which it searches once more */
+	private Found find(Grid around, Function<Pos, Door> closed, Lift lift, Pos start, Function<Doors, PathFinder.Result> way, Function<Doors, Door> there,
+			boolean names) {
 		Grid world = around.with(burning.keySet().stream().collect(Collectors.toMap(Function.identity(), _ -> Cell.HARMFUL)));
 		while (true) {
 			Lift climbs = without(lift);
@@ -96,8 +103,8 @@ public final class RouteSearch {
 			PathFinder.Result result = way.apply(doors);
 			breathes = !result.found() && world.isBarredByBreath(through -> way.apply(new Doors(through, closed, shut.keySet(), climbs)).found());
 			if (!result.found()) {
-				if (doors.isBarred()) nameWhatBars(world, closed, lift, start, way);
-				if (doors.isGated()) nameGates(world, closed, climbs, start, way);
+				if (names && doors.isBarred()) nameWhatBars(world, closed, lift, start, way);
+				gated |= doors.isGated();
 				boolean stands = result.failure() != PathFinder.Failure.START_NOT_STANDABLE;
 				return new Found(null, result, stands ? there.apply(doors) : null);
 			}
@@ -124,14 +131,24 @@ public final class RouteSearch {
 			.filter(hatch -> hatch.staysClosed() != null).forEach(hatch -> shut.put(hatch, hatch.staysClosed()));
 	}
 
-	/** Takes note of the closed fence gates on the way that there would be if they were open. */
-	private void nameGates(Grid world, Function<Pos, Door> closed, Lift climbs, Pos start, Function<Doors, PathFinder.Result> way) {
-		Doors open = new Doors(world.with((x, y, z) -> {
+	/**
+	 * Takes note of the closed fence gates on the way that {@link #findPart} would find if they were open, after it has found none. They stay closed, because animals
+	 * could get out. Cost: a second search, but only when it has seen one in the first.
+	 */
+	public void nameGates(Grid world, Function<Pos, Door> closed, Lift lift, Pos start, Goal goal) {
+		gates.clear();
+		if (!gated) return;
+		Grid open = world.with((x, y, z) -> {
 			Cell cell = world.cell(x, y, z);
 			return cell.isGate() ? Cell.OPEN : cell;
-		}), closed, shut.keySet(), climbs);
-		PathFinder.Result result = way.apply(open);
-		if (result.found()) Route.of(open, start, result.steps()).places().stream().filter(place -> world.cell(place).isGate()).forEach(gates::add);
+		});
+		RouteSearch search = new RouteSearch();
+		search.shut.putAll(shut);
+		search.tooHigh.putAll(tooHigh);
+		search.burning.putAll(burning);
+		Route route = search.findPart(open, closed, lift, start, goal, true).route();
+		if (route == null) return;
+		for (Pos place : route.places()) Stream.of(place, place.up(1)).filter(part -> world.cell(part).isGate()).forEach(gates::add);
 	}
 
 	/**
@@ -178,7 +195,7 @@ public final class RouteSearch {
 		List<Door> toOpen = shut.keySet().stream().filter(Door::leadsOn).toList();
 		List<String> first = new ArrayList<>();
 		if (!toOpen.isEmpty()) first.add(opening(toOpen));
-		if (!gates.isEmpty()) first.add("open the fence gate that is named here with switch_block");
+		if (!gates.isEmpty()) first.add("open " + (gates.size() == 1 ? "the fence gate that is" : "the fence gates that are") + " named here with switch_block");
 		return first.isEmpty() ? dig : String.join(", and ", first) + ", then call goto again; when that fails too, " + dig;
 	}
 

@@ -160,25 +160,47 @@ class RouteSearchTest {
 			search.otherwise(Goal.at(END)));
 	}
 
+	/** The gates on the way to that goal, after the search for one was in vain. */
+	private String gates(DoorScene scene, Goal goal) {
+		assertNull(search.findPart(scene.world, scene::closed, scene.lift, START, goal, false).route());
+		search.nameGates(scene.world, scene::closed, scene.lift, START, goal);
+		return search.withReasons(NO_WAY).reason();
+	}
+
 	/** One in the wall is on the way to the end. The other one is beside the start, where no way leads. */
 	@Test
 	void aFenceGateOnTheWayIsOpenedBeforeAWayIsMade() {
 		DoorScene scene = new DoorScene().wall(0);
 		scene.world.set(1, 1, 0, Cell.gate(0, 1)).set(1, 2, 0, Cell.OPEN).set(3, 1, -2, Cell.gate(1, 0));
-		assertNull(scene.find(search, START, END).route());
-		assertEquals("ERR NO_PATH | no way; the fence gate at 1,1,0 stays closed, because animals could get out | hint=look around", search.withReasons(NO_WAY).text());
+		assertEquals("no way; the fence gate at 1,1,0 stays closed, because animals could get out", gates(scene, Goal.at(END)));
 		assertEquals("open the fence gate that is named here with switch_block, then call goto again; when that fails too, " + MAKE_ONE, search.otherwise(Goal.at(END)));
 		scene.gap(4, 0);
 		assertEquals(0, doors(scene.find(search, START, END)), "a way around");
-		assertEquals(NO_WAY, search.withReasons(NO_WAY));
+	}
+
+	@Test
+	void twoFenceGatesAboveEachOtherAreBothNamed() {
+		DoorScene scene = new DoorScene().wall(0);
+		scene.world.set(1, 1, 0, Cell.gate(0, 1)).set(1, 2, 0, Cell.gate(0, 1));
+		assertEquals("no way; the fence gate at 1,1,0 stays closed, because animals could get out; the fence gate at 1,2,0 stays closed, because animals could get out",
+			gates(scene, Goal.at(END)));
+		assertEquals("open the fence gates that are named here with switch_block, then call goto again; when that fails too, " + MAKE_ONE, search.otherwise(Goal.at(END)));
+	}
+
+	/** The goal is not loaded. Nearer to it than the start they get only through the gate. */
+	@Test
+	void aFenceGateIsNamedAlsoWhenTheGoalIsFarAway() {
+		DoorScene scene = new DoorScene().wall(-1);
+		scene.world.set(1, 1, -1, Cell.gate(0, 1)).set(1, 2, -1, Cell.OPEN);
+		assertEquals("no way; the fence gate at 1,1,-1 stays closed, because animals could get out", gates(scene, Goal.at(new Pos(0, 1, 200))));
 	}
 
 	@Test
 	void aFenceGateThatLeadsNowhereIsNotNamed() {
 		DoorScene scene = new DoorScene().wall(0);
+		assertEquals("no way", gates(scene, Goal.at(END)), "without any");
 		scene.world.set(3, 1, -2, Cell.gate(1, 0));
-		assertNull(scene.find(search, START, END).route());
-		assertEquals(NO_WAY, search.withReasons(NO_WAY));
+		assertEquals("no way", gates(scene, Goal.at(END)));
 		assertEquals(MAKE_ONE, search.otherwise(Goal.at(END)));
 	}
 

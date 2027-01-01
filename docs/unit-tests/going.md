@@ -62,6 +62,7 @@ A closed trapdoor above a ladder, which is a door for whoever climbs.
 | `withItsHingeOnAnotherSideItIsNoWayAlsoWhenItIsOpen` | One in which nobody could climb on is named, and the hint is not to open it |
 | `withoutALadderBelowItIsAFloorLikeAnyOther` | One with nothing to climb below is no reason why there is no way, and a place to end on |
 | `whatIsNotOnTheWayIsNotNamed` | A trapdoor that stays closed is not named when the target is out of reach without it, too |
+| `theSearchForAPlaceAmongManyAsksOnlyForThoseThatThePlayerGetsTo` | A search for a place from which something works asks for no place behind such a trapdoor |
 | `whatTheyWouldOpenOnThatWayIsNotNamed` | Of two trapdoors on the way, only the one that stays closed is named |
 | `aDoorWithAPressurePlateOnThatWayIsNotNamed` | An iron door with a pressure plate on the way to it is not named, and stays a way |
 | `whatWouldComeOffKeepsItShut` | One with a torch on it stays closed, and the hint is `switch_block` |
@@ -115,6 +116,8 @@ Which way is chosen when there are doors or walls to climb, and what an error sa
 | `theNearestPlaceThatFitsIsFoundOverAWallWithinSoManyPlaces` | In a fight it also leads over a wall, and a way that is too long does not count |
 | `aDoorThatStaysClosedIsOpenedBeforeAWayIsMade` | With a door that stays closed, the hint names switch_block first, and make_path after it |
 | `aFenceGateOnTheWayIsOpenedBeforeAWayIsMade` | The same with a closed fence gate, and the error says where it is; with a gap in the wall, that is the way |
+| `twoFenceGatesAboveEachOtherAreBothNamed` | One at the height of the head is in the way as well |
+| `aFenceGateIsNamedAlsoWhenTheGoalIsFarAway` | Where the goal is not loaded, the gate is named behind which they get nearer to it |
 | `aFenceGateThatLeadsNowhereIsNotNamed` | One that is not on a way to the goal is no reason |
 | `anIronDoorThatStaysClosedTakesItsPlateOrALever` | For an iron door the hint is to break what it holds, or to use a lever when its plate did not open it; with one more door that opens by hand, it is that one |
 | `anIronDoorIsAWallThatNobodyNames` | An iron door without a pressure plate bars the way, and the error stays as it is |

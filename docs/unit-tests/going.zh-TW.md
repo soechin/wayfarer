@@ -62,6 +62,7 @@
 | `withItsHingeOnAnotherSideItIsNoWayAlsoWhenItIsOpen` | 打開也爬不過去的會說出來，提示不會叫 AI 去打開 |
 | `withoutALadderBelowItIsAFloorLikeAnyOther` | 下面沒有東西可爬的地板門，不會被說成過不去的原因，也可以停在上面 |
 | `whatIsNotOnTheWayIsNotNamed` | 就算它開著也到不了目標時，不會提到它 |
+| `theSearchForAPlaceAmongManyAsksOnlyForThoseThatThePlayerGetsTo` | 找一個能做某件事的位置時，不會問到這種地板門後面的位置 |
 | `whatTheyWouldOpenOnThatWayIsNotNamed` | 路上有兩個地板門時，只說出打不開的那一個 |
 | `aDoorWithAPressurePlateOnThatWayIsNotNamed` | 路上有壓力板的鐵門不會被說成原因，之後也還走得過 |
 | `whatWouldComeOffKeepsItShut` | 上面有火把的不打開，提示是 `switch_block` |
@@ -115,6 +116,8 @@
 | `theNearestPlaceThatFitsIsFoundOverAWallWithinSoManyPlaces` | 打鬥時路也會翻過牆，太長的路不算 |
 | `aDoorThatStaysClosedIsOpenedBeforeAWayIsMade` | 有門打不開時，提示先說 switch_block，再說 make_path |
 | `aFenceGateOnTheWayIsOpenedBeforeAWayIsMade` | 關著的柵欄門也一樣，錯誤會說它在哪裡；牆上有缺口時就走那裡 |
+| `twoFenceGatesAboveEachOtherAreBothNamed` | 擋在頭部高度的那一道也算 |
+| `aFenceGateIsNamedAlsoWhenTheGoalIsFarAway` | 目標還沒載入時，說出哪一道門後面能更靠近它 |
 | `aFenceGateThatLeadsNowhereIsNotNamed` | 不在去目標的路上的柵欄門，不算原因 |
 | `anIronDoorThatStaysClosedTakesItsPlateOrALever` | 鐵門的提示是破壞門上的東西；壓力板沒把門打開時，則是用控制桿。如果還有一扇能用手開的門，提示就是開那一扇 |
 | `anIronDoorIsAWallThatNobodyNames` | 沒有壓力板的鐵門會擋路，錯誤維持原樣 |

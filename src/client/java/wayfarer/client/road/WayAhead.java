@@ -49,27 +49,18 @@ public record WayAhead(Route route, ToolResult none) {
 		Pos start = Walking.place(player, grid);
 		Function<Pos, Door> doors = closedDoors(player.level(), blocks);
 		Lift lift = Lifting.of(player, grid);
-		Function<Goal, RouteSearch.Found> find = end -> search.find(grid, doors, lift, start, end);
 		RouteSearch.Found found = search.findPart(grid, doors, lift, start, goal, anyway);
 		if (found.route() != null) return new WayAhead(found.route(), null);
 		if (found.result().found()) return new WayAhead(null, PartWay.refusal(grid, found.result().steps().getLast()));
-		ToolResult none = none(player, start, goal, found, find, search.otherwise(goal));
-		return new WayAhead(null, search.withReasons(anyway || found.there() != null ? none : PartWay.withNearest(none, grid, start, found.result().nearest())));
-	}
-
-	/**
-	 * The answer when there is none. {@link Walking#noPath} knows of no closed doors. As there, a height at which nobody can stand gets the same
-	 * answer as any height, when the player cannot walk to any.
-	 *
-	 * @param otherwise as for {@link Walking#noPath}
-	 */
-	private static ToolResult none(LocalPlayer player, Pos start, Goal goal, RouteSearch.Found found, Function<Goal, RouteSearch.Found> find,
-			String otherwise) {
-		if (found.there() != null) return found.there().noTarget(Walking.text(goal));
-		Goal anyHeight = new Goal(goal.x(), null, goal.z());
-		RouteSearch.Found other = found.result().failure() == PathFinder.Failure.GOAL_NOT_STANDABLE ? find.apply(anyHeight) : found;
-		return other.there() != null ? other.there().noTarget(Walking.text(anyHeight))
-			: Walking.noPath(player, start, goal, found.result(), _ -> other.result(), otherwise);
+		if (found.there() != null) return new WayAhead(null, search.withReasons(found.there().noTarget(Walking.text(goal))));
+		// Walking.noPath knows of no closed doors. As there, a height at which nobody can stand gets the same answer as any height, when the player cannot walk to any.
+		boolean nowhere = found.result().failure() == PathFinder.Failure.GOAL_NOT_STANDABLE;
+		Goal there = nowhere ? new Goal(goal.x(), null, goal.z()) : goal;
+		RouteSearch.Found other = nowhere ? search.find(grid, doors, lift, start, there) : found;
+		if (other.route() == null) search.nameGates(grid, doors, lift, start, there);
+		ToolResult none = other.there() != null ? other.there().noTarget(Walking.text(there))
+			: Walking.noPath(player, start, goal, found.result(), _ -> other.result(), search.otherwise(goal));
+		return new WayAhead(null, search.withReasons(anyway ? none : PartWay.withNearest(none, grid, start, found.result().nearest())));
 	}
 
 	/** Tells the closed door that has a half in a place, or the closed trapdoor there, or null. */

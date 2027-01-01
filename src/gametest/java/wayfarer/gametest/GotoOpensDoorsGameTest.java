@@ -323,9 +323,18 @@ public class GotoOpensDoorsGameTest implements FabricClientGameTest {
 		server.runCommand("fill -1 " + FEET + " -1 1 " + FEET + " 1 air");
 		place(ctx, server, FLOOR, "oak_fence_gate[facing=south]");
 		teleport(ctx, server, 0, FEET, 0);
-		goes(ctx, mcp, BEYOND, "ERR NO_PATH | no walking route to " + text(BEYOND) + ": you cannot walk out of the area you are in; the nearest place you can reach is "
-			+ text(BEFORE) + "; the fence gate at " + text(FLOOR) + " stays closed, because animals could get out | hint=open the fence gate that is named here with"
-			+ " switch_block" + IN_VAIN, "in a pen");
+		String shut = ": you cannot walk out of the area you are in; the nearest place you can reach is " + text(BEFORE) + "; the fence gate at " + text(FLOOR)
+			+ " stays closed, because animals could get out | hint=open the fence gate that is named here with switch_block" + IN_VAIN;
+		goes(ctx, mcp, BEYOND, "ERR NO_PATH | no walking route to " + text(BEYOND) + shut, "in a pen");
+		goes(ctx, mcp, BEYOND.above(3), "ERR NO_PATH | no walking route to x=" + BEYOND.getX() + " z=" + BEYOND.getZ() + " at any height" + shut, "in a pen, to a place in the air");
+		BlockPos far = BEYOND.south(200);
+		goes(ctx, mcp, far, "OK pos=" + text(BEFORE) + " left=" + (far.getZ() - BEFORE.getZ()) + " hint=\"call goto again with the same target to go on from there\"", "in a pen, to far away");
+		goes(ctx, mcp, far, "ERR NO_PATH | no walking route to " + text(far) + shut, "in a pen, to far away once more");
+		BlockPos chest = BEYOND.south(2);
+		row(ctx, server, BEYOND.getZ() + 1);
+		place(ctx, server, chest, "chest");
+		check("ERR CANNOT_REACH | " + text(chest) + " is too far away; you reach 4.5 blocks from your eyes; no way was found to a safe place from which you reach it"
+			+ " | hint=call goto to a place beside it, then call it again", mcp.call(ctx, "chest", target(chest)), "a chest outside of the pen");
 		JsonObject open = target(FLOOR);
 		open.addProperty("state", "open");
 		check("OK block=oak_fence_gate pos=" + text(FLOOR) + " state=open", mcp.call(ctx, "switch_block", open), "switch_block from inside");
