@@ -44,7 +44,7 @@ OK pos=15,252,-5 left_blocks=12,64,-5
 OK pos=79,252,-5 left=36 hint="call goto again with the same target to go on from there"
 ```
 
-`left` is only there when the player is not at the target yet, and `pos` is where they are now. It is about how many steps are still to go: the fewest it can take, one block to a side each, as in [make_path](make_path.md). The `hint` says how to go on. As here, the player has gone [a part of the way](#far-targets) to a far target, or the target is one [where a slip kills](#where-a-slip-kills).
+`left` is only there when the player is not at the target yet, and `pos` is where they are now. It is about how many steps are still to go: the fewest it can take, one block to a side each, as in [make_path](make_path.md). The `hint` says how to go on. As here, the player has gone [a part of the way](#far-targets) to a far target, or the target is one [where a slip kills](#where-a-slip-kills). With `stopped=event`, something has happened [to another player](README.md#when-something-happens-to-another-player): the walk ends at the next place where the player stands on the ground and has no door to close.
 
 ## The route
 

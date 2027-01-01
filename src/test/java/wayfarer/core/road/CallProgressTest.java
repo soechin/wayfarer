@@ -27,4 +27,12 @@ class CallProgressTest {
 		progress.failed();
 		assertTrue(progress.isStuck());
 	}
+
+	@Test
+	void itWindsUpWhenSomethingHasHappened() {
+		assertFalse(progress.windsUp());
+		progress.windUp();
+		assertTrue(progress.windsUp());
+		assertFalse(progress.hasTimeFor(0));
+	}
 }

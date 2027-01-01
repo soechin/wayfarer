@@ -152,6 +152,12 @@ final class CommandWork implements Action {
 	}
 
 	@Override
+	public boolean windsUp() {
+		progress.windUp();
+		return true;
+	}
+
+	@Override
 	public ToolResult tick() {
 		if (progress.tick()) return report();
 		if (goal != null) {

@@ -45,6 +45,7 @@ class TearReportTest {
 	@Test
 	void aStopThatConcernsEverythingHasItsOwnNextStep() {
 		assertNext("stopped=time_up", AGAIN, Stop.TIME_UP, TearRules.lastWay());
+		assertNext("stopped=event", "decide first what to do about what has happened; to go on, " + AGAIN, Stop.EVENT, TearRules.lastWay());
 		assertNext("stopped=inventory_full", "put things into a chest or drop some, then " + AGAIN, Stop.INVENTORY_FULL, TearRules.lastWay());
 		assertNext("stopped=stuck", TearRules.hint(TearRules.lastWay()), Stop.STUCK, TearRules.lastWay());
 		assertNext("stopped=stuck", ErrorCode.NOT_TORN_DOWN.hint(), Stop.STUCK, null);

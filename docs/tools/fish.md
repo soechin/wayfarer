@@ -42,6 +42,7 @@ Values of `stopped`, each with a `hint` that says what to do. None of them is an
 | Value | Meaning | What to do |
 |---|---|---|
 | `time_up` | It was time to answer | Call `fish` again |
+| `event` | Something has happened [to another player](README.md#when-something-happens-to-another-player). The line comes in at once | Decide about that, then call `fish` again |
 | `inventory_full` | No inventory slot is empty | [drop](drop.md) or store something |
 | `no_rod` | No rod is left that may be used | Repair one, or craft one from 3 `stick` and 2 `string` |
 

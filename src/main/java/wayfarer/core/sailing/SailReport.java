@@ -1,5 +1,6 @@
 package wayfarer.core.sailing;
 
+import wayfarer.core.others.Matter;
 import wayfarer.core.result.Kv;
 
 /** What the AI is told when a call to sail has gone well. */
@@ -31,7 +32,21 @@ public final class SailReport {
 	 * @param boat its kind, such as {@code oak_boat}
 	 */
 	public static String afloat(String pos, int left, String boat) {
-		return Kv.of("OK").put("pos", pos).put("left", left == 0 ? null : left).put("riding", boat).quote("hint", left == 0 ? null : SAIL_ON).toString();
+		return line(pos, left, boat, null, left == 0 ? null : SAIL_ON);
+	}
+
+	/**
+	 * For one who has ended the trip on the way, because something has happened that the AI decides about first.
+	 *
+	 * @param left about how many blocks it still is from there to the target
+	 * @param boat the kind of the boat in which they sit, or null for one who is not in it yet
+	 */
+	public static String stopped(String pos, int left, String boat) {
+		return line(pos, left, boat, Matter.STOPPED, Matter.first(SAIL_ON));
+	}
+
+	private static String line(String pos, int left, String boat, String stopped, String hint) {
+		return Kv.of("OK").put("pos", pos).put("left", left == 0 ? null : left).put("riding", boat).put("stopped", stopped).quote("hint", hint).toString();
 	}
 
 	/**

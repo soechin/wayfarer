@@ -290,6 +290,7 @@ How long one call works.
 | `nothingIsBegunOnceTheTimeForWorkIsUp` | From the last tick of the working time on nothing new begins |
 | `whatWouldTakeLongerThanAllIsNotBegunAndNothingAfterIt` | Something that would take longer than what is left of the call is not begun, and nothing after it |
 | `theLastTickIsTold` | Only the last tick of all is told as the last; how many have passed is counted |
+| `whenSomethingHasHappenedNothingMoreIsBegun` | Once the work is to wind up, there is time for nothing more, and the call goes on until what is left is in order |
 
 ## CallProgressTest
 
@@ -299,6 +300,7 @@ How far a call has come whose work is made of many small things.
 |---|---|
 | `itTakesItsTimeFromTheCall` | It tells the last tick and whether there is time for something, as `CallTime` does |
 | `itIsStuckWhenOneThingAfterAnotherGoesWrong` | After three failures in a row it is stuck, and a success in between starts the count again |
+| `itWindsUpWhenSomethingHasHappened` | The same for the work on one thing after another |
 
 ## RoadProgressTest
 
@@ -312,6 +314,7 @@ When a call ends before the target, and whether the way there was open.
 | `aWayWasOpenWhenThePlayerHasWalkedAllOfItWithoutBuilding` | Only at the target, with nothing dug or placed, and not when the player set out there |
 | `isStuckWhenSeveralThingsWentWrong` | 3 failures are too many, 2 are not |
 | `onlyGettingNearerThanEverMakesUpForWhatWentWrong` | Coming back to where the player was before does not reset the failures, one step farther does |
+| `isOverWhenSomethingHasHappened` | The road ends where the player is when the work is to wind up |
 
 ## AttemptsTest
 

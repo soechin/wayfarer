@@ -42,6 +42,7 @@ final class Rowing implements Action {
 	private Keys pressed = Keys.NONE;
 	private double rowed;
 	private int ticks;
+	private boolean windsUp;
 	/** For how many ticks the boat has lain where nobody knows how it goes on. */
 	private int waited;
 
@@ -124,6 +125,11 @@ final class Rowing implements Action {
 		pressed = Keys.NONE;
 	}
 
+	/** The boat stays where it is by then, as at the end of a call. */
+	void windUp() {
+		windsUp = true;
+	}
+
 	@Override
 	public ToolResult tick() {
 		if (boat.isRemoved()) return stuck("your boat is gone, such as broken; you are at " + here(), "call goto, which swims to the shore when you are in the water");
@@ -136,15 +142,18 @@ final class Rowing implements Action {
 			else if (voyage.end() == Voyage.End.PART && ways.isUnderFire()) lookOn(2 * SOON);
 		}
 		if (isOver(now)) return ToolResult.ok("rowed");
+		if (windsUp) return cutShort();
 		return switch (progress.tick(helmsman.left(now))) {
 			case ROW -> row(now);
 			case LOOK_AGAIN -> lookAgain();
 			case STUCK -> stuck("the boat gets no farther; you sit in it at " + here(), null);
-			case TOO_LATE -> {
-				voyage = voyage.cutShort();
-				yield ToolResult.ok("rowed");
-			}
+			case TOO_LATE -> cutShort();
 		};
+	}
+
+	private ToolResult cutShort() {
+		voyage = voyage.cutShort();
+		return ToolResult.ok("rowed");
 	}
 
 	private boolean isOver(Boat now) {

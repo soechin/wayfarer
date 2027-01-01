@@ -36,4 +36,13 @@ class CallTimeTest {
 		assertTrue(time.tick());
 		assertEquals(14, time.ticks());
 	}
+
+	@Test
+	void whenSomethingHasHappenedNothingMoreIsBegun() {
+		assertFalse(time.windsUp());
+		time.windUp();
+		assertTrue(time.windsUp());
+		assertFalse(time.hasTimeFor(0));
+		assertFalse(time.tick());
+	}
 }

@@ -66,6 +66,7 @@ class BuildReportTest {
 		assertNext(BuildRules.hint(BuildRules.falls("sand")), null, block(1, null), block(2, BuildRules.falls("sand")), block(3, BuildRules.taken("dirt")));
 		assertNext("get what is missing, then call build again with the same arguments", Stop.NO_BLOCKS, block(1, BuildRules.taken("dirt")));
 		assertNext("call build again with the same arguments", Stop.TIME_UP, block(1, BuildRules.taken("dirt")));
+		assertNext("decide first what to do about what has happened; to go on, call build again with the same arguments", Stop.EVENT, block(1, BuildRules.taken("dirt")));
 	}
 
 	@Test

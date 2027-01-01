@@ -191,6 +191,7 @@
 | `looksForAnotherWayWhenAFireIsNotPutOut` | 打了還在燒時，下一條路線會繞過它 |
 | `looksAgainWhenAFireComesOntoTheRestOfTheWalk` | 還沒走的路上，腳或頭的高度起火時，在下一條路線上打熄它；在玩家背後的不影響 |
 | `hasTimeForOtherWaysWhenThereIsAFire` | 路線上有火時，這次呼叫可以用完全部的時間 |
+| `onTheWayItCanEndUnlessADoorIsStillToBeClosed` | 半路上可以停下，但打開的門還沒關好時不行；回傳會說還剩多少、怎麼接著走 |
 
 ## LeftoversTest
 

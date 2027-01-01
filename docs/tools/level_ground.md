@@ -95,6 +95,7 @@ While it works, other calls of `level_ground`, `build` and `tear_down` are answe
 | `stopped` | When |
 |---|---|
 | `time_up` | After 2 minutes it begins with no further block, but still digs what would be left in the air above a gap, takes its helper blocks away and picks up what lies there. It answers after 140 seconds at the latest |
+| `event` | Something has happened [to another player](README.md#when-something-happens-to-another-player). It ends as with `time_up`, and when there is time for it, the player also goes elsewhere for what would be left in the air |
 | `inventory_full` | There is no room for what the next block drops. So nothing has to stay behind. In creative mode it needs no room, because blocks drop nothing there |
 | `no_blocks` | Holes are left, and the player carries nothing to fill them with |
 | `stuck` | Three things in a row went wrong in the same place, such as blocks that the server puts back |

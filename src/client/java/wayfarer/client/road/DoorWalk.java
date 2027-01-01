@@ -56,19 +56,25 @@ public final class DoorWalk implements Action {
 	private Journey.Next next;
 	/** The walk, the click, the hit or the climb, or null when that is over. */
 	private Action running;
+	/** Whether the call is there for the way, and not for something at its end that is soon done. */
+	private final boolean isLong;
+	/** Whether the player stays on the way as soon as they can, because something has happened that the AI decides about first. */
+	private boolean windsUp;
 
 	/**
 	 * @param journey has begun with the route to {@code goal}
 	 * @param around  the world around the player as that route was found in it, as it is now
 	 * @param again   looks for another way there when a door does not open, a wall is too high, a fire is not put out, or fire or dragon's breath comes
+	 * @param isLong  whether the call is there for the way, so that it can end on it
 	 */
-	public DoorWalk(LocalPlayer player, Goal goal, Journey journey, Supplier<Grid> around, Pace pace, Supplier<WayAhead> again) {
+	public DoorWalk(LocalPlayer player, Goal goal, Journey journey, Supplier<Grid> around, Pace pace, Supplier<WayAhead> again, boolean isLong) {
 		this.player = player;
 		this.goal = goal;
 		this.journey = journey;
 		this.around = around;
 		this.pace = pace;
 		this.again = again;
+		this.isLong = isLong;
 		grid = around.get();
 	}
 
@@ -120,8 +126,28 @@ public final class DoorWalk implements Action {
 	}
 
 	@Override
+	public boolean windsUp() {
+		windsUp |= isLong;
+		return isLong;
+	}
+
+	/** Whether they end the walk here: on the ground, with nothing half done, and not there yet. */
+	private boolean staysHere() {
+		return windsUp && journey.canEnd() && (running == null || next instanceof Journey.Next.Walk) && player.onGround() && !player.isInWater() && left() > 0;
+	}
+
+	/** About how many steps it still is. */
+	private int left() {
+		return goal.steps(BlockSurroundings.pos(player.blockPosition()));
+	}
+
+	@Override
 	public ToolResult tick() {
 		boolean last = journey.tick();
+		if (staysHere()) {
+			if (running != null) stop(Interruption.CANCELLED);
+			return journey.stopped(here(), left(), this::isClosed);
+		}
 		ToolResult reply = running == null ? null : goOn();
 		if (reply == null && running == null) {
 			reply = next();

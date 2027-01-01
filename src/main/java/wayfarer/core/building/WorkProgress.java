@@ -45,6 +45,11 @@ public final class WorkProgress {
 		return time.tick();
 	}
 
+	/** See {@link CallTime#windUp}. */
+	public void windUp() {
+		time.windUp();
+	}
+
 	/**
 	 * Whether there is time for something. If not, nothing is begun any more.
 	 *
@@ -93,6 +98,7 @@ public final class WorkProgress {
 	public Stop stop(Stop own) {
 		if (own != null) return own;
 		if (failures >= RoadProgress.MAX_FAILURES) return Stop.STUCK;
-		return hasTimeFor(0) ? null : Stop.TIME_UP;
+		if (hasTimeFor(0)) return null;
+		return time.windsUp() ? Stop.EVENT : Stop.TIME_UP;
 	}
 }

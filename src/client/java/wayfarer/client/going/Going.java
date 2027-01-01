@@ -42,7 +42,7 @@ public final class Going {
 		WayAhead way = WayAhead.find(player, goal, anyway, search);
 		return way.route() == null ? Started.answered(way.none())
 			: control.start(player, new DoorWalk(player, goal, new Journey(search, way.route()), () -> Walking.climbing(player),
-				(grid, start, steps) -> Walking.sprinting(player, grid, goal, start, steps), () -> WayAhead.find(player, goal, anyway, search)), cancelled);
+				(grid, start, steps) -> Walking.sprinting(player, grid, goal, start, steps), () -> WayAhead.find(player, goal, anyway, search), true), cancelled);
 	}
 
 	/** Brings the player down before they walk there. */

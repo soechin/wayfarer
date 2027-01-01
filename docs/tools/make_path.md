@@ -31,7 +31,8 @@ OK pos=1,40,3 left=85 dug=43 placed=21 torches=2
 | `dug` | How many blocks the player has dug in this call, plants included; left out when there were none |
 | `placed` | How many blocks the player has placed in this call, without torches; left out when there were none |
 | `torches` | How many [torches](#light) the player has put up in this call; left out when there were none |
-| `hint` | What to do on [a way that was open](#a-way-that-was-open); left out otherwise |
+| `stopped` | `event` when something has happened [to another player](README.md#when-something-happens-to-another-player), so that the work ended on the way; left out otherwise |
+| `hint` | What to do on [a way that was open](#a-way-that-was-open), or after `stopped`; left out otherwise |
 
 - With `left`, the AI calls it again with the same target.
 - As with [goto](goto.md#reply), a target that is half a block off is understood: the block above a slab means the place on it.

@@ -31,6 +31,7 @@ class UnfinishedTest {
 		Unfinished building = new Unfinished(OVERWORLD, design("stone at=0..8,64,0"), Map.of(), helpers);
 		assertFalse(building.isFinished());
 		assertEquals(building, building.ended(Stop.TIME_UP));
+		assertEquals(building, building.ended(Stop.EVENT));
 		assertTrue(building.ended(null).isFinished(), "the player did not get at it");
 		assertTrue(building.ended(Stop.STUCK).isFinished());
 		assertTrue(new Unfinished(OVERWORLD, building.design(), Map.of(), Map.of()).ended(Stop.TIME_UP).isFinished());

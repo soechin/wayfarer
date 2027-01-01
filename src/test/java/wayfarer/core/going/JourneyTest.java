@@ -540,4 +540,15 @@ class JourneyTest {
 	void hasTimeForOtherWaysWhenThereIsAFire() {
 		assertEquals(WaitLimits.LONGEST_CALL, journey(burning()).maxTicks());
 	}
+
+	@Test
+	void onTheWayItCanEndUnlessADoorIsStillToBeClosed() {
+		Journey journey = journey(DoorScene.of(DOOR));
+		assertTrue(journey.canEnd());
+		walks(journey, -2, -1);
+		opens(journey, DOOR, SWITCHED, true);
+		assertFalse(journey.canEnd());
+		assertEquals("OK pos=0,1,-1 left=4 stopped=event hint=\"decide first what to do about what has happened; to go on, call goto again with the same target to go on from"
+			+ " there\"", journey.stopped("0,1,-1", 4, _ -> false).text());
+	}
 }

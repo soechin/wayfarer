@@ -25,6 +25,7 @@ import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Way;
 import wayfarer.core.observe.Coords;
+import wayfarer.core.others.Matter;
 import wayfarer.core.placing.WantedBlock;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
@@ -148,6 +149,12 @@ final class RoadWork implements Action {
 	@Override
 	public int maxTicks() {
 		return RoadProgress.MAX_TICKS;
+	}
+
+	@Override
+	public boolean windsUp() {
+		progress.windUp();
+		return true;
 	}
 
 	@Override
@@ -315,8 +322,10 @@ final class RoadWork implements Action {
 		int left = progress.trip().left(place);
 		Integer torches = aim.torches().placed();
 		boolean open = progress.wasOpen(place, dug > 0 || placed > 0 || torches != null);
+		boolean stopped = left > 0 && progress.windsUp();
 		return ToolResult.ok(Kv.of("OK").put("pos", here()).put("left", left > 0 ? left : null).put("dug", dug > 0 ? dug : null)
-			.put("placed", placed > 0 ? placed : null).put("torches", torches).quote("hint", open ? WAS_OPEN : null));
+			.put("placed", placed > 0 ? placed : null).put("torches", torches).put("stopped", stopped ? Matter.STOPPED : null)
+			.quote("hint", stopped ? Matter.first("call make_path again with the same target") : open ? WAS_OPEN : null));
 	}
 
 	/** The answer when one small thing after another went wrong: why the last one did. */

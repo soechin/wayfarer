@@ -110,6 +110,7 @@ It picks up what these crops drop and the seeds from wild grass, also what the l
 | `stopped` | When |
 |---|---|
 | `time_up` | After 2 minutes it begins with nothing new, but still picks up what lies there. It answers after 140 seconds at the latest |
+| `event` | Something has happened [to another player](README.md#when-something-happens-to-another-player). It ends as with `time_up` |
 | `stuck` | Three things in a row went wrong in the same place |
 
 A mob that attacks the player, lava that they get into, and the player who pauses the AI end it at once with an error, as with every action. The error says how much is done: `; so far harvested=5 planted=3 tilled=0 left=20`.

@@ -95,6 +95,12 @@ final class GivingGold implements Action {
 	}
 
 	@Override
+	public boolean windsUp() {
+		progress.windUp();
+		return true;
+	}
+
+	@Override
 	public ToolResult tick() {
 		progress.tick();
 		State state = advance();

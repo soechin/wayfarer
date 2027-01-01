@@ -55,4 +55,12 @@ class BarterProgressTest {
 	private void pass(int ticks) {
 		for (int i = 0; i < ticks; i++) progress.tick();
 	}
+
+	@Test
+	void whenSomethingHasHappenedItGivesNoMore() {
+		barters.give();
+		progress.windUp();
+		assertEquals("OK given=1 left=5 for_nothing=1 stopped=event hint=\"decide first what to do about what has happened; to go on, call barter again\"",
+			progress.end(barters, 5).text());
+	}
 }

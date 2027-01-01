@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.waypoints.TrackedWaypoint;
 
@@ -18,7 +19,7 @@ import static wayfarer.gametest.BlockScene.carry;
 import static wayfarer.gametest.BlockScene.target;
 import static wayfarer.gametest.BlockScene.text;
 
-/** get_surroundings lists the other players, near and far, and who stands in the way of something is named. */
+/** get_surroundings lists the other players, near and far, who stands in the way of something is named, and the next reply tells who has come, died or left. */
 public class FriendsGameTest implements FabricClientGameTest {
 	private static final BlockPos EAST = new BlockPos(3, FEET, 0);
 	private static final String FLOOR_TEXT = text(FLOOR);
@@ -36,10 +37,13 @@ public class FriendsGameTest implements FabricClientGameTest {
 			build(ctx, server);
 			if (mcp.call(ctx, "get_surroundings").contains("\nplayers")) throw new AssertionError("nobody else is in the game");
 			Friend alex = Friend.joins(ctx, server, "Alex", EAST);
+			expectEvent(ctx, mcp, "player_joined name=Alex");
 			listsOneWhoIsNear(ctx, server, mcp, alex);
 			listsOneWhoIsFar(ctx, server, mcp, alex);
 			namesWhoIsInTheWay(ctx, server, mcp, alex);
+			tellsWhoDied(ctx, server, mcp, alex);
 			alex.leaves(ctx, server);
+			expectEvent(ctx, mcp, "player_left name=Alex");
 			if (mcp.call(ctx, "get_surroundings").contains("\nplayers")) throw new AssertionError("Alex has left the game");
 		}
 	}
@@ -79,6 +83,20 @@ public class FriendsGameTest implements FabricClientGameTest {
 		args.addProperty("block", "dirt");
 		check("ERR NOT_PLACED | Alex at " + FLOOR_TEXT + " is in the way of dirt at " + FLOOR_TEXT
 			+ " | hint=call place_block again; when that fails too, pick another place", mcp.call(ctx, "place_block", args), "where Alex stands");
+	}
+
+	private static void tellsWhoDied(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, Friend alex) {
+		server.runOnServer(s -> alex.player().hurtServer(s.overworld(), s.overworld().damageSources().lava(), 100));
+		ctx.waitFor(mc -> !(alex.seen(mc.level.players()) instanceof Player there) || there.isDeadOrDying());
+		expectEvent(ctx, mcp, "player_died name=Alex of=lava");
+	}
+
+	/** That the next reply has just this event, and the one after it none. */
+	private static void expectEvent(ClientGameTestContext ctx, McpTestClient mcp, String line) {
+		String reply = mcp.call(ctx, "get_status");
+		if (!reply.endsWith("\nevents\n- " + line)) throw new AssertionError("expected the event <" + line + "> but was <" + reply + ">");
+		reply = mcp.call(ctx, "get_status");
+		if (reply.contains("\nevents")) throw new AssertionError("the event <" + line + "> should come once, but was <" + reply + ">");
 	}
 
 	private static void waitForWaypoint(ClientGameTestContext ctx, Friend friend, String kind) {

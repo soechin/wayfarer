@@ -90,3 +90,4 @@
 | `norGoOnWithoutOne` | 最後一支釣竿在途中用完時，以 `no_rod` 結束 |
 | `theLineComesInWhileThereIsTimeToAnswer` | 從什麼時候開始，還在水裡的線必須收回 |
 | `theLongestCourseEndsWithinTheMostTicks` | 最後一次拋竿、收線和追蹤釣到的東西，合起來不超過 140 秒 |
+| `whenSomethingHasHappenedTheLineComesInAndIsNotCastAgain` | 該收尾時馬上收線，回傳會說先決定什麼 |

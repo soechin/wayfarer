@@ -9,6 +9,7 @@ import wayfarer.client.mixin.JumpTimeAccessor;
 import wayfarer.core.control.WaitLimits;
 import wayfarer.core.control.Control;
 import wayfarer.core.hud.Phrase;
+import wayfarer.core.others.OthersNews;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
@@ -88,7 +89,10 @@ public final class PlayerControl {
 	private final List<Reflex> reflexes;
 	private final List<Aside> lastAsides;
 	private final OffHand offHand;
+	private final OthersNews others;
 	private Active active;
+	/** Whether the action winds up, because something has happened that the AI decides about first. */
+	private boolean windsUp;
 	/** What stands in for the keyboard now. */
 	private ClientInput given;
 	/** Set while an {@link Aside} has taken their keys, or null. */
@@ -106,13 +110,15 @@ public final class PlayerControl {
 	 *                 first
 	 * @param lastAsides like the others, but asked after the reflexes, for what the player does only when they do not react in another way
 	 * @param offHand    goes on beside all of them
+	 * @param others     asked every tick, so that long work winds up when something has happened to another player that the AI decides about
 	 */
-	public PlayerControl(Control control, List<Aside> asides, List<Reflex> reflexes, List<Aside> lastAsides, OffHand offHand) {
+	public PlayerControl(Control control, List<Aside> asides, List<Reflex> reflexes, List<Aside> lastAsides, OffHand offHand, OthersNews others) {
 		this.control = control;
 		this.asides = asides;
 		this.reflexes = reflexes;
 		this.lastAsides = lastAsides;
 		this.offHand = offHand;
+		this.others = others;
 	}
 
 	/** What the player is doing for the AI or by themselves, to show it, or null while no action runs. */
@@ -134,7 +140,7 @@ public final class PlayerControl {
 		if (active != null && active.reacts() && mc.player.isDeadOrDying()) interrupt(Action.Interruption.DIED);
 		if (active != null && !active.reacts()) return ToolResult.error(ErrorCode.BUSY, "already " + active.action().doing());
 		if (mc.player.isDeadOrDying()) return ToolResult.error(ErrorCode.DEAD, "you are dead");
-		ToolResult untold = reflexes.stream().map(Reflex::untold).filter(Objects::nonNull).findFirst().orElse(null);
+		ToolResult untold = reflexes.stream().map(Reflex::untold).filter(Objects::nonNull).findFirst().orElseGet(others::refusal);
 		if (untold == null) offHand.release(mc.player);
 		return untold;
 	}
@@ -178,7 +184,7 @@ public final class PlayerControl {
 
 	/**
 	 * Hands the player over to {@code action} until it ends; only when nothing is {@link #unavailable}, or nothing but a living player
-	 * for an action that {@link Action#outlasts} death.
+	 * for an action that {@link Action#outlasts} death. Long work does not begin while something has happened that the AI decides about and does not know of yet.
 	 *
 	 * @param cancelled is done, on whatever thread, as soon as nobody waits for the action any more. Looked at here and before
 	 *                  every tick of the action, so that it does nothing after that.
@@ -186,6 +192,7 @@ public final class PlayerControl {
 	public Started start(LocalPlayer player, Action action, Future<?> cancelled) {
 		if (active != null) throw new IllegalStateException("already " + active.action().doing());
 		if (cancelled.isDone()) return Started.answered(action.interrupted(Action.Interruption.CANCELLED));
+		if (others.isUntold() && action.windsUp()) return Started.answered(others.notBegun(action.doing()));
 		int most = action.maxTicks();
 		CompletableFuture<ToolResult> done = handOver(player, action, cancelled, false);
 		AtomicInteger waited = active.waited();
@@ -197,6 +204,7 @@ public final class PlayerControl {
 		goOnAfterAnAside();
 		control.lastMove().forget();
 		active = new Active(action, player, StayingInput.keyboard(player.input), new CompletableFuture<>(), cancelled, reacts, new AtomicInteger());
+		windsUp = false;
 		given = action.input();
 		player.input = given;
 		return active.done();
@@ -284,6 +292,7 @@ public final class PlayerControl {
 			}
 			ToolResult result;
 			try {
+				windUp();
 				result = active.action().tick();
 			} catch (RuntimeException e) {
 				// A bug in the action: thrown on from here it would crash the player's game, so only the call fails.
@@ -291,7 +300,8 @@ public final class PlayerControl {
 				return;
 			}
 			if (result != null) {
-				end().complete(result);
+				ToolResult reply = windsUp ? others.explain(result) : result;
+				end().complete(reply);
 			} else {
 				shows(active.action().quickMove());
 				if (active.player().input != given) return;
@@ -299,6 +309,13 @@ public final class PlayerControl {
 				active.player().input = given;
 			}
 		}
+	}
+
+	/** Lets long work end as soon as nothing of it is left half done, when something has happened that the AI decides about. */
+	private void windUp() {
+		if (active.reacts() || !others.isUntold() || !active.action().windsUp()) return;
+		others.endsWork();
+		windsUp = true;
 	}
 
 	/** @param move what the player does in this tick that takes only a moment, or null */

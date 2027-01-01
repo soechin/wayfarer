@@ -147,6 +147,7 @@
 	"error.wayfarer.not_read": "讀不到內容",
 	"error.wayfarer.not_saved": "筆記沒有存成功",
 	"error.wayfarer.not_written": "文字沒有寫上去",
+	"error.wayfarer.interrupted": "其他玩家有狀況",
 	"error.wayfarer.busy": "上一個動作還沒結束",
 	"error.wayfarer.timeout": "遊戲沒有及時回應",
 	"error.wayfarer.internal": "模組出錯了"

@@ -42,7 +42,7 @@ public record LevelReport(int dug, int placed, List<String> with, List<BlockLine
 
 	/** The next step after a stop that concerns everything that is left, or null after any other. */
 	private static String whole(Stop stop) {
-		if (stop == Stop.TIME_UP) return LevelRules.again();
+		if (stop != null && stop.isBreak()) return stop.next(LevelRules.again());
 		if (stop == Stop.NO_BLOCKS) return LevelRules.getBlocks();
 		return stop == Stop.INVENTORY_FULL ? LevelRules.makeRoom() : null;
 	}

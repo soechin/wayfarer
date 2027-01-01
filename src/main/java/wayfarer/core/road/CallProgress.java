@@ -20,6 +20,16 @@ public class CallProgress {
 		return time.hasTimeFor(more);
 	}
 
+	/** See {@link CallTime#windUp}. */
+	public final void windUp() {
+		time.windUp();
+	}
+
+	/** See {@link CallTime#windsUp}. */
+	public final boolean windsUp() {
+		return time.windsUp();
+	}
+
 	/** Takes note of something that went wrong which should not have. */
 	public final void failed() {
 		failures++;

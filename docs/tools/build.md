@@ -207,6 +207,7 @@ A player in creative mode who may use commands builds with `/fill` and `/setbloc
 | `stopped` | When |
 |---|---|
 | `time_up` | After 2 minutes it begins with no further block. When there is more to place, the player stays where they are, also high up, and the helper blocks stay for the next call. When all is placed, it still takes them away, and answers after 140 seconds at the latest. Where the building [is not remembered](#the-unfinished-building), so that no later call knows of them, it also takes them away with more to place, and stops soon enough for that |
+| `event` | Something has happened [to another player](README.md#when-something-happens-to-another-player). It begins with no further block. Other than with `time_up`, the player comes down and takes the helper blocks away, because the next call may come much later |
 | `no_blocks` | The player carries none of the blocks that are still to be placed |
 | `stuck` | Three things in a row went wrong in the same place, such as blocks that the server takes away again; `why` says what |
 

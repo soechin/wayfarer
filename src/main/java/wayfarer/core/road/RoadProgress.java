@@ -42,6 +42,16 @@ public final class RoadProgress {
 		return time.tick();
 	}
 
+	/** See {@link CallTime#windUp}. */
+	public void windUp() {
+		time.windUp();
+	}
+
+	/** See {@link CallTime#windsUp}. */
+	public boolean windsUp() {
+		return time.windsUp();
+	}
+
 	/** Takes note of where the player is. Only what brings them nearer to the target than ever makes up for what went wrong. */
 	public void at(Pos place) {
 		Trip now = trip.at(place);

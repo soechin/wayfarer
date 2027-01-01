@@ -89,6 +89,7 @@ From where a boat gets onto the water.
 | `ashoreWithoutTheBoat` | With the boat that was left behind, and why |
 | `onTheWater` | With `riding`, and with `left` and the hint to call `sail` again when it is not there yet |
 | `whyABoatIsLeftThere` | Somebody else in it, a chest that may be somebody else's, no room, or no reason |
+| `onTheWayWhenSomethingHasHappened` | The reply of a trip that ended on the way, in a boat and without one |
 
 ## ShoreTest
 

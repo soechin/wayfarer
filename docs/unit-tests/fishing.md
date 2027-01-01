@@ -90,3 +90,4 @@ Whether to cast once more.
 | `norGoOnWithoutOne` | When the last rod is used up meanwhile, it ends with `no_rod` |
 | `theLineComesInWhileThereIsTimeToAnswer` | From when on a line that is out has to come in |
 | `theLongestCourseEndsWithinTheMostTicks` | The last cast, reeling in and following the catch fit into 140 seconds |
+| `whenSomethingHasHappenedTheLineComesInAndIsNotCastAgain` | When the work is to wind up, the line comes in at once, and the reply says what to decide first |

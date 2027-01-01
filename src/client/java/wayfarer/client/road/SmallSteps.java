@@ -94,6 +94,12 @@ public abstract class SmallSteps implements Action {
 	}
 
 	@Override
+	public final boolean windsUp() {
+		progress.windUp();
+		return true;
+	}
+
+	@Override
 	public ToolResult tick() {
 		boolean last = progress.tick();
 		if (doing.running() != null && !(walks && player.onGround() && turnsAside())) doing.goOn();

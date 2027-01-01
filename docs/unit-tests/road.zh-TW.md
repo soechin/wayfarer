@@ -290,6 +290,7 @@
 | `nothingIsBegunOnceTheTimeForWorkIsUp` | 工作時間的最後一個 tick 起，不再開始新的事 |
 | `whatWouldTakeLongerThanAllIsNotBegunAndNothingAfterIt` | 剩下的時間不夠做完的事不會開始，之後的也不會 |
 | `theLastTickIsTold` | 只有全部的最後一個 tick 會說是最後；也會算經過了幾個 tick |
+| `whenSomethingHasHappenedNothingMoreIsBegun` | 該收尾時就沒有時間再開始別的，但呼叫會繼續到整理好為止 |
 
 ## CallProgressTest
 
@@ -299,6 +300,7 @@
 |---|---|
 | `itTakesItsTimeFromTheCall` | 會說哪個 tick 是最後一個、剩下的時間夠不夠做一件事，跟 `CallTime` 一樣 |
 | `itIsStuckWhenOneThingAfterAnotherGoesWrong` | 連續失敗三次就算卡住；中間成功一次就重新算 |
+| `itWindsUpWhenSomethingHasHappened` | 一件接一件做的工作也一樣 |
 
 ## RoadProgressTest
 
@@ -312,6 +314,7 @@
 | `aWayWasOpenWhenThePlayerHasWalkedAllOfItWithoutBuilding` | 只有到達目標、什麼都沒挖沒放，而且不是一開始就在目標上，才算本來就能走 |
 | `isStuckWhenSeveralThingsWentWrong` | 出 3 次差錯就停，2 次還不停 |
 | `onlyGettingNearerThanEverMakesUpForWhatWentWrong` | 回到之前到過的地方，差錯次數不會歸零；再往前一步才會 |
+| `isOverWhenSomethingHasHappened` | 該收尾時，路就開到玩家所在的地方為止 |
 
 ## AttemptsTest
 

@@ -107,6 +107,7 @@
 | `itStopsBeforeAGoodToolBreaks` | 只剩快壞又值得修的工具時停下 |
 | `itStopsWithoutRoom` | 物品欄滿了就停下 |
 | `itStopsWhenOneThingAfterAnotherGoesWrong` | 連續失敗三次就停下；中間成功一次就重新算 |
+| `whenSomethingHasHappenedNoFurtherBlockIsBegun` | 該收尾時，挖下一塊之前就以 `event` 停下 |
 
 ## MineReportTest
 

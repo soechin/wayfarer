@@ -173,7 +173,7 @@ final class FarmWork extends SmallSteps {
 	/** What the player can do now, or nothing when nothing more is to be begun. */
 	private List<Field.Place> open() {
 		List<Field.Place> open = field.todo().stream().filter(one -> attempts.isOpen(one.ground())).toList();
-		if (stop == null && !open.isEmpty()) stop = progress.isStuck() ? Stop.STUCK : progress.hasTimeFor(0) ? null : Stop.TIME_UP;
+		if (stop == null && !open.isEmpty()) stop = progress.isStuck() ? Stop.STUCK : progress.hasTimeFor(0) ? null : progress.windsUp() ? Stop.EVENT : Stop.TIME_UP;
 		return stop == null ? open : List.of();
 	}
 

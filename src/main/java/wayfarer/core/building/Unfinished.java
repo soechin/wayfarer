@@ -47,7 +47,7 @@ public record Unfinished(String dimension, Blueprint design, Map<String, Integer
 	 * @param helpers whether helper blocks are still there
 	 */
 	static boolean goesOn(boolean left, boolean helpers, Stop stop) {
-		return left || helpers && stop == Stop.TIME_UP;
+		return left || helpers && stop != null && stop.isBreak();
 	}
 
 	/**

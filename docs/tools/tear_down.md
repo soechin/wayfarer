@@ -108,6 +108,7 @@ With a way up, such as stairs, there is no limit. Without one, the player stands
 | `stopped` | When |
 |---|---|
 | `time_up` | After 2 minutes it begins with no further block, but still takes down what would be left in the air above a gap, takes its helper blocks away and picks up what lies there. It answers after 140 seconds at the latest |
+| `event` | Something has happened [to another player](README.md#when-something-happens-to-another-player). It ends as with `time_up`, and when there is time for it, the player also goes elsewhere for what would be left in the air |
 | `inventory_full` | There is no room for what the next block drops. So nothing has to stay behind. Glass drops nothing and needs no room; for a block that drops something else than itself, such as a bookshelf, it wants two free slots. In creative mode it needs no room, because blocks drop nothing there |
 | `stuck` | Three things in a row went wrong in the same place, such as blocks that the server puts back |
 

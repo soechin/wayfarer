@@ -95,6 +95,7 @@ ERR CODE | 原因 | hint=下一步
 | `NOT_SWITCHED` | 伺服器還沒確認方塊變成想要的狀態，switch_block 就停了 | 再呼叫一次 switch_block，並給 state，這樣已經切換好的會保持不變 |
 | `ATTACKED` | 動作進行中有生物攻擊玩家，玩家正在[自己還手](#自己還手)或[離開龍之吐息](#龍之吐息)；或上次查看之後發生過這種事；或呼叫是在 AI 得知結果之前送出的 | 一直呼叫 get_status，到沒有 fighting=true 也沒有 escaping=true 為止，再呼叫 get_surroundings，然後繼續 |
 | `IN_LAVA` | 動作進行中玩家碰到熔岩，正在[自己離開](#離開熔岩)；或上次查看之後發生過這種事；或呼叫是在 AI 得知結果之前送出的 | 一直呼叫 get_status，到它說已經離開熔岩為止，再呼叫 get_surroundings，然後繼續 |
+| `INTERRUPTED` | [其他玩家有狀況](#其他玩家有狀況時)，AI 要先決定怎麼辦：呼叫是在 AI 知道之前送出的，或是長工作因此沒有開始 | 先決定怎麼辦，再呼叫還需要的 |
 | `NOT_KILLED` | 還沒殺死生物，attack 就停了 | 呼叫 get_surroundings 看看附近有什麼 |
 | `NOT_HIT` | 還沒有箭射中，shoot 就停了 | 再呼叫一次 shoot；又失敗就換個地方射 |
 | `NOT_EATEN` | 伺服器還沒確認吃完或喝完，eat 就停了 | 再呼叫一次 eat |
@@ -138,6 +139,9 @@ events
 | `attacked` | [攻擊玩家](#自己還手)的生物，或[龍之吐息](#龍之吐息) |
 | `in_lava` | 玩家[碰到熔岩](#離開熔岩) |
 | `died` | [玩家的死因和死亡地點](respawn.zh-TW.md#沒有用這個工具就重生)；`respawn` 說過的就不再說 |
+| `player_to_bed`、`player_attacked` | 另一個玩家上床了，或在附近被生物攻擊。[長工作會因此收尾](#其他玩家有狀況時) |
+| `player_died` | 另一個玩家的 `name`；`of` 和 `killer` 跟 [respawn](respawn.zh-TW.md#死因) 相同 |
+| `player_joined`、`player_left` | 進入或離開遊戲的玩家的 `name`。到那時已經離開又回來的不說，反過來也一樣 |
 | `wearing_out` | `item`、剩餘次數 `uses`，以及所在的部位 `slot`，例如 `head`、`main_hand`，盾牌則是 `off_hand`，名稱跟 [get_status](get_status.zh-TW.md#裝備) 相同，並附上 `hint` |
 | `inventory_full` | 只有 `hint`。物品欄的最後一個空格沒了 |
 | `notes` | `n` 是有幾則[筆記](read_notes.zh-TW.md#什麼時候呼叫)，或 `unreadable=true`。玩家剛進入世界或 AI 剛連線時會有 |
@@ -517,6 +521,36 @@ AI 在想的時候，條件和[自己還手](#自己還手)相同。玩家自己
 
 已經生氣的終界使者不列入考慮。
 
+## 其他玩家有狀況時
+
+有兩件事可能比 AI 正在做的更要緊：
+
+| 事件 | 什麼時候 | 值 |
+|---|---|---|
+| `player_to_bed` | 另一個玩家躺上床，而要過夜還需要更多人睡。一個晚上說一次；睡的人比那晚之前都多時再說 | 玩家看得到的那些人的 `name`；`sleeping` 是其他人裡有幾個在睡；`needed` 是要幾個玩家睡才能過夜 |
+| `player_attacked` | 生物在 32 格內打傷另一個玩家。一場戰鬥說一次；15 秒沒有再被生物打傷，戰鬥就算結束 | `name`；`by` 是什麼生物；`pos`、`dir`、`dist` 和 `health` 跟 [get_surroundings](get_surroundings.zh-TW.md#玩家) 相同 |
+
+這時長工作會**收尾**：不再開始新的，把會半途留下的整理好，然後結束。接下來怎麼辦由 AI 決定：
+
+```
+OK built=41 left=63 stopped=event pos=14,64,-7 hint="decide first what to do about what has happened; to go on, call build again with the same arguments"
+left
+- oak_planks n=63 at=10..18,67..69,-3
+events
+- player_to_bed name=Alex sleeping=1 needed=2 hint="the night passes as soon as needed= players sleep; to be one of them, call sleep"
+```
+
+- **長工作**有 [mine](mine.zh-TW.md)、[level_ground](level_ground.zh-TW.md)、[build](build.zh-TW.md)、[build_design](build_design.zh-TW.md)、[tear_down](tear_down.zh-TW.md)、[farm](farm.zh-TW.md)、[make_path](make_path.zh-TW.md)、[goto](goto.zh-TW.md)、[sail](sail.zh-TW.md)、[fish](fish.zh-TW.md) 和 [barter](barter.zh-TW.md)。
+- **整理**的是玩家會留下的東西：做完手上這一塊，從墊高的柱子下來並把它收掉，挖掉會懸在空中的，關上身後的門，收回釣線，撿起地上的東西。
+- **其他的都做到結束**，例如戰鬥、睡覺和吃東西，事件附在它的回傳裡。[pen_animal](pen_animal.zh-TW.md) 也是，否則動物會被留在拴繩上。
+- **AI 知道之前送出的呼叫**會回傳 `ERR INTERRUPTED`，和[被攻擊](#自己還手)之後一樣。AI 還不知道時呼叫的長工作也是。原因裡有那個事件，同樣的呼叫再送一次就會開始。
+- **到那時已經過去的不說**，例如大家都起床了，除非有工作因此結束。
+- 玩家自己遇到的事[優先](#自己還手)，照樣馬上中止一切。
+
+摔傷、著火和其他玩家打的都不算攻擊。誰在睡覺只能從伺服器的訊息得知；在沒有人能睡過夜的世界裡，伺服器不會說。
+
+`player_died`、`player_joined` 和 `player_left` 只是通知，不會讓工作結束。
+
 ## 創造模式的方塊
 
 在創造模式，會放方塊的工具都會自己拿需要的方塊，就像玩家從創造模式的物品欄拿一樣，所以 AI 背包空空的也能蓋東西。適用於 [place_block](place_block.zh-TW.md)、[build](build.zh-TW.md) 和 [build_design](build_design.zh-TW.md)（包括墊腳的方塊）、[make_path](make_path.zh-TW.md)、[level_ground](level_ground.zh-TW.md)，[mine](mine.zh-TW.md) 和 [tear_down](tear_down.zh-TW.md) 用來墊腳或補地板的方塊，以及 [farm](farm.zh-TW.md) 種下的東西。
@@ -827,6 +861,27 @@ AI 結束連線或重新連上來時也一樣：舊連線還在做的事一律�
 ### FriendsGameTest
 
 - 另一個玩家站著的地方，`place_block` 會寫出他的名字。
+- 有人進入遊戲、死在熔岩裡和離開遊戲時，下一次回傳會說，每件事說一次。
+
+### InterruptGameTest
+
+測試裡的另一個玩家 Alex 離玩家 10 到 30 格。每次回傳都有 `stopped=event`、提示和事件。
+
+Alex 上床：
+
+- 在 `goto` 途中：幾格內就停下。跟它一起送出的另一個 `goto` 和 `break_block` 都是 `ERR INTERRUPTED`，再下一個就會走到。
+- 在 `goto` 之前：不會開始。同樣的再呼叫一次就會走到。
+- 在 `place_block` 之前：方塊照樣放好，回傳裡附上事件。Alex 在同一個晚上起床又躺下時，不再說。
+- 玩家正在穿過一扇門：先把身後的門關好。
+- 在 `make_path` 和 `mine` 途中：很快就停下。
+- 玩家站在柱子上挖掉一道高牆時：沒有留下墊腳的方塊，牆沒有任何一塊懸在空中，玩家也回到了地上。
+
+玩家站在柱子上蓋一根高柱時，殭屍打了 Alex：
+
+- 玩家會下來，墊腳的柱子也收掉了。
+- 同一場戰鬥裡再被打一下時，高柱會一直蓋完。
+
+Alex 摔傷時，`goto` 照樣走到。
 
 ### WearNewsGameTest
 

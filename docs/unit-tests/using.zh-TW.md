@@ -156,6 +156,7 @@ AI 是不是只給了一個目標，而且是這個物品能用的。
 | `withoutGoldItDoesNotBegin` | 沒有金錠是錯誤，會說怎麼取得 |
 | `norGoOn` | 給了一個之後用完，是 `stopped=no_gold` |
 | `theLastOneIsAnsweredInTime` | 最後一個金錠和換到的東西，都來得及在 140 秒內回傳 |
+| `whenSomethingHasHappenedItGivesNoMore` | 該收尾時不再給金錠，回傳會說先決定什麼 |
 
 ## BartersTest
 

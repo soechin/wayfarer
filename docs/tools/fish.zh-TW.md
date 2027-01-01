@@ -42,6 +42,7 @@ OK caught=2 uses=5 stopped=no_rod hint="repair it with anvil, or craft one from 
 | 值 | 意思 | 怎麼辦 |
 |---|---|---|
 | `time_up` | 該回傳結果了 | 再呼叫一次 `fish` |
+| `event` | [其他玩家有狀況](README.zh-TW.md#其他玩家有狀況時)，線馬上收回 | 先決定怎麼辦，再呼叫一次 `fish` |
 | `inventory_full` | 物品欄沒有空格 | [丟掉](drop.zh-TW.md)或存放一些東西 |
 | `no_rod` | 沒有可以用的釣竿了 | 修理一支，或用 3 個 `stick` 和 2 個 `string` 合成 |
 

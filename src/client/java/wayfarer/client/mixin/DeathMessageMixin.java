@@ -8,8 +8,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import wayfarer.client.respawning.DeathMessage;
 import wayfarer.client.world.CauseOfDeath;
+import wayfarer.client.world.DeathMessage;
 
 /** Remembers the server's word of what killed the player. Vanilla only shows it on the death screen, which not every world has. */
 @Mixin(ClientPacketListener.class)
@@ -20,6 +20,6 @@ public abstract class DeathMessageMixin {
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;shouldShowDeathScreen()Z"))
 	private void wayfarer$remember(ClientboundPlayerCombatKillPacket packet, CallbackInfo ci) {
 		LocalPlayer player = Minecraft.getInstance().player;
-		((CauseOfDeath) player).wayfarer$diedOf(DeathMessage.cause(packet.message(), player));
+		((CauseOfDeath) player).wayfarer$diedOf(DeathMessage.cause(packet.message(), player.getUUID()));
 	}
 }

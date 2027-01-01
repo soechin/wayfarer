@@ -112,4 +112,11 @@ class WorkProgressTest {
 	private void fail(int times) {
 		for (int i = 0; i < times; i++) progress.failed(HERE);
 	}
+
+	@Test
+	void whenSomethingHasHappenedWhatIsHalfDoneIsFinished() {
+		progress.windUp();
+		assertEquals(Stop.EVENT, progress.stop(null));
+		assertTrue(progress.hasTimeToFinish(WorkProgress.MAX_TICKS));
+	}
 }

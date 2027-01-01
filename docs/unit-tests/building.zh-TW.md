@@ -396,6 +396,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `whatStopsOnlyThisWorkIsToldFirst` | 先說沒有方塊了，再說失敗，最後才說時間到 |
 | `aPostponedPlaceComesAgainLater` | 有生物擋住的位置 5 秒後再試，其他的不受影響 |
 | `aPlaceIsPostponedOnlySoOftenAndThatIsNoFailure` | 第三次就放棄，但不會讓呼叫結束 |
+| `whenSomethingHasHappenedWhatIsHalfDoneIsFinished` | 該收尾時以 `event` 停下，還有時間把做到一半的做完 |
 
 ## BlockLinesTest
 

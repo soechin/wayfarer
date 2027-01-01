@@ -37,6 +37,7 @@ OK pos=7,64,15 left=4 left_boat="oak_boat at 6,62,13" why="this bank is too high
 | `pos` | 玩家的腳現在在哪一格 |
 | `left` | 從那裡到目標大約還有幾步，一步是往旁邊走一格。已經到了時省略 |
 | `riding` | 玩家還坐在哪種船上。已經下船時省略 |
+| `stopped` | [其他玩家有狀況](README.zh-TW.md#其他玩家有狀況時)、半路就結束時是 `event`，玩家會留在船上；其他時候省略 |
 | `left_boat`、`why` | 留下來的船、它在哪裡，以及[原因](#哪一艘船) |
 
 `got` 和 `drops` 跟[其他撿東西的工具](README.zh-TW.md#撿起掉落物)一樣。

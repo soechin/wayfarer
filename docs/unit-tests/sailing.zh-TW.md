@@ -89,6 +89,7 @@
 | `ashoreWithoutTheBoat` | 附上留下來的船和原因 |
 | `onTheWater` | 附上 `riding`；還沒到時再附上 `left` 和再呼叫 `sail` 的提示 |
 | `whyABoatIsLeftThere` | 有別人坐著、儲物箱可能是別人的、放不下，或沒有理由留下 |
+| `onTheWayWhenSomethingHasHappened` | 半路就結束時的回傳，坐在船上和沒有船時 |
 
 ## ShoreTest
 

@@ -49,7 +49,7 @@ public record SeenPlayer(String name, Where where, Body body) {
 	/** One line for each as seen from (x, y, z), nearest first, and those without a distance last. */
 	public static List<String> lines(double x, double y, double z, List<SeenPlayer> players) {
 		return players.stream().sorted(Comparator.comparingDouble((SeenPlayer one) -> one.distance(x, y, z)).thenComparing(SeenPlayer::name))
-			.map(one -> one.line(x, y, z)).toList();
+			.map(one -> one.seenFrom(Kv.of(one.name), x, y, z).toString()).toList();
 	}
 
 	private double distance(double x, double y, double z) {
@@ -61,9 +61,8 @@ public record SeenPlayer(String name, Where where, Body body) {
 		};
 	}
 
-	/** Such as {@code Alex pos=10,64,5 dir=ne dist=12 health=20/20}. */
-	private String line(double x, double y, double z) {
-		Kv line = Kv.of(name);
+	/** Adds to the line where they are as seen from (x, y, z), and how they are, such as {@code pos=10,64,5 dir=ne dist=12 health=20/20}. */
+	public Kv seenFrom(Kv line, double x, double y, double z) {
 		switch (where) {
 			case Where.At at -> line.put("pos", Coords.block(at.x(), at.y(), at.z())).put("dir", Compass.toward(at.x() - x, at.z() - z))
 				.put("dist", Math.round(distance(x, y, z)));
@@ -73,6 +72,6 @@ public record SeenPlayer(String name, Where where, Body body) {
 			case Where.Unknown _ -> line.put("where", "unknown");
 		}
 		if (body != null) line.put("health", Kv.share(body.health(), body.maxHealth())).put("sleeping", body.sleeping() ? true : null);
-		return line.toString();
+		return line;
 	}
 }

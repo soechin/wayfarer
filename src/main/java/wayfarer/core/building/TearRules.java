@@ -109,7 +109,7 @@ public final class TearRules {
 
 	/** The next step after a stop that concerns everything that is left, or null after any other. */
 	static String whole(Stop stop) {
-		if (stop == Stop.TIME_UP) return AGAIN;
+		if (stop != null && stop.isBreak()) return stop.next(AGAIN);
 		return stop == Stop.INVENTORY_FULL ? "put things into a chest or drop some" + THEN_AGAIN : null;
 	}
 }

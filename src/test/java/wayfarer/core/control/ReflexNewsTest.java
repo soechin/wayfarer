@@ -86,7 +86,7 @@ class ReflexNewsTest {
 		news.begin(Reaction.fight("zombie"));
 		news.over(KILLED);
 		news.take();
-		now += ReflexNews.LONGEST_MS - 1;
+		now += JustTold.LONGEST_MS - 1;
 		assertEquals(ErrorCode.ATTACKED, news.refusal().code());
 		now++;
 		assertNull(news.refusal());

@@ -275,6 +275,12 @@ final class BuildWork implements Action {
 	}
 
 	@Override
+	public boolean windsUp() {
+		progress.windUp();
+		return true;
+	}
+
+	@Override
 	public ToolResult tick() {
 		boolean last = progress.tick();
 		if (doing.running() != null) looksAgain = true;

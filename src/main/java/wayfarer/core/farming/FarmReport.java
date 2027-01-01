@@ -32,7 +32,7 @@ public record FarmReport(Tally done, Field field, List<BlockLines.Block> left) {
 
 	/** @param stop why nothing more was begun, or null if there was nothing more to do */
 	public ToolResult told(Stop stop, Scene scene) {
-		Rest rest = new Rest(left, stop, ErrorCode.NOT_FARMED, stop == Stop.TIME_UP ? FieldRules.again() : null, FieldRules::hint);
+		Rest rest = new Rest(left, stop, ErrorCode.NOT_FARMED, stop != null && stop.isBreak() ? stop.next(FieldRules.again()) : null, FieldRules::hint);
 		if (done.isNothing() && scene.got().isEmpty() && !left.isEmpty()) return rest.nothing("nothing was harvested, tilled or planted", scene.pos(), List.of());
 		List<BlockLines.Block> taken = field.taken();
 		String next = left.isEmpty() && !taken.isEmpty() ? FieldRules.takeAway() : rest.next();

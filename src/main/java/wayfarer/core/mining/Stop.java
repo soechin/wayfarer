@@ -1,11 +1,15 @@
 package wayfarer.core.mining;
 
+import wayfarer.core.others.Matter;
+
 import java.util.Locale;
 
 /** Why one call begins with no further block although some are left. */
 public enum Stop {
 	/** The AI calls again. */
 	TIME_UP("the time for one call is over", "%s"),
+	/** The AI decides about it, and calls again when it wants to go on. */
+	EVENT(Matter.REASON, Matter.first("%s")),
 	INVENTORY_FULL("there is no room in the inventory for what it drops", "make room with drop or chest, then %s"),
 	/** The last tool with which the block drops anything, or which the AI has chosen, has broken or is gone. */
 	NO_TOOL("you carry no tool any more to mine it with", "craft or choose another tool, then %s"),
@@ -25,6 +29,11 @@ public enum Stop {
 	Stop(String reason, String next) {
 		this.reason = reason;
 		this.next = next;
+	}
+
+	/** Whether the next call goes on right where this one has ended, because nothing was wrong with the work. */
+	boolean isBreak() {
+		return this == TIME_UP || this == EVENT;
 	}
 
 	/** As a part of a sentence. */

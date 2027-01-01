@@ -191,6 +191,7 @@ What the player does next on the way, and which doors and blocks they have left.
 | `looksForAnotherWayWhenAFireIsNotPutOut` | When it still burns afterwards, the next route leads around it |
 | `looksAgainWhenAFireComesOntoTheRestOfTheWalk` | A fire that comes to the feet or the head on the rest of the walk is put out on the next route; one behind the player does not matter |
 | `hasTimeForOtherWaysWhenThereIsAFire` | With a fire on the route the call has all of its time |
+| `onTheWayItCanEndUnlessADoorIsStillToBeClosed` | On the way the walk can end, but not before a door that it has opened is closed; the reply says how much is left and how to go on |
 
 ## LeftoversTest
 

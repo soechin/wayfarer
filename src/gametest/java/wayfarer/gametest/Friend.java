@@ -19,10 +19,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.attribute.EnvironmentAttributes;
+import net.minecraft.world.damagesource.DamageSources;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.AbstractBedBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import wayfarer.gametest.mixin.PublishedServer;
 
 import java.util.List;
@@ -98,6 +101,16 @@ final class Friend {
 
 	void getsUp(TestServerContext server) {
 		server.runOnServer(_ -> player.stopSleepInBed(false, true));
+	}
+
+	/** Takes half a heart from them, as from a hit of the first mob in that block, or from a fall when it is null. */
+	void isHurt(TestServerContext server, BlockPos by) {
+		server.runOnServer(s -> {
+			DamageSources sources = s.overworld().damageSources();
+			// So that the next hit counts, however soon it comes.
+			player.setInvulnerableTime(0);
+			player.hurtServer(s.overworld(), by == null ? sources.fall() : sources.mobAttack(s.overworld().getEntitiesOfClass(Mob.class, new AABB(by)).getFirst()), 1);
+		});
 	}
 
 	/** The player as the server has them. Only on its thread. */

@@ -17,45 +17,34 @@ import java.util.function.LongSupplier;
  * action, because what it has planned comes from before that. The client thread says what happens, and the MCP threads take the news when they answer.
  */
 public final class ReflexNews implements News {
-	/**
-	 * Design choice: calls that were sent together are refused one after the other within moments, so after this long it was a new one. It is there for an AI that
-	 * always answers faster than {@link Thinking#PAUSE_MS}. Cost: a call from before the news can start an action when one before it has taken longer.
-	 */
-	static final long LONGEST_MS = 10_000;
-
-	private final LongSupplier clock;
-	private final Thinking thinking;
+	private final JustTold<Reaction> told;
 	/** What the player is doing now, or null. */
 	private Reaction now;
 	/** Whether that ends something else that they did by themselves, which is not over yet. */
 	private boolean endsAnother;
 	/** The last one that is over and that the AI does not know of yet, or null. */
 	private Reaction past;
-	/** The last one that the AI has been told of, until it has thought about it, or null. */
-	private Reaction told;
-	private long toldAt;
 	private final List<String> lines = new ArrayList<>();
 	/** Completes when the player does nothing by themselves any more. */
 	private CompletableFuture<Void> end = CompletableFuture.completedFuture(null);
 
 	public ReflexNews() {
-		this(() -> TimeUnit.NANOSECONDS.toMillis(System.nanoTime()));
+		told = new JustTold<>();
 	}
 
 	/** @param clock the time in milliseconds */
 	ReflexNews(LongSupplier clock) {
-		this.clock = clock;
-		thinking = new Thinking(clock);
+		told = new JustTold<>(clock);
 	}
 
 	@Override
 	public synchronized void callBegins() {
-		if (thinking.begins()) told = null;
+		told.callBegins();
 	}
 
 	@Override
 	public synchronized void callEnds() {
-		thinking.ends();
+		told.callEnds();
 	}
 
 	/** It can begin while something else goes on, such as when a player who fights gets into lava. Then the other is {@link #over} first. */
@@ -109,9 +98,8 @@ public final class ReflexNews implements News {
 	public synchronized ToolResult refusal() {
 		if (now != null) return ToolResult.error(now.error(), now.now());
 		if (past != null) return ToolResult.error(past.error(), past.past(), "call get_status to see how it went, then go on");
-		if (told == null || clock.getAsLong() - toldAt >= LONGEST_MS) return null;
-		return ToolResult.error(told.error(), told.past() + ", and this call was sent before you knew how that went",
-			"read the events in the replies before this one, decide what to do now, and call again what you still need");
+		Reaction unknown = told.unknown();
+		return unknown == null ? null : ToolResult.error(unknown.error(), unknown.past() + ", and this call was sent before you knew how that went", JustTold.DECIDE_ANEW);
 	}
 
 	/** The player has left the world. */
@@ -119,7 +107,7 @@ public final class ReflexNews implements News {
 		now = null;
 		endsAnother = false;
 		past = null;
-		told = null;
+		told.forget();
 		lines.clear();
 		end.complete(null);
 	}
@@ -131,8 +119,7 @@ public final class ReflexNews implements News {
 		if (now != null) news.add(now.event());
 		lines.clear();
 		if (past != null) {
-			told = past;
-			toldAt = clock.getAsLong();
+			told.now(past);
 			past = null;
 		}
 		return news;

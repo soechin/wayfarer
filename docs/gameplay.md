@@ -146,7 +146,7 @@ The stages of a world that begins from nothing, and the first thing in each that
 | Eat, drink milk and potions | ✅ | [eat](tools/eat.md) | |
 | Eat what harms | 🚫 | [eat](tools/eat.md) | |
 | Sleep, and come back to life at the bed | ✅ | [sleep](tools/sleep.md), [respawn](tools/respawn.md) | |
-| Sleep through the night together with others | ✅ | [sleep](tools/sleep.md) | Waits for the others in bed |
+| Sleep through the night together with others | ✅ | [sleep](tools/sleep.md) | The AI hears when one goes to bed, and waits for the others in bed |
 | Fight the wither, a warden, an elder guardian or a raid | 🟡 | [attack](tools/attack.md) | Only what holds for every mob: it hits what comes into reach, and refuses a fight that would likely kill the player |
 | Shoot end crystals | ✅ | [shoot](tools/shoot.md) | |
 | Climb up to end crystals and let them explode by hand | ✅ | [attack](tools/attack.md#end-crystals) | |
@@ -189,6 +189,8 @@ The stages of a world that begins from nothing, and the first thing in each that
 | Read signs and books, write books | ✅ | [read_text](tools/read_text.md), [write_text](tools/write_text.md) | |
 | Read and write in the chat | ⬜ | | |
 | See where other players are | ✅ | [get_surroundings](tools/get_surroundings.md#players) | Very far away only the direction |
+| Notice what happens to other players | ✅ | [Events](tools/README.md#when-something-happens-to-another-player) | Who goes to bed, is attacked near by, dies, comes and leaves. An attack only within 32 blocks |
+| Help another player in a fight | ✅ | [attack](tools/attack.md) | |
 | Give something to another player | ✅ | [drop](tools/drop.md) | |
 | Follow another player | 🟡 | [goto](tools/goto.md) | To where they stood a moment ago, again and again |
 

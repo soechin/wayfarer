@@ -3,6 +3,7 @@ package wayfarer.core.fishing;
 import wayfarer.core.control.WaitLimits;
 import wayfarer.core.fishing.FishRules.Choice;
 import wayfarer.core.items.ArrivalProgress;
+import wayfarer.core.others.Matter;
 import wayfarer.core.result.ToolResult;
 
 /** How long one call goes on fishing. */
@@ -18,8 +19,11 @@ public final class FishProgress {
 	 */
 	static final int LAST_CAST = BRING_IN - CastProgress.CAST_TICKS;
 
+	private static final String AGAIN = "call fish again";
+
 	private final int count;
 	private int ticks;
+	private boolean windsUp;
 
 	/** @param count how many catches are wanted */
 	public FishProgress(int count) {
@@ -31,9 +35,14 @@ public final class FishProgress {
 		ticks++;
 	}
 
+	/** There is no further cast, because something has happened that the AI decides about first. */
+	public void windUp() {
+		windsUp = true;
+	}
+
 	/** Whether the line has to come in now, whatever is on it. */
 	public boolean late() {
-		return ticks >= BRING_IN;
+		return windsUp || ticks >= BRING_IN;
 	}
 
 	/**
@@ -44,7 +53,8 @@ public final class FishProgress {
 	 */
 	public ToolResult end(Catches catches, int free, Choice rod, Integer uses) {
 		if (catches.items().count() >= count) return catches.told(uses, null, null);
-		if (ticks >= LAST_CAST) return catches.told(uses, "time_up", "call fish again to go on");
+		if (windsUp) return catches.told(uses, Matter.STOPPED, Matter.first(AGAIN));
+		if (ticks >= LAST_CAST) return catches.told(uses, "time_up", AGAIN + " to go on");
 		if (free == 0) return catches.items().count() == 0 ? FishRules.noRoom() : catches.told(uses, "inventory_full", FishRules.noRoom().hint());
 		if (rod.answer() != null) return catches.items().count() == 0 ? rod.answer() : catches.told(uses, "no_rod", rod.answer().hint() + ", then call fish again");
 		return null;

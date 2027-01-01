@@ -72,4 +72,10 @@ class MineProgressTest {
 		assertTrue(progress.isStuck());
 		assertEquals(Stop.STUCK, progress.stop(Outcome.DROPS, true));
 	}
+
+	@Test
+	void whenSomethingHasHappenedNoFurtherBlockIsBegun() {
+		progress.windUp();
+		assertEquals(Stop.EVENT, progress.stop(Outcome.DROPS, true));
+	}
 }

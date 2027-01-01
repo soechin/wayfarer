@@ -52,6 +52,7 @@ class MineReportTest {
 		assertEquals("repair it with anvil, or craft or choose another tool, then " + REST, next(Stop.TOOL_WEARS_OUT, Outlook.OPEN));
 		assertEquals("go to another place with goto, then " + REST, next(Stop.STUCK, Outlook.OPEN));
 		assertEquals(REST, next(Stop.TIME_UP, Outlook.HIGHER));
+		assertEquals("decide first what to do about what has happened; to go on, " + REST, next(Stop.EVENT, Outlook.HIGHER));
 		assertEquals("get 3 blocks such as dirt, then " + REST, next(null, Outlook.HIGHER));
 	}
 
@@ -105,6 +106,9 @@ class MineReportTest {
 		List<Left> beside = List.of(new Left(new Pos(1, 1, 3), null, Outlook.OPEN));
 		assertEquals("could not mine any iron_ore: the time for one call is over; you are at 1,2,3, and the nearest iron_ore is 1 block away at 1,1,3",
 			new MineReport(IRON, 1, beside).told(1, Stop.TIME_UP, SCENE).reason());
+		assertEquals("ERR NOT_MINED | could not mine any iron_ore: something has happened that you decide about first; you are at 1,2,3, and the nearest iron_ore is 1 block away at"
+			+ " 1,1,3 | hint=decide first what to do about what has happened; to go on, call mine again with the same x, y, z and count; it goes on from where you are now",
+			new MineReport(IRON, 1, beside).told(1, Stop.EVENT, SCENE).text());
 	}
 
 	@Test

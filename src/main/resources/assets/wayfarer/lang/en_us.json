@@ -147,6 +147,7 @@
 	"error.wayfarer.not_read": "the text could not be read",
 	"error.wayfarer.not_saved": "the note was not saved",
 	"error.wayfarer.not_written": "the text was not written",
+	"error.wayfarer.interrupted": "something happened to another player",
 	"error.wayfarer.busy": "another action is still running",
 	"error.wayfarer.timeout": "the game did not answer in time",
 	"error.wayfarer.internal": "a bug in the mod"

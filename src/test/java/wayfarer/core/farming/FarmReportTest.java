@@ -96,6 +96,8 @@ class FarmReportTest {
 	void afterAStopTheNextStepIsToCallAgain() {
 		String late = report(tally(1, 0, 0), Wish.of(null, false), RIPE).told(Stop.TIME_UP, SCENE).text();
 		assertTrue(late.startsWith("OK harvested=1 planted=0 tilled=0 left=1 stopped=time_up pos=1,64,2 hint=\"" + AGAIN + "\"\n"), late);
+		String called = report(tally(1, 0, 0), Wish.of(null, false), RIPE).told(Stop.EVENT, SCENE).text();
+		assertTrue(called.startsWith("OK harvested=1 planted=0 tilled=0 left=1 stopped=event pos=1,64,2 hint=\"decide first what to do about what has happened; to go on, " + AGAIN + "\"\n"), called);
 		String stuck = report(tally(1, 0, 0), Wish.of(null, false), RIPE).told(Stop.STUCK, SCENE).text();
 		assertTrue(stuck.startsWith("OK harvested=1 planted=0 tilled=0 left=1 stopped=stuck pos=1,64,2 hint=\"" + ErrorCode.NOT_FARMED.hint() + "\"\n"), stuck);
 	}

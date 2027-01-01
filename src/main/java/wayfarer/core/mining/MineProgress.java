@@ -37,6 +37,7 @@ public final class MineProgress extends CallProgress {
 		if (outcome == ToolChoice.Outcome.WEARS_OUT) return Stop.TOOL_WEARS_OUT;
 		if (!room) return Stop.INVENTORY_FULL;
 		if (isStuck()) return Stop.STUCK;
-		return hasTimeFor(0) ? null : Stop.TIME_UP;
+		if (hasTimeFor(0)) return null;
+		return windsUp() ? Stop.EVENT : Stop.TIME_UP;
 	}
 }

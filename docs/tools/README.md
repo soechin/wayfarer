@@ -95,6 +95,7 @@ ERR CODE | reason | hint=next step
 | `NOT_SWITCHED` | switch_block stopped before the server confirmed the state that the block was to get | call switch_block again and give state, so that it stays when it has changed already |
 | `ATTACKED` | A mob attacked the player during an action, so that they [fight back by themselves](#fighting-back) or [get out of dragon's breath](#dragons-breath), or did so since the AI looked last, or the call was sent before the AI knew how that went | call get_status until it no longer says fighting=true or escaping=true, then call get_surroundings and go on |
 | `IN_LAVA` | The player got into lava during an action, so that they [get out by themselves](#out-of-lava), or was in lava since the AI looked last, or the call was sent before the AI knew how that went | call get_status until it says that you are out, then call get_surroundings and go on |
+| `INTERRUPTED` | Something has happened [to another player](#when-something-happens-to-another-player) that the AI decides about first: the call was sent before the AI knew of it, or is long work that has not begun for that | decide what to do about that, then call again what you still need |
 | `NOT_KILLED` | attack stopped before a mob was dead | call get_surroundings to see what is around you |
 | `NOT_HIT` | shoot stopped before an arrow had hit | call shoot again; when that fails too, shoot from another place |
 | `NOT_EATEN` | eat stopped before the server confirmed that something was eaten or drunk | call eat again |
@@ -138,6 +139,9 @@ events
 | `attacked` | a mob that has [attacked the player](#fighting-back), or [dragon's breath](#dragons-breath) |
 | `in_lava` | the player was [in lava](#out-of-lava) |
 | `died` | [what killed the player, and where](respawn.md#coming-back-without-this-tool), unless `respawn` has told it |
+| `player_to_bed`, `player_attacked` | another player has gone to bed, or a mob attacks them near the player. [Long work winds up for that](#when-something-happens-to-another-player) |
+| `player_died` | `name` of another player, `of` and `killer` as in [respawn](respawn.md#what-killed-the-player) |
+| `player_joined`, `player_left` | `name` of another player who has come into the game, or left it. Who has left and come back by then is not told, and the other way round |
 | `wearing_out` | `item`, how many `uses` it has left, and the `slot` where it is, such as `head`, `main_hand` or, for a shield, `off_hand`, named as in [get_status](get_status.md#equipment), with a `hint` |
 | `inventory_full` | Only a `hint`. The last empty slot of the inventory is gone |
 | `notes` | `n`, how many [notes](read_notes.md#when-to-call-it) there are, or `unreadable=true`. It comes when the player has entered the world or the AI has connected |
@@ -517,6 +521,36 @@ The server gets the look as it is:
 
 An enderman that is angry already is not taken into account.
 
+## When something happens to another player
+
+Two things can matter more than what the AI is doing:
+
+| Event | When | Values |
+|---|---|---|
+| `player_to_bed` | Another player lies down in a bed, and the night needs more sleepers. Once in a night, and again when more of them sleep than ever in it | `name`, of those that the player sees; how many others are `sleeping`; how many players are `needed` for the night to pass |
+| `player_attacked` | A mob hurts another player within 32 blocks. Once in a fight, which is over when no mob has hurt them for 15 seconds | `name`, what hurts them as `by`, `pos`, `dir`, `dist` and `health` as in [get_surroundings](get_surroundings.md#players) |
+
+Long work then **winds up**: it begins nothing new, puts in order what it would leave half done, and ends. What to do about it is up to the AI:
+
+```
+OK built=41 left=63 stopped=event pos=14,64,-7 hint="decide first what to do about what has happened; to go on, call build again with the same arguments"
+left
+- oak_planks n=63 at=10..18,67..69,-3
+events
+- player_to_bed name=Alex sleeping=1 needed=2 hint="the night passes as soon as needed= players sleep; to be one of them, call sleep"
+```
+
+- **Long work** is [mine](mine.md), [level_ground](level_ground.md), [build](build.md), [build_design](build_design.md), [tear_down](tear_down.md), [farm](farm.md), [make_path](make_path.md), [goto](goto.md), [sail](sail.md), [fish](fish.md) and [barter](barter.md).
+- **Put in order** is what the player leaves behind: they finish the block in hand, come down from their pillar and take it away, dig what would be left in the air, close the door behind them, bring the line in and pick up what lies there.
+- **Everything else goes on to its end**, such as a fight, sleeping or eating, and its reply brings the event. So does [pen_animal](pen_animal.md), because the animal would be left on the lead.
+- **Calls that the AI has sent before it knew** are answered with `ERR INTERRUPTED`, as after [an attack](#fighting-back). So is long work that is called before the AI has been told. The reason has the event, and the same call again begins.
+- **What is over by then is not told**, such as when all have got up, unless work has ended for it.
+- What happens to the player themselves [comes first](#fighting-back) and ends everything at once, as ever.
+
+A fall, fire or a blow of another player does not count as an attack. Who sleeps is known only from what the server says, which it does not where nobody can sleep through the night.
+
+`player_died`, `player_joined` and `player_left` are only told. They end no work.
+
 ## Blocks in creative mode
 
 In creative mode the tools that place blocks take every block that they need by themselves, as a player does from the inventory of that mode. So the AI can build with an empty inventory. That holds for [place_block](place_block.md), [build](build.md) and [build_design](build_design.md) with their helper blocks, [make_path](make_path.md), [level_ground](level_ground.md), what [mine](mine.md) and [tear_down](tear_down.md) place to stand on or to mend a floor, and what [farm](farm.md) plants.
@@ -827,6 +861,27 @@ For what is too far away or behind something, on a long floor at y=250, mostly w
 ### FriendsGameTest
 
 - Where another player stands, `place_block` names them.
+- Who comes into the game, dies in lava and leaves it is told with the next reply, each once.
+
+### InterruptGameTest
+
+Alex, a player of the test, is 10 to 30 blocks away from the player. Each time the reply has `stopped=event`, the hint and the event.
+
+Alex goes to bed:
+
+- During a `goto`: it ends within a few blocks. A second `goto` and a `break_block` that were sent with it are `ERR INTERRUPTED`, and the next one arrives.
+- Before a `goto`: it does not begin. The same again arrives.
+- Before a `place_block`: the block is placed, and the reply brings the event. When Alex gets up and lies down again in the same night, nothing is told.
+- While the player goes through a door: they close it behind them first.
+- During a `make_path` and a `mine`: they end soon.
+- While the player digs away a high wall from a pillar: no helper block is left, nothing of the wall is up in the air, and the player is on the ground.
+
+A zombie hits Alex while the player builds a column from a pillar:
+
+- The player comes down, and the pillar is gone.
+- At the next hit in the same fight, the column is built to its end.
+
+When Alex falls, a `goto` arrives.
 
 ### WearNewsGameTest
 

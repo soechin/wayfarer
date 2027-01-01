@@ -401,7 +401,7 @@ final class Moving {
 		if (through != null) leftOpen.addAll(through.leftOpen());
 		// With a door that did not open, the work looks for what else there is to do.
 		through = new DoorWalk(player, goal, new Journey(search, route), () -> Walking.around(player), (world, start, way) -> Walking.along(player, world, goal, start, way, true),
-			() -> new WayAhead(null, ToolResult.error(ErrorCode.STUCK, "a door on the way did not open")));
+			() -> new WayAhead(null, ToolResult.error(ErrorCode.STUCK, "a door on the way did not open")), false);
 		doing.begin(Ready.to(through), result -> {
 			if (!result.ok()) progress.failed(place);
 		});

@@ -89,6 +89,12 @@ final class FishingTrip implements Action {
 	}
 
 	@Override
+	public boolean windsUp() {
+		progress.windUp();
+		return true;
+	}
+
+	@Override
 	public ToolResult tick() {
 		progress.tick();
 		if (in) return follow();

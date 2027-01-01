@@ -154,6 +154,7 @@ What is in the way is dug only when it is [natural](make_path.md#what-it-digs), 
 | `stopped` | When |
 |---|---|
 | `time_up` | After 42 seconds it begins with no further block, but still gets down from its pillar and picks up what lies there. It answers after 55 seconds at the latest, because Claude Code waits 60 for a tool when nobody has told it otherwise |
+| `event` | Something has happened [to another player](README.md#when-something-happens-to-another-player). It ends as with `time_up` |
 | `no_more` | There are fewer than `count`, and nothing more of the vein or the tree can be mined |
 | `none_near` | There are fewer than `count`, and [no place to dig more](#ground-and-rock) is near |
 | `inventory_full` | There is no room for one more of what drops. In creative mode it needs no room, because blocks drop nothing there |

@@ -123,6 +123,11 @@ public enum ErrorCode {
 	NOT_SAVED("call write_note again; when that fails too, go on without the note"),
 	/** write_text stopped before the server had confirmed the text; the reason says when it may be there. */
 	NOT_WRITTEN("call read_text to see what is there now"),
+	/**
+	 * Something has happened to another player that the AI decides about first: long work was not begun for that reason, or the call was sent before the AI knew of
+	 * it. The reason says what has happened.
+	 */
+	INTERRUPTED("decide what to do about that, then call again what you still need"),
 	/** An action such as goto was called while another one was still running. */
 	BUSY("call it again when the other call has answered"),
 	/** The game did not answer in time. */

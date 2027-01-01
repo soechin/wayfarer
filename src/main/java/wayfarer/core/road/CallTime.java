@@ -6,6 +6,7 @@ public final class CallTime {
 	private final int max;
 	private int ticks;
 	private boolean late;
+	private boolean windsUp;
 
 	/**
 	 * @param work after so many nothing new is begun
@@ -24,6 +25,17 @@ public final class CallTime {
 	/** How many have passed. */
 	public int ticks() {
 		return ticks;
+	}
+
+	/** From now on nothing new is begun, because something has happened that the AI decides about first. */
+	public void windUp() {
+		late = true;
+		windsUp = true;
+	}
+
+	/** Whether it ends for that reason. */
+	public boolean windsUp() {
+		return windsUp;
 	}
 
 	/** Whether there is time to begin something that takes so many ticks. If not, nothing is begun any more. */

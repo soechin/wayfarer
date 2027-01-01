@@ -62,4 +62,13 @@ class RoadProgressTest {
 		assertFalse(progress.isStuck());
 		assertEquals(294, progress.trip().closest());
 	}
+
+	@Test
+	void isOverWhenSomethingHasHappened() {
+		assertFalse(progress.windsUp());
+		assertFalse(progress.isOver(ORIGIN));
+		progress.windUp();
+		assertTrue(progress.windsUp());
+		assertTrue(progress.isOver(ORIGIN));
+	}
 }

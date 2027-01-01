@@ -35,6 +35,7 @@ Choose the next feature in this order:
 - **The bow is only for enemies that the player cannot get to.** Where there is a way, they fight by hand. `attack` and fighting back decide that by themselves, so `shoot` refuses mobs and names `attack`.
 - **A fight takes the same ways as `goto`**: through closed doors, which are closed again afterwards, and up walls of 2 or 3 blocks on placed blocks. So there is one rule for where the player gets.
 - **The ender dragon is fought with a sword.** Endless arrows are rare, so that has to be enough. A bow is only a help while it flies, from at most 40 blocks away.
+- **When another player goes to bed, or a mob attacks them near by, long work winds up, and the AI decides what to do.** It first puts in order what it would leave half done. What happens to the player themselves ends it at once. That another player has died, come or left is only told, and so is nightfall.
 
 ## Architecture
 

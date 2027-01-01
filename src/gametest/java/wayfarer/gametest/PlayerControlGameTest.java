@@ -17,6 +17,7 @@ import wayfarer.client.control.OffHand;
 import wayfarer.client.control.PlayerControl;
 import wayfarer.core.control.Control;
 import wayfarer.core.hud.Phrase;
+import wayfarer.core.others.OthersNews;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
@@ -145,7 +146,7 @@ public class PlayerControlGameTest implements FabricClientGameTest {
 		}
 		Control pause = new Control();
 		AtomicBoolean aside = new AtomicBoolean();
-		PlayerControl control = new PlayerControl(pause, List.of((_, _) -> aside.get() ? Aside.Taken.STANDING : Aside.Taken.NO), List.of(), List.of(), new OffHand(_ -> false));
+		PlayerControl control = new PlayerControl(pause, List.of((_, _) -> aside.get() ? Aside.Taken.STANDING : Aside.Taken.NO), List.of(), List.of(), new OffHand(_ -> false), new OthersNews());
 		// A listener cannot be taken away again, and this control must not play on beside the real one in the scenarios that follow.
 		AtomicBoolean over = new AtomicBoolean();
 		ctx.runOnClient(_ -> ClientTickEvents.START_CLIENT_TICK.register(mc -> {

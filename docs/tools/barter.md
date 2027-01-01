@@ -42,6 +42,7 @@ Values of `stopped`, each with a `hint` that says what to do. None of them is an
 | Value | Meaning | What to do |
 |---|---|---|
 | `time_up` | It was time to answer | Call `barter` again |
+| `event` | Something has happened [to another player](README.md#when-something-happens-to-another-player). The piglin still answers the last ingot | Decide about that, then call `barter` again |
 | `no_gold` | The player has no ingot left | Smelt `raw_gold`, or craft one from 9 `gold_nugget` |
 
 ## Which piglin

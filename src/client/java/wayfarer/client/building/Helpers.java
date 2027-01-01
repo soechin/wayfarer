@@ -150,8 +150,17 @@ final class Helpers {
 
 	/** How many there is time for to go up and down on, whether they have as many or not. */
 	private int inTime() {
-		int each = RAISE + (blocks.all() == 0 ? 0 : pillar.breaking(BlockSurroundings.pos(player.blockPosition())));
-		return WorkProgress.PILLAR_TICKS / each;
+		return WorkProgress.PILLAR_TICKS / each();
+	}
+
+	/** How long it takes to go up on one and to take it away again on the way down. */
+	private int each() {
+		return RAISE + (blocks.all() == 0 ? 0 : pillar.breaking(BlockSurroundings.pos(player.blockPosition())));
+	}
+
+	/** How long it takes to get up to that height on a pillar and down again. They reach something there from farther down, which leaves time to go to it. */
+	int ticksUpTo(int y) {
+		return Math.max(0, y - player.getBlockY()) * each();
 	}
 
 	/** How many they have when they are down from the pillar. */

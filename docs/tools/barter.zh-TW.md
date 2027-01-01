@@ -42,6 +42,7 @@ OK given=2 left=0 stopped=no_gold hint="smelt raw_gold, or craft it from 9 gold_
 | 值 | 意思 | 怎麼辦 |
 |---|---|---|
 | `time_up` | 該回傳結果了 | 再呼叫一次 `barter` |
+| `event` | [其他玩家有狀況](README.zh-TW.md#其他玩家有狀況時)。最後一個金錠還是會等豬布林回應 | 先決定怎麼辦，再呼叫一次 `barter` |
 | `no_gold` | 玩家沒有金錠了 | 燒 `raw_gold`，或用 9 個 `gold_nugget` 合成 |
 
 ## 給哪一隻

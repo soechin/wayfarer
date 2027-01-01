@@ -146,7 +146,7 @@
 | 吃東西、喝牛奶和藥水 | ✅ | [eat](tools/eat.zh-TW.md) | |
 | 吃有害的東西 | 🚫 | [eat](tools/eat.zh-TW.md) | |
 | 睡覺，並在床邊重生 | ✅ | [sleep](tools/sleep.zh-TW.md)、[respawn](tools/respawn.zh-TW.md) | |
-| 和其他人一起睡過夜 | ✅ | [sleep](tools/sleep.zh-TW.md) | 會躺著等其他人 |
+| 和其他人一起睡過夜 | ✅ | [sleep](tools/sleep.zh-TW.md) | 有人上床時 AI 會知道，也會躺著等其他人 |
 | 打凋零怪、伏守者、遠古深海守衛或突襲 | 🟡 | [attack](tools/attack.zh-TW.md) | 只有對每種生物都一樣的打法：打靠近到搆得到的，很可能會被打死時就不打 |
 | 射終界水晶 | ✅ | [shoot](tools/shoot.zh-TW.md) | |
 | 爬到終界水晶旁邊徒手炸掉 | ✅ | [attack](tools/attack.zh-TW.md#終界水晶) | |
@@ -189,6 +189,8 @@
 | 讀告示牌和書、寫書 | ✅ | [read_text](tools/read_text.zh-TW.md)、[write_text](tools/write_text.zh-TW.md) | |
 | 看聊天、在聊天裡說話 | ⬜ | | |
 | 看其他玩家在哪裡 | ✅ | [get_surroundings](tools/get_surroundings.zh-TW.md#玩家) | 很遠時只知道方向 |
+| 注意到其他玩家發生什麼事 | ✅ | [事件](tools/README.zh-TW.md#其他玩家有狀況時) | 誰上床、在附近被攻擊、死亡、進出遊戲。被攻擊只有 32 格內才知道 |
+| 在戰鬥中幫其他玩家 | ✅ | [attack](tools/attack.zh-TW.md) | |
 | 拿東西給其他玩家 | ✅ | [drop](tools/drop.zh-TW.md) | |
 | 跟著其他玩家走 | 🟡 | [goto](tools/goto.zh-TW.md) | 只能一次次走到對方剛才站的地方 |
 

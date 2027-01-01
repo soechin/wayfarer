@@ -35,4 +35,11 @@ class SailReportTest {
 		assertEquals("there may be something in its chest", SailReport.whyLeft(false, true, false));
 		assertEquals("there is no room for it in the inventory", SailReport.whyLeft(false, false, false));
 	}
+
+	@Test
+	void onTheWayWhenSomethingHasHappened() {
+		String hint = " hint=\"decide first what to do about what has happened; to go on, call sail again with the same target to go on from there\"";
+		assertEquals("OK pos=1,2,3 left=70 riding=oak_boat stopped=event" + hint, SailReport.stopped("1,2,3", 70, "oak_boat"));
+		assertEquals("OK pos=1,2,3 left=70 stopped=event" + hint, SailReport.stopped("1,2,3", 70, null));
+	}
 }

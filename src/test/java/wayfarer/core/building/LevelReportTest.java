@@ -40,6 +40,7 @@ class LevelReportTest {
 	@Test
 	void aStopThatConcernsEverythingHasItsOwnNextStep() {
 		assertNext("stopped=time_up", AGAIN, Stop.TIME_UP, LevelRules.lastWayOut());
+		assertNext("stopped=event", "decide first what to do about what has happened; to go on, " + AGAIN, Stop.EVENT, LevelRules.lastWayOut());
 		assertNext("stopped=inventory_full", "put things into a chest or drop some, then " + AGAIN, Stop.INVENTORY_FULL, LevelRules.lastWayOut());
 		assertNext("stopped=no_blocks", "get one of these for each hole: cobblestone, cobbled_deepslate, andesite, diorite, granite, tuff, basalt, blackstone, end_stone,"
 			+ " dirt, netherrack, then " + AGAIN, Stop.NO_BLOCKS, LevelRules.lastWayOut());

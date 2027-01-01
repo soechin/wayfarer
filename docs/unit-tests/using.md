@@ -156,6 +156,7 @@ When a call to `barter` ends.
 | `withoutGoldItDoesNotBegin` | Without an ingot, it is an error that says how to get one |
 | `norGoOn` | When they run out after the first, it is `stopped=no_gold` |
 | `theLastOneIsAnsweredInTime` | The last ingot and what comes for it fit into the 140 seconds |
+| `whenSomethingHasHappenedItGivesNoMore` | When the work is to wind up, it gives no further ingot, and the reply says what to decide first |
 
 ## BartersTest
 

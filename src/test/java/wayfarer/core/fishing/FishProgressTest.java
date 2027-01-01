@@ -93,4 +93,11 @@ class FishProgressTest {
 	private ToolResult end(int free, Choice rod) {
 		return progress.end(catches, free, rod, 62);
 	}
+
+	@Test
+	void whenSomethingHasHappenedTheLineComesInAndIsNotCastAgain() {
+		progress.windUp();
+		assertTrue(progress.late());
+		assertEquals("OK caught=0 uses=62 stopped=event hint=\"decide first what to do about what has happened; to go on, call fish again\"", end(1, ROD).text());
+	}
 }

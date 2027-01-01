@@ -192,6 +192,12 @@ abstract class DigWork implements Action {
 	}
 
 	@Override
+	public boolean windsUp() {
+		progress.windUp();
+		return true;
+	}
+
+	@Override
 	public ToolResult tick() {
 		boolean last = progress.tick();
 		doing.goOn();
@@ -228,17 +234,25 @@ abstract class DigWork implements Action {
 		List<Task> tasks = tasks();
 		if (stop == null) stop = progress.stop(null);
 		over |= stop != null;
-		// They get at what is in the air from where they have dug the gap below it.
-		if (stop == Stop.TIME_UP && progress.hasTimeToFinish(toFinish) && act(look, reachable(open(inTheAir.stream().map(Task::digging)).toList()))) return null;
+		List<Task> halfDone = stop != null && stop.isBreak() && progress.hasTimeToFinish(toFinish) ? open(inTheAir.stream().map(Task::digging)).toList() : List.of();
+		// They get at most of what is in the air from where they have dug the gap below it.
+		if (!halfDone.isEmpty() && act(look, reachable(halfDone))) return null;
+		// For the rest they go elsewhere, also up on another pillar, unless the call has gone on for too long for that.
+		boolean finishes = !halfDone.isEmpty() && progress.hasTimeToFinish(toFinish + helpers.ticksUpTo(halfDone.stream().mapToInt(task -> task.pos().y()).max().orElse(0)));
 		if (!over && !helpers.hold(look.place) && save(look)) return null;
-		Reachable reachable = reachable(tasks);
+		Reachable reachable = reachable(finishes ? halfDone : tasks);
 		if (!over && (act(look, reachable) || doBesides(look))) return null;
 		if (helpers.hold(look.place)) {
-			if (over || !moving.higher(look, reachable, Stage.ANY, (task, place, blocks) -> may(look, task, place, blocks))) moving.lower(look, Stage.ANY);
+			if (over && !finishes || !moving.higher(look, reachable, Stage.ANY, (task, place, blocks) -> may(look, task, place, blocks))) moving.lower(look, Stage.ANY);
 			return null;
 		}
 		Predicate<Pos> none = _ -> false;
-		return moving.clearHere(look, none) || !over && goOn(look, tasks, reachable) || moving.clear(look, none) || moving.back(look) || gather(look) ? null : report();
+		return moving.clearHere(look, none) || (finishes ? finish(look, halfDone, reachable) : !over && goOn(look, tasks, reachable)) || moving.clear(look, none) || moving.back(look) || gather(look) ? null : report();
+	}
+
+	/** Goes to where the player gets at what would be left up in the air; answers whether there is anything to try for it. */
+	private boolean finish(Look look, List<Task> halfDone, Reachable reachable) {
+		return go(look, reachable, 0) || go(look, reachable, helpers.growth()) || leave(halfDone);
 	}
 
 	/** Begins with something that this place needs besides its blocks; answers whether there is anything like that. */

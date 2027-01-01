@@ -114,6 +114,16 @@ public interface Action extends Watchable {
 		return false;
 	}
 
+	/**
+	 * Asks long work to end soon, because something has happened that the AI decides about before it goes on: from now on it begins nothing new, and only puts in order
+	 * what it would otherwise leave half done, such as the blocks under the player's feet. Can be asked in each tick, and before the first one.
+	 *
+	 * @return whether it does. What is over soon anyway goes on, and so does what must not end like that, such as a fight
+	 */
+	default boolean windsUp() {
+		return false;
+	}
+
 	/** Does what one game tick needs; answers the reply when the action is over, otherwise null. */
 	ToolResult tick();
 

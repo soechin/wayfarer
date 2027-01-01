@@ -95,7 +95,7 @@ public final class Approaching {
 		Goal end = Goal.at(way.route().places().getLast());
 		// Not at a sprint: that would save less than 2 seconds, and scares some animals, such as armadillos (vanilla Armadillo.isScaredBy).
 		DoorWalk walk = new DoorWalk(player, end, new Journey(search, way.route()), () -> Walking.climbing(player),
-			(grid, from, steps) -> Walking.along(player, grid, end, from, steps, false), () -> look.find(search));
+			(grid, from, steps) -> Walking.along(player, grid, end, from, steps, false), () -> look.find(search), false);
 		return walk(player, walk, cancelled, before, reply -> approach.walked(look.blocks, reply));
 	}
 

@@ -91,10 +91,10 @@ public record MineReport(Lode lode, int all, List<Left> left) {
 		String none = "could not mine any " + lode.name() + ": ";
 		String here = "; you are at " + text(pos);
 		Left next = left.stream().filter(block -> block.outlook() == Outlook.OPEN).min(Comparator.comparingDouble(block -> pos.straight(block.pos()))).orElse(null);
-		if (stop == Stop.TIME_UP && next != null) {
+		if (stop != null && stop.isBreak() && next != null) {
 			long distance = Math.round(pos.straight(next.pos()));
 			return ToolResult.error(ErrorCode.NOT_MINED, none + stop.reason() + here + ", and the nearest " + lode.name() + " is " + distance
-				+ (distance == 1 ? " block" : " blocks") + " away at " + text(next.pos()), GO_ON);
+				+ (distance == 1 ? " block" : " blocks") + " away at " + text(next.pos()), stop.next(GO_ON));
 		}
 		Left kept = left.stream().filter(block -> block.why() != null).findFirst().orElse(null);
 		String why = kept != null ? kept.why() : stop == null ? "it was not reached" : stop.reason();

@@ -396,6 +396,7 @@ When one call begins with no further block.
 | `whatStopsOnlyThisWorkIsToldFirst` | That no blocks are left is told before failures, and these before the time |
 | `aPostponedPlaceComesAgainLater` | A place with a mob in it is tried again after 5 seconds, and others meanwhile |
 | `aPlaceIsPostponedOnlySoOftenAndThatIsNoFailure` | The third time it is given up, and it never ends the call |
+| `whenSomethingHasHappenedWhatIsHalfDoneIsFinished` | When the work is to wind up, it stops with `event`, and there is still time to finish what is half done |
 
 ## BlockLinesTest
 

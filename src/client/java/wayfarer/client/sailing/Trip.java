@@ -45,6 +45,8 @@ final class Trip implements Action {
 	/** Where they stand when they begin to take it along, or null when they do that from the water. */
 	private Pos shore;
 	private int ticks;
+	/** Whether they stay on the way, because something has happened that the AI decides about first. What is done at the shore goes on to its end. */
+	private boolean windsUp;
 
 	private Trip(LocalPlayer player, WaysOver ways, OwnBoat own) {
 		this.player = player;
@@ -88,7 +90,10 @@ final class Trip implements Action {
 		Grid grid = Walking.around(player);
 		// Who swims does it where they are, see WaysOver.
 		if (grid.swims(Walking.place(player, grid))) next = then;
-		else begin(Walking.to(player, grid, Goal.at(to), null), then);
+		else begin(Walking.to(player, grid, Goal.at(to), null), () -> {
+			if (windsUp) reply = ToolResult.ok(SailReport.stopped(here(), left(), null));
+			else then.run();
+		});
 	}
 
 	private void launch(Launching launching, Voyage voyage) {
@@ -105,13 +110,15 @@ final class Trip implements Action {
 
 	private void row(Voyage voyage) {
 		rowing = new Rowing(player, boat, ways, voyage, ticks);
+		if (windsUp) rowing.windUp();
 		begin(Ready.to(rowing), () -> {
 			Float yaw = rowing.yawAshore();
 			Pos to = rowing.shore();
-			int left = rowing.isThere() ? 0 : left();
+			boolean there = rowing.isThere();
 			rowing = null;
 			if (yaw != null) begin(Ready.to(new GettingOut(player, boat, yaw, Shore.isOverTheTop(to, Boats.height(boat)))), () -> goAshore(to));
-			else reply = ToolResult.ok(SailReport.afloat(here(), left, Boats.id(boat)));
+			else if (windsUp && !there) reply = ToolResult.ok(SailReport.stopped(here(), left(), Boats.id(boat)));
+			else reply = ToolResult.ok(SailReport.afloat(here(), there ? 0 : left(), Boats.id(boat)));
 		});
 	}
 
@@ -222,6 +229,13 @@ final class Trip implements Action {
 	@Override
 	public boolean outlasts(Interruption why) {
 		return why == Interruption.ATTACKED && rowing != null && rowing.getsAway();
+	}
+
+	@Override
+	public boolean windsUp() {
+		windsUp = true;
+		if (rowing != null) rowing.windUp();
+		return true;
 	}
 
 	@Override

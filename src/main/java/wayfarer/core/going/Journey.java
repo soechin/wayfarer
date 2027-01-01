@@ -5,6 +5,7 @@ import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Way;
+import wayfarer.core.others.Matter;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
@@ -260,9 +261,28 @@ public final class Journey {
 	 * @param closed whether the player sees that a door is not open any more, because somebody else has closed or broken it since
 	 */
 	public ToolResult arrived(String pos, Predicate<Door> closed) {
+		return told(pos, route.left(), null, route.goOn(), closed);
+	}
+
+	/** Whether nothing is left half done where the player is, such as a door that they still have to close. */
+	public boolean canEnd() {
+		return toClose.isEmpty();
+	}
+
+	/**
+	 * The reply for a player who stays on the way, because something has happened that the AI decides about first.
+	 *
+	 * @param left about how many steps it still is to where they were going
+	 * @param closed as for {@link #arrived}
+	 */
+	public ToolResult stopped(String pos, int left, Predicate<Door> closed) {
+		return told(pos, left, Matter.STOPPED, Matter.first(GO_ON), closed);
+	}
+
+	private ToolResult told(String pos, int steps, String stopped, String hint, Predicate<Door> closed) {
 		Leftovers left = new Leftovers(leftOpen.stream().filter(closed.negate()).toList(), leftBlocks);
-		return ToolResult.ok(Kv.of("OK").put("pos", pos).put("left", route.left() == 0 ? null : route.left())
-			.put("left_open", left.openTexts()).put("one_way", Leftovers.texts(List.copyOf(oneWay))).put("left_blocks", left.blockTexts()).quote("hint", route.goOn()));
+		return ToolResult.ok(Kv.of("OK").put("pos", pos).put("left", steps == 0 ? null : steps).put("stopped", stopped)
+			.put("left_open", left.openTexts()).put("one_way", Leftovers.texts(List.copyOf(oneWay))).put("left_blocks", left.blockTexts()).quote("hint", hint));
 	}
 
 	/**

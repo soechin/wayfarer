@@ -107,6 +107,7 @@ When to begin no further block.
 | `itStopsBeforeAGoodToolBreaks` | It stops when the only one left is about to break and worth a repair |
 | `itStopsWithoutRoom` | It stops when the inventory is full |
 | `itStopsWhenOneThingAfterAnotherGoesWrong` | It stops after three failures in a row, and a success in between starts the count again |
+| `whenSomethingHasHappenedNoFurtherBlockIsBegun` | When the work is to wind up, it stops with `event` before the next block |
 
 ## MineReportTest
 
