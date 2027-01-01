@@ -66,9 +66,9 @@ public final class Reach implements Places {
 		private int begins;
 		private int outside;
 		/** To which areas the places belong where a pillar can stand over which one gets up here, each with how many there are. */
-		private final Map<Area, Integer> feet = new HashMap<>();
+		private final Map<Area, Integer> feet = new LinkedHashMap<>();
 		/** To which areas one gets over a pillar from here. */
-		private final Map<Area, Integer> tops = new HashMap<>();
+		private final Map<Area, Integer> tops = new LinkedHashMap<>();
 		private boolean isOpen;
 		private boolean isReached;
 	}
@@ -288,7 +288,8 @@ public final class Reach implements Places {
 			tally.isReached = isReached;
 			if (area.places().isEmpty()) tallies.remove(area);
 		}
-		Set<Pos> changed = Set.copyOf(moved);
+		// In the order in which they have moved. That of Set.copyOf is another one each time the game runs, and so would be the way in which something is built.
+		Set<Pos> changed = new LinkedHashSet<>(moved);
 		moved.clear();
 		return changed;
 	}

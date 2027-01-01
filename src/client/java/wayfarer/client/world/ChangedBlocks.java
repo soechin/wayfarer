@@ -56,7 +56,7 @@ public final class ChangedBlocks {
 		for (int x = SectionPos.blockToSectionCoord(box.x1()); x <= SectionPos.blockToSectionCoord(box.x2()); x++) {
 			for (int z = SectionPos.blockToSectionCoord(box.z1()); z <= SectionPos.blockToSectionCoord(box.z2()); z++) now.add(level.getChunkSource().getChunkNow(x, z));
 		}
-		Set<Pos> since = everywhere || !now.equals(chunks) ? null : Set.copyOf(places);
+		Set<Pos> since = everywhere || !now.equals(chunks) ? null : new HashSet<>(places);
 		chunks = now;
 		everywhere = false;
 		places.clear();
