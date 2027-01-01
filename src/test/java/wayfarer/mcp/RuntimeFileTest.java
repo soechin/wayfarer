@@ -19,7 +19,7 @@ class RuntimeFileTest {
 
 	@Test
 	void writesPortTokenAndUrlReadableOnlyByTheOwner(@TempDir Path dir) throws Exception {
-		Path f = RuntimeFile.write(dir.resolve("home"), 1234, TOKEN);
+		Path f = RuntimeFile.write(dir.resolve("home"), 1234, TOKEN).path();
 		assertEquals("rw-------", PosixFilePermissions.toString(Files.getPosixFilePermissions(f)));
 		JsonObject o = read(f);
 		assertEquals(1234, o.get("port").getAsInt());
@@ -30,32 +30,52 @@ class RuntimeFileTest {
 
 	@Test
 	void deleteOnlyRemovesTheFileItStillOwns(@TempDir Path dir) throws Exception {
-		String newer = McpServer.newToken();
-		Path f = RuntimeFile.write(dir, 1234, TOKEN);
-		RuntimeFile.write(dir, 2345, newer);
+		RuntimeFile older = RuntimeFile.write(dir, 1234, TOKEN);
+		RuntimeFile newer = RuntimeFile.write(dir, 2345, McpServer.newToken());
+		older.delete();
+		assertEquals(2345, read(newer.path()).get("port").getAsInt(), "an older token must not remove the newer file");
 
-		RuntimeFile.delete(dir, TOKEN);
-		assertEquals(2345, read(f).get("port").getAsInt(), "an older token must not remove the newer file");
-
-		JsonObject other = read(f);
+		RuntimeFile own = RuntimeFile.write(dir.resolve("own"), 1234, TOKEN);
+		JsonObject written = read(own.path());
+		JsonObject other = written.deepCopy();
 		other.addProperty("pid", ProcessHandle.current().pid() + 1);
-		Files.writeString(f, other.toString());
-		RuntimeFile.delete(dir, newer);
-		assertTrue(Files.exists(f), "another process's file must not be removed");
+		Files.writeString(own.path(), other.toString());
+		own.delete();
+		assertTrue(Files.exists(own.path()), "another process's file must not be removed");
 
-		RuntimeFile.write(dir, 2345, newer);
-		RuntimeFile.delete(dir, newer);
-		assertFalse(Files.exists(f));
+		Files.writeString(own.path(), written.toString());
+		own.delete();
+		assertFalse(Files.exists(own.path()));
+		own.delete();
+		assertFalse(Files.exists(own.path()));
 	}
 
 	@Test
-	void deleteIgnoresMissingOrBrokenFiles(@TempDir Path dir) throws Exception {
-		RuntimeFile.delete(dir.resolve("missing"), TOKEN);
-		Files.writeString(dir.resolve(RuntimeFile.NAME), "[1]");
-		RuntimeFile.delete(dir, TOKEN);
-		Files.writeString(dir.resolve(RuntimeFile.NAME), "{not json");
-		RuntimeFile.delete(dir, TOKEN);
-		assertTrue(Files.exists(dir.resolve(RuntimeFile.NAME)));
+	void theGameFromBeforeIsFoundAgainIfItStillRuns(@TempDir Path dir) throws Exception {
+		RuntimeFile older = RuntimeFile.write(dir, 1234, TOKEN);
+		RuntimeFile.write(dir, 2345, McpServer.newToken()).delete();
+		assertEquals(1234, read(older.path()).get("port").getAsInt());
+		assertEquals("rw-------", PosixFilePermissions.toString(Files.getPosixFilePermissions(older.path())));
+
+		Process crashed = new ProcessBuilder("true").start();
+		crashed.waitFor();
+		JsonObject left = read(older.path());
+		left.addProperty("pid", crashed.pid());
+		for (String before : new String[]{left.toString(), "{}", "[1]", "{not json"}) {
+			Files.writeString(older.path(), before);
+			RuntimeFile.write(dir, 2345, McpServer.newToken()).delete();
+			assertFalse(Files.exists(older.path()), before);
+		}
+	}
+
+	@Test
+	void deleteIgnoresBrokenFiles(@TempDir Path dir) throws Exception {
+		RuntimeFile own = RuntimeFile.write(dir, 1234, TOKEN);
+		for (String broken : new String[]{"[1]", "{not json"}) {
+			Files.writeString(own.path(), broken);
+			own.delete();
+			assertTrue(Files.exists(own.path()), broken);
+		}
 	}
 
 	@Test

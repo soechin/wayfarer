@@ -222,10 +222,11 @@ public class WayfarerClient implements ClientModInitializer {
 		String version = FabricLoader.getInstance().getModContainer(Wayfarer.MOD_ID)
 			.map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("dev");
 		server = new McpServer(registry, token, version);
+		RuntimeFile file;
 		try {
 			int port = server.start(PREFERRED_PORT);
-			Path file = RuntimeFile.write(home, port, token);
-			Wayfarer.LOGGER.info("MCP server on 127.0.0.1:{}, connection info in {}", port, file);
+			file = RuntimeFile.write(home, port, token);
+			Wayfarer.LOGGER.info("MCP server on 127.0.0.1:{}, connection info in {}", port, file.path());
 			running = true;
 		} catch (IOException e) {
 			Wayfarer.LOGGER.error("Could not start the MCP server", e);
@@ -234,7 +235,7 @@ public class WayfarerClient implements ClientModInitializer {
 		}
 		ClientLifecycleEvents.CLIENT_STOPPING.register(_ -> {
 			server.close();
-			RuntimeFile.delete(home, token);
+			file.delete();
 		});
 	}
 

@@ -85,5 +85,6 @@ HTTP 和 JSON-RPC 的部分，用真的本機連線測試。
 |---|---|
 | `writesPortTokenAndUrlReadableOnlyByTheOwner` | 檔案裡有連接埠、token、網址和程序編號，而且只有擁有者能讀 |
 | `deleteOnlyRemovesTheFileItStillOwns` | token 不同或屬於其他程序的檔案不會刪 |
-| `deleteIgnoresMissingOrBrokenFiles` | 檔案不存在或讀不懂時不會出錯，壞掉的檔案會留著 |
+| `theGameFromBeforeIsFoundAgainIfItStillRuns` | 較新的遊戲關掉後，較早開的那個還在執行就放回它的檔案；當掉的或讀不懂的不放回 |
+| `deleteIgnoresBrokenFiles` | 檔案讀不懂時不會出錯，會留著 |
 | `homeComesOnlyFromTheSystemProperty` | 資料夾只由 `wayfarer.home` 決定；沒設定就沒有 |

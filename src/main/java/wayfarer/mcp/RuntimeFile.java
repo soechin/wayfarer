@@ -23,9 +23,6 @@ import java.util.Optional;
 public final class RuntimeFile {
 	public static final String NAME = "runtime.json";
 
-	private RuntimeFile() {
-	}
-
 	public static final String HOME_PROPERTY = "wayfarer.home";
 
 	/**
@@ -37,50 +34,83 @@ public final class RuntimeFile {
 		return home == null || home.isBlank() ? Optional.empty() : Optional.of(Path.of(home));
 	}
 
-	public static synchronized Path write(Path home, int port, String token) throws IOException {
+	private final Path home;
+	private final String token;
+	/** What was in the file before, or null when there was none. */
+	private final byte[] before;
+
+	private RuntimeFile(Path home, String token, byte[] before) {
+		this.home = home;
+		this.token = token;
+		this.before = before;
+	}
+
+	/** Writes it for this game, in place of that of a game that was started before. */
+	public static RuntimeFile write(Path home, int port, String token) throws IOException {
 		Files.createDirectories(home);
 		JsonObject o = new JsonObject();
 		o.addProperty("port", port);
 		o.addProperty("token", token);
 		o.addProperty("url", "http://127.0.0.1:" + port + "/mcp");
 		o.addProperty("pid", ProcessHandle.current().pid());
-		byte[] bytes = new GsonBuilder().setPrettyPrinting().create().toJson(o).getBytes(StandardCharsets.UTF_8);
 
 		Path target = home.resolve(NAME);
 		try (var channel = lockChannel(home); var _ = channel.lock()) {
-			boolean posix = home.getFileSystem().supportedFileAttributeViews().contains("posix");
-			Path tmp = posix ? Files.createTempFile(home, "runtime-", ".tmp",
-				PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")))
-				: Files.createTempFile(home, "runtime-", ".tmp");
-			try {
-				Files.write(tmp, bytes);
-				try {
-					Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-				} catch (AtomicMoveNotSupportedException e) {
-					Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING);
-				}
-			} finally {
-				Files.deleteIfExists(tmp);
-			}
+			byte[] before = Files.isRegularFile(target) ? Files.readAllBytes(target) : null;
+			replace(home, new GsonBuilder().setPrettyPrinting().create().toJson(o).getBytes(StandardCharsets.UTF_8));
+			return new RuntimeFile(home, token, before);
 		}
-		return target;
 	}
 
-	/** Removes the file only if this process with this token still owns it; a newer game may have replaced it. */
-	public static synchronized void delete(Path home, String token) {
+	public Path path() {
+		return home.resolve(NAME);
+	}
+
+	private static void replace(Path home, byte[] bytes) throws IOException {
 		Path target = home.resolve(NAME);
-		if (!Files.isRegularFile(target)) return;
-		try (var channel = lockChannel(home); var _ = channel.lock()) {
-			var parsed = JsonParser.parseString(Files.readString(target, StandardCharsets.UTF_8));
-			if (!parsed.isJsonObject()) return;
-			var info = parsed.getAsJsonObject();
-			if (new JsonPrimitive(ProcessHandle.current().pid()).equals(info.get("pid"))
-				&& new JsonPrimitive(token).equals(info.get("token"))) {
-				Files.deleteIfExists(target);
+		boolean posix = home.getFileSystem().supportedFileAttributeViews().contains("posix");
+		Path tmp = posix ? Files.createTempFile(home, "runtime-", ".tmp",
+			PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")))
+			: Files.createTempFile(home, "runtime-", ".tmp");
+		try {
+			Files.write(tmp, bytes);
+			try {
+				Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+			} catch (AtomicMoveNotSupportedException e) {
+				Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING);
 			}
+		} finally {
+			Files.deleteIfExists(tmp);
+		}
+	}
+
+	/**
+	 * Removes the file only if this process with this token still owns it; a newer game may have replaced it. When the game whose file was there before still
+	 * runs, that one comes back, so that the AI finds it again.
+	 */
+	public void delete() {
+		if (!Files.isRegularFile(path())) return;
+		try (var channel = lockChannel(home); var _ = channel.lock()) {
+			JsonObject info = parse(Files.readAllBytes(path()));
+			if (!new JsonPrimitive(ProcessHandle.current().pid()).equals(info.get("pid")) || !new JsonPrimitive(token).equals(info.get("token"))) return;
+			if (before != null && isRunning(before)) replace(home, before);
+			else Files.deleteIfExists(path());
 		} catch (IOException | JsonParseException ignored) {
 			// Cleanup on exit may fail; the next start overwrites the file anyway.
 		}
+	}
+
+	/** Whether the game that wrote it still runs; one that crashed has left its file behind. */
+	private static boolean isRunning(byte[] file) {
+		try {
+			return parse(file).get("pid") instanceof JsonPrimitive pid && pid.isNumber() && ProcessHandle.of(pid.getAsLong()).isPresent();
+		} catch (JsonParseException _) {
+			return false;
+		}
+	}
+
+	private static JsonObject parse(byte[] file) {
+		return JsonParser.parseString(new String(file, StandardCharsets.UTF_8)) instanceof JsonObject info ? info : new JsonObject();
 	}
 
 	private static FileChannel lockChannel(Path home) throws IOException {
