@@ -114,6 +114,8 @@ ERR CODE | reason | hint=next step
 
 When something keeps the player from clicking on a block or from placing one, the reason is `something is in the way of ...`, `such as a mob`. When it is another player, it has their name and where they stand instead.
 
+When the player has respawned or changed dimension meanwhile, no action goes on from where they were: the hint is then to call `get_status` to see where they are, and to call again what is still needed there.
+
 ## Events
 
 What has happened since the last success is told at the end of the next one, whatever tool it is from:

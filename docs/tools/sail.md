@@ -109,7 +109,7 @@ Between two calls the player sits in the boat, which lies still.
 
 - `INVALID_ARGUMENT`: `x` or `z` is missing or not a whole number.
 - `NOT_IN_WORLD`: the player is not in a world, or left it on the way.
-- `NO_ITEM`: they carry no boat. When the one that `sail` has put onto the water still floats somewhere, the reason says where, and why it is of no use, such as that they do not get to it or that somebody else sits in it.
+- `NO_ITEM`: they carry no boat, or no longer carry it once they are at the water. When the one that `sail` has put onto the water still floats somewhere, the reason says where, and why it is of no use, such as that they do not get to it or that somebody else sits in it.
 - `NO_PATH`
   - No water was found that they can walk to and that carries a boat. The hint is `goto` to a place beside such water, and [make_path](make_path.md) when there is none.
   - No way over the water was found that takes them nearer to the target and is quicker than to walk. The hint is `goto`, and [make_path](make_path.md) when that finds no way.
@@ -178,6 +178,7 @@ Over a river 12 blocks wide whose banks are all one block higher than the water.
 - `NO_ITEM` without a boat, also when somebody else's lies beside the player.
 - `NO_PATH` without water.
 - `STUCK` when a cow gets to where the boat would come while they walk there: the reason names it.
+- `NO_ITEM` when they no longer carry the boat once they are at the water.
 - `NO_PATH` when the banks are two blocks higher than the water, on foot and in the boat: the reason says how high the ground may be. After `break_block` has lowered the bank by two blocks from the boat, the same call takes them ashore.
 - `PAUSED` on the water. The player stays in the boat and has the keyboard back. `goto` and `place_block` say that they sit in a boat. The same call then goes on.
 - Something takes the boat back again and again on the way to a shore: after 89 seconds the player still sits in it, and the reply says `riding`. The next call takes them ashore.

@@ -314,7 +314,8 @@ public class PlayerControlGameTest implements FabricClientGameTest {
 	private static void endsWhenThePlayerChangesDimension(ClientGameTestContext ctx, TestServerContext server, PlayerControl control) {
 		var done = start(ctx, control, new Endless(), new CompletableFuture<>());
 		GotoDriver.teleportAboveTheNether(ctx, server, 0, 0);
-		expect(ToolResult.error(ErrorCode.NOT_BROKEN, "you respawned or changed dimension while waiting"), done.getNow(null),
+		expect(ToolResult.error(ErrorCode.NOT_BROKEN, "you respawned or changed dimension while waiting",
+			"call get_status to see where you are now, then call again what you still need there"), done.getNow(null),
 			"after changing dimension");
 		GotoDriver.checkKeyboard(ctx, "after changing dimension");
 	}

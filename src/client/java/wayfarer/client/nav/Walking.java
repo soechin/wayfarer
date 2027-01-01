@@ -281,7 +281,8 @@ public final class Walking {
 	public static ToolResult interrupted(LocalPlayer player, Action.Interruption why) {
 		return switch (why) {
 			case LEFT_WORLD -> ToolResult.error(ErrorCode.NOT_IN_WORLD, "left the world while walking");
-			case RESPAWNED -> ToolResult.error(ErrorCode.STUCK, "the walk ended because you respawned or changed dimension");
+			case RESPAWNED -> ToolResult.error(ErrorCode.STUCK, "the walk ended because you respawned or changed dimension",
+				Action.Interruption.FROM_HERE);
 			case PAUSED -> ToolResult.error(ErrorCode.PAUSED, "the user paused you; stopped at " + here(player));
 			case DIED -> ToolResult.error(ErrorCode.DEAD, "you died while walking at " + here(player));
 			case CANCELLED -> ToolResult.error(ErrorCode.STUCK, "the call was cancelled; stopped at " + here(player));

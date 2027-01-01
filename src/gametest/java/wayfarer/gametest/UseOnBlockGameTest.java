@@ -262,7 +262,7 @@ public class UseOnBlockGameTest implements FabricClientGameTest {
 		ctx.waitFor(mc -> mc.player.isShiftKeyDown());
 		GotoDriver.teleportAboveTheNether(ctx, server, 0, 0);
 		check("ERR NOT_USED | you respawned or changed dimension while using flint_and_steel at " + FLOOR_TEXT
-			+ " | hint=call use again; when that fails too, pick another place", mcp.await(ctx, "use", using), "when the player changes dimension before the click");
+			+ " | hint=call get_status to see where you are now, then call again what you still need there", mcp.await(ctx, "use", using), "when the player changes dimension before the click");
 		GotoDriver.teleport(ctx, server, 0, FEET, 0);
 		// Before the server has loaded the villager again, it finds none to move away.
 		ctx.waitFor(mc -> !mc.level.getEntities(mc.player, new AABB(FLOOR)).isEmpty());

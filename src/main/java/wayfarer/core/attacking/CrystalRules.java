@@ -108,6 +108,11 @@ public final class CrystalRules {
 			"get more, such as end_stone, dirt, netherrack or cobblestone, then " + AGAIN);
 	}
 
+	/** When a part of the way up or down did not work, such as placing a block. What to do next after that alone is of no use to who wants the crystal. */
+	public static ToolResult trouble(ToolResult part) {
+		return ToolResult.error(ErrorCode.NOT_KILLED, part.reason(), AGAIN);
+	}
+
 	public static ToolResult movedOff() {
 		return ToolResult.error(ErrorCode.NOT_KILLED, "something moved you off the way up to the end_crystal", AGAIN);
 	}

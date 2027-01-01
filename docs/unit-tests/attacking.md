@@ -599,6 +599,7 @@ When not to climb up to an end crystal, and the texts for the AI.
 | `saysWhatIsMissingForTheWayUp` | The texts without room, with too few blocks, with none left, and when it would take too long |
 | `aFallThatWouldKillThemIsNotRisked` | With the dragon around, a height from which its blow and the fall would together cost all of the health is refused, and one block less is not |
 | `saysWhereTheWayUpBegins` | Without a way, or too far away, the error says where the way up begins |
+| `whatWentWrongOnTheWayUpLeadsBackToAttack` | When a part of the way did not work, such as placing a block, the next step is `attack`, not the tool for that part |
 | `saysWhereDragonsBreathIsInTheWay` | When dragon's breath is in the way up or down, the error says so, and that it is gone after a while |
 | `saysWhyItDidNotExplode` | The texts when nothing hides the player, when it did not explode, when something else did it, and when they were moved off |
 | `anErrorSaysWhatIsStillThere` | An error says whether it has exploded and which blocks are left |

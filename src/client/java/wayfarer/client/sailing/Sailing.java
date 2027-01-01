@@ -25,6 +25,8 @@ import java.util.function.Predicate;
 
 /** Takes the player over water in their boat, one {@link Trip} at a time. Client thread only. */
 public final class Sailing {
+	/** The next step for one who has no boat. */
+	static final String GET_ONE = "call craft for one, such as oak_boat, then call it again";
 	/** The hint for one whose boat floats where they do not get to it, before what it says to one who has none. */
 	private static final String BESIDE_IT = "when there is land right beside that boat, call goto there, then call it again; when there is none, ";
 
@@ -100,7 +102,7 @@ public final class Sailing {
 			noUse = ", and your " + Boats.name(floating) + " is of no use: " + why;
 			if (found.beside() == null) next = BESIDE_IT;
 		}
-		if (slot < 0) return Started.answered(ToolResult.error(ErrorCode.NO_ITEM, "you carry no boat" + noUse, next + "call craft for one, such as oak_boat, then call it again"));
+		if (slot < 0) return Started.answered(ToolResult.error(ErrorCode.NO_ITEM, "you carry no boat" + noUse, next + GET_ONE));
 		Item item = player.getInventory().getItem(slot).getItem();
 		WaysOver.OnFoot found = ways.onFoot(grid, place, item);
 		Voyage voyage = found.found().voyage();

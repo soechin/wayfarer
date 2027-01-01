@@ -3,6 +3,8 @@ package wayfarer.core.attacking;
 import org.junit.jupiter.api.Test;
 import wayfarer.core.building.BlockLines;
 import wayfarer.core.nav.Pos;
+import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.ToolResult;
 
 import java.util.List;
 
@@ -52,6 +54,12 @@ class CrystalRulesTest {
 		assertEquals("ERR NO_PATH | no walking route was found to 4,5,6, where the way up to the end_crystal at 1,2,3 begins | hint=go to that place with goto, then " + AGAIN, CrystalRules.noWay("1,2,3", "4,5,6").text());
 		assertEquals("ERR CANNOT_REACH | the way up to the end_crystal at 1,2,3 begins at 4,5,6, too far away to get there, up and down again in one call | hint=go to that place "
 			+ "with goto, then " + AGAIN, CrystalRules.far("1,2,3", "4,5,6").text());
+	}
+
+	@Test
+	void whatWentWrongOnTheWayUpLeadsBackToAttack() {
+		assertEquals("ERR NOT_KILLED | the server did not confirm placing dirt at 4,61,3 | hint=" + AGAIN,
+			CrystalRules.trouble(ToolResult.error(ErrorCode.NOT_PLACED, "the server did not confirm placing dirt at 4,61,3")).text());
 	}
 
 	@Test

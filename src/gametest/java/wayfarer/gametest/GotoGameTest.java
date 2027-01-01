@@ -187,7 +187,7 @@ public class GotoGameTest implements FabricClientGameTest {
 			var ended = mcp.send("goto", target(ROW_END, FEET, FREE_ROW));
 			ctx.waitFor(mc -> mc.player.getX() >= ROW_START + PAUSE_AFTER);
 			GotoDriver.teleportAboveTheNether(ctx, server, X, Z);
-			check("ERR STUCK | the walk ended because you respawned or changed dimension | hint=call it again with the same target; when that fails too, pick another target",
+			check("ERR STUCK | the walk ended because you respawned or changed dimension | hint=call get_status to see where you are now, then call again what you still need there",
 				mcp.await(ctx, "goto", ended), "when the player changes dimension");
 
 			// Long enough to be under way still when the world is closed. The area around the player is still loading.

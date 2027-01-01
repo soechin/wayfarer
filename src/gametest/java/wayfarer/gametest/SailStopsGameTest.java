@@ -50,6 +50,7 @@ public class SailStopsGameTest implements FabricClientGameTest {
 			refusesWithoutABoatOrWater(ctx, server, mcp);
 			refusesWithoutAShore(ctx, server, mcp);
 			saysWhatIsInTheWayOfTheBoat(ctx, server, mcp);
+			saysThatTheyNeedAnotherBoat(ctx, server, mcp);
 			stopsWhenPaused(ctx, server, mcp);
 			staysInTheBoatWhenTheTimeIsUp(ctx, server, mcp);
 			takesItsBoatAlongLater(ctx, server, mcp);
@@ -122,6 +123,17 @@ public class SailStopsGameTest implements FabricClientGameTest {
 		MobScene.summon(ctx, server, "cow", cow, "NoAI:1b");
 		check("ERR STUCK | cow at " + BlockScene.text(cow) + " is in the way of putting your oak_boat onto the water | hint=call it again with the same target; when that fails"
 			+ " too, pick another target", mcp.await(ctx, "sail", sailing), "with a cow where the boat would come");
+	}
+
+	private static void saysThatTheyNeedAnotherBoat(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		draw(ctx, server, behindAWall());
+		teleport(ctx, server, 7, FEET, 0);
+		carry(ctx, server, 0, List.of("oak_boat"));
+		var sailing = mcp.send("sail", target(7, 24));
+		ctx.waitFor(mc -> mc.player.getZ() > 2);
+		server.runCommand("clear @a");
+		check("ERR NO_ITEM | you no longer carry the oak_boat | hint=call craft for one, such as oak_boat, then call it again", mcp.await(ctx, "sail", sailing),
+			"when the boat is gone on the way to the water");
 	}
 
 	/** Something takes the boat back all the time, so that it gets on just enough not to count as held up, see {@code RowProgress}. */

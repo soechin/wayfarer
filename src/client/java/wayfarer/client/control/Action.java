@@ -34,6 +34,9 @@ public interface Action extends Watchable {
 		/** The player is in the breath of the ender dragon, or is about to be, and gets out of it now. */
 		IN_BREATH;
 
+		/** The next step for a player who is not where they were, so that it is no use to go on there, and a place can mean another one in this dimension. */
+		public static final String FROM_HERE = "call get_status to see where you are now, then call again what you still need there";
+
 		/** The {@link #word} for a player who is in another dimension now, where no place of the one that they have left is of any use. */
 		public static final String OTHER_DIMENSION = "other_dimension";
 
@@ -46,7 +49,7 @@ public interface Action extends Watchable {
 		public ToolResult reply(String doing, ErrorCode unfinished) {
 			return switch (this) {
 				case LEFT_WORLD -> ToolResult.error(ErrorCode.NOT_IN_WORLD, "left the world while " + doing);
-				case RESPAWNED -> ToolResult.error(unfinished, "you respawned or changed dimension while " + doing);
+				case RESPAWNED -> ToolResult.error(unfinished, "you respawned or changed dimension while " + doing, FROM_HERE);
 				case PAUSED -> ToolResult.error(ErrorCode.PAUSED, "the user paused you while " + doing);
 				case DIED -> ToolResult.error(ErrorCode.DEAD, "you died while " + doing);
 				case CANCELLED -> ToolResult.error(unfinished, "the call was cancelled while " + doing);

@@ -39,6 +39,8 @@ import java.util.List;
  * sneak. In each tick they look at the best animal where it is then, so it does not matter that animals walk around.
  */
 final class UsingOnAnimal implements Dropping {
+	private static final String ELSEWHERE = "go to another place with goto, then call use again";
+
 	private final LocalPlayer player;
 	private final EntityType<?> kind;
 	private final Item item;
@@ -110,8 +112,8 @@ final class UsingOnAnimal implements Dropping {
 	}
 
 	private ToolResult blocked() {
-		if (Hand.busyWithIt(player) != null) return ToolResult.error(ErrorCode.NOT_USED, Hand.busyWithIt(player));
-		return lured(find(), Luring.NOTICES) == null ? ToolResult.error(ErrorCode.NOT_USED, "something is in the way of " + doing())
+		if (Hand.busyWithIt(player) != null) return ToolResult.error(ErrorCode.NOT_USED, Hand.busyWithIt(player), "call use again");
+		return lured(find(), Luring.NOTICES) == null ? ToolResult.error(ErrorCode.NOT_USED, "something is in the way of " + doing(), ELSEWHERE)
 			: AnimalRules.nobodyComes(Carried.id(item), MobSight.id(kind), patience / WaitLimits.SECOND);
 	}
 
@@ -134,7 +136,7 @@ final class UsingOnAnimal implements Dropping {
 	/** Vanilla: the client fills the bucket by itself first, and a server that does not allow it need not tell. */
 	private ToolResult unconfirmed() {
 		return ToolResult.error(ErrorCode.NOT_USED, "the server did not confirm " + doing() + "; it may not allow it here",
-			"go to another place with goto, then call use again");
+			ELSEWHERE);
 	}
 
 	private ToolResult triedEnough() {

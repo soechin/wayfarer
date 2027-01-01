@@ -133,7 +133,7 @@ final class Launching implements Action {
 	/** Takes it in hand, looks at the water and clicks. */
 	private ToolResult press() {
 		int slot = Carried.slot(player, stack -> stack.is(item));
-		if (slot < 0) return ToolResult.error(ErrorCode.NO_ITEM, "you no longer carry the " + Carried.id(item));
+		if (slot < 0) return ToolResult.error(ErrorCode.NO_ITEM, "you no longer carry the " + Carried.id(item), Sailing.GET_ONE);
 		Hand.hold(player, slot);
 		player.lookAt(EntityAnchorArgument.Anchor.EYES, to);
 		// Vanilla: a boat looks for the water by itself, from the eyes of the player (BoatItem.use), and it goes no farther than to the surface.

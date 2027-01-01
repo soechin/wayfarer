@@ -237,8 +237,8 @@ final class CrystalClimb implements Action {
 
 	private boolean isTrouble(ToolResult result) {
 		if (result.ok()) return false;
-		trouble = result;
-		if (++troubles > MOST_TROUBLES) fail(result);
+		trouble = CrystalRules.trouble(result);
+		if (++troubles > MOST_TROUBLES) fail(trouble);
 		return true;
 	}
 
