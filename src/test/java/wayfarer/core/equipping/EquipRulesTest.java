@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import wayfarer.core.equipping.EquipRules.Choice;
 import wayfarer.core.equipping.EquipRules.Piece;
 import wayfarer.core.observe.Durability;
+import wayfarer.core.observe.Equipment.Place;
 
 import java.util.List;
 
@@ -39,50 +40,50 @@ class EquipRulesTest {
 	}
 
 	private static String answer(String item, List<Piece> carried, Piece worn) {
-		return EquipRules.putOn(item, carried, worn).answer().text();
+		return EquipRules.putOn(item, Place.HEAD, carried, worn).answer().text();
 	}
 
 	@Test
 	void whatIsAskedForIsPutOn() {
-		assertEquals(new Choice(null, 1), EquipRules.putOn("iron_helmet", List.of(BOOTS, HELMET), null));
+		assertEquals(new Choice(null, 1), EquipRules.putOn("iron_helmet", Place.HEAD, List.of(BOOTS, HELMET), null));
 	}
 
 	@Test
 	void itChangesPlacesWithWhatIsWorn() {
-		assertEquals(new Choice(null, 0), EquipRules.putOn("iron_helmet", List.of(HELMET), BETTER));
+		assertEquals(new Choice(null, 0), EquipRules.putOn("iron_helmet", Place.HEAD, List.of(HELMET), BETTER));
 	}
 
 	@Test
 	void ofSeveralTheOneWithTheMostEnchantmentsIsPutOn() {
-		assertEquals(1, EquipRules.putOn("iron_helmet", List.of(enchanted(100, 1), enchanted(20, 2), HELMET), null).piece());
+		assertEquals(1, EquipRules.putOn("iron_helmet", Place.HEAD, List.of(enchanted(100, 1), enchanted(20, 2), HELMET), null).piece());
 	}
 
 	@Test
 	void ofThoseTheOneThatLastsLongestIsPutOn() {
-		assertEquals(1, EquipRules.putOn("iron_helmet", List.of(helmet(20), helmet(30), helmet(30)), null).piece());
-		assertEquals(1, EquipRules.putOn("iron_helmet", List.of(helmet(20), helmet(null)), null).piece());
+		assertEquals(1, EquipRules.putOn("iron_helmet", Place.HEAD, List.of(helmet(20), helmet(30), helmet(30)), null).piece());
+		assertEquals(1, EquipRules.putOn("iron_helmet", Place.HEAD, List.of(helmet(20), helmet(null)), null).piece());
 	}
 
 	@Test
 	void whatIsToBeRepairedIsPutOnOnlyWhenThereIsNoOther() {
 		Piece toRepair = enchanted(Durability.LAST_USES, 2);
-		assertEquals(1, EquipRules.putOn("iron_helmet", List.of(toRepair, helmet(1)), null).piece());
-		assertEquals(0, EquipRules.putOn("iron_helmet", List.of(toRepair), null).piece());
+		assertEquals(1, EquipRules.putOn("iron_helmet", Place.HEAD, List.of(toRepair, helmet(1)), null).piece());
+		assertEquals(0, EquipRules.putOn("iron_helmet", Place.HEAD, List.of(toRepair), null).piece());
 		Piece precious = new Piece("diamond_helmet", 1, Durability.LAST_USES, true, 0, false);
 		Piece both = new Piece("diamond_helmet", 1, 1, true, 1, false);
-		assertEquals(1, EquipRules.putOn("diamond_helmet", List.of(precious, both), null).piece(), "neither is spared for the other");
+		assertEquals(1, EquipRules.putOn("diamond_helmet", Place.HEAD, List.of(precious, both), null).piece(), "neither is spared for the other");
 	}
 
 	@Test
 	void whatIsWornIsChangedOnlyForABetterOne() {
-		assertEquals("OK worn=iron_helmet uses=100", answer("iron_helmet", List.of(helmet(100)), HELMET));
-		assertEquals(0, EquipRules.putOn("iron_helmet", List.of(helmet(101)), HELMET).piece());
-		assertEquals(0, EquipRules.putOn("iron_helmet", List.of(enchanted(20, 1)), HELMET).piece());
+		assertEquals("OK head=iron_helmet uses=100", answer("iron_helmet", List.of(helmet(100)), HELMET));
+		assertEquals(0, EquipRules.putOn("iron_helmet", Place.HEAD, List.of(helmet(101)), HELMET).piece());
+		assertEquals(0, EquipRules.putOn("iron_helmet", Place.HEAD, List.of(enchanted(20, 1)), HELMET).piece());
 	}
 
 	@Test
 	void whatIsWornNeedNotBeCarried() {
-		assertEquals("OK worn=iron_helmet uses=100", answer("iron_helmet", List.of(), HELMET));
+		assertEquals("OK head=iron_helmet uses=100", answer("iron_helmet", List.of(), HELMET));
 	}
 
 	@Test
@@ -98,7 +99,7 @@ class EquipRulesTest {
 	void whatCannotBeTakenOffAgainIsNotPutOn() {
 		assertEquals("ERR NOT_ALLOWED | iron_helmet has the curse of binding: once you wear it, you cannot take it off again | hint=name another piece to wear",
 			answer("iron_helmet", List.of(CURSED_HELMET), null));
-		assertEquals(1, EquipRules.putOn("iron_helmet", List.of(CURSED_HELMET, helmet(20)), null).piece());
+		assertEquals(1, EquipRules.putOn("iron_helmet", Place.HEAD, List.of(CURSED_HELMET, helmet(20)), null).piece());
 	}
 
 	@Test
@@ -110,7 +111,7 @@ class EquipRulesTest {
 
 	@Test
 	void aStackCannotChangePlacesWithWhatIsWorn() {
-		assertEquals(new Choice(null, 0), EquipRules.putOn("carved_pumpkin", List.of(PUMPKINS), null));
+		assertEquals(new Choice(null, 0), EquipRules.putOn("carved_pumpkin", Place.HEAD, List.of(PUMPKINS), null));
 		assertEquals("ERR NOT_ALLOWED | your 5 carved_pumpkin are in one stack, which cannot change places with the iron_helmet you wear"
 			+ " | hint=call equip with iron_helmet and take_off=true first, then call it again", answer("carved_pumpkin", List.of(PUMPKINS), HELMET));
 	}
@@ -140,8 +141,8 @@ class EquipRulesTest {
 
 	@Test
 	void theReplyNamesWhatWasTakenOffForIt() {
-		assertEquals("OK worn=iron_helmet uses=100 took_off=leather_helmet", EquipRules.wears(HELMET, "leather_helmet").text());
-		assertEquals("OK worn=torch n=5 took_off=shield", EquipRules.wears(torches(5), "shield").text());
+		assertEquals("OK head=iron_helmet uses=100 took_off=leather_helmet", EquipRules.wears(Place.HEAD, HELMET, "leather_helmet").text());
+		assertEquals("OK off_hand=torch n=5 took_off=shield", EquipRules.wears(Place.OFF_HAND, torches(5), "shield").text());
 	}
 
 	@Test
@@ -166,8 +167,8 @@ class EquipRulesTest {
 
 	@Test
 	void whatIsInTheOffHandIsChangedOnlyForABetterOne() {
-		assertEquals("OK worn=torch n=5", EquipRules.hold("torch", List.of(torches(40)), torches(5)).answer().text());
-		assertEquals("OK worn=totem_of_undying", EquipRules.hold("totem_of_undying", List.of(), TOTEM).answer().text());
+		assertEquals("OK off_hand=torch n=5", EquipRules.hold("torch", List.of(torches(40)), torches(5)).answer().text());
+		assertEquals("OK off_hand=totem_of_undying", EquipRules.hold("totem_of_undying", List.of(), TOTEM).answer().text());
 		assertEquals(0, EquipRules.hold("shield", List.of(SHIELD), piece("shield", 335)).piece());
 	}
 

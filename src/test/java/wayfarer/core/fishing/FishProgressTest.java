@@ -5,7 +5,6 @@ import wayfarer.core.fishing.FishRules.Choice;
 import wayfarer.core.items.ArrivalProgress;
 import wayfarer.core.items.Stack;
 import wayfarer.core.observe.ItemList.Item;
-import wayfarer.core.observe.ItemList.Place;
 import wayfarer.core.result.ToolResult;
 
 import java.util.List;
@@ -84,7 +83,7 @@ class FishProgressTest {
 	}
 
 	private void catchOne() {
-		catches.items().carried(new Item("cod", 1, null, Place.INVENTORY));
+		catches.items().carried(new Item("cod", 1, null));
 	}
 
 	private void pass(int ticks) {

@@ -131,7 +131,7 @@ public final class Equipping {
 				.filter(slot -> offHand ? !inventory.getItem(slot).isEmpty() : Carried.placeToWear(player, inventory.getItem(slot)) != null).boxed().toList();
 			List<Piece> pieces = slots.stream().map(slot -> piece(player, inventory.getItem(slot), place)).toList();
 			before = there(place);
-			EquipRules.Choice choice = offHand ? EquipRules.hold(name(), pieces, before) : EquipRules.putOn(name(), pieces, before);
+			EquipRules.Choice choice = offHand ? EquipRules.hold(name(), pieces, before) : EquipRules.putOn(name(), Carried.place(place), pieces, before);
 			if (choice.answer() != null) return choice.answer();
 			from = slots.get(choice.piece());
 			return null;
@@ -152,7 +152,7 @@ public final class Equipping {
 
 		@Override
 		protected ToolResult done() {
-			return EquipRules.wears(there(place), before == null ? null : before.id());
+			return EquipRules.wears(Carried.place(place), there(place), before == null ? null : before.id());
 		}
 	}
 

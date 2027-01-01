@@ -54,7 +54,7 @@ final class OpenChest {
 
 	/** What is in it, slot by slot. */
 	List<ItemList.Item> items() {
-		return chest.stream().filter(Slot::hasItem).map(slot -> Carried.listed(slot.getItem(), ItemList.Place.INVENTORY)).toList();
+		return chest.stream().filter(Slot::hasItem).map(slot -> Carried.listed(slot.getItem())).toList();
 	}
 
 	/** Moves everything that is ordered in this tick, or answers why that is not possible. */

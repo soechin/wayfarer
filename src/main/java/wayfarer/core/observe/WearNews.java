@@ -1,7 +1,7 @@
 package wayfarer.core.observe;
 
+import wayfarer.core.observe.Equipment.Place;
 import wayfarer.core.observe.ItemList.Item;
-import wayfarer.core.observe.ItemList.Place;
 import wayfarer.core.result.Kv;
 
 import java.util.ArrayList;
@@ -18,7 +18,7 @@ import java.util.Map;
  */
 public final class WearNews implements News {
 	/** @param max how often a new one can be used; that of what does not wear out does not matter */
-	public record Used(Item item, int max) {
+	public record Used(Item item, Place place, int max) {
 		private int step() {
 			return Durability.step(item.uses(), max);
 		}
@@ -49,10 +49,8 @@ public final class WearNews implements News {
 			int step = used.step();
 			Integer before = known.put(item.id(), step);
 			if (step == Durability.PLENTY || before != null && before <= step) continue;
-			lines.add(Kv.of("wearing_out").put("item", item.id()).put("uses", item.uses())
-				.put("in_hand", item.place() == Place.IN_HAND ? true : null)
-				.put("offhand", item.place() == Place.OFFHAND ? true : null)
-				.put("worn", item.place() == Place.WORN ? true : null).quote("hint", "before uses= is 0, repair it with anvil or get another one").toString());
+			lines.add(Kv.of("wearing_out").put("item", item.id()).put("uses", item.uses()).put("slot", used.place().word())
+				.quote("hint", "before uses= is 0, repair it with anvil or get another one").toString());
 		}
 		return lines;
 	}

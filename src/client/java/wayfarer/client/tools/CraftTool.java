@@ -31,8 +31,8 @@ public final class CraftTool {
 				+ "missing, craft that first, with a call of its own. A recipe that is larger than 2x2 needs a crafting_table, which this tool opens "
 				+ "by itself: when you reach none from where you are, you first walk up to " + Approach.MOST_BLOCKS + " blocks to one. " + ReachText.WALK
 				+ "When there is none near, place one with place_block first. When you carry too little for count, nothing is made, and the "
-				+ "error lists what is needed and how much of it you carry. Damaged, enchanted and renamed items, and what get_status marks with "
-				+ "offhand=true, do not count. The reply has n= how many were made, and carry= how many you carry now.",
+				+ "error lists what is needed and how much of it you carry. Damaged, enchanted and renamed items, and what is in your off "
+				+ "hand, do not count. The reply has n= how many were made, and carry= how many you carry now.",
 			ToolRegistry.Hints.CRAFT, Args.schema(props, "count"), (args, cancelled) -> {
 				String item = Args.text(args, "item");
 				Integer count = Args.optionalInteger(args, "count");

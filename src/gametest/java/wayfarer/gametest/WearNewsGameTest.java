@@ -44,16 +44,16 @@ public class WearNewsGameTest implements FabricClientGameTest {
 		wear(ctx, server, "iron_helmet[damage=131]", 34);
 		check("", news(mcp.call(ctx, "get_status")), "with more than 20 %");
 		hurt(ctx, server, 33);
-		check("- wearing_out item=iron_helmet uses=33 worn=true" + NEXT, news(mcp.call(ctx, "get_status")), "with 20 %");
+		check("- wearing_out item=iron_helmet uses=33 slot=head" + NEXT, news(mcp.call(ctx, "get_status")), "with 20 %");
 		hurt(ctx, server, 32);
 		check("", news(mcp.call(ctx, "get_status")), "with less than 20 %");
 		wear(ctx, server, "iron_helmet[damage=148]", 17);
 		check("", news(mcp.call(ctx, "get_status")), "with more than 10 %");
 		hurt(ctx, server, 16);
-		check("- wearing_out item=iron_helmet uses=16 worn=true" + NEXT, news(mcp.call(ctx, "get_status")), "with less than 10 %");
+		check("- wearing_out item=iron_helmet uses=16 slot=head" + NEXT, news(mcp.call(ctx, "get_status")), "with less than 10 %");
 		hurt(ctx, server, 15);
 		hurt(ctx, server, 14);
-		check("- wearing_out item=iron_helmet uses=14 worn=true" + NEXT, news(mcp.call(ctx, "get_surroundings")), "after being hurt twice");
+		check("- wearing_out item=iron_helmet uses=14 slot=head" + NEXT, news(mcp.call(ctx, "get_surroundings")), "after being hurt twice");
 	}
 
 	/** The old helmet comes to where the new one was, which is in hand. */
@@ -62,19 +62,19 @@ public class WearNewsGameTest implements FabricClientGameTest {
 		wear(ctx, server, "iron_helmet[damage=160]", 5);
 		JsonObject helmet = new JsonObject();
 		helmet.addProperty("item", "iron_helmet");
-		check("OK worn=iron_helmet uses=165 took_off=iron_helmet", mcp.call(ctx, "equip", helmet), "when it was changed for a new one");
+		check("OK head=iron_helmet uses=165 took_off=iron_helmet", mcp.call(ctx, "equip", helmet), "when it was changed for a new one");
 	}
 
 	private static void tellsOfTheToolInHand(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		// Vanilla: a stone pickaxe breaks at 131 damage. The other one is not in use.
 		carry(ctx, server, 0, List.of("stone_pickaxe[damage=128]", "stone_axe[damage=128]"));
-		check("- wearing_out item=stone_pickaxe uses=3 in_hand=true" + NEXT, news(mcp.call(ctx, "get_status")), "with a worn-out pickaxe in hand");
+		check("- wearing_out item=stone_pickaxe uses=3 slot=main_hand" + NEXT, news(mcp.call(ctx, "get_status")), "with a worn-out pickaxe in hand");
 		place(ctx, server, FRONT, "stone");
 		String told = news(mcp.call(ctx, "break_block", target(FRONT)));
 		ctx.waitFor(mc -> uses(mc.player.getMainHandItem()) == 2);
 		// The server can tell of the pickaxe a moment after the block.
 		told += news(mcp.call(ctx, "get_status"));
-		check("- wearing_out item=stone_pickaxe uses=2 in_hand=true" + NEXT, told, "after breaking a block");
+		check("- wearing_out item=stone_pickaxe uses=2 slot=main_hand" + NEXT, told, "after breaking a block");
 	}
 
 	/**

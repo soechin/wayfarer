@@ -220,19 +220,27 @@ How the effects on the player are written.
 | `eachHasALineByItsId` | In the order of the ids, whatever order they come in |
 | `onlyAStrongerOneHasALevel` | Speed II has `level=2`, Speed I none |
 
+## EquipmentTest
+
+The lines about what the player has in their hands and wears.
+
+| Test | What it checks |
+|---|---|
+| `anEmptyPlaceIsToldAsWell` | With nothing anywhere, each of the six places has a line with `none` |
+| `eachPlaceTellsWhatIsThereAndWhatItIsLike` | Torches in the off hand and something worn in each place: each in its place, with its number, uses, enchantments and name |
+| `ofTheMainHandOnlyTheItemIsTold` | A used pickaxe in the main hand has only its id there |
+
 ## ItemListTest
 
-The lines about what the player carries.
+The lines about what the player carries in the inventory.
 
 | Test | What it checks |
 |---|---|
 | `stacksOfAKindShareALineInTheOrderOfTheFirst` | Two stacks are counted together, and a single item has no count |
 | `itemsThatWoreOutDifferentlyHaveTheirOwnLines` | Pickaxes with the same uses left share a line; another one has its own |
-| `whatIsInHandCountsWithTheInventory` | A stack in hand and one in the inventory are one line, marked as in hand |
-| `theOffHandAndWornItemsHaveTheirOwnLines` | They are marked, and not counted with the same item in the inventory |
-| `detailsComeAfterWhatIsLeftOfIt` | An enchanted bow with a name: the enchantments in the order of their ids, then the name, then where it is |
+| `detailsComeAfterWhatIsLeftOfIt` | An enchanted bow with a name: the enchantments in the order of their ids, then the name |
 | `itemsWithOtherDetailsHaveTheirOwnLines` | Potions of the same kind share a line; one of another kind or with a name has its own |
-| `aNameIsOnlyAWord` | A name with a line break and `worn=true` in it stays within its value |
+| `aNameIsOnlyAWord` | A name with a line break and `uses=9` in it stays within its value |
 
 ## DurabilityTest
 
@@ -253,8 +261,8 @@ When the AI hears that something it uses is wearing out.
 | `itIsToldAtTwentyPercentAtTenAndThenAtEachPercentLess` | From the first to the last use, it is told at just these |
 | `onlyWhatIsLeftNowIsTold` | What came in between is left out, and nothing is told twice |
 | `afterARepairItIsToldAgain` | More uses are no news, but fewer than that are |
-| `aShieldIsInTheOffHand` | A shield is marked with `offhand=true` |
-| `eachItemHasItsOwnLine` | What is in hand and what is worn each have a line, marked as such |
+| `aShieldIsInTheOffHand` | A shield is told with `slot=off_hand` |
+| `eachItemHasItsOwnLine` | What is in hand and what is worn each have a line, with the place where it is |
 | `whatIsPutAwayIsNotToldUntilItIsUsedAgain` | Nothing is told without it, nor when it comes back as it was |
 | `whatDoesNotWearOutIsNoNews` | Something without uses is not told |
 | `anotherWorldBeginsAnew` | After leaving the world nothing is left to tell, and what was told may be told again |

@@ -15,7 +15,7 @@
 ## 回傳內容
 
 ```
-OK worn=iron_helmet uses=165 took_off=leather_helmet
+OK head=iron_helmet uses=165 took_off=leather_helmet
 ```
 
 ```
@@ -23,15 +23,15 @@ OK took_off=iron_helmet uses=165
 ```
 
 ```
-OK worn=totem_of_undying took_off=shield
+OK off_hand=totem_of_undying took_off=shield
 ```
 
 | 鍵 | 意思 |
 |---|---|
-| `worn` | 玩家現在穿著的，或非慣用手拿著的 |
+| `head`、`chest`、`legs`、`feet` 或 `off_hand` | 那個部位現在有什麼。只寫這次呼叫的部位，名稱跟 [get_status](get_status.zh-TW.md#裝備) 相同 |
 | `n` | 非慣用手拿著一疊時，有幾個；只有一個時省略 |
 | `uses` | 還能用幾次才會壞；不會磨損的東西省略 |
-| `took_off` | 脫下了什麼，包括為了穿上 `worn` 而換下來的；沒有脫下東西時省略 |
+| `took_off` | 脫下了什麼，包括為了換上新的而拿下來的；沒有脫下東西時省略 |
 
 如果身上穿的已經是這種物品裡最好的一件，就什麼都不做，回傳內容相同，只是沒有 `took_off`。
 

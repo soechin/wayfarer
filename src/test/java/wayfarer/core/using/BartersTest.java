@@ -2,7 +2,6 @@ package wayfarer.core.using;
 
 import org.junit.jupiter.api.Test;
 import wayfarer.core.observe.ItemList.Item;
-import wayfarer.core.observe.ItemList.Place;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 import wayfarer.core.using.GiftProgress.Open;
@@ -85,6 +84,6 @@ class BartersTest {
 	}
 
 	private static Item item(String id, int count) {
-		return new Item(id, count, null, Place.INVENTORY);
+		return new Item(id, count, null);
 	}
 }

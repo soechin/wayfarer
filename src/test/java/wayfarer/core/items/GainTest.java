@@ -3,7 +3,6 @@ package wayfarer.core.items;
 import org.junit.jupiter.api.Test;
 import wayfarer.core.observe.ItemDetails;
 import wayfarer.core.observe.ItemList.Item;
-import wayfarer.core.observe.ItemList.Place;
 
 import java.util.List;
 
@@ -30,7 +29,7 @@ class GainTest {
 
 	@Test
 	void itIsToldAsItIsInItsSlot() {
-		Item bow = new Item("bow", 1, 80, Place.INVENTORY, new ItemDetails(null, List.of("power:3"), null));
+		Item bow = new Item("bow", 1, 80, new ItemDetails(null, List.of("power:3"), null));
 		assertEquals(bow, Gain.first(List.of(item("bow", 1, 300), EMPTY), List.of(item("bow", 1, 300), bow)));
 	}
 
@@ -63,6 +62,6 @@ class GainTest {
 	}
 
 	private static Item item(String id, int count, Integer uses) {
-		return new Item(id, count, uses, Place.INVENTORY);
+		return new Item(id, count, uses);
 	}
 }

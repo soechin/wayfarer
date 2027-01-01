@@ -40,7 +40,7 @@ public final class BrewTool {
 				+ "still brews, a call with only the position tells what it brews and leaves everything in it. It goes on while you are at most "
 				+ BlockPlaces.WORKS_WITHIN + " blocks away. Farther away or in another dimension it can stand still; then brew_done comes only after "
 				+ "you are back. The tool puts in everything or nothing; the error then says what is missing, or which bottles the ingredient "
-				+ "changes. Renamed items, and what get_status marks with offhand=true, do not count. The reply has took= what came out; brewing= the "
+				+ "changes. Renamed items, and what is in your off hand, do not count. The reply has took= what came out; brewing= the "
 				+ "bottles that are changing now, or none, with ingredient=, and makes= what they become; fuel_added= the blaze_powder that was put "
 				+ "in as fuel; and fuel= for how many more brews there is fuel.",
 			ToolRegistry.Hints.CRAFT, Args.schema(props, "ingredient", "bottles"), (args, cancelled) -> {

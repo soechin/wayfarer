@@ -1,6 +1,7 @@
 package wayfarer.core.equipping;
 
 import wayfarer.core.observe.Durability;
+import wayfarer.core.observe.Equipment.Place;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.Kv;
 import wayfarer.core.result.ToolResult;
@@ -63,14 +64,15 @@ public final class EquipRules {
 	 * ({@code AbstractContainerMenu.doClick}, {@code ArmorSlot.getMaxStackSize}).
 	 *
 	 * @param item    the id of what to put on
+	 * @param place   where the item belongs
 	 * @param carried everything to wear in the inventory
-	 * @param worn    what the player wears where the item belongs, or null
+	 * @param worn    what the player wears there, or null
 	 */
-	public static Choice putOn(String item, List<Piece> carried, Piece worn) {
+	public static Choice putOn(String item, Place place, List<Piece> carried, Piece worn) {
 		int best = IntStream.range(0, carried.size()).filter(i -> carried.get(i).id().equals(item) && !carried.get(i).cursed())
 			.boxed().min(Comparator.comparing(carried::get, Piece.BEST_FIRST)).orElse(-1);
 		if (worn != null && worn.id().equals(item) && (best < 0 || !carried.get(best).isBetterThan(worn))) {
-			return new Choice(wears(worn, null), -1);
+			return new Choice(wears(place, worn, null), -1);
 		}
 		if (best < 0) return new Choice(missing(item, carried), -1);
 		if (worn != null && worn.cursed()) return new Choice(stuck(worn.id()), -1);
@@ -92,7 +94,7 @@ public final class EquipRules {
 	public static Choice hold(String item, List<Piece> carried, Piece held) {
 		int best = IntStream.range(0, carried.size()).filter(i -> carried.get(i).id().equals(item))
 			.boxed().min(Comparator.comparing(carried::get, Piece.MOST_FIRST)).orElse(-1);
-		if (held != null && held.id().equals(item) && (best < 0 || !carried.get(best).isBetterThan(held))) return new Choice(wears(held, null), -1);
+		if (held != null && held.id().equals(item) && (best < 0 || !carried.get(best).isBetterThan(held))) return new Choice(wears(Place.OFF_HAND, held, null), -1);
 		return best >= 0 ? new Choice(null, best) : new Choice(ToolResult.error(ErrorCode.NO_ITEM, "you carry no " + item,
 			"name something that you carry; get_status lists it"), -1);
 	}
@@ -138,8 +140,8 @@ public final class EquipRules {
 	 * @param piece   as it is there
 	 * @param tookOff the id of what they had there before, or null
 	 */
-	public static ToolResult wears(Piece piece, String tookOff) {
-		return ToolResult.ok(amount(Kv.of("OK").put("worn", piece.id()), piece).put("took_off", tookOff));
+	public static ToolResult wears(Place place, Piece piece, String tookOff) {
+		return ToolResult.ok(amount(Kv.of("OK").put(place.word(), piece.id()), piece).put("took_off", tookOff));
 	}
 
 	/** The reply when the piece is back in the inventory. */

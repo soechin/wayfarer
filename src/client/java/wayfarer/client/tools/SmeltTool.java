@@ -48,7 +48,7 @@ public final class SmeltTool {
 				+ "on while you are at most " + BlockPlaces.WORKS_WITHIN + " blocks away. Farther away or in another dimension it can stand still; "
 				+ "then smelt_done comes only after you are back. The tool puts in all of count and enough fuel, or nothing; the error then says what "
 				+ "is missing, which fuels you carry, and for how many items each is enough. Damaged, enchanted and renamed items, and what "
-				+ "get_status marks with offhand=true, do not count. The reply has took= what was done and is in your inventory now, with n= how many "
+				+ "is in your off hand, do not count. The reply has took= what was done and is in your inventory now, with n= how many "
 				+ "and carry= how many of it you carry; fuel_added= how many of fuel were put in; fuel_back= what came out of the place for the fuel, "
 				+ "such as another fuel; smelting= what is being smelted, or none, with left= how many; fuel_for= for how many of them there is fuel, "
 				+ "when it is too little for all; and done= how many are done and still in the furnace: the next call takes "

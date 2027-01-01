@@ -98,8 +98,8 @@ class ChestRulesTest {
 
 	@Test
 	void aLookListsWhatIsInIt() {
-		List<ItemList.Item> items = List.of(new ItemList.Item("dirt", 64, null, ItemList.Place.INVENTORY),
-			new ItemList.Item("bow", 1, 9, ItemList.Place.INVENTORY), new ItemList.Item("dirt", 10, null, ItemList.Place.INVENTORY));
+		List<ItemList.Item> items = List.of(new ItemList.Item("dirt", 64, null),
+			new ItemList.Item("bow", 1, 9), new ItemList.Item("dirt", 10, null));
 		assertEquals(ToolResult.ok("OK chest_free=51 free=30 other_half=1,2,4\nitems\n- dirt n=74\n- bow uses=9"),
 			ChestRules.looked("1,2,4", 51, 30, items));
 		assertEquals(ToolResult.ok("OK chest_free=27 free=30\nitems none=true"), ChestRules.looked(null, 27, 30, List.of()));

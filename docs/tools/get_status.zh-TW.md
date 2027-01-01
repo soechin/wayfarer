@@ -14,18 +14,23 @@ OK in_world=false hint="ask the user to open a world, then call get_status"
 
 ```
 OK in_world=true dim=minecraft:overworld pos=12,64,-5 health=20 food=20 armor=2 mode=survival difficulty=normal
+equipment
+- main_hand=iron_pickaxe
+- off_hand=torch n=5
+- head=iron_helmet uses=160
+- chest=none
+- legs=none
+- feet=none
 items free=33
-- iron_pickaxe uses=112 in_hand=true
+- iron_pickaxe uses=112
 - cobblestone n=87
-- torch n=5 offhand=true
-- iron_helmet uses=160 worn=true
 ```
 
 物品除了 id 還有別的特點時：
 
 ```
 items free=32
-- diamond_sword uses=1561 enchantments=sharpness:5,unbreaking:3 name=Bob's_sword in_hand=true
+- diamond_sword uses=1561 enchantments=sharpness:5,unbreaking:3 name=Bob's_sword
 - potion n=2 kind=healing
 - potion kind=water
 - enchanted_book enchantments=mending:1
@@ -38,6 +43,13 @@ OK in_world=true dim=minecraft:overworld pos=12,58,-5 health=20 food=20 armor=0 
 effects
 - night_vision left=forever
 - speed level=2 left=90s
+equipment
+- main_hand=none
+- off_hand=none
+- head=none
+- chest=none
+- legs=none
+- feet=none
 items free=36
 ```
 
@@ -45,6 +57,13 @@ items free=36
 
 ```
 OK paused=true in_world=true dim=minecraft:overworld pos=12,64,-5 health=20 food=20 armor=0 mode=survival difficulty=normal
+equipment
+- main_hand=none
+- off_hand=none
+- head=none
+- chest=none
+- legs=none
+- feet=none
 items free=36
 ```
 
@@ -104,6 +123,18 @@ unfinished_build at=0..19,64..74,0..14 dim=minecraft:overworld missing=oak_plank
 
 吃下或喝下的東西帶來什麼效果，由 [eat](eat.zh-TW.md) 說明。
 
+## 裝備
+
+`equipment` 這行下面，玩家能拿東西或穿東西的每個部位各一行，每次都全部列出，順序固定。空的寫 `none`：
+
+| 鍵 | 那裡有什麼 |
+|---|---|
+| `main_hand` | 慣用手拿著的。它也是物品欄的一部分，所以這裡只寫物品 id，其他的寫在[下面](#物品)它自己那一行 |
+| `off_hand` | 非慣用手拿著的，例如盾牌或不死圖騰 |
+| `head`、`chest`、`legs`、`feet` | 頭、胸、腿、腳穿著的，例如盔甲、鞘翅或雕刻過的南瓜 |
+
+物品後面接的鍵跟[物品](#物品)那裡一樣，例如 `n` 和 `uses`。除了慣用手，這裡的東西都不算在物品欄裡：會用到物品的工具，都只用物品欄裡的。要換這些部位的東西，用 [equip](equip.zh-TW.md)，它的回傳內容也用同樣的名稱。
+
 ## 物品
 
 `items` 這行的 `free` 是物品欄 36 格裡的空格數，不含裝備欄和非慣用手。最後一個空格沒了時，有[事件](README.zh-TW.md#事件)通知。
@@ -117,12 +148,8 @@ unfinished_build at=0..19,64..74,0..14 dim=minecraft:overworld missing=oak_plank
 | `kind` | 是哪一種藥水，例如 `healing`、`strong_healing`、`long_swiftness`；`water` 是水瓶。飛濺藥水、滯留藥水和藥水箭也會寫 |
 | `enchantments` | 有哪些附魔、各是幾級，詛咒也算。附魔書寫的是鐵砧能從它身上拿到的附魔 |
 | `name` | 有人替它取的名稱，見[下面](#名稱) |
-| `in_hand` | 其中有一些在慣用手時是 `true` |
-| `offhand` | 非慣用手拿的是 `true`，例如盾牌或不死圖騰 |
-| `worn` | 穿戴中的裝備是 `true` |
 
 - 磨損程度不同的工具各列一行，附魔、名稱或藥水種類不同的物品也是。
-- 非慣用手和穿戴中的不會跟物品欄合併計算：會用到物品的工具，都只用物品欄裡的。
 - 順序跟物品欄一樣，快捷欄在最前面。
 
 ### 名稱
@@ -149,8 +176,8 @@ unfinished_build at=0..19,64..74,0..14 dim=minecraft:overworld missing=oak_plank
 ### GetStatusGameTest
 
 - 在標題畫面，回傳內容完全等於 `OK in_world=false hint="ask the user to open a world, then call get_status"`。
-- 在新世界傳送到固定位置並落地後，回傳內容完全等於預期的一行：主世界、那個位置、滿血、滿飢餓值、沒有盔甲、客戶端的遊戲模式和難度，沒有物品。
-- 手上拿著用過的鎬、物品欄有兩疊鵝卵石、非慣用手拿火把、戴著用過的頭盔時，回傳內容完全符合預期，盔甲值就是那頂頭盔的。
+- 在新世界傳送到固定位置並落地後，回傳內容完全等於預期的一行：主世界、那個位置、滿血、滿飢餓值、沒有盔甲、客戶端的遊戲模式和難度，裝備的每個部位都是 `none`，沒有物品。
+- 手上拿著用過的鎬、物品欄有兩疊鵝卵石、非慣用手拿火把、戴著用過的頭盔時，回傳內容完全符合預期：各自列在所在的部位，鎬也列在物品裡，盔甲值就是那頂頭盔的。
 - 在水裡、12 級又多 14 點、中毒、還有不會結束的速度 II 時，第一行有 `air=7s level=12 xp=14/31`，每種效果各一行。沒有這些時（如上面幾項）完全不提。
 - 有附魔又有名稱的劍和普通的劍、兩種藥水、附魔書，以及名稱裡有換行和 `n=64` 的木棒，每一行都完全符合預期。
 - 下 `/tick freeze` 之後，第一行有 `frozen=true`，事件只說一次。下 `/tick unfreeze` 之後，回傳會說一次世界又動了。

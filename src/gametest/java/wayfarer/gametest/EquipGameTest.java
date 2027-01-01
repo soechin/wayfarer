@@ -76,10 +76,10 @@ public class EquipGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("iron_helmet", "iron_chestplate", "iron_leggings[damage=25]", "dirt", "dirt", "dirt", "dirt", "dirt", "dirt",
 			"iron_boots"));
 		holdMouse(ctx, false);
-		check("OK worn=iron_helmet uses=165", equip(ctx, mcp, "minecraft:iron_helmet"), "with a helmet in hand");
-		check("OK worn=iron_chestplate uses=240", equip(ctx, mcp, "iron_chestplate"), "with a chestplate");
-		check("OK worn=iron_leggings uses=200", equip(ctx, mcp, "iron_leggings"), "with used leggings");
-		check("OK worn=iron_boots uses=195", equip(ctx, mcp, "iron_boots"), "with boots outside the hotbar");
+		check("OK head=iron_helmet uses=165", equip(ctx, mcp, "minecraft:iron_helmet"), "with a helmet in hand");
+		check("OK chest=iron_chestplate uses=240", equip(ctx, mcp, "iron_chestplate"), "with a chestplate");
+		check("OK legs=iron_leggings uses=200", equip(ctx, mcp, "iron_leggings"), "with used leggings");
+		check("OK feet=iron_boots uses=195", equip(ctx, mcp, "iron_boots"), "with boots outside the hotbar");
 		expectWorn(ctx, server, "iron_boots, iron_leggings, iron_chestplate, iron_helmet", "after putting on a full set");
 		expectCarried(ctx, server, "dirt 6", "after putting on a full set");
 		checkKeyboard(ctx, "after putting on armor");
@@ -92,7 +92,7 @@ public class EquipGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, items);
 		wear(ctx, server, "leather_helmet");
 		// The first success since the inventory became full also tells of that.
-		check("OK worn=iron_helmet uses=165 took_off=leather_helmet" + InventoryFullGameTest.FULL, equip(ctx, mcp, "iron_helmet"),
+		check("OK head=iron_helmet uses=165 took_off=leather_helmet" + InventoryFullGameTest.FULL, equip(ctx, mcp, "iron_helmet"),
 			"with another helmet on");
 		expectWorn(ctx, server, "iron_helmet", "with another helmet on");
 		expectCarried(ctx, server, "leather_helmet 1, stone_pickaxe 35", "with another helmet on");
@@ -105,8 +105,8 @@ public class EquipGameTest implements FabricClientGameTest {
 	private static void putsOnTheOneThatLastsLongest(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("iron_helmet[damage=100]", "iron_helmet[damage=5]"));
 		wear(ctx, server, "iron_helmet[damage=90]");
-		check("OK worn=iron_helmet uses=160 took_off=iron_helmet", equip(ctx, mcp, "iron_helmet"), "with a worse one on");
-		check("OK worn=iron_helmet uses=160", equip(ctx, mcp, "iron_helmet"), "with the best one on");
+		check("OK head=iron_helmet uses=160 took_off=iron_helmet", equip(ctx, mcp, "iron_helmet"), "with a worse one on");
+		check("OK head=iron_helmet uses=160", equip(ctx, mcp, "iron_helmet"), "with the best one on");
 		expectCarried(ctx, server, "iron_helmet 2", "with the best one on");
 		int damage = server.computeOnServer(s -> player(s).getItemBySlot(EquipmentSlot.HEAD).getDamageValue());
 		if (damage != 5) throw new AssertionError("equip should put on the helmet that lasts longest, but its damage is " + damage);
@@ -114,11 +114,11 @@ public class EquipGameTest implements FabricClientGameTest {
 
 	private static void putsOnTheBestEnchantedOne(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("iron_helmet", "iron_helmet[enchantments={protection:1},damage=100]", NEARLY_BROKEN));
-		check("OK worn=iron_helmet uses=65", equip(ctx, mcp, "iron_helmet"), "with enchanted and plain ones");
+		check("OK head=iron_helmet uses=65", equip(ctx, mcp, "iron_helmet"), "with enchanted and plain ones");
 
 		carry(ctx, server, 0, List.of("iron_helmet[enchantments={vanishing_curse:1},damage=5]", "iron_helmet"));
 		wear(ctx, server, NEARLY_BROKEN);
-		check("OK worn=iron_helmet uses=165 took_off=iron_helmet", equip(ctx, mcp, "iron_helmet"), "with a nearly broken one on");
+		check("OK head=iron_helmet uses=165 took_off=iron_helmet", equip(ctx, mcp, "iron_helmet"), "with a nearly broken one on");
 	}
 
 	private static void takesOff(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
@@ -145,13 +145,13 @@ public class EquipGameTest implements FabricClientGameTest {
 
 		gameMode(ctx, server, GameType.CREATIVE);
 		check("OK took_off=iron_helmet uses=165", takeOff(ctx, mcp, "iron_helmet"), "with a cursed helmet on in creative mode");
-		check("OK worn=iron_helmet uses=165", equip(ctx, mcp, "iron_helmet"), "with a cursed helmet in creative mode");
+		check("OK head=iron_helmet uses=165", equip(ctx, mcp, "iron_helmet"), "with a cursed helmet in creative mode");
 		gameMode(ctx, server, GameType.SURVIVAL);
 	}
 
 	private static void putsOnOneOfAStack(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("carved_pumpkin 5"));
-		check("OK worn=carved_pumpkin", equip(ctx, mcp, "carved_pumpkin"), "with a stack");
+		check("OK head=carved_pumpkin", equip(ctx, mcp, "carved_pumpkin"), "with a stack");
 		expectWorn(ctx, server, "carved_pumpkin", "with a stack");
 		expectCarried(ctx, server, "carved_pumpkin 4", "with a stack");
 
@@ -166,7 +166,7 @@ public class EquipGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, List.of("shield[damage=36]", "dirt", "golden_apple"));
 		server.runCommand("item replace entity @a weapon.offhand with torch 5");
 		awaitOffHand(ctx, "torch");
-		check("OK worn=shield uses=300 took_off=torch", equip(ctx, mcp, "shield"), "with a shield and torches in the off hand");
+		check("OK off_hand=shield uses=300 took_off=torch", equip(ctx, mcp, "shield"), "with a shield and torches in the off hand");
 		awaitOffHand(ctx, "shield");
 		expectCarried(ctx, server, "dirt 1, golden_apple 1, torch 5", "with a shield in the off hand");
 
@@ -191,13 +191,13 @@ public class EquipGameTest implements FabricClientGameTest {
 		carry(ctx, server, 0, items);
 		holdInOffHand(ctx, server, "shield[damage=36]");
 		// The first success since the inventory became full also tells of that.
-		check("OK worn=totem_of_undying took_off=shield" + InventoryFullGameTest.FULL, inOffHand(ctx, mcp, "totem_of_undying", false), "with a shield in the off hand");
+		check("OK off_hand=totem_of_undying took_off=shield" + InventoryFullGameTest.FULL, inOffHand(ctx, mcp, "totem_of_undying", false), "with a shield in the off hand");
 		expectCarried(ctx, server, "shield 1, stone_pickaxe 35", "with a totem in the off hand");
-		check("OK worn=totem_of_undying", inOffHand(ctx, mcp, "totem_of_undying", false), "with a totem in the off hand already");
+		check("OK off_hand=totem_of_undying", inOffHand(ctx, mcp, "totem_of_undying", false), "with a totem in the off hand already");
 
 		check("ERR NOT_EQUIPPED | there is no room for totem_of_undying in the inventory | hint=make room with drop, then call it again",
 			inOffHand(ctx, mcp, "totem_of_undying", true), "without room for the totem");
-		check("OK worn=shield uses=300 took_off=totem_of_undying", equip(ctx, mcp, "shield"), "with a totem in the off hand");
+		check("OK off_hand=shield uses=300 took_off=totem_of_undying", equip(ctx, mcp, "shield"), "with a totem in the off hand");
 		expectCarried(ctx, server, "stone_pickaxe 35, totem_of_undying 1", "with the shield in the off hand again");
 
 		check("ERR NO_ITEM | you have no totem_of_undying in your off hand, but shield | hint=go on without taking it back, or name what is there",
@@ -211,10 +211,10 @@ public class EquipGameTest implements FabricClientGameTest {
 	private static void holdsAStackInTheOffHand(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		carry(ctx, server, 0, List.of("torch 10", "torch 40"));
 		holdInOffHand(ctx, server, "air");
-		check("OK worn=torch n=40", inOffHand(ctx, mcp, "torch", false), "with torches");
+		check("OK off_hand=torch n=40", inOffHand(ctx, mcp, "torch", false), "with torches");
 		expectCarried(ctx, server, "torch 10", "with torches in the off hand");
 		String status = mcp.call(ctx, "get_status");
-		if (!status.contains("\n- torch n=40 offhand=true")) throw new AssertionError("get_status should say what is in the off hand: " + status);
+		if (!status.contains("\n- off_hand=torch n=40\n")) throw new AssertionError("get_status should say what is in the off hand: " + status);
 		check("OK took_off=torch n=40", takeOff(ctx, mcp, "torch"), "with torches in the off hand");
 		expectCarried(ctx, server, "torch 50", "after taking back the torches");
 		boolean one = server.computeOnServer(s -> player(s).getOffhandItem().isEmpty() && player(s).getInventory().getItem(0).getCount() == 50);
@@ -278,7 +278,7 @@ public class EquipGameTest implements FabricClientGameTest {
 		ctx.waitTicks(WaitLimits.BLOCKED / 2);
 		expectWorn(ctx, server, "", "while a screen is open");
 		ctx.setScreen(() -> null);
-		check("OK worn=iron_helmet uses=165", mcp.await(ctx, "equip", equipping), "after the screen was closed");
+		check("OK head=iron_helmet uses=165", mcp.await(ctx, "equip", equipping), "after the screen was closed");
 
 		ctx.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
 		check("ERR NOT_EQUIPPED | the user has a screen open" + AGAIN, takeOff(ctx, mcp, "iron_helmet"), "while a screen stays open");

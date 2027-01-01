@@ -28,8 +28,9 @@ public final class EquipTool {
 				+ "tool that uses them, for example break_block, attack or place_block: it takes them in hand by itself. Of several pieces of the "
 				+ "same item, equip takes the one with the most enchantments, then the one with the most uses left; one that is about to break comes "
 				+ "last. A piece with the curse of binding stays in the inventory, because you could not take it off again. take_off=true puts what you wear, or what is in your off hand, "
-				+ "back into the inventory. The reply has worn= what you have there now, n= how many when there is more than one, uses= how often it can still be used before it breaks, "
-				+ "and took_off= what went back into the inventory. get_status marks what you wear with worn=true, and what is in your off hand with offhand=true. When you name an item that is "
+				+ "back into the inventory. The reply has head=, chest=, legs=, feet= or off_hand= with what you have there now, "
+				+ "n= how many when there is more than one, uses= how often it can still be used before it breaks, and took_off= what went back into the "
+				+ "inventory. get_status tells under equipment what is in each of these places. When you name an item that is "
 				+ "there already, it changes it for a better piece of the same item. When the reply has no took_off= then, you carry no better one.",
 			ToolRegistry.Hints.MOVE, Args.schema(props, "take_off", "off_hand"), (args, cancelled) -> {
 				String item = Args.text(args, "item");

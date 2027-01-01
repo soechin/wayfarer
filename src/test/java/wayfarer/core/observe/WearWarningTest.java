@@ -2,7 +2,6 @@ package wayfarer.core.observe;
 
 import org.junit.jupiter.api.Test;
 import wayfarer.core.observe.ItemList.Item;
-import wayfarer.core.observe.ItemList.Place;
 
 import java.util.List;
 
@@ -19,7 +18,7 @@ class WearWarningTest {
 	}
 
 	private static Item pickaxe(int uses) {
-		return new Item("iron_pickaxe", 1, uses, Place.IN_HAND);
+		return new Item("iron_pickaxe", 1, uses);
 	}
 
 	@Test
@@ -41,7 +40,7 @@ class WearWarningTest {
 	@Test
 	void eachItemIsToldByItself() {
 		see(pickaxe(FEW));
-		Item helmet = new Item("iron_helmet", 1, 2, Place.WORN);
+		Item helmet = new Item("iron_helmet", 1, 2);
 		assertEquals(helmet, see(pickaxe(FEW), helmet));
 	}
 
@@ -62,6 +61,6 @@ class WearWarningTest {
 
 	@Test
 	void whatDoesNotWearOutIsNotTold() {
-		assertNull(see(new Item("cobblestone", 64, null, Place.IN_HAND)));
+		assertNull(see(new Item("cobblestone", 64, null)));
 	}
 }

@@ -2,12 +2,11 @@ package wayfarer.client.world;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import wayfarer.core.control.Notice;
 import wayfarer.core.hud.HudText;
+import wayfarer.core.observe.Equipment.Place;
 import wayfarer.core.observe.ItemList;
-import wayfarer.core.observe.ItemList.Place;
 import wayfarer.core.observe.WearNews;
 import wayfarer.core.observe.WearWarning;
 
@@ -49,14 +48,12 @@ public final class WearWatch {
 	private static List<WearNews.Used> used(LocalPlayer player) {
 		List<WearNews.Used> items = new ArrayList<>();
 		ItemStack held = player.getMainHandItem();
-		if (Carried.placeToWear(player, held) == null) items.add(used(held, Place.IN_HAND));
-		for (EquipmentSlot slot : EquipmentSlot.VALUES) {
-			items.add(used(Carried.worn(player, slot), slot == EquipmentSlot.OFFHAND ? Place.OFFHAND : Place.WORN));
-		}
+		if (Carried.placeToWear(player, held) == null) items.add(used(held, Place.MAIN_HAND));
+		for (Place place : Place.values()) items.add(used(Carried.worn(player, place), place));
 		return items;
 	}
 
 	private static WearNews.Used used(ItemStack stack, Place place) {
-		return new WearNews.Used(Carried.listed(stack, place), stack.getMaxDamage());
+		return new WearNews.Used(Carried.listed(stack), place, stack.getMaxDamage());
 	}
 }

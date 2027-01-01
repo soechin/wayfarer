@@ -35,7 +35,7 @@ public final class TradeTool {
 				+ "such as enchanted_book[mending] or tipped_arrow[healing]. When several offers give the item, nothing is traded, and the error "
 				+ "lists them: call it again with pay or with the name in brackets. The reply has got= and n= what came in, carry= how many of that "
 				+ "you carry now, paid= what it cost, the new left=, and with trader=, level= and pos= whom you traded with. Plain items in your "
-				+ "inventory count as payment; renamed, enchanted and damaged ones, and what get_status marks with offhand=true, do not.",
+				+ "inventory count as payment; renamed, enchanted and damaged ones, and what is in your off hand, do not.",
 			ToolRegistry.Hints.CRAFT, Args.schema(props, "item", "pay", "count"), (args, cancelled) -> {
 				String item = Args.optionalText(args, "item");
 				String pay = Args.optionalText(args, "pay");

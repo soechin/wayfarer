@@ -11,8 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class ToolRulesTest {
 	private static final ToolWish FORTUNE = new ToolWish("diamond_pickaxe", "fortune");
 	private static final List<ItemList.Item> TOOLS = List.of(
-		new ItemList.Item("diamond_pickaxe", 1, 900, ItemList.Place.INVENTORY, new ItemDetails(null, List.of("silk_touch:1"), null)),
-		new ItemList.Item("stone_axe", 1, 131, ItemList.Place.INVENTORY));
+		new ItemList.Item("diamond_pickaxe", 1, 900, new ItemDetails(null, List.of("silk_touch:1"), null)),
+		new ItemList.Item("stone_axe", 1, 131));
 	private static final String CARRIED = "; the tools you carry are diamond_pickaxe uses=900 enchantments=silk_touch:1; stone_axe uses=131"
 		+ " | hint=give tool and enchantment of one of these that is good enough, or get one first";
 

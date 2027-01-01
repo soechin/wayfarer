@@ -15,7 +15,7 @@ One piece for each call, so a full set of armor takes four.
 ## Reply
 
 ```
-OK worn=iron_helmet uses=165 took_off=leather_helmet
+OK head=iron_helmet uses=165 took_off=leather_helmet
 ```
 
 ```
@@ -23,15 +23,15 @@ OK took_off=iron_helmet uses=165
 ```
 
 ```
-OK worn=totem_of_undying took_off=shield
+OK off_hand=totem_of_undying took_off=shield
 ```
 
 | Key | Meaning |
 |---|---|
-| `worn` | What the player wears now, or has in the off hand |
+| `head`, `chest`, `legs`, `feet` or `off_hand` | What the player has there now. Only the place that the call was about is told, and it has the same name as in [get_status](get_status.md#equipment) |
 | `n` | How many of it, for a stack in the off hand; left out for a single one |
 | `uses` | How often it can still be used before it breaks; left out for what does not wear out |
-| `took_off` | What was taken off, also to make room for `worn`; left out when nothing was |
+| `took_off` | What was taken off, also to make room for the new one; left out when nothing was |
 
 When the player already wears the best piece of that item, nothing happens, and the reply is the same without `took_off`.
 

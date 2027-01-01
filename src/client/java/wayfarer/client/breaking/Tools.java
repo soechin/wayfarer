@@ -116,7 +116,7 @@ public final class Tools {
 	}
 
 	private static List<ItemList.Item> listed(LocalPlayer player) {
-		return carried(player).map(stack -> Carried.listed(stack, ItemList.Place.INVENTORY).with(Carried.details(stack))).toList();
+		return carried(player).map(stack -> Carried.listed(stack).with(Carried.details(stack))).toList();
 	}
 
 	private static boolean isTool(ItemStack stack) {

@@ -15,6 +15,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import wayfarer.core.items.Stack;
+import wayfarer.core.observe.Equipment.Place;
 import wayfarer.core.observe.ItemDetails;
 import wayfarer.core.observe.ItemList;
 import wayfarer.core.placing.CarriedBlocks;
@@ -135,9 +136,27 @@ public final class Carried {
 	}
 
 	/** What the player wears there; nothing when they only hold it, such as a torch in the off hand. */
-	public static ItemStack worn(LocalPlayer player, EquipmentSlot place) {
-		ItemStack stack = player.getItemBySlot(place);
-		return isOnBody(place) || placeToWear(player, stack) == place ? stack : ItemStack.EMPTY;
+	public static ItemStack worn(LocalPlayer player, Place place) {
+		EquipmentSlot slot = slot(place);
+		ItemStack stack = player.getItemBySlot(slot);
+		return isOnBody(slot) || placeToWear(player, stack) == slot ? stack : ItemStack.EMPTY;
+	}
+
+	/** Where vanilla keeps what is there. */
+	public static EquipmentSlot slot(Place place) {
+		return switch (place) {
+			case MAIN_HAND -> EquipmentSlot.MAINHAND;
+			case OFF_HAND -> EquipmentSlot.OFFHAND;
+			case HEAD -> EquipmentSlot.HEAD;
+			case CHEST -> EquipmentSlot.CHEST;
+			case LEGS -> EquipmentSlot.LEGS;
+			case FEET -> EquipmentSlot.FEET;
+		};
+	}
+
+	/** The other way round, for a slot that a player has. */
+	public static Place place(EquipmentSlot slot) {
+		return Stream.of(Place.values()).filter(place -> slot(place) == slot).findFirst().orElseThrow();
 	}
 
 	private static boolean isOnBody(EquipmentSlot place) {
@@ -145,8 +164,8 @@ public final class Carried {
 	}
 
 	/** As a line for the AI is made of it. */
-	public static ItemList.Item listed(ItemStack stack, ItemList.Place place) {
-		return new ItemList.Item(id(stack.getItem()), stack.getCount(), uses(stack), place);
+	public static ItemList.Item listed(ItemStack stack) {
+		return new ItemList.Item(id(stack.getItem()), stack.getCount(), uses(stack));
 	}
 
 	/** What the rules have to know to choose between stacks. Of an enchanted book, the enchantments are those that it holds. */

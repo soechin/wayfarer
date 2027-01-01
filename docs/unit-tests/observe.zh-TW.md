@@ -220,19 +220,27 @@ AI 要看的範圍。
 | `eachHasALineByItsId` | 不管原本的順序，都依 id 排 |
 | `onlyAStrongerOneHasALevel` | 速度 II 有 `level=2`，速度 I 沒有 |
 
+## EquipmentTest
+
+玩家手上拿什麼、身上穿什麼的那幾行。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `anEmptyPlaceIsToldAsWell` | 什麼都沒有時，六個部位還是各有一行，寫 `none` |
+| `eachPlaceTellsWhatIsThereAndWhatItIsLike` | 非慣用手拿火把、每個部位都穿了東西：各在自己的部位，並寫出數量、剩餘次數、附魔和名稱 |
+| `ofTheMainHandOnlyTheItemIsTold` | 慣用手拿著用過的鎬時，那裡只寫它的 id |
+
 ## ItemListTest
 
-玩家帶了什麼的那幾行。
+物品欄裡有什麼的那幾行。
 
 | 測試 | 檢查什麼 |
 |---|---|
 | `stacksOfAKindShareALineInTheOrderOfTheFirst` | 兩疊同種物品加在一起算，只有一個時不寫數量 |
 | `itemsThatWoreOutDifferentlyHaveTheirOwnLines` | 剩餘次數相同的鎬共用一行，不同的另外一行 |
-| `whatIsInHandCountsWithTheInventory` | 手上的一疊和物品欄裡的一疊是同一行，並標示在手上 |
-| `theOffHandAndWornItemsHaveTheirOwnLines` | 會標示出來，也不跟物品欄裡的同種物品一起算 |
-| `detailsComeAfterWhatIsLeftOfIt` | 有附魔又有名稱的弓：附魔依 id 排，接著是名稱，最後是在哪裡 |
+| `detailsComeAfterWhatIsLeftOfIt` | 有附魔又有名稱的弓：附魔依 id 排，接著是名稱 |
 | `itemsWithOtherDetailsHaveTheirOwnLines` | 同一種藥水共用一行，不同種或有名稱的另外一行 |
-| `aNameIsOnlyAWord` | 名稱裡有換行和 `worn=true` 時，還是只在自己的值裡 |
+| `aNameIsOnlyAWord` | 名稱裡有換行和 `uses=9` 時，還是只在自己的值裡 |
 
 ## DurabilityTest
 
@@ -253,8 +261,8 @@ AI 什麼時候會知道正在用的東西磨損了。
 | `itIsToldAtTwentyPercentAtTenAndThenAtEachPercentLess` | 從第一次用到最後一次，只在這些時候通知 |
 | `onlyWhatIsLeftNowIsTold` | 中間經過的次數不說，同樣的也不說兩次 |
 | `afterARepairItIsToldAgain` | 次數變多不通知，之後再變少才說 |
-| `aShieldIsInTheOffHand` | 盾牌標示 `offhand=true` |
-| `eachItemHasItsOwnLine` | 手上的和穿著的各一行，並標示出來 |
+| `aShieldIsInTheOffHand` | 盾牌寫 `slot=off_hand` |
+| `eachItemHasItsOwnLine` | 手上的和穿著的各一行，並寫出所在的部位 |
 | `whatIsPutAwayIsNotToldUntilItIsUsedAgain` | 收起來時不說，原樣拿回來時也不說 |
 | `whatDoesNotWearOutIsNoNews` | 不會磨損的東西不說 |
 | `anotherWorldBeginsAnew` | 離開世界後沒有東西要說，說過的可以再說 |

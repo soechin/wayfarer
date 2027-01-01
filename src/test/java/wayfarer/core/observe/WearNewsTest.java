@@ -1,8 +1,8 @@
 package wayfarer.core.observe;
 
 import org.junit.jupiter.api.Test;
+import wayfarer.core.observe.Equipment.Place;
 import wayfarer.core.observe.ItemList.Item;
-import wayfarer.core.observe.ItemList.Place;
 import wayfarer.core.observe.WearNews.Used;
 
 import java.util.ArrayList;
@@ -23,15 +23,15 @@ class WearNewsTest {
 
 	/** Of 200 uses, so that 2 are one percent. */
 	private static Used helmet(Integer uses) {
-		return new Used(new Item("iron_helmet", 1, uses, Place.WORN), 200);
+		return new Used(new Item("iron_helmet", 1, uses), Place.HEAD, 200);
 	}
 
 	private static Used pickaxe(int uses) {
-		return new Used(new Item("iron_pickaxe", 1, uses, Place.IN_HAND), 200);
+		return new Used(new Item("iron_pickaxe", 1, uses), Place.MAIN_HAND, 200);
 	}
 
 	private static List<String> helmetWearsOut(int uses) {
-		return List.of("wearing_out item=iron_helmet uses=" + uses + " worn=true" + NEXT);
+		return List.of("wearing_out item=iron_helmet uses=" + uses + " slot=head" + NEXT);
 	}
 
 	@Test
@@ -65,14 +65,14 @@ class WearNewsTest {
 
 	@Test
 	void aShieldIsInTheOffHand() {
-		assertEquals(List.of("wearing_out item=shield uses=4 offhand=true" + NEXT), takeWith(new Used(new Item("shield", 1, 4, Place.OFFHAND), 336)));
+		assertEquals(List.of("wearing_out item=shield uses=4 slot=off_hand" + NEXT), takeWith(new Used(new Item("shield", 1, 4), Place.OFF_HAND, 336)));
 	}
 
 	@Test
 	void eachItemHasItsOwnLine() {
-		assertEquals(List.of("wearing_out item=iron_pickaxe uses=6 in_hand=true" + NEXT, "wearing_out item=iron_helmet uses=10 worn=true" + NEXT),
+		assertEquals(List.of("wearing_out item=iron_pickaxe uses=6 slot=main_hand" + NEXT, "wearing_out item=iron_helmet uses=10 slot=head" + NEXT),
 			takeWith(pickaxe(6), helmet(10)));
-		assertEquals(List.of("wearing_out item=iron_pickaxe uses=4 in_hand=true" + NEXT), takeWith(pickaxe(4), helmet(10)));
+		assertEquals(List.of("wearing_out item=iron_pickaxe uses=4 slot=main_hand" + NEXT), takeWith(pickaxe(4), helmet(10)));
 	}
 
 	@Test

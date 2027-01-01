@@ -120,7 +120,7 @@ events
 - time_changed time=dusk
 - weather_changed weather=rain
 - smelt_done pos=1,64,-3 smelted=raw_iron n=13
-- wearing_out item=iron_helmet uses=14 worn=true hint="before uses= is 0, repair it with anvil or get another one"
+- wearing_out item=iron_helmet uses=14 slot=head hint="before uses= is 0, repair it with anvil or get another one"
 - inventory_full hint="make room with drop, chest or place_block"
 ```
 
@@ -135,7 +135,7 @@ events
 | `attacked` | a mob that has [attacked the player](#fighting-back), or [dragon's breath](#dragons-breath) |
 | `in_lava` | the player was [in lava](#out-of-lava) |
 | `died` | [what killed the player, and where](respawn.md#coming-back-without-this-tool), unless `respawn` has told it |
-| `wearing_out` | `item`, how many `uses` it has left, and `worn=true`, `in_hand=true` or, for a shield, `offhand=true`, as in [get_status](get_status.md#items), with a `hint` |
+| `wearing_out` | `item`, how many `uses` it has left, and the `slot` where it is, such as `head`, `main_hand` or, for a shield, `off_hand`, named as in [get_status](get_status.md#equipment), with a `hint` |
 | `inventory_full` | Only a `hint`. The last empty slot of the inventory is gone |
 | `notes` | `n`, how many [notes](read_notes.md#when-to-call-it) there are, or `unreadable=true`. It comes when the player has entered the world or the AI has connected |
 

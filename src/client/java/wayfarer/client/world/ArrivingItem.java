@@ -76,7 +76,7 @@ public final class ArrivingItem {
 	}
 
 	private static ItemList.Item listed(ItemStack stack) {
-		return Carried.listed(stack, ItemList.Place.INVENTORY).with(Carried.details(stack));
+		return Carried.listed(stack).with(Carried.details(stack));
 	}
 
 	/**

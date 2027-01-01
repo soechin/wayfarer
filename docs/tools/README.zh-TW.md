@@ -120,7 +120,7 @@ events
 - time_changed time=dusk
 - weather_changed weather=rain
 - smelt_done pos=1,64,-3 smelted=raw_iron n=13
-- wearing_out item=iron_helmet uses=14 worn=true hint="before uses= is 0, repair it with anvil or get another one"
+- wearing_out item=iron_helmet uses=14 slot=head hint="before uses= is 0, repair it with anvil or get another one"
 - inventory_full hint="make room with drop, chest or place_block"
 ```
 
@@ -135,7 +135,7 @@ events
 | `attacked` | [攻擊玩家](#自己還手)的生物，或[龍之吐息](#龍之吐息) |
 | `in_lava` | 玩家[碰到熔岩](#離開熔岩) |
 | `died` | [玩家的死因和死亡地點](respawn.zh-TW.md#沒有用這個工具就重生)；`respawn` 說過的就不再說 |
-| `wearing_out` | `item`、剩餘次數 `uses`，以及 `worn=true`、`in_hand=true`，盾牌則是 `offhand=true`，跟 [get_status](get_status.zh-TW.md#物品) 相同，並附上 `hint` |
+| `wearing_out` | `item`、剩餘次數 `uses`，以及所在的部位 `slot`，例如 `head`、`main_hand`，盾牌則是 `off_hand`，名稱跟 [get_status](get_status.zh-TW.md#裝備) 相同，並附上 `hint` |
 | `inventory_full` | 只有 `hint`。物品欄的最後一個空格沒了 |
 | `notes` | `n` 是有幾則[筆記](read_notes.zh-TW.md#什麼時候呼叫)，或 `unreadable=true`。玩家剛進入世界或 AI 剛連線時會有 |
 

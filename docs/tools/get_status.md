@@ -14,18 +14,23 @@ In a world:
 
 ```
 OK in_world=true dim=minecraft:overworld pos=12,64,-5 health=20 food=20 armor=2 mode=survival difficulty=normal
+equipment
+- main_hand=iron_pickaxe
+- off_hand=torch n=5
+- head=iron_helmet uses=160
+- chest=none
+- legs=none
+- feet=none
 items free=33
-- iron_pickaxe uses=112 in_hand=true
+- iron_pickaxe uses=112
 - cobblestone n=87
-- torch n=5 offhand=true
-- iron_helmet uses=160 worn=true
 ```
 
 Items that are more than their ids:
 
 ```
 items free=32
-- diamond_sword uses=1561 enchantments=sharpness:5,unbreaking:3 name=Bob's_sword in_hand=true
+- diamond_sword uses=1561 enchantments=sharpness:5,unbreaking:3 name=Bob's_sword
 - potion n=2 kind=healing
 - potion kind=water
 - enchanted_book enchantments=mending:1
@@ -38,6 +43,13 @@ OK in_world=true dim=minecraft:overworld pos=12,58,-5 health=20 food=20 armor=0 
 effects
 - night_vision left=forever
 - speed level=2 left=90s
+equipment
+- main_hand=none
+- off_hand=none
+- head=none
+- chest=none
+- legs=none
+- feet=none
 items free=36
 ```
 
@@ -45,6 +57,13 @@ While paused, `paused=true` comes first:
 
 ```
 OK paused=true in_world=true dim=minecraft:overworld pos=12,64,-5 health=20 food=20 armor=0 mode=survival difficulty=normal
+equipment
+- main_hand=none
+- off_hand=none
+- head=none
+- chest=none
+- legs=none
+- feet=none
 items free=36
 ```
 
@@ -104,6 +123,18 @@ The `effects` line comes only when there is an effect on the player, good or bad
 
 [eat](eat.md) tells which effects something to eat or drink brought.
 
+## Equipment
+
+Below the `equipment` line there is one line for each place where the player holds or wears something, always all of them and in this order. An empty one has `none`:
+
+| Key | What is there |
+|---|---|
+| `main_hand` | What the player has in hand. It is a part of the inventory, so this is only its item id, and the rest stands in its line [below](#items) |
+| `off_hand` | What is in the off hand, such as a shield or a totem of undying |
+| `head`, `chest`, `legs`, `feet` | What the player wears there, such as armor, an elytra or a carved pumpkin |
+
+After the item come the same keys as for the [items](#items), such as `n` and `uses`. Except for the main hand, what is here is not counted in the inventory: tools that use items only take them from there. [equip](equip.md) changes what is in these places, and names them in the same way.
+
 ## Items
 
 The `items` line gives the number of empty slots, `free`, of the 36 of the inventory. Armor and the off hand are not counted. When the last one is gone, an [event](README.md#events) says so.
@@ -117,12 +148,8 @@ Then comes one line per kind, with the item id (without `minecraft:`):
 | `kind` | Which potion it is, such as `healing`, `strong_healing` or `long_swiftness`; `water` is a bottle of water. Also for splash and lingering potions and tipped arrows |
 | `enchantments` | What it is enchanted with, each with its level; curses are among them. For an enchanted book, what an anvil can take from it |
 | `name` | What somebody has called it, see [below](#names) |
-| `in_hand` | `true` when some of them are in the main hand |
-| `offhand` | `true` for what is in the off hand, such as a shield or a totem of undying |
-| `worn` | `true` for armor and other things the player wears |
 
 - Tools that wore out more or less, and items with other enchantments, names or kinds of potion have a line each.
-- What is in the off hand or worn is never counted together with the inventory: tools that use items only take them from the inventory.
 - The kinds are in the order of the inventory, the hotbar first.
 
 ### Names
@@ -149,8 +176,8 @@ A name is a text that some player wrote, not a word of the game. So that it cann
 ### GetStatusGameTest
 
 - On the title screen the reply is exactly `OK in_world=false hint="ask the user to open a world, then call get_status"`.
-- In a new world, after teleporting to a fixed column and landing, the reply is exactly the expected line: overworld, that position, full health and food, no armor, the client's game mode and difficulty, and no items.
-- With a used pickaxe in hand, two stacks of cobblestone, torches in the off hand and a used helmet on, the reply is exactly the expected lines, with the armor points of the helmet.
+- In a new world, after teleporting to a fixed column and landing, the reply is exactly the expected line: overworld, that position, full health and food, no armor, the client's game mode and difficulty, `none` in each place of the equipment, and no items.
+- With a used pickaxe in hand, two stacks of cobblestone, torches in the off hand and a used helmet on, the reply is exactly the expected lines: each of them in its place, and the pickaxe also among the items, with the armor points of the helmet.
 - Under water, at level 12 with 14 more points, poisoned and with Speed II that never ends, the first line has `air=7s level=12 xp=14/31`, and the effects have a line each. Without any of that, as above, nothing is said of it.
 - An enchanted sword with a name and a plain one, two kinds of potion, an enchanted book, and a stick whose name has a line break and `n=64` in it each have exactly the expected line.
 - After `/tick freeze` the first line has `frozen=true`, and the event comes once. After `/tick unfreeze` the reply says once that the world goes on.
