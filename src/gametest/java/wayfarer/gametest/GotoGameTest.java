@@ -131,6 +131,9 @@ public class GotoGameTest implements FabricClientGameTest {
 			checkStart("OK broke=oak_fence", mcp.call(ctx, "break_block", target(ROW_START, FEET, Z)), "the fence");
 			check("OK pos=" + ROW_END + "," + FEET + "," + FREE_ROW, mcp.call(ctx, "goto", target(ROW_END, FEET, FREE_ROW)), "after what the hint says");
 			getsDownFromAChest(ctx, server, mcp);
+			getsDownFromAnEdge(ctx, server, mcp, "chest", 1.2, 0.875);
+			getsDownFromAnEdge(ctx, server, mcp, "chest", 0.9, 0.875);
+			getsDownFromAnEdge(ctx, server, mcp, "cobblestone_wall", 1.02, 1.5);
 
 			teleport(ctx, server, ROW_START, FEET, FREE_ROW);
 			var walk = mcp.send("goto", target(ROW_END, FEET, FREE_ROW));
@@ -309,6 +312,21 @@ public class GotoGameTest implements FabricClientGameTest {
 		check("OK pos=" + ROW_END + "," + FEET + "," + FREE_ROW, mcp.call(ctx, "goto", target(ROW_END, FEET, FREE_ROW)), "down from the dirt on the chest");
 		BlockScene.expectOnServer(server, chest, "chest", "after the player got down");
 		for (BlockPos pos : List.of(chest.above(), chest)) BlockScene.placeAsGenerated(ctx, server, pos, "air");
+	}
+
+	/**
+	 * From where only a part of the body is above that block, which is no floor.
+	 *
+	 * @param east how far the middle of the body is from the west side of the block
+	 * @param top  how high the block is
+	 */
+	private static void getsDownFromAnEdge(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String block, double east, double top) {
+		BlockPos at = new BlockPos(ROW_START, FEET, Z);
+		BlockScene.place(ctx, server, at, block);
+		server.runCommand("tp @a " + (at.getX() + east) + " " + (FEET + 2) + " " + (Z + 0.5));
+		ctx.waitFor(mc -> mc.player.onGround() && mc.player.getY() == FEET + top);
+		check("OK pos=" + ROW_END + "," + FEET + "," + FREE_ROW, mcp.call(ctx, "goto", target(ROW_END, FEET, FREE_ROW)), "from the edge of " + block + " at " + east);
+		BlockScene.placeAsGenerated(ctx, server, at, "air");
 	}
 
 	/** On the ground, where there is more to search than goto does, to the top of a pillar that cannot be climbed. */

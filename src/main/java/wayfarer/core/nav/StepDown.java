@@ -2,18 +2,22 @@ package wayfarer.core.nav;
 
 import java.util.Comparator;
 import java.util.Objects;
+import java.util.stream.Stream;
 
 /**
  * Where to go first for a player who stands where no route begins: on something too narrow or too high for a floor, such as a stalagmite, a fence or a chest,
- * or under a ceiling that is too low.
+ * or only on its edge, or under a ceiling that is too low.
  */
 public final class StepDown {
 	private StepDown() {
 	}
 
-	/** The best place right beside them that they get to without a jump and without being hurt, or null: rather away from danger, then rather high, then near. */
+	/**
+	 * The best place right below or beside them that they get to without a jump and without being hurt, or null: rather away from danger, then rather high, then
+	 * near. The one below is for whoever stands on the edge of something, with the middle of the body over a floor.
+	 */
 	public static Pos from(Grid grid, Motion m) {
-		return m.feet().beside().stream().map(side -> highest(grid, side.up(1), m.y())).filter(Objects::nonNull)
+		return Stream.concat(Stream.of(m.feet()), m.feet().beside().stream()).map(side -> highest(grid, side.up(1), m.y())).filter(Objects::nonNull)
 			.min(Comparator.<Pos>comparingDouble(pos -> Danger.factor(grid, pos)).thenComparingDouble(pos -> -grid.floor(pos)).thenComparingDouble(m::distance)).orElse(null);
 	}
 

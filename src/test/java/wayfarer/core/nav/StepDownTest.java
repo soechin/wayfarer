@@ -18,6 +18,16 @@ class StepDownTest {
 	}
 
 	@Test
+	void comesDownRightThereFromTheEdgeOfSomething() {
+		TestGrid beside = TestGrid.flat(-5, 5, 0).set(1, 1, 1, Cell.AVOID);
+		for (double y : new double[] {1.875, 2, 2.5}) {
+			Motion edge = new Motion(0.8, y, 0.8, 0, 0, 0, true, false, 0.1, 0.5);
+			assertEquals(new Pos(0, 1, 0), StepDown.from(beside, edge), "from " + y);
+			assertFalse(StepDown.isDown(beside, edge, new Pos(0, 1, 0)), "still up there at " + y);
+		}
+	}
+
+	@Test
 	void ratherGoesWhereItIsHigher() {
 		assertEquals(new Pos(0, 2, -1), StepDown.from(flat().set(0, 1, -1, Cell.SOLID), on(2.5, 0.6)));
 		assertEquals(new Pos(0, 3, -1), StepDown.from(flat().column(0, 1, -1, 2), on(2.5, 0.6)), "a step up is no jump");

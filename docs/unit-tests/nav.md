@@ -506,11 +506,12 @@ How the player gets through a doorway.
 
 ## StepDownTest
 
-Where a player goes first who stands on something that is no floor, such as a fence.
+Where a player goes first who stands on something that is no floor, such as a fence, or on its edge.
 
 | Test | What it checks |
 |---|---|
 | `goesToTheNearestPlaceBesideThem` | To the nearest place right beside them |
+| `comesDownRightThereFromTheEdgeOfSomething` | When only the edge of a chest, a full block or a fence holds them above a floor, down to that floor |
 | `ratherGoesWhereItIsHigher` | Rather to a higher one, up to a step above the feet |
 | `keepsAwayFromDanger` | Rather to one that is not beside what hurts, and never to one that hurts itself |
 | `doesNotGoWhereThereIsNoRoomOrItIsTooDeep` | Not into a wall and not more than 3 blocks down |

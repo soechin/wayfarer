@@ -10,7 +10,7 @@ import wayfarer.core.nav.Motion;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.StepDown;
 
-/** Takes a player down from something that is no floor to walk on, see {@link StepDown}. Client thread only. */
+/** Takes a player down from something that is no floor to walk on, or whose edge holds them above one, see {@link StepDown}. Client thread only. */
 public final class SteppingDown {
 	/** Design choice: whoever is not down by then does not get there. Derived: a block at a walk and a fall of 3 take less than a second. Cost: they stay up there. */
 	private static final int MAX_TICKS = 2 * WaitLimits.SECOND;
@@ -27,7 +27,7 @@ public final class SteppingDown {
 	 */
 	static boolean isNeeded(LocalPlayer player, Grid grid) {
 		if (!player.onGround() || player.isInWater()) return false;
-		return !grid.standable(Walking.place(player, grid)) && StepDown.from(grid, PlayerMotion.of(player)) != null;
+		return !grid.holds(Walking.place(player, grid), player.getY()) && StepDown.from(grid, PlayerMotion.of(player)) != null;
 	}
 
 	/** Presses the keys to get down. */

@@ -506,11 +506,12 @@
 
 ## StepDownTest
 
-站在不能當地板的東西上（例如柵欄）時，先走到哪裡。
+站在不能當地板的東西上（例如柵欄），或只踩著它的邊緣時，先走到哪裡。
 
 | 測試 | 檢查什麼 |
 |---|---|
 | `goesToTheNearestPlaceBesideThem` | 走到旁邊最近的一格 |
+| `comesDownRightThereFromTheEdgeOfSomething` | 只有儲物箱、完整方塊或柵欄的邊緣把玩家撐在地板上方時，直接下到那塊地板 |
 | `ratherGoesWhereItIsHigher` | 有比較高的就選高的，最多比腳高一個階梯 |
 | `keepsAwayFromDanger` | 優先選旁邊沒有危險的，本身會傷人的絕不選 |
 | `doesNotGoWhereThereIsNoRoomOrItIsTooDeep` | 不往牆裡走，也不往下超過 3 格 |
