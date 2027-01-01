@@ -29,7 +29,7 @@ public final class BreakBlockTool {
 				+ ReachText.of("block") + "Stone and ore need a pickaxe that is good enough: they break also with a wrong tool, but then drop "
 				+ "nothing. For obsidian, that is a diamond_pickaxe or netherite_pickaxe. Shears and tools with silk touch are used last, so leaves, "
 				+ "vines and glass drop what they drop by hand; to get the block itself, such as glass, ice or an ore, give enchantment=silk_touch. "
-				+ "With tool or enchantment, only such a tool is used. You have to carry it, and for stone and ore it has to be good enough; the error lists the tools that you carry. To dig down, break the block you stand on: you land on the floor below, when that is "
+				+ "With tool or enchantment, only such a tool is used. To dig down, break the block you stand on: you land on the floor below, when that is "
 				+ "less than 4 blocks down. To keep you safe, a block stays when you would fall deeper or onto something that hurts, when water or "
 				+ "lava above or beside it would flow out, or when something such as gravel would fall on you. The error says which it is and what to do. With "
 				+ "lava below the block, what it drops falls in and burns. When the block is gone, you pick up what it dropped, as "
