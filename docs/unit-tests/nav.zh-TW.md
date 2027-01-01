@@ -569,8 +569,10 @@
 | `theyAreFoundByWhereTheyAre` | 找得到兩個角落之間的地方，不會多也不會少 |
 | `aStepThatDoesNotLeadBackPartsThem` | 從田裡上得到旁邊的方塊，卻不會再跳回田裡，所以算兩區 |
 | `theyAreWhatALookAtAllOfItFinds` | 在 60 個隨機世界裡各改 60 次，每次放上或拿走最多 3 格方塊、門口、田或水，結果都和全部重新找一遍一樣，而且每一格換到哪一區都有通知 |
+| `whatHungTogetherOnlyThroughAPartThatIsCutOffIsPartedToo` | 一條路同時在兩處被封住時，兩頭各成一區：它們原本只靠中間那段相連 |
 | `theyAreWhereThePlayerGetsTo` | 在 300 個沒有田和門口的隨機世界裡，從每一格走得到的，剛好就是它那一整區 |
 | `aBlockTakesNoLongerInALargeBuildingThanInASmallOne` | 建築大約 9 倍時，在房間裡放一塊、或封掉兩個房間之間的一條路，要看的方塊數完全一樣 |
+| `aBlockOnTopOfAWallTakesNoLongerWhereTheWayAroundItIsLong` | 一道只在盡頭有缺口的牆，往上放一塊時，缺口遠 4 倍，要看的方塊數也一樣：兩邊照舊是同一區 |
 | `toPartARoomFromTheRestTakesNoLongerInALargeBuilding` | 封掉一個房間最後的出入口也一樣，建築大約 15 倍時要看的方塊數不變 |
 
 ## StepsTest

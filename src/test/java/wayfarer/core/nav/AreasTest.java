@@ -184,6 +184,36 @@ class AreasTest {
 		assertEquals(looks.subList(0, 2), looks.subList(2, 4));
 	}
 
+	/** The two ends of a way that is closed in two places at once were linked only by what is between these. */
+	@Test
+	void whatHungTogetherOnlyThroughAPartThatIsCutOffIsPartedToo() {
+		TestGrid grid = TestGrid.flat(-30, 30, 0);
+		for (int x = -30; x <= 30; x++) {
+			for (int z : List.of(-1, 1)) grid.column(x, 1, z, 5);
+		}
+		Areas areas = areas(grid.andBack(), List.of(START));
+		Map<Pos, Cell> walls = Map.of(new Pos(-5, 1, 0), Cell.SOLID, new Pos(-5, 2, 0), Cell.SOLID, new Pos(5, 1, 0), Cell.SOLID, new Pos(5, 2, 0), Cell.SOLID);
+		areas.change(grid.with(walls).andBack(), walls.keySet());
+		// One place on top of each of the two, the middle, and the ends.
+		assertEquals(Set.of(1, 9, 25), parted(areas).stream().map(Set::size).collect(Collectors.toSet()));
+		assertNotSame(areas.at(new Pos(-6, 1, 0)), areas.at(new Pos(6, 1, 0)));
+	}
+
+	/** Of a wall with a gap at its far end, both sides belong together. A block on top of it changes nothing about that, so nobody has to go all the way to the gap. */
+	@Test
+	void aBlockOnTopOfAWallTakesNoLongerWhereTheWayAroundItIsLong() {
+		List<Integer> looks = new ArrayList<>();
+		for (int side : List.of(10, 40)) {
+			TestGrid grid = TestGrid.flat(-side, side, 0);
+			for (int z = -side; z < side; z++) grid.column(0, 1, z, 3);
+			Areas areas = areas(grid.andBack(), List.of(new Pos(-1, 1, 0), new Pos(0, 4, 0)));
+			assertSame(areas.at(new Pos(-1, 1, 0)), areas.at(new Pos(1, 1, 0)));
+			looks.add(looks(areas, grid, Map.of(new Pos(0, 4, 0), Cell.SOLID)));
+			assertSame(areas.at(new Pos(-1, 1, 0)), areas.at(new Pos(1, 1, 0)));
+		}
+		assertEquals(looks.get(0), looks.get(1));
+	}
+
 	@Test
 	void toPartARoomFromTheRestTakesNoLongerInALargeBuilding() {
 		List<Integer> looks = new ArrayList<>();

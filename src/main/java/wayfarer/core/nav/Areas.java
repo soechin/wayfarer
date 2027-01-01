@@ -78,6 +78,8 @@ public final class Areas {
 	private static final int BELOW = 2;
 
 	private final Map<Pos, Area> areas = new HashMap<>();
+	/** Where one step leads from each place in them. */
+	private final Map<Pos, Steps> steps = new HashMap<>();
 	private final Cubes cubes = new Cubes();
 	private final Watcher watcher;
 	private Grid grid;
@@ -125,27 +127,55 @@ public final class Areas {
 	 * @param blocks where they have come or gone
 	 */
 	public void change(Grid grid, Collection<Pos> blocks) {
-		this.grid = grid;
 		Set<Pos> near = near(blocks);
-		Map<Area, List<Pos>> left = new LinkedHashMap<>();
-		for (Pos place : near) {
-			Area area = areas.get(place);
-			if (area == null) continue;
-			if (grid.standable(place)) left.computeIfAbsent(area, _ -> new ArrayList<>()).add(place);
-			else move(place, null);
-		}
-		// Every way from elsewhere to what has changed led through one of those that are left around it. So when these hang together, all of it does.
-		left.forEach(this::part);
+		List<Set<Pos>> together = together(near);
+		this.grid = grid;
+		near.stream().filter(place -> areas.containsKey(place) && !grid.standable(place)).forEach(place -> move(place, null));
+		// Every step that has changed was one between two of these. So when those that are left of them still hang together, all of it does.
+		part(together);
 		near.forEach(this::find);
-		near.stream().filter(areas::containsKey).forEach(this::join);
+		near.stream().filter(areas::containsKey).forEach(place -> {
+			steps.put(place, grid.steps(place));
+			join(place);
+		});
+	}
+
+	/**
+	 * Those of these places that hung together before something changed, without a way around over any others. Two to which one got from each other only farther around,
+	 * such as both sides of a wall with a door somewhere, still hang together that way: nobody has to go there and see.
+	 */
+	private List<Set<Pos>> together(Set<Pos> near) {
+		List<Set<Pos>> all = new ArrayList<>();
+		Set<Pos> known = new HashSet<>();
+		for (Pos first : near) {
+			if (!areas.containsKey(first) || !known.add(first)) continue;
+			Set<Pos> some = new LinkedHashSet<>();
+			Deque<Pos> open = new ArrayDeque<>(List.of(first));
+			while (!open.isEmpty()) {
+				Pos from = open.remove();
+				some.add(from);
+				steps.get(from).moves().stream().map(Moves.Move::to).filter(to -> near.contains(to) && areas.containsKey(to) && steps.get(to).leadTo(from) && known.add(to))
+					.forEach(open::add);
+			}
+			all.add(some);
+		}
+		return all;
 	}
 
 	private void move(Pos place, Area to) {
 		Area from = to == null ? areas.remove(place) : areas.put(place, to);
-		if (from == null) cubes.add(place);
-		else from.places.remove(place);
-		if (to == null) cubes.remove(place);
-		else to.places.add(place);
+		if (from == null) {
+			cubes.add(place);
+			steps.put(place, grid.steps(place));
+		} else {
+			from.places.remove(place);
+		}
+		if (to == null) {
+			cubes.remove(place);
+			steps.remove(place);
+		} else {
+			to.places.add(place);
+		}
 		watcher.moved(place, from, to);
 	}
 
@@ -159,8 +189,30 @@ public final class Areas {
 		});
 	}
 
-	/** Makes an area of its own of each side of an area that hangs together no more, but for the largest one. These places of it are around what has parted it. */
-	private void part(Area area, List<Pos> places) {
+	/** Makes an area of its own of each side of what hangs together no more, but for the largest one. Each of these sets did, as far as its places are still there. */
+	private void part(List<Set<Pos>> together) {
+		Deque<Set<Pos>> open = new ArrayDeque<>(together);
+		List<Set<Pos>> done = new ArrayList<>();
+		while (!open.isEmpty()) {
+			Set<Pos> some = open.remove();
+			done.add(some);
+			List<Area> parted = new ArrayList<>();
+			some.stream().filter(areas::containsKey).collect(Collectors.groupingBy(areas::get, LinkedHashMap::new, Collectors.toList()))
+				.forEach((area, places) -> parted.addAll(part(area, places)));
+			// What was linked only through such a side can hang together no more either.
+			for (Area own : parted) {
+				List<Set<Pos>> linked = Stream.concat(open.stream(), done.stream()).filter(places -> places.stream().anyMatch(own.places::contains)).toList();
+				if (linked.size() == 1) continue;
+				open.removeAll(linked);
+				done.removeAll(linked);
+				open.add(linked.stream().flatMap(Set::stream).collect(Collectors.toCollection(LinkedHashSet::new)));
+			}
+		}
+	}
+
+	/** The same for these places of an area; answers those that it has made. */
+	private List<Area> part(Area area, List<Pos> places) {
+		List<Area> parted = new ArrayList<>();
 		List<Side> sides = new ArrayList<>(places.stream().map(Side::new).toList());
 		// Each of them goes on by one place in turn, so that it is over as soon as all but one are at their end.
 		for (int i = 0; sides.size() > 1; i = (i + 1) % sides.size()) {
@@ -169,9 +221,11 @@ public final class Areas {
 				sides.remove(side);
 				Area own = new Area();
 				side.places.forEach(place -> move(place, own));
+				parted.add(own);
 				continue;
 			}
-			forEachStep(side.open.remove(), place -> areas.get(place) == area && !side.places.contains(place), place -> {
+			// They can go on over places that are new, such as the top of what has come.
+			forEachStep(side.open.remove(), place -> areas.getOrDefault(place, area) == area && !side.places.contains(place), place -> {
 				side.add(place);
 				sides.stream().filter(other -> other != side && other.places.contains(place)).findFirst().ifPresent(other -> {
 					sides.remove(other);
@@ -179,6 +233,7 @@ public final class Areas {
 				});
 			});
 		}
+		return parted;
 	}
 
 	/** Goes through the places to which a step leads from there that leads back as well. */

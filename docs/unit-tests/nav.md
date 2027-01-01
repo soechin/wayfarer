@@ -569,8 +569,10 @@ Areas of places between which the player gets to and fro, and what becomes of th
 | `theyAreFoundByWhereTheyAre` | The places between two corners, and none of the others |
 | `aStepThatDoesNotLeadBackPartsThem` | Up from a field onto the block beside it, and not back down |
 | `theyAreWhatALookAtAllOfItFinds` | In 60 random worlds in which 60 times up to 3 blocks, doorways, fields or water come or go, they are the same as when all of them are looked for anew, and each move of a place is told |
+| `whatHungTogetherOnlyThroughAPartThatIsCutOffIsPartedToo` | When a way is closed in two places at once, its two ends are two areas, which were linked only by what is between them |
 | `theyAreWhereThePlayerGetsTo` | In 300 random worlds without fields and doorways, from each place the player gets to all of its area and to nothing else |
 | `aBlockTakesNoLongerInALargeBuildingThanInASmallOne` | In a building about 9 times as large, a block in a room and one that closes a way between two rooms take exactly as many looks at blocks |
+| `aBlockOnTopOfAWallTakesNoLongerWhereTheWayAroundItIsLong` | A block on a wall with a gap at its far end takes as many looks where that gap is 4 times as far away: both sides still belong together |
 | `toPartARoomFromTheRestTakesNoLongerInALargeBuilding` | The same for a block that closes the last way into a room, in a building about 15 times as large |
 
 ## StepsTest
