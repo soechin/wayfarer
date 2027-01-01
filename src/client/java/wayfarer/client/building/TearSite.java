@@ -23,6 +23,7 @@ import wayfarer.core.nav.Pos;
 import wayfarer.core.observe.Box;
 import wayfarer.core.road.NaturalBlocks;
 
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -62,6 +63,8 @@ final class TearSite extends Plot {
 	/** The blocks that were to go then, and those that were to stay, helper blocks among them. */
 	private final SortedSet<Pos> going = new TreeSet<>(Pos.UPWARD);
 	private final SortedMap<Pos, BlockLines.Block> staying = new TreeMap<>(Pos.UPWARD);
+	/** Where there was none of them when that place was last loaded. */
+	private final Set<Pos> none = new HashSet<>();
 	/** The blocks to take away at the last look. */
 	private Set<Pos> go = Set.of();
 	/** Whether a block holds only on others. */
@@ -119,11 +122,17 @@ final class TearSite extends Plot {
 		going.remove(place);
 		staying.remove(place);
 		BlockState there = state(place);
-		if (there.isAir() && !there.is(Blocks.VOID_AIR)) return;
+		boolean isLoaded = !there.is(Blocks.VOID_AIR);
+		if (!isLoaded && none.contains(place)) return;
+		none.remove(place);
+		if (isLoaded && !isNamed(place, there)) {
+			none.add(place);
+			return;
+		}
+		// Of one that is not loaded nobody knows whether it is one of them, but it can be.
 		Kind kind = kinds.computeIfAbsent(there, this::kind);
 		String id = kind.known().id();
-		// Nobody knows whether it is one of them, but it can be.
-		if (!there.is(Blocks.VOID_AIR) && !list.names(place, id, kind.item()) || comesWithAnother(place, there, id)) return;
+		if (comesWithAnother(place, there, id)) return;
 		BlockPos at = BlockSurroundings.at(place);
 		Pos other = otherHalf(place);
 		boolean staysWhole = other != null && list.leavesOpen(other) && state(other).is(there.getBlock());
@@ -131,6 +140,22 @@ final class TearSite extends Plot {
 			: TearRules.stays(kind.known(), beside(at), BlockSurroundings.fluidLeft(player, at), natural || isPlaced(place));
 		if (why == null) going.add(place);
 		else staying.put(place, new BlockLines.Block(place, id, why));
+	}
+
+	private boolean isNamed(Pos place, BlockState there) {
+		if (there.isAir()) return false;
+		Kind kind = kinds.computeIfAbsent(there, this::kind);
+		return list.names(place, kind.known().id(), kind.item());
+	}
+
+	/** Whether nobody knows what is there, because that place is not loaded. */
+	static boolean isUnknown(BlockLines.Block block) {
+		return block.kind().equals(LevelRules.UNKNOWN);
+	}
+
+	/** Whether there can be more of them right beside that place, where the world is not loaded. */
+	boolean goesOnUnseen(Pos place) {
+		return place.beside().stream().map(staying::get).anyMatch(block -> block != null && isUnknown(block));
 	}
 
 	/** Whether one of these is there. */

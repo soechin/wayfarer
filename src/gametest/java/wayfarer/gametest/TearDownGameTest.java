@@ -46,6 +46,8 @@ public class TearDownGameTest implements FabricClientGameTest {
 	private static final String AGAIN = ", then call tear_down again with the same arguments";
 	private static final String NATURAL = "the world itself makes blocks of this kind, and natural=true is not set";
 	private static final String CAN_HOLD = "it can have something in it";
+	/** How many chunks the player sees to each side of a bridge that is longer than that. */
+	private static final int VIEW = 3;
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
@@ -67,6 +69,7 @@ public class TearDownGameTest implements FabricClientGameTest {
 			takesDownOneTowerAfterTheOther(ctx, server, mcp);
 			staysOnALongBridgeUntilItIsGone(ctx, server, mcp);
 			staysUpForWhatIsFarAwayUpThere(ctx, server, mcp);
+			takesDownABridgeWhoseOtherEndIsOutOfSight(ctx, server, mcp);
 			leavesTheFloorUnderAPillarUntilTheTopsAreGone(ctx, server, mcp);
 			standsOnAPillarInsteadOfGoingAllTheWayRound(ctx, server, mcp);
 			picksUpOnOneSideOfAWallBeforeTheOther(ctx, server, mcp);
@@ -264,6 +267,39 @@ public class TearDownGameTest implements FabricClientGameTest {
 		checkStart("OK broke=3 pos=", reply, "on a height");
 		if (!reply.contains("\n- oak_planks n=2") || reply.contains("\ndrops\n")) throw new AssertionError("on a height: the player should have picked up all of it in the end: " + reply);
 		fill(ctx, server, ground[0], ground[1], "air");
+	}
+
+	/**
+	 * From where the player begins they do not see whether they get down at the other end. At that one they have to know that they do where they have come from,
+	 * which is out of sight by then, and from the middle that it is a long way round from one end to the other.
+	 */
+	private static void takesDownABridgeWhoseOtherEndIsOutOfSight(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		takesDownABridgeThatIsLongerThanTheView(ctx, server, mcp, "a long bridge that ends in the air", -1);
+		takesDownABridgeThatIsLongerThanTheView(ctx, server, mcp, "a long bridge with stairs at both ends", -1, 1);
+	}
+
+	/** @param ends at which of the two ends stairs lead down */
+	private static void takesDownABridgeThatIsLongerThanTheView(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String what, int... ends) {
+		int half = 40;
+		int top = FEET + 9;
+		build(ctx, server, 0, 0);
+		fill(ctx, server, new BlockPos(-half - 4, FEET - 1, -3), new BlockPos(half + 4, FEET - 1, 12), "stone");
+		for (int end : ends) {
+			for (int step = 0; step <= 9; step++) fill(ctx, server, new BlockPos(end * (half + 1), FEET, step), new BlockPos(end * (half + 1), top - step, step), "stone");
+		}
+		fill(ctx, server, new BlockPos(-half, top, 0), new BlockPos(half, top, 0), "oak_planks");
+		int before = ctx.computeOnClient(mc -> mc.options.renderDistance().get());
+		ctx.runOnClient(mc -> mc.options.renderDistance().set(VIEW));
+		try {
+			GotoDriver.teleport(ctx, server, -half, top + 1, 0);
+			ctx.waitFor(mc -> mc.options.getEffectiveRenderDistance() == VIEW && !mc.level.getChunkSource().hasChunk(2, 0));
+			carry(ctx, server, 0, List.of("iron_axe"));
+			String reply = mcp.call(ctx, "tear_down", blocks("oak_planks at=" + -half + ".." + half + "," + top + ",0"));
+			checkStart("OK broke=81 pos=", reply, what);
+			if (reply.contains("\nleft\n")) throw new AssertionError(what + ": nothing of it is left: " + reply);
+		} finally {
+			ctx.runOnClient(mc -> mc.options.renderDistance().set(before));
+		}
 	}
 
 	/** Two columns on an upper floor, each too high for a player without a pillar. Over that floor they get from the one to the other. */

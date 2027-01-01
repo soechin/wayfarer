@@ -547,6 +547,15 @@
 | `aDoorwayIsOnePlace` | 搜尋會從每一側走進門口，但門口還是只算一個地方，記的是最短的那條路 |
 | `nobodyGetsAnywhereFromWhereNobodyCanStand` | 從半空中出發時一格都沒有 |
 
+## LastSeenTest
+
+只載入四周時，玩家還記得世界的哪些部分。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `whatIsOutOfSightIsAsItWasSeenLast` | 看得見的照現在的樣子，看不見的照最後一次看到的樣子 |
+| `whatNobodyHasSeenIsNotKnown` | 從來沒看過的還是不知道 |
+
 ## WaysTest
 
 從某一格走得到哪裡，又從哪裡走得回來。

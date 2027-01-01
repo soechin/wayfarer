@@ -45,6 +45,8 @@ final class TearWork extends DigWork {
 	private TearSite.Todo todo;
 	/** The places of the part on which the player works before they go on to the next one; none until they have begun with one. */
 	private Set<Pos> stretch = Set.of();
+	/** How many places were not loaded at the last look. */
+	private long unknown;
 	/** Whether ways over which the player gets to other blocks that are to go may go now, because nothing else can be done. The last one that leads away stays. */
 	private boolean cutsWays;
 	/** The helper blocks of a building over which the player comes down. They go last, under their feet: from beside them, the player would be left up there. */
@@ -90,6 +92,13 @@ final class TearWork extends DigWork {
 	@Override
 	int lookAgain() {
 		todo = site.look(helpers::has);
+		long before = unknown;
+		unknown = todo.stay().stream().filter(TearSite::isUnknown).count();
+		if (unknown < before) {
+			// More of it has come into sight, so that what is in reach and where it ends can be different.
+			cutsWays = false;
+			hasChanged();
+		}
 		if (gone.addAll(wayDown.stream().filter(pos -> !site.isSolid(pos)).toList())) tell.accept(Set.copyOf(gone));
 		columns = new Columns(todo.go().stream().filter(this::isOpen).toList());
 		return todo.go().size() + onWayDown().size();
@@ -131,6 +140,8 @@ final class TearWork extends DigWork {
 	boolean begin(Look look, Task task) {
 		if (!moving.isUpright()) return true;
 		Pos pos = task.pos();
+		// The part of the world that comes next can be on its way still. Who does not wait for it may cut off the rest of a bridge.
+		if (site.goesOnUnseen(pos) && progress.postpone(pos)) return false;
 		BlockPos at = BlockSurroundings.at(pos);
 		List<Pos> with = BlockSurroundings.goesWith(player.level(), at).stream().map(BlockSurroundings::pos).toList();
 		Optional<Pos> stays = with.stream().filter(other -> !other.equals(pos) && !mayGo(other)).findFirst();

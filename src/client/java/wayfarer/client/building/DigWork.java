@@ -28,6 +28,7 @@ import wayfarer.core.building.Stretch;
 import wayfarer.core.building.WorkProgress;
 import wayfarer.core.control.WaitLimits;
 import wayfarer.core.nav.Grid;
+import wayfarer.core.nav.LastSeen;
 import wayfarer.core.nav.PathFinder;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Way;
@@ -114,6 +115,8 @@ abstract class DigWork implements Action {
 	private int gathered = Integer.MIN_VALUE;
 	/** From which height on they do so at least before they go on from there. */
 	private int leaves;
+	/** What they have seen of the world since the work began. */
+	private final LastSeen seen = new LastSeen();
 	/** The numbers of the items to which there was no way when they were to be saved. They are tried once more at the end. */
 	private final Set<Integer> farOff = new HashSet<>();
 	/** Whether something was done since that was looked at. */
@@ -269,7 +272,7 @@ abstract class DigWork implements Action {
 	}
 
 	Look look() {
-		return new Look(player, plot, helpers, blocks(Walking.around(player).withoutDoorways()));
+		return new Look(player, plot, helpers, blocks(seen.in(Walking.around(player)).withoutDoorways()));
 	}
 
 	/** The blocks as they are for one who does this work. */

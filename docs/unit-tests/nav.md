@@ -547,6 +547,15 @@ Where a player can walk to.
 | `aDoorwayIsOnePlace` | A doorway counts as one place with its shortest way, although the search comes in from each side |
 | `nobodyGetsAnywhereFromWhereNobodyCanStand` | From the middle of the air there are none |
 
+## LastSeenTest
+
+What a player remembers of a world of which only the surroundings are loaded.
+
+| Test | What it checks |
+|---|---|
+| `whatIsOutOfSightIsAsItWasSeenLast` | What is in sight is as it is now, and what is not as it was the last time |
+| `whatNobodyHasSeenIsNotKnown` | What has never been in sight stays unknown |
+
 ## WaysTest
 
 Where a player gets to from one place, and from where they get back.
