@@ -111,7 +111,7 @@ When it ends for any reason:
 - **Bundles and shulker boxes** are dyed one at a time, and only while the player carries none that has the new color already: the server could take that one, of which nothing comes out. Otherwise it is refused.
 - **Copies of a map** take eight empty maps, because the recipe book always lays out that many.
 - **A full inventory** in which the materials leave too few slots empty stops it before anything would fall on the ground, also what a recipe leaves, such as the bottles of a honey block. What was made until then is kept, and the error says how much.
-- **An item on the ground**: if the player picks something up in the moment when the server crafts, a part of what comes out, or of what the recipe leaves, can fall on the ground. The error says what and how much. But when the call is stopped before that craft is done, by the pause key or a closed crafting table for example, what was made or laid out can fall on the ground without the reply saying so.
+- **An item on the ground**: if the player picks something up in the moment when the server crafts, a part of what comes out, or of what the recipe leaves, can fall on the ground. With a full inventory, so can a part of the materials, when what the player picks up takes the slots that these have left empty. The error says what and how much. But when the call is stopped before that craft is done, by the pause key or a closed crafting table for example, what was made or laid out can fall on the ground without the reply saying so.
 - **When the player dies or leaves the world**, what is in the grid at that moment falls on the ground, as in vanilla.
 - **When the player opens a chest halfway**, what is in the grid of the inventory stays there. It comes back with the next call once the chest is closed, whatever that is to make, or when the player opens and closes their inventory.
 - **When it is stopped in the middle of a craft**, by the pause key for example, the server may have done that one or not. It does not count as made, but the error ends with `the server may have made 4 more, which get_status shows`. `carry` of the next craft, or [get_status](get_status.md), shows what is there.
@@ -175,6 +175,7 @@ Waiting and stopping:
 
 - With a full inventory it stops after the first craft. The log for the second one is back.
 - With a full inventory in which the materials leave slots empty, it makes everything: 31 snow blocks out of 124 snowballs, the planks of three logs, and two honey blocks with their empty bottles. Of the same three logs, it makes nothing when one would be left.
+- The same with 6 swords at the feet of the player, who picks up 4 of them: the error says that 60 snowballs fall on the ground.
 - With room for a honey block but not for its empty bottles, it makes nothing.
 - When the client sees only a part of what is laid out at first, a honey block is made and its empty bottles are back all the same, and planks find room where their log was.
 - When the player picks up planks or dirt before or in the moment when the server crafts, the reply says what falls on the ground, and that is what lies there: two of four planks, the bottles of a honey block, or a pickaxe at a crafting table.

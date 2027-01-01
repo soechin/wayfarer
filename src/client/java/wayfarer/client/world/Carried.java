@@ -24,6 +24,7 @@ import wayfarer.core.placing.CarriedBlocks;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
+import java.util.List;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -201,8 +202,17 @@ public final class Carried {
 	 * ground, or leave it where it is.
 	 */
 	public static ItemStack tooMuch(LocalPlayer player, Stream<ItemStack> items) {
+		return without(player, items).findFirst().orElse(null);
+	}
+
+	/** What is left of these items when as much of them as it has room for is in the inventory. */
+	public static List<ItemStack> homeless(LocalPlayer player, Stream<ItemStack> items) {
+		return without(player, items).toList();
+	}
+
+	private static Stream<ItemStack> without(LocalPlayer player, Stream<ItemStack> items) {
 		SimpleContainer inventory = new SimpleContainer(player.getInventory().getNonEquipmentItems().stream().map(ItemStack::copy)
 			.toArray(ItemStack[]::new));
-		return items.filter(stack -> !inventory.addItem(stack).isEmpty()).findFirst().orElse(null);
+		return items.map(inventory::addItem).filter(stack -> !stack.isEmpty());
 	}
 }

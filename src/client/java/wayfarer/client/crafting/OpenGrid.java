@@ -141,8 +141,13 @@ final class OpenGrid {
 		return begun && rest.stream().allMatch(stack -> Carried.tooMuch(player, Stream.of(stack.copyWithCount(1))) != null) ? Taking.STUCK : Taking.WAITING;
 	}
 
+	/** What of that has no room in the inventory, so that it falls on the ground when the grid is left. */
+	List<ItemStack> homeless() {
+		return Carried.homeless(player, rest().stream());
+	}
+
 	/** What still lies in the grid and on the mouse. */
-	List<ItemStack> rest() {
+	private List<ItemStack> rest() {
 		return Stream.concat(Stream.of(menu.getCarried()), lies().stream()).filter(stack -> !stack.isEmpty()).toList();
 	}
 }

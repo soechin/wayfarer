@@ -110,6 +110,7 @@ public class CraftGameTest implements FabricClientGameTest {
 			walksToTheNearestCraftingTable(ctx, server, mcp);
 			stopsWhenTheInventoryIsFull(ctx, server, mcp);
 			fitsWhereTheMaterialsWere(ctx, server, mcp);
+			saysWhatHasNoRoomAfterAPickup(ctx, server, mcp);
 			fitsWithWhatTheCraftsLeave(ctx, server, mcp);
 			needsRoomForWhatACraftLeaves(ctx, server, mcp);
 			waitsUntilAllIsLaidOut(ctx, server, mcp);
@@ -308,6 +309,21 @@ public class CraftGameTest implements FabricClientGameTest {
 		expectCarried(ctx, server, "oak_log 3, stone_pickaxe 35", "with a log that would be left");
 		check("OK crafted=oak_planks n=12 carry=12" + InventoryFullGameTest.FULL, craft(ctx, mcp, "oak_planks", 12), "with all logs used up");
 		expectCarried(ctx, server, "oak_planks 12, stone_pickaxe 35", "with all logs used up");
+	}
+
+	/** What lies around the player takes the slots that the materials leave empty. Six swords are more than that. */
+	private static void saysWhatHasNoRoomAfterAPickup(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		unlock(ctx, server, "snow_block");
+		List<String> items = new ArrayList<>(Collections.nCopies(28, "stone_pickaxe"));
+		items.addAll(Collections.nCopies(7, "snowball 16"));
+		items.add("snowball 12");
+		carry(ctx, server, 0, items);
+		for (int i = 0; i < 6; i++) server.runCommand("execute at @p run summon item ~ ~ ~ {Item:{id:iron_sword},PickupDelay:0s}");
+		ctx.waitFor(mc -> mc.level.getEntitiesOfClass(ItemEntity.class, mc.player.getBoundingBox()).size() == 6);
+		check("ERR NOT_CRAFTED | you picked up something, and there is no room any more for 60 snowball, so it falls on the ground | hint=make room with drop, then call"
+			+ " get_surroundings to see where it lies, and go there with goto to pick it up", craft(ctx, mcp, "snow_block", 31), "with swords around");
+		expectCarried(ctx, server, "iron_sword 4, snowball 64, stone_pickaxe 28", "with swords around");
+		server.runCommand("kill @e[type=item]");
 	}
 
 	/** Each craft leaves four empty bottles. Eight of them go where the honey was, with the blocks. */

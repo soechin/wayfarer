@@ -173,9 +173,10 @@ public final class Crafting {
 					close();
 					yield ToolResult.ok(Kv.of("OK").put("crafted", name()).put("n", progress.made()).put("carry", Carried.count(player, item)));
 				}
-				case FULL -> notCrafted("there is no room for " + tooMuch + " in the inventory", "make room with drop, then call craft again for the rest");
-				case NO_ROOM -> notCrafted("you picked up something, and there is no room any more for " + rest() + ", so it falls on the ground",
-					Room.PICK_UP);
+				// The materials have left slots empty, which something that the player picks up can take.
+				case FULL -> grid.homeless().isEmpty()
+					? notCrafted("there is no room for " + tooMuch + " in the inventory", "make room with drop, then call craft again for the rest") : falls();
+				case NO_ROOM -> falls();
 				case BLOCKED -> {
 					ToolResult blocked = table == null ? ToolResult.error(ErrorCode.NOT_CRAFTED, "the user has a screen open") : table.blocked(ErrorCode.NOT_CRAFTED);
 					yield notCrafted(blocked.reason(), blocked.hint());
@@ -193,11 +194,12 @@ public final class Crafting {
 			return grid == null ? Grid.BUSY : table.isOpen() ? Grid.READY : Grid.GONE;
 		}
 
-		/** What has no room, such as {@code 2 oak_planks}. */
-		private String rest() {
-			Map<String, Integer> all = grid.rest().stream()
+		/** Says what has no room any more, such as {@code 2 oak_planks}. */
+		private ToolResult falls() {
+			Map<String, Integer> all = grid.homeless().stream()
 				.collect(Collectors.groupingBy(stack -> Carried.id(stack.getItem()), TreeMap::new, Collectors.summingInt(ItemStack::getCount)));
-			return all.entrySet().stream().map(one -> one.getValue() + " " + one.getKey()).collect(Collectors.joining(" and "));
+			return notCrafted("you picked up something, and there is no room any more for "
+				+ all.entrySet().stream().map(one -> one.getValue() + " " + one.getKey()).collect(Collectors.joining(" and ")) + ", so it falls on the ground", Room.PICK_UP);
 		}
 
 		/**
