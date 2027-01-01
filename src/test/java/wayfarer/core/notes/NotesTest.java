@@ -9,6 +9,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NotesTest {
 	private static final Notes BED = Notes.NONE.with("bed", "12,64,-5 in the overworld");
@@ -73,14 +74,16 @@ class NotesTest {
 	@Test
 	void allNotesTogetherAreLimitedByTheLengthOfTheReply() {
 		Notes full = Notes.NONE;
-		for (int i = 10; i < 25; i++) full = full.with("n" + i, "x".repeat(Notes.MAX_TEXT));
+		for (int i = 10; i < 25; i++) full = full.with("n" + i, "x".repeat(Notes.MAX_TEXT - 25 + i));
 		int left = Notes.MAX_TOTAL - full.with("n25", "x").describe().length() + 1;
 		assertNull(full.refusal("n25", "x".repeat(left)));
-		assertRefused(ErrorCode.NOT_ALLOWED, "all notes together would have 8001 characters, and at most 8000 are allowed"
-				+ " | hint=shorten or remove other notes with write_note, then call it again",
+		assertRefused(ErrorCode.NOT_ALLOWED, "all notes together would have 8001 characters, and at most 8000 are allowed; the longest others are n24=499,"
+				+ " n23=498, n22=497, n21=496, n20=495 | hint=shorten or remove some of these or of the others with write_note, then call it again; read_notes gives their texts",
 			full.refusal("n25", "x".repeat(left + 1)));
 		full = full.with("n25", "x".repeat(left));
-		assertNull(full.refusal("n10", "y".repeat(Notes.MAX_TEXT)), "a text of the same length can take the place of another");
+		assertNull(full.refusal("n10", "y".repeat(Notes.MAX_TEXT - 15)), "a text of the same length can take the place of another");
+		String refused = full.refusal("n24", "y".repeat(Notes.MAX_TEXT)).text();
+		assertTrue(refused.contains("the longest others are n23=498, "), "the one that is to be replaced is none of the others: " + refused);
 		assertNull(full.refusal("n10", null), "one can still be removed");
 	}
 

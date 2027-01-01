@@ -14,7 +14,7 @@ AI 能寫下什麼，以及怎麼再告訴它。
 | `aLongNameIsRefused` | 32 個字元可以，33 個不行 |
 | `aLongTextIsRefused` | 500 個字元可以，在 Java 裡占兩個位置的字也算一個；501 個不行。連續的空白只算一個 |
 | `aTextThatShowsNothingIsRefused` | 只有看不見的字元時會拒絕 |
-| `allNotesTogetherAreLimitedByTheLengthOfTheReply` | 回傳內容 8000 個字元可以，8001 個不行；這時仍能取代或刪除其中一則 |
+| `allNotesTogetherAreLimitedByTheLengthOfTheReply` | 回傳內容 8000 個字元可以，8001 個不行；這時仍能取代或刪除其中一則。原因會列出其他筆記裡最長的幾則和長度 |
 | `whatIsNotThereCannotBeRemoved` | 刪除不存在的筆記會拒絕 |
 | `thereAreNotesOnlyInAWorldThatCanBeToldFromOthers` | 不在世界裡，以及遊戲不知道是哪一台伺服器時，都沒有筆記，原因各不相同 |
 

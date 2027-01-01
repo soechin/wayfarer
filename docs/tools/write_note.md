@@ -107,7 +107,7 @@ A file that cannot be read for another reason, such as missing rights, is not re
   - `text` is empty, or has nothing that can be seen.
   - There is no note of that name to remove.
 - `NOT_ALLOWED`
-  - All notes together would be too long.
+  - All notes together would be too long. The reason names the 5 longest others, each with the number of characters of its text, such as `iron_mine=500`.
   - The game does not say which server this is. That happens only when another mod has joined it.
 - `NOT_READ`: the file cannot be read, or it is damaged and there is no `text`. Nothing is changed.
 - `NOT_SAVED`: the file cannot be written, for example because the disk is full. The notes from before are still there. The log of the game says more.

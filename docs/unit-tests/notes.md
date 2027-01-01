@@ -14,7 +14,7 @@ What the AI can write down, and how it is told again.
 | `aLongNameIsRefused` | 32 characters are fine, 33 are not |
 | `aLongTextIsRefused` | 500 characters are fine, also letters that take two in Java, and 501 are not; several spaces count as one |
 | `aTextThatShowsNothingIsRefused` | One of only characters that cannot be seen |
-| `allNotesTogetherAreLimitedByTheLengthOfTheReply` | A reply of 8000 characters is fine, 8001 are not; one note can still be replaced or removed then |
+| `allNotesTogetherAreLimitedByTheLengthOfTheReply` | A reply of 8000 characters is fine, 8001 are not; one note can still be replaced or removed then. The reason names the longest of the other notes with their lengths |
 | `whatIsNotThereCannotBeRemoved` | Removing a note that does not exist is refused |
 | `thereAreNotesOnlyInAWorldThatCanBeToldFromOthers` | Outside a world and on a server that the game does not know there are none, each with its reason |
 

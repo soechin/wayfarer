@@ -7,10 +7,12 @@ import wayfarer.core.result.Section;
 import wayfarer.core.result.ToolResult;
 
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /** What the AI has written down in one world to read it again after a restart: texts, each with a name. In the order of the names. */
 public final class Notes {
@@ -25,6 +27,8 @@ public final class Notes {
 	 * 2000 tokens in English, an estimate with four letters for each that was not measured.
 	 */
 	public static final int MAX_TOTAL = 8000;
+	/** Design choice: how many of the longest notes an error names when all together are too long. Cost: to choose among the others, the AI has to read them all. */
+	private static final int MOST_NAMED = 5;
 	/** Nothing in a name can look like another part of the reply, or lead to another place in the file or on the disk. */
 	private static final Pattern NAME = Pattern.compile("[a-z0-9_]+");
 
@@ -65,8 +69,14 @@ public final class Notes {
 		}
 		int total = length(with(name, text).describe());
 		return total <= MAX_TOTAL ? null : ToolResult.error(ErrorCode.NOT_ALLOWED,
-			"all notes together would have " + total + " characters, and at most " + MAX_TOTAL + " are allowed",
-			"shorten or remove other notes with write_note, then call it again");
+			"all notes together would have " + total + " characters, and at most " + MAX_TOTAL + " are allowed; the longest others are " + longestBesides(name),
+			"shorten or remove some of these or of the others with write_note, then call it again; read_notes gives their texts");
+	}
+
+	/** The names of the longest notes, each with how many characters its text has. */
+	private String longestBesides(String name) {
+		return texts.entrySet().stream().filter(note -> !note.getKey().equals(name)).sorted(Comparator.comparingInt(note -> -length(note.getValue()))).limit(MOST_NAMED)
+			.map(note -> note.getKey() + "=" + length(note.getValue())).collect(Collectors.joining(", "));
 	}
 
 	/**
