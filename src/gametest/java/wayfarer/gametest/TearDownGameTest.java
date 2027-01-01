@@ -69,6 +69,7 @@ public class TearDownGameTest implements FabricClientGameTest {
 			takesDownOneTowerAfterTheOther(ctx, server, mcp);
 			staysOnALongBridgeUntilItIsGone(ctx, server, mcp);
 			staysUpForWhatIsFarAwayUpThere(ctx, server, mcp);
+			beginsAtTheTopWhenAWayHasToGo(ctx, server, mcp);
 			takesDownABridgeWhoseOtherEndIsOutOfSight(ctx, server, mcp);
 			leavesTheFloorUnderAPillarUntilTheTopsAreGone(ctx, server, mcp);
 			standsOnAPillarInsteadOfGoingAllTheWayRound(ctx, server, mcp);
@@ -267,6 +268,22 @@ public class TearDownGameTest implements FabricClientGameTest {
 		checkStart("OK broke=3 pos=", reply, "on a height");
 		if (!reply.contains("\n- oak_planks n=2") || reply.contains("\ndrops\n")) throw new AssertionError("on a height: the player should have picked up all of it in the end: " + reply);
 		fill(ctx, server, ground[0], ground[1], "air");
+	}
+
+	/**
+	 * Stairs lead up to a beam, and at its far end stands the rest of a wall that is too low to get back from. So every block that is left is a way to another
+	 * one. From the ground the stairs are nearer, but without them nobody gets up to the beam any more.
+	 */
+	private static void beginsAtTheTopWhenAWayHasToGo(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		build(ctx, server, 0, 0);
+		// Out of reach from the ground.
+		int top = FEET + 8;
+		fill(ctx, server, new BlockPos(0, top - 3, -2), new BlockPos(0, top - 1, -2), "oak_planks");
+		fill(ctx, server, new BlockPos(0, top, -1), new BlockPos(0, top, 0), "oak_planks");
+		for (int step = 0; step < 8; step++) fill(ctx, server, new BlockPos(0, top - 1 - step, 1 + step), new BlockPos(0, top - 1 - step, 1 + step), "oak_planks");
+		GotoDriver.teleport(ctx, server, 3, FEET, 5);
+		carry(ctx, server, 0, List.of("iron_axe"));
+		checkStart("OK broke=13 pos=", mcp.call(ctx, "tear_down", blocks("oak_planks at=0,251..259,-2..8")), "a beam with stairs");
 	}
 
 	/**

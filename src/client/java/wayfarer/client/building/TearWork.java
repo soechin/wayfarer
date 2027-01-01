@@ -31,6 +31,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -49,6 +50,11 @@ final class TearWork extends DigWork {
 	private long unknown;
 	/** Whether ways over which the player gets to other blocks that are to go may go now, because nothing else can be done. The last one that leads away stays. */
 	private boolean cutsWays;
+	/**
+	 * The blocks of such ways that may go before it comes to that, as long as they do not cut off each other: the highest ones, because no way leads up to them
+	 * any more once those below are gone.
+	 */
+	private Set<Pos> tops = Set.of();
 	/** The helper blocks of a building over which the player comes down. They go last, under their feet: from beside them, the player would be left up there. */
 	private final List<Pos> wayDown;
 	private int broke;
@@ -96,7 +102,7 @@ final class TearWork extends DigWork {
 		unknown = todo.stay().stream().filter(TearSite::isUnknown).count();
 		if (unknown < before) {
 			// More of it has come into sight, so that what is in reach and where it ends can be different.
-			cutsWays = false;
+			keepWays();
 			hasChanged();
 		}
 		if (gone.addAll(wayDown.stream().filter(pos -> !site.isSolid(pos)).toList())) tell.accept(Set.copyOf(gone));
@@ -133,7 +139,11 @@ final class TearWork extends DigWork {
 
 	@Override
 	boolean keepsWay(Look look, Pos from, Pos pos) {
-		return super.keepsWay(look, from, pos) && (cutsWays || !look.cutsOff(from, pos, other -> !other.equals(pos) && columns.has(other)));
+		return super.keepsWay(look, from, pos) && (cutsWays || tops.contains(pos) && !cutsOff(look, from, pos, tops::contains) || !cutsOff(look, from, pos, columns::has));
+	}
+
+	private static boolean cutsOff(Look look, Pos from, Pos pos, Predicate<Pos> isLeft) {
+		return look.cutsOff(from, pos, other -> !other.equals(pos) && isLeft.test(other));
 	}
 
 	@Override
@@ -186,7 +196,12 @@ final class TearWork extends DigWork {
 	@Override
 	void worked(Pos block) {
 		super.worked(block);
+		keepWays();
+	}
+
+	private void keepWays() {
 		cutsWays = false;
+		tops = Set.of();
 	}
 
 	@Override
@@ -197,7 +212,11 @@ final class TearWork extends DigWork {
 		// What is below can be in reach although the highest layers are not, and what goes there can open a way to these.
 		if (leave(tasks) || waitsFor(todo.go().stream()) || tryAgain()) return true;
 		if (!cutsWays && !columns.isEmpty()) {
-			cutsWays = true;
+			if (tops.isEmpty()) {
+				tops = tops();
+			} else {
+				cutsWays = true;
+			}
 			forgetReach();
 			return true;
 		}
@@ -210,6 +229,14 @@ final class TearWork extends DigWork {
 		if (goHigher(look, _ -> true)) return true;
 		end();
 		return false;
+	}
+
+	/** The highest blocks of each part that is left. */
+	private Set<Pos> tops() {
+		return Stretch.parts(todo.go().stream().filter(this::isOpen).collect(Collectors.toSet())).stream().flatMap(part -> {
+			int top = part.stream().mapToInt(Pos::y).max().orElseThrow();
+			return part.stream().filter(pos -> pos.y() == top);
+		}).collect(Collectors.toSet());
 	}
 
 	/**
