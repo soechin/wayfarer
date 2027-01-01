@@ -423,8 +423,9 @@ With a dragon that sits in one place, and an iron sword:
 - When a husk attacks meanwhile, they kill that, too, and the reply says `also=husk`.
 - One that is held in the air 24 blocks away is killed with the only arrow, which has to hit its neck or its head for that.
 - When one charges, on a fixed path so low that its wings and its head would touch the player, they get out of its way and come back. They lose no health, and their shield is as new. The same during a `goto`, which gets to its target afterwards.
-- On a beam 8 blocks long they do not get out of its way. They go to the end where only a wing touches them, which takes at most 100 from their shield instead of 212, and lose no health.
-- On a single block high above the floor they stop behind their shield instead, and neither lose health nor move.
+- On a beam 8 blocks long they do not get out of its way. With so little health that it would kill them, they go to the end where only a wing touches them, which takes at most 100 from their shield instead of 212, and lose no health.
+- On a single block 30 blocks above the floor they stop behind their shield instead, and neither lose health nor move.
+- On the floor and with all of their health, when it comes from too near to get out of its way, they lose health, and their shield stays as new.
 - When the player loses health on the way to it and is thrown into the air, the answer is `NOT_KILLED`, and they are then 17 to 19 blocks away from the middle.
 - With too little health they do not stop as long as it flies right beside them.
 - `NOT_ALLOWED`: while there is an end crystal, and with too little health. With `anyway=true` they kill it all the same.

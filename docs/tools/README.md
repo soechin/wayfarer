@@ -358,23 +358,26 @@ It holds under the same conditions as to [fight back](#fighting-back) while the 
 
 ## A dragon that flies at the player
 
-The wings of the ender dragon throw whoever they touch, and its head takes 10 health. A shield stops both, but wears off fast: a charge of the dragon took 211 of its 336 on average (measured, 24 charges). So the player gets out of its way first, whatever they are doing. As with [fireballs](#fireballs), what they are doing waits and goes on, nobody is told, and the same conditions hold.
+The wings of the ender dragon throw whoever they touch, and its head takes 10 health. A shield stops both, but wears off fast: a charge of the dragon took 211 of its 336 on average (measured, 24 charges). So the player gets out of its way first, whatever they are doing, and keeps the shield for what would kill them. As with [fireballs](#fireballs), what they are doing waits and goes on, nobody is told, and the same conditions hold.
 
 1. They see where it is going to fly. When it charges, in vanilla that is to where the player nearest to it was when it began, so there are up to 4 seconds. Otherwise they reckon with half a second straight ahead.
 2. When it would touch them, they run to the nearest place where it does not, and stay where they are when that is one. They do not go beside something that hurts, or where a [slip kills](goto.md#where-a-slip-kills).
-3. When they do not get to such a place in time, as when it charges from near, they run to where it hits them less often than on the way on which they are, if there is such a place. Each part of it that touches them wears off the shield in every tick, so beside the line on which it flies, where only a wing gets to them, that is less than in the middle, where its head, its neck and both wings do.
-4. 0.4 seconds before it touches them, they stop, look at it and raise the [shield in their off hand](equip.md). Without a shield there, they go on.
+3. When they do not get to such a place in time, as when it charges from near, they run to where it hits them less often than on the way on which they are, if there is such a place. Beside the line on which it flies only a wing gets to them, and in the middle its head, its neck and both wings do.
+4. They raise the [shield in their off hand](equip.md) only when they would die otherwise. Then they stop 0.4 seconds before it touches them and look at it. That is so in two cases, and in all others they run on:
+   - Its head and a wing together take as much health as they have left, with the armor that they wear.
+   - They stand right beside a drop that [kills](goto.md#where-a-slip-kills), lava or the like, where its wings could throw them.
 5. They wait until it is away, go back to where they were and go on. In a fight they do not go back, because the fight goes where it has to. When something else attacks them while they wait, they [fight that](#fighting-back).
 
-Measured with a dragon that charged 48 times from 23 blocks away and more: 35 times it did not touch them, and a charge took 45 from the shield on average. Once they lost health.
+Measured on hard in iron armor, with 192 charges from the middle of the end at a player 20 to 48 blocks away, where there is often no time to get out of its way:
 
-On hard each hit wears off more. Measured with 240 charges from the middle of the end at a player 20 to 48 blocks away, where there is often no time to get out of its way:
-
-| | They only raised the shield then | They go to where it hits them less often |
+| | They raised the shield for each one that touched them | They raise it only when they would die |
 |---|---|---|
-| Worn off the shield by a charge, on average | 149 | 102 |
-| Charges that took 200 or more | 74 | 34 |
-| Charges that did not touch them | 34 | 46 |
+| Worn off the shield by a charge, on average | 101 | 1 |
+| Health that a charge took, on average | 0.1 | 6 |
+| Health that a charge took, at most | 8.2 | 15.6 |
+| Charges that did nothing at all | 32 | 50 |
+
+More of them do nothing because they do not stop for the shield. Nobody died.
 
 They go on in its breath, which no shield stops and which they [get out of](#dragons-breath), in the air and in lava. The time that they need for it does not count for the action that waits, but the reply still comes within the longest time that a call may take.
 

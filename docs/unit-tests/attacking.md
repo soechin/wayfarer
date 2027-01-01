@@ -534,7 +534,7 @@ Whether a dragon touches the player where they are or go.
 | `oneThatFliesOnTouchesWhatIsInItsWay` | One that flies straight on touches what is in its way in the time that is looked at, and not who is beside, above or below it |
 | `whereItIsOrWillBeItIsNotAway` | It is not away from where it is now or will be, also when it should be past by then |
 | `hitsTheLessTheFartherFromItsMiddle` | Each part of it that touches the player counts in each tick, and nothing counts for who is beside it by then |
-| `whoeverRaisesTheShieldStopsOnTheWay` | Who wants to cross its way too late counts as hit where they stop to raise the shield, and who goes back a little does not |
+| `whoeverRaisesTheShieldStopsOnTheWay` | Who wants to cross its way too late counts as hit where they stop to raise the shield, and who goes back a little does not. Who runs on without a shield is hit less often |
 | `goesAlongTheWayAtTheirSpeed` | On a way with corners, what counts is where the player is by then, walking or sprinting |
 
 ## DragonProgressTest

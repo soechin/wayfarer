@@ -6,8 +6,10 @@ import wayfarer.core.result.ToolResult;
 
 /** What the ender dragon does to the player, and what to say of the fight with it. */
 public final class DragonRules {
-	/** Vanilla: what its head and its neck do to whom they touch ({@code EnderDragon.hurt}), before armor. Its wings do half of that. */
+	/** Vanilla: what its head and its neck do to whom they touch ({@code EnderDragon.hurt}), before armor. */
 	public static final double HEAD = 10;
+	/** Vanilla: the same for its wings ({@code EnderDragon.knockBack}). */
+	public static final double WING = 5;
 	/** Vanilla: what the cloud of its fireball does once a second, whatever the player wears ({@code DragonFireball.onHit}): half of a second instant damage. */
 	public static final double BREATH = 6;
 	/**

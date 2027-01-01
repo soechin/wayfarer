@@ -108,16 +108,17 @@ public final class Sweep {
 	}
 
 	/**
-	 * How often it hits a player who goes that way, and stops {@link #SHIELD} ticks before it touches them to raise their shield. Vanilla: each part of it that hurts
-	 * does so by itself and in every tick ({@code EnderDragon.aiStep}), and each time wears off the shield ({@code LivingEntity.hurtServer}).
+	 * How often it touches a player who goes that way. Vanilla: each part of it that hurts does so by itself and in every tick ({@code EnderDragon.aiStep}), and each
+	 * time wears off a shield ({@code LivingEntity.hurtServer}).
+	 *
+	 * @param stops whether they stop {@link #SHIELD} ticks before it touches them, to raise their shield
 	 */
-	public int hits(Spot from, List<Spot> way, boolean sprints) {
+	public int hits(Spot from, List<Spot> way, boolean sprints, boolean stops) {
 		int touched = touches(from, way, sprints);
 		if (touched == NEVER) return 0;
-		int stops = Math.max(0, touched - SHIELD);
-		Spot there = along(from, way, gets(stops, sprints));
+		int last = stops ? Math.max(0, touched - SHIELD) : ticks.size();
 		int hits = 0;
-		for (int t = stops + 1; late + t < ticks.size(); t++) hits += hits(t, there);
+		for (int t = 1; late + t < ticks.size(); t++) hits += hits(t, along(from, way, gets(Math.min(t, last), sprints)));
 		return hits;
 	}
 

@@ -30,10 +30,11 @@ final class DragonPassing {
 	/**
 	 * One that flies.
 	 *
+	 * @param dragon which one it is
 	 * @param from  where it is by the time that what the player does now counts, as far as it goes on as it does
 	 * @param sweep where it hurts in the ticks after that
 	 */
-	record Passing(Vec3 from, Sweep sweep) {
+	record Passing(EnderDragon dragon, Vec3 from, Sweep sweep) {
 	}
 
 	/** What the player has seen of one of them. */
@@ -68,7 +69,7 @@ final class DragonPassing {
 			List<Reach> parts = DragonSight.reaches(dragon).stream().map(Flight::reach).toList();
 			Sweep sweep = target == null ? Sweep.straightOn(parts, from, drift.x(), drift.y(), drift.z(), LATE, Fireball.NOTICE)
 				: Sweep.charging(parts, yaw, DragonFlight.seen(from, drift.x(), drift.y(), drift.z(), turning.place().x(), turning.drift().x()), target, LATE);
-			return new Passing(new Vec3(at.x(), at.y(), at.z()).add(new Vec3(drift.x(), drift.y(), drift.z()).scale(LATE)), sweep);
+			return new Passing(dragon, new Vec3(at.x(), at.y(), at.z()).add(new Vec3(drift.x(), drift.y(), drift.z()).scale(LATE)), sweep);
 		}
 
 		private static Reach reach(AABB box) {

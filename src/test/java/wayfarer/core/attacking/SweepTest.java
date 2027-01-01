@@ -81,11 +81,11 @@ class SweepTest {
 		List<Reach> two = List.of(new Reach(0, 0, 1, -1, 1), new Reach(0, 3, 1, -1, 1));
 		Sweep past = Sweep.straightOn(two, new Spot(-30, 70, 0), 1, 0, 0, 2, 40);
 		// From 2.3 blocks before it to 2.3 behind it, which are 5 ticks.
-		assertEquals(5, past.hits(HERE, List.of(), false), "one part");
+		assertEquals(5, past.hits(HERE, List.of(), false, true), "one part");
 		Spot between = new Spot(0, 70, 1.5);
-		assertEquals(10, past.hits(between, List.of(), false), "both parts");
-		assertEquals(0, past.hits(new Spot(0, 70, 5.4), List.of(), false), "beside it");
-		assertEquals(0, past.hits(between, List.of(new Spot(0, 70, 5.4)), true), "who is beside it by then");
+		assertEquals(10, past.hits(between, List.of(), false, true), "both parts");
+		assertEquals(0, past.hits(new Spot(0, 70, 5.4), List.of(), false, true), "beside it");
+		assertEquals(0, past.hits(between, List.of(new Spot(0, 70, 5.4)), true, true), "who is beside it by then");
 	}
 
 	/** Whoever wants to get to the other side of a charge that comes too soon for that stops in the middle of it, and rather goes back a little. */
@@ -94,9 +94,10 @@ class SweepTest {
 		Sweep past = Sweep.straightOn(SMALL, new Spot(-20, 70, 0), 1, 0, 0, 2, 40);
 		Spot beside = new Spot(0, 70, 2);
 		Spot other = new Spot(0, 70, -2.4);
-		assertEquals(0, past.hits(other, List.of(), true), "who is there already");
-		assertEquals(5, past.hits(beside, List.of(other), true), "they stop before they are there");
-		assertEquals(0, past.hits(beside, List.of(new Spot(0, 70, 2.4)), true));
+		assertEquals(0, past.hits(other, List.of(), true, true), "who is there already");
+		assertEquals(5, past.hits(beside, List.of(other), true, true), "they stop before they are there");
+		assertEquals(0, past.hits(beside, List.of(new Spot(0, 70, 2.4)), true, true));
+		assertTrue(past.hits(beside, List.of(other), true, false) < 5, "who runs on without a shield gets through the middle of it");
 	}
 
 	/** Around a corner they are touched where they stand when it comes, not where they want to go. */

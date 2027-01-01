@@ -534,7 +534,7 @@
 | `oneThatFliesOnTouchesWhatIsInItsWay` | 照直線飛的龍，會碰到所看時間內路上的人，不會碰到在旁邊、上面或下面的人 |
 | `whereItIsOrWillBeItIsNotAway` | 牠現在的位置和接下來會到的地方都不算離開，就算照預測那時已經飛過了 |
 | `hitsTheLessTheFartherFromItsMiddle` | 每個碰到玩家的部位每一刻都算一次；那時已經在旁邊的人一次都不算 |
-| `whoeverRaisesTheShieldStopsOnTheWay` | 太晚才想穿過牠的路線時，要算在停下來舉盾的位置被打到；往回退一點的人就不算 |
+| `whoeverRaisesTheShieldStopsOnTheWay` | 太晚才想穿過牠的路線時，要算在停下來舉盾的位置被打到；往回退一點的人就不算。不舉盾、一路跑過去的人被打到的次數比較少 |
 | `goesAlongTheWayAtTheirSpeed` | 路有轉彎時，看的是玩家走路或衝刺到那時在哪裡 |
 
 ## DragonProgressTest

@@ -12,6 +12,7 @@ import wayfarer.client.control.Aside;
 import wayfarer.client.control.UseKey;
 import wayfarer.client.nav.Walking;
 import wayfarer.client.world.Breath;
+import wayfarer.client.world.Health;
 import wayfarer.client.world.PlayerMotion;
 import wayfarer.core.attacking.Refuge;
 import wayfarer.core.attacking.Sweep;
@@ -33,11 +34,11 @@ import java.util.List;
 import java.util.function.ToDoubleFunction;
 
 /**
- * Lets the player get out of the way of the ender dragon, whatever they are doing, and come back when it has flown past. They raise their shield only where they do
- * not get away in time, because it wears off fast. Measured with a dragon that charged from 18 blocks away and more: a charge took 211 of the 336 that a shield lasts
- * on average (24 charges) when they always raised it, and 45 like this (48 charges, of which 35 did not touch them). Where they do not get away, they go to where it
- * hits them less often. Measured on hard with 240 charges from the middle of the end at a player 20 to 48 blocks away: a charge took 102 on average instead of 149, and
- * 200 or more 34 times instead of 74. Client thread only.
+ * Lets the player get out of the way of the ender dragon, whatever they are doing, and come back when it has flown past. Where they do not get away in time, they go to
+ * where it hits them less often, and raise their shield only when they would die otherwise, because it wears off fast. Measured on hard in iron armor with 192 charges
+ * from the middle of the end at a player 20 to 48 blocks away: with the shield raised for each one that touched them, a charge took 101 of the 336 that it lasts on
+ * average and 0.1 health. Like this it takes 1 and 6 health, 15.6 at most, and 50 instead of 32 did nothing at all, because they do not stop for the shield. Client
+ * thread only.
  */
 public final class DragonDodging implements Aside {
 	/** Design choice: enough for all places within 20 blocks, and to get out of 7 charges took 7 to 20. Cost: they do not find one behind a longer way around. */
@@ -105,7 +106,7 @@ public final class DragonDodging implements Aside {
 		private Action walk;
 		/** Whether that walk leads back. */
 		private boolean returns;
-		/** Whether they stay where they are, behind their shield if they have one, until it is away. */
+		/** Whether they stay where they are, behind their shield, until it is away. */
 		private boolean guards;
 
 		Moves(LocalPlayer player) {
@@ -120,9 +121,10 @@ public final class DragonDodging implements Aside {
 			Passing first = passing.stream().min(Comparator.comparingInt(one -> touches(one, way, fast))).orElse(null);
 			int touched = first == null ? Sweep.NEVER : touches(first, way, fast);
 			guards &= !isAway(passing, List.of(here()));
-			boolean getsAway = !guards && touched != Sweep.NEVER && getsAway(passing, way, fast);
-			guards |= !getsAway && touched <= Sweep.SHIELD;
-			if (guards && Shield.isReady(player)) {
+			boolean needsShield = first != null && Shield.isReady(player) && (guards || needsShield(first));
+			boolean getsAway = !guards && touched != Sweep.NEVER && getsAway(passing, way, fast, needsShield);
+			guards = needsShield && (guards || !getsAway && touched <= Sweep.SHIELD);
+			if (guards) {
 				walk = null;
 				new Shield(player).raise();
 				player.lookAt(EntityAnchorArgument.Anchor.EYES, first.from());
@@ -130,6 +132,15 @@ public final class DragonDodging implements Aside {
 			}
 			if (touched == Sweep.NEVER) return away ? goesOn(passing, during) : Taken.NO;
 			return getsAway || walk != null ? walks() : away ? Taken.STANDING : Taken.NO;
+		}
+
+		/**
+		 * Whether it would kill them when it flies through them, or can throw them down where that does. Cost: its wings throw them away from it, which is not reckoned
+		 * with here. So they also raise it where the drop is on its side, and not where it is two blocks away on the other.
+		 */
+		private boolean needsShield(Passing dragon) {
+			Grid now = Walking.around(player);
+			return Health.left(player) <= MobFacts.charge(player, dragon.dragon()) || Danger.isDeadly(now, Walking.place(player, now));
 		}
 
 		private Spot here() {
@@ -145,8 +156,8 @@ public final class DragonDodging implements Aside {
 			return dragon.sweep().touches(here(), way, sprints);
 		}
 
-		private int hits(List<Passing> passing, List<Spot> way, boolean sprints) {
-			return passing.stream().mapToInt(one -> one.sweep().hits(here(), way, sprints)).sum();
+		private int hits(List<Passing> passing, List<Spot> way, boolean sprints, boolean stops) {
+			return passing.stream().mapToInt(one -> one.sweep().hits(here(), way, sprints, stops)).sum();
 		}
 
 		private boolean runs() {
@@ -161,13 +172,13 @@ public final class DragonDodging implements Aside {
 
 		/**
 		 * Begins to go to the nearest place where it does not get to them, which can be the one where they are; answers whether there is one. Without one, they go where
-		 * it hits them less often than on the way on which they are, so that the shield wears off less.
+		 * it hits them less often than on the way on which they are.
 		 */
-		private boolean getsAway(List<Passing> passing, List<Spot> otherwise, boolean fast) {
+		private boolean getsAway(List<Passing> passing, List<Spot> otherwise, boolean fast, boolean stops) {
 			if (untilLook > 0) return false;
 			Grid now = Walking.around(player);
 			Pos place = Walking.place(player, now);
-			ToDoubleFunction<Pos> harm = p -> p.equals(place) || PartWay.mayStop(now, p) && !Danger.isDeadly(now, p) ? hits(passing, List.of(Spot.of(now, p)), runs())
+			ToDoubleFunction<Pos> harm = p -> p.equals(place) || PartWay.mayStop(now, p) && !Danger.isDeadly(now, p) ? hits(passing, List.of(Spot.of(now, p)), runs(), stops)
 				: Double.POSITIVE_INFINITY;
 			Refuge.Safest safest = new Refuge.Safest(harm);
 			if (!player.isPassenger()) {
@@ -178,7 +189,7 @@ public final class DragonDodging implements Aside {
 				}
 			}
 			untilLook = BETWEEN_LOOKS;
-			if (safest.least() < hits(passing, otherwise, fast)) {
+			if (safest.least() < hits(passing, otherwise, fast, stops)) {
 				PathFinder.Result way = PathFinder.search(now, place, Goal.at(safest.best()), MOST_PLACES);
 				if (way.found()) goes(now, place, way.steps(), false);
 			}

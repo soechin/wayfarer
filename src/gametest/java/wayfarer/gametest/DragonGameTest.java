@@ -76,6 +76,7 @@ public class DragonGameTest implements FabricClientGameTest {
 			getsOutOfTheWayDuringAnAction(ctx, server, mcp);
 			getsAsideAsFarAsThereIsRoom(ctx, server, mcp);
 			stopsBehindTheShieldWithoutRoom(ctx, server, mcp);
+			keepsTheShieldForWhatKills(ctx, server, mcp);
 			goesAwayWithTooLittleHealth(ctx, server, mcp);
 			doesNotStopBesideOneThatFlies(ctx, server, mcp);
 			refusesWhatIsOfNoUse(ctx, server, mcp);
@@ -159,7 +160,7 @@ public class DragonGameTest implements FabricClientGameTest {
 		begin(ctx, server, mcp, List.of());
 		server.runCommand("item replace entity @a weapon.offhand with shield");
 		HudFrames.begin(ctx);
-		charges(ctx, server, START);
+		charges(ctx, server, START, 80);
 		HudFrames.expect(ctx, "AI: getting out of the dragon's way");
 		ctx.waitFor(mc -> mc.player.position().distanceTo(Vec3.atBottomCenterOf(START)) < 1);
 		checkUntouched(server, "that has charged");
@@ -169,13 +170,16 @@ public class DragonGameTest implements FabricClientGameTest {
 	private static void getsOutOfTheWayDuringAnAction(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		begin(ctx, server, mcp, List.of());
 		var walk = mcp.send("goto", GotoDriver.target(START.getX() - 20, FEET, START.getZ()));
-		charges(ctx, server, START);
+		charges(ctx, server, START, 80);
 		check("OK pos=" + (START.getX() - 20) + "," + FEET + "," + START.getZ(), mcp.await(ctx, "goto", walk), "that has charged during a walk");
 		checkUntouched(server, "that has charged during a walk");
 		server.runCommand("item replace entity @a weapon.offhand with air");
 	}
 
-	/** On a beam that ends where one of its wings still touches them. Its head, its neck and the other wing do not get there. */
+	/**
+	 * On a beam that ends where one of its wings still touches them. Its head, its neck and the other wing do not get there. They have so little health left that they
+	 * need their shield: without armor its head and a wing take 15.
+	 */
 	private static void getsAsideAsFarAsThereIsRoom(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		begin(ctx, server, mcp, List.of());
 		server.runCommand("item replace entity @a weapon.offhand with shield");
@@ -184,25 +188,27 @@ public class DragonGameTest implements FabricClientGameTest {
 		server.runCommand(beam + "stone");
 		ctx.waitFor(mc -> !mc.level.isEmptyBlock(top.below()));
 		GotoDriver.teleport(ctx, server, top.getX(), top.getY(), top.getZ());
-		charges(ctx, server, top);
+		server.runCommand("damage @p 8 generic");
+		ctx.waitFor(mc -> mc.player.getHealth() == 12);
+		charges(ctx, server, top, 80);
 		float health = server.computeOnServer(s -> player(s).getHealth());
 		int wear = server.computeOnServer(s -> player(s).getOffhandItem().getDamageValue());
 		// Measured: one wing takes 54 from the shield there, and where they were all of its parts together take 212.
-		if (health != 20 || wear > 100) throw new AssertionError("they should go to where only a wing touches them: health=" + health + ", wear of the shield " + wear);
+		if (health != 12 || wear > 100) throw new AssertionError("they should go to where only a wing touches them: health=" + health + ", wear of the shield " + wear);
 		ctx.waitFor(mc -> !mc.player.isUsingItem());
 		server.runCommand("item replace entity @a weapon.offhand with air");
 		server.runCommand(beam + "air");
 	}
 
-	/** On a single block high above the floor there is nowhere to go. */
+	/** On a single block there is nowhere to go. It is so high above the floor that they would die where its wings throw them down, with all of their health. */
 	private static void stopsBehindTheShieldWithoutRoom(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		begin(ctx, server, mcp, List.of());
 		server.runCommand("item replace entity @a weapon.offhand with shield");
-		BlockPos top = START.above(10);
+		BlockPos top = START.above(30);
 		place(ctx, server, top.below(), "stone");
 		GotoDriver.teleport(ctx, server, top.getX(), top.getY(), top.getZ());
 		HudFrames.begin(ctx);
-		charges(ctx, server, top);
+		charges(ctx, server, top, 80);
 		HudFrames.expect(ctx, "AI: raising the shield");
 		Vec3 stands = ctx.computeOnClient(mc -> mc.player.position());
 		float health = server.computeOnServer(s -> player(s).getHealth());
@@ -214,12 +220,24 @@ public class DragonGameTest implements FabricClientGameTest {
 		place(ctx, server, top.below(), "air");
 	}
 
+	/** One that comes from so near that they do not get out of its way, on the floor, where its wings throw them nowhere. */
+	private static void keepsTheShieldForWhatKills(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		begin(ctx, server, mcp, List.of());
+		server.runCommand("item replace entity @a weapon.offhand with shield");
+		BlockPos middle = new BlockPos(0, FEET, 0);
+		GotoDriver.teleport(ctx, server, middle.getX(), middle.getY(), middle.getZ());
+		charges(ctx, server, middle, 20);
+		float health = server.computeOnServer(s -> player(s).getHealth());
+		int wear = server.computeOnServer(s -> player(s).getOffhandItem().getDamageValue());
+		if (health == 20 || wear != 0) throw new AssertionError("they should take what does not kill them without their shield: health=" + health + ", wear of the shield " + wear);
+		server.runCommand("item replace entity @a weapon.offhand with air");
+	}
+
 	/**
 	 * One comes from the side and flies straight on, above somebody who stands there and one block beside them, so low that its wings and its head would touch them.
-	 * To get out of its way, they need 40 ticks, and it is foretold a little faster than it is, so it begins twice as far away.
+	 * To get out of its way, they need 40 ticks, and it is foretold a little faster than it is, so it has to begin twice as {@code far} away for that.
 	 */
-	private static void charges(ClientGameTestContext ctx, TestServerContext server, BlockPos at) {
-		int far = 80;
+	private static void charges(ClientGameTestContext ctx, TestServerContext server, BlockPos at, int far) {
 		Vec3 above = Vec3.atBottomCenterOf(at.above(2).south());
 		summonDragon(ctx, server, 200, above.x - far, above.y, above.z, CIRCLES);
 		for (int x = -far; x <= 30; x++) {
