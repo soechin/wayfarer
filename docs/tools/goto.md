@@ -768,6 +768,7 @@ Ways one block wide in the air, and a rock with magma blocks in it.
 - Down from them twice, a block each: it takes at most half a heart each time. With 3 hearts left, the same way is `NO_PATH`, and the player stays where they are.
 - To ore in the middle of magma blocks, with `mine` and with `make_path`: the player ends on a magma block, and has all of their health 2 seconds later.
 - Down through a layer of magma blocks to ore below it, with both tools: it takes at most half a heart.
+- To ore to which the only way is a step down from a magma block, with both tools and no blocks to place. With 3 hearts left: no way, and the player keeps all 3. With all of their health they get there, and it takes at most half a heart.
 
 ### GotoFireGameTest
 

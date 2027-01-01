@@ -25,12 +25,13 @@ import static wayfarer.gametest.RockScene.fill;
 import static wayfarer.gametest.RockScene.rock;
 
 /**
- * Magma blocks, which burn whoever does not sneak on them: {@code goto} leads over them, around a corner, up and down, and down from them only with health to
- * spare; {@code mine} and {@code make_path} get through a layer of them, and to what is in the middle of them. The player neither gets hurt there nor while nobody
- * tells them what to do, apart from the step down from a magma block.
+ * Magma blocks, which burn whoever does not sneak on them: {@code goto} leads over them, around a corner, up and down; {@code mine} and {@code make_path} get
+ * through a layer of them, and to what is in the middle of them. All three lead down from them only with health to spare. The player neither gets hurt there nor
+ * while nobody tells them what to do, apart from the step down from a magma block.
  */
 public class MagmaGameTest implements FabricClientGameTest {
 	private static final String MAGMA = "magma_block";
+	private static final String ORE = "nether_quartz_ore";
 	/** Longer than it takes for a magma block to hurt twice: vanilla lets 10 ticks pass in between ({@code LivingEntity.hurtServer}). */
 	private static final int THINKING_TICKS = 40;
 
@@ -53,6 +54,7 @@ public class MagmaGameTest implements FabricClientGameTest {
 			for (String tool : List.of("mine", "make_path")) {
 				getsToWhatIsInTheMiddle(ctx, server, mcp, tool);
 				getsThroughALayer(ctx, server, mcp, tool);
+				getsBelowItOnlyWithHealthToSpare(ctx, server, mcp, tool);
 			}
 		}
 	}
@@ -119,14 +121,47 @@ public class MagmaGameTest implements FabricClientGameTest {
 		checkHealth(ctx, 19, 20, tool + " below a layer of magma blocks");
 	}
 
+	/**
+	 * The only way to the ore is a step down from a magma block, from where it is out of reach. They carry no blocks, with which {@code make_path} could make another
+	 * way.
+	 */
+	private static void getsBelowItOnlyWithHealthToSpare(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String tool) {
+		BlockPos start = new BlockPos(0, Y, -6);
+		BlockPos ore = start.south(13);
+		nothing(server);
+		fill(server, start, start.south(2), "stone");
+		fill(server, start.south(3), start.south(4), MAGMA);
+		fill(server, start.offset(0, -1, 5), ore.below(), "stone");
+		fill(server, ore, ore, ORE);
+		stand(ctx, server, start);
+		carry(ctx, server, 0, List.of("iron_pickaxe"));
+		server.runCommand("damage @p 14");
+		ctx.waitFor(mc -> mc.player.getHealth() == 6 && mc.level.getBlockState(ore).is(Blocks.NETHER_QUARTZ_ORE));
+		String refusal = tool.equals("mine") ? "ERR NOT_MINED | could not mine any " + ORE + ": no way to " : "ERR NO_PATH | no way to ";
+		checkStart(refusal + text(ore) + " by walking", call(ctx, mcp, tool, ore), tool + " below magma blocks with 3 hearts");
+		checkHealth(ctx, 6, 6, tool + " below magma blocks with 3 hearts");
+		stand(ctx, server, start);
+		checkStart(done(tool, ore), call(ctx, mcp, tool, ore), tool + " below magma blocks");
+		checkHealth(ctx, 19, 20, tool + " below magma blocks");
+	}
+
 	private static void digs(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String tool, BlockPos ore, String where) {
-		fill(server, ore, ore, "nether_quartz_ore");
+		fill(server, ore, ore, ORE);
 		stand(ctx, server, new BlockPos(0, Y, -2));
 		carry(ctx, server, 0, List.of("iron_pickaxe", "cobblestone 32"));
 		ctx.waitFor(mc -> mc.level.getBlockState(ore).is(Blocks.NETHER_QUARTZ_ORE));
+		checkStart(done(tool, ore), call(ctx, mcp, tool, ore), tool + " " + where);
+	}
+
+	private static String call(ClientGameTestContext ctx, McpTestClient mcp, String tool, BlockPos ore) {
 		JsonObject args = target(ore);
 		if (tool.equals("mine")) args.addProperty("count", 1);
-		checkStart(tool.equals("mine") ? "OK mined=nether_quartz_ore n=1 " : "OK pos=" + text(ore) + " ", mcp.call(ctx, tool, args), tool + " " + where);
+		return mcp.call(ctx, tool, args);
+	}
+
+	/** How the reply begins when they have got to the ore. */
+	private static String done(String tool, BlockPos ore) {
+		return tool.equals("mine") ? "OK mined=" + ORE + " n=1 " : "OK pos=" + text(ore) + " ";
 	}
 
 	/** Air where the rock is, so that there is only the way that a scenario builds. */

@@ -51,4 +51,9 @@ public final class OffLeaves implements Grid {
 	public double delay(Pos before, Pos place, Pos next) {
 		return blocks.delay(before, place, next);
 	}
+
+	@Override
+	public boolean sparesHealth() {
+		return blocks.sparesHealth();
+	}
 }

@@ -63,6 +63,11 @@ final class RoadGround implements Ground {
 	}
 
 	@Override
+	public boolean sparesHealth() {
+		return grid.sparesHealth();
+	}
+
+	@Override
 	public Material material(Pos p) {
 		at.set(p.x(), p.y(), p.z());
 		Material material = known.computeIfAbsent(player.level().getBlockState(at), this::material);
