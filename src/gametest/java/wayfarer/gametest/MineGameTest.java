@@ -606,7 +606,7 @@ public class MineGameTest implements FabricClientGameTest {
 
 	/** A trunk so high and so wide, in a crown that begins two blocks above the ground and reaches above it. */
 	private static void tree(ClientGameTestContext ctx, TestServerContext server, int height, int width) {
-		fill(server, TRUNK.offset(-2, 2, -2), TRUNK.offset(width + 1, height - 1, width + 1), GROWN);
+		fill(server, TRUNK.offset(-2, 2, -2), TRUNK.offset(width + 1, height, width + 1), GROWN);
 		fill(server, TRUNK, TRUNK.offset(width - 1, height - 1, width - 1), "oak_log");
 		ctx.waitFor(mc -> mc.level.getBlockState(TRUNK.above(height - 1)).is(Blocks.OAK_LOG));
 	}
