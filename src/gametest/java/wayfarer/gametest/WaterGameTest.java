@@ -8,6 +8,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.PotentSulfurBlock;
+import net.minecraft.world.level.block.state.properties.PotentSulfurState;
 import wayfarer.client.PauseControls;
 
 import java.util.List;
@@ -25,7 +27,7 @@ import static wayfarer.gametest.GotoDriver.checkStart;
 
 /**
  * The player in water, on a block of stone high in the air: they stay at the surface while the AI thinks, and {@code goto} and {@code make_path}
- * get them out of a deep river from the north to the south edge of the block, out of bubble columns, out of a stream and out of a waterfall.
+ * get them out of a deep river from the north to the south edge of the block, out of bubble columns, around a geyser, out of a stream and out of a waterfall.
  */
 public class WaterGameTest implements FabricClientGameTest {
 	private static final int HALF = 12;
@@ -60,6 +62,7 @@ public class WaterGameTest implements FabricClientGameTest {
 			stopsWhenPaused(ctx, server, mcp);
 			getsOutOfABubbleColumn(ctx, server, mcp);
 			getsOutAtTheTopOfAWaterElevator(ctx, server, mcp);
+			swimsAroundAGeyser(ctx, server, mcp);
 			saysHowToMakeAShore(ctx, server, mcp);
 			findsNoWayOutUnderIce(ctx, server, mcp);
 			swimsAgainstAStream(ctx, server, mcp);
@@ -177,6 +180,26 @@ public class WaterGameTest implements FabricClientGameTest {
 		river(ctx, server);
 	}
 
+	/** Potent sulfur above lava throws up whoever is in the water above it, all the time. Above magma it does so now and then. */
+	private static void swimsAroundAGeyser(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		BlockPos sulfur = new BlockPos(3, Y - 3, 0);
+		// Lava turns into obsidian in the water.
+		server.runCommand("fill 2 " + (Y - 4) + " -1 4 " + (Y - 4) + " 1 stone");
+		place(ctx, server, sulfur, "potent_sulfur");
+		place(ctx, server, sulfur.below(), "lava");
+		ctx.waitFor(mc -> mc.level.getBlockState(sulfur).getValue(PotentSulfurBlock.STATE) == PotentSulfurState.CONTINUOUS);
+		for (String tool : List.of("goto", "make_path")) {
+			into(ctx, server, 0, Y, 0);
+			double highest = Y;
+			var swims = mcp.send(tool, target(EAST_BANK));
+			for (; !swims.isDone(); ctx.waitTick()) highest = Math.max(highest, ctx.computeOnClient(mc -> mc.player.getY()));
+			String when = "with " + tool + " around a geyser";
+			checkArrived(ctx, tool, EAST_BANK, mcp.await(ctx, tool, swims), when);
+			if (highest > FEET + 1) throw new AssertionError(when + ": it threw the player up to y=" + highest);
+		}
+		river(ctx, server);
+	}
+
 	/** The edge is one block higher than a swimmer gets. */
 	private static void saysHowToMakeAShore(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
 		int edge = RIVER_HALF_WIDTH + 1;
@@ -275,7 +298,11 @@ public class WaterGameTest implements FabricClientGameTest {
 	}
 
 	private static void arrives(ClientGameTestContext ctx, McpTestClient mcp, String tool, BlockPos end, String when) {
-		check("OK pos=" + text(end) + (tool.equals("make_path") ? MakePathGameTest.WAS_OPEN : ""), mcp.call(ctx, tool, target(end)), when);
+		checkArrived(ctx, tool, end, mcp.call(ctx, tool, target(end)), when);
+	}
+
+	private static void checkArrived(ClientGameTestContext ctx, String tool, BlockPos end, String reply, String when) {
+		check("OK pos=" + text(end) + (tool.equals("make_path") ? MakePathGameTest.WAS_OPEN : ""), reply, when);
 		checkInside(ctx, end.getX(), end.getY(), end.getZ(), when);
 		checkKeyboard(ctx, when);
 	}

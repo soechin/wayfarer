@@ -12,14 +12,17 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.PotentSulfurBlock;
 import net.minecraft.world.level.block.ScaffoldingBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.PotentSulfurState;
 import net.minecraft.world.level.block.state.properties.StairsShape;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import wayfarer.core.nav.Body;
@@ -46,6 +49,8 @@ public final class LevelGrid implements Grid {
 	private static final float SPARE_HEALTH = 6;
 	/** The kinds of blocks that are something else for a player who is in them, see {@link Grid#leaving}, or who opens them. */
 	private static final Set<Cell.Kind> UNSTEADY = EnumSet.of(Cell.Kind.DOORWAY, Cell.Kind.PORTAL, Cell.Kind.HARMFUL, Cell.Kind.FIRE, Cell.Kind.COBWEB);
+	/** Vanilla: potent sulfur that throws up whoever is above it, now and then or all the time ({@code PotentSulfurBlock.getTicker}). */
+	private static final Set<PotentSulfurState> GEYSERS = EnumSet.of(PotentSulfurState.DORMANT, PotentSulfurState.ERUPTING, PotentSulfurState.CONTINUOUS);
 
 	private final LocalPlayer player;
 	private final Level level;
@@ -68,7 +73,7 @@ public final class LevelGrid implements Grid {
 	private final boolean sparedHealth;
 	/**
 	 * Where what is there can become something else for the player although the block stays the same: a door by what hangs on it, what hurts or holds only who is not
-	 * in it already, and a shape that depends on more than the state.
+	 * in it already, water by what is below it, and a shape that depends on more than the state.
 	 */
 	private final Set<Pos> unsteady = new HashSet<>();
 	/** Whether an ender dragon or its breath was around when somebody looked. */
@@ -149,8 +154,23 @@ public final class LevelGrid implements Grid {
 			// So does whether an open trapdoor is climbed.
 			if (!moves && !(climbs && isOpenTrapdoor(state))) known.put(state, cell);
 		}
-		if (moves || UNSTEADY.contains(cell.kind())) unsteady.add(new Pos(x, y, z));
-		return cell;
+		BlockState sulfur = cell.equals(Cell.WATER) ? sulfurBelow(chunk, x, y, z) : null;
+		if (moves || sulfur != null || UNSTEADY.contains(cell.kind())) unsteady.add(new Pos(x, y, z));
+		return sulfur != null && GEYSERS.contains(sulfur.getValue(PotentSulfurBlock.STATE)) ? Cell.BUBBLES : cell;
+	}
+
+	/**
+	 * The potent sulfur below water, or null when there is none so near that it can throw up who is in that water. Design choice: how deep the water is above that is
+	 * not looked at, although vanilla throws nobody up when it is deeper ({@code PotentSulfurBlockEntity.findNoxiousGasSourceBlock}). Cost: the lowest blocks of
+	 * deep water are avoided for nothing, but not its surface.
+	 */
+	private BlockState sulfurBelow(LevelChunk chunk, int x, int y, int z) {
+		for (int down = 1; down <= PotentSulfurBlock.ALLOWED_WATER_BLOCKS_ABOVE; down++) {
+			BlockState below = chunk.getBlockState(pos.set(x, y - down, z));
+			if (below.is(Blocks.POTENT_SULFUR)) return below;
+			if (!below.getFluidState().isSourceOfType(Fluids.WATER)) return null;
+		}
+		return null;
 	}
 
 	/** Where somebody has looked at a block that can become something else for the player although it stays the same. */

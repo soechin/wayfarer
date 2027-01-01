@@ -31,7 +31,7 @@ public final class SailTool {
 				+ "you call sail again. "
 				+ "It rows on still water that is at least 2 blocks wide and has 2 blocks of room above it, and it gets out where the ground is at most 1 block higher "
 				+ "than the water. From ground that is 1 block higher than the water no boat can be picked up, so it stays on the water there. "
-				+ "It keeps away from currents, falls and bubble columns. "
+				+ "It keeps away from currents, falls, bubble columns and geysers. "
 				+ "In the reply, pos= is where you are and left= about how many blocks it still is to the target; hint= says which tool goes on from there. "
 				+ "got: lists the boat when you have it again. left_boat= is a boat that you have left behind, and why= the reason. "
 				+ "When x, z is on the water, you stay in the boat there. To get out of a boat, call sail with x and z of a place on land.",

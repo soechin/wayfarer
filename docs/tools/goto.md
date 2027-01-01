@@ -264,6 +264,7 @@ When the player is in water, the route begins there, wherever that is:
 - In a waterfall the player also gets down: they dive in the middle of it to the water at its foot, at 4.4 ticks for a block (derived), and swim ashore from there. So whoever a waterfall has carried up while the AI was thinking gets to a target below as well as to one above. Nobody dives anywhere else.
 - A current counts as still water. The player is faster than it is.
 - **Bubble columns** carry whoever is in them up or down, over magma blocks and soul sand. No route leads through one. A player who is in one gets out to the nearest side first, and the route begins there. In a water elevator, with walls around, it carries them on until there is a way out.
+- **Geysers** throw up whoever is in them, by several blocks. They are water up to 4 blocks deep above potent sulfur with a magma block or lava below it, and count as bubble columns, also between two eruptions.
 
 It ends with `NO_PATH` when there is no such shore. The hint then says how to make one with [break_block](break_block.md) or [place_block](place_block.md), which both work from the water.
 
@@ -279,7 +280,7 @@ A player in the air, such as one that a waterfall has just thrown off, comes dow
 
 A player who flies in creative mode, such as one whom the user has just moved, ends that and comes down as well. Above lava, the void and what is not loaded they stay in the air.
 
-Who has not come down after 3 seconds gets the `NO_PATH` error that they are not standing on a floor. The same goes for one who is still in a bubble column by then, as in a water elevator that goes farther than 42 blocks up or 18 down (derived); the next call goes on from there. So the hint is to call it again, and to ask the player only when that fails too.
+Who has not come down after 3 seconds gets the `NO_PATH` error that they are not standing on a floor. The same goes for one who is still in a bubble column by then, as in a water elevator that goes farther than 42 blocks up or 18 down (derived); the next call goes on from there. So the hint is to call it again, and to ask the player only when that fails too. And it goes for one whom a geyser throws up: above a magma block that ends by itself, but above lava it does not, and the player stays up there.
 
 ### Without a height
 
@@ -763,6 +764,7 @@ In a deep river between two banks at y=250. What the player does in water by the
 - From the stream above that waterfall down to the same target, with both tools.
 - Out of a flooded tunnel that is two blocks high.
 - Out of a bubble column over magma and over soul sand, one block wide and three, from the bottom, from the middle and from the surface, with `goto` and with `make_path`. Up a water elevator and out at its top.
+- Around a geyser on the straight way to the shore, with both tools: it does not throw the player up.
 
 ### MagmaGameTest
 
