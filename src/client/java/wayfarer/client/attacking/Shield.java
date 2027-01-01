@@ -27,6 +27,11 @@ final class Shield {
 	private static final int FUSE = 30;
 	/** Vanilla: when it counts as swollen altogether ({@code Creeper.getSwelling}). */
 	private static final int SWOLLEN = FUSE - 2;
+	/**
+	 * Measured: the client hears late that it swells. Of 23 explosions, 19 came a tick sooner than by what the client shows, and 4 came two ticks sooner, with the
+	 * server on the same computer.
+	 */
+	private static final int SWELLS_LATE = 2;
 
 	/** Derived: the client sees a blow a tick after it, and the server hears of what the player does then in the next one. */
 	static final int SEEN_LATE = 2;
@@ -59,9 +64,9 @@ final class Shield {
 		return isReady(player) ? Footwork.OPEN : Footwork.UNGUARDED;
 	}
 
-	/** In how many ticks a creeper that swells explodes. */
+	/** In how many ticks a creeper that swells explodes at the soonest. */
 	static int untilBlast(Creeper creeper) {
-		return FUSE - Math.round(creeper.getSwelling(1) * SWOLLEN);
+		return Math.max(1, FUSE - SWELLS_LATE - Math.round(creeper.getSwelling(1) * SWOLLEN));
 	}
 
 	/**

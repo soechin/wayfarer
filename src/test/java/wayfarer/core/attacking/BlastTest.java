@@ -19,23 +19,23 @@ class BlastTest {
 	@Test
 	void costsWhatItDoesWhereThePlayerIsThen() {
 		Blow blow = BLAST.blows(STANDING, creeper(), Hits.NEVER).getFirst();
-		assertEquals(11, blow.tick(), "a tick later than it is told to be, because that is seen late");
+		assertEquals(10, blow.tick());
 		assertEquals(10 - 3, blow.damage());
 		assertTrue(blow.stops());
-		assertEquals(10 - 3 - 11 * 0.2, BLAST.blows(path(-0.2, 20), creeper(), Hits.NEVER).getFirst().damage(), 1e-9);
+		assertEquals(10 - 3 - 10 * 0.2, BLAST.blows(path(-0.2, 20), creeper(), Hits.NEVER).getFirst().damage(), 1e-9);
 	}
 
 	@Test
 	void doesNotComeToItWhenThePlayerHasGotAwayOrItIsDead() {
 		assertEquals(List.of(), BLAST.blows(path(-0.5, 20), creeper(), Hits.NEVER));
-		assertEquals(List.of(), BLAST.blows(STANDING, creeper(), 10));
-		assertEquals(1, BLAST.blows(STANDING, creeper(), 11).size(), "too late");
+		assertEquals(List.of(), BLAST.blows(STANDING, creeper(), 9));
+		assertEquals(1, BLAST.blows(STANDING, creeper(), 10).size(), "too late");
 	}
 
 	@Test
 	void whatIsLaterThanThePathGoesDoesNotMatterYet() {
-		assertEquals(1, BLAST.blows(path(0, 11), creeper(), Hits.NEVER).size());
-		assertEquals(List.of(), BLAST.blows(path(0, 10), creeper(), Hits.NEVER));
+		assertEquals(1, BLAST.blows(path(0, 10), creeper(), Hits.NEVER).size());
+		assertEquals(List.of(), BLAST.blows(path(0, 9), creeper(), Hits.NEVER));
 	}
 
 	/** Otherwise there would always be time to go a moment later, until there is none. */

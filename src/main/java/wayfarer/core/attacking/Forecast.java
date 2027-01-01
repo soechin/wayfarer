@@ -95,7 +95,7 @@ final class Forecast {
 			Melee mob = around.mobs().get(i);
 			return mob.room(walks.get(i), path, Math.min(path.ticks(), hits.landings()[i])) - mob.halfWindow();
 		});
-		DoubleStream blasts = around.blasts().stream().filter(blast -> hits.dead(blast.mob()) > blast.in())
+		DoubleStream blasts = around.blasts().stream().filter(blast -> hits.dead(blast.mob()) >= blast.in())
 			.mapToDouble(blast -> blast.room(path, course(blast.mob(), hits, 0)));
 		return DoubleStream.concat(mobs, blasts).reduce(0, Math::min);
 	}

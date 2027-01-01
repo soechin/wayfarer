@@ -39,7 +39,7 @@ class ForecastTest {
 
 	@Test
 	void theBlowsOfAllAreInTheOrderInWhichTheyLand() {
-		Blast blast = new Blast(0, 1, _ -> 20);
+		Blast blast = new Blast(0, 2, _ -> 20);
 		Around all = around(List.of(at(1)), List.of(blast), List.of(ARROW), null, false, 0);
 		List<Blow> blows = new Forecast(STANDING, noFalls(STANDING), all).courses(Hits.none(all.mobs())).getFirst();
 		assertEquals(List.of(1, 2, 2 + 5), blows.stream().filter(blow -> blow.likely() == 1).map(Blow::tick).toList());
