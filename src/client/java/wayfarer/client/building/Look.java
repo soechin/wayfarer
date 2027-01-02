@@ -85,8 +85,8 @@ final class Look {
 	private final Map<Region, Set<Pos>> firm = new IdentityHashMap<>();
 	private Map<Pos, Double> level;
 	private Scene scene;
-	/** The places outside to which they get, the farthest first. */
-	private List<Pos> away;
+	/** See {@link #farthestOutside}; null as long as nobody has asked. */
+	private Set<Pos> away;
 
 	/** @param blocks as {@link #blocks} */
 	Look(LocalPlayer player, Plot plot, Helpers helpers, Grid blocks) {
@@ -335,11 +335,16 @@ final class Look {
 			.filter(place -> !plot.isWithin(place) && then.standable(place)).findFirst().map(Set::of).orElseGet(() -> region().ticks().keySet());
 	}
 
-	/** The farthest place outside to which they get now, because the nearest one can be in a room of which only a part belongs to the building. None when there is none. */
-	Set<Pos> farthestOutside(Grid world) {
-		if (away == null) away = region().ticks().keySet().stream().filter(place -> !plot.isWithin(place)).toList().reversed();
-		Grid then = scene().atWork(world);
-		return away.stream().filter(then::standable).findFirst().map(Set::of).orElse(Set.of());
+	/**
+	 * The farthest place outside to which they get now, because the nearest one can be in a room of which only a part belongs to the building. None when there is none.
+	 * Nothing of the building comes there, so it is the same one whatever is to be there by then.
+	 */
+	Set<Pos> farthestOutside() {
+		if (away == null) {
+			Grid world = scene().atWork(cleared());
+			away = region().ticks().keySet().stream().filter(place -> !plot.isWithin(place)).toList().reversed().stream().filter(world::standable).findFirst().map(Set::of).orElse(Set.of());
+		}
+		return away;
 	}
 
 	/** The places at the building, and right beside it, where there can be something to stand on now, also on a pillar: those with a block, and those above one. */

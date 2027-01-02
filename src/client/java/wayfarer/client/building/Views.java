@@ -379,7 +379,7 @@ final class Views {
 
 	private boolean isStillThere(Pos place, View last, When when) {
 		return last != null && last.higher() <= highest && from(when, place).has(last.feet()) && !world(when, place).isDoorway(last.feet()) && isSupport(last.support(), when)
-			&& (last.over() == null ? height(world(when, place), last.feet()) >= last.higher() : world(when, place).isEdge(last.feet(), last.over()))
+			&& (last.over() == null ? last.higher() == 0 || helpers.fit(world(when, place), last.feet(), last.higher()) : world(when, place).isEdge(last.feet(), last.over()))
 			&& isClear(last.eye(), last.point(), place, when);
 	}
 
