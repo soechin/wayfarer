@@ -18,6 +18,8 @@ LABELS = import_module("projects.sakuragi-academy.labels")
 buildings = import_module("projects.sakuragi-academy.campus").buildings
 MODELS = import_module("projects.sakuragi-academy.exhibition").MODELS
 library = import_module("projects.sakuragi-academy.library").library
+STREET = import_module("projects.sakuragi-academy.street")
+project = import_module("projects.sakuragi-academy").project
 # Open places without a door. The signs to the bridges hang in the buildings at their ends.
 NAMELESS = {"sakura-avenue", "fountain-plaza", "blossom-quadrangle", "skybridges", "gardens", "perimeter"}
 
@@ -137,3 +139,43 @@ class SignsTest(TestCase):
             names = {part.blocks[p] for p, lines in part.signs.items() if lines[-1] == LABELS.names[key]}
             wanted = {"south"} if key == "baseball" else {"north", "south"}
             self.assertEqual(names, {facing("cherry_wall_sign", side) for side in wanted}, key)
+
+
+class StreetTest(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.street, *cls.shops = STREET.town()
+
+    def test_store_lies_right_across_from_the_gate(self):
+        store = next(shop for shop in self.shops if shop.name == "convenience-store")
+        xs = [x for x, _, _ in store.blocks]
+        doors = [x for x, _, _ in store.doors]
+        paint = [(x, z) for (x, _, z), block in self.street.blocks.items() if block == STREET.PAINT]
+        bars = [x for x, z in paint if z == STREET.ROAD[0] + 3 and abs(x - STREET.GATE) < 10]
+        for row in (xs, doors, bars):
+            self.assertEqual(min(row) + max(row), 2 * project.entrance[0])
+
+    def test_doors_of_the_store_open_by_themselves(self):
+        store = next(shop for shop in self.shops if shop.name == "convenience-store")
+        self.assertTrue(store.doors)
+        for (x, y, z), door in store.doors.items():
+            self.assertTrue(door.startswith("iron_door["))
+            for way in (-1, 1):
+                self.assertEqual(store.blocks[x, y, z + way], "stone_pressure_plate")
+
+    def test_every_shop_has_its_name_toward_the_road(self):
+        for shop in self.shops:
+            named = {shop.blocks[p] for p, lines in shop.signs.items() if lines[0] == LABELS.names[shop.name]}
+            self.assertEqual(named, {facing("cherry_wall_sign", "north")}, shop.name)
+
+    def test_street_keeps_clear_of_the_campus(self):
+        edge = project.entrance[2]
+        # Only leaves reach over the wall.
+        for part in (self.street, *self.shops):
+            inside = {block for (_, _, z), block in part.blocks.items() if z <= edge}
+            self.assertLessEqual(inside, {"cherry_leaves"}, part.name)
+
+    def test_player_starts_between_store_and_crossing(self):
+        x, y, z = project.start
+        self.assertEqual((x, y), (STREET.GATE, 0))
+        self.assertIn(z, range(STREET.FAR[0], STREET.FRONT))

@@ -16,8 +16,10 @@ def draw(folder, manifest, output):
 project = Project(
     campus,
     CFG["size"],
-    CFG["size"],
+    CFG["size"] + CFG["street"]["depth"],
     entrance=(250, 0, 500),
+    # On the pavement across the road, with the convenience store behind.
+    start=(250, 0, 521),
     floor=floor,
     batch=CFG["batch"],
     descriptions=descriptions,

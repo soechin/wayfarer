@@ -49,6 +49,9 @@ WALKABLE = {
     "green_terracotta",
     "orange_terracotta",
     "black_concrete",
+    # The road.
+    "blackstone_slab",
+    "smooth_quartz_slab",
     "snow_block",
     *P.values(),
 }

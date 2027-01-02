@@ -31,9 +31,9 @@ class DeliveryTest(TestCase):
         cls.manifest = generate(cls.project, cls.paths)
 
     def test_school(self):
-        self.assertEqual(len(self.manifest["components"]), 37)
-        self.assertEqual(len(self.manifest["sections"]), 604)
-        self.assertEqual(self.manifest["placements"], 504511)
+        self.assertEqual(len(self.manifest["components"]), 44)
+        self.assertEqual(len(self.manifest["sections"]), 650)
+        self.assertEqual(self.manifest["placements"], 533593)
         for file in self.paths.designs.glob("*.txt"):
             text = file.read_text(encoding="utf-8")
             key = file.stem.split("-", 1)[1]

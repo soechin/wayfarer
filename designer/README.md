@@ -41,7 +41,7 @@ The save leaves the shapes of stairs, fences, walls, panes, bars and redstone wi
 
 ## Construction
 
-Use the file name and local part number from `read_design` and the same world origin for all files of the project. The academy covers 501 × 501 blocks with its floor one above the supporting ground. With the ground at Y=63, an origin of (-250, 64, -500) puts the gate at (0, 64, 0). The fountain and pool need water after construction. See the `manual` entries in the report.
+Use the file name and local part number from `read_design` and the same world origin for all files of the project. The academy covers 501 × 546 blocks, of which the southern 45 are the road and the shops outside its gate, with its floor one above the supporting ground. With the ground at Y=63, an origin of (-250, 64, -500) puts the gate at (0, 64, 0). The fountain and pool need water after construction. See the `manual` entries in the report.
 
 A design file has no place for the text of a sign, so a comment such as `# sign 247,3,75: 櫻城學園 | 中央圖書館` in front of the blocks of a section says what comes on which sign. A bar separates the lines. Whoever builds from the files writes it on the sign afterwards, an AI with `write_text`. Add the origin to the position. What lies in a container from the beginning stands in a comment, too, such as `# holds 4,7,9: 0 18 cobblestone | 1 1 paper Filter`: the slot, how many of what, and their name if they have one. A slot of a crafter that is to be closed says `closed`. `materials.csv` counts only the blocks. `section` leaves these comments out, so take the texts from the design file.
 

@@ -45,6 +45,8 @@ public class FinishedDesignGameTest implements FabricClientGameTest {
 	/** Where the README puts the northwest corner, so that the gate is at X=0, Z=0. */
 	private static final BlockPos CORNER = new BlockPos(-250, 64, -500);
 	private static final int WIDTH = 501;
+	/** With the road and the shops south of the gate. */
+	private static final int DEPTH = 546;
 	/** The line that says what comes on a sign, as {@code export/text.py} writes it. */
 	private static final Pattern SIGN = Pattern.compile("^# sign (\\d+),(\\d+),(\\d+): (.+)$", Pattern.MULTILINE);
 	private static final String BAR = " | ";
@@ -76,7 +78,7 @@ public class FinishedDesignGameTest implements FabricClientGameTest {
 		}
 		try (TestSingleplayerContext world = save.open()) {
 			var server = world.getServer();
-			Works.same("0 64 16 creative", server.computeOnServer(s -> {
+			Works.same("0 65 21 creative", server.computeOnServer(s -> {
 				var player = s.getPlayerList().getPlayers().getFirst();
 				BlockPos feet = player.blockPosition();
 				return feet.getX() + " " + feet.getY() + " " + feet.getZ() + " " + player.gameMode.getGameModeForPlayer().getName();
@@ -99,7 +101,7 @@ public class FinishedDesignGameTest implements FabricClientGameTest {
 	}
 
 	private static Stream<ChunkPos> chunks() {
-		return ChunkPos.rangeClosed(ChunkPos.containing(CORNER), ChunkPos.containing(CORNER.offset(WIDTH - 1, 0, WIDTH - 1)));
+		return ChunkPos.rangeClosed(ChunkPos.containing(CORNER), ChunkPos.containing(CORNER.offset(WIDTH - 1, 0, DEPTH - 1)));
 	}
 
 	/** The game completes what a chunk lists as soon as the chunks around it are there, too. */

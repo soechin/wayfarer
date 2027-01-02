@@ -18,6 +18,7 @@ from .honkan import main_hall
 from .library import library
 from .model import CFG
 from .sports import baseball, stadium, swimming, training
+from .street import town
 from .wings import bridges, wing
 
 LOCAL = {
@@ -28,6 +29,7 @@ LOCAL = {
     "track-and-field",
     "baseball",
     "sakura-avenue",
+    "south-street",
 }
 
 
@@ -78,3 +80,6 @@ def campus():
     paving = paths(occupied, entries)
     paving.local = True
     yield paving
+    for part in town():
+        part.local = part.name in LOCAL
+        yield part

@@ -11,6 +11,8 @@ from .model import CFG
 from .site import NAMES
 
 ROOMS = {key.removeprefix("room."): value for key, value in T.items() if key.startswith("room.")}
+# Shops in which the owner lives upstairs.
+HOUSES = {"bookshop", "stationer", "uniform-shop"}
 WINGS = {key: (x, z, levels) for key, x, z, levels, *_ in CFG["wings"]}
 ELEVATIONS = {
     "south": (T["south elevation"], T["west to east"]),
@@ -218,6 +220,9 @@ class Sheet:
             self.row(self.roof(), self.section(x=223))
             self.row(self.section(z=100), self.floor(0, T["first floor"]))
             self.row(self.floor(6, T["second floor"]), self.floor(12, T["third floor"]))
+        elif key in HOUSES:
+            self.row(self.roof(), self.section(x=(l + r) // 2))
+            self.row(self.floor(0, T["first floor"]), self.floor(PITCH, T["second floor"]))
         else:
             self.row(self.roof(), self.section(x=(l + r) // 2))
             self.row(self.floor(0, T["first floor"], 855))
@@ -251,6 +256,9 @@ class Sheet:
                 )
             if key == "perimeter":
                 self.row(self.roof(T["gate opening"], 300, (213, 495, 287, 500)))
+        elif key == "south-street":
+            self.row(self.roof(T["location plan"], 1320))
+            self.row(self.roof(T["crossing"], 620, (205, 501, 295, 540)))
         elif key == "bicycle-sheds":
             self.row(self.roof(T["cycle sheds"], 260))
             self.row(
@@ -283,6 +291,10 @@ class Sheet:
             "kyudo",
             "tea-house",
             "botanical-house",
+            "convenience-store",
+            "diner",
+            "dumpling-shop",
+            *HOUSES,
         }:
             self.buildings()
         else:

@@ -10,8 +10,8 @@ from .model import CFG, ROOF, TRIM, P, Part
 from .signs import entrance, plate
 
 
-def tree(a, x, z, n, leaves=None):
-    # Alternating asymmetrical boughs break up the two long rows.
+def boughs(a, x, z, n, leaves=None):
+    """The trunk and crown of a tree. Alternating asymmetrical boughs break up long rows."""
     bloom = leaves or P["sakura"]
     wood = "cherry_log" if not leaves else "oak_log"
     h = 5 + n % 3
@@ -28,6 +28,10 @@ def tree(a, x, z, n, leaves=None):
         a.box(x + s, h - 1, z, x + s, h, z, wood)
         a.put(x + 2 * s, h, z, wood)
         a.put(x, h - 1, z + s, wood)
+
+
+def tree(a, x, z, n, leaves=None):
+    boughs(a, x, z, n, leaves)
     a.ring(x - 2, z - 2, x + 2, z + 2, "polished_andesite")
     for i in (-1, 1):
         for k in (-1, 1):

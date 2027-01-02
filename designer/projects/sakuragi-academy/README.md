@@ -10,6 +10,8 @@ The residences have 23 bedrooms in `bedrooms.py` and 17 shared rooms in `commons
 
 The library is in `library.py`, and each of its three floors has its own parts. The exhibition hall is in `exhibition.py`, where `MODELS` says where each model stands. The greenhouse is in `greenhouse.py`, with another climate in each corner. The other separate halls are in `halls.py`.
 
+The road in front of the gate and the six shops across it are in `street.py`. The shops belong to the town, so each has a look of its own and none looks like the school. `street` in `campus.json` has the depth of the road and the shops together.
+
 `signs.py` hangs a sign beside the door of every room, at the stairs of every floor and at the entrances of the buildings. The texts come from the [Traditional Chinese table](README.zh-TW.md): `room.` for rooms, `sign.` for the others, and for a building what its description says before the colon. A `・` in a text begins a new line. A sign has up to four lines of up to 10 Chinese characters.
 
 ## Construction notes
@@ -54,8 +56,15 @@ The [Traditional Chinese table](README.zh-TW.md) supplies the original comments 
 | `gatehouse.txt` | Gatehouse. A small building east of the south entrance, with north and south doors. |
 | `gardens.txt` | Gardens. Four gardens and trees across the campus. |
 | `perimeter.txt` | Perimeter. The boundary wall has an opening at the south gate. |
-| `walkways.txt` | Walkways. Lay paths between buildings last. |
-| `shared` | All files share an origin at the northwest floor of a 501 by 501 site. X increases east, Z south. Set build_design Y one above the supporting blocks. The south gate centre is 250,0,500. A line that begins with # sign has the position of a sign and its text, with a bar between two lines. A sign is blank when it is built, and write_text writes on it. |
+| `walkways.txt` | Walkways. Lay paths between buildings once the rest of the campus stands. |
+| `south-street.txt` | South street. A road with two lanes along the southern wall, with cherry trees and lamps on both pavements. A crossing leads from the gate to the other side, where the bus stops. The road is made of slabs, half a block below the pavement. |
+| `convenience-store.txt` | Convenience store. A single floor right across the crossing from the south gate, with a glass front, a striped sign and doors that open by themselves. Seats at the window, magazines, snacks, drinks behind glass and a counter with hot food. The doors are in the north. |
+| `bookshop.txt` | Bookshop. A wooden house of two storeys with magazines in front of the door and narrow ways between the shelves. The owner lives upstairs. The doors are in the north. |
+| `stationer.txt` | Stationer. A white house of two storeys below a green and white awning. Pens, paper and paint, with the family of the owner upstairs. The door is in the north. |
+| `diner.txt` | Diner. A wooden house of a single storey with a curtain and lanterns at the door. Seats at the counter look into the kitchen, others are on straw mats. The doors are in the north. |
+| `dumpling-shop.txt` | Dumpling shop. A small house of a single storey that sells through a window below a red cloth, with three large dumplings on a skewer in front. Two small tables inside. The door is in the north. |
+| `uniform-shop.txt` | Uniform shop. A pale house of two storeys with summer and winter uniforms in its windows and two places to try them on. They are sewn upstairs, where the owner lives. The door is in the north. |
+| `shared` | All files share an origin at the northwest floor of a 501 by 501 campus. The road and the shops take another 45 blocks south of it. X increases east, Z south. Set build_design Y one above the supporting blocks. The south gate centre is 250,0,500. A line that begins with # sign has the position of a sign and its text, with a bar between two lines. A sign is blank when it is built, and write_text writes on it. |
 
 ## Drawing labels
 

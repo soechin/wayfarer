@@ -27,5 +27,6 @@
     ["dorm-iris",352,21,3, "purple", "dorm"],
     ["dorm-snow",446,21,4, "light_blue", "dorm"]
   ],
-  "avenue": {"first": 347, "last": 477, "spacing": 13, "offset": 13}
+  "avenue": {"first": 347, "last": 477, "spacing": 13, "offset": 13},
+  "street": {"depth": 45}
 }
