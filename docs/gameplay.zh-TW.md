@@ -202,7 +202,7 @@
 | 看周圍、時間和天氣 | ✅ | [get_surroundings](tools/get_surroundings.zh-TW.md)、[inspect_area](tools/inspect_area.zh-TW.md) | |
 | 注意到這段時間發生了什麼 | ✅ | [事件](tools/README.zh-TW.md#事件) | |
 | 聽到生物、水和熔岩的聲音 | ⬜ | | |
-| 看東西的樣子，例如蓋好的房子 | ⬜ | | 回傳的都是文字，只說哪一格是什麼方塊 |
+| 看東西的樣子，例如蓋好的房子 | ✅ | [take_picture](tools/take_picture.zh-TW.md) | 從眼睛或從上空看 |
 | 看進度 | ⬜ | | |
 
 ## 創造模式

@@ -43,6 +43,7 @@ The pages follow the packages of the tests. They say in one line what each test 
 | [Notes](notes.md) | `core/notes`, `notes` |
 | [Signs and books](writing.md) | `core/writing` |
 | [Observation](observe.md) | `core/observe` |
+| [Pictures](picturing.md) | `core/picturing` |
 | [Other players](others.md) | `core/others` |
 | [Chat](chatting.md) | `core/chatting` |
 | [Replies](result.md) | `core/result` |

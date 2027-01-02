@@ -67,6 +67,7 @@
 	"tool.wayfarer.find_places": "find places",
 	"tool.wayfarer.inspect_area": "inspect an area",
 	"tool.wayfarer.find_dark_places": "find dark places",
+	"tool.wayfarer.take_picture": "take a picture",
 	"tool.wayfarer.goto": "walk there",
 	"tool.wayfarer.sail": "sail there",
 	"tool.wayfarer.enter_portal": "enter the portal",

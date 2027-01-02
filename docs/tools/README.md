@@ -11,6 +11,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [inspect_area](inspect_area.md) | Which block is where in a box of at most 1000 blocks, with states such as the age of wheat, and what of it is not loaded |
 | [find_places](find_places.md) | Where the chests, beds, portals and stations are that the player has used in this world, and what was in the chests, at any distance and also from before a restart |
 | [find_dark_places](find_dark_places.md) | Where in a box of at most 32,768 blocks it is so dark that monsters appear, always or only at night: how many places, and a few that lie apart |
+| [take_picture](take_picture.md) | What the world looks like, as a picture: from the eyes of the player or from up to 64 blocks above them, with a block that the AI names in the middle |
 | [read_text](read_text.md) | What stands on a sign, in the book on a lectern within reach, or in a book that the player carries |
 | [goto](goto.md) | Walks to a block position, opens and closes the doors on the way, puts out the fires, and climbs ladders, vines, scaffolding and walls of up to 3 blocks, to a far one in several calls; answers when it arrives, gets stuck or is paused, after 140 seconds at the latest |
 | [sail](sail.md) | Takes the player over water in a boat that they carry, and picks the boat up again on the shore from which the position is the nearest, unless that is too high above the water, to a far one in several calls; answers there, on the water after a part of a long way, or when no way was found |
@@ -56,7 +57,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 
 ## Replies
 
-A reply is plain text. Success starts with `OK`, followed by `key=value` pairs; values are written as they are and never contain spaces. In [names that players gave](get_status.md#names) spaces and signs become `_`. Only a [note](read_notes.md#text), a [text on a sign or in a book](read_text.md#texts-of-others) and what a [design](read_design.md#reply) is called or says of itself keep their spaces, and stand between quotes. Some replies add more lines.
+A reply is plain text, and that of [take_picture](take_picture.md) has a picture after it. Success starts with `OK`, followed by `key=value` pairs; values are written as they are and never contain spaces. In [names that players gave](get_status.md#names) spaces and signs become `_`. Only a [note](read_notes.md#text), a [text on a sign or in a book](read_text.md#texts-of-others) and what a [design](read_design.md#reply) is called or says of itself keep their spaces, and stand between quotes. Some replies add more lines.
 
 An error is one line:
 
@@ -286,7 +287,7 @@ A mob kills the player within seconds, and the AI needs that long to answer. So 
 2. Every other action answers `ERR ATTACKED` too, until the AI has been told how the fight went and has thought about it. Calls that it has sent already come from before the fight, also those that it has sent together with the one that tells it, so none of them is carried out.
    - No call says which others it was sent with. So the AI has thought when 0.8 seconds have passed since the last answer. Claude Code took at least 0.88 seconds in 1071 answers. About 1 in 20 of the calls sent together came later than that, because they were still being written, and those can start an action.
    - After 10 seconds an action can start in any case.
-3. What is not an action still works, during the fight as well: [get_status](get_status.md), [get_surroundings](get_surroundings.md), [find_blocks](find_blocks.md), [find_mobs](find_mobs.md), [find_places](find_places.md), [inspect_area](inspect_area.md), [find_dark_places](find_dark_places.md), [write_design](write_design.md), [read_design](read_design.md), [read_notes](read_notes.md), [write_note](write_note.md), [say](say.md), and [read_text](read_text.md) at a sign or in a book that the player carries, but not at a lectern. So does [respawn](respawn.md) when the player has died.
+3. What is not an action still works, during the fight as well: [get_status](get_status.md), [get_surroundings](get_surroundings.md), [find_blocks](find_blocks.md), [find_mobs](find_mobs.md), [find_places](find_places.md), [inspect_area](inspect_area.md), [find_dark_places](find_dark_places.md), [take_picture](take_picture.md), [write_design](write_design.md), [read_design](read_design.md), [read_notes](read_notes.md), [write_note](write_note.md), [say](say.md), and [read_text](read_text.md) at a sign or in a book that the player carries, but not at a lectern. So does [respawn](respawn.md) when the player has died.
 4. `get_status` [waits until the fight is over](get_status.md#during-a-fight-in-lava-or-in-a-pause), because the AI can do nothing else meanwhile. The others answer at once.
 5. The next success tells how the fight went, whichever of these it is:
 
@@ -633,6 +634,7 @@ In the world there are marks that only this player sees:
 - All of them can be seen through blocks, but for the orange tint. The part of the line on the floor that is behind something is fainter, and so are the see-through blocks.
 - They are gone as soon as the action ends, except the frame of something that is done at once, such as placing a block: it stays for three quarters of a second. After a pause it is gone at once, too.
 - F1, which hides the HUD, hides them too.
+- While [take_picture](take_picture.md) takes a picture, they are hidden, except the red outline, which is only missing in the picture.
 
 ### Language
 

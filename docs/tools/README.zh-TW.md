@@ -11,6 +11,7 @@ AI 透過這些 MCP 工具玩遊戲。每一頁寫工具的用途、回傳範例
 | [inspect_area](inspect_area.zh-TW.md) | 最多 1000 格的範圍裡，哪一格是什麼方塊，包括小麥長到哪個階段之類的狀態，以及哪些地方沒有載入 |
 | [find_places](find_places.zh-TW.md) | 玩家在這個世界用過的儲物箱、床、傳送門和工作方塊在哪裡，以及儲物箱裡有什麼；多遠都算，重新啟動前用過的也算 |
 | [find_dark_places](find_dark_places.zh-TW.md) | 最多 32,768 格的範圍裡，哪些地方暗到會生怪，分成一直都暗和只有晚上暗：有幾格，以及彼此隔得夠遠的幾格 |
+| [take_picture](take_picture.zh-TW.md) | 世界看起來是什麼樣子，用一張照片：從玩家的眼睛，或從上方最高 64 格的地方拍，正中間是 AI 指定的方塊 |
 | [read_text](read_text.zh-TW.md) | 告示牌上、搆得到的講台上的書裡，或玩家帶著的書裡寫了什麼 |
 | [goto](goto.zh-TW.md) | 走到某個方塊座標，會打開路上的門，過了再關上，會打熄擋路的火，也會爬梯子、藤蔓、鷹架和最高 3 格的牆；目標很遠時要分幾次呼叫；走到、卡住、被暫停或過了 140 秒時，才回傳結果 |
 | [sail](sail.zh-TW.md) | 讓玩家坐著自己帶的船過水，在離那個位置最近的岸下船，再把船收回來，除非岸比水面高太多；目標很遠時要分幾次呼叫；到了、在長路上走完一段，或沒有水路時回傳結果 |
@@ -56,7 +57,7 @@ AI 透過這些 MCP 工具玩遊戲。每一頁寫工具的用途、回傳範例
 
 ## 回傳內容
 
-工具做完後，會回傳一段純文字給 AI。成功時以 `OK` 開頭，後面接 `key=value`；值照原樣寫出，不會有空白。[玩家取的名稱](get_status.zh-TW.md#名稱)裡，空白和符號會換成 `_`。只有[筆記](read_notes.zh-TW.md#文字)、[告示牌上和書裡的文字](read_text.zh-TW.md#別人寫的文字)，以及[設計](read_design.zh-TW.md#回傳內容)的名稱和檔案裡的說明會保留空白，並放在引號裡。有些工具會多幾行。
+工具做完後，會回傳一段純文字給 AI，[take_picture](take_picture.zh-TW.md) 後面還有一張照片。成功時以 `OK` 開頭，後面接 `key=value`；值照原樣寫出，不會有空白。[玩家取的名稱](get_status.zh-TW.md#名稱)裡，空白和符號會換成 `_`。只有[筆記](read_notes.zh-TW.md#文字)、[告示牌上和書裡的文字](read_text.zh-TW.md#別人寫的文字)，以及[設計](read_design.zh-TW.md#回傳內容)的名稱和檔案裡的說明會保留空白，並放在引號裡。有些工具會多幾行。
 
 錯誤只有一行：
 
@@ -286,7 +287,7 @@ drops
 2. 在 AI 得知結果、想過之前，其他動作也都回傳 `ERR ATTACKED`。已經送出的呼叫是開打前決定的，和得知結果的那個呼叫一起送出的也是，所以全部不執行。
    - 呼叫本身不會說它和哪些是一起送出的，所以距離上一個回覆超過 0.8 秒就算 AI 想過了。Claude Code 在 1071 次回覆中，最快也要 0.88 秒。一起送出的呼叫裡，大約 20 個有 1 個因為還在寫而晚於 0.8 秒，這種仍然可能執行。
    - 過了 10 秒，不管怎樣都可以開始動作。
-3. 不算動作的工具照常可以用，戰鬥中也一樣：[get_status](get_status.zh-TW.md)、[get_surroundings](get_surroundings.zh-TW.md)、[find_blocks](find_blocks.zh-TW.md)、[find_mobs](find_mobs.zh-TW.md)、[find_places](find_places.zh-TW.md)、[inspect_area](inspect_area.zh-TW.md)、[find_dark_places](find_dark_places.zh-TW.md)、[write_design](write_design.zh-TW.md)、[read_design](read_design.zh-TW.md)、[read_notes](read_notes.zh-TW.md)、[write_note](write_note.zh-TW.md)、[say](say.zh-TW.md)，以及用 [read_text](read_text.zh-TW.md) 讀告示牌或身上的書，但不包括講台上的書。玩家死亡之後，[respawn](respawn.zh-TW.md) 也可以用。
+3. 不算動作的工具照常可以用，戰鬥中也一樣：[get_status](get_status.zh-TW.md)、[get_surroundings](get_surroundings.zh-TW.md)、[find_blocks](find_blocks.zh-TW.md)、[find_mobs](find_mobs.zh-TW.md)、[find_places](find_places.zh-TW.md)、[inspect_area](inspect_area.zh-TW.md)、[find_dark_places](find_dark_places.zh-TW.md)、[take_picture](take_picture.zh-TW.md)、[write_design](write_design.zh-TW.md)、[read_design](read_design.zh-TW.md)、[read_notes](read_notes.zh-TW.md)、[write_note](write_note.zh-TW.md)、[say](say.zh-TW.md)，以及用 [read_text](read_text.zh-TW.md) 讀告示牌或身上的書，但不包括講台上的書。玩家死亡之後，[respawn](respawn.zh-TW.md) 也可以用。
 4. `get_status` 會[等戰鬥結束才回傳](get_status.zh-TW.md#戰鬥中在熔岩裡或暫停時)，因為這時 AI 做不了別的事。其他的馬上回傳。
 5. 其中任何一個下一次成功時，都會說明戰鬥的結果：
 
@@ -633,6 +634,7 @@ events
 - 除了方塊上的淡橘色，全都隔著方塊也看得到。地面上的線和半透明的方塊，被擋住的部分會比較淡。
 - 動作一結束就消失。例外是一下子就做完的事，例如放方塊，外框會留四分之三秒；暫停時也會立刻消失。
 - 按 F1 隱藏 HUD 時也會一起隱藏。
+- [take_picture](take_picture.zh-TW.md) 拍照時會暫時隱藏；紅色外框不會隱藏，只是不會出現在照片裡。
 
 ### 語言
 

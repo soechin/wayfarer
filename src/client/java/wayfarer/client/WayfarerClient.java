@@ -65,6 +65,7 @@ import wayfarer.client.tools.SleepTool;
 import wayfarer.client.tools.SmeltTool;
 import wayfarer.client.tools.SmithTool;
 import wayfarer.client.tools.SwitchBlockTool;
+import wayfarer.client.tools.TakePictureTool;
 import wayfarer.client.tools.TearDownTool;
 import wayfarer.client.tools.TradeTool;
 import wayfarer.client.tools.UseTool;
@@ -172,6 +173,7 @@ public class WayfarerClient implements ClientModInitializer {
 		FindPlacesTool.register(registry, PlaceWatch.register());
 		InspectAreaTool.register(registry);
 		FindDarkPlacesTool.register(registry);
+		TakePictureTool.register(registry);
 		LateScreens.register();
 		player = new PlayerControl(control, List.of(new Falling(), new HittingBack(), new Blocking(), new DragonDodging(attackers)),
 			List.of(new Escaping(reflexes), new LeavingBreath(reflexes), defending), List.of(new Dodging(attackers)), new OffHand(attackers::areAfter), others);

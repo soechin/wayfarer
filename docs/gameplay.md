@@ -202,7 +202,7 @@ The stages of a world that begins from nothing, and the first thing in each that
 | Look around, know the time and the weather | ✅ | [get_surroundings](tools/get_surroundings.md), [inspect_area](tools/inspect_area.md) | |
 | Notice what happens meanwhile | ✅ | [Events](tools/README.md#events) | |
 | Hear mobs, water and lava | ⬜ | | |
-| See how something looks, such as a finished house | ⬜ | | Replies are text: they tell which block is where |
+| See how something looks, such as a finished house | ✅ | [take_picture](tools/take_picture.md) | From the eyes or from above |
 | See the advancements | ⬜ | | |
 
 ## Creative mode

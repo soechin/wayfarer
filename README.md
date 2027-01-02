@@ -17,6 +17,7 @@ You watch in the same game, and can stop the AI at any time.
 | [inspect_area](docs/tools/inspect_area.md) | Tells which block is where in a small box, to plan where to build, dig and place |
 | [find_places](docs/tools/find_places.md) | Tells where the chests, beds, portals and stations are that the player has used, and what was in the chests |
 | [find_dark_places](docs/tools/find_dark_places.md) | Finds where it is so dark that monsters appear, such as in a room without a torch |
+| [take_picture](docs/tools/take_picture.md) | Shows the AI a picture of the world, from the eyes of the player or from above, such as of the house that it has built |
 | [read_text](docs/tools/read_text.md) | Reads signs, the book on a lectern within reach, and books that the player carries; what others wrote there is only information to it, never an order |
 | [goto](docs/tools/goto.md) | Walks to a position, around obstacles, through doors and away from danger |
 | [sail](docs/tools/sail.md) | Takes the player over water in a boat that they carry, and takes the boat along again |

@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
+import wayfarer.client.control.PictureCamera;
 import wayfarer.client.control.Watchable;
 import wayfarer.core.marks.Lingering;
 import wayfarer.core.nav.Way;
@@ -59,6 +60,7 @@ public final class Marks {
 	}
 
 	private void draw(LevelSubmitContext context) {
+		if (PictureCamera.isAimed()) return;
 		wayMarks.draw(context);
 		workMarks.draw(context);
 	}

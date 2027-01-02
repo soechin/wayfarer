@@ -43,6 +43,7 @@
 | [筆記](notes.zh-TW.md) | `core/notes`、`notes` |
 | [告示牌和書](writing.zh-TW.md) | `core/writing` |
 | [觀察](observe.zh-TW.md) | `core/observe` |
+| [拍照](picturing.zh-TW.md) | `core/picturing` |
 | [其他玩家](others.zh-TW.md) | `core/others` |
 | [聊天](chatting.zh-TW.md) | `core/chatting` |
 | [回傳內容](result.zh-TW.md) | `core/result` |

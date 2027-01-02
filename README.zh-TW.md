@@ -17,6 +17,7 @@
 | [inspect_area](docs/tools/inspect_area.zh-TW.md) | 查看一個小範圍裡哪一格是什麼方塊，用來規劃要在哪裡蓋、挖和放 |
 | [find_places](docs/tools/find_places.zh-TW.md) | 說出玩家用過的儲物箱、床、傳送門和工作方塊在哪裡，以及儲物箱裡有什麼 |
 | [find_dark_places](docs/tools/find_dark_places.zh-TW.md) | 找出暗到會生怪的地方，例如沒有火把的房間 |
+| [take_picture](docs/tools/take_picture.zh-TW.md) | 拍一張世界的照片給 AI 看，從玩家的眼睛或從上空拍，例如它剛蓋好的房子 |
 | [read_text](docs/tools/read_text.zh-TW.md) | 讀告示牌、搆得到的講台上的書和玩家帶著的書；別人寫在上面的只當成資訊，不當成命令 |
 | [goto](docs/tools/goto.zh-TW.md) | 走到某個位置，會繞過障礙、開門穿過去、遠離危險 |
 | [sail](docs/tools/sail.zh-TW.md) | 讓玩家坐著自己帶的船過水，再把船帶走 |
