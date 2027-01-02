@@ -61,7 +61,7 @@ final class PenScene {
 	static void summon(ClientGameTestContext ctx, TestServerContext server, String kind, BlockPos pos, String details) {
 		// Without a will of its own it still walks after whoever holds its lead, and one with NoAI does not.
 		MobScene.summon(ctx, server, kind, pos, details + ",NoAI:1b");
-		server.runOnServer(s -> all(s, mob -> new AABB(pos).intersects(mob.getBoundingBox())).forEach(mob -> {
+		server.runOnServer(s -> s.overworld().getEntitiesOfClass(Mob.class, new AABB(pos)).forEach(mob -> {
 			mob.removeAllGoals(_ -> true);
 			mob.setNoAi(false);
 		}));

@@ -152,6 +152,13 @@ public class PenAnimalRefusalGameTest implements FabricClientGameTest {
 		if (!reply.startsWith("ERR NO_PATH | ") || !reply.contains("call goto to there, which opens doors on the way, then call pen_animal again")) {
 			throw new AssertionError("without a way to the pen: was <" + reply + ">");
 		}
+		// The lead would break on the way of goto.
+		server.runOnServer(s -> one(s, "cow").setLeashedTo(player(s), true));
+		ctx.waitTicks(2);
+		String held = call(ctx, mcp, "cow");
+		if (!held.startsWith("ERR NO_PATH | ") || held.contains("goto") || !held.contains("call inspect_area around that nearest place")) {
+			throw new AssertionError("without a way to the pen, with the cow on the lead: was <" + held + ">");
+		}
 		PenScene.build(ctx, server);
 	}
 

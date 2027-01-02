@@ -25,7 +25,7 @@ public final class PenAnimalTool {
 		registry.register("pen_animal",
 			"Brings one animal into a pen on a lead: goes to the nearest grown one of the kind, puts it on the lead, leads it through a fence gate of the pen around "
 				+ "x, y, z, closes the gate, takes the lead off and picks it up, goes out and closes the gate again. It takes one that is at most " + LeadRules.FARTHEST
-				+ " blocks away from you, not tame, not on a lead and not in a pen. For one more, call it again. You need one lead, which comes back to you. The pen is "
+				+ " blocks away from you, not tame, not on a lead and not in a pen. The pen can be farther away, as far as the world is loaded. For one more, call it again. You need one lead, which comes back to you. The pen is "
 				+ "closed all around by something that is higher than a jump, such as a fence, goes " + PenRules.DEEP + " blocks or more straight in behind the gate, and has "
 				+ "a place to stand on both sides of the gate at its height, a dirt path included. In front of the gate it takes " + PenRules.OPEN_GROUND + " blocks of open "
 				+ "ground for the animal to come to it. What is wider than a gate, such as a horse, a donkey or a camel, does not fit through. "

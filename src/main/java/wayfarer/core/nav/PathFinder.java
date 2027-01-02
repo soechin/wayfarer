@@ -25,7 +25,7 @@ public final class PathFinder {
 	/**
 	 * Design choice: a round number, not derived from anything. It keeps one call short, so that the AI can look around
 	 * and change its mind in between: 64 blocks straight ahead on flat ground take about 300 ticks (64 * 4.63). Cost:
-	 * farther targets take several calls of goto, and other tools do not walk to them. A nearer target may still not be loaded:
+	 * farther targets take several calls of goto, and no other tool walks to them but pen_animal, which goes on by itself. A nearer target may still not be loaded:
 	 * the smallest render distance is 2 chunks, 32 blocks.
 	 */
 	public static final int MAX_DISTANCE = 64;

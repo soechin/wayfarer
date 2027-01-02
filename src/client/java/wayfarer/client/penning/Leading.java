@@ -4,7 +4,6 @@ import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Mob;
 import wayfarer.client.control.Action;
-import wayfarer.client.control.Ready;
 import wayfarer.client.control.RestInput;
 import wayfarer.client.nav.Walking;
 import wayfarer.client.world.BlockSurroundings;
@@ -19,19 +18,24 @@ import wayfarer.core.penning.LeadPace;
 import wayfarer.core.result.ErrorCode;
 import wayfarer.core.result.ToolResult;
 
-/** Walks somewhere with an animal on the lead, no faster than it follows, on ways that {@code goto} would take, too. Client thread only. */
+/**
+ * Walks somewhere with an animal on the lead, no faster than it follows, on ways that {@code goto} would take, too, one {@link Stage} at a time. Client thread only.
+ */
 final class Leading implements Action {
-	/** The hint when there is no way. */
+	/** The hint when there is no way for a player without an animal. */
 	static final String WITH_GOTO = "call goto to there, which opens doors on the way, then call pen_animal again";
+	/** The same for one with an animal on the lead, which would break on the way of {@code goto}. */
+	static final String CLEAR_THE_WAY = "call inspect_area around that nearest place to see what closes the way, open a gate there with switch_block or break a block with "
+		+ "break_block, then call pen_animal again";
 
 	private final LocalPlayer player;
 	private final Mob animal;
 	private final Goal goal;
-	private final LeadPace pace = new LeadPace();
+	private LeadPace pace = new LeadPace();
 	private final ClientInput rest = new RestInput();
 	private LeadPace.State state = LeadPace.State.WALK;
 	/** The walk to the goal or back to the animal, or null before it begins. */
-	private Action walk;
+	private Stage stage;
 
 	Leading(LocalPlayer player, Mob animal, Pos goal) {
 		this.player = player;
@@ -51,12 +55,12 @@ final class Leading implements Action {
 
 	@Override
 	public Way way() {
-		return walk == null ? null : walk.way();
+		return stage == null ? null : stage.walk().way();
 	}
 
 	@Override
 	public ClientInput input() {
-		return walk == null || state == LeadPace.State.WAIT ? rest : walk.input();
+		return stage == null || state == LeadPace.State.WAIT ? rest : stage.walk().input();
 	}
 
 	@Override
@@ -69,7 +73,7 @@ final class Leading implements Action {
 		if (animal.getLeashHolder() != player) return ToolResult.error(ErrorCode.NOT_PENNED, "it has come off the lead");
 		// Vanilla: it walks by itself until the lead pulls, which is from there on, measured to the front of the animal (Leashable.checkElasticInteractions).
 		LeadPace.State now = pace.tick(animal.leashDistanceTo(player), animal.leashElasticDistance());
-		if ((now == LeadPace.State.FETCH) != (state == LeadPace.State.FETCH)) walk = null;
+		if ((now == LeadPace.State.FETCH) != (state == LeadPace.State.FETCH)) stage = null;
 		state = now;
 		return switch (state) {
 			case WALK -> walk(goal);
@@ -84,15 +88,20 @@ final class Leading implements Action {
 		};
 	}
 
+	/** Answers how it has ended, or null. Each part of a long way counts as a walk of its own for {@link LeadPace}. */
 	private ToolResult walk(Goal to) {
-		if (walk == null) {
-			Ready ready = Walking.to(player, Walking.around(player), to, WITH_GOTO);
-			if (ready.action() == null) return ready.answer();
-			walk = ready.action();
+		if (stage == null) {
+			Stage next = Stage.toward(player, Walking.around(player), to, CLEAR_THE_WAY);
+			if (next.walk() == null) return next.none();
+			stage = next;
 		}
-		ToolResult result = walk.tick();
-		if (result != null) walk = null;
-		return result;
+		ToolResult result = stage.walk().tick();
+		if (result == null) return null;
+		boolean goesOn = result.ok() && !stage.whole();
+		stage = null;
+		if (!goesOn) return result;
+		pace = new LeadPace();
+		return null;
 	}
 
 	@Override

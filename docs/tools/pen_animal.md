@@ -50,7 +50,8 @@ escaped
 
 ## How it goes
 
-- The player walks on ways that [goto](goto.md) would take, too, and waits whenever the lead gets taut. When the animal does not come for 3 seconds, they go back to it, up to 3 times in a walk. A time when they find no way to it, or are not there within 10 seconds, counts as well. After that the call ends and says that it does not follow.
+- The player walks on ways that [goto](goto.md) would take, too, and waits whenever the lead gets taut. When the animal does not come for 3 seconds, they go back to it, up to 3 times in a walk of at most about 64 blocks. A time when they find no way to it, or are not there within 10 seconds, counts as well. After that the call ends and says that it does not follow.
+- A pen that is more than 64 blocks away is reached in several walks, one after the other in the same call. They lead there as several calls of [goto](goto.md#far-targets) would, but never through a door or up a wall.
 - **At the gate** animals get out within about half a second after it opens, past the side of the player. So the player stands right at the closed gate, in its middle, before they open it from there: nothing but a chicken or its young fits past them then.
 - Food in the main hand would draw the animals of the pen to the gate, so the player takes something else in hand first.
 - They wait until no animal in the pen walks, for at most 10 seconds. One that is on its way when the gate opens finds the way out at once.
@@ -79,6 +80,7 @@ ERR PAUSED | the user paused you while bringing cow into the pen with the gate a
 ## Limits
 
 - **One animal per call**, and only on a lead. It does not lure with food.
+- **A far pen** has to be loaded, so it is within the render distance. The player sets out for the pen with at least 60 of the 140 seconds left for the way through the gate, which leaves time for about 340 blocks of straight way, less what it takes to get the animal. When the time runs out, the animal stays on the lead, and the same call goes on from there.
 - **Some still get out.** That is rare, and the reply tells of it.
 - **A wall close in front of the gate** keeps some animals away: they stop behind it, or beside the fence. With 1 or 2 free blocks between the gate and the wall, one in four does not come in. The call ends with the gate closed and the player outside as a rule, and the hint says to make room.
 - **An animal that is wedged** between the one on the lead and the player keeps the gate open. After 30 seconds the call ends, and says so and how to close it all the same.
@@ -109,7 +111,7 @@ ERR PAUSED | the user paused you while bringing cow into the pen with the gate a
   - The fence is not closed. The error names a place that an animal gets to.
   - The pen has no gate that can be used, is too small, or has several open gates.
   - The player is in spectator mode.
-- `NO_PATH`: no way leads to the gate or to the animal.
+- `NO_PATH`: no way leads to the gate or to the animal. With an animal on the lead, the hint is to clear the way, because the lead can break on the way of `goto`.
 - `NOT_PENNED`: the call stopped before the animal was in the pen and the gate was closed.
   - The lead came off, or the animal died or got out again.
   - It does not follow, or does not come to the gate. The hint says how to make room in front of that.
@@ -139,6 +141,7 @@ A pen of 5 by 5 blocks on a platform at y=250. The animals have no goals of thei
 - A cow is brought in over a dirt path that goes through the gate.
 - A cow is brought into a pen with a carpet on the fence.
 - A pig is brought in out of a hollow that is one block high, with the ground in front of it one block lower.
+- A cow is brought in from 84 blocks away in one call.
 - With a gate in the corner and a cauldron in the place where the player would wait for the cow, they wait in another one, and it is brought in.
 - A chicken comes into the way of the cow as soon as the gate is open for that. The gate is closed in less than 3 seconds, and nobody has pushed the chicken, which stands clear of it in the pen. When it has gone away again, the cow is brought in.
 - A pig that is put into the pen after the call has begun, and taken out of it while the gate is open: `escaped` says where it is.
@@ -163,7 +166,7 @@ At the same pen, every reply is as expected:
 - A pig on the lead when a cow is asked for, and a horse.
 - No lead, and one that lies near.
 - A place in the fence, a gap in the fence, two open gates, no gate, and a pen of two rows.
-- A fence between the player and the pen.
+- A fence between the player and the pen, without an animal and with one on the lead.
 - Spectator mode.
 
 ### Not checked in the game

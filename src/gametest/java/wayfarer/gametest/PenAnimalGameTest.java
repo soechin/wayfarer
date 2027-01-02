@@ -13,6 +13,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import wayfarer.client.PauseControls;
 import wayfarer.core.control.WaitLimits;
+import wayfarer.core.nav.PathFinder;
 
 import java.net.http.HttpResponse;
 import java.util.List;
@@ -46,6 +47,8 @@ public class PenAnimalGameTest implements FabricClientGameTest {
 	private static final String GOES_ON = " | hint=call pen_animal again with the same arguments: it goes on from there";
 	/** In the way of the animal that comes in. */
 	private static final BlockPos DOORWAY = GATE.north();
+	/** Where the player sets out for {@link #leadsOneOverALongWay}: farther from the gate than one walk goes. */
+	private static final BlockPos FAR_AWAY = GATE.south(PathFinder.MAX_DISTANCE + 20);
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
@@ -78,6 +81,7 @@ public class PenAnimalGameTest implements FabricClientGameTest {
 			givesUpAnAnimalThatCannotFollow(ctx, server, mcp);
 			tellsWhenTheGateCannotBeClosed(ctx, server, mcp);
 			usesItemsOverTheFence(ctx, server, mcp);
+			leadsOneOverALongWay(ctx, server, mcp);
 			closesTheGateWhenAttacked(ctx, server, mcp);
 		}
 	}
@@ -392,5 +396,14 @@ public class PenAnimalGameTest implements FabricClientGameTest {
 			mcp.await(ctx, "pen_animal", bringing));
 		ctx.waitTicks(2);
 		expectClosed(server);
+	}
+
+	/** The player leads it there in one call, in several walks. */
+	private static void leadsOneOverALongWay(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		begin(ctx, server);
+		server.runCommand("fill -2 " + BlockScene.Y + " 7 2 " + BlockScene.Y + " " + (FAR_AWAY.getZ() + 2) + " stone");
+		GotoDriver.teleport(ctx, server, FAR_AWAY.getX(), FEET, FAR_AWAY.getZ());
+		summon(ctx, server, "cow", FAR_AWAY.offset(1, 0, -2), "Age:0");
+		expectPenned(ctx, server, "cow", 1, "", call(ctx, mcp, "cow"));
 	}
 }

@@ -70,6 +70,7 @@ public final class Penning {
 	private Ready ready(LocalPlayer player, EntityType<?> kind, Enclosure pen) {
 		AnimalChoice choice = new AnimalChoice(player, kind, pen);
 		AnimalChoice.Chosen chosen = choice.held();
+		boolean held = chosen != null;
 		List<Gate> open = pen.gates().stream().filter(gate -> PenWorld.isOpen(player.level(), gate)).toList();
 		// Whatever comes of the animal, the player first gets out of the pen when they are shut in with it, and closes the gate when a call has left it open.
 		boolean inside = pen.holds(PenWorld.footprint(player));
@@ -84,12 +85,23 @@ public final class Penning {
 		for (Gate gate : open.isEmpty() ? pen.gates().stream().sorted(nearest).toList() : open) {
 			Grid grid = Walking.around(player);
 			Pos waits = pen.waitingPlace(gate, grid);
-			ToolResult refused = waits == null ? PenRules.tooSmall(gate)
-				: Walking.to(player, grid, Goal.at(inside ? gate.inside() : gate.outside()), Leading.WITH_GOTO).answer();
+			ToolResult refused = waits == null ? PenRules.tooSmall(gate) : noWay(player, grid, Goal.at(inside ? gate.inside() : gate.outside()), chosen != null, held);
 			if (refused == null) return Ready.to(new Bringing(player, kind, chosen == null ? null : chosen.animal(), pen, gate, waits, choice, then));
 			if (none == null) none = refused;
 		}
 		return Ready.answered(none);
+	}
+
+	/**
+	 * Why the player does not get to the gate, or null. Without an animal to lead there, they only go up to an open gate to close it, and {@code goto} gets them
+	 * nearer first when that is too far away for one walk.
+	 *
+	 * @param leads whether they go there with an animal
+	 * @param held  whether they have it on the lead already
+	 */
+	private static ToolResult noWay(LocalPlayer player, Grid grid, Goal gate, boolean leads, boolean held) {
+		return leads ? Stage.toward(player, grid, gate, held ? Leading.CLEAR_THE_WAY : Leading.WITH_GOTO).none()
+			: Walking.to(player, grid, gate, Leading.WITH_GOTO).answer();
 	}
 
 	/** Why the player cannot put any animal on a lead, or null. */
