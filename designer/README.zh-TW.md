@@ -35,7 +35,7 @@ python3 designer/designer.py world sakuragi-academy
 
 `world` 會寫出 `reports/<主題>/<主題>.zip`，這是原版遊戲的存檔，整個主題已經蓋好。執行前要先 `generate`，並用 `./gradlew build` 讓專案目錄裡有遊戲檔案，程式從那裡得知版本。把壓縮檔解到遊戲的 `saves` 目錄，確認 `saves/<主題>/level.dat` 存在，就能像其他世界一樣打開。遊戲版本要和 [gradle.properties](../gradle.properties) 裡的相同。檔案由 Python 直接寫出，不會動到遊戲目錄裡的任何世界，每次執行只替換這個壓縮檔。
 
-主題蓋在 Y=63 的平坦草地上，入口在 X=0、Z=0。玩家從入口前方 16 格開始，創造模式、可用指令、難度為和平。設了 `survival=True` 的主題則是生存模式、普通難度。`manual` 列出的水已經放好，容器裡有主題指定的東西，牌子上也有字。牌子上了蠟，點到時不會打開編輯畫面。地獄和終界是一般的樣子。
+主題蓋在 Y=63 的平坦草地上，入口在 X=0、Z=0。玩家從入口前方 16 格開始，主題設了 `start` 就從那裡開始，創造模式、可用指令、難度為和平。設了 `survival=True` 的主題則是生存模式、普通難度。`manual` 列出的水已經放好，容器裡有主題指定的東西，牌子上也有字。牌子上了蠟，點到時不會打開編輯畫面。地獄和終界是一般的樣子。
 
 樓梯、柵欄、圍牆、玻璃片、欄杆和紅石粉的形狀留給遊戲決定，遊戲第一次載入區塊時會補好。紅石在下一刻開始運作，漏斗會等它一秒。所以不透過遊戲、直接讀檔案的檢視工具會看到它們沒有連在一起。
 
@@ -74,7 +74,7 @@ project = Project(parts, width=7, depth=3, entrance=(0, 0, 1),
                   descriptions={"deck": "A pier with a landing at the east end."})
 ```
 
-用同一個指令前綴執行 `generate pier` 和 `draw pier`。預設會畫俯視圖、南立面。也可以像櫻城學園一樣提供自己的 `draw` 函式。設定 `entrance` 和 `marker` 可以檢查通行。多樓層建築請用 `floor(block, y)` 指定能行走的樓板。`deck.sign(6, 2, 1, "south", "碼頭", "上船處")` 會在北邊那格方塊上掛一塊兩行字的牌子，給站在南邊的人看。`deck.fill(3, 1, 1, Stack(0, "bread", 5))` 會在那個容器的第一格放五個麵包。方塊可以帶任何狀態，例如 `repeater[facing=west,delay=2]`。實際放置仍需在遊戲中確認。
+用同一個指令前綴執行 `generate pier` 和 `draw pier`。預設會畫俯視圖、南立面。也可以像櫻城學園一樣提供自己的 `draw` 函式。設定 `entrance` 和 `marker` 可以檢查通行。`start=(3, 0, 1)` 指定存檔世界裡玩家從哪一格地板開始。多樓層建築請用 `floor(block, y)` 指定能行走的樓板。`deck.sign(6, 2, 1, "south", "碼頭", "上船處")` 會在北邊那格方塊上掛一塊兩行字的牌子，給站在南邊的人看。`deck.fill(3, 1, 1, Stack(0, "bread", 5))` 會在那個容器的第一格放五個麵包。方塊可以帶任何狀態，例如 `repeater[facing=west,delay=2]`。實際放置仍需在遊戲中確認。
 
 沿著路線施工時，用 `part.runs[x, z] = n` 給每個放方塊或床尾的直行編號。例如一段樓梯、休息平台和下方支柱都用同一個編號，就會一起施工。Designer 按編號由小到大把相鄰的幾組合成一段，每組都須符合單段的跨度和放置次數上限。可用 `part.batch` 單獨調低這棟建築每段的放置次數上限。門仍在最後安裝。
 

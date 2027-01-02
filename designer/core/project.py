@@ -18,6 +18,8 @@ class Project:
     width: int
     depth: int
     entrance: tuple[int, int, int] | None = None
+    # The floor block on which the player of the saved world starts. Without one they start outside the entrance.
+    start: tuple[int, int, int] | None = None
     floor: Callable[[str, int], bool] = lambda block, y: y == 0
     batch: int = MAX_BATCH
     descriptions: dict[str, str] = field(default_factory=dict)

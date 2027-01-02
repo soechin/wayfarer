@@ -206,6 +206,16 @@ class DeliveryTest(TestCase):
                     with self.assertRaisesRegex(ValueError, "support"):
                         survey.inspect()
 
+    def test_start_has_to_be_within_reach(self):
+        for start, reached in (((2, 0, 0), True), ((4, 0, 0), False)):
+            survey = Survey(Project(list, 5, 1, entrance=(0, 0, 0), start=start))
+            survey.consume("stone at=0..4,0,0\nstone at=3,1..3,0", "test")
+            if reached:
+                survey.inspect()
+            else:
+                with self.assertRaisesRegex(ValueError, "start"):
+                    survey.inspect()
+
     def test_text_of_signs_travels_in_comments(self):
         texts = {(1, 2, 3): ("櫻城學園", "Library: 1 F"), (0, 1, 0): ("Gate",)}
         body = inscribe("stone at=1,0,1", texts)

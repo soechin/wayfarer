@@ -209,6 +209,10 @@ class WorldTest(TestCase):
         ):
             self.assertEqual(place(Project(parts, 11, 21, entrance=entrance)), (origin, spawn, yaw))
 
+    def test_player_starts_on_the_given_floor(self):
+        project = Project(parts, 11, 21, entrance=(5, 0, 15), start=(6, 0, 19))
+        self.assertEqual(place(project), ((-5, 64, -15), (1, 65, 4), 180))
+
     def test_version_comes_from_the_checkout(self):
         with TemporaryDirectory() as folder:
             root = Path(folder)

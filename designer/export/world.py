@@ -228,12 +228,13 @@ def place(project):
     x, _, z = project.entrance or (width // 2, 0, depth - 1)
     beside, along = x - width // 2, z - depth // 2
     if abs(beside) > abs(along):
-        start = (width - 1 + APPROACH if beside > 0 else -APPROACH, z)
+        start = (width - 1 + APPROACH if beside > 0 else -APPROACH, -1, z)
         yaw = 90 if beside > 0 else -90
     else:
-        start = (x, depth - 1 + APPROACH if along > 0 else -APPROACH)
+        start = (x, -1, depth - 1 + APPROACH if along > 0 else -APPROACH)
         yaw = 180 if along > 0 else 0
-    return (-x, FLOOR, -z), (start[0] - x, FLOOR, start[1] - z), yaw
+    i, j, k = project.start or start
+    return (-x, FLOOR, -z), (i - x, FLOOR + j + 1, k - z), yaw
 
 
 def settings(title, game, spawn, yaw, survival):

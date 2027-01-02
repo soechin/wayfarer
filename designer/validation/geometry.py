@@ -272,6 +272,8 @@ class Survey:
                 nodes.add(p)
         start = self.project.entrance
         check(start in nodes, "No walkable entrance", start)
+        if self.project.start is not None:
+            self.targets.append(("project", "start", self.project.start))
         visited = {start}
         queue = deque(visited)
         while queue:
