@@ -56,6 +56,7 @@ You watch in the same game, and can stop the AI at any time.
 | [sleep](docs/tools/sleep.md) | Sleeps in a bed until the morning, and makes it the place where the player comes back to life |
 | [respawn](docs/tools/respawn.md) | Brings the player back to life after they died |
 | [write_text](docs/tools/write_text.md) | Writes on a sign within reach, or in a book that the player carries, and signs that; replaces a text that is there only when it says so |
+| [say](docs/tools/say.md) | Says something in the chat, which all players read with `[AI]` before it, and hears what the others say there |
 | [write_note](docs/tools/write_note.md) | Writes down what it has to know after a restart, such as what you have asked for and where the mine is; each world has its own |
 | [read_notes](docs/tools/read_notes.md) | Reads these notes again |
 

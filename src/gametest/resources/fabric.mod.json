@@ -19,6 +19,7 @@
 			"wayfarer.gametest.GetSurroundingsGameTest",
 			"wayfarer.gametest.FriendsGameTest",
 			"wayfarer.gametest.InterruptGameTest",
+			"wayfarer.gametest.SayGameTest",
 			"wayfarer.gametest.FindBlocksGameTest",
 			"wayfarer.gametest.FindMobsGameTest",
 			"wayfarer.gametest.FindPlacesGameTest",

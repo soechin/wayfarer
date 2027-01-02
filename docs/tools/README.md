@@ -50,6 +50,7 @@ The AI plays through these MCP tools. Each page gives what the tool is for, a sa
 | [sleep](sleep.md) | Sleeps in a bed until the morning and makes it the spawn, or by day only the latter; answers when the player is awake, or why they cannot sleep |
 | [respawn](respawn.md) | Brings the player back to life after they died; answers when they can go on, with where they are, where they died and what killed them |
 | [write_text](write_text.md) | Writes on a sign within reach, or in a book that the player carries, and signs that; answers when the server has the text, or why the player cannot write there |
+| [say](say.md) | Says something in the chat, which all players read; answers when the server has shown it. What the others say comes as an [event](#events) |
 | [write_note](write_note.md) | Writes, replaces or removes a note that is still there after a restart, for the world that the player is in; answers with how many there are, or why it cannot be written |
 | [read_notes](read_notes.md) | Every note that was written in this world, or why they cannot be read |
 
@@ -107,6 +108,7 @@ ERR CODE | reason | hint=next step
 | `NOT_READ` | The file with the notes, the one with the unfinished building, or a design cannot be read or is damaged; the reason says which. Or read_text stopped before the server had told what is in the book on a lectern | call it again; when that fails too, go on without it |
 | `NOT_SAVED` | write_note or write_design could not write or delete the file; what was there before is still there | call write_note again; when that fails too, go on without the note. For write_design: call it again; when that fails too, go on without saving it |
 | `NOT_WRITTEN` | write_text stopped before the server had confirmed the text; the reason says when it may be there | call read_text to see what is there now |
+| `NOT_SAID` | say has sent the message, but the server has not shown it in the chat | tell the user that the other players may not have read it, and go on |
 | `BUSY` | An action such as goto was called while another one was still running | call it again when the other call has answered |
 | `TIMEOUT` | The game did not answer in time. When it is only paused by a menu, the reason also says what the action has done before | call it again |
 | `INVALID_ARGUMENT` | Bad argument, or one that the tool does not have; then the tool does nothing, and the reason names those that it has | — |
@@ -144,13 +146,14 @@ events
 | `player_to_bed`, `player_attacked` | another player has gone to bed, or a mob attacks them near the player. [Long work winds up for that](#when-something-happens-to-another-player) |
 | `player_died` | `name` of another player, `of` and `killer` as in [respawn](respawn.md#what-killed-the-player). Only the last death of each, as with `died` |
 | `player_joined`, `player_left` | `name` of another player who has come into the game, or left it. Who has left and come back by then is not told, and the other way round |
+| `player_said`, `chat_left_out` | [what another player has said in the chat](say.md#what-other-players-say), and how many older messages are not told |
 | `wearing_out` | `item`, how many `uses` it has left, and the `slot` where it is, such as `head`, `main_hand` or, for a shield, `off_hand`, named as in [get_status](get_status.md#equipment), with a `hint` |
 | `inventory_full` | Only a `hint`. The last empty slot of the inventory is gone |
 | `notes` | `n`, how many [notes](read_notes.md#when-to-call-it) there are, or `unreadable=true`. It comes when the player has entered the world or the AI has connected |
 
 - Each event is told once. Only `wearing_out` comes again, the more it wears out, and `attacked` and `in_lava` as long as that goes on.
 - An error stays one line. The events wait for the next success.
-- `player_died`, `player_joined` and `player_left` tell only of what has happened since the AI connected. [get_surroundings](get_surroundings.md#players) says who is there.
+- `player_died`, `player_joined`, `player_left` and `player_said` tell only of what has happened since the AI connected. [get_surroundings](get_surroundings.md#players) says who is there.
 
 Time of day and weather, which are those of the overworld:
 
@@ -283,7 +286,7 @@ A mob kills the player within seconds, and the AI needs that long to answer. So 
 2. Every other action answers `ERR ATTACKED` too, until the AI has been told how the fight went and has thought about it. Calls that it has sent already come from before the fight, also those that it has sent together with the one that tells it, so none of them is carried out.
    - No call says which others it was sent with. So the AI has thought when 0.8 seconds have passed since the last answer. Claude Code took at least 0.88 seconds in 1071 answers. About 1 in 20 of the calls sent together came later than that, because they were still being written, and those can start an action.
    - After 10 seconds an action can start in any case.
-3. What is not an action still works, during the fight as well: [get_status](get_status.md), [get_surroundings](get_surroundings.md), [find_blocks](find_blocks.md), [find_mobs](find_mobs.md), [find_places](find_places.md), [inspect_area](inspect_area.md), [find_dark_places](find_dark_places.md), [write_design](write_design.md), [read_design](read_design.md), [read_notes](read_notes.md), [write_note](write_note.md), and [read_text](read_text.md) at a sign or in a book that the player carries, but not at a lectern. So does [respawn](respawn.md) when the player has died.
+3. What is not an action still works, during the fight as well: [get_status](get_status.md), [get_surroundings](get_surroundings.md), [find_blocks](find_blocks.md), [find_mobs](find_mobs.md), [find_places](find_places.md), [inspect_area](inspect_area.md), [find_dark_places](find_dark_places.md), [write_design](write_design.md), [read_design](read_design.md), [read_notes](read_notes.md), [write_note](write_note.md), [say](say.md), and [read_text](read_text.md) at a sign or in a book that the player carries, but not at a lectern. So does [respawn](respawn.md) when the player has died.
 4. `get_status` [waits until the fight is over](get_status.md#during-a-fight-in-lava-or-in-a-pause), because the AI can do nothing else meanwhile. The others answer at once.
 5. The next success tells how the fight went, whichever of these it is:
 
@@ -553,7 +556,7 @@ events
 
 A fall, fire or a blow of another player does not count as an attack. Who sleeps is known only from what the server says, which it does not where nobody can sleep through the night.
 
-`player_died`, `player_joined` and `player_left` are only told. They end no work.
+`player_died`, `player_joined`, `player_left` and `player_said` are only told. They end no work.
 
 ## Blocks in creative mode
 

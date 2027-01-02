@@ -249,7 +249,7 @@ tasks.register('gameTestCoverage', JacocoReport) {
 // What "covered" means for wayfarer.core in AGENTS.md. Other packages only get the report.
 // Design choice: by class, so that a well covered class cannot make up for another one; branches by package, because a small
 // class has only a few. Cost: a branch that no test reaches can stay unnoticed, except in what the last rule lists, where the rules for
-// changing the world, what the player carries, their spawn, the notes of the AI and the texts of others are.
+// changing the world, what the player carries, their spawn, the notes of the AI, the texts of others and what is said to them are.
 jacocoTestCoverageVerification {
 	dependsOn test
 	violationRules {
@@ -277,7 +277,7 @@ jacocoTestCoverageVerification {
 				'wayfarer.core.repairing.*', 'wayfarer.core.cutting.*', 'wayfarer.core.trading.*', 'wayfarer.core.attacking.*', 'wayfarer.core.notes.*',
 				'wayfarer.core.writing.*', 'wayfarer.core.switching.*', 'wayfarer.core.fishing.*', 'wayfarer.core.going.*', 'wayfarer.core.escaping.*',
 				'wayfarer.core.mining.*', 'wayfarer.core.building.*', 'wayfarer.core.designs.*', 'wayfarer.core.shooting.*', 'wayfarer.core.sailing.*',
-				'wayfarer.core.penning.*', 'wayfarer.core.farming.*', 'wayfarer.core.places.*',
+				'wayfarer.core.penning.*', 'wayfarer.core.farming.*', 'wayfarer.core.places.*', 'wayfarer.core.chatting.*',
 				'wayfarer.core.control.Answer*', 'wayfarer.core.control.ClickProgress*', 'wayfarer.core.control.InventoryProgress*',
 				'wayfarer.core.control.StationProgress*', 'wayfarer.core.control.Reaction*', 'wayfarer.core.control.ReflexNews*', 'wayfarer.core.control.Thinking*']
 			limit {

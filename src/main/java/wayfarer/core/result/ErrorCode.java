@@ -123,6 +123,8 @@ public enum ErrorCode {
 	NOT_SAVED("call write_note again; when that fails too, go on without the note"),
 	/** write_text stopped before the server had confirmed the text; the reason says when it may be there. */
 	NOT_WRITTEN("call read_text to see what is there now"),
+	/** say has sent the message, but the server has not shown it in the chat. */
+	NOT_SAID("tell the user that the other players may not have read it, and go on"),
 	/**
 	 * Something has happened to another player that the AI decides about first: long work was not begun for that reason, or the call was sent before the AI knew of
 	 * it. The reason says what has happened.

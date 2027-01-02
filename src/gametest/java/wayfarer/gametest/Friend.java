@@ -10,7 +10,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.Connection;
 import net.minecraft.network.DisconnectionDetails;
+import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.OutgoingChatMessage;
+import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.MinecraftServer;
@@ -111,6 +114,17 @@ final class Friend {
 			player.setInvulnerableTime(0);
 			player.hurtServer(s.overworld(), by == null ? sources.fall() : sources.mobAttack(s.overworld().getEntitiesOfClass(Mob.class, new AABB(by)).getFirst()), 1);
 		});
+	}
+
+	/** Lets them say something in the chat, as when they type it. */
+	void says(TestServerContext server, String text) {
+		server.runOnServer(s -> s.getPlayerList().broadcastChatMessage(PlayerChatMessage.unsigned(player.getUUID(), text), player, ChatType.bind(ChatType.CHAT, player)));
+	}
+
+	/** The same to this player alone, as with {@code /msg}. */
+	void whispers(TestServerContext server, ServerPlayer to, String text) {
+		server.runOnServer(_ -> to.sendChatMessage(OutgoingChatMessage.create(PlayerChatMessage.unsigned(player.getUUID(), text)), false,
+			ChatType.bind(ChatType.MSG_COMMAND_INCOMING, player)));
 	}
 
 	/** The player as the server has them. Only on its thread. */

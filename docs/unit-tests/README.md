@@ -44,6 +44,7 @@ The pages follow the packages of the tests. They say in one line what each test 
 | [Signs and books](writing.md) | `core/writing` |
 | [Observation](observe.md) | `core/observe` |
 | [Other players](others.md) | `core/others` |
+| [Chat](chatting.md) | `core/chatting` |
 | [Replies](result.md) | `core/result` |
 | [Control and pause](control.md) | `core/control` |
 | [Texts for the player](hud.md) | `core/hud` |

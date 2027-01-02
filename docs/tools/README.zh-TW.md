@@ -50,6 +50,7 @@ AI 透過這些 MCP 工具玩遊戲。每一頁寫工具的用途、回傳範例
 | [sleep](sleep.zh-TW.md) | 睡在床上直到早上，並把重生點設在那裡，白天則只設定重生點；玩家醒來後回傳結果，不能睡時回傳原因 |
 | [respawn](respawn.zh-TW.md) | 玩家死亡後重生；可以繼續玩時回傳結果，包括現在在哪裡、死在哪裡、死因是什麼 |
 | [write_text](write_text.zh-TW.md) | 在搆得到的告示牌上或玩家帶著的書裡寫字，也能替書簽名；伺服器收到文字時，或不能寫時回報 |
+| [say](say.zh-TW.md) | 在聊天裡說話，所有玩家都看得到；伺服器顯示出來之後回報。其他玩家說的話是[事件](#事件) |
 | [write_note](write_note.zh-TW.md) | 寫下、取代或刪除一則重新啟動後還在的筆記，每個世界分開存；回傳現在有幾則，寫不了時回傳原因 |
 | [read_notes](read_notes.zh-TW.md) | 在這個世界寫下的所有筆記，讀不了時回傳原因 |
 
@@ -107,6 +108,7 @@ ERR CODE | 原因 | hint=下一步
 | `NOT_READ` | 筆記的檔案、還沒蓋完的建築的檔案，或設計檔，讀不了或已經損壞；原因會寫出是哪一種。或者 read_text 還沒從伺服器得知講台上的書寫了什麼就停了 | 再呼叫一次；又失敗就不管它，繼續 |
 | `NOT_SAVED` | write_note 或 write_design 無法寫入或刪除檔案；之前的內容都還在 | 再呼叫一次 write_note；又失敗就不寫，繼續。write_design 則是再呼叫一次；又失敗就不存，繼續 |
 | `NOT_WRITTEN` | 伺服器還沒確認文字，write_text 就停了；字可能已經寫上去時，原因會寫出來 | 用 read_text 看看現在寫了什麼 |
+| `NOT_SAID` | say 送出了訊息，但伺服器沒有在聊天裡顯示 | 告訴使用者其他玩家可能沒看到，然後繼續 |
 | `BUSY` | goto 之類的動作還在執行時，又呼叫另一個 | 等另一個呼叫回覆後，再呼叫一次 |
 | `TIMEOUT` | 遊戲沒有及時回應。如果只是因為選單而暫停，原因也會寫出動作在那之前做了什麼 | 再呼叫一次 |
 | `INVALID_ARGUMENT` | 參數錯誤，或這個工具沒有這個參數；這時工具什麼都不做，原因會列出它有哪些參數 | — |
@@ -144,13 +146,14 @@ events
 | `player_to_bed`、`player_attacked` | 另一個玩家上床了，或在附近被生物攻擊。[長工作會因此收尾](#其他玩家有狀況時) |
 | `player_died` | 另一個玩家的 `name`；`of` 和 `killer` 跟 [respawn](respawn.zh-TW.md#死因) 相同。每個人只說最後一次死亡，和 `died` 一樣 |
 | `player_joined`、`player_left` | 進入或離開遊戲的玩家的 `name`。到那時已經離開又回來的不說，反過來也一樣 |
+| `player_said`、`chat_left_out` | [另一個玩家在聊天裡說的話](say.zh-TW.md#其他玩家說的話)，以及更早的還有幾則沒說 |
 | `wearing_out` | `item`、剩餘次數 `uses`，以及所在的部位 `slot`，例如 `head`、`main_hand`，盾牌則是 `off_hand`，名稱跟 [get_status](get_status.zh-TW.md#裝備) 相同，並附上 `hint` |
 | `inventory_full` | 只有 `hint`。物品欄的最後一個空格沒了 |
 | `notes` | `n` 是有幾則[筆記](read_notes.zh-TW.md#什麼時候呼叫)，或 `unreadable=true`。玩家剛進入世界或 AI 剛連線時會有 |
 
 - 每個事件只說一次。只有 `wearing_out` 會隨著磨損再說，`attacked` 和 `in_lava` 在結束之前每次都說。
 - 錯誤維持一行，事件留到下一次成功。
-- `player_died`、`player_joined` 和 `player_left` 只說 AI 連上之後發生的。現在有誰在，由 [get_surroundings](get_surroundings.zh-TW.md#玩家) 說。
+- `player_died`、`player_joined`、`player_left` 和 `player_said` 只說 AI 連上之後發生的。現在有誰在，由 [get_surroundings](get_surroundings.zh-TW.md#玩家) 說。
 
 時段和天氣，說的都是主世界：
 
@@ -283,7 +286,7 @@ drops
 2. 在 AI 得知結果、想過之前，其他動作也都回傳 `ERR ATTACKED`。已經送出的呼叫是開打前決定的，和得知結果的那個呼叫一起送出的也是，所以全部不執行。
    - 呼叫本身不會說它和哪些是一起送出的，所以距離上一個回覆超過 0.8 秒就算 AI 想過了。Claude Code 在 1071 次回覆中，最快也要 0.88 秒。一起送出的呼叫裡，大約 20 個有 1 個因為還在寫而晚於 0.8 秒，這種仍然可能執行。
    - 過了 10 秒，不管怎樣都可以開始動作。
-3. 不算動作的工具照常可以用，戰鬥中也一樣：[get_status](get_status.zh-TW.md)、[get_surroundings](get_surroundings.zh-TW.md)、[find_blocks](find_blocks.zh-TW.md)、[find_mobs](find_mobs.zh-TW.md)、[find_places](find_places.zh-TW.md)、[inspect_area](inspect_area.zh-TW.md)、[find_dark_places](find_dark_places.zh-TW.md)、[write_design](write_design.zh-TW.md)、[read_design](read_design.zh-TW.md)、[read_notes](read_notes.zh-TW.md)、[write_note](write_note.zh-TW.md)，以及用 [read_text](read_text.zh-TW.md) 讀告示牌或身上的書，但不包括講台上的書。玩家死亡之後，[respawn](respawn.zh-TW.md) 也可以用。
+3. 不算動作的工具照常可以用，戰鬥中也一樣：[get_status](get_status.zh-TW.md)、[get_surroundings](get_surroundings.zh-TW.md)、[find_blocks](find_blocks.zh-TW.md)、[find_mobs](find_mobs.zh-TW.md)、[find_places](find_places.zh-TW.md)、[inspect_area](inspect_area.zh-TW.md)、[find_dark_places](find_dark_places.zh-TW.md)、[write_design](write_design.zh-TW.md)、[read_design](read_design.zh-TW.md)、[read_notes](read_notes.zh-TW.md)、[write_note](write_note.zh-TW.md)、[say](say.zh-TW.md)，以及用 [read_text](read_text.zh-TW.md) 讀告示牌或身上的書，但不包括講台上的書。玩家死亡之後，[respawn](respawn.zh-TW.md) 也可以用。
 4. `get_status` 會[等戰鬥結束才回傳](get_status.zh-TW.md#戰鬥中在熔岩裡或暫停時)，因為這時 AI 做不了別的事。其他的馬上回傳。
 5. 其中任何一個下一次成功時，都會說明戰鬥的結果：
 
@@ -553,7 +556,7 @@ events
 
 摔傷、著火和其他玩家打的都不算攻擊。誰在睡覺只能從伺服器的訊息得知；在沒有人能睡過夜的世界裡，伺服器不會說。
 
-`player_died`、`player_joined` 和 `player_left` 只是通知，不會讓工作結束。
+`player_died`、`player_joined`、`player_left` 和 `player_said` 只是通知，不會讓工作結束。
 
 ## 創造模式的方塊
 

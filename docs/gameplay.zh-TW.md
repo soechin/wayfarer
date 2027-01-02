@@ -187,7 +187,7 @@
 | 和村民、流浪商人交易 | ✅ | [trade](tools/trade.zh-TW.md) | |
 | 治好殭屍村民 | ⬜ | | |
 | 讀告示牌和書、寫書 | ✅ | [read_text](tools/read_text.zh-TW.md)、[write_text](tools/write_text.zh-TW.md) | |
-| 看聊天、在聊天裡說話 | ⬜ | | |
+| 看聊天、在聊天裡說話 | ✅ | [say](tools/say.zh-TW.md) | 只能說給所有玩家聽，不能只說給一個人 |
 | 看其他玩家在哪裡 | ✅ | [get_surroundings](tools/get_surroundings.zh-TW.md#玩家) | 很遠時只知道方向 |
 | 注意到其他玩家發生什麼事 | ✅ | [事件](tools/README.zh-TW.md#其他玩家有狀況時) | 誰上床、在附近被攻擊、死亡、進出遊戲。被攻擊只有 32 格內才知道 |
 | 在戰鬥中幫其他玩家 | ✅ | [attack](tools/attack.zh-TW.md) | |

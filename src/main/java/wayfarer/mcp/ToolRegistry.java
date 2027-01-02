@@ -58,6 +58,8 @@ public final class ToolRegistry {
 		public static final Hints NOTE = new Hints(false, true, true);
 		/** Writes on a sign or in a book, over the text there when it is told to; asking again can go into another book, because their numbers can change. */
 		public static final Hints WRITE = new Hints(false, true, false);
+		/** Talks to other players; asking again says it once more. */
+		public static final Hints SAY = new Hints(false, false, false);
 
 		JsonObject json() {
 			JsonObject o = new JsonObject();

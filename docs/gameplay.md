@@ -187,7 +187,7 @@ The stages of a world that begins from nothing, and the first thing in each that
 | Trade with villagers and wandering traders | ✅ | [trade](tools/trade.md) | |
 | Cure a zombie villager | ⬜ | | |
 | Read signs and books, write books | ✅ | [read_text](tools/read_text.md), [write_text](tools/write_text.md) | |
-| Read and write in the chat | ⬜ | | |
+| Read and write in the chat | ✅ | [say](tools/say.md) | To all players only, not to one alone |
 | See where other players are | ✅ | [get_surroundings](tools/get_surroundings.md#players) | Very far away only the direction |
 | Notice what happens to other players | ✅ | [Events](tools/README.md#when-something-happens-to-another-player) | Who goes to bed, is attacked near by, dies, comes and leaves. An attack only within 32 blocks |
 | Help another player in a fight | ✅ | [attack](tools/attack.md) | |

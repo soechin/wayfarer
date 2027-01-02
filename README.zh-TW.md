@@ -56,6 +56,7 @@
 | [sleep](docs/tools/sleep.zh-TW.md) | 睡在床上直到早上，並把重生點設在那裡 |
 | [respawn](docs/tools/respawn.zh-TW.md) | 玩家死亡後重生 |
 | [write_text](docs/tools/write_text.zh-TW.md) | 在搆得到的告示牌上或玩家帶著的書裡寫字，也能替書簽名；AI 明說可以蓋掉時，才會蓋掉原本的字 |
+| [say](docs/tools/say.zh-TW.md) | 在聊天裡說話，前面有 `[AI]`，所有玩家都看得到；也聽得到其他玩家在聊天裡說的話 |
 | [write_note](docs/tools/write_note.zh-TW.md) | 記下重新啟動後還要知道的事，例如你交代的事和礦坑在哪裡；每個世界各有自己的筆記 |
 | [read_notes](docs/tools/read_notes.zh-TW.md) | 讀出這些筆記 |
 
