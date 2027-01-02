@@ -12,7 +12,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import wayfarer.client.control.Action;
 import wayfarer.client.control.Hand;
 import wayfarer.client.control.RestInput;
 import wayfarer.client.control.UseKey;
@@ -34,7 +33,7 @@ import wayfarer.core.sailing.Voyage;
 import java.util.List;
 
 /** Puts the boat that the player carries onto the water in front of them. Client thread only. */
-final class Launching implements Action {
+final class Launching implements Trip.OneClick {
 	/** Vanilla: how high the water stands in a block with none above it ({@code FlowingFluid.getOwnHeight}, 8/9). */
 	private static final double SURFACE = 8.0 / 9;
 	/** Vanilla: a boat comes to float with its middle where the click has met the water ({@code BoatItem.getBoat}). Design choice: a little farther away it is somebody else's. */
@@ -89,6 +88,11 @@ final class Launching implements Action {
 	/** The one that floats there now, once this has worked. */
 	AbstractBoat boat() {
 		return boat;
+	}
+
+	@Override
+	public boolean hasClicked() {
+		return others != null;
 	}
 
 	@Override

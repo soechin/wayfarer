@@ -40,6 +40,7 @@ OK dim=minecraft:the_nether pos=12,64,-5
 ## How it gets there
 
 - It walks like [goto](goto.md), without digging or placing, but only to a portal at most 64 blocks away. A player in the air [comes down](goto.md#in-the-air) first. Unlike `goto`, it opens no doors and does not sprint. From farther away, or without a way to walk, come near with `goto` first.
+- As with `goto`, a player who has [stepped aside](README.md#dodging), such as from an arrow, and does not get back to the route looks for the way again from where they are.
 - The way there may take 78 seconds, so that the AI gets its answer also when the portal takes its time. The same call then goes on from where the player stopped.
 - In a nether portal it goes to the lowest block of the column that was asked for, and stands there.
 - Into an end portal it walks over the frames around it. In a stronghold there is lava below the portal, but the player is gone before they fall into it.
@@ -72,7 +73,7 @@ So a `goto` can follow at once.
   - There is no open portal at that position. The error says what is there.
   - The portal is more than 64 blocks away.
 - `NOT_ALLOWED`: the player is in a nether portal already.
-- `NO_PATH`: there is no way to walk there, as for [goto](goto.md#errors).
+- `NO_PATH`: there is no way to walk there, as for [goto](goto.md#errors), or none any more from where the player has stepped aside to.
 - `STUCK`
   - The walk stopped before the portal, as for `goto`.
   - The way to the portal took 78 seconds. The hint is to call the tool again.

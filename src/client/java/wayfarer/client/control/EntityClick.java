@@ -57,6 +57,11 @@ public final class EntityClick implements Click {
 		return stack.is(Items.NAME_TAG) || stack.is(Items.SHEARS) || stack.getItem() instanceof SpawnEggItem;
 	}
 
+	/** Whether the key has been pressed, so that the click may have been made. */
+	public boolean isPressed() {
+		return pressed;
+	}
+
 	@Override
 	public boolean clicked() {
 		return pressed && ((UseKey) Minecraft.getInstance()).wayfarer$used();

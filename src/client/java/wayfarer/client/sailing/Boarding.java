@@ -3,7 +3,6 @@ package wayfarer.client.sailing;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
-import wayfarer.client.control.Action;
 import wayfarer.client.control.EntityClick;
 import wayfarer.client.control.RestInput;
 import wayfarer.client.world.Names;
@@ -14,7 +13,7 @@ import wayfarer.core.result.ToolResult;
 import wayfarer.core.sailing.BoatClick;
 
 /** Gets into a boat in front of the player. Client thread only. */
-final class Boarding implements Action {
+final class Boarding implements Trip.OneClick {
 	private final LocalPlayer player;
 	private final AbstractBoat boat;
 	private final EntityClick use;
@@ -25,6 +24,11 @@ final class Boarding implements Action {
 		this.player = player;
 		this.boat = boat;
 		use = new EntityClick(player, boat, "the " + Boats.name(boat));
+	}
+
+	@Override
+	public boolean hasClicked() {
+		return use.isPressed();
 	}
 
 	@Override

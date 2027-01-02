@@ -16,6 +16,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.net.http.HttpResponse;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BooleanSupplier;
@@ -61,6 +63,11 @@ public class DodgeGameTest implements FabricClientGameTest {
 	 * again stays there; the others are for a walk that is a tick faster or slower.
 	 */
 	private static final List<Integer> AT_THE_STONES = List.of(3, 4, 5, 6);
+	/**
+	 * How many ticks after the player has begun to walk to the water the first one of two arrows flies. Measured: one who does not look for the way again stays below the
+	 * bank with the first three, and one who does not go back to the water does not get into the boat with the last two.
+	 */
+	private static final List<Integer> AT_THE_WATER = List.of(11, 12, 13, 19, 20);
 	/** Longer than any of this takes. */
 	private static final int LONG = 1200;
 
@@ -92,8 +99,10 @@ public class DodgeGameTest implements FabricClientGameTest {
 			behindTheShieldWhereThereIsNoRoom(ctx, server, mcp);
 			fromTheShieldAside(ctx, server, mcp);
 			backFromTheStones(ctx, server, mcp);
+			backFromTheStonesToAPortal(ctx, server, mcp);
 			takeThemAway(ctx, server);
 			fightsItWhenItComesDown(ctx, server, mcp);
+			backToTheWater(ctx, server, mcp);
 		}
 	}
 
@@ -223,13 +232,73 @@ public class DodgeGameTest implements FabricClientGameTest {
 		// Without a will of its own it stays up there, beside the pillar.
 		server.runCommand("tp @e[type=skeleton] " + archer + " " + TOP.getY() + " -8.5");
 		for (int wait : waits) {
-			begin(ctx, server);
-			standAt(ctx, server, from, FEET, 0.5);
-			var call = mcp.send("goto", target(HOLE));
-			ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
-			String reply = underFire(ctx, server, mcp, "goto", call, EVERY - DRAW - wait, () -> false);
+			String reply = fromOneSide(ctx, server, mcp, "goto", from, wait, () -> false);
 			if (!reply.equals("OK pos=" + text(HOLE))) throw new AssertionError("goto into a hole under fire: " + reply);
 		}
+	}
+
+	/** Calls that tool for the hole. */
+	private static String fromOneSide(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp, String tool, double from, int wait, BooleanSupplier holds) {
+		begin(ctx, server);
+		standAt(ctx, server, from, FEET, 0.5);
+		var call = mcp.send(tool, target(HOLE));
+		ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
+		return underFire(ctx, server, mcp, tool, call, EVERY - DRAW - wait, holds);
+	}
+
+	/** The same with a portal in the hole. It goes out once they are in it, so that they stay in this world. */
+	private static void backFromTheStonesToAPortal(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		for (int wait : AT_THE_STONES) {
+			place(ctx, server, HOLE, "nether_portal");
+			String reply = fromOneSide(ctx, server, mcp, "enter_portal", 4.5, wait, () -> goesOut(ctx, server));
+			if (!reply.startsWith("ERR STUCK | something moved you out of the portal, or it is gone; stopped at " + text(HOLE) + " ")) {
+				throw new AssertionError("enter_portal into a hole under fire: " + reply);
+			}
+		}
+	}
+
+	private static boolean goesOut(ClientGameTestContext ctx, TestServerContext server) {
+		if (!ctx.computeOnClient(mc -> mc.player.blockPosition().equals(HOLE) && mc.player.onGround())) return false;
+		place(ctx, server, HOLE, "air");
+		return true;
+	}
+
+	/** A river with a bank one block high, from which they step down when an arrow comes, on the way to the water and when they have put their boat onto it. */
+	private static void backToTheWater(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		List<String> rows = new ArrayList<>(Collections.nCopies(7, "####HH~~~~~~~~####"));
+		rows.addFirst("####HHWWWWWWWWWWWW");
+		rows.add("WWWWWWWWWWWWWWWWWW");
+		SailScene.draw(ctx, server, rows);
+		// So that they do not begin to walk at the edge.
+		server.runCommand("fill -1 " + BlockScene.Y + " 0 -1 " + BlockScene.Y + " 8 stone");
+		ctx.waitFor(mc -> !mc.level.isEmptyBlock(new BlockPos(-1, BlockScene.Y, 8)));
+		carry(ctx, server, 0, List.of());
+		begin(ctx, server);
+		// The first hit throws them back, nearly a block.
+		standAt(ctx, server, 2.5, FEET, 3.5);
+		summon(ctx, server, "skeleton", TOP, "NoAI:1b,equipment:{mainhand:{id:bow}}");
+		tellTheAi(ctx, server, mcp);
+		carry(ctx, server, 0, List.of("oak_boat"));
+		server.runCommand("tp @e[type=skeleton] 2.5 " + TOP.getY() + " -8.5");
+		for (int shot : AT_THE_WATER) {
+			begin(ctx, server);
+			standAt(ctx, server, 0.5, FEET, 3.5);
+			CompletableFuture<HttpResponse<String>> call = null;
+			// Two arrows: the first one holds them up, and with the second one they are on the bank. By the next one they would sit in the boat, where they do not step
+			// aside.
+			for (int t = EVERY - DRAW; t <= 2 * EVERY; t++) {
+				if (t == EVERY - shot) {
+					call = mcp.send("sail", GotoDriver.target(16, 3));
+					ctx.waitFor(mc -> !(mc.player.input instanceof KeyboardInput));
+				}
+				shoot(server, t);
+				ctx.waitTick();
+			}
+			String reply = mcp.await(ctx, "sail", call);
+			expectNotHurt(ctx, "during sail");
+			if (!reply.startsWith("OK pos=") || !reply.endsWith("\ngot\n- oak_boat n=1")) throw new AssertionError("sail under fire: " + reply);
+		}
+		removeMobs(ctx, server);
 	}
 
 	private static void fightsItWhenItComesDown(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {

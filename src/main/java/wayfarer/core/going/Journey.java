@@ -1,6 +1,7 @@
 package wayfarer.core.going;
 
 import wayfarer.core.control.WaitLimits;
+import wayfarer.core.nav.Astray;
 import wayfarer.core.nav.Cell;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
@@ -79,8 +80,8 @@ public final class Journey {
 	private int at;
 	/** Whether they have walked to the middle of that place and done nothing since. */
 	private boolean inside;
-	/** The index of the place that they had reached when they last stepped aside, or -1 when they are back on the route for sure. */
-	private int aside = -1;
+	/** Counts as steps the index of the place on it that they have reached. */
+	private final Astray astray = new Astray();
 	/** How many of its doors they have come to. */
 	private int opened;
 	/** How many of its fires they have come to. */
@@ -146,7 +147,7 @@ public final class Journey {
 	public void walked() {
 		at = stop();
 		inside = true;
-		aside = -1;
+		astray.isBack();
 		route.doors().subList(0, opened).stream().filter(passage -> passage.oneWay() && passage.doorway() < at).map(Route.Passage::door).forEach(oneWay::add);
 	}
 
@@ -160,7 +161,7 @@ public final class Journey {
 	 */
 	public boolean stopped(Grid world, int left) {
 		int reached = reached(left);
-		if (reached != aside && !isBarred(world, reached)) return false;
+		if (!astray.looksAgain(reached) && !isBarred(world, reached)) return false;
 		route = null;
 		return true;
 	}
@@ -183,12 +184,12 @@ public final class Journey {
 	 * @param left how many steps are left
 	 */
 	public void steppedAside(int left) {
-		aside = reached(left);
+		astray.steppedAside(reached(left));
 	}
 
 	/** The same for a player who does something else than walk, or has not begun yet. */
 	public void steppedAside() {
-		aside = at;
+		astray.steppedAside(at);
 	}
 
 	/**
@@ -268,7 +269,7 @@ public final class Journey {
 		route = other;
 		at = 0;
 		inside = false;
-		aside = -1;
+		astray.isBack();
 		opened = 0;
 		putOut = 0;
 		toClose.replaceAll(before -> new Opened(before.door(), -1));

@@ -7,6 +7,7 @@ import wayfarer.client.control.Action;
 import wayfarer.client.control.Ready;
 import wayfarer.client.control.SmallThings;
 import wayfarer.client.nav.Walking;
+import wayfarer.client.nav.WalkingOn;
 import wayfarer.client.road.PickingUp;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.core.control.WaitLimits;
@@ -30,6 +31,15 @@ import java.util.function.Consumer;
  * player who does not get to a shore in this call stays in the boat. Client thread only.
  */
 final class Trip implements Action {
+	/** The hint for who does not get to the water there any more, because they have stepped aside to where no way leads on. */
+	private static final String CALL_AGAIN = "call it again with the same target: it looks for water that you get to from there";
+
+	/** Something that they do at the water with a single click. */
+	interface OneClick extends Action {
+		/** Whether the click may have been made, after which there is never another one. */
+		boolean hasClicked();
+	}
+
 	private final LocalPlayer player;
 	private final WaysOver ways;
 	private final OwnBoat own;
@@ -39,6 +49,12 @@ final class Trip implements Action {
 	private ToolResult reply;
 	/** The boat that they get into or sit in, or null as long as they carry it. */
 	private AbstractBoat boat;
+	/** The click at the water that goes on now, or null. */
+	private OneClick clicking;
+	/** Begins with that again. */
+	private Runnable again;
+	/** Whether they have stepped aside since they have got to where they walked. */
+	private boolean aside;
 	private Rowing rowing;
 	/** Set once they take it along, or null. */
 	private TakingBoat taking;
@@ -87,17 +103,25 @@ final class Trip implements Action {
 	}
 
 	private void walk(Pos to, Runnable then) {
-		Grid grid = Walking.around(player);
-		// Who swims does it where they are, see WaysOver.
-		if (grid.swims(Walking.place(player, grid))) next = then;
-		else begin(Walking.to(player, grid, Goal.at(to), null), () -> {
+		goTo(to, () -> {
 			if (windsUp) reply = ToolResult.ok(SailReport.stopped(here(), left(), null));
 			else then.run();
 		});
 	}
 
+	private void goTo(Pos to, Runnable then) {
+		aside = false;
+		Grid grid = Walking.around(player);
+		// Who swims does it where they are, see WaysOver.
+		if (grid.swims(Walking.place(player, grid))) next = then;
+		else begin(WalkingOn.ready(player, () -> Walking.to(player, Walking.around(player), Goal.at(to), CALL_AGAIN)), () -> {
+			aside = false;
+			then.run();
+		});
+	}
+
 	private void launch(Launching launching, Voyage voyage) {
-		begin(Ready.to(launching), () -> {
+		click(voyage, launching, () -> {
 			boat = launching.boat();
 			own.put(boat);
 			board(voyage);
@@ -105,7 +129,22 @@ final class Trip implements Action {
 	}
 
 	private void board(Voyage voyage) {
-		begin(Ready.to(new Boarding(player, boat)), () -> row(voyage));
+		click(voyage, new Boarding(player, boat), () -> row(voyage));
+	}
+
+	/** Goes back to the place from which they reach the water each time that they have stepped aside before the click, because it can be out of sight from there. */
+	private void click(Voyage voyage, OneClick click, Runnable then) {
+		again = () -> click(voyage, click, then);
+		Pos from = voyage.start().from();
+		if (aside && from != null) {
+			goTo(from, again);
+			return;
+		}
+		clicking = click;
+		begin(Ready.to(click), () -> {
+			clicking = null;
+			then.run();
+		});
 	}
 
 	private void row(Voyage voyage) {
@@ -220,6 +259,11 @@ final class Trip implements Action {
 	@Override
 	public void afterAnAside() {
 		if (doing.running() != null) doing.running().afterAnAside();
+		aside = true;
+		if (clicking != null && !clicking.hasClicked()) {
+			clicking = null;
+			next = again;
+		}
 	}
 
 	/**

@@ -323,7 +323,7 @@ public final class Walking {
 			: "call goto with y=" + end.y() + ", the height there that you can walk to; when it has to be y=" + goal.y() + ", " + otherwise);
 	}
 
-	private static String here(LocalPlayer player) {
+	static String here(LocalPlayer player) {
 		return Coords.block(player.getX(), player.getY(), player.getZ());
 	}
 

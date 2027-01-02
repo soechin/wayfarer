@@ -752,3 +752,14 @@ How far a walk has come.
 |---|---|
 | `progressIsWhatIsDoneOfAll` | Such as `14/25` |
 | `whoWalksDoesNotSprintWhereThereIsRoomForIt` | It tells of no sprint for a player who only walks |
+
+## AstrayTest
+
+Whether a player who has left the route looks for the way again.
+
+| Test | What it checks |
+|---|---|
+| `looksAgainAfterSteppingAside` | They do when they have stepped aside, also before the first step |
+| `doesNotLookAgainWhenSomethingElseHasMovedThem` | They do not when they have not stepped aside |
+| `doesNotLookAgainOnceTheyHaveGotToAnotherStep` | They do not when they have got to another step since |
+| `doesNotLookAgainOnceTheyAreBack` | They do not on a new route, before its first step |

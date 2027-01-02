@@ -752,3 +752,14 @@
 |---|---|
 | `progressIsWhatIsDoneOfAll` | 例如 `14/25` |
 | `whoWalksDoesNotSprintWhereThereIsRoomForIt` | 玩家只用走的時候，路線上沒有衝刺 |
+
+## AstrayTest
+
+玩家離開路線後，要不要重新找路。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `looksAgainAfterSteppingAside` | 自己閃開時會，還沒走第一步時也會 |
+| `doesNotLookAgainWhenSomethingElseHasMovedThem` | 不是自己閃開時不會 |
+| `doesNotLookAgainOnceTheyHaveGotToAnotherStep` | 閃開後已經走到下一步時不會 |
+| `doesNotLookAgainOnceTheyAreBack` | 換了新路線、還沒走第一步時不會 |

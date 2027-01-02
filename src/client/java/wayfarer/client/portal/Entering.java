@@ -16,6 +16,7 @@ import wayfarer.client.control.Ready;
 import wayfarer.client.control.RestInput;
 import wayfarer.client.nav.Landing;
 import wayfarer.client.nav.Walking;
+import wayfarer.client.nav.WalkingOn;
 import wayfarer.client.world.BlockSurroundings;
 import wayfarer.client.world.CauseOfDeath;
 import wayfarer.client.world.LevelGrid;
@@ -69,7 +70,7 @@ public final class Entering {
 		ToolResult unable = Walking.unable(player, Walking.place(player, grid), goal);
 		if (unable != null) return Started.answered(unable);
 		if (Landing.isNeeded(player)) return control.start(player, Landing.ready(player, doing(pos), HudText.ENTERING_PORTAL.of()), cancelled);
-		Ready walk = Walking.to(player, grid, goal, NextStep.from("a place beside the portal"));
+		Ready walk = WalkingOn.ready(player, () -> Walking.to(player, Walking.around(player, LevelGrid.intoPortal(player, portal)), goal, NextStep.from("a place beside the portal")));
 		return walk.action() == null ? Started.answered(walk.answer()) : control.start(player, new Passage(player, pos, walk.action()), cancelled);
 	}
 
@@ -141,6 +142,11 @@ public final class Entering {
 		}
 
 		@Override
+		public void afterAnAside() {
+			walk.afterAnAside();
+		}
+
+		@Override
 		public int maxTicks() {
 			return PortalProgress.maxTicks(walk.maxTicks());
 		}
@@ -186,7 +192,8 @@ public final class Entering {
 			ToolResult walked = walk.tick();
 			if (walked == null) return null;
 			entered = walked.ok();
-			return entered ? null : ToolResult.error(ErrorCode.STUCK, walked.reason(), CALL_AGAIN);
+			if (entered) return null;
+			return walked.code() == ErrorCode.STUCK ? ToolResult.error(ErrorCode.STUCK, walked.reason(), CALL_AGAIN) : walked;
 		}
 
 		@Override
