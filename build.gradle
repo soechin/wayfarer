@@ -315,11 +315,12 @@ jar {
 	}
 }
 
-// build/latest/wayfarer.jar is the jar of the last build that passed, under a name that stays, so that a link to it in the mods folder of
-// a launcher always leads to the newest one. It is replaced and not written over, because an open game goes on reading the old one.
+// build/latest has the jar of the last build that passed, under a name that stays, so that a link to it in the mods folder of a launcher always
+// leads to the newest one. The name tells the loader and the Minecraft version, so that a link never leads a game to a jar for another one.
+// It is replaced and not written over, because an open game goes on reading the old one.
 tasks.register('latestJar') {
 	def built = tasks.named('jar').flatMap { it.archiveFile }
-	def latest = layout.buildDirectory.file('latest/wayfarer.jar')
+	def latest = layout.buildDirectory.file("latest/wayfarer-fabric-${project.minecraft_version}.jar")
 	inputs.file built
 	outputs.file latest
 	mustRunAfter 'check'
