@@ -206,6 +206,16 @@ class DeliveryTest(TestCase):
                     with self.assertRaisesRegex(ValueError, "support"):
                         survey.inspect()
 
+    def test_hanging_lantern_needs_a_block_above(self):
+        for ceiling, hangs in (("oak_slab at=0,2,0", True), ("oak_planks at=1,2,0", False)):
+            survey = Survey(Project(list, 2, 1))
+            survey.consume(f"oak_planks at=0..1,0,0;1,1,0\nlantern[hanging=true] at=0,1,0\n{ceiling}", "test")
+            if hangs:
+                survey.inspect()
+            else:
+                with self.assertRaisesRegex(ValueError, "support"):
+                    survey.inspect()
+
     def test_start_has_to_be_within_reach(self):
         for start, reached in (((2, 0, 0), True), ((4, 0, 0), False)):
             survey = Survey(Project(list, 5, 1, entrance=(0, 0, 0), start=start))

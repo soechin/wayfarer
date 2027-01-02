@@ -205,6 +205,8 @@ class Survey:
             if b in {"lantern", "stone_pressure_plate"} or b.endswith("candle"):
                 # LanternBlock, CandleBlock and BasePressurePlateBlock ask for a floor at full height.
                 check((x, y - 1, z) in w and not w[x, y - 1, z].endswith("_slab"), "support", b, x, y, z)
+            if b == "lantern[hanging=true]":
+                check((x, y + 1, z) in w, "support", b, x, y, z)
             if "_wall_sign[" in b or "_wall_torch[" in b or "_button[face=wall" in b:
                 dx, dz = DIR[side(b)]
                 check((x - dx, y, z - dz) in w, "wall of a sign, torch or button", b, x, y, z)
