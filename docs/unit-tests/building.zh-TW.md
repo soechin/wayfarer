@@ -181,9 +181,11 @@ AI 寫下的內容裡，哪裡要放什麼。
 
 | 測試 | 檢查什麼 |
 |---|---|
-| `theyAreWhatALookAtAllOfItFinds` | 蓋 8 棟隨機建築，中間有漏掉的方塊和輔助方塊，每一層能到的地方和當時的世界，都和把底下每一層重看一遍一樣；方塊封住一條路時也一樣 |
+| `theyAreWhatALookAtAllOfItFinds` | 蓋 8 棟隨機建築，中間有漏掉的方塊和輔助方塊，每一層能到的地方和當時的世界，都和把底下還有東西沒放的每一層重看一遍一樣；方塊封住一條路時也一樣 |
 | `withHigherPillarsTheyGetFartherUp` | 輔助方塊比上次多時，就上得了柱子 |
-| `aBlockTakesAsLongAsThereAreLayersToKnow` | 多 8 層樓要多看的方塊數完全一樣，不管塔原本是 8 層還是 16 層 |
+| `whatIsThereAndStillToBeSetIsSetByTheTurnOfTheNextLayer` | 已經在那裡、但還要再調整的方塊，例如開著的活板門，要輪到上面那一層時才站得上去 |
+| `aBlockTakesNoLongerInAHighTowerThanInALowOne` | 塔的最底層還缺一個方塊時，在塔頂放一塊，對各層當時的世界要問的次數，32 層樓和 8 層樓完全一樣 |
+| `eachLayerThatIsStillMissingSomethingTakesAsMuchMore` | 每層樓都還有東西沒放時，多 8 層樓要多問的次數完全一樣，不管塔原本是 8 層還是 16 層；平均每層也不比在其他都蓋完的塔上放一塊更多 |
 
 ## WaysInTest
 

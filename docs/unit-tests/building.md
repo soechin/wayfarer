@@ -181,9 +181,11 @@ Where the player gets to by the time each layer of a building has its turn.
 
 | Test | What it checks |
 |---|---|
-| `theyAreWhatALookAtAllOfItFinds` | In 8 random buildings that grow with gaps and helper blocks, the places of each layer and its world are the same as when all layers below are looked at anew; also when a block closes a way |
+| `theyAreWhatALookAtAllOfItFinds` | In 8 random buildings that grow with gaps and helper blocks, the places of each layer and its world are the same as when all layers below to which something is still to come are looked at anew; also when a block closes a way |
 | `withHigherPillarsTheyGetFartherUp` | With more helper blocks than at the last look they get onto a post |
-| `aBlockTakesAsLongAsThereAreLayersToKnow` | 8 storeys more take exactly as many more looks at blocks, whether the tower has 8 already or 16 |
+| `whatIsThereAndStillToBeSetIsSetByTheTurnOfTheNextLayer` | On a block that is there but still to be set, such as an open trapdoor, they stand only when it is the turn of the layer above it |
+| `aBlockTakesNoLongerInAHighTowerThanInALowOne` | On top of a tower in whose lowest layer one block is still missing, a block takes exactly as many questions about the worlds of all layers with 32 storeys as with 8 |
+| `eachLayerThatIsStillMissingSomethingTakesAsMuchMore` | With something still to come into each storey, 8 storeys more take exactly as many more questions, whether the tower has 8 already or 16, and no more for each than a block in a tower that is finished otherwise |
 
 ## WaysInTest
 
