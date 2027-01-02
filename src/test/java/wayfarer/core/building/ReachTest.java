@@ -362,4 +362,18 @@ class ReachTest {
 		// Whoever began in what the wall fills would be on top of it, so the wall below it is looked at as well, each block of it a few times.
 		assertTrue(onTheWall.get(2) - onTheWall.get(0) <= 24 * 4 * 10, onTheWall.toString());
 	}
+
+	/** What is farther away than the surroundings of the building is no room for anybody, all the way up, but nothing of the building has come there. */
+	@Test
+	void whoeverBeginsFarAwayTakesNoLongerBecauseTheTowerIsHigh() {
+		assertEquals(looksFromFarAway(8), looksFromFarAway(32));
+	}
+
+	private static int looksFromFarAway(int storeys) {
+		CountedGrid world = new CountedGrid(tower(storeys).within(new Pos(-5, 0, -5), new Pos(5, 0, 5)));
+		Reach reach = reach(new Box(-3, 1, -3, 3, storeys * 4, 3), WAY_UP, world, Set.of(new Pos(4, 1, 4)));
+		int before = world.looks();
+		assertEquals(Set.of(), all(reach.from(Stream.of(new Pos(8, 1, 8)))));
+		return world.looks() - before;
+	}
 }

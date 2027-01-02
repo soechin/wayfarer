@@ -140,12 +140,14 @@ public final class Reach implements Places {
 
 	private Set<Pos> look(Grid world, Collection<Pos> blocks, Collection<Pos> others) {
 		this.world = world;
+		// Whoever began in what is filled is on top of it, be it far above the block. What is near it is looked at anyway.
+		Set<Pos> begun = Stream.concat(blocks.stream().map(block -> block.up(1)), others.stream()).map(this::land).collect(Collectors.toCollection(LinkedHashSet::new));
 		Set<Pos> places = new LinkedHashSet<>(Areas.near(blocks));
+		places.addAll(begun);
 		blocks.forEach(block -> around(block, places));
-		others.forEach(place -> places.add(land(place)));
 		places.forEach(this::forget);
 		areas.change(world, blocks);
-		places.forEach(areas::find);
+		begun.forEach(areas::find);
 		places.stream().filter(place -> areas.at(place) != null).forEach(this::note);
 		if (closed != null) unsure.addAll(places);
 		return settle();
@@ -171,28 +173,29 @@ public final class Reach implements Places {
 		return new Changed(this, then);
 	}
 
-	/** Where else than near a block something of {@link Fact} depends on it. */
+	/** Where else than near a block something of {@link Fact} depends on it. Only places that are known count: there is nothing to stand on in all the others. */
 	private void around(Pos block, Set<Pos> places) {
-		// Whoever began in what is filled is on top of it.
-		for (int y = -2; y <= 1; y++) places.add(land(block.up(y + 1)));
 		// Below it, as far as nothing else is over the place.
 		for (Pos place = block.down(2); place.y() >= lowest; place = place.down(1)) {
 			places.add(place);
 			if (!isFree(place.up(1))) break;
 		}
 		// Beside the top of each pillar that it is under, or in the way of.
-		for (Pos top = block.down(ROOM - 1); top.y() <= block.y() + work.wayUp() + 1 && (top.y() <= block.y() || isFree(top)); top = top.up(1)) {
-			for (Pos beside : top.beside()) places.addAll(List.of(beside, beside.up(1)));
-		}
+		List<Pos> beside = block.beside().stream().flatMap(side -> areas.between(side.down(ROOM - 1), side.up(work.wayUp() + 2)).stream()).toList();
+		int highest = beside.stream().mapToInt(Pos::y).max().orElse(block.y()) - 1;
+		Pos top = block;
+		while (top.y() < highest && isFree(top.up(1))) top = top.up(1);
+		int last = top.y() + 1;
+		beside.stream().filter(place -> place.y() <= last).forEach(places::add);
 	}
 
 	private boolean isFree(Pos place) {
 		return world.cell(place).kind() == Cell.Kind.OPEN;
 	}
 
-	/** Whether something has come to a place where somebody was, who is on top of it then. Nothing of the building is lower than its box. */
+	/** Whether something has come to a place where somebody was, who is on top of it then. Nothing of the building is outside its box. */
 	private boolean isFilled(Pos place) {
-		return place.y() >= work.box().y1() && place.y() <= work.box().y2() && !world.open(List.of(place)) && !world.standable(place);
+		return WaysOut.isAt(work.box(), place) && place.y() >= work.box().y1() && place.y() <= work.box().y2() && !world.open(List.of(place)) && !world.standable(place);
 	}
 
 	/** Where a player is who was in that place before something came to it. */
@@ -358,7 +361,8 @@ public final class Reach implements Places {
 	/** The same for a player who begins in other places, until something changes. */
 	public Places from(Stream<Pos> places) {
 		Set<Area> from = new LinkedHashSet<>();
-		places.map(this::land).forEach(place -> {
+		// Where there is an area, nothing is filled.
+		places.map(place -> areas.at(place) == null ? land(place) : place).forEach(place -> {
 			areas.find(place);
 			if (areas.at(place) != null) from.add(areas.at(place));
 		});

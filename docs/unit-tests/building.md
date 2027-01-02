@@ -173,6 +173,7 @@ Where the player gets to in one world, on foot and over a pillar, and what becom
 | `aCaveThatTheBuildingClosesIsClosed` | A floor over the steps into a cave makes all of the cave a closed room |
 | `whoeverGetsAwayFromSomewhereIsNotElsewhere` | Of two closed rooms in which they can be, only the one counts that is opened; when it is closed again, both do |
 | `aBlockTakesNoLongerInAHighTowerThanInALowOne` | In a tower of 32 storeys a block takes exactly as many looks at blocks as in one of 8, those for the closed rooms included; on top of a wall it grows with the height of the wall below it, because whoever stood there is on top now |
+| `whoeverBeginsFarAwayTakesNoLongerBecauseTheTowerIsHigh` | Somebody who begins farther away than the surroundings of a tower takes exactly as many looks at blocks with 32 storeys as with 8 |
 
 ## TurnsTest
 

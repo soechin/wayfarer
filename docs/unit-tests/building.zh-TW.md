@@ -173,6 +173,7 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `aCaveThatTheBuildingClosesIsClosed` | 地板蓋住通往洞穴的階梯之後，整個洞穴都算進不去的房間 |
 | `whoeverGetsAwayFromSomewhereIsNotElsewhere` | 可能在兩間關著的房間裡時，打開其中一間就只算那一間；再關起來又兩間都算 |
 | `aBlockTakesNoLongerInAHighTowerThanInALowOne` | 在 32 層的塔裡放一塊，要看的方塊數和 8 層的完全一樣，連同找進不去的房間要看的；放在牆頂時會隨底下的牆高增加，因為原本站在那裡的人現在到了牆頂 |
+| `whoeverBeginsFarAwayTakesNoLongerBecauseTheTowerIsHigh` | 從塔的周圍以外的地方出發時，要看的方塊數，32 層樓和 8 層樓完全一樣 |
 
 ## TurnsTest
 
