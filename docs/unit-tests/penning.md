@@ -90,6 +90,7 @@ Which animal is taken, and what the errors say.
 | `withoutAnyItSaysHowToFindOne` | The error when there is none of the kind |
 | `saysWhyNoneOfThemIsTaken` | It counts them by each reason, and the hint says what helps to know |
 | `doesNotSetOutForOneThatIsFarAway` | One that is 32 blocks away is taken, and a farther one is refused |
+| `saysWhyItPassesOverNearerOnesWhenTheNextIsTooFarAway` | When it refuses for that, it says why nearer ones are passed over |
 | `goesOnWithOneOfTheKindThatThePlayerHoldsAlready` | One of the kind on the lead is no reason to refuse |
 | `leadsOneAnimalAtATime` | One of another kind is, and so are several |
 | `oneThatFitsThroughNoGateHasToComeOffTheLead` | For a horse on the lead the hint does not name its kind, because that would be refused as well |

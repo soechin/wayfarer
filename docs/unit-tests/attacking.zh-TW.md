@@ -498,6 +498,9 @@
 | `anOpenGateDoesNot` | 圍欄有缺口就不算 |
 | `aLedgeFromWhichItCanJumpDownDoesNot` | 在玩家上不去的高台上，但牠跳得下來，也不算 |
 | `whereAPlayerHasNoRoomItIsAboutThePlaceBesideIt` | 頭上太矮、玩家站不進去時，看牠旁邊那一格有沒有路 |
+| `outOfAHollowItCanStepDown` | 在 1 格高的凹洞裡，或只踩著洞口邊緣時，前面低 1 格的地面也算；那裡圍著柵欄時，算被關住 |
+| `fromTooHighUpItDoesNotStepDown` | 往下踩 3 格可以，4 格不行 |
+| `inTheMiddleOfAJumpItIsAboutTheGroundBelow` | 跳到一半時，看牠下面的地面 |
 | `withFencesRightAroundItItIsShutIn` | 四面都是圍欄、旁邊沒有這種位置時，算被關住 |
 
 ## ApproachTest

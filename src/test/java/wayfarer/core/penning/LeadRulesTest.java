@@ -59,6 +59,14 @@ class LeadRulesTest {
 			+ " | hint=go closer with goto, then call it again", refused(cow(LeadRules.FARTHEST + 0.1, null)));
 	}
 
+	/** Otherwise the AI wonders why this tool does not see the one right in front of it. */
+	@Test
+	void saysWhyItPassesOverNearerOnesWhenTheNextIsTooFarAway() {
+		assertEquals("ERR CANNOT_REACH | the next cow to put on a lead is at 1,2,3, 45.2 blocks away; this tool goes after one that is at most 32 blocks away; no nearer cow "
+				+ "is to be led into the pen (too young: 1, cut off from you, as in a pen: 2) | hint=go closer with goto, then call it again",
+			refused(cow(4, Unfit.CUT_OFF), cow(45.2, null), cow(50, Unfit.TAME), cow(6, Unfit.YOUNG), cow(9, Unfit.CUT_OFF), cow(60, null)));
+	}
+
 	@Test
 	void goesOnWithOneOfTheKindThatThePlayerHoldsAlready() {
 		assertNull(LeadRules.refusal("cow", List.of()));

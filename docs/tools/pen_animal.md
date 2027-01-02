@@ -35,7 +35,8 @@ escaped
 ## Which animal
 
 - The nearest one that is grown and at most 32 blocks away.
-- Passed over are young ones, tame ones, those on a lead, those in this pen already, those that are cut off from the player, as in another pen, and mobs that nobody can put on a lead, such as villagers. When no other is left, the error counts them by why.
+- Passed over are young ones, tame ones, those on a lead, those in this pen already, those that are cut off from the player, as in another pen, and mobs that nobody can put on a lead, such as villagers. When no other is left, the error counts them by why. It does so for the nearer ones, too, when the next one is too far away.
+- An animal is cut off when it gets to the player neither from where it stands nor with one step to the side, down included. So a pig in a hollow that is only one block high is not, when it can step out of there.
 - When the player already holds the lead of one of the kind, that is the one.
 - Kinds that are wider than 1 block do not fit through a gate and are refused, such as horses, donkeys, mules, camels and polar bears.
 
@@ -98,7 +99,7 @@ ERR PAUSED | the user paused you while bringing cow into the pen with the gate a
   - No animal can stand at that place.
 - `NOT_IN_WORLD`: the player is outside a world, or left the world meanwhile.
 - `CANNOT_REACH`
-  - There is none of the kind near, or the next one is more than 32 blocks away. The error says where it is.
+  - There is none of the kind near, or the next one is more than 32 blocks away. The error says where it is, and why nearer ones are passed over.
   - A part of the pen is not loaded yet.
 - `NO_ITEM`: the player carries no lead. When one lies near, the error says where.
 - `NOT_ALLOWED`
@@ -137,6 +138,7 @@ A pen of 5 by 5 blocks on a platform at y=250. The animals have no goals of thei
 - With a gate in the corner of a pen, a cow is brought in that stands around the corner, and one that stands in front of the longer side.
 - A cow is brought in over a dirt path that goes through the gate.
 - A cow is brought into a pen with a carpet on the fence.
+- A pig is brought in out of a hollow that is one block high, with the ground in front of it one block lower.
 - With a gate in the corner and a cauldron in the place where the player would wait for the cow, they wait in another one, and it is brought in.
 - A chicken comes into the way of the cow as soon as the gate is open for that. The gate is closed in less than 3 seconds, and nobody has pushed the chicken, which stands clear of it in the pen. When it has gone away again, the cow is brought in.
 - A pig that is put into the pen after the call has begun, and taken out of it while the gate is open: `escaped` says where it is.

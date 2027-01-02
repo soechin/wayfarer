@@ -64,6 +64,7 @@ public class PenAnimalGameTest implements FabricClientGameTest {
 			leadsOneAroundTheCornerToTheGate(ctx, server, mcp);
 			walksOnADirtPath(ctx, server, mcp);
 			takesACarpetOnTheFenceForNoGap(ctx, server, mcp);
+			getsOneOutOfAHollow(ctx, server, mcp);
 			leadsItToAPlaceThatThePlayerGetsTo(ctx, server, mcp);
 			shutsTheGateBeforeAnotherOneGetsOut(ctx, server, mcp);
 			tellsWhoGotOut(ctx, server, mcp);
@@ -133,6 +134,18 @@ public class PenAnimalGameTest implements FabricClientGameTest {
 		BlockScene.place(ctx, server, GATE.offset(2, 1, 0), "white_carpet");
 		summon(ctx, server, "cow", MEADOW, "Age:0");
 		expectPenned(ctx, server, "cow", 1, "", call(ctx, mcp, "cow"));
+	}
+
+	/** It is one block high, so that a pig has room in it and the player has not, and the ground in front of it is one block lower. */
+	private static void getsOneOutOfAHollow(ClientGameTestContext ctx, TestServerContext server, McpTestClient mcp) {
+		begin(ctx, server);
+		BlockPos hollow = new BlockPos(7, FEET + 1, -2);
+		server.runCommand("fill 7 " + FEET + " -3 8 " + (FEET + 2) + " -1 stone");
+		BlockScene.place(ctx, server, hollow, "air");
+		PenScene.waitForBlocks(ctx, server);
+		summon(ctx, server, "pig", hollow, "Age:0");
+		expectPenned(ctx, server, "pig", 1, "", call(ctx, mcp, "pig"));
+		server.runCommand("fill 7 " + FEET + " -3 8 " + (FEET + 2) + " -1 air");
 	}
 
 	/**

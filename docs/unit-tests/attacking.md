@@ -498,6 +498,9 @@ Whether an animal to which there is no way may be in the fence of somebody.
 | `anOpenGateDoesNot` | With a gap in the fence it is not |
 | `aLedgeFromWhichItCanJumpDownDoesNot` | Nor is one on a ledge that is too high for the player, from which it can jump down |
 | `whereAPlayerHasNoRoomItIsAboutThePlaceBesideIt` | Under a low ceiling, it depends on whether there is a way from the place beside it |
+| `outOfAHollowItCanStepDown` | In a hollow one block high, or held up only by its edge, the ground one block lower in front of it counts, and a fence around that shuts it in |
+| `fromTooHighUpItDoesNotStepDown` | It steps down 3 blocks, and not 4 |
+| `inTheMiddleOfAJumpItIsAboutTheGroundBelow` | In the middle of a jump, it depends on the ground below it |
 | `withFencesRightAroundItItIsShutIn` | With a fence on each side and no such place, it is shut in |
 
 ## ApproachTest

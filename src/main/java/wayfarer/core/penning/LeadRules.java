@@ -84,14 +84,19 @@ public final class LeadRules {
 		int next = IntStream.range(0, animals.size()).filter(i -> animals.get(i).unfit() == null).boxed().min(nearest).orElse(-1);
 		if (next < 0) return new Choice(none(kind, animals), -1);
 		SeenMob mob = animals.get(next).mob();
-		return mob.distance() <= FARTHEST ? new Choice(null, next)
-			: new Choice(mob.tooFar(kind, "to put on a lead", "this tool goes after one that is at most " + FARTHEST + " blocks away"), -1);
+		if (mob.distance() <= FARTHEST) return new Choice(null, next);
+		List<Unfit> nearer = animals.stream().filter(animal -> animal.mob().distance() < mob.distance()).map(Candidate::unfit).toList();
+		ToolResult tooFar = mob.tooFar(kind, "to put on a lead", "this tool goes after one that is at most " + FARTHEST + " blocks away");
+		return new Choice(nearer.isEmpty() ? tooFar : tooFar.adding("; no nearer " + kind + notLed(nearer)), -1);
 	}
 
 	private static ToolResult none(String kind, List<Candidate> animals) {
 		List<Unfit> reasons = animals.stream().map(Candidate::unfit).toList();
-		return ToolResult.error(ErrorCode.NOT_ALLOWED, "no " + kind + " near you is to be led into the pen (" + Unsuited.counted(reasons) + ")",
-			Unsuited.hint(reasons));
+		return ToolResult.error(ErrorCode.NOT_ALLOWED, "no " + kind + " near you" + notLed(reasons), Unsuited.hint(reasons));
+	}
+
+	private static String notLed(List<Unfit> reasons) {
+		return " is to be led into the pen (" + Unsuited.counted(reasons) + ")";
 	}
 
 	/** Why the player does not go on with what they hold on leads already, or null when that is nothing, or one animal of the kind. */
