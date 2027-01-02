@@ -175,6 +175,16 @@ AI 寫下的內容裡，哪裡要放什麼。
 | `aBlockTakesNoLongerInAHighTowerThanInALowOne` | 在 32 層的塔裡放一塊，要看的方塊數和 8 層的完全一樣，連同找進不去的房間要看的；放在牆頂時會隨底下的牆高增加，因為原本站在那裡的人現在到了牆頂 |
 | `whoeverBeginsFarAwayTakesNoLongerBecauseTheTowerIsHigh` | 從塔的周圍以外的地方出發時，要看的方塊數，32 層樓和 8 層樓完全一樣 |
 
+## FootingTest
+
+建築裡外站得住的地方；方塊放上、拿掉時，這些地方會一直記著。
+
+| 測試 | 檢查什麼 |
+|---|---|
+| `theyAreWhatALookAtAllOfItFinds` | 在 20 個隨機世界裡放上、拿掉方塊、半磚、柵欄和門，找到的地方和順序，都和每一格重看一遍一樣 |
+| `whenNobodyKnowsWhatHasChangedAllIsLookedAtAgain` | 有東西變了但沒人知道在哪裡時，之後找到的仍然是對的 |
+| `aBlockTakesNoLongerInAHighTowerThanInALowOne` | 在 32 層樓的塔頂放一塊，要看的方塊數和在 8 層樓的塔頂完全一樣 |
+
 ## TurnsTest
 
 輪到建築的每一層時，玩家能到哪裡。

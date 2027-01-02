@@ -272,7 +272,7 @@ abstract class DigWork implements Action {
 	}
 
 	Look look() {
-		return new Look(player, plot, helpers, blocks(seen.in(Walking.around(player)).withoutDoorways()));
+		return new Look(player, plot, helpers, blocks(seen.in(Walking.around(player)).withoutDoorways()), null);
 	}
 
 	/** The blocks as they are for one who does this work. */

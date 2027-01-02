@@ -232,7 +232,7 @@ final class BuildWork implements Action {
 		helpers.takeOver(before);
 		stands = new Stands(player, helpers, true, true, false);
 		changes = new ChangedBlocks((ClientLevel) player.level(), Look.around(player, site));
-		known = new KnownBlocks((ClientLevel) player.level(), Look.around(player, site));
+		known = new KnownBlocks((ClientLevel) player.level(), site.box(), Look.around(player, site));
 		moving = new Moving(player, doing, helpers, stands, progress);
 		Pos here = BlockSurroundings.pos(player.blockPosition());
 		site.left().stream().min(Comparator.comparingDouble(here::distance)).ifPresent(this::begin);
@@ -314,7 +314,7 @@ final class BuildWork implements Action {
 			return go(seen);
 		}
 		LevelGrid blocks = new LevelGrid(player);
-		Look look = new Look(player, site, helpers, known.look(blocks, moving.throughDoors(blocks)));
+		Look look = new Look(player, site, helpers, known.look(blocks, moving.throughDoors(blocks)), known::footing);
 		takeIn(look);
 		if (look.grid.swims(look.place)) return ashore(look);
 		if (moving.comesDown()) return null;

@@ -175,6 +175,16 @@ Where the player gets to in one world, on foot and over a pillar, and what becom
 | `aBlockTakesNoLongerInAHighTowerThanInALowOne` | In a tower of 32 storeys a block takes exactly as many looks at blocks as in one of 8, those for the closed rooms included; on top of a wall it grows with the height of the wall below it, because whoever stood there is on top now |
 | `whoeverBeginsFarAwayTakesNoLongerBecauseTheTowerIsHigh` | Somebody who begins farther away than the surroundings of a tower takes exactly as many looks at blocks with 32 storeys as with 8 |
 
+## FootingTest
+
+The places at a building where one can stand, which are kept while blocks come and go.
+
+| Test | What it checks |
+|---|---|
+| `theyAreWhatALookAtAllOfItFinds` | In 20 random worlds in which blocks, slabs, fences and doors come and go, they are the same, and in the same order, as when each place is looked at anew |
+| `whenNobodyKnowsWhatHasChangedAllIsLookedAtAgain` | After a change of which nobody knows where it was, they are right again |
+| `aBlockTakesNoLongerInAHighTowerThanInALowOne` | On top of a tower of 32 storeys a block takes exactly as many looks at blocks as on top of one of 8 |
+
 ## TurnsTest
 
 Where the player gets to by the time each layer of a building has its turn.

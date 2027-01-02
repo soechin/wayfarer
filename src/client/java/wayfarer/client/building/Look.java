@@ -79,6 +79,8 @@ final class Look {
 	/** Where they get to from the ground when they get away only without getting back; empty when that is not so, and null as long as nobody has asked. */
 	private Optional<Region> last;
 	private List<WaysUp.Top> tops;
+	/** Tells {@link #floors} for somebody who keeps them from look to look, or null. */
+	private final Supplier<Set<Pos>> footing;
 	private Set<Pos> floors;
 	private Region region;
 	private Region farAround;
@@ -88,9 +90,13 @@ final class Look {
 	/** See {@link #farthestOutside}; null as long as nobody has asked. */
 	private Set<Pos> away;
 
-	/** @param blocks as {@link #blocks} */
-	Look(LocalPlayer player, Plot plot, Helpers helpers, Grid blocks) {
+	/**
+	 * @param blocks  as {@link #blocks}
+	 * @param footing tells where one can stand at the building in that world, or null when nobody knows without looking at all of it
+	 */
+	Look(LocalPlayer player, Plot plot, Helpers helpers, Grid blocks, Supplier<Set<Pos>> footing) {
 		this.plot = plot;
+		this.footing = footing;
 		around = around(player, plot);
 		this.blocks = blocks.remembered();
 		grid = this.blocks.andBack();
@@ -319,7 +325,7 @@ final class Look {
 
 	/** The building as it is now, for whoever asks where the player gets to when more of it is there. */
 	Scene scene() {
-		if (scene == null) scene = new Scene(plot.box(), helpers.wayUp(), plot::surface, cleared(), this::near, this::floors);
+		if (scene == null) scene = new Scene(plot.box(), helpers.wayUp(), plot::surface, cleared(), this::near, () -> floors(plot.box().y1()));
 		return scene;
 	}
 
@@ -347,13 +353,16 @@ final class Look {
 		return away;
 	}
 
-	/** The places at the building, and right beside it, where there can be something to stand on now, also on a pillar: those with a block, and those above one. */
+	/** The places at the building, and right beside it, where there can be something to stand on now, also on a pillar. */
 	Set<Pos> floors() {
-		if (floors == null) floors = floors(plot.box().y1());
+		if (floors == null) floors = footing == null ? floors(plot.box().y1()) : footing.get();
 		return floors;
 	}
 
-	/** The same from that height on. What is below the building can carry a pillar for it, such as the roof below the top of a tower. */
+	/**
+	 * All of these from that height on, which are those with a block, and those above one. What is below the building can carry a pillar for it, such as the roof
+	 * below the top of a tower.
+	 */
 	Set<Pos> floors(int lowest) {
 		Set<Pos> all = new LinkedHashSet<>();
 		Box box = plot.box();
@@ -426,7 +435,7 @@ final class Look {
 	Set<Pos> upAfter(Pos block) {
 		Map<Pos, Cell> come = plot.cells(block);
 		Set<Pos> floors = new LinkedHashSet<>(floors());
-		come.keySet().forEach(place -> floors.add(place.up(1)));
+		come.keySet().forEach(place -> floors.addAll(List.of(place, place.up(1))));
 		Set<Pos> after = region().ticks().keySet().stream().filter(this::isReached).collect(Collectors.toCollection(LinkedHashSet::new));
 		after.addAll(WaysUp.onTop(ground.with(come).andBack(), floors, after, helpers.wayUp()));
 		return after;

@@ -3,6 +3,7 @@ package wayfarer.client.building;
 import net.minecraft.client.multiplayer.ClientLevel;
 import wayfarer.client.world.ChangedBlocks;
 import wayfarer.client.world.LevelGrid;
+import wayfarer.core.building.Footing;
 import wayfarer.core.nav.Grid;
 import wayfarer.core.nav.Pos;
 import wayfarer.core.nav.Remembered;
@@ -25,11 +26,16 @@ final class KnownBlocks {
 	private final Pos low;
 	private final Pos high;
 	private final ChangedBlocks changes;
+	private final Footing footing;
 	private LevelGrid before;
 	private Remembered known;
 
-	/** @param around the building, with the places from which the player does something there */
-	KnownBlocks(ClientLevel level, Box around) {
+	/**
+	 * @param building what the building takes up
+	 * @param around   the same with the places from which the player does something there
+	 */
+	KnownBlocks(ClientLevel level, Box building, Box around) {
+		footing = new Footing(building);
 		low = new Pos(around.x1() - BESIDE, 0, around.z1() - BESIDE);
 		high = new Pos(around.x2() + BESIDE, 0, around.z2() + BESIDE);
 		changes = new ChangedBlocks(level, new Box(low.x(), level.getMinY(), low.z(), high.x(), level.getMaxY(), high.z()));
@@ -45,12 +51,19 @@ final class KnownBlocks {
 		Set<Pos> changed = changes.sinceLastTime();
 		if (changed == null || before == null || !blocks.differsOnlyInBlocks(before)) {
 			known = world.remembered();
+			footing.changed(null);
 		} else {
 			Set<Pos> again = new HashSet<>(changed);
 			again.addAll(before.unsteady());
 			known = known.then(world, again, low, high);
+			footing.changed(again);
 		}
 		before = blocks;
 		return known;
+	}
+
+	/** Where one can stand at the building in the world that {@link #look} has found last. */
+	Set<Pos> footing() {
+		return footing.look(known);
 	}
 }
