@@ -37,7 +37,7 @@ OK pos=-416,71,-320 camera=-416,102,-320 dir=n dist=40 time=day weather=clear
 - It is as dark as the world. At night and in a cave without light there is little to see.
 - It shows what the player would see there with the settings of the game, such as the field of view and the render distance.
 - It is a JPEG file in the shape of the game window, and has at most as many pixels as 854 × 480. A larger window is scaled down to that; a smaller one stays as it is.
-- It goes to the AI only, and is not kept in any file.
+- The mod keeps it in no file. Claude Code saves a copy of each one beside its record of the conversation, in `run/claude-home` under `tool-results`.
 
 ## How it is taken
 
