@@ -2,6 +2,7 @@ package wayfarer.core.nav;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 /**
@@ -72,5 +73,15 @@ public record Steps(double danger, List<Moves.Move> moves) {
 	static boolean reads(Grid grid, Pos from, Pos low, Pos high) {
 		return from.x() >= low.x() - ASIDE && from.x() <= high.x() + ASIDE && from.z() >= low.z() - ASIDE && from.z() <= high.z() + ASIDE
 			&& from.y() >= low.y() - ABOVE - grid.mostLift() && from.y() <= high.y() + below(grid);
+	}
+
+	/** Whether what is to be known of the steps from a place can depend on one of these blocks, none of which is lower than {@code lowest} or higher than {@code highest}. */
+	static boolean reads(Grid grid, Pos from, int lowest, int highest, Predicate<Pos> blocks) {
+		for (int y = Math.max(lowest, from.y() - below(grid)); y <= Math.min(highest, from.y() + ABOVE + grid.mostLift()); y++) {
+			for (int x = from.x() - ASIDE; x <= from.x() + ASIDE; x++) {
+				for (int z = from.z() - ASIDE; z <= from.z() + ASIDE; z++) if (blocks.test(new Pos(x, y, z))) return true;
+			}
+		}
+		return false;
 	}
 }

@@ -53,6 +53,7 @@ class StepsTest {
 			Map<Pos, Cell> changed = new HashMap<>();
 			Pos at = new Pos(random.nextInt(WIDE), random.nextInt(HIGH), random.nextInt(WIDE));
 			for (int i = 0; i <= random.nextInt(3); i++) changed.put(at.up(i), kind(random));
+			if (random.nextBoolean()) changed.put(new Pos(random.nextInt(WIDE), random.nextInt(HIGH), random.nextInt(WIDE)), kind(random));
 			Map<Pos, Cell> after = new HashMap<>(before);
 			after.putAll(changed);
 			int mostDrop = random.nextBoolean() ? Body.MAX_DROP : 6;
@@ -67,6 +68,18 @@ class StepsTest {
 				assertEquals(anew.andBack().steps(place), patched.andBack().steps(place), () -> "back from " + place + " with " + changed);
 			}
 		}
+	}
+
+	@Test
+	void betweenOtherBlocksThatAreFarApartTheyAreKnown() {
+		Grid world = TestGrid.flat(-9, 9, 0).remembered();
+		Grid patched = world.with(Map.of(new Pos(-5, 1, -5), Cell.SOLID, new Pos(5, 1, 5), Cell.SOLID));
+		for (Pos place : List.of(new Pos(0, 1, 0), new Pos(-5, 1, 5), new Pos(-3, 1, -5), new Pos(3, 1, 5))) {
+			assertSame(world.steps(place), patched.steps(place));
+			assertSame(world.andBack().steps(place), patched.andBack().steps(place));
+		}
+		assertFalse(patched.steps(new Pos(4, 1, 5)).leadTo(new Pos(5, 1, 5)));
+		assertFalse(patched.andBack().steps(new Pos(-4, 1, -5)).leadTo(new Pos(-5, 1, -5)));
 	}
 
 	/** On top of a wall, how bad it is to slip depends on what is at its foot, as far down as anybody survives a fall. */
