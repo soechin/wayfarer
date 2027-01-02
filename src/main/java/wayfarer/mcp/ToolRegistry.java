@@ -199,6 +199,6 @@ public final class ToolRegistry {
 
 	private ToolResult withNews(ToolResult result) {
 		List<String> events = news.stream().flatMap(one -> one.take().stream()).toList();
-		return events.isEmpty() ? result : ToolResult.ok(result.text() + "\n" + Section.of(Kv.of("events"), events));
+		return events.isEmpty() ? result : result.followedBy(Section.of(Kv.of("events"), events));
 	}
 }

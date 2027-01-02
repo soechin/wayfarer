@@ -17,6 +17,7 @@ Registering tools and running them.
 | `thePlayerIsToldOfAFailureUnlessTheAiCancelledTheCall` | An error is shown to the player, but neither a success nor the error of a call that the AI cancelled |
 | `theNewsHearsWhenACallBeginsAndEndsWhateverComesOfIt` | The news hears when a call begins and ends, also when it is refused |
 | `newsWaitsForASuccessAndEndsIt` | An error has no events; the next success ends with them, and the one after has none |
+| `newsLeavesThePictureOfASuccess` | A success with a picture still has it when events are added to its text |
 | `newsWaitsWhenNobodyReadsTheSuccess` | A success of a call that the AI has cancelled has no events; the next success ends with them |
 | `timeoutsBecomeTimeoutErrors` | A timeout becomes `TIMEOUT`, with its message or a standard one |
 | `otherExceptionsBecomeInternalErrors` | Any other exception becomes `INTERNAL` with its type |
@@ -62,6 +63,7 @@ The HTTP and JSON-RPC side, over real local connections.
 | `notificationsAndClientResponsesAreAccepted` | Messages that need no answer get 202 |
 | `repliesAreJsonRpcWithTheIdOfTheRequest` | The empty result of `ping` and the error -32601 for an unknown method both carry the JSON-RPC version, the id of the request and the JSON content type |
 | `listsAndCallsTools` | Tools are listed and called with their arguments; the reply is text, and a failed tool is marked as an error |
+| `aPictureComesAfterTheText` | A reply with a picture has the text first, and then the picture with its type |
 | `badToolCallsAreJsonRpcErrors` | Calling an unknown tool, or giving no tool name, is a JSON-RPC error |
 | `aBugInTheServerIsAnswered` | A bug while a call is answered gives 500 and error -32603 instead of no reply |
 | `aLongCallDoesNotBlockOthers` | While one call is running, another one is answered |

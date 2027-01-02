@@ -38,7 +38,7 @@ public record DesignReply(String name, DesignPart part, int parts, boolean saved
 	public ToolResult told(ToolResult reply, boolean finished) {
 		if (reply.ok()) return ToolResult.ok(forFile(reply.text()) + "\n" + line(finished));
 		boolean isAboutFile = reply.code() == ErrorCode.INVALID_ARGUMENT && !reply.reason().endsWith(PathFinder.TOO_FAR);
-		if (!isAboutFile) return new ToolResult(false, forFile(reply.text()), reply.code(), forFile(reply.reason()));
+		if (!isAboutFile) return new ToolResult(false, forFile(reply.text()), reply.code(), forFile(reply.reason()), null);
 		if (reply.reason().endsWith(OUTSIDE)) return outside(reply.reason());
 		return ToolResult.error(reply.code(), part.where() + " of \"" + name + "\": " + reply.reason(), Unreadable.nextStep(saved, reply.hint()));
 	}

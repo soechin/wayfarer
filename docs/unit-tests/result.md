@@ -45,6 +45,7 @@ The text of a success or an error.
 | Test | What it checks |
 |---|---|
 | `okCarriesTheTextAndNoCode` | A success has its text and no error code |
+| `aSuccessCanShowAPictureAndKeepsItWhenMoreIsSaid` | A success can have a picture, which stays when a line is added to the text |
 | `errorUsesTheCodesDefaultHint` | An error ends with the usual hint of its code |
 | `errorWithoutDefaultHintHasNoHint` | A code without a usual hint adds none |
 | `explicitHintReplacesTheDefaultAndBlankRemovesIt` | A given hint is used instead; a blank one leaves the hint out |

@@ -8,6 +8,7 @@ import wayfarer.core.observe.Sky;
 import wayfarer.core.observe.News;
 import wayfarer.core.observe.SkyNews;
 import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.Picture;
 import wayfarer.core.result.ToolResult;
 import org.junit.jupiter.api.Test;
 
@@ -175,6 +176,16 @@ class ToolRegistryTest {
 		assertEquals("ERR STUCK | stuck", call("goto").text());
 		assertEquals("OK\nevents\n- time_changed time=dusk\n- weather_changed weather=rain", call("get_status").text());
 		assertEquals("OK", call("get_status").text());
+	}
+
+	@Test
+	void newsLeavesThePictureOfASuccess() {
+		Picture picture = new Picture("image/jpeg", "AAAA");
+		registry.register("take_picture", "d", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ToolResult.ok("OK", picture));
+		news.see(new Sky(DayTime.DAY, Sky.Weather.CLEAR));
+		call("take_picture");
+		news.see(new Sky(DayTime.DUSK, Sky.Weather.CLEAR));
+		assertEquals(ToolResult.ok("OK\nevents\n- time_changed time=dusk", picture), call("take_picture"));
 	}
 
 	@Test

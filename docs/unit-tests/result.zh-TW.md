@@ -45,6 +45,7 @@
 | 測試 | 檢查什麼 |
 |---|---|
 | `okCarriesTheTextAndNoCode` | 成功時有文字，沒有錯誤碼 |
+| `aSuccessCanShowAPictureAndKeepsItWhenMoreIsSaid` | 成功時可以帶一張照片，文字多加一行時照片還在 |
 | `errorUsesTheCodesDefaultHint` | 錯誤最後附上該錯誤碼的預設提示 |
 | `errorWithoutDefaultHintHasNoHint` | 錯誤碼沒有預設提示時就不附 |
 | `explicitHintReplacesTheDefaultAndBlankRemovesIt` | 指定的提示會取代預設的；給空白就不附提示 |

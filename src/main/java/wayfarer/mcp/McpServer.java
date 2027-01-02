@@ -418,7 +418,7 @@ public final class McpServer implements AutoCloseable {
 	}
 
 	/**
-	 * Text content only, no structuredContent: when structuredContent is present Claude Code hands only that to the model
+	 * The text, and after it the picture if there is one. No structuredContent: when that is present Claude Code hands only that to the model
 	 * and drops the text. Error codes and hints are part of the text.
 	 */
 	static JsonObject toCallResult(ToolResult tr) {
@@ -427,6 +427,13 @@ public final class McpServer implements AutoCloseable {
 		text.addProperty("text", tr.text());
 		JsonArray content = new JsonArray();
 		content.add(text);
+		if (tr.picture() != null) {
+			JsonObject picture = new JsonObject();
+			picture.addProperty("type", "image");
+			picture.addProperty("data", tr.picture().base64());
+			picture.addProperty("mimeType", tr.picture().mimeType());
+			content.add(picture);
+		}
 		JsonObject r = new JsonObject();
 		r.add("content", content);
 		r.addProperty("isError", !tr.ok());

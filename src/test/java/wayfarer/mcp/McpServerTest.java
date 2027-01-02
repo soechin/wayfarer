@@ -6,6 +6,7 @@ import wayfarer.core.observe.SkyNews;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import wayfarer.core.result.ErrorCode;
+import wayfarer.core.result.Picture;
 import wayfarer.core.result.ToolResult;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -348,6 +349,13 @@ class McpServerTest {
 		JsonObject fail = call(sid, "fail").getAsJsonObject("result");
 		assertTrue(fail.get("isError").getAsBoolean());
 		assertEquals("ERR INVALID_ARGUMENT | nope", text(fail));
+	}
+
+	@Test
+	void aPictureComesAfterTheText() throws Exception {
+		registry.register("show", "Shows a picture", ToolRegistry.Hints.READ, ToolRegistry.noArgs(), _ -> ToolResult.ok("OK", new Picture("image/jpeg", "AAAA")));
+		JsonObject shown = call(initialize(), "show").getAsJsonObject("result");
+		assertEquals(JsonParser.parseString("[{\"type\":\"text\",\"text\":\"OK\"},{\"type\":\"image\",\"data\":\"AAAA\",\"mimeType\":\"image/jpeg\"}]"), shown.get("content"));
 	}
 
 	@Test

@@ -17,6 +17,7 @@
 | `thePlayerIsToldOfAFailureUnlessTheAiCancelledTheCall` | 錯誤會顯示給玩家看；成功的呼叫，以及 AI 自己取消的呼叫，都不會 |
 | `theNewsHearsWhenACallBeginsAndEndsWhateverComesOfIt` | 呼叫開始和結束時都會通知，被拒絕的也一樣 |
 | `newsWaitsForASuccessAndEndsIt` | 錯誤不附事件；下一次成功最後會附上，再下一次就沒有 |
+| `newsLeavesThePictureOfASuccess` | 帶著照片的成功，文字附上事件後照片還在 |
 | `newsWaitsWhenNobodyReadsTheSuccess` | AI 已經取消的呼叫，成功了也不附事件；下一次成功最後會附上 |
 | `timeoutsBecomeTimeoutErrors` | 逾時變成 `TIMEOUT`，附上原本的訊息或預設訊息 |
 | `otherExceptionsBecomeInternalErrors` | 其他例外變成 `INTERNAL`，並附上類型 |
@@ -62,6 +63,7 @@ HTTP 和 JSON-RPC 的部分，用真的本機連線測試。
 | `notificationsAndClientResponsesAreAccepted` | 不需要回應的訊息回傳 202 |
 | `repliesAreJsonRpcWithTheIdOfTheRequest` | `ping` 的空結果和不認識的方法得到的錯誤 -32601，都帶有 JSON-RPC 版本、請求的 id 和 JSON 的 Content-Type |
 | `listsAndCallsTools` | 列出工具、帶參數呼叫工具；回傳的是文字，工具失敗時會標成錯誤 |
+| `aPictureComesAfterTheText` | 帶照片的回傳先是文字，再來是照片和它的格式 |
 | `badToolCallsAreJsonRpcErrors` | 呼叫不認識的工具或沒給工具名稱，會回傳 JSON-RPC 錯誤 |
 | `aBugInTheServerIsAnswered` | 處理呼叫時遇到程式錯誤，會回傳 500 和錯誤 -32603，不會完全沒有回應 |
 | `aLongCallDoesNotBlockOthers` | 一個呼叫還在執行時，另一個呼叫照樣得到結果 |

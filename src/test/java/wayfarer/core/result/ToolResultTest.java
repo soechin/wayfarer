@@ -18,6 +18,14 @@ class ToolResultTest {
 	}
 
 	@Test
+	void aSuccessCanShowAPictureAndKeepsItWhenMoreIsSaid() {
+		Picture picture = new Picture("image/jpeg", "AAAA");
+		assertEquals(picture, ToolResult.ok("OK", picture).picture());
+		assertEquals(ToolResult.ok("OK\n- more", picture), ToolResult.ok("OK", picture).followedBy("- more"));
+		assertNull(ToolResult.ok("OK").picture());
+	}
+
+	@Test
 	void errorUsesTheCodesDefaultHint() {
 		ToolResult r = ToolResult.error(ErrorCode.INTERNAL, "boom");
 		assertFalse(r.ok());
